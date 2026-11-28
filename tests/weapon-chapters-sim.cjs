@@ -21,7 +21,7 @@ const IDS = ['timeline_self_25', 'timeline_wealth_02', 'timeline_career_04', 'ti
 const SAMPLE8 = dev.slice(0, 40);
 const buildAll = () => SAMPLE8.map(inp => { const ch = M.compute(inp), sd = R.SajuData.build(ch, { now }); return IDS.map(id => { const o = FEAT.build(wf({ id, editorialContractId: id }, { M, ch, sd, now, name: '', assets: {}, videos: {} })); return (o ? (o.lead || '') + (o.rest || '') : '').replace(/data-sc="dp_x_\d+"/g, ''); }); });   // data-sc 번호는 기존 블록의 호출 순번이라 지운다
 const before = JSON.stringify(buildAll());
-['weapon-data', 'weapon'].forEach(f => vm.runInThisContext(fs.readFileSync(path.join(root, f + '.js'), 'utf8'), { filename: f }));
+['weapon-data', 'weapon', 'job-weapon'].forEach(f => vm.runInThisContext(fs.readFileSync(path.join(root, f + '.js'), 'utf8'), { filename: f }));
 ['weapon-chapters-data', 'weapon-chapters'].forEach(f => vm.runInThisContext(fs.readFileSync(path.join(root, 'report/v2', f + '.js'), 'utf8'), { filename: f }));
 const WC = R.WeaponChapters, W = globalThis.MantraWeapon;
 T('8 스위치 끔 = 모듈 없을 때', () => { WC.on = false; const a = JSON.stringify(buildAll()); if (a !== before) { let k = 0; while (a[k] === before[k]) k++; throw Error('다름 @' + k + ' ' + before.slice(k - 60, k + 60) + ' ⇄ ' + a.slice(k - 60, k + 60)); } });

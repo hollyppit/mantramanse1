@@ -252,7 +252,11 @@
       // 2판(2026-11-26): 주무기 십성 g × 넉넉한(20% 이상) 직업 십성 k 조합 문장 — 다른 묶음이 없으면 같은 묶음, 그것도 없으면 '모두 적음'
       var rich = [3, 1, 2].filter(function (k) { return k !== g && G[k] >= 20; }).sort(function (a, b) { return G[b] - G[a]; });
       var ck = rich.length ? g + '-' + rich[0] : (G[g] >= 20 && C2.combo[g + '-' + g]) ? g + '-' + g : null;
-      body += '<h4>' + esc('주무기와 일에 쓰는 세 가지 힘') + '</h4><p>' + esc(fill(d.career.mixLine, { g3: G[3], g1: G[1], g2: G[2] }) + ' ' + (ck && C2.combo[ck] ? C2.combo[ck] : C2.comboNone)) + '</p>';
+      // 2026-11-28 직업 = 무기 × 쓰는 방식(/job-weapon.js, 만세력 SECTION 03 과 같은 판정). 모듈이 없으면 예전 조합 문장
+      var JWm = root.MantraJobWeapon, jw = null; try { jw = JWm ? JWm.judge(B.M, B.ch, { n: 4 }) : null; } catch (e) { jw = null; }
+      if (jw && jw.ok && jw.jobs.length && d.jobWay) { var JD = d.jobWay, wn = jw.weapon.elK + '(' + jw.weapon.title + ')', cj = function (a) { var t = a.join(', '), c = t.charCodeAt(t.length - 1) - 0xAC00; return t; };
+        body += '<h4>' + esc(JD.title) + '</h4><p>' + esc(fill(JD.lead, { w: wn, a: jw.pick[0].name, b: jw.pick[1] ? jw.pick[1].name : '' }) + (jw.costly.length ? fill(JD.costly, { c: cj(jw.costly.map(function (x) { return x.name; })) }) : '')) + '</p><ul class="dp-ul">' + jw.jobs.map(function (x) { return '<li><b>' + esc(x.name) + '</b> — ' + esc(fill(JD.item, { w: jw.weapon.elK, verb: x.way.verb })) + '</li>'; }).join('') + '</ul>'; }
+      else body += '<h4>' + esc('주무기와 일에 쓰는 세 가지 힘') + '</h4><p>' + esc(fill(d.career.mixLine, { g3: G[3], g1: G[1], g2: G[2] }) + ' ' + (ck && C2.combo[ck] ? C2.combo[ck] : C2.comboNone)) + '</p>';
     }
     // 기존 직업 분석(엔진 careerProfile)과 맞춰 보기: 일하는 방식 축 · 앞선 직업 분야 · 업무 환경 — 서로 다르면 억지로 맞추지 않고 둘 다 살리는 자리를 제안
     if (P && P.workStyle) {
@@ -264,7 +268,7 @@
         else ax.push(fill(C2.axisDiff[k], { want: ex[k], side: side, v: v, bridge: C2.bridge[k][ex[k]] }));
       });
       var tops = (P.top || []).slice(0, 2).map(function (t) { return t.name; }).filter(Boolean);
-      if (tops.length) ax.push(fill(C2.topLine, { list: tops.join(', '), how: C2.topHow[g] }));
+      if (tops.length) ax.push(fill(C2.topLine, { list: tops.join(', '), how: jw && jw.ok && jw.pick[0] ? jw.pick[0].verb + ' 역할' : C2.topHow[g] }));   // 2026-11-28 직업 판정(무기 × 쓰는 방식)과 같은 방식으로
       var good = P.envSummary && P.envSummary.text && String(P.envSummary.text).replace(/편입니다.$/, '편이에요.').replace(/습니다.$/, '어요.'), bad = P.burdenEnvs && P.burdenEnvs[0] && P.burdenEnvs[0].name;
       if (good) ax.push(bad ? fill(C2.env, { good: good, bad: bad }) : fill(C2.envNoBad, { good: good }));
       if (ax.length) body += '<h4>' + esc('기존 직업 분석과 맞춰 보기') + '</h4><ul class="dp-ul">' + ax.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>';
@@ -443,9 +447,11 @@
   var readyP = null;
   function getJson(url) { return root.fetch(url, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
   function loadDeps() {
-    if (W() && WD()) return Promise.resolve();
+    // 직업 판정(/job-weapon.js)은 직업 DB(/wealth-career-data.js·/wealth-career-jobs.js)가 필요 — 없는 것만 불러온다
     var DOC = root.document; if (!DOC) return Promise.resolve();
-    return ['/weapon-data.js?v=20261128-pk', '/weapon.js?v=20261128-pk'].reduce(function (p, src) { return p.then(function () { return new Promise(function (ok) { var s = DOC.createElement('script'); s.src = src; s.async = false; s.onload = ok; s.onerror = ok; DOC.head.appendChild(s); }); }); }, Promise.resolve());
+    var need = [[!WD(), '/weapon-data.js?v=20261128-jw'], [!W(), '/weapon.js?v=20261128-jw'], [!root.MantraWealthCareerData, '/wealth-career-data.js'], [!(root.MantraWealthCareerData && root.MantraWealthCareerData.JOBS && root.MantraWealthCareerData.JOBS.length), '/wealth-career-jobs.js'], [!root.MantraJobWeapon, '/job-weapon.js?v=20261128-jw']].filter(function (x) { return x[0]; }).map(function (x) { return x[1]; });
+    if (!need.length) return Promise.resolve();
+    return need.reduce(function (p, src) { return p.then(function () { return new Promise(function (ok) { var s = DOC.createElement('script'); s.src = src; s.async = false; s.onload = ok; s.onerror = ok; DOC.head.appendChild(s); }); }); }, Promise.resolve());
   }
   function ready() {
     if (readyP) return readyP;

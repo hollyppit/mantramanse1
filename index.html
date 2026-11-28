@@ -1258,6 +1258,7 @@ table.dt td.gz, table.dt td.num { white-space: nowrap; }
 <script src="aptitude-view.js"></script>
 <script src="weapon-data.js"></script>
 <script src="weapon.js"></script>
+<script src="job-weapon.js?v=20261128-jw"></script>
 <script src="weapon-view.js"></script>
 <script src="report/v2/saju-data.js?v=20261128-pk"></script><script src="report/v2/reading-peak.js?v=20261128-gr"></script><!-- 2026-11-28 전성기 순위: 유료 전성기 장과 같은 계산 -->
 <script src="psych-data.js?v=20261125-p6"></script>
@@ -6624,7 +6625,26 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     };
     return `<section class="card wc-card"><div class="card-h"><div><span class="wc-no">SECTION 02</span><h2>나에게 맞는 업무 환경</h2></div></div><p class="wc-q">“나는 어떤 환경에서 강점을 발휘하는가?”</p>${wcP(r.s2.intro)}${r.s2.axes.map(axis).join('')}${r.s2.cohere.length ? `<div class="wc-kv"><b>앞의 수익 방식과 함께 읽을 점</b>${wcLi(r.s2.cohere)}</div>` : ''}<p class="small muted">${esc((r.s2.note[0] || {}).text || '')}</p></section>`;
   }
+  // 2026-11-28 SECTION 03: 직업 = 무기 × 쓰는 방식(job-weapon.js — 유료 커리어 장과 같은 판정). 판정이 없으면 예전 목록(wcS3Old)
   function wcS3(r) {
+    let jw = null; try { jw = window.MantraJobWeapon ? window.MantraJobWeapon.judge(M, S.ch) : null; } catch (e) { jw = null; }
+    if (!jw || !jw.ok || !jw.jobs.length) return wcS3Old(r);
+    const BAR = { license: '자격·면허 필요/유리', experience: '경력·포트폴리오 중요', open: '자유 진입(경쟁·편차 큼)' }, w = jw.weapon, old = {};
+    (r.s3 && r.s3.jobs || []).forEach(j => { old[j.id || j.name] = j; });
+    const wayTag = (x, n) => `<span class="wc-rk" style="display:inline-grid;margin-right:4px">${n}</span><b>${esc(x.name)}</b> <span class="small muted">${esc(x.tg + ' · ' + x.role)}</span>`;
+    const head = `<div class="wc-hero"><span class="wc-no">직업 = 무기 × 쓰는 방식</span><h3>${esc(w.elH + ' ' + w.title)} <span class="small muted">${esc(w.elK + ' · ' + w.groupName)}</span></h3>` +
+      `<p class="small" style="margin:6px 0 2px"><b>이 무기를 쓰기 좋은 방식</b></p><p style="margin:0">${jw.pick.map((x, i) => wayTag(x, i + 1)).join(' &nbsp; ')}</p>` +
+      (jw.costly.length ? `<p class="small muted" style="margin:6px 0 0">무기는 통하지만 대가가 큰 방식: ${esc(jw.costly.map(x => x.name + '(' + x.tg + ' · ' + x.role + ')').join(', '))}</p>` : '') +
+      `<p class="small muted" style="margin:6px 0 0">방식 순서 = 그 십성 오행의 통합 용신 역할(용신·희신 먼저) → 같으면 업무 방식 축(독립·조직·창작·관리 등)에 가까운 쪽</p></div>`;
+    const job = x => { const j = x.job, o = old[j.id] || old[j.name]; return `<details class="wc-job"><summary><span class="wc-rk">${x.rank}</span><span class="wc-jn"><b>${esc(j.name)}</b><span class="small muted">${esc(w.elH + ' 무기 × ' + x.way.name + '(' + x.way.tg + ')')}</span></span><span class="chip">${esc(BAR[j.barrier] || '')}</span></summary><div class="wc-jb">
+      <div class="wc-kv"><b>추천 이유</b><p>${esc(x.why)}이에요. 이 직업에 쓰이는 기운 중 ${esc(w.elK)} 비중 ${Math.round(x.mat * 100)}%, ${esc(x.way.name)} 성격이 뚜렷해요.</p>${o && o.link ? `<p class="small muted">${esc(o.link.text)}</p>` : ''}</div>
+      <div class="wc-kv"><b>핵심 역량·업무 방식</b><p>${esc(j.how)}</p></div><div class="wc-kv"><b>수익 창출 방식</b><p>${esc(j.income)}</p></div>
+      <div class="wc-kv"><b>주의할 점</b><p>${esc(j.caution)}</p></div>
+      <div class="wc-kv"><b>진입 조건과 경로</b><p class="small">${esc(BAR[j.barrier] || '')}</p>${j.path ? `<p class="small">${esc(j.path)}</p>` : ''}</div>
+      <p class="small muted">명리학적 판단 근거 — 쓰이는 기운: ${esc(Object.keys(j.els || {}).map(k => k + ' ' + Math.round(j.els[k] * 100) + '%').join(' · '))} · 쓰는 방식: ${esc(Object.keys(j._ways || {}).map(k => (window.MantraJobWeapon.WAYS.find(q => q.id === k) || {}).tg).filter(Boolean).join('·'))}</p></div></details>`; };
+    return `<section class="card wc-card"><div class="card-h"><div><span class="wc-no">SECTION 03</span><h2>나에게 맞는 직업과 업종</h2></div></div><p class="wc-q">“나에게 적합한 직업과 업종은 무엇인가?”</p>${head}<div class="wc-jobs">${jw.jobs.map(job).join('')}</div><p class="small muted">${esc((r.s3.reality[0] || {}).text || '')}</p></section>`;
+  }
+  function wcS3Old(r) {
     const envNm = k => (M.CAREER_CONFIG.environments[k] || {}).name || k;
     const job = j => `<details class="wc-job"><summary><span class="wc-rk">${j.rank}</span><span class="wc-jn"><b>${esc(j.name)}</b><span class="small muted">${esc(j.typeRole)} 유형 · ${esc(j.typeName)}</span></span><span class="chip">${esc(j.barrierLabel)}</span></summary><div class="wc-jb">
       <div class="wc-kv"><b>추천 이유</b>${j.link ? `<p>${esc(j.link.text)}</p>` : ''}${j.structures.length ? `<p class="small muted">연결되는 구조: ${esc(j.structures.join(' · '))}</p>` : ''}${j.envMatch.length ? `<p class="small muted">잘 맞는 업무 환경: ${esc(j.envMatch.join(' · '))}</p>` : ''}${j.envGap.length ? `<p class="small muted">다를 수 있는 점: ${j.envGap.map(g => esc(g.axis + ' — 내 성향 ' + g.mine + ' / 이 직무 ' + g.job)).join(' · ')}</p>` : ''}</div>
