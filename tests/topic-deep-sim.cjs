@@ -8,7 +8,7 @@ const store = {}; globalThis.localStorage = { getItem: k => (k in store ? store[
 globalThis.window = globalThis;
 const load = f => vm.runInThisContext(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f });
 load('engine.js'); load('luck-grade.js'); load('luck-element-theme.js');
-['compat-pair.js', 'fengshui-data.js', 'fengshui-engine.js', 'wealth-career-data.js', 'wealth-career-data-2.js', 'wealth-career-data-3.js', 'wealth-career-jobs.js', 'wealth-career.js', 'region-data.js', 'region-reading-data.js', 'region-reading.js', 'wish-spots.js'].forEach(load);
+['compat-pair.js', 'fengshui-data.js', 'fengshui-engine.js', 'wealth-career-data.js', 'wealth-career-data-2.js', 'wealth-career-data-3.js', 'wealth-career-jobs.js', 'wealth-career.js', 'region-data.js', 'region-reading-data.js', 'region-reading.js', 'wish-spots.js', 'weapon-data.js', 'weapon.js', 'job-weapon.js'].forEach(load);
 ['report/v2/saju-data.js', 'report/v2/reading-feature-data-1.js', 'report/v2/reading-feature-data-2.js', 'report/v2/reading-feature.js', 'report/v2/topic-deep.js'].forEach(load);
 const M = globalThis.Manse, R = globalThis.ReportV2, TD = R.TopicDeep, RF = R.ReadingFeature;
 const fails = []; const ok = (c, m) => { if (!c && fails.length < 30) fails.push(m); };
@@ -75,9 +75,9 @@ Object.keys(nullCount).forEach(k => ok(false, `그려지지 않은 블록 ${k} $
   store['mantra-space-v1'] = JSON.stringify({ home: [{ name: '우리 집', facing: 180, built: 2005, form: {}, hazards: [] }] });
   o = TD.render({ custom: 'td:house' }, H, 'timeline_remedy_04'); ok(/운 건물/.test(o) && /향 /.test(o), '집 정보 있음: 현공 판정');
   delete store['mantra-space-v1']; }
-// 8 직업 TOP 10 = wealth-career 결과 순서
-{ const H = mk(1992, 6, 23, 1, 'M'), wc = globalThis.MantraWealthCareer.build(M, H.ch, {}), o = TD.render({ custom: 'td:jobs', n: 10 }, H, 'timeline_career_01');
-  const names = wc.s3.jobs.slice(0, 3).map(j => j.name); ok(names.every((n, i) => o.indexOf((i + 1) + '순위</small><h4>' + n) >= 0), '직업 순위가 엔진 순서와 같음 ' + names.join(',')); }
+// 8 직업 TOP 10 = 직업 = 무기 × 쓰는 방식(job-weapon.js) 순서(2026-11-28, 주무기 미확정이면 wealth-career 순서)
+{ const H = mk(1992, 6, 23, 1, 'M'), wc = globalThis.MantraWealthCareer.build(M, H.ch, {}), jw = globalThis.MantraJobWeapon.judge(M, H.ch, { n: 10 }), o = TD.render({ custom: 'td:jobs', n: 10 }, H, 'timeline_career_01');
+  const names = (jw && jw.ok && jw.jobs.length ? jw.jobs : wc.s3.jobs).slice(0, 3).map(j => j.name); ok(names.every((n, i) => o.indexOf((i + 1) + '순위</small><h4>' + n) >= 0), '직업 순위가 엔진 순서와 같음 ' + names.join(',')); }
 // 9 같은 입력 → 같은 결과
 { const a = mk(1985, 3, 14, 9, 'F'), b = mk(1985, 3, 14, 9, 'F'); parts.forEach(([id, p]) => ok(TD.render(p, a, id) === TD.render(p, b, id), '결정론 ' + id + ' ' + p.custom)); }
 // 10 reading-feature 연결: Deep 이 없으면 build 는 null(기존 동작), render 경로는 SPEC 에서 td: 조각만 처리

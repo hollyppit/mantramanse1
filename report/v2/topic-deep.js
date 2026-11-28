@@ -30,7 +30,7 @@
   // ── 스위치 ──
   var on = false, ready = false, rev = 0, waiters = [];
   function flagLocal() { try { var f = root.MANTRA_FLAGS; if (f && f.topicDeep === true) return true; var h = root.location && root.location.hostname || ''; if (/^(localhost|127\.0\.0\.1)$/.test(h) || /^[a-z0-9][a-z0-9-]*\.mantramanse\.pages\.dev$/i.test(h)) return /[?&]mantraFlags=[A-Za-z,]*\btopicDeep\b/.test(root.location.search || ''); } catch (e) { } return false; }
-  var DEPS = ['/luck-grade.js?v=20261125-strict', '/compat-pair.js', '/fengshui-data.js', '/fengshui-engine.js', '/wealth-career-data.js', '/wealth-career-data-2.js', '/wealth-career-data-3.js', '/wealth-career-jobs.js', '/wealth-career.js', '/region-data.js', '/region-reading-data.js', '/region-reading.js', '/wish-spots.js'];
+  var DEPS = ['/luck-grade.js?v=20261125-strict', '/compat-pair.js', '/fengshui-data.js', '/fengshui-engine.js', '/wealth-career-data.js', '/wealth-career-data-2.js', '/wealth-career-data-3.js', '/wealth-career-jobs.js', '/wealth-career.js', '/region-data.js', '/region-reading-data.js', '/region-reading.js', '/wish-spots.js', '/weapon-data.js?v=20261128-jw', '/weapon.js?v=20261128-jw', '/job-weapon.js?v=20261128-jw'];   // 마지막 셋: 직업 = 무기 × 쓰는 방식(2026-11-28)
   var spots = null;
   function loadScripts() {
     return DEPS.reduce(function (p, src) { return p.then(function () { return new Promise(function (ok) { var s = DOC.createElement('script'); s.src = src; s.async = false; s.onload = ok; s.onerror = ok; DOC.head.appendChild(s); }); }); }, Promise.resolve());
@@ -106,7 +106,20 @@
     }).join('');
     return box('나에게 맞는 돈 버는 방식 순위', who(H) + ' 원국의 십성 힘과 구조(식신생재·살인상생 등)를 겹쳐 수익 유형 ' + rows.length + '가지를 점수로 비교했어요.', body);
   }
+  // 직업 = 무기 × 쓰는 방식(/job-weapon.js — 만세력 특기·적성 SECTION 03·커리어 주무기 블록과 같은 판정). 주무기가 없거나 미확정이면 null
+  function jwOf(H, n) { var J = root.MantraJobWeapon; if (!J || !H.M || !H.ch) return null; var k = '__jw' + (n || 6); if (H[k] !== undefined) return H[k]; var r = null; try { r = J.judge(H.M, H.ch, { n: n || 6 }); } catch (e) { r = null; } H[k] = r && r.ok && r.jobs.length ? r : null; return H[k]; }
+  function jwLead(jw) { return '타고난 무기 ' + jw.weapon.elK + '(' + jw.weapon.title + ')' + (/[목금]/.test(jw.weapon.elK) ? '을' : '를') + ' ① ' + jw.pick[0].name + (jw.pick[1] ? ' ② ' + jw.pick[1].name : '') + ' 방식으로 쓰는 직업을 골랐어요(만세력 특기·적성 ‘나에게 맞는 직업과 업종’과 같은 계산).'; }
+  function jwBrief(H) {
+    var jw = jwOf(H, 4); if (!jw) return null;
+    var body = '<ol class="td-ol">' + jw.jobs.map(function (x) { return '<li><b>' + esc(x.name) + '</b> <span class="td-mut">' + esc(jw.weapon.elK + ' 무기 × ' + x.way.name) + '</span></li>'; }).join('') + '</ol>';
+    return box('무기와 쓰는 방식으로 본 맞는 일', '같은 재능도 가르치는 사람, 만드는 사람, 파는 사람으로 갈려요. ' + who(H) + ' 사주는 ' + jw.weapon.elK + '(' + jw.weapon.title + ')라는 무기를 ' + jw.pick.map(function (p) { return p.name; }).join('·') + ' 쪽으로 쓸 때 힘이 덜 들어요. 자세한 직업 순위는 커리어운 ‘나는 어떤 일을 해야 잘할까?’에 있어요.', body);
+  }
   function jobs(H, n) {
+    var jw = jwOf(H, n || 10);
+    if (jw) { var BR0 = { license: '자격·면허 필요', experience: '경력·포트폴리오 필요', open: '자유 진입' };
+      var bodyJ = jw.jobs.map(function (x) { var j = x.job, why = [x.why + '이에요.', j.how ? '하는 일: ' + j.how : '', j.income ? '버는 구조: ' + j.income : '', j.caution ? '조심할 점: ' + j.caution : ''].filter(Boolean);
+        return '<section class="dp-embed dp dp-job"><small class="dp-rank">' + x.rank + '순위</small><h4>' + esc(j.name) + '</h4><p class="td-mut">' + esc([jw.weapon.elK + ' 무기 × ' + x.way.name, BR0[j.barrier] || ''].filter(Boolean).join(' · ')) + '</p><ul class="dp-ul">' + why.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>' + (j.path ? '<p class="td-mut">진입 경로: ' + esc(j.path) + '</p>' : '') + '</section>'; }).join('');
+      return box('나에게 맞는 직업 TOP ' + jw.jobs.length, jwLead(jw), bodyJ + (jw.costly.length ? '<p class="td-mut">' + esc(jw.costly.map(function (x) { return x.name; }).join(', ') + ' 쪽은 무기는 통하지만 대가가 커서 순위에서 내렸어요.') + '</p>' : '') + '<p class="td-foot">명리상 맞는 구조와 실제 진입 가능성은 별개입니다. 자격 요건은 시행 기관에서 최신 정보를 확인하세요.</p>'); }
     var wc = wcOf(H); if (!wc || !wc.s3 || !wc.s3.jobs || !wc.s3.jobs.length) return null;
     var list = wc.s3.jobs.slice(0, n || 10), BR = { license: '자격·면허 필요', experience: '경력·포트폴리오 필요', open: '자유 진입' };
     var body = list.map(function (j, i) {
@@ -132,11 +145,13 @@
   }
   function industry(H) {
     var FD = root.MantraFengshuiData; if (!FD || !FD.INDUSTRY || !H.ch) return null;
-    var roles = rolesOf(H.ch), rows = FD.INDUSTRY.map(function (x, i) { var a = ROLE_RANK[roles[x.el]], b = ROLE_RANK[roles[x.sub]]; return { x: x, i: i, v: Math.round(20 + 15 * (a == null ? 2 : a) + 5 * (b == null ? 2 : b)), r1: roles[x.el], r2: roles[x.sub] }; }).sort(function (a, b) { return b.v - a.v || a.i - b.i; });
-    var row = function (r, n, label) { return '<li><b>' + label + ' ' + esc(r.x.name) + '</b> <span class="td-sc">' + r.v + '점</span><br><small>주 기운 ' + EL[r.x.el] + EL_HJ[r.x.el] + '(이 사주에서 ' + esc(r.r1 || '-') + ') · 보조 ' + EL[r.x.sub] + EL_HJ[r.x.sub] + '(' + esc(r.r2 || '-') + ')</small><br>' + esc(r.x.note || '') + '</li>'; };
+    // 2026-11-28 주무기 오행(직업 = 무기 × 쓰는 방식의 '재료')이 업종의 주 기운이면 +10, 보조 기운이면 +5
+    var jwI = jwOf(H, 6), wEl = jwI ? jwI.weapon.el : null;
+    var roles = rolesOf(H.ch), rows = FD.INDUSTRY.map(function (x, i) { var a = ROLE_RANK[roles[x.el]], b = ROLE_RANK[roles[x.sub]], wb = wEl == null ? 0 : x.el === wEl ? 10 : x.sub === wEl ? 5 : 0; return { x: x, i: i, v: Math.round(20 + 15 * (a == null ? 2 : a) + 5 * (b == null ? 2 : b)) + wb, wb: wb, r1: roles[x.el], r2: roles[x.sub] }; }).sort(function (a, b) { return b.v - a.v || a.i - b.i; });
+    var row = function (r, n, label) { return '<li><b>' + label + ' ' + esc(r.x.name) + '</b> <span class="td-sc">' + r.v + '점</span><br><small>주 기운 ' + EL[r.x.el] + EL_HJ[r.x.el] + '(이 사주에서 ' + esc(r.r1 || '-') + ') · 보조 ' + EL[r.x.sub] + EL_HJ[r.x.sub] + '(' + esc(r.r2 || '-') + ')' + (r.wb ? ' · 주무기 오행 +' + r.wb : '') + '</small><br>' + esc(r.x.note || '') + '</li>'; };
     var body = '<h4 class="td-h">잘 맞는 업종</h4><ol class="td-ol">' + rows.slice(0, 4).map(function (r, n) { return row(r, n, (n + 1) + '순위'); }).join('') + '</ol>' +
       '<h4 class="td-h">운영 방식으로 보완이 필요한 업종</h4><ul class="td-ol">' + rows.slice(-3).reverse().map(function (r) { return row(r, 0, ''); }).join('') + '</ul>';
-    return box('내 사주와 맞는 업종 순위', '업종마다 주·보조 오행을 정하고, 그 기운이 ' + who(H) + ' 사주에서 용신·희신인지 기신·구신인지로 순위를 매겼어요(만세력 ‘공간·명당 → 사업장’과 같은 기준).', body + '<p class="td-foot">업종 오행 분류는 전통 분류에 따른 참고용이며, 실제 사업성은 상권·시장 조사가 더 중요합니다.</p>');
+    return box('내 사주와 맞는 업종 순위', '업종마다 주·보조 오행을 정하고, 그 기운이 ' + who(H) + ' 사주에서 용신·희신인지 기신·구신인지로 순위를 매겼어요(만세력 ‘공간·명당 → 사업장’과 같은 기준).' + (wEl != null ? ' 여기에 타고난 무기 ' + EL[wEl] + '(' + EL_HJ[wEl] + ')' + (/[목금]/.test(EL[wEl]) ? '이' : '가') + ' 주 기운인 업종은 10점, 보조 기운인 업종은 5점을 더했어요.' : ''), body + '<p class="td-foot">업종 오행 분류는 전통 분류에 따른 참고용이며, 실제 사업성은 상권·시장 조사가 더 중요합니다.</p>');
   }
 
   /* ③ 궁합: 만세력 ‘궁합’ 탭에 저장한 상대(이 기기 localStorage)를 그대로 쓰고, 여기서 추가하면 만세력에도 보인다. */
@@ -231,7 +246,7 @@
   var KINDS = {
     'td:sub': function (H, p) { return subTiming(H, p.key, p.scope || 'year'); }, 'td:income': income, 'td:jobs': function (H, p) { return jobs(H, p.n); }, 'td:env': env, 'td:weak': weak, 'td:industry': industry,
     'td:compat': function (H, p, id) { return compat(H, p.rel, id); }, 'td:compatRank': function (H, p, id) { return compatRank(H, p.rel, id); },
-    'td:dirs': function (H, p) { return dirs(H, p.kind); }, 'td:regions': regions, 'td:house': house, 'td:wish': function (H, p) { return wish(H, p.wish); },
+    'td:jw': function (H) { return jwBrief(H); }, 'td:dirs': function (H, p) { return dirs(H, p.kind); }, 'td:regions': regions, 'td:house': house, 'td:wish': function (H, p) { return wish(H, p.wish); },
   };
   var PLAN = {
     timeline_wealth_04: ['월급형·사업형 판단 근거', [{ custom: 'td:income' }, { custom: 'td:sub', key: 'business' }]],
@@ -241,6 +256,7 @@
     timeline_wealth_12: ['재산을 키우는 시기 전략', [{ custom: 'td:sub', key: 'estate' }]],
     timeline_wealth_13: ['재물로 엮이는 사람과의 궁합', [{ custom: 'td:compatRank', rel: 'work' }]],
     timeline_wealth_15: ['재물 명당과 사업장 방향', [{ custom: 'td:wish', wish: 'wealth' }, { custom: 'td:dirs', kind: 'biz' }]],
+    timeline_self_26: [null, [{ custom: 'td:jw' }]],   // 2026-11-28 종합 '타고난 강점과 맞는 일'에 무기 × 쓰는 방식 요약
     timeline_career_01: [null, [{ custom: 'td:jobs', n: 10 }]],
     timeline_career_02: ['돈이 되는 재능 순위', [{ custom: 'td:income' }]],
     timeline_career_03: ['직장·사업 판단 근거', [{ custom: 'td:env' }, { custom: 'td:sub', key: 'job' }]],
