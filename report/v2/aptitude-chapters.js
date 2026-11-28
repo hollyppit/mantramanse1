@@ -13,7 +13,7 @@
 (function (root) {
   'use strict';
   var R = root.ReportV2 = root.ReportV2 || {};
-  var VERSION = 'aptitude-chapters-20261126-1';   // 2026-11-26 특기 결·세부 분야 8·활동 방식 7축 반영
+  var VERSION = 'aptitude-chapters-20261129-jw';   // 2026-11-26 특기 결·세부 분야 8·활동 방식 7축 반영
   var IDS = { self: 'timeline_self_talent', work: 'timeline_career_talent', rest: 'timeline_career_recharge' };
   var TITLES = { timeline_self_talent: '내 손이 먼저 가는 일 — 특기와 끌리는 활동', timeline_career_talent: '내 특기가 일에서 무기가 되는 방식', timeline_career_recharge: '일 밖에서 날을 세우는 법 — 재충전과 사이드 프로젝트' };
   var TOPIC = { timeline_self_talent: 'self', timeline_career_talent: 'career', timeline_career_recharge: 'career' };
@@ -127,6 +127,9 @@
       return same ? m.same : m.cross.replace('{work}', p.name).replace('{apt}', aptSide);
     }).filter(Boolean).slice(0, 2);
     var y1w = typeOf(t1) && D.WORK_TYPE[typeOf(t1).top.id];   // 2026-11-26: 1위 결의 역할을 실천 칸에
+    // 2026-11-29 특기 × 쓰는 방식: 방식 순위는 /job-weapon.js(주무기 직업 판정과 같은 기준). 모듈이 없거나 주무기 미확정이면 생략
+    var jwm = root.MantraJobWeapon, jw = null; try { jw = jwm ? jwm.judge(M, ch, { n: 3 }) : null; } catch (e) { jw = null; }
+    var twLines = jw && jw.ok && jw.pick.length >= 2 && D.TALENT_WAY && D.TALENT_WAY[t1.id] ? [(C.kid ? D.TALENT_WAY_KID : D.TALENT_WAY_LEAD).replace('{a}', jw.pick[0].name).replace('{b}', jw.pick[1].name), t1.name + ' — ' + D.TALENT_WAY[t1.id][jw.pick[0].id] + ' ' + D.TALENT_WAY[t1.id][jw.pick[1].id].replace(/^(S+) 쪽으로 쓰면/, '$1 쪽이면')] : [];
     var role = function (t) { var w = D.WORK[t.id], y = typeOf(t), wt = y && D.WORK_TYPE[y.top.id]; return (wt ? [C.kid ? wt.kidRole : wt.role] : []).concat(C.kid ? w.kidRoles : w.roles).join(', '); };
     function typeWork(t) { var y = typeOf(t), wt = y && D.WORK_TYPE[y.top.id]; if (!wt) return ''; return '그중에서도 ' + y.top.name + ' 결이 앞서요' + (y.sec ? '(' + y.sec.name + ' 결도 비슷)' : '') + '. ' + (C.kid ? wt.kid : wt.work); }
     var core = {
@@ -136,7 +139,7 @@
         C.me + '에게 먼저 보이는 특기는 ' + ts.map(function (t) { return t.name + '(' + t.levelK + ')'; }).join(', ') + '이에요. ' + W1.use,
         typeWork(t1),
         t2 ? t2.name + ' 쪽에서는 — ' + D.WORK[t2.id].use + (typeWork(t2) ? ' ' + typeWork(t2) : '') : '',
-      ].concat(top.length ? ['직업 적성에서 강점 활용 분야로 나온 ' + J.과(top.map(function (c) { return c.name + '(조화도 ' + c.score + ')'; }).join(', ')) + ' 특기를 엮으면 이렇게 읽혀요.'].concat(combo).concat([combo2]) : [])),
+      ].concat(top.length ? ['직업 적성에서 강점 활용 분야로 나온 ' + J.과(top.map(function (c) { return c.name + '(조화도 ' + c.score + ')'; }).join(', ')) + ' 특기를 엮으면 이렇게 읽혀요.'].concat(combo).concat([combo2]) : []).concat(twLines)),
       strength: join(ts.map(function (t) { var w = D.WORK[t.id]; return t.name + ' — 맞는 역할: ' + role(t) + '. ' + (C.kid ? w.kidProof : w.proof); })),
       risk: join(ts.slice(0, 2).map(function (t) { return t.name + ' — ' + D.WORK[t.id].trap; }).concat(match)),
       reinforce: join(ts.map(function (t) { return t.name + ' 키우기 — ' + D.WORK[t.id].grow; })),
@@ -147,6 +150,7 @@
         '특기 5영역: ' + C.r.talents.map(function (t) { return t.name + ' ' + (t.levelK || '근거 부족'); }).join(' · ') + '.',
         '앞선 특기의 결: ' + ts.map(function (t) { var y = typeOf(t); return y ? t.name + ' — ' + y.top.name + '(' + y.top.basis.map(function (b) { return b.label; }).slice(0, 2).join(', ') + ')' : ''; }).filter(Boolean).join(' · ') + '.',
         top.length ? '직업 강점이 잘 쓰이는 분야(100점에 가까울수록 잘 맞음): ' + top.map(function (c) { return c.name + ' ' + c.score; }).join(' · ') + '.' : '',
+        jw && jw.ok ? '쓰는 방식 순서(내 사주에 득이 되는 기운 순): ' + jw.ways.map(function (x) { return x.name + '(' + x.role + ')'; }).join(' · ') + '.' : '',
         ps.length ? '일하는 방식(양쪽 합 100%): ' + ps.slice(0, 3).map(function (p) { return p.name + ' ' + p.v + '%'; }).join(' · ') + '.' : '',
         '특기는 만세력 특기·적성 탭, 강점 분야는 커리어 장들과 같은 계산이에요. ' + D.NOTE,
       ]),

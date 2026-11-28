@@ -7,7 +7,7 @@
 //  · 엔진 결과 불변 · 같은 명식 같은 결과
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert/strict');
 const root = path.join(__dirname, '..'), N = +process.argv[2] || 300;
-const FILES = ['engine.js', 'gyeok-structure.js', 'wealth-career-data.js', 'wealth-career-data-2.js', 'wealth-career-data-3.js', 'wealth-career-jobs.js', 'wealth-career.js', 'element-strategy.js', 'aptitude-data.js', 'aptitude.js', 'report/v2/aptitude-chapters-data.js', 'report/v2/aptitude-chapters.js'];
+const FILES = ['engine.js', 'gyeok-structure.js', 'wealth-career-data.js', 'wealth-career-data-2.js', 'wealth-career-data-3.js', 'wealth-career-jobs.js', 'wealth-career.js', 'element-strategy.js', 'luck-grade.js', 'ten-god-roles.js', 'weapon-data.js', 'weapon.js', 'job-weapon.js', 'aptitude-data.js', 'aptitude.js', 'report/v2/aptitude-chapters-data.js', 'report/v2/aptitude-chapters.js'];
 const c = { console }; c.window = c; vm.createContext(c); FILES.forEach(f => vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), c, { filename: f }));
 const M = c.Manse, A = c.MantraAptitude, AC = c.ReportV2.AptChapters, D = c.ReportV2.AptChaptersData, J = x => JSON.stringify(x);
 const BAN = /반드시|무조건|성공합니다|성공할 거예요|대박|보장|확정|틀림없|천재|재능이 (뛰어|없)|실력이 (뛰어|부족)|돈을 법니다|수익이 납니다|월 \d+만|건강해|부상|진단|undefined|NaN|null|\{a\}|\{b\}|\{work\}|\{apt\}/;
@@ -16,6 +16,8 @@ const KEYS = ['title', 'reality', 'strength', 'risk', 'reinforce', 'practice', '
 // 문안 파일 전체 금지 표현
 (function scan(o, p) { if (typeof o === 'string') { assert.ok(!/반드시|무조건|성공합니다|대박|보장|천재|진단|부상/.test(o), '문안 금지 표현 ' + p + ': ' + o); return; } if (o && typeof o === 'object') Object.keys(o).forEach(k => scan(o[k], p + '.' + k)); })(D, 'DATA');
 assert.equal(Object.keys(D.WORK).sort().join(), 'body,craft,expr,strat,study', '특기 5영역 문안');
+// 2026-11-29 특기 × 쓰는 방식: 특기 5 × 방식 5 문장이 모두 있고 금지 표현 없음
+Object.keys(D.WORK).forEach(k => { assert.equal(Object.keys(D.TALENT_WAY[k] || {}).sort().join(), 'make,self,sell,teach,duty'.split(',').sort().join(), 'TALENT_WAY ' + k); });
 Object.keys(D.WORK).forEach(k => { const w = D.WORK[k]; ['use', 'proof', 'kidProof', 'trap', 'grow', 'weapon'].forEach(f => assert.ok(w[f], k + '.' + f)); assert.equal(w.roles.length, 3); assert.equal(w.kidRoles.length, 3); assert.equal(Object.keys(D.COMBO_TAIL[k]).sort().join(), 'make,people,system,think', k + ' 무대 유형 4개'); });
 
 // 재물 블록 문안: 돈 구조 = 부업 세부 분야(2026-11-26 17개), 비용 유형 = 세부 분야 48개 전부
