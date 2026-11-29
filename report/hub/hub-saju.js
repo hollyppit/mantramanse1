@@ -46,7 +46,7 @@
   H.route('input', function (q, ctx) {
     var next = NEXT_NAME[q.next] ? q.next : 'my', has = P.has(), s = P.get() || {}, y = new Date().getFullYear();
     H.engine().catch(function () { }); // 미리 불러 둔다
-    var sy = +s.year || 1990, sm = +s.month || 1, sd = +s.day || 1, g = s.gender === 'M' ? 'M' : s.gender === 'F' ? 'F' : '', minY = 1900;
+    var sy = +s.year || 1990, sm = +s.month || 1, sd = +s.day || 1, g = s.gender === 'M' ? 'M' : s.gender === 'F' ? 'F' : '', minY = 1000;   // 2026-11-29 엔진 지원 범위 1000년부터(engine.js MIN_Y)
     var el = H.view('<section class="hero" style="text-align:left;padding-bottom:0"><p class="kick">BIRTH</p><h1 class="h1">' + (q.next && NEXT_NAME[q.next] ? esc(NEXT_NAME[q.next]) + ' 콘텐츠를 보려면<br>태어난 순간이 필요해요' : '당신이 태어난<br>순간을 알려주세요') + '</h1><p class="sub">한 번만 입력하면 다른 콘텐츠에서도 그대로 쓰입니다.<br>입력한 정보는 이 기기 안에서만 계산되고 서버로 보내지 않습니다.</p></section>' +
       '<form class="form" id="sf" novalidate autocomplete="off">' +
       '<label class="f"><span>이름 (선택)</span><input type="text" name="name" maxlength="20" autocomplete="off" value="' + esc(s.name || '') + '"></label>' +

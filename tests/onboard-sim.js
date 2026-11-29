@@ -68,7 +68,7 @@ ok(!v({ year: 1990, month: 2, day: 30 }).ok && /없습니다/.test(v({ year: 199
 ok(!v({ year: 1991, month: 2, day: 29 }).ok && v({ year: 1992, month: 2, day: 29 }).ok, '윤년 처리');
 ok(!v({ year: 1990, month: 4, day: 31 }).ok, '4월 31일 거부');
 ok(!v({ year: '', month: 1, day: 1 }).ok, '빈 값');
-ok(!v({ year: 1850, month: 1, day: 1 }).ok, '범위 밖 연도');
+ok(!v({ year: 999, month: 1, day: 1 }).ok, '범위 밖 연도(엔진 1000~2100년, 2026-11-29)'); ok(v({ year: 1850, month: 1, day: 1 }).ok && v({ year: 1500, month: 2, day: 29 }).ok && !v({ year: 1582, month: 10, day: 10 }).ok, '1900년 이전·율리우스력 날짜');
 ok(!v({ year: new Date().getFullYear() + 1, month: 1, day: 1 }).ok, '미래 날짜 거부');
 // 음력·윤달: 2020년 윤4월 존재 / 2021년 윤달 없음
 const lv = (y, mo, d, leap) => v({ calendar: 'lunar', year: y, month: mo, day: d, leap });

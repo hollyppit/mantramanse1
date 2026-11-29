@@ -320,7 +320,7 @@
         if (s.field === 'date') {
           var y = new Date().getFullYear();
           return '<div class="f seg" role="radiogroup" aria-label="달력"><span>달력</span><label><input type="radio" name="cal" value="solar"' + (d.calendar === 'solar' ? ' checked' : '') + '><i>양력</i></label><label><input type="radio" name="cal" value="lunar"' + (d.calendar === 'lunar' ? ' checked' : '') + '><i>음력</i></label></div>' +
-            '<div class="f row3"><span>생년월일</span><select id="fY" aria-label="년">' + opt(1900, y, d.year, '년', '년', true) + '</select><select id="fM" aria-label="월">' + opt(1, 12, d.month, '월', '월') + '</select><select id="fD" aria-label="일">' + opt(1, 31, d.day, '일', '일') + '</select></div>' +
+            '<div class="f row3"><span>생년월일</span><select id="fY" aria-label="년">' + opt(1000, y, d.year, '년', '년', true) + '</select><select id="fM" aria-label="월">' + opt(1, 12, d.month, '월', '월') + '</select><select id="fD" aria-label="일">' + opt(1, 31, d.day, '일', '일') + '</select></div>' +
             '<label class="chk ob-leap" id="fLeapW"' + (leapAsk(d) ? '' : ' hidden') + '><input type="checkbox" id="fLeap"' + (d.leap ? ' checked' : '') + '><i id="fLeapT">' + esc(leapText(d)) + '</i></label>' +
             '<label class="f"><span>빠른 입력 (예: 19900315)</span><input type="text" id="fQuick" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="숫자 8자리"></label>';
         }

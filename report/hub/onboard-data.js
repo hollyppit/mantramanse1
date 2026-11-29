@@ -328,6 +328,8 @@
       if (!M) return { ok: false, msg: '계산 엔진을 불러오는 중입니다.' };
       try { var s = M.lunarToSolar(y, m, dd, !!d.leap); return { ok: true, solar: { y: s[0] != null ? s[0] : s.y, m: s[1] != null ? s[1] : s.m, d: s[2] != null ? s[2] : s.d } }; } catch (e) { return { ok: false, msg: (e && e.message) || '존재하지 않는 음력 날짜입니다.' }; }
     }
+    // 1582-10-15 이전 양력은 율리우스력(엔진 기준, 2026-11-29) — 엔진으로 날짜가 있는지 확인한다
+    if (M && M.isJulianDate && (M.isJulianDate(y, m, dd) || (y === 1582 && m === 10))) { try { M.solarToLunar(y, m, dd); } catch (e) { return { ok: false, msg: y === 1582 && m === 10 && dd > 4 && dd < 15 ? '1582년 10월 5~14일은 달력 개정으로 없는 날짜입니다.' : y + '년 ' + m + '월에는 ' + dd + '일이 없습니다.' }; } return { ok: true, solar: { y: y, m: m, d: dd } }; }
     var dt = new Date(Date.UTC(y, m - 1, dd));
     if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== dd) return { ok: false, msg: y + '년 ' + m + '월에는 ' + dd + '일이 없습니다.' };
     if (dt.getTime() > Date.now() + 86400000) return { ok: false, msg: '태어난 날이 오늘보다 뒤입니다. 날짜를 확인해 주세요.' };

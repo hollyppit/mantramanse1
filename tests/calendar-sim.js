@@ -15,14 +15,18 @@ console.log('1. 24절기 vs 태양 시황경 (허용 오차 20분 — 기준식 
   const lon = jd => { const T = (jd - 2451545) / 36525, L0 = 280.46646 + 36000.76983 * T, Mm = 357.52911 + 35999.05029 * T,
     C = (1.914602 - 0.004817 * T) * Math.sin(Mm * rad) + (0.019993 - 0.000101 * T) * Math.sin(2 * Mm * rad) + 0.000289 * Math.sin(3 * Mm * rad);
     return (((L0 + C - 0.00569 - 0.00478 * Math.sin((125.04 - 1934.136 * T) * rad)) % 360) + 360) % 360; };
-  let worst = 0, n = 0;
+  // 2026-11-29: 1900년 이전(999~1899)도 검사. 이 기준식은 ΔT(지구 자전 지연, 1000년 무렵 약 26분)와 장기 정밀 항이 없어
+  //   옛날일수록 실제(astronomy-engine, 1900~2100 기존 표와 0분 일치) 값과 벌어진다 → 1900년 이전 허용 오차 = 20 + 0.1×(1900−연도)분
+  let worst = 0, n = 0, worstOld = 0, nOld = 0;
   for (let y = M.MIN_Y; y <= M.MAX_Y; y++) (M.termsOf(y) || []).forEach((t, i) => {
     const tgt = (285 + 15 * i) % 360; let lo = t - 3 * 864e5, hi = t + 3 * 864e5;
     const f = ms => { let d = lon(ms / 864e5 + 2440587.5) - tgt; return d > 180 ? d - 360 : d < -180 ? d + 360 : d; };
     for (let k = 0; k < 45; k++) { const m = (lo + hi) / 2; if (f(m) < 0) lo = m; else hi = m; }
-    worst = Math.max(worst, Math.abs(t - (lo + hi) / 2) / 6e4); n++;
+    const dm = Math.abs(t - (lo + hi) / 2) / 6e4;
+    if (y >= 1900) { worst = Math.max(worst, dm); n++; } else { worstOld = Math.max(worstOld, dm - 0.1 * (1900 - y)); nOld++; }
   });
-  console.log(`   ${n}개 · 최대 차이 ${worst.toFixed(1)}분`); ok(worst < 20, '절기 시각 오차가 큼');
+  console.log(`   1900~: ${n}개 · 최대 차이 ${worst.toFixed(1)}분 / 1900 이전: ${nOld}개 · (차이 − 시대 보정) 최대 ${worstOld.toFixed(1)}분`); ok(worst < 20, '절기 시각 오차가 큼'); ok(worstOld < 20, '1900년 이전 절기 시각 오차가 큼');
+  ok(M.MIN_Y === 1000 && M.MAX_Y === 2100, '지원 범위 1000~2100');
 }
 console.log('2. 음력 표: 연속성·왕복·알려진 설날');
 {

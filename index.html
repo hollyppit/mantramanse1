@@ -5577,7 +5577,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     if (!S.editing) return '';
     const i = S.inp;
     return `<form class="card form" id="form" autocomplete="off">
-      <div class="card-h"><h2>출생 정보</h2><span class="note">${M.MIN_Y}~${M.MAX_Y - 1}년 · 국내·해외 출생지</span></div>
+      <div class="card-h"><h2>출생 정보</h2><span class="note">${M.MIN_Y}~${M.MAX_Y - 1}년 · 국내·해외 출생지 · 1582년 10월 15일 이전 양력은 율리우스력</span></div>
       ${profChips()}
       <div class="frow">
         <label class="field"><span>이름 (선택)</span><input id="f-name" value="${esc(i.name)}" maxlength="20" placeholder="표시용"></label>
