@@ -7033,10 +7033,19 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     </section>`;
   }
   // 오행 비율 보정 바로 켜고 끄기(2026-11-29): 입력 '계산 기준 설정'의 두 선택과 같은 값(S.inp.combinationMode·climatePalaceMode)
+  // 궁성 4단계 보기(2026-11-29, 만세력 표시 전용 — 판정은 기존 기준). 엔진 PALACE_CFG.mode 를 잠깐 바꿔 오행 비율만 다시 센다
+  const ohP4 = () => { try { return localStorage.getItem('mantra-oh-p4') === '1'; } catch (e) { return false; } };
+  function ohDisplayCh(ch) {
+    if (!ohP4() || !M.PALACE_CFG || !M.elementWeights || (ch.weights.adjustments && ch.weights.adjustments.options.climatePalaceMode === 'off')) return ch;
+    const prev = M.PALACE_CFG.mode; let w = null;
+    try { M.PALACE_CFG.mode = 'four'; w = M.elementWeights(ch, ch.model); } catch (e) { w = null; } finally { M.PALACE_CFG.mode = prev; }
+    return w ? Object.assign({}, ch, { weights: w, __p4: true }) : ch;
+  }
   function ohAdjToggles(ch) {
     const o = (ch.weights.adjustments && ch.weights.adjustments.options) || {}, n = ((ch.weights.adjustments && ch.weights.adjustments.combinations) || []).filter(r => r.applied).length;
     const box = (id, on, label, help) => `<span class="oh-adj"><label><input type="checkbox" id="${id}" ${on ? 'checked' : ''}> ${label}</label><details class="oh-help"><summary aria-label="설명 보기">?</summary><div>${help}</div></details></span>`;
     return `<div class="oh-adjs">${box('oh-comb', o.combinationMode !== 'off', '합에 따른 오행 변화 적용' + (o.combinationMode !== 'off' ? ` <small class="muted">(성립 ${n}개)</small>` : ''), '천간합·지지합 등 주요한 합이 성립하면, 합에 참여한 글자의 오행 일부를 합으로 바뀌는 오행으로 옮겨 계산합니다. 성립 여부는 월령의 지원과 글자가 붙어 있는지로 판정합니다. 끄면 글자 본래의 오행 그대로 셉니다. 원국 탭 「원국 계산 기준」에서 적용 전후와 근거를 볼 수 있습니다.')}
+      ${o.climatePalaceMode !== 'off' ? box('oh-p4', ohP4(), '궁성 4단계로 보기', '월지 1.2 · 일지 1.1 · 시지·년지 1.0 · 천간 0.9로 나눠 센 오행 비율입니다. 강약·용신 판정은 바뀌지 않습니다.') : ''}
       ${box('oh-cp', o.climatePalaceMode !== 'off', '조후와 궁성 보정값 적용', '<b>궁성 보정</b> — 자리에 따라 힘을 다르게 셉니다. 월주·일주는 1.1배, 연주·시주는 0.9배입니다.<br><b>조후 보정</b> — 사주가 덥고 차고 마르고 습한 정도(한난조습)에 따라 오행 비율을 최대 ±15% 조정합니다. 예를 들어 더운 사주에서는 수 기운의 몫을 조금 키우고 화 기운의 몫을 조금 줄입니다.<br>끄면 모든 자리를 같은 무게로, 계절 보정 없이 셉니다.')}</div>`;
   }
   function renderOhaeng() {
@@ -7048,8 +7057,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     <section class="card">
       <div class="card-h"><h2>${term('오행 비율')}</h2>${seg('model', models.map(([k, m]) => [k, m.name]), ch.model)}</div>
       ${ohAdjToggles(ch)}
-      ${ohaengPentagon(ch)}
-      <div class="bars">${w.pct.map((v, e) => `<div class="bar ${ECLS[e]}"><span class="lab eltxt">${elLabel(e)}</span><span class="track"><span class="fill" style="display:block;width:${v.toFixed(1)}%;background:var(--c)"></span></span><span class="val">${v.toFixed(1)}%</span></div>`).join('')}</div>
+      ${(() => { const dc = ohDisplayCh(ch); return ohaengPentagon(dc) + '<div class="bars">' + dc.weights.pct.map((v, e) => `<div class="bar ${ECLS[e]}"><span class="lab eltxt">${elLabel(e)}</span><span class="track"><span class="fill" style="display:block;width:${v.toFixed(1)}%;background:var(--c)"></span></span><span class="val">${v.toFixed(1)}%</span></div>`).join('') + '</div>'; })()}
       <p class="note">${M.MODELS[ch.model].desc} ${ch.weights.adjustments && ch.weights.adjustments.options.combinationMode === 'off' ? '합에 따른 오행 변화는 반영하지 않았습니다.' : '성립한 합은 오행 변화를 반영했습니다.'}</p>
       <div class="tbl-wrap"><table class="dt num"><thead><tr><th>모델</th>${[0, 1, 2, 3, 4].map(e => `<th>${elLabel(e)}</th>`).join('')}<th>돕는 힘</th><th>판정</th></tr></thead><tbody>
         ${models.map(([k, m]) => `<tr class="${k === ch.model ? 'cur' : ''}"><td>${m.name}</td>${ch.weightsAll[k].pct.map(v => `<td>${v.toFixed(1)}</td>`).join('')}<td>${ch.strengthAll[k].help.toFixed(1)}%</td><td>${term(ch.strengthAll[k].zone)}</td></tr>`).join('')}
@@ -12459,6 +12467,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
   document.addEventListener('change', ev => {
     const id = ev.target.id;
     if (id === 'f-hu' || id === 'f-city' || id === 'f-y') { readForm(); render(); }
+    if (id === 'oh-p4') { try { localStorage.setItem('mantra-oh-p4', ev.target.checked ? '1' : '0'); } catch (e) { } render(); return; }   // 궁성 4단계 보기(표시 전용)
     if (id === 'oh-comb' || id === 'oh-cp') { if (S.editing) readForm(); S.inp[id === 'oh-comb' ? 'combinationMode' : 'climatePalaceMode'] = ev.target.checked ? 'auto' : 'off'; run(); save(); render(); return; }   // 오행 비율 보정 바로 켜고 끄기
     if (id === 'f-m' || id === 'pf-y' || id === 'pf-m') { const me = id === 'f-m', i = me ? S.inp : PR.inp, had = !!document.getElementById(me ? 'f-leap' : 'pf-leap'); if (me) readForm(); else prRead(); if (leapAsk(i) !== had) render(); }
     if (id === 'f-city-q' || id === 'pf-city-q') { const nm = placeFromSearch(ev.target.value), sel = document.getElementById(id.slice(0, -2)); if (nm && sel) { sel.value = nm; if (id === 'f-city-q') { readForm(); render(); } else { prRead(); render(); } } }

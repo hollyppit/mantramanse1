@@ -436,6 +436,10 @@ var MANSE_DATA={"y0":1899,"pastTerms":"-7u4rd4,-7u4ayo,-7u3uhk,-7u3dw7,-7u2x6b,-
   // Versioned app model: retain natal characters; adjust only relative distribution.
   const ADJUSTMENT_VERSION = 'element-adjustments-1';
   const POSITION_WEIGHT = { year: 0.9, month: 1.1, day: 1.1, hour: 0.9 };
+  // 궁성 보정 4단계(2026-11-29 사용자 요청 — 월지 > 일지 > 시지·년지 > 천간). mode 'four' 면 천간·지지를 나눠 차등, 'two' 는 이전(기둥별 2단계).
+  //   월지는 모델의 월령 가중(monthW)과 따로 곱한다. 조후·궁성 보정을 끄면(climatePalaceMode 'off') 둘 다 1.
+  const PALACE_CFG = { mode: 'two', four: { stem: 0.9, branch: { month: 1.2, day: 1.1, year: 1.0, hour: 1.0 } } };
+  const palaceW = (k, part, on) => !on ? 1 : PALACE_CFG.mode === 'four' ? (part === 'stem' ? PALACE_CFG.four.stem : PALACE_CFG.four.branch[k]) : POSITION_WEIGHT[k];
   function adjustmentOptions(inp) {
     const out = {};
     for (const k of ['combinationMode', 'climatePalaceMode']) {
@@ -526,7 +530,7 @@ var MANSE_DATA={"y0":1899,"pastTerms":"-7u4rd4,-7u4ayo,-7u3uhk,-7u3dw7,-7u2x6b,-
     const addStem = (s,w,isDay,k,kind) => { const r=shifts.get(kind+':'+k),e=stemEl(s);if(r){add(s,w*(1-r.share),isDay,e);add(s,w*r.share,isDay,r.el);}else add(s,w,isDay,e); };
     for (const k of POS) {
       const p=ch.pillars[k];if(!p)continue;
-      const pw=options.climatePalaceMode==='auto'?POSITION_WEIGHT[k]:1;
+      const cpOn=options.climatePalaceMode==='auto', pw=palaceW(k,'stem',cpOn), pwB=palaceW(k,'branch',cpOn);
       let sw = pw;
       if (M.ws) {
         const se = stemEl(p.s), rooted = rootEls.has(se);
@@ -535,7 +539,7 @@ var MANSE_DATA={"y0":1899,"pastTerms":"-7u4rd4,-7u4ayo,-7u3uhk,-7u3dw7,-7u2x6b,-
         trace.push({ pos: k, part: 'stem', ch: STEM[p.s], el: se, base: pw, ws: wsState[se], wsF: wsF[se], rootF: rooted ? 1 : SC.rootless, why: `${POS_K[k]}간 ${STEM[p.s]}(${EL_K[se]}) ${wsState[se]} ×${wsF[se]}` + (rooted ? ', 지장간에 같은 오행 뿌리 있음' : `, 지장간에 뿌리 없음 ×${SC.rootless}`) });
       }
       addStem(p.s,sw,k==='day',k,'stem');
-      let bw=(k==='month'?M.monthW:1)*pw;
+      let bw=(k==='month'?M.monthW:1)*pwB;
       if (M.ws) {
         const rf = relF[k];
         HIDDEN[p.b].forEach(([hs, dd]) => { const he = stemEl(hs); raw0[he] += dd / 30; seas[he] += bw * dd / 30 * wsF[he]; });
@@ -558,7 +562,7 @@ var MANSE_DATA={"y0":1899,"pastTerms":"-7u4rd4,-7u4ayo,-7u3uhk,-7u3dw7,-7u2x6b,-
       cfg: { seasonMode: SC.seasonMode, ws: { ...SC.ws }, rootless: SC.rootless, rel: { ...SC.rel }, johuInWeights: SC.johuInWeights },
       trace, note: '왕상휴수사 순서는 고전 기준, 계수 크기는 앱 참고 모델(설정값)입니다. 조후(한난조습)는 세력에 섞지 않고 조후 판정에서 따로 봅니다.',
     } : null;
-    return {pct,groups,tgPct,total,seasonal,adjustments:{version:ADJUSTMENT_VERSION,options:{...options},combinations:effects.map(r=>({...r,applied:options.combinationMode==='auto'&&r.eligible})),positionWeights:options.climatePalaceMode==='auto'?{...POSITION_WEIGHT}:null,climateFactors,notes:['합의 결과는 완전한 합화 확정이 아닌 비중의 부분 반영입니다.','조후·궁성 계수는 앱의 참고 모델이며 고전의 확정 공식이 아닙니다.','원국 글자·일간·지장간·합충 관계는 바꾸지 않습니다.']}};
+    return {pct,groups,tgPct,total,seasonal,adjustments:{version:ADJUSTMENT_VERSION,options:{...options},combinations:effects.map(r=>({...r,applied:options.combinationMode==='auto'&&r.eligible})),positionWeights:options.climatePalaceMode==='auto'?(PALACE_CFG.mode==='four'?{mode:'four',stem:PALACE_CFG.four.stem,...PALACE_CFG.four.branch}:{...POSITION_WEIGHT}):null,climateFactors,notes:['합의 결과는 완전한 합화 확정이 아닌 비중의 부분 반영입니다.','조후·궁성 계수는 앱의 참고 모델이며 고전의 확정 공식이 아닙니다.','원국 글자·일간·지장간·합충 관계는 바꾸지 않습니다.']}};
   }
   const STRENGTH_ZONES = [[0, 20, '극약'], [20, 30, '태약'], [30, 42, '신약'], [42, 58, '중화'], [58, 70, '신강'], [70, 80, '태강'], [80, 101, '극왕']];
   function strength(ch, w) {
@@ -3949,7 +3953,7 @@ var MANSE_DATA={"y0":1899,"pastTerms":"-7u4rd4,-7u4ayo,-7u3uhk,-7u3dw7,-7u2x6b,-
     solarToLunar, lunarToSolar, lunarLeapMonth, jdnFromCivil, civilFromJdn, isJulianDate, civilToGreg, wallToUtc, tzOffset, zoneOf, currentTerm, termsOf, surroundingJie,
     yearPillarAt, monthPillarAt, dayPillarOfJdn, jdnFromYMD, pillarsFor, relationsAmong, tenGod, unseong, sinsal12, gongmangOf,
     STEM, STEM_K, BR, BR_K, EL, EL_K, TG, TG_GROUP, stemEl, BR_EL, HIDDEN, JIJANGGAN, WOLRYUL, hiddenLabels, mainHidden, yang, gzName, gzNameK,
-    SEASONAL_CFG, SEASON_EL, monthCommand, wangsangOf, elementWeights,
+    SEASONAL_CFG, PALACE_CFG, SEASON_EL, monthCommand, wangsangOf, elementWeights,
     MODELS, SCHOOLS, TIME_MODES, TERM_NAMES, POS, POS_K, MIN_Y, MAX_Y, bandOf,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
