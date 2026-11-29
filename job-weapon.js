@@ -1,10 +1,10 @@
-/* 직업 = 무기 × 쓰는 방식 (2026-11-28) — 만세력 특기·적성 탭 SECTION 03 과 유료 커리어 장이 같이 쓰는 판정.
-   · 무기(무엇을): /weapon.js MantraWeapon.analyze 의 1순위 주무기 오행·십성 그대로(2순위는 재료 보조).
+/* 직업 = 특기 × 쓰는 방식 (2026-11-28) — 만세력 특기·적성 탭 SECTION 03 과 유료 커리어 장이 같이 쓰는 판정.
+   · 특기(무엇을): /weapon.js MantraWeapon.analyze 의 1순위 주특기 오행·십성 그대로(2순위는 재료 보조).
    · 쓰는 방식(어떻게): 십성 다섯 갈래 — 인성 가르치고 전하기 · 식상 직접 만들기 · 재성 팔고 운영하기 · 관성 기준 안에서 책임지기 · 비겁 내 이름으로 버티기.
-     순위: 그 십성 오행의 통합 용신 역할(용신 2 · 희신 1 · 한신 0 · 구신 −1 · 기신 −2, 주무기 '활용 유리도'와 같은 기준) → 같으면 엔진 업무 방식 축(careerProfile.workStyle) 가까운 쪽.
-     기신·구신 방식은 추천에서 내리고 '무기는 통하지만 대가가 큰 방식'으로 표시만.
-   · 직업: 직업 DB(wealth-career-jobs.js 92개)에 재료(els, 이미 있음)와 방식(ways, 이 파일이 꼬리표를 붙임)이 있고, 무기 재료 × 상위 방식 두 개가 만나는 직업을 고른다.
-     진입 조건(barrier) 꼬리표는 손대지 않는다. 표시 전용 — 엔진·주무기 판정·용신은 바꾸지 않는다. */
+     순위: 그 십성 오행의 통합 용신 역할(용신 2 · 희신 1 · 한신 0 · 구신 −1 · 기신 −2, 주특기 '활용 유리도'와 같은 기준) → 같으면 엔진 업무 방식 축(careerProfile.workStyle) 가까운 쪽.
+     기신·구신 방식은 추천에서 내리고 '특기는 통하지만 대가가 큰 방식'으로 표시만.
+   · 직업: 직업 DB(wealth-career-jobs.js 92개)에 재료(els, 이미 있음)와 방식(ways, 이 파일이 꼬리표를 붙임)이 있고, 특기 재료 × 상위 방식 두 개가 만나는 직업을 고른다.
+     진입 조건(barrier) 꼬리표는 손대지 않는다. 표시 전용 — 엔진·주특기 판정·용신은 바꾸지 않는다. */
 (function (G) {
   'use strict';
   var VERSION = 'job-weapon-20261128-1';
@@ -45,7 +45,7 @@
       return { id: w.id, g: w.g, name: w.name, tg: w.tg, verb: w.verb, el: el, role: role || '한신', r: r, axisFit: nAx ? Math.round(fit / nAx * 100) / 100 : 0.5, costly: r < 0 };
     }).sort(function (a, b) { return b.r - a.r || b.axisFit - a.axisFit || a.g - b.g; });
   }
-  // 직업 고르기: 재료(무기 오행 비중) × 방식(상위 두 방식 비중)
+  // 직업 고르기: 재료(특기 오행 비중) × 방식(상위 두 방식 비중)
   function judge(M, ch, opt) {
     opt = opt || {};
     var W = G.MantraWeapon, D = G.MantraWealthCareerData; if (!W || !D || !D.JOBS) return null;

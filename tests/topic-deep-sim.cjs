@@ -75,7 +75,7 @@ Object.keys(nullCount).forEach(k => ok(false, `그려지지 않은 블록 ${k} $
   store['mantra-space-v1'] = JSON.stringify({ home: [{ name: '우리 집', facing: 180, built: 2005, form: {}, hazards: [] }] });
   o = TD.render({ custom: 'td:house' }, H, 'timeline_remedy_04'); ok(/운 건물/.test(o) && /향 /.test(o), '집 정보 있음: 현공 판정');
   delete store['mantra-space-v1']; }
-// 8 직업 TOP 10 = 직업 = 무기 × 쓰는 방식(job-weapon.js) 순서(2026-11-28, 주무기 미확정이면 wealth-career 순서)
+// 8 직업 TOP 10 = 직업 = 특기 × 쓰는 방식(job-weapon.js) 순서(2026-11-28, 주특기 미확정이면 wealth-career 순서)
 { const H = mk(1992, 6, 23, 1, 'M'), wc = globalThis.MantraWealthCareer.build(M, H.ch, {}), jw = globalThis.MantraJobWeapon.judge(M, H.ch, { n: 10 }), o = TD.render({ custom: 'td:jobs', n: 10 }, H, 'timeline_career_01');
   const names = (jw && jw.ok && jw.jobs.length ? jw.jobs : wc.s3.jobs).slice(0, 3).map(j => j.name); ok(names.every((n, i) => o.indexOf((i + 1) + '순위</small><h4>' + n) >= 0), '직업 순위가 엔진 순서와 같음 ' + names.join(',')); }
 // 9 같은 입력 → 같은 결과

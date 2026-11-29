@@ -127,7 +127,7 @@
       return same ? m.same : m.cross.replace('{work}', p.name).replace('{apt}', aptSide);
     }).filter(Boolean).slice(0, 2);
     var y1w = typeOf(t1) && D.WORK_TYPE[typeOf(t1).top.id];   // 2026-11-26: 1위 결의 역할을 실천 칸에
-    // 2026-11-29 특기 × 쓰는 방식: 방식 순위는 /job-weapon.js(주무기 직업 판정과 같은 기준). 모듈이 없거나 주무기 미확정이면 생략
+    // 2026-11-29 특기 × 쓰는 방식: 방식 순위는 /job-weapon.js(주특기 직업 판정과 같은 기준). 모듈이 없거나 주특기 미확정이면 생략
     var jwm = root.MantraJobWeapon, jw = null; try { jw = jwm ? jwm.judge(M, ch, { n: 3 }) : null; } catch (e) { jw = null; }
     var twLines = jw && jw.ok && jw.pick.length >= 2 && D.TALENT_WAY && D.TALENT_WAY[t1.id] ? [(C.kid ? D.TALENT_WAY_KID : D.TALENT_WAY_LEAD).replace('{a}', jw.pick[0].name).replace('{b}', jw.pick[1].name), t1.name + ' — ' + D.TALENT_WAY[t1.id][jw.pick[0].id] + ' ' + D.TALENT_WAY[t1.id][jw.pick[1].id].replace(/^(S+) 쪽으로 쓰면/, '$1 쪽이면')] : [];
     var role = function (t) { var w = D.WORK[t.id], y = typeOf(t), wt = y && D.WORK_TYPE[y.top.id]; return (wt ? [C.kid ? wt.kidRole : wt.role] : []).concat(C.kid ? w.kidRoles : w.roles).join(', '); };

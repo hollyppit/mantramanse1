@@ -1,9 +1,9 @@
-// 나의 주무기(weapon.js · weapon-data.js · weapon-view.js) 검증:  node tests/weapon-sim.cjs [--write] [--engine=경로]
+// 나의 주특기(weapon.js · weapon-data.js · weapon-view.js) 검증:  node tests/weapon-sim.cjs [--write] [--engine=경로]
 //  표본: 운세 엔진 감사 dev 300 생성식(tools/luck-engine-audit-20261125/compare.cjs 와 같은 식) + 같은 300개를 시간 모름으로
-//  · 원국 판정 불변식: 무기 ≤2 · 상태와 개수 일치 · 무기는 핵심 조건(세력≥20%·투간·통근) 또는 십신형 경로(2판) 충족 · 유형·표시 이름 · 없음이면 후보 없음 · 복합형이면 3개 이상 동률
+//  · 원국 판정 불변식: 특기 ≤2 · 상태와 개수 일치 · 특기는 핵심 조건(세력≥20%·투간·통근) 또는 십신형 경로(2판) 충족 · 유형·표시 이름 · 없음이면 후보 없음 · 복합형이면 3개 이상 동률
 //  · 네 탭 일치: 원국·오행·강약·특기·적성·운세 흐름 블록의 data-wp 가 analyze 결과와 같다
 //  · 운별 분석: 대운 전부·세운 10년·월운 12개월에 활성도 등급이 있고, 유리도는 엔진 흐름 점수 등급과 같다(합산 값 없음)
-//  · 엔진 불변: 주무기 모듈을 부르기 전후 · 모듈을 안 올린 VM과 운세 점수·용신·격국·종격·합충이 같다
+//  · 엔진 불변: 주특기 모듈을 부르기 전후 · 모듈을 안 올린 VM과 운세 점수·용신·격국·종격·합충이 같다
 //  · 결정론(다른 VM 같은 결과) · 금지 표현 없음 · 스위치 기본 켬
 //  · --write: docs/weapon-analysis/results-300.json · summary.json 저장
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert/strict');
@@ -36,23 +36,23 @@ function check(inp, idx, tag) {
   const A = W.analyze(M, ch);
   assert.ok(A.ok, 'analyze ok');
   // 불변식
-  assert.ok(A.weapons.length <= 2, '무기 2개 이하');
+  assert.ok(A.weapons.length <= 2, '특기 2개 이하');
   const n = A.weapons.length;
   if (A.status === 'single') assert.equal(n, 1); if (A.status === 'dual') assert.equal(n, 2);
   if (A.status === 'complex') { assert.equal(n, 0); assert.ok(A.complex.length >= 3); }
   if (A.rawStatus === 'none') assert.ok(!A.facts.some(f => f.cond.core || (f.pct >= 10 && f.cond.exposed && f.roots.length && f.cond.intact && f.cond.structure)), '없음이면 핵심 후보·구조 후보 없음');
   // 판정 2판: 핵심 조건(세력≥20%·투간·통근) 또는 십신형 경로(세력≥10%·투간·통근·온전함·격국·상신 구조 역할)
-  A.weapons.forEach(w => { if (w.path === 'structure') { assert.ok(w.pct >= 10 && w.cond.exposed && w.roots.length && w.cond.intact && w.cond.structure, '십신형 경로 조건'); assert.equal(w.confidence, 'low', '십신형 경로는 잠정'); } else if (w.path === 'branch') { assert.ok(w.cond.branchPath && !w.cond.exposed && w.pct >= 20 && (w.cond.monthCmd || w.cond.season) && (w.mainRoots.length >= 2 || w.cond.branchRep), '지지 중심 경로 조건(6판)'); } else { assert.ok(w.cond.force && w.cond.exposed && w.cond.rooted, '핵심 조건'); assert.ok(w.pct >= 20); } assert.ok(w.roots.length); if (w.path !== 'branch') assert.ok(w.stems.length); assert.ok(['element', 'tengod', 'complex'].includes(w.type), '유형'); if (w.type === 'element') assert.ok(!w.tgEvidence, '오행형은 십신 근거 없음'); else assert.ok(w.cond.structure || w.cond.act, '십신형·복합형은 구조 역할 또는 실제 작용'); if (A.label === '주무기' && w.order === 1) assert.ok(w.tgEvidence && (w.path === 'core' || w.path === 'branch'), '확정은 오행+십신 근거 둘 다'); });
-  assert.ok(['주무기', '잠정 주무기', '주무기 미확정'].includes(A.label), '표시 이름'); if (!A.weapons.length) assert.equal(A.label, '주무기 미확정');
+  A.weapons.forEach(w => { if (w.path === 'structure') { assert.ok(w.pct >= 10 && w.cond.exposed && w.roots.length && w.cond.intact && w.cond.structure, '십신형 경로 조건'); assert.equal(w.confidence, 'low', '십신형 경로는 잠정'); } else if (w.path === 'branch') { assert.ok(w.cond.branchPath && !w.cond.exposed && w.pct >= 20 && (w.cond.monthCmd || w.cond.season) && (w.mainRoots.length >= 2 || w.cond.branchRep), '지지 중심 경로 조건(6판)'); } else { assert.ok(w.cond.force && w.cond.exposed && w.cond.rooted, '핵심 조건'); assert.ok(w.pct >= 20); } assert.ok(w.roots.length); if (w.path !== 'branch') assert.ok(w.stems.length); assert.ok(['element', 'tengod', 'complex'].includes(w.type), '유형'); if (w.type === 'element') assert.ok(!w.tgEvidence, '오행형은 십신 근거 없음'); else assert.ok(w.cond.structure || w.cond.act, '십신형·복합형은 구조 역할 또는 실제 작용'); if (A.label === '주특기' && w.order === 1) assert.ok(w.tgEvidence && (w.path === 'core' || w.path === 'branch'), '확정은 오행+십신 근거 둘 다'); });
+  assert.ok(['주특기', '잠정 주특기', '주특기 미확정'].includes(A.label), '표시 이름'); if (!A.weapons.length) assert.equal(A.label, '주특기 미확정');
   // 6판 순위: 구조적 중요도(sig) — 단, 생으로 이어지는 보조 역량이면 생하는 쪽이 앞(구조적으로 같거나 월령 장악)
   if (A.weapons.length === 2 && A.weapons[1].path !== 'structure') { const [w0, w1] = A.weapons; if (w1.link) assert.ok(w1.link.from === w0.el && (w0.sig >= w1.sig || w0.cond.monthCmd), '보조 역량 순서'); else assert.ok(w0.sig >= w1.sig || w0.cond.intact > w1.cond.intact, '순위 규칙'); }
   A.weapons.forEach(w => { if (w.link) assert.equal(w.order, 2, '보조 역량은 2순위'); });
   // 네 탭
   const o = { esc: s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]), now: Date.UTC(2026, 10, 26), curY: CUR_Y, wolY: CUR_Y };
   const H = { wonguk: V.wonguk(M, ch, o), ohaeng: V.ohaeng(M, ch, o), apt: V.apt(M, ch, o), luck: V.luck(M, ch, o), luckSummary: V.luck(M, ch, { ...o, part: 'summary' }) };
-  // 운세 흐름 탭은 2026-11-26부터 요약(지금의 운 아래) + 대운·세운·월운 그래프 카드 아래 세 조각으로 나뉜다 — 무기가 있으면 세 조각도 같은 판정
+  // 운세 흐름 탭은 2026-11-26부터 요약(지금의 운 아래) + 대운·세운·월운 그래프 카드 아래 세 조각으로 나뉜다 — 특기가 있으면 세 조각도 같은 판정
   if (A.candidates.length) ['daeun', 'seun', 'wolun'].forEach(p => { H['luck-' + p] = V.luck(M, ch, { ...o, part: p }); assert.ok(H['luck-' + p].includes('id="weapon-luck-' + p + '"'), p + ' 조각'); });
-  else ['daeun', 'seun', 'wolun'].forEach(p => assert.equal(V.luck(M, ch, { ...o, part: p }), '', p + ' 조각은 무기 없으면 빈 값'));
+  else ['daeun', 'seun', 'wolun'].forEach(p => assert.equal(V.luck(M, ch, { ...o, part: p }), '', p + ' 조각은 특기 없으면 빈 값'));
   const sig = V.sigOf(A);
   Object.entries(H).forEach(([k, h]) => { assert.ok(h, k + ' 화면 비어 있음'); const m = /data-wp="([^"]*)"/.exec(h); assert.ok(m, k + ' data-wp'); assert.equal(m[1], sig, k + ' 탭 판정 불일치'); assert.ok(!BAN.test(htmlTxt(h)), k + ' 금지 표현: ' + (htmlTxt(h).match(BAN) || [])[0]); });
   // 운별
@@ -71,7 +71,7 @@ function check(inp, idx, tag) {
     });
   });
   // 엔진 불변(호출 전후)
-  assert.equal(snap(M, ch), before, '주무기 호출 뒤 엔진 값이 바뀜');
+  assert.equal(snap(M, ch), before, '주특기 호출 뒤 엔진 값이 바뀜');
   return { ch, A, tl, before };
 }
 
@@ -86,8 +86,8 @@ dev.forEach((inp, i) => T('dev#' + i, () => {
   A.weapons.forEach(w => inc(stat.weaponGroups, w.groupName));
   const chart = `${inp.year}-${inp.month}-${inp.day} ${inp.hour}시 ${inp.gender}`, gz = ['year', 'month', 'day', 'hour'].map(k => ch.pillars[k] ? M.gzName(ch.pillars[k]) : '--').join(' ');
   const brief = { i, chart, pillars: gz, status: A.status, weapons: A.weapons.map(w => ({ el: EL_K[w.el], group: w.groupName, tgs: w.tgs, pct: w.pct, plus: w.plus, shaky: w.shaky })),
-    complex: A.complex.map(w => EL_K[w.el]), near: (A.near || []).map(e => EL_K[e]), strongest: EL_K[A.strongest.el] + ' ' + A.strongest.pct + '%' + (A.strongest.isWeapon ? '' : ' (주무기 아님: ' + A.strongest.why + ')'),
-    yong: A.yong ? EL_K[A.yong.el] + (A.yong.isWeapon ? ' (=주무기)' : '') : null, strength: A.strength.zone + ' ' + A.strength.help + '%', confidence: A.confidence, log: A.log, dayGanyeo: A.dayPillar.ganyeo, mode: ch.unified.mode, exceptions: A.exceptions,
+    complex: A.complex.map(w => EL_K[w.el]), near: (A.near || []).map(e => EL_K[e]), strongest: EL_K[A.strongest.el] + ' ' + A.strongest.pct + '%' + (A.strongest.isWeapon ? '' : ' (주특기 아님: ' + A.strongest.why + ')'),
+    yong: A.yong ? EL_K[A.yong.el] + (A.yong.isWeapon ? ' (=주특기)' : '') : null, strength: A.strength.zone + ' ' + A.strength.help + '%', confidence: A.confidence, log: A.log, dayGanyeo: A.dayPillar.ganyeo, mode: ch.unified.mode, exceptions: A.exceptions,
     daeun: tl.daeun.map(r => r && r.best ? `${r.startAge}세 ${r.gz} ${r.best.levelK}/${r.favor.n}` : `${r && r.gz} —/${r && r.favor ? r.favor.n : ''}`),
     seun: tl.seun.map(r => r && r.best ? `${r.year} ${r.gz} ${r.best.levelK}/${r.favor.n}` : `${r.year} —/${r.favor ? r.favor.n : ''}`) };
   results.push(brief);
@@ -128,5 +128,5 @@ if (process.argv.includes('--write')) {
   fs.writeFileSync(path.join(out, 'summary' + suf + '.json'), JSON.stringify(summary, null, 1));
   console.log('written', out);
 }
-console.log(fails ? `✗ ${fails}건 실패` : '✓ 주무기 검증 통과 (300 + 시간 모름 300)');
+console.log(fails ? `✗ ${fails}건 실패` : '✓ 주특기 검증 통과 (300 + 시간 모름 300)');
 process.exit(fails ? 1 : 0);

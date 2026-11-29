@@ -1,7 +1,7 @@
-// 주무기 상세풀이 블록(report/v2/weapon-chapters.js) 검증:  node tests/weapon-chapters-sim.cjs [--write]
+// 주특기 상세풀이 블록(report/v2/weapon-chapters.js) 검증:  node tests/weapon-chapters-sim.cjs [--write]
 //  표본: 감사 dev 300 생성식 + 같은 300을 시간 모름으로. 블록 조립은 실제 경로(reading-feature.js build)와 주제별 미리보기(preview) 둘 다 본다.
-//  1 모든 주제가 같은 주무기 판정(MantraWeapon.analyze)을 참조  2 주제별 해석 방향이 다름(주제마다 고유 소제목)  3 주제 사이 문장 중복 없음
-//  4 대운·세운·월운 연결(지금 대운 간지·세운 연도가 timeline 과 일치)  5 활성도·유리도 분리(유리도 = 엔진 등급)  6 주무기 없음·미확정 → 종합만 안내, 나머지 생략
+//  1 모든 주제가 같은 주특기 판정(MantraWeapon.analyze)을 참조  2 주제별 해석 방향이 다름(주제마다 고유 소제목)  3 주제 사이 문장 중복 없음
+//  4 대운·세운·월운 연결(지금 대운 간지·세운 연도가 timeline 과 일치)  5 활성도·유리도 분리(유리도 = 엔진 등급)  6 주특기 없음·미확정 → 종합만 안내, 나머지 생략
 //  7 시간 모름 → 시주 근거 없음  8 기존 장 블록: 스위치 끔이면 모듈 없을 때와 같은 결과  9 결제·잠금 코드 미참조  10 관리자 설정: 서버 검증·질문별 끄기·데이터 항목 끄기
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert/strict');
 const root = path.join(__dirname, '..');
@@ -32,7 +32,7 @@ WC.on = true;
 const stat = { status: {}, topicShown: { self: 0, wealth: 0, career: 0, love: 0, remedy: 0 }, dupSentences: 0, dupExamples: [], buildShown: {}, avgChars: { self: 0, wealth: 0, career: 0, love: 0, remedy: 0 }, nohour: { selfNote: 0, others: 0 } };
 const rows = WC.DEFAULT_ROWS, TOPIC_ID = {}; Object.keys(rows).forEach(id => { if (!rows[id].view) TOPIC_ID[rows[id].topic] = id; });
 const GRAPH_IDS = Object.keys(rows).filter(id => rows[id].view === 'graph'), AXES_IDS = Object.keys(rows).filter(id => rows[id].view === 'axes');
-const HEAD = { self: '나의 핵심 주무기', wealth: '경제활동의 주무기', career: '직업적 주무기', love: '관계에서의 주무기', remedy: '주무기로 운을 쓰는 법' };
+const HEAD = { self: '나의 핵심 주특기', wealth: '경제활동의 주특기', career: '직업적 주특기', love: '관계에서의 주특기', remedy: '주특기로 운을 쓰는 법' };
 const results = [];
 function runOne(inp, i, tag) {
   const ch = M.compute(inp), H = { M, ch, now, name: '' }, A = W.analyze(M, ch);
@@ -40,15 +40,15 @@ function runOne(inp, i, tag) {
   const gout = {}; GRAPH_IDS.forEach(id => { gout[id] = WC.previewRow(H, rows[id]); });
   const sure = A.weapons.length && A.status !== 'undetermined' && A.status !== 'complex';
   // 6 없음·미확정
-  // 발현 그래프: 무기가 확정이면 그래프·요약, 아니면 생략. 그래프는 점수 숫자 없이 단계 눈금만
-  GRAPH_IDS.forEach(id => { const h = gout[id]; if (!sure) assert.equal(h, null, id + ' 그래프 생략'); else { assert.ok(h && /<svg/.test(h) && /주무기 발현 그래프/.test(h), id + ' 그래프'); const s = txt(h); assert.ok(!/undefined|NaN|\[object|null/.test(s), id + ' 빈 값'); assert.ok(!WC.BANNED.test(s), id + ' 금지 표현'); assert.ok(!/\d+점/.test(s), id + ' 점수 숫자'); stat.graphShown = (stat.graphShown || 0) + 1; } });
-  if (!sure) { assert.ok(out.self && /주무기/.test(txt(out.self)), '종합 안내'); ['wealth', 'career', 'love', 'remedy'].forEach(t => assert.equal(out[t], null, t + ' 생략')); }
+  // 발현 그래프: 특기가 확정이면 그래프·요약, 아니면 생략. 그래프는 점수 숫자 없이 단계 눈금만
+  GRAPH_IDS.forEach(id => { const h = gout[id]; if (!sure) assert.equal(h, null, id + ' 그래프 생략'); else { assert.ok(h && /<svg/.test(h) && /주특기 발현 그래프/.test(h), id + ' 그래프'); const s = txt(h); assert.ok(!/undefined|NaN|\[object|null/.test(s), id + ' 빈 값'); assert.ok(!WC.BANNED.test(s), id + ' 금지 표현'); assert.ok(!/\d+점/.test(s), id + ' 점수 숫자'); stat.graphShown = (stat.graphShown || 0) + 1; } });
+  if (!sure) { assert.ok(out.self && /주특기/.test(txt(out.self)), '종합 안내'); ['wealth', 'career', 'love', 'remedy'].forEach(t => assert.equal(out[t], null, t + ' 생략')); }
   else {
     const w = A.weapons[0];
     WC.TOPICS.forEach(t => {
       const h = out[t]; assert.ok(h, t + ' 블록'); const s = txt(h);
       assert.ok(s.includes(HEAD[t]), t + ' 고유 소제목');                                       // 2
-      assert.ok(s.includes(EL_K[w.el]), t + ' 같은 주무기 오행');                                 // 1
+      assert.ok(s.includes(EL_K[w.el]), t + ' 같은 주특기 오행');                                 // 1
       assert.ok(!/undefined|NaN|\[object|null/.test(s), t + ' 빈 값: ' + (s.match(/undefined|NaN|\[object|null/) || [])[0]);
       assert.ok(!WC.BANNED.test(s), t + ' 금지 표현: ' + (s.match(WC.BANNED) || [])[0]);
     });
@@ -60,8 +60,8 @@ function runOne(inp, i, tag) {
     const tl = W.timeline(M, ch, { fromY: M.yearPillarAt(now).sajuYear, years: 10, wolY: M.yearPillarAt(now).sajuYear });
     let di = -1; tl.daeun.forEach((r, k) => { if (r.startMs <= now) di = k; });
     if (di >= 0) assert.ok(txt(out.self).includes(tl.daeun[di].gz), '종합: 지금 대운 간지');
-    const re = /(\d{4})년 (\S\S) [^가-힣]*주무기 활성도 (\S+(?: \S+)?) · 활용 유리도 (좋음|무난|조심)/g; let m, n = 0;
-    WC.TOPICS.forEach(t => { const s = txt(out[t]); while ((m = re.exec(s))) { const r = tl.seun.find(x => x.year === +m[1]); assert.ok(r, t + ' 세운 연도'); assert.equal(r.gz, m[2], t + ' 세운 간지'); assert.equal(r.favor.n, m[4], t + ' 유리도=엔진 등급'); assert.ok(m[3].startsWith(((r.acts && r.acts[0]) || r.best).levelK.split(' ')[0]), t + ' 활성도(1순위 주무기)'); n++; } });
+    const re = /(\d{4})년 (\S\S) [^가-힣]*주특기 활성도 (\S+(?: \S+)?) · 활용 유리도 (좋음|무난|조심)/g; let m, n = 0;
+    WC.TOPICS.forEach(t => { const s = txt(out[t]); while ((m = re.exec(s))) { const r = tl.seun.find(x => x.year === +m[1]); assert.ok(r, t + ' 세운 연도'); assert.equal(r.gz, m[2], t + ' 세운 간지'); assert.equal(r.favor.n, m[4], t + ' 유리도=엔진 등급'); assert.ok(m[3].startsWith(((r.acts && r.acts[0]) || r.best).levelK.split(' ')[0]), t + ' 활성도(1순위 주특기)'); n++; } });
     stat.linkedSeun = (stat.linkedSeun || 0) + n;
     WC.TOPICS.forEach(t => { stat.topicShown[t]++; stat.avgChars[t] += txt(out[t]).length; });
   }
@@ -75,7 +75,7 @@ dev.forEach((inp, i) => T('nohour#' + i, () => runOne({ ...inp, hour: null }, i,
 T('build 경로', () => {
   dev.slice(0, 30).forEach(inp => {
     const ch = M.compute(inp), sd = R.SajuData.build(ch, { now }), A = W.analyze(M, ch), sure = A.weapons.length && A.status !== 'undetermined' && A.status !== 'complex';
-    Object.keys(rows).forEach(id => { const o = FEAT.build(wf({ id, editorialContractId: id }, { M, ch, sd, now, name: '', assets: {}, videos: {} })), s = o ? (o.lead || '') + (o.rest || '') : ''; const has = /dp-wp/.test(s); if (has) stat.buildShown[id] = (stat.buildShown[id] || 0) + 1; if (rows[id].topic !== 'self' && !sure) assert.ok(!has, id + ' 무기 없음인데 블록'); });
+    Object.keys(rows).forEach(id => { const o = FEAT.build(wf({ id, editorialContractId: id }, { M, ch, sd, now, name: '', assets: {}, videos: {} })), s = o ? (o.lead || '') + (o.rest || '') : ''; const has = /dp-wp/.test(s); if (has) stat.buildShown[id] = (stat.buildShown[id] || 0) + 1; if (rows[id].topic !== 'self' && !sure) assert.ok(!has, id + ' 특기 없음인데 블록'); });
   });
   assert.ok(Object.keys(stat.buildShown).length === Object.keys(rows).length, '다섯 장 모두 붙음: ' + JSON.stringify(stat.buildShown));
 });
@@ -90,7 +90,7 @@ T('11 바람·기량·결과', () => {
     const ch = M.compute(inp), sd = R.SajuData.build(ch, { now }), A = W.analyze(M, ch), sure = A.weapons.length && A.status !== 'undetermined' && A.status !== 'complex';
     AXES_IDS.forEach(id => {
       const o = FEAT.build(wf({ id, editorialContractId: id }, { M, ch, sd, now, name: '', assets: {}, videos: {} })), s = txt(o ? (o.lead || '') + (o.rest || '') : ''), has = /바람과 기량으로 다시 본/.test(s);
-      if (!sure) { assert.ok(!has, id + ' 무기 미확정인데 블록'); return; }
+      if (!sure) { assert.ok(!has, id + ' 특기 미확정인데 블록'); return; }
       if (!has) return; stat.axes.shown[id] = (stat.axes.shown[id] || 0) + 1;
       assert.ok(!/undefined|NaN|\[object|null/.test(s), id + ' 빈 값'); assert.ok(!/반드시|무조건|보장|성공 확률/.test(s), id + ' 금지어');
       const seg = s.slice(s.indexOf('바람과 기량으로 다시 본')), names = (seg.match(/→ (전성기|발휘기|돌파기|순항기|정비기)/g) || []).map(x => x.slice(2)); assert.ok(names.length >= 1, id + ' 갈래 이름'); names.forEach(n => { assert.ok(NAMES.includes(n)); stat.axes.kinds[n] = (stat.axes.kinds[n] || 0) + 1; });
@@ -103,7 +103,7 @@ T('11 바람·기량·결과', () => {
   const QO = { '전성기': 0, '발휘기': 1, '순항기': 2, '돌파기': 3, '정비기': 4 }; stat.peakRank = { blade: 0, topChanged: 0 };
   dev.slice(0, 80).forEach(inp => {
     const ch = M.compute(inp), sd = R.SajuData.build(ch, { now }), b = R.PeakReading.build(sd, '', { M, ch, now }), vd = b.readingVisualData; if (vd.peakRule !== 'blade' || !vd.peakPicks.length) return; stat.peakRank.blade++;
-    const sel = (b.readingCore.why.split(/\n/).find(l => l.startsWith('선정: ')) || '').slice(4).split(/ · (?=[갑을병정무기경신임계][자축인묘진사오미신유술해] )/);
+    const sel = (b.readingCore.why.split(/\n/).find(l => l.startsWith('선정: ')) || '').slice(4).split(/ · (?=[갑을병정특기경신임계][자축인묘진사오미신유술해] )/);
     const ks = sel.map(s => (s.match(/(전성기|발휘기|순항기|돌파기|정비기)$/) || [])[1]).filter(Boolean).map(k => QO[k]);
     for (let i = 1; i < ks.length; i++) assert.ok(ks[i] >= ks[i - 1], '갈래 순서 ' + sel.join(' / '));
     assert.equal(vd.peakOrder[0], vd.peakSelected, '1위 = 가장 강한 때'); assert.deepEqual(vd.peakOrder.slice().sort(), vd.peakPicks.slice().sort(), '순위 목록 = 고른 시기');
@@ -117,7 +117,7 @@ T('11 바람·기량·결과', () => {
     const paid = R.PeakReading.build(sd, '', { M, ch, now }).readingVisualData, T0 = R.ReadingText; R.ReadingText = undefined;
     let manse; try { manse = R.PeakReading.build(R.SajuData.build(ch, { now }), '', { blades: W.daeunBlades(M, ch) }).readingVisualData; } finally { R.ReadingText = T0; }
     assert.deepEqual([manse.peakRule, manse.peakOrder, manse.peakPicks, manse.peakDetail], [paid.peakRule, paid.peakOrder, paid.peakPicks, paid.peakDetail], '만세력 전성기 = 유료 전성기 장');
-    // 만세력 대운·세운·월운 주무기 그래프 바람 = 유료 화면 인생 흐름 점수(엔진 기둥에서 바로 계산해도 같은 값)
+    // 만세력 대운·세운·월운 주특기 그래프 바람 = 유료 화면 인생 흐름 점수(엔진 기둥에서 바로 계산해도 같은 값)
     sd.daewoon.forEach(p => { const x = ch.daeun.list.find(q => q.startYear === p.startYear); assert.equal(R.PeakReading.lifeOf(M, ch, x, 'daeun'), R.ReadingText.timingScore(p, 'life'), '대운 바람'); });
     const sr = M.seunRange(ch, sd.nowYear, sd.nowYear + 9); sd.annualLuck.forEach((y, i) => assert.equal(R.PeakReading.lifeOf(M, ch, sr[i], 'luck'), R.ReadingText.luckScore(y, 'life'), '세운 바람'));
     const wl = M.wolun(ch, sd.nowYear).concat(M.wolun(ch, sd.nowYear + 1)); sd.monthlyLuck.forEach(mm => { const x = wl.find(q => { const k = new Date(q.startMs + 9 * 3600e3); return k.getUTCFullYear() === mm.year && k.getUTCMonth() + 1 === mm.month; }); assert.equal(R.PeakReading.lifeOf(M, ch, x, 'luck'), R.ReadingText.luckScore(mm, 'life'), '월운 바람'); });
@@ -129,7 +129,7 @@ T('10 질문별 끄기·데이터 항목 끄기', () => {
   WC.setConfig({ version: 3, rows: r2 });
   const b = id => { const o = FEAT.build(wf({ id, editorialContractId: id }, { M, ch, sd: sd(), now, name: '', assets: {}, videos: {} })); return o ? (o.lead || '') + (o.rest || '') : ''; };
   assert.ok(!/dp-wp/.test(b('timeline_wealth_02')), '끈 질문');
-  const s = txt(b('timeline_self_25')); assert.ok(/dp-wp/.test(b('timeline_self_25')), '종합 켜짐'); assert.ok(!s.includes('보조 주무기와의 결합'), '2순위 끔'); assert.ok(!s.includes('타고난 강점이 겉으로 부각되는 시기'), '운 데이터 끔');
+  const s = txt(b('timeline_self_25')); assert.ok(/dp-wp/.test(b('timeline_self_25')), '종합 켜짐'); assert.ok(!s.includes('보조 주특기와의 결합'), '2순위 끔'); assert.ok(!s.includes('타고난 강점이 겉으로 부각되는 시기'), '운 데이터 끔');
   assert.equal(WC.sanitize({ rows: { timeline_self_35: { topic: 'self' }, timeline_creative_01: { topic: 'self' }, timeline_self_h2: { topic: 'self' } } }).rows && Object.keys(WC.sanitize({ rows: { timeline_self_35: { topic: 'self' } } }).rows).length, 0, '건강·전생 장 거부');
   WC.setConfig({ version: 0, rows: WC.DEFAULT_ROWS });
 });
@@ -162,6 +162,6 @@ T('문안 금지 표현', () => { const walk = o => typeof o === 'string' ? asse
   Object.keys(stat.avgChars).forEach(t => stat.avgChars[t] = stat.topicShown[t] ? Math.round(stat.avgChars[t] / stat.topicShown[t]) : 0);
   console.log(JSON.stringify(stat));
   if (process.argv.includes('--write')) fs.writeFileSync(path.join(root, 'docs/weapon-analysis/paid-content-300.json'), JSON.stringify({ version: WC.VERSION, rows: WC.DEFAULT_ROWS, stat, results }, null, 1));
-  console.log(fails ? `✗ ${fails}건 실패` : '✓ 주무기 상세풀이 블록 검증 통과 (300 + 시간 모름 300)');
+  console.log(fails ? `✗ ${fails}건 실패` : '✓ 주특기 상세풀이 블록 검증 통과 (300 + 시간 모름 300)');
   process.exit(fails ? 1 : 0);
 })();

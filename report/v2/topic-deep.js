@@ -30,7 +30,7 @@
   // ── 스위치 ──
   var on = false, ready = false, rev = 0, waiters = [];
   function flagLocal() { try { var f = root.MANTRA_FLAGS; if (f && f.topicDeep === true) return true; var h = root.location && root.location.hostname || ''; if (/^(localhost|127\.0\.0\.1)$/.test(h) || /^[a-z0-9][a-z0-9-]*\.mantramanse\.pages\.dev$/i.test(h)) return /[?&]mantraFlags=[A-Za-z,]*\btopicDeep\b/.test(root.location.search || ''); } catch (e) { } return false; }
-  var DEPS = ['/luck-grade.js?v=20261125-strict', '/compat-pair.js', '/fengshui-data.js', '/fengshui-engine.js', '/wealth-career-data.js', '/wealth-career-data-2.js', '/wealth-career-data-3.js', '/wealth-career-jobs.js', '/wealth-career.js', '/region-data.js', '/region-reading-data.js', '/region-reading.js', '/wish-spots.js', '/weapon-data.js?v=20261128-jw', '/weapon.js?v=20261128-jw', '/job-weapon.js?v=20261129-tg'];   // 마지막 셋: 직업 = 무기 × 쓰는 방식(2026-11-28)
+  var DEPS = ['/luck-grade.js?v=20261125-strict', '/compat-pair.js', '/fengshui-data.js', '/fengshui-engine.js', '/wealth-career-data.js', '/wealth-career-data-2.js', '/wealth-career-data-3.js', '/wealth-career-jobs.js', '/wealth-career.js', '/region-data.js', '/region-reading-data.js', '/region-reading.js', '/wish-spots.js', '/weapon-data.js?v=20261129-jt', '/weapon.js?v=20261129-jt', '/job-weapon.js?v=20261129-jt'];   // 마지막 셋: 직업 = 특기 × 쓰는 방식(2026-11-28)
   var spots = null;
   function loadScripts() {
     return DEPS.reduce(function (p, src) { return p.then(function () { return new Promise(function (ok) { var s = DOC.createElement('script'); s.src = src; s.async = false; s.onload = ok; s.onerror = ok; DOC.head.appendChild(s); }); }); }, Promise.resolve());
@@ -106,7 +106,7 @@
     }).join('');
     return box('나에게 맞는 돈 버는 방식 순위', who(H) + ' 원국의 십성 힘과 구조(식신생재·살인상생 등)를 겹쳐 수익 유형 ' + rows.length + '가지를 점수로 비교했어요.', body);
   }
-  // 직업 = 무기 × 쓰는 방식(/job-weapon.js — 만세력 특기·적성 SECTION 03·커리어 주무기 블록과 같은 판정). 주무기가 없거나 미확정이면 null
+  // 직업 = 특기 × 쓰는 방식(/job-weapon.js — 만세력 특기·적성 SECTION 03·커리어 주특기 블록과 같은 판정). 주특기가 없거나 미확정이면 null
   function jwOf(H, n) { var J = root.MantraJobWeapon; if (!J || !H.M || !H.ch) return null; var k = '__jw' + (n || 6); if (H[k] !== undefined) return H[k]; var r = null; try { r = J.judge(H.M, H.ch, { n: n || 6 }); } catch (e) { r = null; } H[k] = r && r.ok && r.jobs.length ? r : null; return H[k]; }
   function jwLead(jw) { return '타고난 특기 ' + jw.weapon.elK + '(' + jw.weapon.title + ')' + (/[목금]/.test(jw.weapon.elK) ? '을' : '를') + ' ① ' + jw.pick[0].name + (jw.pick[1] ? ' ② ' + jw.pick[1].name : '') + ' 방식으로 쓰는 직업을 골랐어요(만세력 특기·적성 ‘나에게 맞는 직업과 업종’과 같은 계산).'; }
   function jwBrief(H) {
@@ -145,7 +145,7 @@
   }
   function industry(H) {
     var FD = root.MantraFengshuiData; if (!FD || !FD.INDUSTRY || !H.ch) return null;
-    // 2026-11-28 주무기 오행(직업 = 무기 × 쓰는 방식의 '재료')이 업종의 주 기운이면 +10, 보조 기운이면 +5
+    // 2026-11-28 주특기 오행(직업 = 특기 × 쓰는 방식의 '재료')이 업종의 주 기운이면 +10, 보조 기운이면 +5
     var jwI = jwOf(H, 6), wEl = jwI ? jwI.weapon.el : null;
     var roles = rolesOf(H.ch), rows = FD.INDUSTRY.map(function (x, i) { var a = ROLE_RANK[roles[x.el]], b = ROLE_RANK[roles[x.sub]], wb = wEl == null ? 0 : x.el === wEl ? 10 : x.sub === wEl ? 5 : 0; return { x: x, i: i, v: Math.round(20 + 15 * (a == null ? 2 : a) + 5 * (b == null ? 2 : b)) + wb, wb: wb, r1: roles[x.el], r2: roles[x.sub] }; }).sort(function (a, b) { return b.v - a.v || a.i - b.i; });
     var row = function (r, n, label) { return '<li><b>' + label + ' ' + esc(r.x.name) + '</b> <span class="td-sc">' + r.v + '점</span><br><small>주 기운 ' + EL[r.x.el] + EL_HJ[r.x.el] + '(이 사주에서 ' + esc(r.r1 || '-') + ') · 보조 ' + EL[r.x.sub] + EL_HJ[r.x.sub] + '(' + esc(r.r2 || '-') + ')' + (r.wb ? ' · 특기 오행 +' + r.wb : '') + '</small><br>' + esc(r.x.note || '') + '</li>'; };
@@ -256,7 +256,7 @@
     timeline_wealth_12: ['재산을 키우는 시기 전략', [{ custom: 'td:sub', key: 'estate' }]],
     timeline_wealth_13: ['재물로 엮이는 사람과의 궁합', [{ custom: 'td:compatRank', rel: 'work' }]],
     timeline_wealth_15: ['재물 명당과 사업장 방향', [{ custom: 'td:wish', wish: 'wealth' }, { custom: 'td:dirs', kind: 'biz' }]],
-    timeline_self_26: [null, [{ custom: 'td:jw' }]],   // 2026-11-28 종합 '타고난 강점과 맞는 일'에 무기 × 쓰는 방식 요약
+    timeline_self_26: [null, [{ custom: 'td:jw' }]],   // 2026-11-28 종합 '타고난 강점과 맞는 일'에 특기 × 쓰는 방식 요약
     timeline_career_01: [null, [{ custom: 'td:jobs', n: 10 }]],
     timeline_career_02: ['돈이 되는 재능 순위', [{ custom: 'td:income' }]],
     timeline_career_03: ['직장·사업 판단 근거', [{ custom: 'td:env' }, { custom: 'td:sub', key: 'job' }]],

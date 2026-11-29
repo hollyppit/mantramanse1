@@ -1,13 +1,13 @@
-/* 나의 주무기 · 주무기 발현 타이밍 — 판정 로직. 문안은 weapon-data.js(MantraWeaponData), 화면은 weapon-view.js. 2026-11-26
-   · 주무기 = 원국에서 '드러나 있고(투간) · 뿌리가 있고(통근) · 실제 세력이 평균 몫 이상'인 오행. 그 오행이 일간 기준 어떤 십성으로 드러나는지가 발현 방식.
+/* 나의 주특기 · 주특기 발현 타이밍 — 판정 로직. 문안은 weapon-data.js(MantraWeaponData), 화면은 weapon-view.js. 2026-11-26
+   · 주특기 = 원국에서 '드러나 있고(투간) · 뿌리가 있고(통근) · 실제 세력이 평균 몫 이상'인 오행. 그 오행이 일간 기준 어떤 십성으로 드러나는지가 발현 방식.
      - 신강약(나를 돕는 힘이 얼마나 되나)·용신(이 사주의 균형에 필요한 기운)과 다른 질문이다. 셋은 서로 대신하지 않는다.
    · 기능 나눔(지시문 2절) — 한 파일 안의 구역으로 나눴다:
        element-strength  오행 세력: 엔진 최종 세력 ch.weights.pct · 계절 왕상휴수사 ch.weights.seasonal.states 를 그대로 읽는다(새로 계산하지 않음)
        pillar-patterns   병존(천간·지지 같은 글자)·간여지동(한 기둥 위아래 같은 오행)·오행 반복·일간 반복 — 엔진에 판정 함수가 없어 여기서 정의(용어 설명 glossary-overlap.js 와 같은 뜻)
        root-exposure     투간(일간 밖 천간)·통근(지장간 M.HIDDEN)·뿌리 깊이(정기/중기/여기)·월지 뿌리
-       ten-god-weapon    주무기 오행의 일간 기준 십성 묶음과 실제로 드러난 십성(M.tenGod)
+       ten-god-weapon    주특기 오행의 일간 기준 십성 묶음과 실제로 드러난 십성(M.tenGod)
        weapon-selection  핵심 조건 → 온전함 → 보탬 조건 개수 → 세력 %(동률 처리 규칙 포함), 신뢰도
-       weapon-timing     운(대운·세운·월운) 한 기둥이 무기를 켜는지(활성도)·유형(강화·지원·발산·조정)·제약 — 유리도는 엔진 흐름 등급 그대로
+       weapon-timing     운(대운·세운·월운) 한 기둥이 특기를 켜는지(활성도)·유형(강화·지원·발산·조정)·제약 — 유리도는 엔진 흐름 등급 그대로
        weapon-interpretation 은 weapon-data.js(문안)·weapon-view.js(화면)
    · 엔진(engine.js) 값·점수·용신·격국·종격·합충 계산은 바꾸지 않는다. 읽기 전용: ch.pillars · M.HIDDEN · ch.relations · M.luckRelations ·
      ch.unified.roles(용신 역할 — 비교·해석 문구에만) · ch.strength(비교 표시) · x.combined/x.ev.fitScore(유리도 표시)
@@ -16,7 +16,7 @@
    · 사용: MantraWeapon.analyze(M, ch) · MantraWeapon.luck(M, ch, pillar, kind) · MantraWeapon.timeline(M, ch, { fromY, years, wolY }) */
 (function (G) {
   'use strict';
-  var VERSION = 'weapon-20261126-10';   // 8판: 시기별 핵심 역량(운이 원국과 실제로 작용해 켜는 오행·십성)과 타고난 주무기의 관계(강화·보완·전환)   // 7판 보완: 묶인 후보도 구조적 중요도가 2점 이상 높으면 1순위 가능   // 7판: 탭 사이 일관성(기반 역량·보조 역량·오행·강약 판정과의 관계·모순 재검토 표시), 선정 불변   // 6판(선정): 지지 중심 경로·월령 장악·사령·지지 병존, 구조적 중요도 순위(투출 가점 없음), 생으로 이어지는 보조 역량   // 5판: 발현 강도(강한 주무기 재강화 그대로 반영)와 활용 유리도(용신 역할·강약·관련 십성 작용) 분리   // 4판(운): 발현 단계 이름 통일·오행 축/십성 축/합충 한 번·유형별 분기·작용 유형 4종   // 3판: 생극제화(십성 상호작용 성립) 근거·오행+십신 둘 다 있어야 확정·발현 조합(짝 십성)·운의 조합형   // 판정 2판: 격국·상신 구조 조건, 십신형 경로, 파격 제약, 유형(오행형·십신형·복합형), 표시 이름(주무기·잠정·미확정)
+  var VERSION = 'weapon-20261126-10';   // 8판: 시기별 핵심 역량(운이 원국과 실제로 작용해 켜는 오행·십성)과 타고난 주특기의 관계(강화·보완·전환)   // 7판 보완: 묶인 후보도 구조적 중요도가 2점 이상 높으면 1순위 가능   // 7판: 탭 사이 일관성(기반 역량·보조 역량·오행·강약 판정과의 관계·모순 재검토 표시), 선정 불변   // 6판(선정): 지지 중심 경로·월령 장악·사령·지지 병존, 구조적 중요도 순위(투출 가점 없음), 생으로 이어지는 보조 역량   // 5판: 발현 강도(강한 주특기 재강화 그대로 반영)와 활용 유리도(용신 역할·강약·관련 십성 작용) 분리   // 4판(운): 발현 단계 이름 통일·오행 축/십성 축/합충 한 번·유형별 분기·작용 유형 4종   // 3판: 생극제화(십성 상호작용 성립) 근거·오행+십신 둘 다 있어야 확정·발현 조합(짝 십성)·운의 조합형   // 판정 2판: 격국·상신 구조 조건, 십신형 경로, 파격 제약, 유형(오행형·십신형·복합형), 표시 이름(주특기·잠정·미확정)
   var EL_K = ['목', '화', '토', '금', '수'], EL_H = ['木', '火', '土', '金', '水'];
   var GN = ['비겁', '식상', '재성', '관성', '인성'];
   var POS = ['year', 'month', 'day', 'hour'], POSK = { year: '년', month: '월', day: '일', hour: '시', luck: '운' };
@@ -28,11 +28,11 @@
     plusKeys: ['season', 'overlap', 'top', 'deepRoot', 'structure', 'act', 'monthCmd', 'saryeong', 'branchRep'],   // 6판: 월령 장악·사령·지지 병존 추가
     // 6판(2026-11-26): 보탬 조건은 개수가 아니라 구조적 중요도로 잰다(순위용). 월령(월지 정기)·격국이 가장 무겁고, 병존·간여지동·뿌리는 가볍다. 투간 자체는 가점이 없다
     branchPath: true,             // 6판 지지 중심 경로: 천간에 드러나지 않아도 세력 20%↑ · 월령(월지 정기 또는 득령) · 지지 정기 2곳↑ 또는 지지 병존 · 뿌리 자리 충 없음이면 후보
-    // 이전 plusKeys(5판까지): ['season', 'overlap', 'top', 'deepRoot', 'structure', 'act'] — 같은 무게로 개수만 셌다   // act(3판) = 주무기 십성이 성립한(on) 상호작용(좋음·섞임)에 참여 — ten-god-roles.js 판정 그대로   // 보탬 조건(같은 무게로 개수만 센다). structure = 격국의 격 오행(성립·부분) 또는 켜진 상신(2판)
+    // 이전 plusKeys(5판까지): ['season', 'overlap', 'top', 'deepRoot', 'structure', 'act'] — 같은 무게로 개수만 셌다   // act(3판) = 주특기 십성이 성립한(on) 상호작용(좋음·섞임)에 참여 — ten-god-roles.js 판정 그대로   // 보탬 조건(같은 무게로 개수만 센다). structure = 격국의 격 오행(성립·부분) 또는 켜진 상신(2판)
     structMin: 10,                // 십신형 경로: 세력이 평균 몫(20%)에 못 미쳐도 이 % 이상이면서 투간·통근·온전함·구조 역할(격·상신)을 갖추면 후보(평균 몫의 절반)
     intactFirst: true,            // 합·충으로 묶이지 않은 후보를 먼저
-    intactGap: 2,                 // 7판 보완(2026-11-26 사용자 결정): 묶인 후보라도 구조적 중요도가 이만큼 이상 높으면 '묶이지 않은 후보 먼저'를 넘어 함께 비교(다듬어 쓰는 주무기)
-    hourKeepAll: true,            // (strict 모드에서만) 12시진 모두에서 첫 무기가 남아야 잠정 확정
+    intactGap: 2,                 // 7판 보완(2026-11-26 사용자 결정): 묶인 후보라도 구조적 중요도가 이만큼 이상 높으면 '묶이지 않은 후보 먼저'를 넘어 함께 비교(다듬어 쓰는 주특기)
+    hourKeepAll: true,            // (strict 모드에서만) 12시진 모두에서 첫 특기가 남아야 잠정 확정
     hourMode: 'provisional',      // 시간 모름(2026-11-26 사용자 결정): 'provisional' = 년·월·일 세 기둥으로 판정하고 12시진 유지 비율을 신뢰도·안내에 반영 / 'strict' = 예전처럼 다 유지돼야만 확정
     hourKeepMid: 9,               // provisional: 12시진 중 이 수 이상 유지되면 신뢰도 '보통', 미만이면 '약함'(75%)
     hourVariants: [[0, 40], [2, 0], [4, 0], [6, 0], [8, 0], [10, 0], [12, 0], [14, 0], [16, 0], [18, 0], [20, 0], [22, 0]],   // 시진 12개(한국 시각 → 보정 후 각 시진 안쪽)
@@ -167,7 +167,7 @@
     return out;
   }
 
-  // 3판 발현 조합: 주무기 십성 g 와 짝을 이루는 십성 — ① 성립(on)한 상호작용으로 묶인 묶음(좋음·섞임·부담 표시) ② 없으면 실제로 드러난(천간) 묶음 중 세력 보통 이상
+  // 3판 발현 조합: 주특기 십성 g 와 짝을 이루는 십성 — ① 성립(on)한 상호작용으로 묶인 묶음(좋음·섞임·부담 표시) ② 없으면 실제로 드러난(천간) 묶음 중 세력 보통 이상
   function partnersOf(w, TR, facts) {
     var g = w.group, out = [], seen = {};
     (TR && TR.interactions || []).forEach(function (o) {
@@ -200,19 +200,19 @@
     structPath.forEach(function (f) { f.path = 'structure'; });
     var X = O.maxWeapons, nm = function (f) { return EL_K[f.el] + '(' + f.groupName + ')'; };
     log.push('핵심 조건(세력 ' + O.forceMin + '% 이상 · 투간 · 통근, 또는 지지 중심)을 갖춘 후보: ' + (core.length ? core.map(function (f) { return nm(f) + (f.cond.branchPath ? '(지지 중심)' : ''); }).join(' · ') : '없음'));
-    if (heavyBound.length && intact.length) log.push('합·충으로 묶였지만 구조적 중요도가 ' + O.intactGap + '점 이상 높은 후보도 함께 비교함(다듬어 쓰는 주무기): ' + heavyBound.map(function (f) { return nm(f) + ' ' + f.sig + '점'; }).join(' · '));
-    if (O.intactFirst && core.length && intact.length !== core.length) log.push(intact.length ? '합·충으로 묶이지 않은 후보만 먼저 봄: ' + intact.map(nm).join(' · ') : '모든 후보가 원국 안에서 합·충으로 묶여 있어 그대로 비교함(다듬어 쓰는 무기)');
+    if (heavyBound.length && intact.length) log.push('합·충으로 묶였지만 구조적 중요도가 ' + O.intactGap + '점 이상 높은 후보도 함께 비교함(다듬어 쓰는 주특기): ' + heavyBound.map(function (f) { return nm(f) + ' ' + f.sig + '점'; }).join(' · '));
+    if (O.intactFirst && core.length && intact.length !== core.length) log.push(intact.length ? '합·충으로 묶이지 않은 후보만 먼저 봄: ' + intact.map(nm).join(' · ') : '모든 후보가 원국 안에서 합·충으로 묶여 있어 그대로 비교함(다듬어 쓰는 특기)');
     if (pool.length > 1) log.push('구조적 중요도: ' + pool.map(function (f) { return nm(f) + ' ' + f.sig + '점' + (f.plus.length ? '(' + f.plus.map(function (k) { return PLUS_K[k]; }).join('·') + ')' : ''); }).join(' / '));
     if (structPath.length) log.push('구조로 두드러지는 십신 후보(세력 ' + O.structMin + '~20%): ' + structPath.map(nm).join(' · '));
     if (!pool.length && structPath.length) { pool = structPath.slice(); log.push('핵심 조건을 갖춘 힘이 없어 구조 후보로 판정'); }
-    if (!pool.length) { status = 'none'; log.push('핵심 조건을 갖춘 힘도, 구조로 두드러지는 십신도 없어 주무기를 정하지 않음'); }
+    if (!pool.length) { status = 'none'; log.push('핵심 조건을 갖춘 힘도, 구조로 두드러지는 십신도 없어 주특기를 정하지 않음'); }
     else if (pool.length > X && pool[X].sig === pool[X - 1].sig) {
       // 2번째와 3번째가 같은 조건 수 → 세력 %만으로 둘째를 고르지 않는다. 첫째가 앞서면 하나만, 첫째까지 같으면 복합형
       if (pool[0].sig > pool[1].sig) { weapons = [pool[0]]; status = 'single'; near = pool.slice(1).filter(function (f) { return f.sig === pool[1].sig; }).map(function (f) { return f.el; }); log.push('2순위 자리에 같은 조건 수의 후보가 ' + near.length + '개라 세력 %만으로 가르지 않고 1순위만 둠'); }
       else { status = 'complex'; complex = pool.filter(function (f) { return f.sig === pool[0].sig; }); log.push('후보 ' + complex.length + '개가 같은 조건 수로 서 있어 복합형'); }
     }
-    else { weapons = pool.slice(0, X); if (weapons.length < X && structPath.length && weapons[0].path !== 'structure') { weapons.push(structPath[0]); log.push('2순위 자리에 구조로 두드러지는 십신 ' + nm(structPath[0]) + '을(를) 보조 주무기로 둠'); } status = weapons.length === 1 ? 'single' : 'dual'; if (weapons.length === 2) log.push('1순위 ' + nm(weapons[0]) + ', 2순위(보조) ' + nm(weapons[1]) + (weapons[0].sig === weapons[1].sig && weapons[1].path !== 'structure' ? ' — 중요도가 같아 세력 %로 순서만 정함' : weapons[1].path === 'structure' ? ' — 보조는 구조로 두드러지는 십신' : '')); }
-    // 6판 보조 역량: 두 무기가 성립한 생(生) 작용(식신생재·재생관·관인상생 등)으로 이어지면, 생하는 쪽이 구조적으로 무겁거나 같을 때 생하는 쪽을 주무기, 받는 쪽을 '보조 역량'으로
+    else { weapons = pool.slice(0, X); if (weapons.length < X && structPath.length && weapons[0].path !== 'structure') { weapons.push(structPath[0]); log.push('2순위 자리에 구조로 두드러지는 십신 ' + nm(structPath[0]) + '을(를) 보조 주특기로 둠'); } status = weapons.length === 1 ? 'single' : 'dual'; if (weapons.length === 2) log.push('1순위 ' + nm(weapons[0]) + ', 2순위(보조) ' + nm(weapons[1]) + (weapons[0].sig === weapons[1].sig && weapons[1].path !== 'structure' ? ' — 중요도가 같아 세력 %로 순서만 정함' : weapons[1].path === 'structure' ? ' — 보조는 구조로 두드러지는 십신' : '')); }
+    // 6판 보조 역량: 두 특기가 성립한 생(生) 작용(식신생재·재생관·관인상생 등)으로 이어지면, 생하는 쪽이 구조적으로 무겁거나 같을 때 생하는 쪽을 주특기, 받는 쪽을 '보조 역량'으로
     if (weapons.length === 2) {
       var a0 = weapons[0], a1 = weapons[1], link = ((TR && TR.interactions) || []).filter(function (o) { return o.status === 'on' && o.tone !== 'bad' && ((o.from === a0.group && o.to === a1.group) || (o.from === a1.group && o.to === a0.group)) && mod(o.to - o.from, 5) === 1; })[0];
       // 십성 작용 엔진에선 불성립이어도 격국 엔진이 켜진 상신(예: 재성으로 식신의 기운을 이어 줌(식신생재))으로 보면 같은 생 구조로 인정
@@ -221,7 +221,7 @@
         var src = link.from === a0.group ? a0 : a1, dst = src === a0 ? a1 : a0;
         if (src.sig >= dst.sig || src.cond.monthCmd) {
           weapons = [src, dst]; dst.link = { kind: 'support', from: src.el, fromGroup: src.group, name: link.name };
-          log.push(nm(src) + '이(가) ' + nm(dst) + '을(를) 낳는 ' + link.name + ' 구조라, ' + nm(src) + '을(를) 주무기로, ' + nm(dst) + '을(를) 이어 받는 보조 역량으로 둠');
+          log.push(nm(src) + '이(가) ' + nm(dst) + '을(를) 낳는 ' + link.name + ' 구조라, ' + nm(src) + '을(를) 주특기로, ' + nm(dst) + '을(를) 이어 받는 보조 역량으로 둠');
         }
       }
     }
@@ -241,11 +241,11 @@
   }
   var PLUS_K = { season: '득령', overlap: '천간 병존·간여지동', top: '세력 1위', deepRoot: '깊은 뿌리', structure: '격국·상신', act: '실제 작용', monthCmd: '월령 장악', saryeong: '사령', branchRep: '지지 병존' };
 
-  // ── 7판(2026-11-26) 탭 사이 일관성: 원국(십성·통근·투간)·오행·강약(세력·과다·부족·병존)·주무기 판정을 잇는다 ──
-  //  선정 결과·계산식은 바꾸지 않는다. ① 기반 역량(주무기를 낳는 쪽)·주무기·보조 역량(이어 받는 쪽) 세 자리
-  //  ② 오행·강약 탭의 판정(가장 강한 오행·과다/부족 패턴·강약)이 주무기와 어떤 관계인지(같음·낳음·이어 받음·누름·다스림)
+  // ── 7판(2026-11-26) 탭 사이 일관성: 원국(십성·통근·투간)·오행·강약(세력·과다·부족·병존)·주특기 판정을 잇는다 ──
+  //  선정 결과·계산식은 바꾸지 않는다. ① 기반 역량(주특기를 낳는 쪽)·주특기·보조 역량(이어 받는 쪽) 세 자리
+  //  ② 오행·강약 탭의 판정(가장 강한 오행·과다/부족 패턴·강약)이 주특기와 어떤 관계인지(같음·낳음·이어 받음·누름·다스림)
   //  ③ 서로 모순되는 판정은 원인과 함께 '재검토' 표시(선정을 고치지 않음)
-  var REL_OF = function (x, wEl) { return ['same', 'out', 'ctrled', 'ctrl', 'gen'][mod(x - wEl, 5)]; };   // x 가 주무기에 대해: 같음·주무기가 낳음·주무기가 다스림·주무기를 누름·주무기를 낳음
+  var REL_OF = function (x, wEl) { return ['same', 'out', 'ctrled', 'ctrl', 'gen'][mod(x - wEl, 5)]; };   // x 가 주특기에 대해: 같음·주특기가 낳음·주특기가 다스림·주특기를 누름·주특기를 낳음
   function crossCheck(M, ch, A) {
     A = A || analyze(M, ch); if (!A || !A.ok) return null;
     var P = ch.pillars, dEl = M.stemEl(P.day.s), elOfG = function (g) { return mod(dEl + g, 5); };
@@ -258,15 +258,15 @@
     if (!main) { out.level = 'none'; return out; }
     var wEl = main.el, wG = main.group, F = A.facts;
     var on = function (from, to) { return (TR && TR.interactions || []).filter(function (o) { return o.status === 'on' && o.from === from && o.to === to && o.tone !== 'bad'; })[0]; };
-    // ① 기반 역량: 주무기를 낳는 오행(인성 쪽 묶음)이 세력 있거나(20%↑·강함/과다) 2순위 무기면
+    // ① 기반 역량: 주특기를 낳는 오행(인성 쪽 묶음)이 세력 있거나(20%↑·강함/과다) 2순위 특기면
     var bEl = mod(wEl + 4, 5), bF = F[bEl], bG = mod(wG + 4, 5), bForce = grp[bG] && grp[bG].force;
     var bIsW = A.weapons[1] && A.weapons[1].el === bEl;
     if (bF && (bF.cond.force || /강함|과다/.test(bForce || '') || bIsW) && bF.pct >= 10) out.base = { el: bEl, group: bG, pct: bF.pct, force: bForce || '', act: (on(bG, wG) || {}).name || '', weapon: bIsW };
-    // 보조 역량: 2순위가 생으로 이어 받으면 그대로, 아니면 주무기가 낳는 쪽 묶음에 성립한 생 작용이 있고 세력 10%↑
+    // 보조 역량: 2순위가 생으로 이어 받으면 그대로, 아니면 주특기가 낳는 쪽 묶음에 성립한 생 작용이 있고 세력 10%↑
     var w1 = A.weapons[1];
     if (w1 && w1.link) out.support = { el: w1.el, group: w1.group, pct: w1.pct, act: w1.link.name, weapon: true };
     else { var sEl = mod(wEl + 1, 5), sG = mod(wG + 1, 5), sa = on(wG, sG); if (sa && F[sEl] && F[sEl].pct >= 10) out.support = { el: sEl, group: sG, pct: F[sEl].pct, act: sa.name, weapon: !!(w1 && w1.el === sEl) }; }
-    // ② 오행·강약 판정 → 주무기와의 관계
+    // ② 오행·강약 판정 → 주특기와의 관계
     var seen = {};
     var addLink = function (kind, el, label, extra) { var r = REL_OF(el, wEl); var k = kind === 'lack' ? 'lack' + el : kind + el + label; if (seen[k]) return; seen[k] = 1;   /* 무○·○ 결핍이 같은 오행이면 한 줄 */ out.links.push({ kind: kind, el: el, group: mod(el - dEl, 5), rel: r, label: label, extra: extra || null }); };
     addLink('top', top, '가장 강한 오행', { pct: out.facts.topPct, why: A.strongest.why || null });
@@ -278,15 +278,15 @@
     if (out.facts.zone) addLink('zone', dEl, '일간 강약 ' + out.facts.zone, { weak: /신약|태약|극약/.test(out.facts.zone), strong: /신강|태강|극왕/.test(out.facts.zone) });
     // ③ 모순 검사(재검토 표시만)
     var flag = function (k, lv, cause) { out.flags.push({ k: k, level: lv, cause: cause }); };
-    if (out.links.some(function (l) { return l.kind === 'lack' && l.el === wEl; })) flag('lackWeapon', 'review', '오행·강약 탭은 이 오행(십성)이 없다고 보는데 주무기로 잡혔어요 — 판정 데이터가 서로 어긋나요');
+    if (out.links.some(function (l) { return l.kind === 'lack' && l.el === wEl; })) flag('lackWeapon', 'review', '오행·강약 탭은 이 오행(십성)이 없다고 보는데 주특기로 잡혔어요 — 판정 데이터가 서로 어긋나요');
     if (main.pct < 10 && main.path !== 'structure') flag('weak', 'review', '세력 ' + main.pct + '%로 약한 오행이 핵심 경로로 잡혔어요');
     var tf = F[top];
     if (top !== wEl && tf && tf.cond.core && (!w1 || w1.el !== top) && !(out.base && out.base.el === top) && !(out.support && out.support.el === top)) { var tn = EL_K[top] + '(' + tf.groupName + ')';
-      if (tf.sig > main.sig && !tf.cond.intact && main.cond.intact) { var gap = (CFG.intactGap != null ? CFG.intactGap : 99); if (tf.sig - main.sig >= gap) flag('topIntact', 'review', '가장 강한 ' + tn + '이(가) 구조적 중요도(' + tf.sig + '점)가 주무기(' + main.sig + '점)보다 ' + gap + '점 이상 높은데 합·충으로 묶여 밀렸어요 — 규칙과 어긋나 재검토가 필요해요'); else flag('topIntact', 'check', '가장 강한 ' + tn + '의 구조적 중요도(' + tf.sig + '점)가 주무기(' + main.sig + '점)보다 조금 높지만 차이가 ' + gap + '점 미만이고 원국에서 합·충으로 묶여 있어, 묶이지 않은 주무기를 먼저 뒀어요'); }
-      else flag('topCore', 'check', '가장 강한 ' + tn + '도 핵심 조건을 갖췄지만 구조적 중요도(' + tf.sig + '점)가 주무기(' + main.sig + '점)보다 낮아 빠졌어요'); }
+      if (tf.sig > main.sig && !tf.cond.intact && main.cond.intact) { var gap = (CFG.intactGap != null ? CFG.intactGap : 99); if (tf.sig - main.sig >= gap) flag('topIntact', 'review', '가장 강한 ' + tn + '이(가) 구조적 중요도(' + tf.sig + '점)가 주특기(' + main.sig + '점)보다 ' + gap + '점 이상 높은데 합·충으로 묶여 밀렸어요 — 규칙과 어긋나 재검토가 필요해요'); else flag('topIntact', 'check', '가장 강한 ' + tn + '의 구조적 중요도(' + tf.sig + '점)가 주특기(' + main.sig + '점)보다 조금 높지만 차이가 ' + gap + '점 미만이고 원국에서 합·충으로 묶여 있어, 묶이지 않은 주특기를 먼저 뒀어요'); }
+      else flag('topCore', 'check', '가장 강한 ' + tn + '도 핵심 조건을 갖췄지만 구조적 중요도(' + tf.sig + '점)가 주특기(' + main.sig + '점)보다 낮아 빠졌어요'); }
     if (w1 && w1.link && !on(mod(w1.group + 4, 5), w1.group) && !on(wG, w1.group)) flag('engineGap', 'note', '보조 역량의 ' + w1.link.name + '은(는) 격국 엔진의 상신으로 인정했고, 십성 작용 엔진에서는 성립하지 않았어요(두 엔진 판정 차이)');
     if (out.links.some(function (l) { return l.kind === 'excess' && l.el === wEl; }) && /용신/.test(main.role || '')) flag('excessYong', 'note', '과다로 판정된 오행이 용신으로도 잡혀 있어요(엔진 판정 그대로) — 강점이자 조절 대상으로 함께 읽어요');
-    if (main.shaky) flag('shaky', 'note', '원국 탭의 주무기 천간·뿌리가 합·충으로 묶여 있어요 — 다듬어 쓰는 무기로 표시해요');
+    if (main.shaky) flag('shaky', 'note', '원국 탭의 주특기 천간·뿌리가 합·충으로 묶여 있어요 — 다듬어 쓰는 특기로 표시해요');
     out.level = out.flags.some(function (f) { return f.level === 'review'; }) ? 'review' : out.flags.some(function (f) { return f.level === 'check'; }) ? 'check' : 'ok';
     out.links.forEach(function (l) { l.fixJ = true; });
     return out;
@@ -327,7 +327,7 @@
     var j = judge(M, ch, O), hourKnown = ch.hourKnown !== false && !!ch.pillars.hour, hc = null, status = j.status;
     if (!hourKnown) {
       hc = hourCheck(M, ch, j, O);
-      if (O.hourMode === 'strict') {   // 예전 규칙(비교용): 3기둥 판정의 첫 무기가 12시진 모두에서 남아야 확정, 아니면 미확정
+      if (O.hourMode === 'strict') {   // 예전 규칙(비교용): 3기둥 판정의 첫 특기가 12시진 모두에서 남아야 확정, 아니면 미확정
         var need = O.hourKeepAll ? (hc ? hc.variants : 99) : Math.ceil((hc ? hc.variants : 12) * 0.75);
         if (!hc || status === 'none' || status === 'complex' || hc.keepFirst < need) status = 'undetermined';
       }
@@ -344,7 +344,7 @@
       weapons: j.weapons, complex: j.complex, near: j.near, facts: j.facts, order: j.order, hiddenPow: j.hiddenPow, thinEdge: j.thinEdge, core: j.core, log: j.log,
       candidates: (j.weapons.length ? j.weapons : j.complex).map(function (w) { return w.el; }),
       confidence: j.weapons.length ? j.weapons[0].confidence : 'low',
-      label: !j.weapons.length ? '주무기 미확정' : (j.weapons[0].confidence === 'low' || !j.weapons[0].tgEvidence || j.weapons[0].path === 'structure') ? '잠정 주무기' : '주무기',   // 3판: 오행 근거와 십신 근거가 둘 다 있어야 확정   // 2판 표시 이름
+      label: !j.weapons.length ? '주특기 미확정' : (j.weapons[0].confidence === 'low' || !j.weapons[0].tgEvidence || j.weapons[0].path === 'structure') ? '잠정 주특기' : '주특기',   // 3판: 오행 근거와 십신 근거가 둘 다 있어야 확정   // 2판 표시 이름
       strongest: { el: top, pct: Math.round(pct[top] * 10) / 10, isWeapon: wEls.indexOf(top) >= 0 },
       yong: u.yong != null ? { el: u.yong, isWeapon: wEls.indexOf(u.yong) >= 0, name: u.primaryName || '' } : null,
       strength: { zone: ch.strength.zone, help: Math.round(ch.strength.help * 10) / 10 },
@@ -375,15 +375,15 @@
     return res;
   }
 
-  // ── weapon-timing: 운 한 기둥이 무기를 켜는가(활성도)·어떤 방식인가(유형)·무엇이 막는가(제약) ──
+  // ── weapon-timing: 운 한 기둥이 특기를 켜는가(활성도)·어떤 방식인가(유형)·무엇이 막는가(제약) ──
   var ACT = {
     strong: { n: '강하게 발현', k: 'on2', o: 0, y: 4 }, on: { n: '발현', k: 'on1', o: 1, y: 3 }, shaky: { n: '발현·흔들림', k: 'shk', o: 2, y: 3 },
     sup: { n: '보조·강화', k: 'sup', o: 3, y: 2 }, quiet: { n: '잠재·유지', k: 'qt', o: 4, y: 1 }, trim: { n: '제약·조정', k: 'trm', o: 5, y: 0 }, hit: { n: '제약·조정', k: 'hit', o: 6, y: 0 },
   };
   var KIND_K = { boost: '강화형', assist: '보조형', keep: '유지형', limit: '제약형' };   // 4판: 카드의 작용 유형(한 가지)
   var TYPE_K = { strengthen: '강화형', support: '지원형', release: '발산형', adjust: '조정형', partner: '조합형' };
-  // ── 주무기 활용 유리도(5판, 2026-11-26): 강해진 주무기가 원국 전체에 유리하게 쓰이는가 — 발현 강도와 따로, 합산하지 않는다 ──
-  //  기준: ① 주무기 오행의 통합 용신 역할(용신 +2·희신 +1·한신 0·구신 -1·기신 -2 — 엔진 ch.unified.roles 그대로)
+  // ── 주특기 활용 유리도(5판, 2026-11-26): 강해진 주특기가 원국 전체에 유리하게 쓰이는가 — 발현 강도와 따로, 합산하지 않는다 ──
+  //  기준: ① 주특기 오행의 통합 용신 역할(용신 +2·희신 +1·한신 0·구신 -1·기신 -2 — 엔진 ch.unified.roles 그대로)
   //        ② 일간 강약(ch.strength.zone)은 역할이 한신일 때만 가른다(용신 계산에 이미 들어 있어 두 번 세지 않음)
   //        ③ 이 운에서 생기는 관련 십성 작용: 쓰임처(설기)가 열림 +1 · 제화 +1 · 부담 조합 -1 · 많은 힘이 쓰임처 없이 더 세짐 -1
   //  등급: 2↑ 유리 · 1 대체로 유리 · 0 보통 · -1 조절 필요 · -2↓ 부담. 운세 흐름 등급(favor)과도 별개
@@ -421,24 +421,24 @@
     var rootOther = rr.filter(function (r) { return r.kind === 'branch' && /형|파|해|원진/.test(r.type) && r.members.some(function (m) { return rPos.indexOf(m) >= 0; }); });
     var types = [];
     if (stemSame || rootAny) types.push('strengthen'); if (gen) types.push('support'); if (out) types.push('release');
-    // 3판 조합형: 운 천간의 십성 묶음이 주무기의 짝 십성(발현 조합)이면 — 짝 능력이 켜지는 때(부담 조합이면 제약으로)
+    // 3판 조합형: 운 천간의 십성 묶음이 주특기의 짝 십성(발현 조합)이면 — 짝 능력이 켜지는 때(부담 조합이면 제약으로)
     var lg = mod(se - M.stemEl(ch.pillars.day.s), 5), pt = (w.partners || []).filter(function (p) { return p.group === lg && se !== w.el; })[0];
-    if (pt && pt.tone !== 'bad') { types.push('partner'); s.push({ t: 'partner', x: '운의 천간이 ' + GN[lg] + ' — 주무기와 짝을 이루는 능력' + (pt.name ? '(' + pt.name + ')' : '') + '이 함께 켜져요' }); }
+    if (pt && pt.tone !== 'bad') { types.push('partner'); s.push({ t: 'partner', x: '운의 천간이 ' + GN[lg] + ' — 주특기와 짝을 이루는 능력' + (pt.name ? '(' + pt.name + ')' : '') + '이 함께 켜져요' }); }
     var hit = hitStem || bound.length || clash.length || rootHit.length; if (hit) types.push('adjust');
-    if (stemSame) s.push({ t: 'strengthen', x: '운의 천간 ' + M.STEM[p.s] + '이(가) 같은 ' + w.elK + ' 기운 — 무기가 겉으로 드러나요' });
-    if (rootAny) s.push({ t: 'strengthen', x: '운의 지지 ' + M.BR[p.b] + ' 속 ' + lab[rootIx] + ' ' + M.STEM[hid[rootIx][0]] + ' — 무기에 뿌리를 대 줘요' });
+    if (stemSame) s.push({ t: 'strengthen', x: '운의 천간 ' + M.STEM[p.s] + '이(가) 같은 ' + w.elK + ' 기운 — 특기가 겉으로 드러나요' });
+    if (rootAny) s.push({ t: 'strengthen', x: '운의 지지 ' + M.BR[p.b] + ' 속 ' + lab[rootIx] + ' ' + M.STEM[hid[rootIx][0]] + ' — 특기에 뿌리를 대 줘요' });
     if (gen) s.push({ t: 'support', x: EL_K[genOf(w.el)] + ' 기운이 ' + objJ(w.elK) + ' 낳아 받쳐 줘요' });
-    if (out) s.push({ t: 'release', x: EL_K[outOf(w.el)] + ' 기운이 와서 무기를 밖으로 내보낼 쓰임처가 열려요' });
+    if (out) s.push({ t: 'release', x: EL_K[outOf(w.el)] + ' 기운이 와서 특기를 밖으로 내보낼 쓰임처가 열려요' });
     if (hitStem) cons.push('운의 천간 ' + M.STEM[p.s] + '(' + EL_K[se] + ')이(가) ' + objJ(w.elK) + ' 제어해요(극)');
-    bound.forEach(function (r) { cons.push(r.name + ' — 원국의 무기 천간이 운과 합으로 묶여요'); });
-    clash.forEach(function (r) { cons.push(r.name + ' — 원국의 무기 천간이 운과 부딪혀요'); });
-    rootHit.forEach(function (r) { cons.push(r.name + ' — 무기의 뿌리 자리가 흔들려요'); });
+    bound.forEach(function (r) { cons.push(r.name + ' — 원국의 특기 천간이 운과 합으로 묶여요'); });
+    clash.forEach(function (r) { cons.push(r.name + ' — 원국의 특기 천간이 운과 부딪혀요'); });
+    rootHit.forEach(function (r) { cons.push(r.name + ' — 특기의 뿌리 자리가 흔들려요'); });
     rootOther.forEach(function (r) { cons.push(r.name + ' — 뿌리 자리에 걸리는 관계(길흉 판단 없이 참고)'); });
     if (pt && pt.tone === 'bad') cons.push(GN[lg] + ' 기운이 들어와 ' + pt.name + ' 같은 부담 조합이 커지기 쉬워요');
-    if (excess && (stemSame || rootAny) && !out) cons.push('주무기가 이 명식에서 이미 많은 쪽(' + wRole + ')이라, 더 세지면 과하게 쓰기 쉬워요');
+    if (excess && (stemSame || rootAny) && !out) cons.push('주특기가 이 명식에서 이미 많은 쪽(' + wRole + ')이라, 더 세지면 과하게 쓰기 쉬워요');
     // 활용 방향: 운 천간의 일간 기준 십성 묶음(엔진 tenGod)
     var ds = ch.pillars.day.s, tg = M.tenGod(ds, p.s), tgG = Math.floor(M.TG.indexOf(tg) / 2);
-    // ── 발현 판정 4판(2026-11-26): 오행 축 · 십성 축 · 합충(한 번만) → 주무기 유형별로 묶어 단계 결정 ──
+    // ── 발현 판정 4판(2026-11-26): 오행 축 · 십성 축 · 합충(한 번만) → 주특기 유형별로 묶어 단계 결정 ──
     //  · 오행형: 오행 축만(유입·통근·투간·생극·합충) / 십신형: 십성 축만(같은 십신 투출·지지 통근·격국 역할·짝 작용, 단순 출현은 보조까지)
     //  · 복합형: 두 축을 따로 판정하고 강화·보완·상충을 본다. 합충형파해는 두 축에 나눠 넣지 않고 마지막에 한 번만 반영(중복 가감 없음)
     var bMain = M.mainHidden(p.b), bTg = M.tenGod(ds, bMain), bG = Math.floor(M.TG.indexOf(bTg) / 2), g = w.group;
@@ -451,7 +451,7 @@
     // 오행 축
     var eAx = stemSame && rootAny ? 2 : (stemSame || rootDeep || gukFull) ? 1 : (gen || rootAny || guk.length || hwaTo.length) ? 0.5 : 0;
     var eDown = hitStem, capped = false;
-    // 5판: 이미 강한 주무기가 다시 강해지는 것도 발현 강도에 그대로 반영한다(낮추지 않음). 과열 여부는 '활용 유리도'에서 따로 판정
+    // 5판: 이미 강한 주특기가 다시 강해지는 것도 발현 강도에 그대로 반영한다(낮추지 않음). 과열 여부는 '활용 유리도'에서 따로 판정
     // 십성 축
     var exact = (w.tgs || []).indexOf(tg) >= 0, struct = (w.structure || []).length > 0, rootG = bG === g, rootGAny = rootAny;
     var ctrlG = mod(g + 3, 5), ptGood = pt && pt.tone !== 'bad', ptBad = pt && pt.tone === 'bad';
@@ -480,21 +480,21 @@
     var kind = /strong|on|shaky/.test(lv) ? 'boost' : lv === 'sup' ? 'assist' : lv === 'quiet' ? 'keep' : 'limit';
     // 지원·제약 근거(카드 ⑤⑥) — 있을 때만
     var sup = [], lim = [];
-    if (stemSame) sup.push({ k: 'stem', x: '운의 천간 ' + M.STEM[p.s] + '이(가) 주무기와 같은 ' + w.elK + ' 기운이라 능력이 겉으로 드러나요' + (exact ? ' (원국에 드러난 ' + tg + '과 같은 십신)' : '') });
-    if (rootAny) sup.push({ k: 'root', x: '운의 지지 ' + M.BR[p.b] + ' 속 ' + lab[rootIx] + ' ' + M.STEM[hid[rootIx][0]] + '이(가) 주무기에 ' + (rootDeep ? '깊은 ' : '얕은 ') + '뿌리를 대 줘요' });
+    if (stemSame) sup.push({ k: 'stem', x: '운의 천간 ' + M.STEM[p.s] + '이(가) 주특기와 같은 ' + w.elK + ' 기운이라 능력이 겉으로 드러나요' + (exact ? ' (원국에 드러난 ' + tg + '과 같은 십신)' : '') });
+    if (rootAny) sup.push({ k: 'root', x: '운의 지지 ' + M.BR[p.b] + ' 속 ' + lab[rootIx] + ' ' + M.STEM[hid[rootIx][0]] + '이(가) 주특기에 ' + (rootDeep ? '깊은 ' : '얕은 ') + '뿌리를 대 줘요' });
     if (gen) sup.push({ k: 'gen', x: EL_K[genOf(w.el)] + ' 기운(' + GN[mod(g + 4, 5)] + ')이 ' + objJ(w.elK) + ' 낳아 받쳐 줘요' });
-    if (out && !excess) sup.push({ k: 'out', x: EL_K[outOf(w.el)] + ' 기운(' + GN[mod(g + 1, 5)] + ')이 와서 주무기의 힘이 흘러 나갈 쓰임처가 생겨요' });
-    if (out && excess) sup.push({ k: 'out', x: EL_K[outOf(w.el)] + ' 기운(' + GN[mod(g + 1, 5)] + ')이 많은 주무기의 힘을 쓰임처로 빼 줘 과열을 덜어요' });
-    if (ptGood) sup.push({ k: 'partner', x: '운의 천간이 ' + GN[tgG] + '(' + tg + ') — 주무기와 짝을 이루는 ' + (pt.name || GN[tgG]) + ' 작용이 이 시기에 켜져요' + (jehwa ? '. 누르는 힘이지만 원국에서 좋은 작용으로 성립해, 지나친 힘을 다듬어 써요' : '') });
+    if (out && !excess) sup.push({ k: 'out', x: EL_K[outOf(w.el)] + ' 기운(' + GN[mod(g + 1, 5)] + ')이 와서 주특기의 힘이 흘러 나갈 쓰임처가 생겨요' });
+    if (out && excess) sup.push({ k: 'out', x: EL_K[outOf(w.el)] + ' 기운(' + GN[mod(g + 1, 5)] + ')이 많은 주특기의 힘을 쓰임처로 빼 줘 과열을 덜어요' });
+    if (ptGood) sup.push({ k: 'partner', x: '운의 천간이 ' + GN[tgG] + '(' + tg + ') — 주특기와 짝을 이루는 ' + (pt.name || GN[tgG]) + ' 작용이 이 시기에 켜져요' + (jehwa ? '. 누르는 힘이지만 원국에서 좋은 작용으로 성립해, 지나친 힘을 다듬어 써요' : '') });
     if (struct && tgG === g) sup.push({ k: 'struct', x: '격국에서 맡은 역할(' + w.structure[0].text + ')이 운 천간에서 다시 드러나요' });
-    hwaTo.forEach(function (r) { sup.push({ k: 'hwa', x: r.name + ' — 월령이 받쳐 합화가 성립해 주무기 기운이 더해져요' }); });
-    guk.forEach(function (r) { sup.push({ k: 'guk', x: r.name + ' — 지지가 ' + (/삼합|방합/.test(r.type) ? '모여 ' : '절반 모여 ') + w.elK + ' 기운을 만들어 주무기를 받쳐요' }); });
+    hwaTo.forEach(function (r) { sup.push({ k: 'hwa', x: r.name + ' — 월령이 받쳐 합화가 성립해 주특기 기운이 더해져요' }); });
+    guk.forEach(function (r) { sup.push({ k: 'guk', x: r.name + ' — 지지가 ' + (/삼합|방합/.test(r.type) ? '모여 ' : '절반 모여 ') + w.elK + ' 기운을 만들어 주특기를 받쳐요' }); });
     if (hitStem && !jehwa) lim.push({ k: 'ctrl', x: '운의 천간 ' + M.STEM[p.s] + '(' + EL_K[se] + ', ' + tg + ')이(가) ' + objJ(w.elK) + ' 눌러요 — ' + GN[ctrlG] + '이(가) ' + GN[g] + ' 기능을 제어해요' });
     if (ptBad) lim.push({ k: 'badpair', x: GN[tgG] + '(' + tg + ')이 들어와 ' + pt.name + ' 같은 부담 조합이 커져요' });
-    boundBad.forEach(function (o) { lim.push({ k: 'bound', x: o.r.name + ' — ' + (o.hwa ? '합화가 성립해 원국의 주무기 천간이 다른 기운으로 바뀌어요' : '원국의 주무기 천간이 운과 합으로 묶여 기능이 둔해져요(합화 조건은 안 맞음)') }); });
-    clash.forEach(function (r) { lim.push({ k: 'clash', x: r.name + ' — 원국의 주무기 천간이 운과 부딪혀 쓰는 방식이 흔들려요' }); });
-    rootHit.forEach(function (r) { lim.push({ k: 'roothit', x: r.name + ' — 주무기의 뿌리 자리' + (r.members.indexOf('month') >= 0 ? '(월지)' : '') + '가 충을 받아 힘이 고르지 않아요' }); });
-    if (excess && (stemSame || rootDeep) && !out) lim.push({ k: 'over', x: '주무기가 이 명식에서 이미 많은 쪽(' + wRole + ')이라, 이 시기엔 ' + GN[g] + ' 기능이 과하게 쓰여요' });
+    boundBad.forEach(function (o) { lim.push({ k: 'bound', x: o.r.name + ' — ' + (o.hwa ? '합화가 성립해 원국의 주특기 천간이 다른 기운으로 바뀌어요' : '원국의 주특기 천간이 운과 합으로 묶여 기능이 둔해져요(합화 조건은 안 맞음)') }); });
+    clash.forEach(function (r) { lim.push({ k: 'clash', x: r.name + ' — 원국의 주특기 천간이 운과 부딪혀 쓰는 방식이 흔들려요' }); });
+    rootHit.forEach(function (r) { lim.push({ k: 'roothit', x: r.name + ' — 주특기의 뿌리 자리' + (r.members.indexOf('month') >= 0 ? '(월지)' : '') + '가 충을 받아 힘이 고르지 않아요' }); });
+    if (excess && (stemSame || rootDeep) && !out) lim.push({ k: 'over', x: '주특기가 이 명식에서 이미 많은 쪽(' + wRole + ')이라, 이 시기엔 ' + GN[g] + ' 기능이 과하게 쓰여요' });
     sup.forEach(function (o) { o.x = fixJ(o.x); }); lim.forEach(function (o) { o.x = fixJ(o.x); }); s.forEach(function (o) { o.x = fixJ(o.x); }); cons = cons.map(fixJ);
     var uf = useFavor(ch, w, g, { excess: excess, out: out, jehwa: jehwa, ptBad: w.type !== 'element' && ptBad, ptName: pt && pt.name, grow: stemSame || rootDeep });
     var refs = rootOther.map(function (r) { return r.name; }), relNames = bound.concat(clash, rootHit, guk).map(function (r) { return r.name; }).concat(refs);
@@ -530,17 +530,17 @@
     return f === 'good' ? 'combo-other' : 'combo-rest';
   }
 
-  // ── 8판(2026-11-26) 시기별 핵심 역량: 타고난 주무기(원국, 운에 따라 바뀌지 않음)와 따로, 대운·세운이 실제로 켜는 오행·십성 ──
+  // ── 8판(2026-11-26) 시기별 핵심 역량: 타고난 주특기(원국, 운에 따라 바뀌지 않음)와 따로, 대운·세운이 실제로 켜는 오행·십성 ──
   //  (기준: 3점 이상. 동점이면 둘째를 '함께 켜지는 역량'으로)
   //  후보: 운 천간 오행 · 운 지지 정기 오행 · 운이 끼어 완성한 삼합/방합 오행
   //  들어왔다는 것만으로 고르지 않는다 — 원국과의 실제 작용 점수(2점 이상만 후보):
   //    원국 지지 뿌리(정기 +2 / 여기·중기 +1) · 원국 천간에 같은 기운 +1 · 운 안의 뿌리(천간이 운 지지에 통근) +1 · 운 천간·지지 같은 기운 +1
   //    지지 삼합·방합 완성 +2 · 세력 있는 원국 십성과 생으로 이어짐 +1 · 운 천간이 원국과 합으로 묶임(합화 불성립)·충 −1 · 운 지지가 원국과 충 −1
-  //  주무기와의 관계: 같은 오행 = 강화 · 낳음/이어 받음/다스림 = 보완 · 주무기를 누름 = 전환. 점수 산식·용신·주무기 선정은 그대로 읽기만
+  //  주특기와의 관계: 같은 오행 = 강화 · 낳음/이어 받음/다스림 = 보완 · 주특기를 누름 = 전환. 점수 산식·용신·주특기 선정은 그대로 읽기만
   var _trc = typeof WeakMap === 'function' ? new WeakMap() : null;
   function trOf(M, ch) { var t = _trc && _trc.get(ch); if (t !== undefined && _trc) return t; try { t = G.MantraTenGodRoles && G.MantraTenGodRoles.analyze ? G.MantraTenGodRoles.analyze(M, ch) : null; } catch (e) { t = null; } if (_trc) _trc.set(ch, t); return t; }
   var GEN_NAME = [['', '비겁생식상', '', '', ''], ['', '', '식상생재', '', ''], ['', '', '', '재생관', ''], ['', '', '', '', '관인상생'], ['인성생비겁', '', '', '', '']];
-  var CORE_MIN = 3;   // 3점 이상만 시기별 핵심 역량(2점 이하 = 단순 유입에 가까움 → 타고난 주무기 중심)
+  var CORE_MIN = 3;   // 3점 이상만 시기별 핵심 역량(2점 이하 = 단순 유입에 가까움 → 타고난 주특기 중심)
   var CORE_REL = { same: 'boost', gen: 'fill', out: 'fill', ctrled: 'fill', ctrl: 'shift' }, CORE_REL_K = { boost: '강화', fill: '보완', shift: '전환' };
   function periodCore(M, ch, p, wMain) {
     var P = ch.pillars, ds = P.day.s, dEl = M.stemEl(ds), se = M.stemEl(p.s), bMain = M.mainHidden(p.b), be = M.stemEl(bMain);
@@ -593,7 +593,7 @@
     };
   }
 
-  // 2026-11-28 전성기 순위용 대운 기량 표: 시작 연도 → 1순위 주무기(acts[0]) 발현도. 주무기 없음·미확정·복합형이면 null. 유료 전성기 장과 만세력 전성기 표시가 같은 표를 쓴다
+  // 2026-11-28 전성기 순위용 대운 기량 표: 시작 연도 → 1순위 주특기(acts[0]) 발현도. 주특기 없음·미확정·복합형이면 null. 유료 전성기 장과 만세력 전성기 표시가 같은 표를 쓴다
   function daeunBlades(M, ch) {
     var A; try { A = analyze(M, ch); } catch (e) { return null; } if (!A || !A.ok || !A.weapons.length || A.status === 'undetermined' || A.status === 'complex') return null;
     var out = {}; (ch.daeun && ch.daeun.list || []).forEach(function (x) { var r = luck(M, ch, x, 'daeun'), a = r && r.acts && r.acts[0]; if (a && Number.isFinite(x.startYear)) out[x.startYear] = { level: a.level, levelK: a.levelK, sharp: /strong|on|shaky/.test(a.level), power: { strong: 3, on: 2, shaky: 1 }[a.level] || 0 }; });

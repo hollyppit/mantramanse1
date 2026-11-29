@@ -1,8 +1,8 @@
-// 주무기 상세풀이 질문(장)별 연결 설정(2026-11-26, report/v2/weapon-chapters.js)
+// 주특기 상세풀이 질문(장)별 연결 설정(2026-11-26, report/v2/weapon-chapters.js)
 // GET /api/weapon-links — { version, rows: { 장ID: { on, topic, use{…} } } } (공개, 60초 캐시). 저장값이 없으면 rows 없이 version 0 → 화면은 코드 기본값을 쓴다
 // 줄 하나: { on, topic, use{…}, view?: 'block'|'graph'|'axes', scope?: 'daeun'|'seun'|'wolun'(graph 일 때) · 'peak'|'year'|'month'(axes 일 때) } — graph 는 발현 그래프(2026-11-26), axes 는 바람·기량·결과 블록(2026-11-27)
 // PUT /api/weapon-links — { rows: {…} } 통째로 저장 (관리자). 장 ID·질문·상품·결제는 건드리지 않고 이 KV 키(weapon:links) 하나만 쓴다
-// 건강·사고수(health_*, self_35, self_h*)·전생(creative_*, self_36) 장은 고를 수 없다(주무기를 건강·전생 근거로 쓰지 않기)
+// 건강·사고수(health_*, self_35, self_h*)·전생(creative_*, self_36) 장은 고를 수 없다(주특기를 건강·전생 근거로 쓰지 않기)
 // 공개 여부 전체는 /api/luck-flags weaponChapters 스위치가 정한다
 import { json, isAdmin, configError } from '../_lib.js';
 
@@ -19,7 +19,7 @@ export function cleanRows(rows) {
   for (const id of ids) {
     const r = rows[id];
     if (!ID_OK.test(id)) return { error: '장 ID 형식이 아닙니다: ' + id };
-    if (BLOCKED.test(id)) return { error: '건강·사고수·전생 장에는 주무기를 연결하지 않습니다: ' + id };
+    if (BLOCKED.test(id)) return { error: '건강·사고수·전생 장에는 주특기를 연결하지 않습니다: ' + id };
     if (!r || typeof r !== 'object' || !TOPICS.includes(r.topic)) return { error: '주제는 self·wealth·career·love·remedy 중 하나여야 합니다: ' + id };
     if (r.on !== undefined && typeof r.on !== 'boolean') return { error: 'on 은 true/false 여야 합니다: ' + id };
     const use = {}; for (const k of USE_KEYS) { const v = r.use && r.use[k]; if (v !== undefined && typeof v !== 'boolean') return { error: '사용 여부는 true/false 여야 합니다: ' + id + '.' + k }; use[k] = v === true; }

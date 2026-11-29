@@ -6,7 +6,7 @@
 (function (G) {
   'use strict';
   var D = G.MantraWealthCareerData; if (!D) throw new Error('wealth-career-data.js 를 먼저 불러오세요');
-  if (D._jobsLoaded) return; D._jobsLoaded = true;   // 2026-11-28 두 화면(주제 심화·주무기 직업)이 따로 불러도 직업이 두 번 쌓이지 않게
+  if (D._jobsLoaded) return; D._jobsLoaded = true;   // 2026-11-28 두 화면(주제 심화·주특기 직업)이 따로 불러도 직업이 두 번 쌓이지 않게
   var J = function (id, name, grp, o) {
     D.JOBS.push({ id: id, name: name, grp: grp, els: o.els, cats: o.cats, types: o.types, env: o.env || {}, exposes: o.exposes || [], barrier: o.barrier, how: o.how, income: o.income, caution: o.caution, path: o.path || '', v: 1, on: true });
   };

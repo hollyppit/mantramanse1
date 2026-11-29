@@ -1,17 +1,17 @@
-/* 주무기 상세풀이 블록(2026-11-26) — 만세력 '나의 주무기'(/weapon.js MantraWeapon)와 같은 판정을 운명의 타임라인 유료 장에 주제별로 붙인다.
+/* 주특기 상세풀이 블록(2026-11-26) — 만세력 '나의 주특기'(/weapon.js MantraWeapon)와 같은 판정을 운명의 타임라인 유료 장에 주제별로 붙인다.
    · 공통 데이터: MantraWeapon.analyze(원국 판정) · MantraWeapon.timeline(대운·세운·월운 활성도·유리도). 이 파일은 계산하지 않고 주제별로 골라 쓴다.
      활성도와 유리도(엔진 흐름 등급)는 따로 보여 주고 합치지 않는다. 운세 점수·용신·격국·합충 계산 불변.
    · 주제별 역할(같은 설명을 반복하지 않기):
-       종합(self)   주무기의 정체·형성 근거·보조 주무기·과잉·장기 환경·대운 발현 — 형성 근거는 이 주제에만
-       재물(wealth) 주무기와 재성의 관계(같은 개념 아님)·수익 구조·강점·주의·세운/월운
-       커리어(career) 직업적 주무기·업무 방식·조직/독립·기존 관성·식상·재성 비율과 함께·리더십·이직 기준·대운/세운
-       인연(love)   관계에서의 주무기·표현·소통·과잉·상대와의 상호작용·배우자 자리 사실(단정 없음)·대운/세운
-       개운(remedy) 강화 루틴·보조 주무기·과잉 조절·부족한 기능 보완(용신 쪽 십성)·현재 대운/올해/다음 달들
+       종합(self)   주특기의 정체·형성 근거·보조 주특기·과잉·장기 환경·대운 발현 — 형성 근거는 이 주제에만
+       재물(wealth) 주특기와 재성의 관계(같은 개념 아님)·수익 구조·강점·주의·세운/월운
+       커리어(career) 직업적 주특기·업무 방식·조직/독립·기존 관성·식상·재성 비율과 함께·리더십·이직 기준·대운/세운
+       인연(love)   관계에서의 주특기·표현·소통·과잉·상대와의 상호작용·배우자 자리 사실(단정 없음)·대운/세운
+       개운(remedy) 강화 루틴·보조 주특기·과잉 조절·부족한 기능 보완(용신 쪽 십성)·현재 대운/올해/다음 달들
      건강·사고수·전생 장에는 붙이지 않는다(설정에서도 고를 수 없음).
    · 장 연결: 질문(장)별 설정 rows — 기본값 DEFAULT_ROWS, 관리자 설정(/api/weapon-links, KV weapon:links)이 있으면 그것을 쓴다.
      설정 항목: on · topic · use{first,second,power,overlap,rootExp,tenGod,daeun,seun,wolun,activation,favor}. 장 ID·질문·결제는 건드리지 않는다.
      reading-feature.js SPEC 에 custom:'wp:<장 ID>' 조각을 더하고, reading-feature.js 가 render 로 넘긴다.
-   · 주무기가 없거나 미확정이면 종합풀이에만 짧은 안내, 다른 주제는 블록을 생략한다. 시간 모름은 /weapon.js 가 시주 근거를 쓰지 않는다.
+   · 주특기가 없거나 미확정이면 종합풀이에만 짧은 안내, 다른 주제는 블록을 생략한다. 시간 모름은 /weapon.js 가 시주 근거를 쓰지 않는다.
    · 공개 스위치: /api/luck-flags weaponChapters(기본 꺼짐). 로컬·미리보기 주소에서는 ?mantraFlags=weaponChapters
    · 검증: node tests/weapon-chapters-sim.cjs */
 (function (root) {
@@ -22,12 +22,12 @@
   var SCOPES = ['daeun', 'seun', 'wolun'], SCOPE_K = { daeun: '대운', seun: '세운', wolun: '월운' };
   var AX_SCOPES = ['peak', 'year', 'month'], AX_K = { peak: '전성기 대운', year: 'TOP 3 해', month: 'TOP 3 달' };
   var USE_KEYS = ['first', 'second', 'power', 'overlap', 'rootExp', 'tenGod', 'daeun', 'seun', 'wolun', 'activation', 'favor'];
-  var USE_K = { first: '1순위 주무기', second: '2순위 주무기', power: '오행 세력', overlap: '병존·간여지동 근거', rootExp: '통근·투간 근거', tenGod: '십성 작용', daeun: '대운', seun: '세운', wolun: '월운', activation: '주무기 발현도·활용 유리도', favor: '흐름 등급' };
+  var USE_K = { first: '1순위 주특기', second: '2순위 주특기', power: '오행 세력', overlap: '병존·간여지동 근거', rootExp: '통근·투간 근거', tenGod: '십성 작용', daeun: '대운', seun: '세운', wolun: '월운', activation: '주특기 발현도·활용 유리도', favor: '흐름 등급' };
   var BLOCKED = /^timeline_(health|creative)_|^timeline_self_(3[56]|h\d+)$/;   // 건강·사고수(health_*, self_35, 건강 상세 self_h1~6)·전생(creative_*, self_36) 장
   var u = function (o) { var r = {}; USE_KEYS.forEach(function (k) { r[k] = !!(o && o[k]); }); return r; };
   var ALL = { first: 1, second: 1, power: 1, overlap: 1, rootExp: 1, tenGod: 1, activation: 1, favor: 1 };
   var mix = function (a, b) { var r = {}; for (var k in a) r[k] = a[k]; for (var j in b) r[j] = b[j]; return r; };
-  // 기본 연결(지시문 10절 표): 종합=전체 주무기·대운·세운 / 재물=주무기+재성·대운·세운·월운 / 커리어=주무기+직업 십성·대운·세운·월운 / 인연=주무기+관계 십성·대운·세운 / 개운=보완·현재 대운·세운·월운
+  // 기본 연결(지시문 10절 표): 종합=전체 주특기·대운·세운 / 재물=주특기+재성·대운·세운·월운 / 커리어=주특기+직업 십성·대운·세운·월운 / 인연=주특기+관계 십성·대운·세운 / 개운=보완·현재 대운·세운·월운
   var DEFAULT_ROWS = {
     timeline_self_25: { on: true, topic: 'self', use: u(mix(ALL, { daeun: 1, seun: 1 })) },
     timeline_wealth_02: { on: true, topic: 'wealth', use: u(mix(ALL, { overlap: 0, rootExp: 0, daeun: 1, seun: 1, wolun: 1 })) },
@@ -40,7 +40,7 @@
     timeline_wealth_14: { on: true, topic: 'wealth', view: 'graph', scope: 'seun', use: u({ first: 1, second: 1, activation: 1, favor: 1, seun: 1 }) },
     timeline_career_14: { on: true, topic: 'career', view: 'graph', scope: 'seun', use: u({ first: 1, second: 1, activation: 1, favor: 1, seun: 1 }) },
     timeline_love_14: { on: true, topic: 'love', view: 'graph', scope: 'seun', use: u({ first: 1, second: 1, activation: 1, favor: 1, seun: 1 }) },
-    // 바람·기량·결과 블록(view:'axes', 2026-11-27) — 흐름 점수로 고른 시기(전성기 대운·TOP 3 해·달)는 그대로 두고, 같은 시기의 주무기 발현도(기량)·활용 유리도(결과)를 겹쳐 다섯 갈래로 읽는다
+    // 바람·기량·결과 블록(view:'axes', 2026-11-27) — 흐름 점수로 고른 시기(전성기 대운·TOP 3 해·달)는 그대로 두고, 같은 시기의 주특기 발현도(기량)·활용 유리도(결과)를 겹쳐 다섯 갈래로 읽는다
     timeline_self_peak: { on: true, topic: 'self', view: 'axes', scope: 'peak', use: u({ first: 1, activation: 1, favor: 1, daeun: 1 }) },
     timeline_wealth_06: { on: true, topic: 'wealth', view: 'axes', scope: 'year', use: u({ first: 1, activation: 1, favor: 1, seun: 1 }) },
     timeline_wealth_10: { on: true, topic: 'wealth', view: 'axes', scope: 'month', use: u({ first: 1, activation: 1, favor: 1, wolun: 1 }) },
@@ -76,7 +76,7 @@
     Object.keys(RF.SPEC).forEach(function (id) { var sp = RF.SPEC[id]; if (sp && sp.parts) sp.parts = sp.parts.filter(function (p) { return !(p.custom && /^wp:/.test(p.custom)); }); });
     Object.keys(cfg.rows).forEach(function (id) {
       var r = cfg.rows[id]; if (!r.on) return;
-      var sp = RF.SPEC[id] || (RF.SPEC[id] = { title: r.view === 'axes' ? '바람과 기량 · ' + TOPIC_K[r.topic] : '나의 주무기 · ' + TOPIC_K[r.topic], parts: [] });
+      var sp = RF.SPEC[id] || (RF.SPEC[id] = { title: r.view === 'axes' ? '바람과 기량 · ' + TOPIC_K[r.topic] : '나의 주특기 · ' + TOPIC_K[r.topic], parts: [] });
       sp.parts = sp.parts.concat([{ custom: 'wp:' + id }]);
     });
     return true;
@@ -88,17 +88,17 @@
     var A; try { A = W().analyze(H.M, H.ch); } catch (e) { return null; } if (!A || !A.ok) return null;
     var now = H.now || Date.now(), nowY = H.M.yearPillarAt ? H.M.yearPillarAt(now).sajuYear : new Date(now).getFullYear();
     var tl = null; try { tl = W().timeline(H.M, H.ch, { fromY: nowY, years: 10, wolY: nowY }); } catch (e) { tl = null; }
-    // 유료 풀이는 1순위 주무기 이야기라, 시기마다 '가장 켜지는 무기' 대신 1순위 무기의 활성도로 맞춘다(보조 무기 신호가 섞이지 않게)
+    // 유료 풀이는 1순위 주특기 이야기라, 시기마다 '가장 켜지는 특기' 대신 1순위 특기의 활성도로 맞춘다(보조 특기 신호가 섞이지 않게)
     if (tl) ['daeun', 'seun', 'wolun'].forEach(function (k) { (tl[k] || []).forEach(prim); });
     var sure = A.weapons.length && A.status !== 'undetermined' && A.status !== 'complex';
     return { A: A, tl: tl, now: now, nowY: nowY, sure: sure, M: H.M, ch: H.ch, who: H.name || (H.sd && H.sd.name) || '' };
   }
   function prim(r) { if (r && r.acts && r.acts[0]) { r.best = r.acts[0]; if (W().readPair) r.read = W().readPair(r.best, r.favor); } return r; }
-  // 전성기 순위용(2026-11-28): 대운 시작 연도 → 1순위 주무기 기량. 스위치가 꺼졌거나 주무기 미확정이면 null(전성기 장은 바람 점수만으로 고른다)
+  // 전성기 순위용(2026-11-28): 대운 시작 연도 → 1순위 주특기 기량. 스위치가 꺼졌거나 주특기 미확정이면 null(전성기 장은 바람 점수만으로 고른다)
   function daeunBlades(M, ch, now) {
     if (!API.on || !M || !ch || !W() || !W().daeunBlades) return null; return W().daeunBlades(M, ch);   // 규칙은 /weapon.js daeunBlades 하나(만세력 전성기 표시와 공용)
   }
-  // ── 바람·기량·결과(2026-11-27) — 운 흐름 = 바람, 주무기 발현도 = 기량, 활용 유리도 = 결과. 세 값은 따로 두고 갈래 이름만 붙인다(점수 합산 없음) ──
+  // ── 바람·기량·결과(2026-11-27) — 운 흐름 = 바람, 주특기 발현도 = 기량, 활용 유리도 = 결과. 세 값은 따로 두고 갈래 이름만 붙인다(점수 합산 없음) ──
   function bladeOf(a) { return !a ? null : /strong|on|shaky/.test(a.level) ? 'sharp' : a.level === 'sup' ? 'mid' : a.level === 'quiet' ? 'dull' : 'blocked'; }
   function axesOf(a, windK) {
     var b = bladeOf(a); if (!b || !windK) return null; var k = b === 'sharp' ? (windK === 'good' ? 'peak' : windK === 'care' ? 'push' : 'show') : (windK === 'good' ? 'cruise' : 'tune');
@@ -112,11 +112,11 @@
   function periodLine(B, r, label, topic, use, w) {
     if (!r || !r.best) return '';
     var a = r.best, wd = WD(), d = DD(), bits = [];
-    if (use.activation) bits.push('주무기 발현도 ' + a.levelK);
-    var U = a.useFav; if (use.activation && U) bits.push('활용 유리도 ' + U.n);   // 5판: 강해진 주무기를 쓰는 게 명식 전체에 득인가(발현도·흐름 등급과 따로)
+    if (use.activation) bits.push('주특기 발현도 ' + a.levelK);
+    var U = a.useFav; if (use.activation && U) bits.push('활용 유리도 ' + U.n);   // 5판: 강해진 주특기를 쓰는 게 명식 전체에 득인가(발현도·흐름 등급과 따로)
     if (use.favor && r.favor) bits.push('흐름 ' + r.favor.n);
     var qx = use.activation && use.favor && r.favor && d.axes ? axesOf(a, r.favor.k) : null; if (qx) bits.push('→ ' + d.axes.name[qx.k]);   // 바람(흐름)·기량(발현도)로 본 갈래
-    // 8판: 시기별 핵심 역량(운이 원국과 실제로 맞물려 켜는 힘) — 타고난 주무기와의 관계(강화·보완·전환)
+    // 8판: 시기별 핵심 역량(운이 원국과 실제로 맞물려 켜는 힘) — 타고난 주특기와의 관계(강화·보완·전환)
     var cp = use.activation && r.core && r.core.pick, cpk = cp ? cp.rel : (use.activation && r.core ? 'none' : '');
     if (cp) bits.push('시기 역량 ' + EL_K[cp.el] + '(' + cp.groupName + ')·' + cp.relK);
     var cls = /strong|on|shaky/.test(a.level) ? 'on' : /sup|quiet/.test(a.level) ? 'prep' : 'guard';   // 활성도 단계에 맞는 문장(조용한 때를 '좋은 때'로 읽지 않게)
@@ -199,64 +199,64 @@
   function selfBlock(B, use) {
     var A = B.A, wd = WD(), d = DD();
     if (!B.sure) {
-      if (A.status === 'undetermined') return sec('나의 핵심 주무기', esc(fill(d.none.undetermined, { cand: A.candidates.map(function (e) { return EL_K[e]; }).join('·') || '없음' })), '', wd.disclaimer);
-      return sec('나의 핵심 주무기', esc(d.none.self), A.hiddenPow.length ? '<p>' + esc('세력과 뿌리는 넉넉한데 천간에 드러나지 않은 힘(' + A.hiddenPow.map(function (e) { return EL_K[e]; }).join('·') + ')은 그 기운이 천간에 오는 운에서 겉으로 올라오기 쉬워요.') + '</p>' : '', wd.disclaimer);
+      if (A.status === 'undetermined') return sec('나의 핵심 주특기', esc(fill(d.none.undetermined, { cand: A.candidates.map(function (e) { return EL_K[e]; }).join('·') || '없음' })), '', wd.disclaimer);
+      return sec('나의 핵심 주특기', esc(d.none.self), A.hiddenPow.length ? '<p>' + esc('세력과 뿌리는 넉넉한데 천간에 드러나지 않은 힘(' + A.hiddenPow.map(function (e) { return EL_K[e]; }).join('·') + ')은 그 기운이 천간에 오는 운에서 겉으로 올라오기 쉬워요.') + '</p>' : '', wd.disclaimer);
     }
     var ws = pickWeapons(B, use); if (!ws.length) return null; var w = ws[0], g = w.group;
-    var lead = esc(J.은('주무기') + ' ') + '<b>' + esc(wTitle(w)) + '</b>' + esc('이에요' + (w.typeK ? '(' + w.typeK + ')' : '') + '. ' + wd.el[w.el].strengths.join('·') + ' 쪽이 대표 강점이에요.');
+    var lead = esc(J.은('주특기') + ' ') + '<b>' + esc(wTitle(w)) + '</b>' + esc('이에요' + (w.typeK ? '(' + w.typeK + ')' : '') + '. ' + wd.el[w.el].strengths.join('·') + ' 쪽이 대표 강점이에요.');
     var body = '';
-    if (use.power || use.rootExp || use.overlap) body += '<h4>' + esc('주무기의 형성 근거') + '</h4>' + formationPlain(B, w, use);   // 2판: 실제 글자·자리를 쉬운 문장으로
+    if (use.power || use.rootExp || use.overlap) body += '<h4>' + esc('주특기의 형성 근거') + '</h4>' + formationPlain(B, w, use);   // 2판: 실제 글자·자리를 쉬운 문장으로
     if (use.tenGod) body += '<h4>' + esc('강점이 발현되는 방식') + '</h4><p>' + esc(EL_K[w.el] + ' 기운이 ' + w.groupName + '(' + wd.group[g].way + ')으로 드러나요. ' + wd.elGroup[w.el][g] + '이 이 명식의 쓰는 방식이에요.' + (w.type && wd.typeNote ? ' ' + wd.typeNote[w.type] : '') + (w.tgs.length ? ' 천간에 드러난 ' + J.은(w.tgs.join('·')) + ' ' + w.tgs.map(function (t) { return wd.tg[t]; }).join(', ') + '으로 읽혀요.' : '')) + '</p>';
-    if (ws[1]) { var v = ws[1]; body += v.link ? '<h4>' + esc('주무기의 힘을 이어 받는 보조 역량') + '</h4><p>' + esc('보조 역량은 ' + wTitle(v) + '(' + v.groupName + ')이에요. 주무기가 낳는 힘을 이어 받는 ' + v.link.name + ' 구조라, ' + wd.elGroup[v.el][v.group] + '으로 주무기의 결과를 현실로 옮겨요.') + '</p>' : '<h4>' + esc('보조 주무기와의 결합') + '</h4><p>' + esc('보조 주무기는 ' + wTitle(v) + '(' + v.groupName + ')이에요. ' + wd.group[g].short + '에 ' + J.이(wd.group[v.group].short) + ' 붙어, ' + wd.elGroup[v.el][v.group] + '이 주무기를 옆에서 받쳐 줘요.') + '</p>'; }   // 6판: 생으로 이어지는 2순위는 '보조 역량'
+    if (ws[1]) { var v = ws[1]; body += v.link ? '<h4>' + esc('주특기의 힘을 이어 받는 보조 역량') + '</h4><p>' + esc('보조 역량은 ' + wTitle(v) + '(' + v.groupName + ')이에요. 주특기가 낳는 힘을 이어 받는 ' + v.link.name + ' 구조라, ' + wd.elGroup[v.el][v.group] + '으로 주특기의 결과를 현실로 옮겨요.') + '</p>' : '<h4>' + esc('보조 주특기와의 결합') + '</h4><p>' + esc('보조 주특기는 ' + wTitle(v) + '(' + v.groupName + ')이에요. ' + wd.group[g].short + '에 ' + J.이(wd.group[v.group].short) + ' 붙어, ' + wd.elGroup[v.el][v.group] + '이 주특기를 옆에서 받쳐 줘요.') + '</p>'; }   // 6판: 생으로 이어지는 2순위는 '보조 역량'
     // 3판: 능력의 발현 조합(짝 십성) — 같은 십성이라도 짝에 따라 드러나는 형태가 다르다
     var ps = w.partners || [], GNV = ['비겁', '식상', '재성', '관성', '인성'], pk = function (a, b) { return Math.min(a, b) + '-' + Math.max(a, b); };
     if (use.tenGod) {
       var pl = ps.map(function (p) { var P = wd.pair[pk(g, p.group)]; if (!P) return ''; var bad = p.tone === 'bad' && P.tension; return '<li><b>' + esc(w.groupName + ' + ' + GNV[p.group] + ' — ' + P.name) + '</b> ' + esc((bad ? P.tension : P.desc) + (bad ? '' : ' 주로 ' + wd.forms[g][p.group] + ' 쪽으로 드러나기 쉬워요.')) + '</li>'; }).filter(Boolean);
       body += '<h4>' + esc('능력의 발현 조합') + '</h4>' + (pl.length ? '<ul class="dp-ul">' + pl.join('') + '</ul>' : '<p>' + esc(wd.noPartner) + '</p>');
     }
-    body += '<h4>' + esc('과잉 작용 시 주의점') + '</h4><p>' + esc(wd.el[w.el].overLine + ' ' + d.self.distort[g]) + (/기신|구신/.test(w.role || '') ? esc(' 이 명식에선 주무기가 균형상 이미 많은 쪽(' + w.role + ')이라 더 주의가 필요해요.') : '') + '</p>';
-    body += '<h4>' + esc('장기적인 발현 환경') + '</h4><p>' + esc(fitLine(B, w) + ' ' + d.self.grow[g]) + '</p>';   // 강약과 주무기의 관계 + 십성별 키우는 환경
+    body += '<h4>' + esc('과잉 작용 시 주의점') + '</h4><p>' + esc(wd.el[w.el].overLine + ' ' + d.self.distort[g]) + (/기신|구신/.test(w.role || '') ? esc(' 이 명식에선 주특기가 균형상 이미 많은 쪽(' + w.role + ')이라 더 주의가 필요해요.') : '') + '</p>';
+    body += '<h4>' + esc('장기적인 발현 환경') + '</h4><p>' + esc(fitLine(B, w) + ' ' + d.self.grow[g]) + '</p>';   // 강약과 주특기의 관계 + 십성별 키우는 환경
     body += timingBlock(B, 'self', use, w);
     var hk = A.provisional && A.hourKeep, pv = hk ? (hk.keep >= hk.of ? wd.statusNote.provisional : wd.statusNote.provisionalSome.replace('{k}', hk.keep)) + ' ' : '';   // 시간 모름: 종합풀이에만 한 번
     var mi = pv + (A.yong ? (A.yong.isWeapon ? wd.yongRel.same : /기신|구신/.test(w.role || '') ? wd.yongRel.gisin : wd.yongRel.other) + ' ' : '') + fill(d.selfFoot.conf, { c: wd.confidence[w.confidence].replace('판정 근거 ', '') });
-    return sec(A.label === '잠정 주무기' ? '나의 핵심 주무기 · 잠정' : '나의 핵심 주무기', lead, body, mi);
+    return sec(A.label === '잠정 주특기' ? '나의 핵심 주특기 · 잠정' : '나의 핵심 주특기', lead, body, mi);
   }
   function wealthBlock(B, use) {
     if (!B.sure) return null; var ws = pickWeapons(B, use); if (!ws.length) return null;
     var w = ws[0], g = w.group, wd = WD(), d = DD(), dEl = B.M.stemEl(B.ch.pillars.day.s), jEl = (dEl + 2) % 5, jf = B.A.facts[jEl];
     var st = jf.cond.force ? 'strong' : jf.cond.exposed ? 'exposed' : jf.roots.length ? 'hidden' : 'weak';
-    var lead = esc('경제활동에서 쓰는 주무기는 ') + '<b>' + esc(EL_K[w.el] + ' · ' + wd.el[w.el].title) + '</b>' + esc('이에요. ' + d.wealth.relation[g]);
+    var lead = esc('경제활동에서 쓰는 주특기는 ') + '<b>' + esc(EL_K[w.el] + ' · ' + wd.el[w.el].title) + '</b>' + esc('이에요. ' + d.wealth.relation[g]);
     var body = '';
     if (use.power) body += '<p>' + esc(fill(d.wealth.jaeLine, { el: EL_K[jEl] + '(' + EL_H[jEl] + ')', pct: jf.pct, state: d.wealth.jaeState[st], w: EL_K[w.el] })) + '</p>';
-    // 2판(2026-11-26): 주무기 십성 × 재성 실제 세력(또는 강약) + 엔진이 성립으로 판정한 재물 구조
+    // 2판(2026-11-26): 주특기 십성 × 재성 실제 세력(또는 강약) + 엔진이 성립으로 판정한 재물 구조
     var W2 = d.wealth2, zone = B.A.strength.zone, zk = /신약|태약|극약/.test(zone) ? 'weak' : /신강|태강|극왕/.test(zone) ? 'strong' : 'even';
     var jl = jf.pct >= 20 ? 'strong' : jf.pct < 10 ? 'weak' : null, rm = W2.relMod[g];
     var relX = g === 2 ? rm[zk + 'Body'] : jl ? fill(rm[jl], { pct: jf.pct }) : '';
     var pats = ((B.ch.patterns && B.ch.patterns.list) || []).filter(function (p) { return W2.pattern[p.name] && p.status !== '불성립'; }).map(function (p) { return W2.pattern[p.name]; });
     if (relX || pats.length) body += '<p>' + esc([relX].concat(pats.slice(0, 1)).filter(Boolean).join(' ')) + '</p>';
     var wps = (w.partners || []).filter(function (p) { return p.tone !== 'bad'; }), pkw = function (a, b) { return Math.min(a, b) + '-' + Math.max(a, b); }, mlist = wps.map(function (p) { var P = wd.pair[pkw(g, p.group)]; return P ? P.name + ': ' + P.money : ''; }).filter(Boolean);
-    body += '<h4>' + esc('수익 창출 방식') + '</h4><p>' + esc(d.wealth.mode[g] + '이 이 주무기와 결이 맞아요.' + (mlist.length ? ' 능력 조합으로 보면 — ' + mlist.join(' / ') : '')) + '</p>';
-    body += '<h4>' + esc('사업·직장·투자에서의 강점') + '</h4><p>' + esc(d.wealth.edge[g] + (ws[1] ? (ws[1].link ? ' 보조 역량 ' : ' 보조 주무기 ') + EL_K[ws[1].el] + '(' + ws[1].groupName + ')' + (bat(ws[1].groupName) ? '은' : '는') + ' ' + d.wealth.mode[ws[1].group].split(' — ')[0] + '를 곁가지로 열어 줘요.' : '')) + '</p><ul class="dp-ul">' + W2.arena[g].map(function (t, i) { return '<li><b>' + esc(W2.arenaK[i]) + '</b> — ' + esc(t) + '</li>'; }).join('') + '</ul>';
+    body += '<h4>' + esc('수익 창출 방식') + '</h4><p>' + esc(d.wealth.mode[g] + '이 이 주특기와 결이 맞아요.' + (mlist.length ? ' 능력 조합으로 보면 — ' + mlist.join(' / ') : '')) + '</p>';
+    body += '<h4>' + esc('사업·직장·투자에서의 강점') + '</h4><p>' + esc(d.wealth.edge[g] + (ws[1] ? (ws[1].link ? ' 보조 역량 ' : ' 보조 주특기 ') + EL_K[ws[1].el] + '(' + ws[1].groupName + ')' + (bat(ws[1].groupName) ? '은' : '는') + ' ' + d.wealth.mode[ws[1].group].split(' — ')[0] + '를 곁가지로 열어 줘요.' : '')) + '</p><ul class="dp-ul">' + W2.arena[g].map(function (t, i) { return '<li><b>' + esc(W2.arenaK[i]) + '</b> — ' + esc(t) + '</li>'; }).join('') + '</ul>';
     body += timingBlock(B, 'wealth', use, w);
     body += '<h4>' + esc('재물활동에서 주의할 점') + '</h4><p>' + esc(d.wealth.caution[g] + ' ' + fill(W2.overTail, { o: wd.el[w.el].over.replace(' · ', '·') })) + '</p>';
     body += '<h4>' + esc('장기적인 재물 전략') + '</h4><p>' + esc(W2.strat[g] + ', ' + W2.stratMod[zk]) + '</p>';
-    return sec('경제활동의 주무기', lead, body, '주무기의 정체와 형성 근거는 종합풀이 “나의 타고난 강점과 약점”에서 풀었어요. 수익을 약속하는 풀이가 아니라, 돈을 다룰 때 힘이 실리는 방식을 읽은 거예요.');
+    return sec('경제활동의 주특기', lead, body, '주특기의 정체와 형성 근거는 종합풀이 “나의 타고난 강점과 약점”에서 풀었어요. 수익을 약속하는 풀이가 아니라, 돈을 다룰 때 힘이 실리는 방식을 읽은 거예요.');
   }
   function careerBlock(B, use) {
     if (!B.sure) return null; var ws = pickWeapons(B, use); if (!ws.length) return null;
     var w = ws[0], g = w.group, wd = WD(), d = DD(), G = B.ch.weights.groups.map(function (x) { return Math.round(x * 10) / 10; });
-    var lead = esc('직업에서 쓰는 주무기는 ') + '<b>' + esc(EL_K[w.el] + ' · ' + w.groupName + ' — ' + d.career.type[g]) + '</b>' + esc('이에요.');
+    var lead = esc('직업에서 쓰는 주특기는 ') + '<b>' + esc(EL_K[w.el] + ' · ' + w.groupName + ' — ' + d.career.type[g]) + '</b>' + esc('이에요.');
     var body = '<h4>' + esc('업무 수행 방식') + '</h4><p>' + esc(d.career.how[g]) + '</p>';
     var C2 = d.career2, P = null; try { P = B.M.careerProfile ? B.M.careerProfile(B.ch) : null; } catch (e) { P = null; }
     if (use.tenGod) {
-      // 2판(2026-11-26): 주무기 십성 g × 넉넉한(20% 이상) 직업 십성 k 조합 문장 — 다른 묶음이 없으면 같은 묶음, 그것도 없으면 '모두 적음'
+      // 2판(2026-11-26): 주특기 십성 g × 넉넉한(20% 이상) 직업 십성 k 조합 문장 — 다른 묶음이 없으면 같은 묶음, 그것도 없으면 '모두 적음'
       var rich = [3, 1, 2].filter(function (k) { return k !== g && G[k] >= 20; }).sort(function (a, b) { return G[b] - G[a]; });
       var ck = rich.length ? g + '-' + rich[0] : (G[g] >= 20 && C2.combo[g + '-' + g]) ? g + '-' + g : null;
-      // 2026-11-28 직업 = 무기 × 쓰는 방식(/job-weapon.js, 만세력 SECTION 03 과 같은 판정). 모듈이 없으면 예전 조합 문장
+      // 2026-11-28 직업 = 특기 × 쓰는 방식(/job-weapon.js, 만세력 SECTION 03 과 같은 판정). 모듈이 없으면 예전 조합 문장
       var JWm = root.MantraJobWeapon, jw = null; try { jw = JWm ? JWm.judge(B.M, B.ch, { n: 4 }) : null; } catch (e) { jw = null; }
       if (jw && jw.ok && jw.jobs.length && d.jobWay) { var JD = d.jobWay, wn = jw.weapon.elK + '(' + jw.weapon.title + ')', cj = function (a) { var t = a.join(', '), c = t.charCodeAt(t.length - 1) - 0xAC00; return t; };
         body += '<h4>' + esc(JD.title) + '</h4><p>' + esc(fill(JD.lead, { w: wn, a: jw.pick[0].name, b: jw.pick[1] ? jw.pick[1].name : '' }) + (jw.costly.length ? fill(JD.costly, { c: cj(jw.costly.map(function (x) { return x.name; })) }) : '')) + '</p><ul class="dp-ul">' + jw.jobs.map(function (x) { return '<li><b>' + esc(x.name) + '</b> — ' + esc(fill(JD.item, { w: jw.weapon.elK, verb: x.way.verb })) + '</li>'; }).join('') + '</ul>'; }
-      else body += '<h4>' + esc('주무기와 일에 쓰는 세 가지 힘') + '</h4><p>' + esc(fill(d.career.mixLine, { g3: G[3], g1: G[1], g2: G[2] }) + ' ' + (ck && C2.combo[ck] ? C2.combo[ck] : C2.comboNone)) + '</p>';
+      else body += '<h4>' + esc('주특기와 일에 쓰는 세 가지 힘') + '</h4><p>' + esc(fill(d.career.mixLine, { g3: G[3], g1: G[1], g2: G[2] }) + ' ' + (ck && C2.combo[ck] ? C2.combo[ck] : C2.comboNone)) + '</p>';
     }
     // 기존 직업 분석(엔진 careerProfile)과 맞춰 보기: 일하는 방식 축 · 앞선 직업 분야 · 업무 환경 — 서로 다르면 억지로 맞추지 않고 둘 다 살리는 자리를 제안
     if (P && P.workStyle) {
@@ -268,7 +268,7 @@
         else ax.push(fill(C2.axisDiff[k], { want: ex[k], side: side, v: v, bridge: C2.bridge[k][ex[k]] }));
       });
       var tops = (P.top || []).slice(0, 2).map(function (t) { return t.name; }).filter(Boolean);
-      if (tops.length) ax.push(fill(C2.topLine, { list: tops.join(', '), how: jw && jw.ok && jw.pick[0] ? jw.pick[0].verb + ' 역할' : C2.topHow[g] }));   // 2026-11-28 직업 판정(무기 × 쓰는 방식)과 같은 방식으로
+      if (tops.length) ax.push(fill(C2.topLine, { list: tops.join(', '), how: jw && jw.ok && jw.pick[0] ? jw.pick[0].verb + ' 역할' : C2.topHow[g] }));   // 2026-11-28 직업 판정(특기 × 쓰는 방식)과 같은 방식으로
       var good = P.envSummary && P.envSummary.text && String(P.envSummary.text).replace(/편입니다.$/, '편이에요.').replace(/습니다.$/, '어요.'), bad = P.burdenEnvs && P.burdenEnvs[0] && P.burdenEnvs[0].name;
       if (good) ax.push(bad ? fill(C2.env, { good: good, bad: bad }) : fill(C2.envNoBad, { good: good }));
       if (ax.length) body += '<h4>' + esc('기존 직업 분석과 맞춰 보기') + '</h4><ul class="dp-ul">' + ax.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>';
@@ -278,7 +278,7 @@
     body += '<h4>' + esc('조직과 협업에서') + '</h4><p>' + esc(d.career.lead[g]) + '</p>';
     body += timingBlock(B, 'career', use, w);
     body += '<h4>' + esc('경력 발전 방향') + '</h4><p>' + esc(d.career.move[g] + ' ' + d.career.over[g]) + '</p>';
-    return sec('직업적 주무기', lead, body, '직업은 주무기 하나로 정하지 않아요. 위의 기존 분석과 함께 보세요.');
+    return sec('직업적 주특기', lead, body, '직업은 주특기 하나로 정하지 않아요. 위의 기존 분석과 함께 보세요.');
   }
   function loveBlock(B, use) {
     if (!B.sure) return null; var ws = pickWeapons(B, use); if (!ws.length) return null;
@@ -286,11 +286,11 @@
     var sgEl = (dEl + (male ? 2 : 3)) % 5, sTg = M.tenGod(ch.pillars.day.s, M.mainHidden(ch.pillars.day.b));
     var lead = esc(d.love.show[g]);
     var L2 = d.love2;
-    var body = '<h4>' + esc('관계에서의 강점과 매력') + '</h4><p>' + esc(L2.charm[w.el]) + '</p>';   // 2판: 주무기 오행별로 상대에게 전해지는 매력
+    var body = '<h4>' + esc('관계에서의 강점과 매력') + '</h4><p>' + esc(L2.charm[w.el]) + '</p>';   // 2판: 주특기 오행별로 상대에게 전해지는 매력
     body += '<h4>' + esc('애정 표현과 의사소통') + '</h4><p>' + esc(d.love.talk[g]) + '</p>';
-    body += '<h4>' + esc('상대방과의 상호작용') + '</h4><p>' + esc(d.partnerBy[g]) + '</p>';   // 내 주무기 십성별로 맞물리는 상대·부딪히는 지점
+    body += '<h4>' + esc('상대방과의 상호작용') + '</h4><p>' + esc(d.partnerBy[g]) + '</p>';   // 내 주특기 십성별로 맞물리는 상대·부딪히는 지점
     if (use.tenGod) {
-      // 주무기 오행과 배우자성 오행의 생극(같음·낳음·누름·눌림·받음) + 배우자성 세력 + 배우자 자리(일지)의 원국 합충 — 사실과 관계 방식만, 상대·시기 단정 없음
+      // 주특기 오행과 배우자성 오행의 생극(같음·낳음·누름·눌림·받음) + 배우자성 세력 + 배우자 자리(일지)의 원국 합충 — 사실과 관계 방식만, 상대·시기 단정 없음
       var sgName = (male ? '재성' : '관성') + ' ' + EL_K[sgEl], sgPct = B.A.facts[sgEl].pct, rk = ['same', 'gen', 'ctrl', 'ctrlBy', 'genBy'][(sgEl - w.el + 5) % 5];
       var dayRel = (ch.relations || []).filter(function (r) { return r.kind === 'branch' && r.members.indexOf('day') >= 0 && /합|충|형|원진|파|해/.test(r.type); });
       var seenRel = {}, names = dayRel.filter(function (r) { var k = r.type + r.name.replace(/[^一-鿿]/g, '').split('').sort().join(''); if (seenRel[k]) return false; seenRel[k] = 1; return true; }).map(function (r) { return r.name; }).slice(0, 3);   // 같은 관계가 양쪽 자리에서 두 번 나오지 않게
@@ -298,24 +298,24 @@
       var sp = [fill(d.love.spouseLine, { tg: J.이(sTg), sg: sgName, pct: sgPct }), fill(L2.rel[rk], { sg: sgName })];
       if (sgPct < 10) sp.push(fill(L2.sgWeak, { pct: sgPct }));
       if (names.length && (hasBond || hasMove)) sp.push(fill(L2.day, { br: M.BR[ch.pillars.day.b], names: names.join('·') + (/[합형충진파해]$/.test(names[names.length - 1]) && /[형충]$/.test(names[names.length - 1]) ? '으로' : (bat(names[names.length - 1]) ? '으로' : '로')), mean: L2.dayMean[hasBond && hasMove ? 'both' : hasBond ? 'bond' : 'move'] }));
-      body += '<h4>' + esc('주무기와 배우자 자리') + '</h4>' + sp.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('');
+      body += '<h4>' + esc('주특기와 배우자 자리') + '</h4>' + sp.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('');
     }
     body += '<h4>' + esc('관계에서 주의할 성향') + '</h4><p>' + esc(d.love.over[g]) + '</p>';
     body += timingBlock(B, 'love', use, w);
     body += '<h4>' + esc('관계를 발전시키는 활용 전략') + '</h4><p>' + esc(L2.strategy[g]) + '</p>';
-    return sec('관계에서의 주무기 · ' + EL_K[w.el] + '(' + w.groupName + ')', lead, body, '인연의 시기와 상대는 배우자 자리·재성·관성·합충을 함께 보는 이 장의 다른 풀이를 기준으로 하세요.');
+    return sec('관계에서의 주특기 · ' + EL_K[w.el] + '(' + w.groupName + ')', lead, body, '인연의 시기와 상대는 배우자 자리·재성·관성·합충을 함께 보는 이 장의 다른 풀이를 기준으로 하세요.');
   }
   function remedyBlock(B, use) {
     if (!B.sure) return null; var ws = pickWeapons(B, use); if (!ws.length) return null;
     var w = ws[0], g = w.group, d = DD(), A = B.A, dEl = B.M.stemEl(B.ch.pillars.day.s);
-    var body = '<h4>' + esc('주무기 강화 루틴') + '</h4><ul class="dp-ul">' + d.remedy.grow[g].map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>';
+    var body = '<h4>' + esc('주특기 강화 루틴') + '</h4><ul class="dp-ul">' + d.remedy.grow[g].map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>';
     var rp = (w.partners || []).filter(function (p) { return p.tone !== 'bad' && p.group !== g; })[0];
     if (rp && use.tenGod) body += '<p>' + esc(fill(d.remedy.partnerGrow, { p: GN[rp.group], r: d.remedy.grow[rp.group][0] })) + '</p>';   // 3판: 짝 능력을 함께 키우는 루틴
-    if (ws[1]) body += ws[1].link ? '<h4>' + esc('보조 역량 활용') + '</h4><p>' + esc('주무기로 만든 것을 보조 역량 ' + EL_K[ws[1].el] + '(' + ws[1].groupName + ') 쪽 루틴 — “' + d.remedy.grow[ws[1].group][0] + '” — 으로 이어 가세요.') + '</p>' : '<h4>' + esc('보조 주무기 활용') + '</h4><p>' + esc('주무기가 막힐 땐 보조 주무기 ' + EL_K[ws[1].el] + '(' + ws[1].groupName + ') 쪽 루틴 — “' + d.remedy.grow[ws[1].group][0] + '” — 으로 우회하세요.') + '</p>';
-    body += '<h4>' + esc('과잉 성향 조절') + '</h4><p>' + esc(d.remedy.calm[g] + '을(를) 하나 정해 두세요.' + (/기신|구신/.test(w.role || '') ? ' 주무기가 이 명식에서 이미 많은 힘(' + w.role + ')이라 조절 규칙이 특히 중요해요.' : '')) + '</p>';
+    if (ws[1]) body += ws[1].link ? '<h4>' + esc('보조 역량 활용') + '</h4><p>' + esc('주특기로 만든 것을 보조 역량 ' + EL_K[ws[1].el] + '(' + ws[1].groupName + ') 쪽 루틴 — “' + d.remedy.grow[ws[1].group][0] + '” — 으로 이어 가세요.') + '</p>' : '<h4>' + esc('보조 주특기 활용') + '</h4><p>' + esc('주특기가 막힐 땐 보조 주특기 ' + EL_K[ws[1].el] + '(' + ws[1].groupName + ') 쪽 루틴 — “' + d.remedy.grow[ws[1].group][0] + '” — 으로 우회하세요.') + '</p>';
+    body += '<h4>' + esc('과잉 성향 조절') + '</h4><p>' + esc(d.remedy.calm[g] + '을(를) 하나 정해 두세요.' + (/기신|구신/.test(w.role || '') ? ' 주특기가 이 명식에서 이미 많은 힘(' + w.role + ')이라 조절 규칙이 특히 중요해요.' : '')) + '</p>';
     if (A.yong && use.tenGod) { var yg = (A.yong.el - dEl + 5) % 5; if (yg !== g) body += '<h4>' + esc('부족한 기능 보완') + '</h4><p>' + esc(d.remedy.lack[yg] + ' (균형에 필요한 기운: ' + EL_K[A.yong.el] + ' · ' + GN[yg] + ')') + '</p>'; }
     body += timingBlock(B, 'remedy', use, w);
-    return sec('주무기로 운을 쓰는 법', esc('색이나 물건보다 먼저, 주무기 ') + '<b>' + esc(EL_K[w.el] + '(' + w.groupName + ')') + '</b>' + esc('을(를) 생활에서 다루는 습관이 개운의 바탕이에요.'), body, '실천 항목은 예시예요. 내 생활에 맞는 것 하나만 골라 4주 해 보는 걸 권해요.');
+    return sec('주특기로 운을 쓰는 법', esc('색이나 물건보다 먼저, 주특기 ') + '<b>' + esc(EL_K[w.el] + '(' + w.groupName + ')') + '</b>' + esc('을(를) 생활에서 다루는 습관이 개운의 바탕이에요.'), body, '실천 항목은 예시예요. 내 생활에 맞는 것 하나만 골라 4주 해 보는 걸 권해요.');
   }
   // ── 발현 그래프 블록(기존 점수 막대와 다른 모양: 단계 이름 눈금의 선 + 흐름 등급 띠, 점수 숫자 없음) ──
   var EC = ['#4FB477', '#E5664F', '#D2A24C', '#B8C0CF', '#5B8DEF'], FAV_C = { good: '#5FBF9A', ok: 'rgba(255,255,255,.28)', care: '#FF9A3C' };
@@ -341,7 +341,7 @@
     });
     var grid = [[4, '강하게 발현'], [3, '발현'], [2, '보조·강화'], [1, '잠재·유지'], [0, '제약·조정']].map(function (g) { var y = yOf(g[0]); return '<line x1="' + LM + '" x2="' + wd + '" y1="' + y + '" y2="' + y + '" stroke="rgba(255,255,255,.08)"/><text x="' + (LM - 5) + '" y="' + (y + 3) + '" text-anchor="end" font-size="9" fill="rgba(255,255,255,.5)">' + g[1] + '</text>'; }).join('');
     var favL = use.favor ? '<text x="' + (LM - 5) + '" y="' + (yOf(0) + 22) + '" text-anchor="end" font-size="9" fill="rgba(255,255,255,.5)">흐름 등급</text>' : '';
-    return '<div style="overflow-x:auto;margin:8px 0"><svg viewBox="0 0 ' + wd + ' ' + H + '" style="display:block;width:100%;min-width:' + Math.round(wd * 0.8) + 'px;max-width:' + Math.round(wd * 1.35) + 'px" role="img" aria-label="주무기 활성도 단계 그래프">' + grid + favL + fav + '<polyline points="' + pts.join(' ') + '" fill="none" stroke="rgba(243,227,181,.75)" stroke-width="2"/>' + dots + xl + '</svg></div>';
+    return '<div style="overflow-x:auto;margin:8px 0"><svg viewBox="0 0 ' + wd + ' ' + H + '" style="display:block;width:100%;min-width:' + Math.round(wd * 0.8) + 'px;max-width:' + Math.round(wd * 1.35) + 'px" role="img" aria-label="주특기 활성도 단계 그래프">' + grid + favL + fav + '<polyline points="' + pts.join(' ') + '" fill="none" stroke="rgba(243,227,181,.75)" stroke-width="2"/>' + dots + xl + '</svg></div>';
   }
   function graphBlock(B, topic, scope, use) {
     if (!B.sure || !B.tl) return null; var ws = pickWeapons(B, use); if (!ws.length || !use.activation) return null;
@@ -352,7 +352,7 @@
       var used = 0; G.rows = G.rows.map(function (r) { if (!r || !r.src) return r; var dd = null; try { dd = B.M.evaluateDomainLuck(B.ch, r.src, lvl); } catch (e) { dd = null; } var o = dd && dd[dk]; if (!o || !Number.isFinite(o.score)) return r; used++; var gg = LGm.metric(dk, o.score), c = {}; for (var k in r) c[k] = r[k]; c.favor = { k: gg.k, n: gg.n }; return c; });
       if (used) favName = { wealth: '재물 지수 등급', love: '인연 지수 등급', career: '직업 지수 등급' }[dk] + '(이 장 위 시기 그래프와 같은 점수)';
     }
-    // 2026-11-28 종합: 띠 = 인생 흐름 점수 등급(이 장 위 그래프·만세력 주무기 그래프와 같은 계산, 65↑ 좋음·45↑ 무난)
+    // 2026-11-28 종합: 띠 = 인생 흐름 점수 등급(이 장 위 그래프·만세력 주특기 그래프와 같은 계산, 65↑ 좋음·45↑ 무난)
     var LF = R.PeakReading && R.PeakReading.lifeOf;
     if (!dk && LF) { var usedL = 0; G.rows = G.rows.map(function (r) { if (!r) return r; var x = r.src || (scope === 'daeun' ? (B.ch.daeun.list || []).filter(function (q) { return q.startYear === r.startYear; })[0] : null), n = null; try { n = x ? LF(B.M, B.ch, x, scope === 'daeun' ? 'daeun' : 'luck') : null; } catch (e) { n = null; } if (!Number.isFinite(n)) return r; usedL++; var k = n >= 65 ? 'good' : n >= 45 ? 'ok' : 'care', c2 = {}; for (var kk in r) c2[kk] = r[kk]; c2.favor = { k: k, n: { good: '좋음', ok: '무난', care: '조심' }[k], v: n }; return c2; });
       if (usedL) favName = '인생 흐름 점수 등급(이 장 위 그래프와 같은 점수)'; }
@@ -369,7 +369,7 @@
     if (over.length && !allOver) lines.push(fill(T.over, { list: lim(over) }));
     if (cruise.length && T.cruise) lines.push(fill(T.cruise, { list: lim(cruise) }));
     if (low.length) lines.push(fill(T.low, { list: lim(low) }));
-    var leg = '선 = 기량, 주무기 발현도(' + EL_K[w.el] + ' · ' + WD().el[w.el].title + ')' + (use.favor ? ' · 아래 띠 = 바람, ' + favName + '(초록 좋음·회색 무난·주황 조심)' : '') + ' · 점 색 = 그 시기에 들어오는 기운의 색 · 선과 띠는 따로 매긴 값이라 더하지 않아요';
+    var leg = '선 = 기량, 주특기 발현도(' + EL_K[w.el] + ' · ' + WD().el[w.el].title + ')' + (use.favor ? ' · 아래 띠 = 바람, ' + favName + '(초록 좋음·회색 무난·주황 조심)' : '') + ' · 점 색 = 그 시기에 들어오는 기운의 색 · 선과 띠는 따로 매긴 값이라 더하지 않아요';
     return sec(fill(g.cap[scope], { t: TOPIC_K[topic] }), esc(fill(T.lead[scope] || T.lead.seun, { s: strong })), svgChart(G, use) + '<p class="dp-mi dp-key">' + esc(leg) + '</p><ul class="dp-ul">' + lines.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>', '');
   }
   // ── 바람·기량·결과 블록(view:'axes') — 이 장 위의 흐름 순위(바람)를 그대로 받아, 같은 시기의 기량·결과를 겹친다 ──
@@ -449,7 +449,7 @@
   function loadDeps() {
     // 직업 판정(/job-weapon.js)은 직업 DB(/wealth-career-data.js·/wealth-career-jobs.js)가 필요 — 없는 것만 불러온다
     var DOC = root.document; if (!DOC) return Promise.resolve();
-    var need = [[!WD(), '/weapon-data.js?v=20261128-jw'], [!W(), '/weapon.js?v=20261128-jw'], [!root.MantraWealthCareerData, '/wealth-career-data.js'], [!(root.MantraWealthCareerData && root.MantraWealthCareerData.JOBS && root.MantraWealthCareerData.JOBS.length), '/wealth-career-jobs.js'], [!root.MantraJobWeapon, '/job-weapon.js?v=20261129-tg']].filter(function (x) { return x[0]; }).map(function (x) { return x[1]; });
+    var need = [[!WD(), '/weapon-data.js?v=20261129-jt'], [!W(), '/weapon.js?v=20261129-jt'], [!root.MantraWealthCareerData, '/wealth-career-data.js'], [!(root.MantraWealthCareerData && root.MantraWealthCareerData.JOBS && root.MantraWealthCareerData.JOBS.length), '/wealth-career-jobs.js'], [!root.MantraJobWeapon, '/job-weapon.js?v=20261129-jt']].filter(function (x) { return x[0]; }).map(function (x) { return x[1]; });
     if (!need.length) return Promise.resolve();
     return need.reduce(function (p, src) { return p.then(function () { return new Promise(function (ok) { var s = DOC.createElement('script'); s.src = src; s.async = false; s.onload = ok; s.onerror = ok; DOC.head.appendChild(s); }); }); }, Promise.resolve());
   }
