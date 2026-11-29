@@ -329,7 +329,7 @@
       try { var s = M.lunarToSolar(y, m, dd, !!d.leap); return { ok: true, solar: { y: s[0] != null ? s[0] : s.y, m: s[1] != null ? s[1] : s.m, d: s[2] != null ? s[2] : s.d } }; } catch (e) { return { ok: false, msg: (e && e.message) || '존재하지 않는 음력 날짜입니다.' }; }
     }
     // 1582-10-15 이전 양력은 율리우스력(엔진 기준, 2026-11-29) — 엔진으로 날짜가 있는지 확인한다
-    if (M && M.isJulianDate && (M.isJulianDate(y, m, dd) || (y === 1582 && m === 10))) { try { M.solarToLunar(y, m, dd); } catch (e) { return { ok: false, msg: y === 1582 && m === 10 && dd > 4 && dd < 15 ? '1582년 10월 5~14일은 달력 개정으로 없는 날짜입니다.' : y + '년 ' + m + '월에는 ' + dd + '일이 없습니다.' }; } return { ok: true, solar: { y: y, m: m, d: dd } }; }
+    if (M && M.isJulianDate && d.oldSolar !== 'greg' && (M.isJulianDate(y, m, dd) || (y === 1582 && m === 10))) { try { M.solarToLunar(y, m, dd); } catch (e) { return { ok: false, msg: y === 1582 && m === 10 && dd > 4 && dd < 15 ? '1582년 10월 5~14일은 달력 개정으로 없는 날짜입니다.' : y + '년 ' + m + '월에는 ' + dd + '일이 없습니다.' }; } return { ok: true, solar: { y: y, m: m, d: dd } }; }
     var dt = new Date(Date.UTC(y, m - 1, dd));
     if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== dd) return { ok: false, msg: y + '년 ' + m + '월에는 ' + dd + '일이 없습니다.' };
     if (dt.getTime() > Date.now() + 86400000) return { ok: false, msg: '태어난 날이 오늘보다 뒤입니다. 날짜를 확인해 주세요.' };
@@ -350,7 +350,7 @@
   function toProfile(d, place) {
     var unknown = !!d.hourUnknown || d.hour === '' || d.hour == null;
     return { name: String(d.name || '').trim().slice(0, 20), gender: d.gender, calendar: d.calendar === 'lunar' ? 'lunar' : 'solar', leap: d.calendar === 'lunar' && !!d.leap, year: +d.year, month: +d.month, day: +d.day,
-      hour: unknown ? 12 : +d.hour, minute: unknown ? 0 : (+d.minute || 0), hourUnknown: unknown, city: place ? place.name : '서울', lon: place ? +place.lon : 126.98, tz: place && place.tz ? place.tz : undefined, country: place && place.tz ? 'OT' : (d.country || 'KR'), timeMode: 'lmt', jasi: 'jeong', sinsalBase: 'year', model: 'season', school: 'auto', combinationMode:d.combinationMode==='off'?'off':'auto', climatePalaceMode:d.climatePalaceMode==='off'?'off':'auto' };
+      hour: unknown ? 12 : +d.hour, minute: unknown ? 0 : (+d.minute || 0), hourUnknown: unknown, city: place ? place.name : '서울', lon: place ? +place.lon : 126.98, tz: place && place.tz ? place.tz : undefined, country: place && place.tz ? 'OT' : (d.country || 'KR'), timeMode: 'lmt', jasi: 'jeong', sinsalBase: 'year', model: 'season', school: 'auto', combinationMode:d.combinationMode==='off'?'off':'auto', climatePalaceMode:d.climatePalaceMode==='off'?'off':'auto', oldSolar: d.oldSolar === 'greg' ? 'greg' : undefined };
   }
 
   // 한국 지역(시·도 대표 도시) — 기존 입력 화면과 같은 경도 값. 엔진은 한국 표준시 기준이라 국내 출생을 기본으로 한다.

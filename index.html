@@ -5510,7 +5510,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     try {
       S.ch = M.compute({
         year: +i.year, month: +i.month, day: +i.day, hour: i.hourUnknown ? null : +i.hour, minute: +i.minute || 0,
-        calendar: i.calendar, leap: leapAsk(i) && !!i.leap, gender: i.gender, lon: +i.lon, tz: birthTz(i), timeMode: i.timeMode, jasi: i.jasi,
+        calendar: i.calendar, leap: leapAsk(i) && !!i.leap, gender: i.gender, lon: +i.lon, tz: birthTz(i), timeMode: i.timeMode, jasi: i.jasi, oldSolar: i.oldSolar,
         sinsalBase: i.sinsalBase, model: i.model, school: i.school, combinationMode:i.combinationMode, climatePalaceMode:i.climatePalaceMode,
       });
       S.err = null;
@@ -5523,7 +5523,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
   function whoLine() {
     const i = S.inp, ch = S.ch;
     const nm = i.name ? esc(i.name) + ' · ' : '';
-    const d = `${i.calendar === 'lunar' ? '음력' + (i.leap ? '(윤)' : '') : '양력'} ${i.year}.${pad(i.month)}.${pad(i.day)} ${i.hourUnknown ? '시간 모름' : pad(i.hour) + ':' + pad(i.minute)}`;
+    const d = `${i.calendar === 'lunar' ? '음력' + (i.leap ? '(윤)' : '') : '양력' + (+i.year <= 1582 ? (i.oldSolar === 'greg' ? '(한국식)' : '(율리우스력)') : '')} ${i.year}.${pad(i.month)}.${pad(i.day)} ${i.hourUnknown ? '시간 모름' : pad(i.hour) + ':' + pad(i.minute)}`;
     return `${S.isExample ? '<b style="color:var(--seal)">예시</b> · ' : ''}${nm}${i.gender === 'M' ? '남' : '여'} · ${d} · ${esc(placeText(i))}${ch ? ' · ' + ['year', 'month', 'day', 'hour'].map(k => ch.pillars[k] ? M.gzName(ch.pillars[k]) : '').join(' ') : ''}`;
   }
   // 모바일 하단 내비: 자주 쓰는 4개 탭 + 더보기(나머지 탭), 오른쪽 아래에 맨 위로 버튼
@@ -5592,6 +5592,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
         <label class="field"><span>시</span><input id="f-h" type="number" inputmode="numeric" min="0" max="23" value="${esc(i.hour)}" ${i.hourUnknown ? 'disabled' : ''}></label>
         <label class="field"><span>분</span><input id="f-mi" type="number" inputmode="numeric" min="0" max="59" value="${esc(i.minute)}" ${i.hourUnknown ? 'disabled' : ''}></label>
         <label class="check"><input type="checkbox" id="f-hu" ${i.hourUnknown ? 'checked' : ''}> 시간 모름</label>
+        ${+i.year && +i.year <= 1582 ? `<label class="field"><span>1582년 이전 양력</span><select id="f-os"><option value="julian" ${i.oldSolar !== 'greg' ? 'selected' : ''}>율리우스력 (천문연·서양 기록)</option><option value="greg" ${i.oldSolar === 'greg' ? 'selected' : ''}>한국식 (기념일 날짜)</option></select></label>` : ''}
       </div>
       <div class="frow">
         <label class="field"><span>출생지</span>${citySelect('f-city', i.city, true)}</label>
@@ -5622,6 +5623,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     i.hourUnknown = g('f-hu').checked;
     if (!i.hourUnknown) { i.hour = g('f-h').value; i.minute = g('f-mi').value; }
     if (g('f-leap')) i.leap = g('f-leap').checked;
+    if (g('f-os')) i.oldSolar = g('f-os').value;   // 1582년 이전 양력 기준(2026-11-29): julian | greg
     leapFix(i);
     i.city = g('f-city').value;
     applyPlace(i, g('f-lon'));
@@ -11503,7 +11505,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
   const prChartOf = i => { const me = S.inp; return M.compute({
       year: +i.year, month: +i.month, day: +i.day, hour: i.hourUnknown ? null : +i.hour, minute: +i.minute || 0,
       calendar: i.calendar, leap: leapAsk(i) && !!i.leap, gender: i.gender, lon: +i.lon, tz: birthTz(i), timeMode: me.timeMode, jasi: me.jasi,
-      sinsalBase: me.sinsalBase, model: me.model, school: me.school, combinationMode: me.combinationMode, climatePalaceMode: me.climatePalaceMode,
+      sinsalBase: me.sinsalBase, model: me.model, school: me.school, combinationMode: me.combinationMode, climatePalaceMode: me.climatePalaceMode, oldSolar: me.oldSolar,
     }); };
   const prKey = x => [x.name, x.year, x.month, x.day, x.hour, x.minute, x.gender, x.calendar].join('|');
   function prCompute() {

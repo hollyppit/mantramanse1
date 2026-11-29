@@ -321,6 +321,7 @@
           var y = new Date().getFullYear();
           return '<div class="f seg" role="radiogroup" aria-label="달력"><span>달력</span><label><input type="radio" name="cal" value="solar"' + (d.calendar === 'solar' ? ' checked' : '') + '><i>양력</i></label><label><input type="radio" name="cal" value="lunar"' + (d.calendar === 'lunar' ? ' checked' : '') + '><i>음력</i></label></div>' +
             '<div class="f row3"><span>생년월일</span><select id="fY" aria-label="년">' + opt(1000, y, d.year, '년', '년', true) + '</select><select id="fM" aria-label="월">' + opt(1, 12, d.month, '월', '월') + '</select><select id="fD" aria-label="일">' + opt(1, 31, d.day, '일', '일') + '</select></div>' +
+            '<label class="f" id="fOsW"' + (+d.year && +d.year <= 1582 ? '' : ' hidden') + '><span>1582년 이전 양력</span><select id="fOs"><option value="julian"' + (d.oldSolar !== 'greg' ? ' selected' : '') + '>율리우스력 (천문연·서양 기록)</option><option value="greg"' + (d.oldSolar === 'greg' ? ' selected' : '') + '>한국식 (기념일 날짜)</option></select></label>' +   // 2026-11-29 옛 양력 기준
             '<label class="chk ob-leap" id="fLeapW"' + (leapAsk(d) ? '' : ' hidden') + '><input type="checkbox" id="fLeap"' + (d.leap ? ' checked' : '') + '><i id="fLeapT">' + esc(leapText(d)) + '</i></label>' +
             '<label class="f"><span>빠른 입력 (예: 19900315)</span><input type="text" id="fQuick" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="숫자 8자리"></label>';
         }
@@ -406,6 +407,7 @@
         if (f === 'date') {
           var chk = function () { // 입력 즉시 안내
             var ask = leapAsk(d); if (!ask && leapMonth(d) !== null) d.leap = false; var lc = $('#fLeap', el); if (lc) lc.checked = !!d.leap;
+            var osW = $('#fOsW', el); if (osW) osW.hidden = !(+d.year && +d.year <= 1582);
             save(); var leapW = $('#fLeapW', el); if (leapW) { leapW.hidden = !ask; var lt = $('#fLeapT', el); if (lt) lt.textContent = leapText(d); }
             if (d.year && d.month && d.day) { var M = root.Manse; var r = O.validateDate(M, d); msg(r.ok ? '' : (M || d.calendar !== 'lunar' ? r.msg : '')); }
             else msg('');
@@ -413,6 +415,7 @@
           $$('input[name=cal]', el).forEach(function (r) { r.onchange = function () { d.calendar = this.value; if (d.calendar !== 'lunar') d.leap = false; chk(); }; });
           ['Y', 'M', 'D'].forEach(function (k) { $('#f' + k, el).onchange = function () { d[{ Y: 'year', M: 'month', D: 'day' }[k]] = this.value; chk(); }; });
           $('#fLeap', el).onchange = function () { d.leap = this.checked; chk(); };
+          var osSel = $('#fOs', el); if (osSel) osSel.onchange = function () { d.oldSolar = this.value === 'greg' ? 'greg' : 'julian'; chk(); };
           H.engine().then(function () { chk(); }).catch(function () { });
           var quickInput=$('#fQuick',el); if(quickInput) quickInput.oninput = function () { var v = this.value.replace(/\D/g, ''); if (v.length === 8) { d.year = +v.slice(0, 4); d.month = +v.slice(4, 6); d.day = +v.slice(6); $('#fY', el).value = d.year; $('#fM', el).value = d.month; $('#fD', el).value = d.day; chk(); } };
         }

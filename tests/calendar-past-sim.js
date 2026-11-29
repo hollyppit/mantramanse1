@@ -49,4 +49,14 @@ assert.equal((dD.i - dC.i + 60) % 60, 1, '1899→1900 일주 연속');
 // 대운이 1900년 이전에서도 만들어지는지
 assert.ok(c1.daeun && c1.daeun.list && c1.daeun.list.length >= 8, '1000년 대운');
 assert.ok(M.seunRange(c1, 1001, 1010).length === 10, '1000년대 세운');
+// 옛 양력 기준 선택(oldSolar: 'greg' = 한국식, 2026-11-29): 같은 순간이면 같은 사주, 화면 날짜만 다름
+const jl = M.compute({ ...base, year: 1545, month: 4, day: 18, calendar: 'solar' }), gr = M.compute({ ...base, year: 1545, month: 4, day: 28, calendar: 'solar', oldSolar: 'greg' });
+assert.equal(J(jl.pillars), J(gr.pillars), '율리우스 4.18 = 한국식 4.28 같은 사주'); assert.ok(jl.solar.julian && gr.solar.greg && !gr.solar.julian);
+assert.equal(J(gr.lunar), J({ y: 1545, m: 3, d: 8, leap: false }), '한국식 4.28 = 음력 3.8');
+const lg = M.compute({ year: 1545, month: 3, day: 8, hour: 12, minute: 0, gender: 'M', calendar: 'lunar', oldSolar: 'greg' });
+assert.deepEqual([lg.solar.y, lg.solar.m, lg.solar.d, !!lg.solar.greg], [1545, 4, 28, true], '음력 입력 + 한국식 = 화면 4.28');
+assert.ok(M.compute({ ...base, year: 1582, month: 10, day: 10, oldSolar: 'greg' }).pillars.day, '한국식이면 1582-10-10도 있는 날짜');
+assert.throws(() => M.compute({ ...base, year: 1500, month: 2, day: 29, oldSolar: 'greg' }), /존재하지 않는/, '한국식(그레고리) 1500-02-29 없음');
+const n1 = M.compute({ ...base, year: 1990, month: 3, day: 15 }), n2 = M.compute({ ...base, year: 1990, month: 3, day: 15, oldSolar: 'greg' });
+assert.equal(J(n1.pillars), J(n2.pillars)); assert.ok(!n2.solar.greg && !n2.solar.julian, '1582 이후는 선택과 무관');
 console.log('calendar-past-sim 통과: 음력', n, '일 왕복·연속, 율리우스력 경계·알려진 탄신일·1000년 계산');

@@ -1426,16 +1426,28 @@ var MANSE_DATA={"y0":1899,"pastTerms":"-7u4rd4,-7u4ayo,-7u3uhk,-7u3dw7,-7u2x6b,-
     if (inp.jasi && !['jeong', 'ya'].includes(inp.jasi)) throw new Error('지원하지 않는 자시 기준입니다');
     if (year < MIN_Y || year > MAX_Y) throw new Error(`${MIN_Y}~${MAX_Y}년만 지원합니다`);
     let lunar = null;
+    // 옛 양력 기준(2026-11-29): inp.oldSolar === 'greg' 이면 1582-10-15 이전 양력도 그레고리력을 과거로 늘린 날짜(한국식 — 스승의 날 5.15·충무공 탄신일 4.28 기준)로 읽고 보여 준다.
+    //   기본(없거나 'julian')은 율리우스력(천문연·서양 기록 기준). 1582-10-15 이후는 둘이 같다.
+    const oldGreg = inp.oldSolar === 'greg';
+    let julian = false, gy, gm, gd;
     if (inp.calendar === 'lunar') {
       lunar = { y: year, m: month, d: day, leap: !!inp.leap };
       [year, month, day] = lunarToSolar(year, month, day, inp.leap);
+      julian = isJulianDate(year, month, day); [gy, gm, gd] = civilToGreg(year, month, day);
+      if (julian && oldGreg) { [year, month, day] = [gy, gm, gd]; julian = false; }   // 화면에 한국식 날짜로
       if (year < MIN_Y || year > MAX_Y) throw new Error('음력 변환 결과가 지원 양력 연도 범위를 벗어납니다');
+    } else if (oldGreg && year * 10000 + month * 100 + day < 15821015) {
+      const dt = new Date(Date.UTC(year, month - 1, day));
+      if (dt.getUTCFullYear() !== year || dt.getUTCMonth() !== month - 1 || dt.getUTCDate() !== day) throw new Error('존재하지 않는 날짜입니다');
+      [gy, gm, gd] = [year, month, day];
+      lunar = lunarOfJdn(jdnFromYMD(year, month, day));
     } else {
       if (!validCivil(year, month, day)) throw new Error(year === 1582 && month === 10 && day > 4 && day < 15 ? '1582년 10월 5~14일은 달력 개정으로 없는 날짜입니다' : '존재하지 않는 날짜입니다');
       lunar = solarToLunar(year, month, day);
+      // 1582-10-15 이전: 화면·입력은 율리우스력, 계산은 그레고리력 연장 날짜(gy·gm·gd)로
+      julian = isJulianDate(year, month, day); [gy, gm, gd] = civilToGreg(year, month, day);
     }
-    // 1582-10-15 이전: 화면·입력은 율리우스력, 계산은 그레고리력 연장 날짜(gy·gm·gd)로
-    const julian = isJulianDate(year, month, day), [gy, gm, gd] = civilToGreg(year, month, day);
+    const oldDate = gy * 10000 + gm * 100 + gd < 15821015;   // 1582 개정 이전 날짜인지(그레고리 연장 기준)
     const hourKnown = inp.hour != null && inp.hour !== '';
     const h = hourKnown ? +inp.hour : 12, mi = hourKnown ? +(inp.minute == null || inp.minute === '' ? 0 : inp.minute) : 0;
     if (!Number.isInteger(h) || h < 0 || h > 23 || !Number.isInteger(mi) || mi < 0 || mi > 59) throw new Error('출생 시간은 0~23시, 분은 0~59분으로 입력하세요');
@@ -1450,6 +1462,7 @@ var MANSE_DATA={"y0":1899,"pastTerms":"-7u4rd4,-7u4ayo,-7u3uhk,-7u3dw7,-7u2x6b,-
     const P = pillarsFor(utc, lon, timeMode, jasi, hourKnown, zone);
     const ch = { input: inp, gender: inp.gender || 'M', utc, lon, timeMode, jasi, hourKnown, solar: { y: year, m: month, d: day, h, mi }, lunar };
     if (julian) ch.solar.julian = true;   // 화면에 '율리우스력' 표시용
+    else if (oldDate && oldGreg) ch.solar.greg = true;   // 한국식(그레고리력 연장) 옛 날짜
     if (zone) ch.tz = zone.tz;
     ch.pillars = { year: P.year, month: P.month, day: P.day, hour: P.hour };
     ch.localSolarMs = P.localSolarMs;
