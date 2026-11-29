@@ -449,7 +449,7 @@
   function loadDeps() {
     // 직업 판정(/job-weapon.js)은 직업 DB(/wealth-career-data.js·/wealth-career-jobs.js)가 필요 — 없는 것만 불러온다
     var DOC = root.document; if (!DOC) return Promise.resolve();
-    var need = [[!WD(), '/weapon-data.js?v=20261128-jw'], [!W(), '/weapon.js?v=20261128-jw'], [!root.MantraWealthCareerData, '/wealth-career-data.js'], [!(root.MantraWealthCareerData && root.MantraWealthCareerData.JOBS && root.MantraWealthCareerData.JOBS.length), '/wealth-career-jobs.js'], [!root.MantraJobWeapon, '/job-weapon.js?v=20261128-jw']].filter(function (x) { return x[0]; }).map(function (x) { return x[1]; });
+    var need = [[!WD(), '/weapon-data.js?v=20261128-jw'], [!W(), '/weapon.js?v=20261128-jw'], [!root.MantraWealthCareerData, '/wealth-career-data.js'], [!(root.MantraWealthCareerData && root.MantraWealthCareerData.JOBS && root.MantraWealthCareerData.JOBS.length), '/wealth-career-jobs.js'], [!root.MantraJobWeapon, '/job-weapon.js?v=20261129-tg']].filter(function (x) { return x[0]; }).map(function (x) { return x[1]; });
     if (!need.length) return Promise.resolve();
     return need.reduce(function (p, src) { return p.then(function () { return new Promise(function (ok) { var s = DOC.createElement('script'); s.src = src; s.async = false; s.onload = ok; s.onerror = ok; DOC.head.appendChild(s); }); }); }, Promise.resolve());
   }

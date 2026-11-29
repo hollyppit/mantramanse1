@@ -65,7 +65,7 @@
     var q = pick.map(function (p) { return (byWay[p.id] || []).slice(); });
     while (out.length < n && (q[0].length || (q[1] && q[1].length))) { [0, 1].forEach(function (i) { if (out.length < n && q[i] && q[i].length) out.push(q[i].shift()); }); }
     var matK = EL_K[w1.el] + '(' + EL_H[w1.el] + ')';
-    out = out.map(function (x, i) { return { rank: i + 1, id: x.j.id, name: x.j.name, job: x.j, way: x.way, mat: x.mat, score: x.s, why: matK + ' 무기를 ' + x.way.verb + ' 방식으로 쓰는 일' }; });
+    out = out.map(function (x, i) { return { rank: i + 1, id: x.j.id, name: x.j.name, job: x.j, way: x.way, mat: x.mat, score: x.s, why: matK + ' 특기를 ' + x.way.verb + ' 방식으로 쓰는 일' }; });
     var costly = ways.filter(function (x) { return x.costly; });
     return { ok: true, version: VERSION, weapon: { el: w1.el, elK: EL_K[w1.el], elH: EL_H[w1.el], group: w1.group, groupName: GN[w1.group], title: G.MantraWeaponData && G.MantraWeaponData.el ? G.MantraWeaponData.el[w1.el].title : '' }, weapon2: w2 ? { el: w2.el, elK: EL_K[w2.el], groupName: GN[w2.group] } : null, status: A.status, ways: ways, pick: pick, costly: costly, jobs: out };
   }
