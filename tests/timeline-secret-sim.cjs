@@ -43,7 +43,7 @@ assert.equal((hub.match(/secret: true, weights/g) || []).length, 3, '타임라�
 assert.ok(!/운의 세기 ' \+ it\.scores/.test(hub), '타임라인 카드 점수 줄(흐름 점수·운의 세기·변화 신호) 숨김');
 const cal = fs.readFileSync(path.join(root, 'report/hub/hub-saju.js'), 'utf8');
 assert.equal((cal.match(/secret: true, weights/g) || []).length, 2, '캘린더 월운·일진 LV 호출 2곳 secret');
-assert.ok(/luck-layers-view|'?v=20261124-sec'/.test(cal) && cal.includes("V = '?v=20261124-sec'"), '캘린더가 새 luck-layers-view 를 받음');
+assert.ok(/luck-layers-view|'?v=20261124-sec'/.test(cal) && +((cal.match(/V = '\?v=(\d{8})-/) || [])[1] || 0) >= 20261124, '캘린더가 새 luck-layers-view 를 받음');
 const v2 = ['report/v2/luck-layer-blocks.js', 'report/v2/viewer.js', 'report/v2/pdf.js'].map(p => fs.readFileSync(path.join(root, p), 'utf8')).join('');
 assert.ok(!/secret/.test(v2), '상세풀이는 계산 근거 그대로(secret 없음)');
 assert.ok(/SAFE_BASIS/.test(hub), '2년·30년 판단 근거는 십성·용신 이름만');

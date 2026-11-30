@@ -151,6 +151,8 @@
     (opt.extra || []).forEach(function (r) { if (r && r[1]) rows.push(r); });
     if (opt.todo) rows.push(['해 볼 것', E(opt.todo), 'good']);
     (opt.after || []).forEach(function (r) { if (r && r[1]) rows.push([r[0], r[1], r[2] || (r[0] === '조심할 것' ? 'bad' : '')]); });
+    // opt.plain(2026-11-30, 무료 타임라인·일진 캘린더): 좋은·조심 색 구분과 범례 없이 줄만(좋고 나쁨 표시는 유료 상세풀이에서만)
+    if (opt.plain) return '<div class="lv-q"><p class="lv-qk">한눈에 보기</p>' + rows.map(function (r) { return '<p class="lv-qr"><span class="lv-qt">' + r[0] + '</span><span>' + String(r[1]).replace(/<span class="lv-chip [a-z]*">/g, '<span class="lv-chip">') + '</span></p>'; }).join('') + '</div>';
     return '<div class="lv-q"><p class="lv-qk">한눈에 보기 <span class="lv-qleg"><i class="good"></i>좋은 신호 <i class="bad"></i>조심할 신호</span></p>' + rows.map(function (r) { return '<p class="lv-qr' + (r[2] ? ' ' + r[2] : '') + '"><span class="lv-qt">' + r[0] + '</span><span>' + r[1] + '</span></p>'; }).join('') + '</div>';
   }
 
