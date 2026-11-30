@@ -16,8 +16,8 @@ let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
 
   const js = rd('report/hub/hub-timeline.js');
   ok(/simple: on\('tlSimple'\)/.test(js) && /var SIMPLE = !!\(GF && GF\.simple\)/.test(js), '스위치 → SIMPLE');
-  ok(/var SEC_ORDER = \['glance', 'now', 'free', 'flow', 'themes', 'birth', 'mine'\]/.test(js), '꺼짐: 예전 순서');
-  ok(/if \(SIMPLE\) \{ SEC_ORDER = \['free', 'glance', 'now', 'flow', 'themes', 'birth', 'mine'\]/.test(js), '켜짐: 무료 콘텐츠 맨 위');
+  ok(/var SEC_ORDER = \['glance', 'now', 'birth', 'free', 'flow', 'themes', 'mine'\]/.test(js), '꺼짐: 명부 3번째(2026-12-01)');
+  ok(/if \(SIMPLE\) \{ SEC_ORDER = \['free', 'glance', 'birth', 'now', 'flow', 'themes', 'mine'\]/.test(js), '켜짐: 무료 콘텐츠 맨 위·명부 3번째');
   ok(/class="tq' \+ \(SIMPLE \? ' tq-simple' : ''\)/.test(js), '루트 class');
   // 접어도 같은 계산을 부른다(지우지 않고 접기만)
   const simpleBlock = js.slice(js.indexOf('if (SIMPLE) {   // 간단 보기'), js.indexOf("return '<article class=\"tq-card u-'"));

@@ -503,7 +503,7 @@
       var nf = ''; try { nf = LV ? LV.natalFlowFigure(M, ch, { esc: esc }) : ''; } catch (e) { nf = ''; }
       var nfBox = nf ? '<div class="tq-box tq-nf"><h4>내 사주의 기운 흐름 <small>오행이 서로 돕고(생) 누르는(극) 모습</small></h4>' + nf + '</div>' : '';   // 일간·일주와 오행·십성 아래에 둔다(2026-11-18)
       // 2026-11-23: 명리를 모르는 사용자를 위해 전문 표(원국표·원국 한눈에·오행·십성·기운 흐름·자미두수)는 '명리 자세히 보기'로 접는다. 일간·일주 소개는 그대로 보인다.
-      var proOpen = false; try { proOpen = sessionStorage.getItem('mt_tl_pro') === '1'; } catch (e) { }
+      var proOpen = true; try { proOpen = sessionStorage.getItem('mt_tl_pro') !== '0'; } catch (e) { }   // 2026-12-01 사용자 요청: 원국은 기본으로 펼침(이 탭에서 접으면 그대로 기억)
       var hourNote = ch.hourKnown ? '' : '<p class="tq-sub">출생 시각을 몰라 시주(時柱) 없이 계산했습니다. 일간·일주는 날짜 기준이라 그대로입니다.</p>';
       return hourNote +
         '<div class="tq-two tq-two-me"><div class="tq-box tq-me"><h4>' + tip('일간') + ' · ' + tip('일주') + '</h4><p class="tq-ju"><b>' + esc(M.STEM[day.s] + M.BR[day.b]) + '</b><span>' + esc(ju) + '일주</span></p>' + (ig ? '<p class="tq-line">' + esc(String(ig.line).replace(/\n/g, ' ')) + '</p>' : '') + (jc ? '<p class="tq-trait">' + esc(jc.trait) + '</p>' : S5.strength ? '<p class="tq-trait">' + esc(S5.strength) + '</p>' : '') +
@@ -610,8 +610,8 @@
     var TNm = function (id, h) { return root.ReportV2 && root.ReportV2.TermNotes && (id === 'birth' || id === 'flow' || id === 'now') ? root.ReportV2.TermNotes.mark(h) : h; };
     var build = function (id) { return TNm(id, builders[id]()); };
     // 2026-11-24 홈 구성: 사람들이 먼저 궁금한 '지금'을 위로, 전문 표(태어난 순간)는 아래로. 켜고 끄기는 관리자 설정을 따른다
-    var SEC_ORDER = ['glance', 'now', 'free', 'flow', 'themes', 'birth', 'mine'], SEC_NAME = { now: ['지금 나의 운', '올해 · 이번 달 — 지금 내게 오는 흐름'], free: ['오늘 무료로 보기', '오늘의 일진 · 타로 카드 · 일진 캘린더'], flow: ['인생의 큰 물줄기', '10년마다 바뀌는 계절(대운)과 그 안의 해'], themes: ['더 깊이 읽을 주제', '돈 · 일 · 인연… 궁금한 분야를 골라 펼쳐 보세요'], birth: ['태어난 순간의 명부', '원국표 · 오행 · 십성 — 명리를 아는 분을 위한 기록'] };
-    if (SIMPLE) { SEC_ORDER = ['free', 'glance', 'now', 'flow', 'themes', 'birth', 'mine']; SEC_NAME.free = ['오늘 무료로 보기', '오늘의 일진 · 일진 캘린더 · 타로 카드 — 누구나 바로']; SEC_NAME.now = ['지금 나의 운', '올해와 이번 달 — 핵심 먼저, 자세한 건 펼쳐서']; SEC_NAME.flow = ['인생의 큰 물줄기', '10년마다 바뀌는 계절(대운) · 막대를 누르면 그 10년이 열려요']; }
+    var SEC_ORDER = ['glance', 'now', 'birth', 'free', 'flow', 'themes', 'mine'], SEC_NAME = { now: ['지금 나의 운', '올해 · 이번 달 — 지금 내게 오는 흐름'], free: ['오늘 무료로 보기', '오늘의 일진 · 타로 카드 · 일진 캘린더'], flow: ['인생의 큰 물줄기', '10년마다 바뀌는 계절(대운)과 그 안의 해'], themes: ['더 깊이 읽을 주제', '돈 · 일 · 인연… 궁금한 분야를 골라 펼쳐 보세요'], birth: ['태어난 순간의 명부', '원국표 · 오행 · 십성 — 명리를 아는 분을 위한 기록'] };
+    if (SIMPLE) { SEC_ORDER = ['free', 'glance', 'birth', 'now', 'flow', 'themes', 'mine'];   /* 2026-12-01 사용자 요청: 타고난 나의 명부를 3번째로 */ SEC_NAME.free = ['오늘 무료로 보기', '오늘의 일진 · 일진 캘린더 · 타로 카드 — 누구나 바로']; SEC_NAME.now = ['지금 나의 운', '올해와 이번 달 — 핵심 먼저, 자세한 건 펼쳐서']; SEC_NAME.flow = ['인생의 큰 물줄기', '10년마다 바뀌는 계절(대운) · 막대를 누르면 그 10년이 열려요']; }
     secs = secs.map(function (x) { var nm2 = SEC_NAME[x.id]; return nm2 ? Object.assign({}, x, { title: nm2[0], sub: nm2[1] }) : x; }).sort(function (a, b) { var ia = SEC_ORDER.indexOf(a.id), ib = SEC_ORDER.indexOf(b.id); return (ia < 0 ? 50 : ia) - (ib < 0 ? 50 : ib); });
     var builders = { glance: glanceHtml, free: freeHtml, birth: birthHtml, flow: flowHtml, now: nowHtml, themes: themesHtml, mine: mineHtml };
     var heroBg = asset('archive'), pos = Q.assetFocus(cfg, 'archive', mobile);

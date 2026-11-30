@@ -119,49 +119,82 @@
   }
 
   // ── 말풍선(브라우저)
-  var pop = null, owner = null, scrollAt = 0;
+  // 2026-12-01 모바일 정리(사용자 요청: "주석을 열면 글씨가 겹쳐 안 보이고, 쉽게 닫히지도 않는다")
+  //   · 좁은 화면(640px 미만)에서는 글 위에 뜨는 풍선 대신 화면 아래에서 올라오는 판(바텀 시트)으로 연다 — 본문 글자와 겹치지 않고 잘리지 않는다
+  //   · 닫기: 바깥(어두운 바탕 포함) 누르기 · 같은 용어 다시 누르기 · 닫기 단추 · 스크롤 · Esc
+  //     아이폰은 글자 같은 평범한 곳을 눌러도 click 이 안 생겨 바깥 누르기로 안 닫혔다 → pointerdown 으로도 닫는다
+  //   · 타임라인·원국표의 옛 글자 풍선(.tip[data-tip], CSS ::after)도 같은 판으로 연다(풍선이 화면 밖으로 잘리고 표 글씨에 겹치던 문제)
+  var pop = null, back = null, owner = null, scrollAt = 0, lastW = 0;
+  var narrow = function () { return (root.innerWidth || 1024) < 640; };
   function close(focusBack) {
-    if (!pop) return; pop.remove(); pop = null;
-    if (owner) { owner.setAttribute('aria-expanded', 'false'); if (focusBack) try { owner.focus({ preventScroll: true }); } catch (e) { } }
+    if (!pop) return; pop.remove(); pop = null; if (back) { back.remove(); back = null; }
+    if (owner) { owner.setAttribute('aria-expanded', 'false'); if (owner.classList) owner.classList.remove('open'); if (focusBack) try { owner.focus({ preventScroll: true }); } catch (e) { } }
     owner = null;
   }
+  function tipNote(el) { var t = el.getAttribute('data-tip') || ''; return t ? { term: (el.textContent || '').trim(), easy: '', plain: t, here: '' } : null; }
   function open(b) {
-    var n = note(b.getAttribute('data-tn')); if (!n) return;
+    var n = b.classList && b.classList.contains('tn') ? note(b.getAttribute('data-tn')) : tipNote(b); if (!n) return;
     close(false); owner = b; b.setAttribute('aria-expanded', 'true');
-    pop = root.document.createElement('div'); pop.className = 'tn-pop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', n.term + ' 뜻');
+    var doc = root.document, sheet = narrow();
+    if (sheet) { back = doc.createElement('div'); back.className = 'tn-back'; doc.body.appendChild(back); }
+    pop = doc.createElement('div'); pop.className = 'tn-pop' + (sheet ? ' tn-sheet' : ''); pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', n.term + ' 뜻');
     pop.innerHTML = '<div class="tn-pop-h"><b>' + esc(n.term) + '</b>' + (n.easy ? '<span>' + esc(n.easy) + '</span>' : '') + '</div>'
       + (n.plain ? '<p>' + esc(n.plain) + '</p>' : '')
       + (n.here ? '<p class="tn-here"><em>내 사주에서는</em> ' + esc(n.here.replace(/^여기서 /, '')) + '</p>' : '')
       + '<button type="button" class="tn-x" aria-label="닫기">닫기</button>';
-    root.document.body.appendChild(pop);
-    var r = b.getBoundingClientRect(), W = root.innerWidth, H = root.innerHeight, pw = pop.offsetWidth, ph = pop.offsetHeight;
-    var left = Math.max(12, Math.min(r.left, W - pw - 12)), top = r.bottom + 8;
-    if (top + ph > H - 12 && r.top - ph - 8 > 12) top = r.top - ph - 8;
-    pop.style.left = left + 'px'; pop.style.top = Math.max(12, top) + 'px';
-    scrollAt = root.scrollY || 0;
+    doc.body.appendChild(pop);
+    if (!sheet) {
+      var r = b.getBoundingClientRect(), W = root.innerWidth, H = root.innerHeight, pw = pop.offsetWidth, ph = Math.min(pop.offsetHeight, H - 24);
+      var left = Math.max(12, Math.min(r.left, W - pw - 12)), top = r.bottom + 8;
+      if (top + ph > H - 12) top = r.top - ph - 8 > 12 ? r.top - ph - 8 : Math.max(12, H - ph - 12);
+      pop.style.left = left + 'px'; pop.style.top = Math.max(12, top) + 'px';
+    }
+    scrollAt = root.scrollY || 0; lastW = root.innerWidth || 0;
     try { pop.querySelector('.tn-x').focus({ preventScroll: true }); } catch (e) { }
   }
   // 스타일은 이 모듈이 직접 넣는다(상세풀이·타임라인 어디서 불러도 같은 모양). 페이지 CSS 가 같은 규칙을 다시 정의해도 된다.
   var CSS = 'button.tn{all:unset;display:inline;cursor:pointer;color:inherit;font:inherit;line-height:inherit;border-bottom:1px dashed rgba(192,150,80,.85);padding:0 1px;border-radius:2px;-webkit-tap-highlight-color:transparent}'
     + 'button.tn:hover,button.tn[aria-expanded="true"]{background:rgba(213,185,127,.2);border-bottom-style:solid}button.tn:focus-visible{outline:2px solid #D5B97F;outline-offset:2px}'
-    + '.tn-pop{position:fixed;z-index:9999;width:min(320px,calc(100vw - 24px));box-sizing:border-box;padding:14px 16px 12px;border-radius:14px;background:#1d1a16;color:#ece6d8;border:1px solid rgba(213,185,127,.45);box-shadow:0 12px 32px rgba(0,0,0,.45);font-size:14px;line-height:1.65;word-break:keep-all;text-align:left;font-family:inherit}'
+    + '.tn-pop{position:fixed;z-index:9999;width:min(320px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;overscroll-behavior:contain;box-sizing:border-box;padding:14px 16px 12px;border-radius:14px;background:#1d1a16;color:#ece6d8;border:1px solid rgba(213,185,127,.45);box-shadow:0 12px 32px rgba(0,0,0,.45);font-size:14px;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere;text-align:left;font-family:inherit;letter-spacing:normal;white-space:normal}'
+    + '.tn-pop *{position:static;float:none}'
     + '.tn-pop-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-bottom:6px}.tn-pop-h b{font-size:15px;color:#D5B97F}.tn-pop-h span{font-size:13px;color:#cfc6b4}'
     + '.tn-pop p{margin:0 0 8px;color:#ece6d8}.tn-pop .tn-here{padding:8px 10px;border-radius:10px;background:rgba(213,185,127,.12)}.tn-pop .tn-here em{display:block;font-style:normal;font-size:12px;color:#D5B97F}'
-    + '.tn-pop .tn-x{display:block;margin:4px 0 0 auto;min-height:32px;padding:4px 14px;border-radius:999px;border:1px solid rgba(213,185,127,.5);background:transparent;color:#ece6d8;font:inherit;font-size:13px;cursor:pointer}';
+    + '.tn-pop .tn-x{display:block;margin:4px 0 0 auto;min-height:40px;min-width:72px;padding:6px 16px;border-radius:999px;border:1px solid rgba(213,185,127,.5);background:transparent;color:#ece6d8;font:inherit;font-size:14px;cursor:pointer}'
+    // 좁은 화면: 아래에서 올라오는 판 + 어두운 바탕(누르면 닫힘)
+    + '.tn-back{position:fixed;inset:0;z-index:9998;background:rgba(10,12,16,.35);-webkit-tap-highlight-color:transparent}'
+    + 'body .tn-pop.tn-sheet{left:0;right:0;top:auto;bottom:0;width:100%;max-width:none;max-height:min(60vh,480px);border-radius:16px 16px 0 0;border-width:1px 0 0;padding:18px 20px calc(14px + env(safe-area-inset-bottom,0px));font-size:15.5px;line-height:1.75;box-shadow:0 -10px 30px rgba(0,0,0,.35)}'
+    + 'body .tn-pop.tn-sheet .tn-pop-h b{font-size:17px}body .tn-pop.tn-sheet .tn-pop-h span{font-size:14px}body .tn-pop.tn-sheet .tn-x{width:100%;margin-top:8px}'
+    // 옛 글자 풍선(CSS ::after)은 끈다 — 이 모듈의 판으로 연다
+    + '.tip[data-tip]::after,.tip[data-tip]:hover::after,.tip[data-tip]:focus::after,.tip[data-tip].open::after{content:none!important;display:none!important}'
+    + '.tip[data-tip]{cursor:pointer;-webkit-tap-highlight-color:transparent}';
+  var TRIGGER = 'button.tn, .tip[data-tip]';
   function install() {
     var doc = root.document; if (!doc || doc.__tnInstalled) return; doc.__tnInstalled = true;
     try { if (!doc.getElementById('tn-css')) { var stl = doc.createElement('style'); stl.id = 'tn-css'; stl.textContent = CSS; (doc.head || doc.documentElement).appendChild(stl); } } catch (e) { }
     doc.addEventListener('click', function (e) {
       var t = e.target && e.target.closest ? e.target : null; if (!t) return;
-      var b = t.closest('button.tn');
-      if (b) { e.preventDefault(); e.stopPropagation(); if (owner === b) close(true); else open(b); return; }
+      var b = t.closest(TRIGGER);
+      if (b && !(pop && pop.contains(b))) { e.preventDefault(); e.stopPropagation(); if (owner === b) close(true); else open(b); return; }
       if (pop && t.closest('.tn-x')) { e.preventDefault(); e.stopPropagation(); close(true); return; }
       if (pop && !t.closest('.tn-pop')) close(false);
     }, true);
-    doc.addEventListener('keydown', function (e) { if (pop && e.key === 'Escape') close(true); });
+    // 바깥 누르기(아이폰: 평범한 글자를 누르면 click 이 안 생긴다)
+    doc.addEventListener('pointerdown', function (e) {
+      if (!pop) return; var t = e.target && e.target.closest ? e.target : null; if (!t) return;
+      if (t.closest('.tn-pop')) return;
+      if (t.closest(TRIGGER)) return;   // 용어 누르기는 click 에서 열기·닫기
+      close(false);
+    }, true);
+    doc.addEventListener('keydown', function (e) {
+      if (pop && e.key === 'Escape') { close(true); return; }
+      var b = e.target && e.target.closest && e.target.closest('.tip[data-tip]');   // 키보드로 옛 글자 풍선 열기
+      if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); if (owner === b) close(true); else open(b); }
+    });
     root.addEventListener('scroll', function () { if (pop && Math.abs((root.scrollY || 0) - scrollAt) > 40) close(false); }, { passive: true });
-    doc.addEventListener('scroll', function (e) { if (pop && e.target !== doc && !(e.target.closest && e.target.closest('.tn-pop'))) close(false); }, { capture: true, passive: true });
-    root.addEventListener('resize', function () { close(false); });
+    // 안쪽 스크롤은 용어가 들어 있는 상자가 움직일 때만 닫는다(타임라인 바로가기 줄이 스스로 가로로 움직여도 닫히던 문제)
+    doc.addEventListener('scroll', function (e) { var x = e.target; if (pop && owner && x !== doc && x.contains && x.contains(owner) && !(x.closest && x.closest('.tn-pop'))) close(false); }, { capture: true, passive: true });
+    // 모바일은 스크롤할 때 주소창이 줄며 높이만 바뀐다 → 폭이 바뀔 때만 닫는다
+    root.addEventListener('resize', function () { if (pop && (root.innerWidth || 0) !== lastW) close(false); });
   }
   R.TermNotes = { mark: mark, markText: markText, note: note, close: close, sd: null };
   if (root.document) install();
