@@ -12,6 +12,53 @@
   // 용어 뒤에 붙으면 동사·형용사·다른 낱말이라 용어로 보지 않는다(무관해요·관대한·지지해·상관없이·파격적·고지서·일원으로)
   var AFTER_SKIP = /^(?:하|해|한|할|합|했|함|없|적|서|으로)/;
   var NO_MARK = { '태세': 1, '일원': 1, '고지': 1, '극약': 1, '병존': 1, '일진': 1 };
+  // 같은 글자의 일상어(2026-11-30 전수 검토, tools/term-notes-false-audit.cjs):
+  //   pre: 용어 바로 앞 글자들, after: 용어 바로 뒤 글자들 모양이 맞으면 용어가 아니다.
+  //   ctx·life: 같은 문장에 사주 맥락(ctx)이 있으면 용어, 없고 생활 맥락(life)이 있으면 일상어, 둘 다 없으면 용어.
+  //   예) 척 지지 않기·정서적 지지·지지받는 / 계획을 세운 / 일주일 / 월간 점검·3년간·몇 년간 / 무관심·성을 지키던 무관 / 아무 상관 없는 / 비가 개고
+  var SAJU_CTX = /천간|간지|기둥|지장간|일간|일주|원국|[년연월일시]지(?![가-힣])|[子丑寅卯辰巳午未申酉戌亥]|[갑을병정무기경신임계][자축인묘진사오미신유술해](?![가-힣])|글자|본기|정기|뿌리|[삼육방반]합|암합|충(?![분실격동전족고성])|형충|병존|오행|운성|신살|대운|세운|월운|일진|십성|용신|[목화토금수] 기운/;
+  var PERIOD_PRE = /(?:\d|(?:^|[^가-힣])(?:몇|수천|수십|수백|여러|지난|최근)\s)$/;
+  // 지지(支持·지다)의 생활 맥락: 사주 맥락이 없는 문장에 이런 말이 같이 있으면 일상어로 본다
+  var SUPPORT_CTX = /정서|응원|격려|이해|돌봄|도움|조언|인정|가족|주변|동료|친구|부모|배우자|연인|받는|받은|받고|얻|기반|압박|안정|든든|따뜻|보호|배움|지식|사회적|아군|울타리|소개|팀|힘이 되|바탕|의존|기대|학습|재능|불안|자신감|버티/;
+  var EVERYDAY = {
+    '지지': { after: /^(?:\s?않|\s?말[고아]|\s?마[라세]|받|자|대|해|형|를\s(?:받|해|보내|얻|기대|잃)|와\s(?:격려|응원|안정|인정|공감)|\s덕|가\s(?:사라지|있으면 힘|있어야|힘의|쌓여|두툼)|에\s기대)/, pre: /(?:정서적|정서적인|응원과|인정과|격려와|공감과|준비와|배움과|지식과|돌봄과|이해와|조언과|보호와|압박과|압박에|곁의|동료의|주변의|가족의|부모의|부모님의|사람의|사람들의|친구의|모두의|든든한|따뜻한|꾸준한|많은|큰|혼자|척|환경과)\s$/, ctx: SAJU_CTX, life: SUPPORT_CTX },
+    '세운': { pre: /(?:[을를에로]|처음|혼자|앞서|먼저|그때|나서|일으켜|이달|곧게|직접|미리|스스로|새로|다시|함께|날|한번|한 번)\s$/, after: /^\s(?:계획|기준|목표|규칙|원칙|사람|공|뒤|적|채|문|검|습관|약속|방향|전략|뜻|다짐|틀|예산|일정|순서|체계)(?=[\s은는이가을를의에도만과와,.)]|$)/ },
+    '일주': { after: /^일/ },
+    '년간': { pre: PERIOD_PRE },
+    '월간': { pre: PERIOD_PRE, after: /^\s(?:일정|점검|목표|지표|평가|성과|리포트|보고|결산|계획|매출|예산|회의|정리|루틴|기록|잡지|구독|소식|통계)/ },
+    '일간': { pre: PERIOD_PRE },
+    '무관': { after: /^(?:심|\(武)/, pre: /(?:성별|나이|연령|지키던|장수와|문관과|무사와)\s?$/ },
+    '상관': { after: /^\s?없(?:이|는\s(?:사람|일|얘기|이야기|곳))/, pre: /(?:아무|큰|별)\s$/ },
+    '개고': { pre: /(?:[이가]|(?:^|\s)비)\s$/ },
+    '통관': { pre: /(?:관세사·|세관\s?)$/, after: /^\s(?:대행|업무|절차|서류)/ },
+    '인성': { after: /^(?:\s교육|이\s(?:좋|바르|훌륭|나쁘)|과\s실력)/, pre: /(?:좋은|바른|착한|훌륭한)\s$/ },
+    '정화': { after: /^(?:\s?(?:작용|효과|시설|조))/, pre: /(?:마음을?|물을?|공기를?|수질|자정|기운의|마음의|몸의|물의)\s?$/ },
+    '중화': { after: /^(?:요리|권|민국|인민)/ },
+    '제왕': { after: /^절개/ },
+    '장생': { after: /^\s?불사/ },
+    '관대': { after: /^히/ },
+    '신약': { after: /^\s(?:개발|성경)/ },
+    '반음': { after: /^\s(?:올|내|낮|높)/ },
+    '계수': { after: /^나무/ },
+    '편인': { after: /^(?:가|데|지|걸|만큼|듯|셈)/, pre: /[한는운된진던린]\s$/ },
+    '정관': { pre: /(?:회사|법인|조합|협회)(?:의)?\s$/ },
+    '복음': { after: /^(?:서|성가|주의|을\s전)/ }
+  };
+  function sentenceAt(t, s, e) {
+    var a = Math.max(0, s - 80), b = Math.min(t.length, e + 80), L = t.slice(a, s), Rt = t.slice(e, b);
+    var i = Math.max(L.lastIndexOf('. '), L.lastIndexOf('? '), L.lastIndexOf('! '), L.lastIndexOf('\n'));
+    var j = Rt.search(/[.?!](?:\s|$)|\n/);
+    return (i >= 0 ? L.slice(i + 1) : L) + t.slice(s, e) + (j >= 0 ? Rt.slice(0, j + 1) : Rt);
+  }
+  // 일상어 판정. t: 글자 조각, s·e: 용어 위치, ctx: 문장 맥락을 볼 글(없으면 t)
+  function everyday(k, t, s, e, ctx) {
+    var r = EVERYDAY[k]; if (!r) return false;
+    var pre = t.slice(Math.max(0, s - 12), s), after = t.slice(e, e + 12);
+    if (r.after && r.after.test(after)) return true;
+    if (r.pre && r.pre.test(pre)) return true;
+    if (r.life) { var sen = ctx ? ctx(s, e) : sentenceAt(t, s, e); if (!r.ctx.test(sen) && r.life.test(sen)) return true; }
+    return false;
+  }
   var re = null, reKeys = 0;
   function pattern() {
     var D = data(), keys = Object.keys(D).filter(function (k) { return k.length >= 2 && !NO_MARK[k]; });
@@ -25,7 +72,7 @@
   function btn(k, label) { return '<button type="button" class="tn" data-tn="' + esc(k) + '" aria-expanded="false" aria-haspopup="dialog">' + label + '</button>'; }
   // 글자 조각 하나 처리. seen: 이 장에서 이미 단추로 만든 용어
   // folded: 접힌 <details> 안. 거기서는 괄호 뜻을 걷은 자리만 단추로 만들고 '처음 나옴'으로 치지 않는다(펼친 본문에 단추가 남게)
-  function markText(t, seen, folded) {
+  function markText(t, seen, folded, ctx) {
     var P = pattern(); if (!P) return t;
     var out = '', last = 0, m; P.lastIndex = 0;
     while ((m = P.exec(t))) {
@@ -33,7 +80,7 @@
       if (prev && HANGUL.test(prev)) continue;                       // 열정인·현재성 같은 낱말 속
       var after = t.slice(e);
       if (AFTER_SKIP.test(after)) continue;
-      if (k === '지지' && /^(?:를 받|를 해|가 있)/.test(after)) continue;
+      if (everyday(k, t, s, e, ctx)) continue;
       // 걷는 괄호: 한글 뜻풀이만. 연도(2017)·범위(~)·비율(%)·점수처럼 이 사주의 값이 든 괄호는 남긴다
       var gloss = after.match(/^\(([^()%~]{1,40})\)/), strip = gloss && /[가-힣]/.test(gloss[1]) && !/\d{3,}|\d+\s*(?:점|세|살)/.test(gloss[1]) ? gloss[0].length : 0;
       if (!strip && (seen[k] || folded)) continue;
@@ -46,6 +93,9 @@
     if (sd) R.TermNotes.sd = sd;
     if (!html || !pattern()) return html;
     var parts = String(html).split(/(<[^>]+>)/), skip = [], seen = {}, folded = 0;
+    // 문장 맥락은 태그를 걷은 글 전체에서 본다(조각이 단추·굵은 글씨로 잘려도 같은 문장을 보게)
+    var plain = '', offs = [];
+    for (var q = 0; q < parts.length; q++) { offs.push(plain.length); if (parts[q] && parts[q].charAt(0) !== '<') plain += parts[q]; }
     for (var i = 0; i < parts.length; i++) {
       var p = parts[i]; if (!p) continue;
       if (p.charAt(0) === '<') {
@@ -57,7 +107,7 @@
         else if (!/\/>$/.test(p)) skip.push(tag);
         continue;
       }
-      if (!skip.length) parts[i] = markText(p, seen, folded > 0);
+      if (!skip.length) { var o = offs[i]; parts[i] = markText(p, seen, folded > 0, function (a, b) { return sentenceAt(plain, o + a, o + b); }); }
     }
     return parts.join('');
   }
