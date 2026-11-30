@@ -53,6 +53,11 @@ assert.strictEqual(sms[0].kakaoOptions.templateId, 'ta'); assert.strictEqual(sms
 sms = []; assert.strictEqual(await noticeAnswer(full, { user_id: null, subject: 'x' }), false); assert.strictEqual(sms.length, 0);
 
 // 마이페이지 번호 설정
+// 방침 시행일(2026-12-04 0시 KST) 전에는 카드·번호 등록 닫힘
+const realNow = Date.now; Date.now = () => Date.UTC(2026, 11, 3, 14, 59);
+{ const pre = await notifyApi({ env: full, request: new Request('https://x/api/account/notify', { method: 'POST', headers: { 'x-member-token': 'tok-a', 'content-type': 'application/json' }, body: JSON.stringify({ action: 'get' }) }) }).then(r => r.json()); assert.strictEqual(pre.available, false, '시행일 전 카드 닫힘');
+  const st = await notifyApi({ env: full, request: new Request('https://x/api/account/notify', { method: 'POST', headers: { 'x-member-token': 'tok-b', 'content-type': 'application/json' }, body: JSON.stringify({ action: 'set', phone: '01055556666' }) }) }); assert.strictEqual(st.status, 403, '시행일 전 등록 막힘'); }
+Date.now = () => Date.UTC(2026, 11, 3, 15, 0);   // 시행일 0시 이후
 const call = (tok, body, e = full) => notifyApi({ env: e, request: new Request('https://x/api/account/notify', { method: 'POST', headers: { 'x-member-token': tok, 'content-type': 'application/json' }, body: JSON.stringify(body) }) }).then(async r => ({ status: r.status, body: await r.json() }));
 assert.strictEqual((await call('bad', { action: 'get' })).status, 401);
 let r = await call('tok-a', { action: 'get' });
