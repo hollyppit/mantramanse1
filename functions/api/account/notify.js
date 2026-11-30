@@ -15,8 +15,8 @@ async function read(env, userId) {
   const r = await sbRest(env, `member_profiles?user_id=eq.${enc(userId)}&select=user_id,notify_phone`);
   return r && r[0] ? r[0] : null;
 }
-// 개인정보처리방침 '알림 수신 번호(선택)' 시행일(2026-12-04 0시 한국 시간) 전에는 마이페이지 카드를 열지 않는다(번호를 받지 않으면 거래 알림톡도 나가지 않음)
-const OPEN_AT = Date.UTC(2026, 11, 3, 15, 0);
+// 개인정보처리방침 '알림 수신 번호(선택)' 시행일(2026-11-30, 사용자 결정으로 앞당김)부터 마이페이지 카드·번호 등록을 연다
+const OPEN_AT = Date.UTC(2026, 10, 29, 15, 0);
 const view = (env, row) => ({ available: noticeAny(env) && Date.now() >= OPEN_AT, on: !!(row && row.notify_phone), phone: maskPhone(row && row.notify_phone), kinds: Object.keys(NOTICE_TPL).filter(k => noticeReady(env, k)) });
 
 export async function onRequestPost({ request, env }) {
@@ -25,7 +25,7 @@ export async function onRequestPost({ request, env }) {
   let b; try { b = await request.json(); } catch { return json({ error: '잘못된 요청 형식입니다' }, 400); }
   const action = b && b.action;
   try {
-    if (action === 'set' && Date.now() < OPEN_AT) return json({ error: '12월 4일부터 등록할 수 있습니다' }, 403);
+    if (action === 'set' && Date.now() < OPEN_AT) return json({ error: '아직 등록할 수 없습니다' }, 403);
     if (action === 'set' || action === 'off') {
       const n = await rateAdd(env, 'notify-set:' + member.id, 1, 3600);
       if (n != null && n > 20) return json({ error: '잠시 후 다시 시도해 주세요' }, 429);
