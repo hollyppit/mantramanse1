@@ -440,3 +440,12 @@ body.hubpage{ margin: 0; background: var(--bg); color: var(--ink); font-family: 
 #hub .fortune-panel .mc-chart.mc-cells .mc-bar-n small{ order: 4; font-size: 11px; }
 #hub .fortune-panel .mc-chart.mc-cells .mc-bar-n.active{ box-shadow: 0 0 0 2px var(--flow, #B23A2C), 0 6px 16px -8px rgba(0,0,0,.35); background: color-mix(in srgb, var(--flow, #8a8f9c) 18%, transparent) !important; }
 @media (max-width: 480px){ #hub .fortune-panel .mc-chart.mc-cells{ grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; } }
+
+/* 2026-12-01 일진 캘린더 직관적으로: 설명·자세히 보기 접기 */
+#hub .fortune-panel details.mc-how{ margin-top: 10px; border-top: 1px solid rgba(127,127,127,.18); }
+#hub .fortune-panel details.mc-how > summary, #hub .fortune-panel details.lv-more > summary{ cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 700; font-size: 14px; list-style: none; }
+#hub .fortune-panel details.mc-how > summary::-webkit-details-marker, #hub .fortune-panel details.lv-more > summary::-webkit-details-marker{ display: none; }
+#hub .fortune-panel details.mc-how > summary::before, #hub .fortune-panel details.lv-more > summary::before{ content: '▸'; transition: transform .2s; color: #B23A2C; }
+#hub .fortune-panel details.mc-how[open] > summary::before, #hub .fortune-panel details.lv-more[open] > summary::before{ transform: rotate(90deg); }
+#hub .fortune-panel details.lv-more{ margin-top: 12px; border-top: 1px solid rgba(127,127,127,.18); }
+#hub .fortune-panel details.lv-more > summary span{ font-weight: 400; font-size: 12.5px; opacity: .7; }
