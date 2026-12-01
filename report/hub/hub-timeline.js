@@ -202,7 +202,7 @@
     var sgChip = function (sg) { return sg ? '<i class="tq-sgb" style="background:' + sg.c + ';color:' + sg.t + '">' + sg.n + '</i>' : ''; };
     function metricBar(compact) {
       if (!TG) return '';
-      if (NOG) return compact ? '' : '<div class="tq-metric" role="group" aria-label="그래프 보는 법"><p class="tq-mh"><b>어떤 운이 들어오나</b><span>10년·1년·1달 칸 모두 같은 방식이에요</span></p>' + elLegend() + '<p class="tq-sub">칸마다 그 시기에 들어오는 간지(운의 두 글자)·오행·십신을 보여 줘요. 좋고 나쁨이 아니라 어떤 기운이 오는지만 보는 거예요. 칸을 누르면 그 시기 풀이가 열려요.</p></div>';
+      if (NOG) return compact ? '' : '<div class="tq-metric" role="group" aria-label="그래프 보는 법"><p class="tq-mh"><b>어떤 운이 들어오나</b><span>10년·1년·1달 칸 모두 같은 방식이에요</span></p>' + '<details class="tq-fold tq-more"><summary>칸 색이 뜻하는 것 <span>木 초록 · 火 빨강 · 土 노랑 · 金 회색 · 水 파랑</span></summary>' + elLegend() + '</details>' + '<p class="tq-sub">칸마다 그 시기에 들어오는 운(간지 · 오행 · 십신)이에요. 좋고 나쁨이 아니라 어떤 기운이 오는지만 보여 줘요.</p></div>';
       if (compact) return '<div class="tq-metric compact" role="group" aria-label="그래프 지표"><div class="tq-mchips">' + TG.METRICS.map(function (x) { return '<button type="button" class="tq-mchip' + (metric() === x[0] ? ' on' : '') + '" data-metric="' + x[0] + '" aria-pressed="' + (metric() === x[0]) + '">' + esc(x[1]) + '</button>'; }).join('') + '</div></div>';
       var m = metric(), btn = function (x, suf) { return '<button type="button" class="tq-mchip' + (m === x[0] ? ' on' : '') + '" data-metric="' + x[0] + '" aria-pressed="' + (m === x[0]) + '">' + esc(x[1]) + (suf || '') + '</button>'; };
       var note = TG.NOTE[m] || TG.NOTE.sub;
@@ -215,9 +215,9 @@
     }
     /* ── 단위 머리띠(2026-11-23): 대운·세운·월운을 헷갈리지 않게 그래프마다 단위(10년·1년·1달)·비유·색을 다르게 하고,
           세 단위가 겹쳐 있는 눈금자(10년 ▸ 1년 ▸ 1달)에 지금 보는 단위와 그 시기를 표시한다. 값은 이미 계산된 대운·해·달 목록 그대로. ── */
-    var UNIT = { daeun: { k: '10년', n: '대운', p: '인생의 계절', d: '10년마다 바뀌는 큰 환경이에요. 칸 하나가 10년이에요.' },
-      seun: { k: '1년', n: '세운', p: '그해의 날씨', d: '대운(계절) 안에서 해마다 바뀌는 분위기예요. 칸 하나가 1년이에요.' },
-      wolun: { k: '1달', n: '월운', p: '이번 달의 기온', d: '한 해 안에서 달마다 바뀌는 흐름이에요(절기 기준). 칸 하나가 한 달이에요.' } };
+    var UNIT = { daeun: { k: '10년', n: '대운', p: '인생의 계절', d: '10년마다 바뀌는 큰 환경이에요.' },
+      seun: { k: '1년', n: '세운', p: '그해의 날씨', d: '대운(계절) 안에서 해마다 바뀌는 분위기예요.' },
+      wolun: { k: '1달', n: '월운', p: '이번 달의 기온', d: '한 해 안에서 달마다 바뀌는 흐름이에요(절기 기준).' } };
     function unitHead(u, ctx) {
       var U = UNIT[u], dd = ctx && ctx.d || real.filter(function (x) { return x.idx === st.d; })[0] || cur, yy = ctx && ctx.y || st.y, mm = ctx && ctx.m != null ? ctx.m : st.m != null ? st.m : (yy === nowY ? new Date(now + 9 * 3600e3).getUTCMonth() + 1 : null);
       var step = function (k, label, val) { return '<li class="u-' + k + (k === u ? ' on' : '') + '"' + (k === u ? ' aria-current="true"' : '') + '><b>' + label + '</b><span>' + esc(val || '—') + '</span></li>'; };
@@ -490,7 +490,10 @@
       var cols = root.MantraNatal ? '<div class="mt-natal">' + root.MantraNatal.html(M, Object.assign({}, ch, { hourKnown: true }), { tip: tip }) + '</div>' : '';
       // 원국 한눈에 보기(2026-11-20): 신강신약·통근·용신/기신·격국 — 만세력 원국 탭과 같은 natal-overview.js
       var ovw = ''; try { var NO = root.MantraNatalOverview; if (NO) { NO.injectCss(DOC); ovw = NO.html(M, ch, { esc: esc, term: function (k) { return tip(k); } }); } } catch (e) { ovw = ''; }
-      if (ovw) cols += '<div class="tq-box tq-ov" style="display:block"><h4>원국 한눈에 보기 <small style="font-weight:400;opacity:.65">강약·뿌리·필요한 기운·격을 한 장에</small></h4>' + ovw + '</div>';
+      // 원국표 아래 '표 읽는 법' 긴 설명은 접는다(natal-table.js 는 상세풀이와 같이 쓰므로 여기서만 감싼다)
+      cols = cols.replace(/<p class="tq-sub">(글자 색은 다섯 가지 기운[\s\S]*?)<\/p>/, '<details class="tq-fold tq-more tq-readhow"><summary>표 읽는 법 <span>글자 색 · 지장간 · 12운성 · 십성</span></summary><p class="tq-sub">$1</p></details>');
+      var fold = function (title, sub, inner) { return inner ? '<details class="tq-fold tq-more tq-bfold"><summary>' + title + ' <span>' + sub + '</span></summary>' + inner + '</details>' : ''; };
+      var ovBox = ovw ? '<div class="tq-box tq-ov" style="display:block">' + ovw + '</div>' : '';
       var pc = (ch.weights && ch.weights.pct) || [], gr = (ch.weights && ch.weights.groups) || [], mi = 0; for (var i = 1; i < gr.length; i++) if (gr[i] > gr[mi]) mi = i;
       var els = G.elements ? '<div class="tq-box"><h4>오행 · 십성</h4><div class="tq-els">' + M.EL_K.map(function (e, i) { var v = Math.round(pc[i] || 0); return '<div class="tq-el"><span style="color:' + EL_COL[i] + '">' + EL_HJ[i] + ' ' + e + '</span><div class="tq-eb"><i style="width:' + Math.max(2, Math.min(100, v * 2)) + '%;background:' + EL_COL[i] + '"></i></div><b>' + v + '%</b></div>'; }).join('') + '</div>' +
         '<div class="tq-gr">' + GROUPS5.map(function (n, i) { var v = Math.round(gr[i] || 0); return '<span class="' + (i === mi ? 'big' : '') + '">' + esc(n) + ' <b>' + v + '%</b></span>'; }).join('') + '</div><p class="tq-sub">가장 큰 비중은 <b>' + GROUPS5[mi] + '</b>이에요(' + GROUP_MEAN[GROUPS5[mi]] + '). ' + tip('십성') + '은 나(일간)와 다른 글자의 관계를 다섯 묶음으로 나눈 것이에요: ' + GROUPS5.map(function (n) { return n + ' ' + GROUP_MEAN[n]; }).join(' · ') + '.</p></div>' : '';
@@ -504,11 +507,12 @@
       var nfBox = nf ? '<div class="tq-box tq-nf"><h4>내 사주의 기운 흐름 <small>오행이 서로 돕고(생) 누르는(극) 모습</small></h4>' + nf + '</div>' : '';   // 일간·일주와 오행·십성 아래에 둔다(2026-11-18)
       // 2026-11-23: 명리를 모르는 사용자를 위해 전문 표(원국표·원국 한눈에·오행·십성·기운 흐름·자미두수)는 '명리 자세히 보기'로 접는다. 일간·일주 소개는 그대로 보인다.
       var proOpen = true; try { proOpen = sessionStorage.getItem('mt_tl_pro') !== '0'; } catch (e) { }   // 2026-12-01 사용자 요청: 원국은 기본으로 펼침(이 탭에서 접으면 그대로 기억)
-      var hourNote = ch.hourKnown ? '' : '<p class="tq-sub">출생 시각을 몰라 시주(時柱) 없이 계산했습니다. 일간·일주는 날짜 기준이라 그대로입니다.</p>';
+      var hourNote = ch.hourKnown ? '' : '<p class="tq-sub">태어난 시각을 몰라 시주(時柱) 없이 계산했어요. 일간·일주는 날짜로 정해져서 그대로예요.</p>';
       return hourNote +
         '<div class="tq-two tq-two-me"><div class="tq-box tq-me"><h4>' + tip('일간') + ' · ' + tip('일주') + '</h4><p class="tq-ju"><b>' + esc(M.STEM[day.s] + M.BR[day.b]) + '</b><span>' + esc(ju) + '일주</span></p>' + (ig ? '<p class="tq-line">' + esc(String(ig.line).replace(/\n/g, ' ')) + '</p>' : '') + (jc ? '<p class="tq-trait">' + esc(jc.trait) + '</p>' : S5.strength ? '<p class="tq-trait">' + esc(S5.strength) + '</p>' : '') +
         '<a class="tq-lnk" href="#/awaken?replay=1&to=timeline" data-track="fortune_content_click" data-p="ilju_replay">일주 각성 영상 다시 보기 →</a></div></div>' +
-        '<details class="tq-pro" data-pro' + (proOpen ? ' open' : '') + '><summary><b>명리 자세히 보기</b><span>원국표 · 오행 · 십성 · 기운 흐름' + (G.ziwei ? ' · 자미두수' : '') + ' — 명리를 아는 분을 위한 표예요</span></summary>' + cols + els + nfBox + (G.ziwei && TG && TG.ziwei ? zwHtml() : zw) + '</details>';
+        '<details class="tq-pro" data-pro' + (proOpen ? ' open' : '') + '><summary><b>내 원국</b><span>태어난 순간의 여덟 글자</span></summary>' + cols +
+          fold('원국 한눈에 보기', '강약 · 필요한 기운 · 격', ovBox) + fold('오행 · 십성 비율', '어떤 기운이 많고 적은지', els) + fold('내 사주의 기운 흐름', '기운끼리 돕고 누르는 모습', nfBox) + fold('자미두수', '별자리로 본 나', G.ziwei && TG && TG.ziwei ? zwHtml() : zw) + '</details>';
     }
     // 2026-11-13: 자미두수 — 만세력 자미두수 탭의 "쉽게 보기"와 10년 대한·유년 그래프(같은 계산: timeline-graph.js ziwei)
     function zwHtml() {
@@ -546,7 +550,7 @@
           body += unitWrap('seun', '<h4 class="tq-h4">' + esc(sel.ganzhi) + ' 대운 10년 안의 해</h4><p class="tq-sub">해를 누르면 아래 “지금과 앞으로”에서 그 해의 세운과 월운이 열립니다.</p>' + barChart(ys, { label: sel.ganzhi + ' 대운 안의 해별 흐름', cls: 'seun', attr: function (it) { return 'data-y="' + it.year + '"'; }, sel: function (it) { return st.y === it.year; }, now: function (it) { return !!it.isNow; }, name: function (it) { return it.year + '년 ' + it.ganzhi + ' 세운'; }, top: function (it) { return String(it.year).slice(2) + '년'; }, sub: function (it) { return it.age + '세'; }, sj: function (it) { return sjAt(it.year); } }) + (ys.some(function (it) { return sjAt(it.year); }) ? sjLegend() : ""), { d: sel });
         }
       }
-      if (TG) return carHtml() + metricBar() + (function () { var lf = lifeHtml(); return LIFE_AFTER = SIMPLE && lf ? '<details class="tq-fold tq-more"><summary>인생 전체 한 줄로 보기 <span>태어난 해부터 해마다 막대 하나씩</span></summary>' + lf + '</details>' : lf, ''; })() + unitWrap('daeun', (NOG ? '<p class="tq-sub">칸 하나가 10년이에요. 색은 그 10년에 두드러지는 오행(길흉 아님), 글자는 들어오는 대운의 간지와 십신이에요. 칸을 누르면 그 10년이 아래에 열려요.</p>' : SIMPLE ? '<p class="tq-sub">막대가 높을수록 ' + (metric() === 'accident' ? '주의 신호가 많은 10년' : '나에게 유리한 10년') + '이에요(지표: ' + esc(mName()) + '). 막대를 누르면 그 10년이 아래에 열려요.</p>' : '<p class="tq-sub">지표: ' + esc(mName()) + ' · 막대가 높을수록 ' + (metric() === 'accident' ? '주의 신호가 많은 시기예요(사고수는 낮을수록 좋음)' : '나에게 유리한 시기예요') + '. ' + ((metric() === 'flow' && LTm()) || domEl() ? '막대 색과 위 글자는 그 시기에 두드러지는 오행(길흉 아님' + (domEl() ? ', ' + LTm().DOMAIN[metric()].area + ' 쪽 뜻은 위 범례' : '') + ')' : '막대 위 글자는 좋고 나쁨 단계') + ', 아래 작은 글자는 그 시기의 성격이에요. 막대를 누르면 자세한 풀이가 열려요.</p>') + graph) + LIFE_AFTER + spanHtml() + body;
+      if (TG) return carHtml() + metricBar() + (function () { var lf = lifeHtml(); return LIFE_AFTER = SIMPLE && lf ? '<details class="tq-fold tq-more"><summary>인생 전체 한 줄로 보기 <span>태어난 해부터 해마다 막대 하나씩</span></summary>' + lf + '</details>' : lf, ''; })() + unitWrap('daeun', (NOG ? '<p class="tq-sub">칸을 누르면 그 10년이 아래에 열려요.</p>' : SIMPLE ? '<p class="tq-sub">막대가 높을수록 ' + (metric() === 'accident' ? '주의 신호가 많은 10년' : '나에게 유리한 10년') + '이에요(지표: ' + esc(mName()) + '). 막대를 누르면 그 10년이 아래에 열려요.</p>' : '<p class="tq-sub">지표: ' + esc(mName()) + ' · 막대가 높을수록 ' + (metric() === 'accident' ? '주의 신호가 많은 시기예요(사고수는 낮을수록 좋음)' : '나에게 유리한 시기예요') + '. ' + ((metric() === 'flow' && LTm()) || domEl() ? '막대 색과 위 글자는 그 시기에 두드러지는 오행(길흉 아님' + (domEl() ? ', ' + LTm().DOMAIN[metric()].area + ' 쪽 뜻은 위 범례' : '') + ')' : '막대 위 글자는 좋고 나쁨 단계') + ', 아래 작은 글자는 그 시기의 성격이에요. 막대를 누르면 자세한 풀이가 열려요.</p>') + graph) + LIFE_AFTER + spanHtml() + body;
       return unitWrap('daeun', '<p class="tq-sub">막대가 높을수록 내 사주에 잘 맞는 시기예요(흐름 점수 0~100, 50이 보통). 색과 이름은 그 시기의 성격 6가지 중 하나예요. 막대를 누르면 자세한 풀이가 열려요.</p>' + graph + legend) + spanHtml() + body;
     }
 
@@ -562,7 +566,7 @@
       var GW = root.MantraGaewoon, gwl = GW && GW.yearLine ? GW.yearLine(M, ch, st.y) : null;
       var gwH = gwl ? '<div class="tq-gw" style="margin:10px 0;padding:10px 12px;border-radius:12px;background:rgba(213,185,127,.13);line-height:1.65"><p style="margin:0 0 4px;font-weight:700">' + st.y + '년의 개운 원칙 · ' + gwl.no + '. ' + esc(gwl.title) + '</p><p style="margin:0">' + esc(gwl.line) + '</p></div>' : '';
       return (TG ? metricBar(true) + tenHtml() : '') + unitWrap('seun', yr + seun + gwH + (LV && LV.quick ? '' : pairHtml()), { d: dy }) +
-        (mon ? unitWrap('wolun', mon + monthCard + '<p class="tq-sub">월운은 절기를 기준으로 하며, 1월 칸은 소한 이후입니다. 일별 흐름과 택일은 일진 캘린더에서 볼 수 있습니다.</p>', { d: dy }) : '<p class="tq-sub">일별 흐름과 택일은 일진 캘린더에서 볼 수 있습니다.</p>');
+        (mon ? unitWrap('wolun', mon + monthCard + '<p class="tq-sub">달은 절기 기준이에요(1월 칸은 소한부터). 날짜별 운은 <a class="tq-lnk" href="#/today">일진 캘린더</a>에서 볼 수 있어요.</p>', { d: dy }) : '<p class="tq-sub">날짜별 운은 <a class="tq-lnk" href="#/today">일진 캘린더</a>에서 볼 수 있어요.</p>');
     }
 
     /* ── 영역 4: 인생의 주요 주제 = 운명 세계 ──
@@ -600,7 +604,7 @@
       var me = H.Auth && H.Auth.peek ? H.Auth.peek() : null;
       return '<a class="tq-mypage" href="#/me" data-track="mypage_open" data-p="timeline_foot"><span class="tq-mypage-ic" aria-hidden="true">' + ME_ICON + '</span><div><b>' + (me ? '마이페이지' : '로그인하고 마이페이지 보기') + '</b><small>' +
         (me ? esc(me.email ? me.email + ' 로그인 중 · ' : '') + '이용 중인 주제 · 결제 기록 · 1:1 문의 · 내 사주 관리' : '구매한 주제·결제 기록을 어느 기기에서든 한 곳에서 확인') + '</small></div><span class="tq-mypage-go">›</span></a>' +
-        '<p class="tq-sub">출생정보 수정·안내자 변경·이 기기에서 삭제는 마이페이지에서 할 수 있습니다. 출생정보는 이 기기에만 저장되며 서버로 보내지 않습니다.</p>';
+        '<p class="tq-sub">출생정보 바꾸기·안내자 바꾸기·이 기기에서 지우기는 마이페이지에서 할 수 있어요. 출생정보는 이 기기에만 저장하고 서버로 보내지 않아요.</p>';
     }
 
     function avatarHtml() { return '<a class="tq-ava" id="tqAva" href="#/awaken?replay=1&to=timeline" data-track="fortune_content_click" data-p="ilju_avatar" aria-label="' + esc(ju + '일주 각성 영상 다시 보기') + '"><span class="tq-ava-ring"><img alt="" decoding="async"></span><b>' + esc(M.gzName(day)) + ' · ' + esc(ju) + '일주</b><small>눌러서 일주 영상 보기</small></a>'; }
@@ -610,7 +614,7 @@
     var build = function (id) { return TNm(id, builders[id]()); };
     // 2026-11-24 홈 구성: 사람들이 먼저 궁금한 '지금'을 위로, 전문 표(태어난 순간)는 아래로. 켜고 끄기는 관리자 설정을 따른다
     var SEC_ORDER = ['glance', 'now', 'birth', 'free', 'flow', 'themes', 'mine'], SEC_NAME = { now: ['지금 나의 운', '올해 · 이번 달 — 지금 내게 오는 흐름'], free: ['오늘 무료로 보기', '오늘의 일진 · 타로 카드 · 일진 캘린더'], flow: ['인생의 큰 물줄기', '10년마다 바뀌는 계절(대운)과 그 안의 해'], themes: ['더 깊이 읽을 주제', '돈 · 일 · 인연… 궁금한 분야를 골라 펼쳐 보세요'], birth: ['태어난 순간의 명부', '원국표 · 오행 · 십성 — 명리를 아는 분을 위한 기록'] };
-    if (SIMPLE) { SEC_ORDER = ['free', 'glance', 'birth', 'now', 'flow', 'themes', 'mine'];   /* 2026-12-01 사용자 요청: 타고난 나의 명부를 3번째로 */ SEC_NAME.free = ['오늘 무료로 보기', '오늘의 일진 · 일진 캘린더 · 타로 카드 — 누구나 바로']; SEC_NAME.now = ['지금 나의 운', '올해와 이번 달 — 핵심 먼저, 자세한 건 펼쳐서']; SEC_NAME.flow = ['인생의 큰 물줄기', '10년마다 바뀌는 계절(대운) · 막대를 누르면 그 10년이 열려요']; }
+    if (SIMPLE) { SEC_ORDER = ['free', 'glance', 'birth', 'now', 'flow', 'themes', 'mine'];   /* 2026-12-01 사용자 요청: 타고난 나의 명부를 3번째로 */ SEC_NAME.free = ['오늘 무료로 보기', '오늘의 일진 · 일진 캘린더 · 타로 카드 — 누구나 바로']; SEC_NAME.now = ['지금 나의 운', '올해와 이번 달 — 핵심 먼저, 자세한 건 펼쳐서']; SEC_NAME.flow = ['인생의 큰 물줄기', '10년마다 바뀌는 계절(대운) · 칸을 누르면 그 10년이 열려요']; }
     secs = secs.map(function (x) { var nm2 = SEC_NAME[x.id]; return nm2 ? Object.assign({}, x, { title: nm2[0], sub: nm2[1] }) : x; }).sort(function (a, b) { var ia = SEC_ORDER.indexOf(a.id), ib = SEC_ORDER.indexOf(b.id); return (ia < 0 ? 50 : ia) - (ib < 0 ? 50 : ib); });
     var builders = { glance: glanceHtml, free: freeHtml, birth: birthHtml, flow: flowHtml, now: nowHtml, themes: themesHtml, mine: mineHtml };
     var heroBg = asset('archive'), pos = Q.assetFocus(cfg, 'archive', mobile);

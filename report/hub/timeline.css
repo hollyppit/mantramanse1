@@ -485,3 +485,9 @@ html.theme-mist #hub #tq .tq-body > ol.tq-glance, #hub #tq .tq-body > ol.tq-glan
 #hub #tq .tq-fc > span{ align-self: flex-start; margin-top: 6px; padding: 5px 12px; border-radius: 999px; background: color-mix(in srgb, var(--seal, #B23A2C) 9%, transparent); font-weight: 700; }
 #hub .tq .tq-chart.tq-cells .tq-bar u{ display: none; }   /* 대운 전 칸에 남은 빈 막대 자리 */
 @media (max-width: 600px){ #hub #tq .tq-fcs .tq-fc.has-ic{ padding-left: 66px !important; min-height: 0; } #hub #tq .tq-fc-ic{ left: 14px; top: 14px; } }
+
+/* 2026-12-01 명부 접기: 접힌 묶음 안 상자의 제목은 접기 제목과 같아 숨김 */
+#hub #tq .tq-bfold > .tq-box{ margin-top: 6px; }
+#hub #tq .tq-bfold > .tq-box > h4:first-child{ display: none; }
+#hub #tq .tq-bfold, #hub #tq details.tq-readhow{ border-top: 1px solid var(--line); margin: 0; }
+#hub #tq details.tq-more > summary{ min-height: 44px; }
