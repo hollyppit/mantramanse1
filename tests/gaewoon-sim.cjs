@@ -9,7 +9,7 @@ vm.runInThisContext(fs.readFileSync(path.join(root, 'engine.js'), 'utf8'), { fil
 const dir = path.join(root, 'report/v2'), load = f => vm.runInThisContext(fs.readFileSync(path.join(dir, f + '.js'), 'utf8'), { filename: f });
 ['fact-once', 'ilju-data', 'saju-data', 'deep', 'deep-life', 'deep-time', 'deep-wealth', 'deep-love', 'reading-feature-data-1', 'reading-feature-data-2', 'reading-feature'].forEach(load);
 const M = Manse, G = MantraGaewoon, LG = MantraLuckGrade, R = ReportV2, J = x => JSON.stringify(x);
-const BAN = /반드시|무조건|확실히|틀림없|보장|대박|undefined|NaN|null|비겁|식상|재성|관성|인성|조심할 원칙/;
+const BAN = /반드시|무조건|확실히|틀림없|보장|대박|undefined|NaN|null|조심할 원칙/;   // 2026-12-01: 십성 이름은 근거로 함께 보인다(사용자 요청)
 const JOSA = /를을|을를|은는 |는은 |이이 |‘[^’]*[가-힣]’을 /;
 
 // 대응표
@@ -61,3 +61,6 @@ for (let i = 0; i < N; i++) {
 assert.equal(Object.keys(cnt.life).length, 5, '나의 원칙이 다섯 원칙에 고르게 나뉨');
 assert.ok(cnt.care > 0 && outs.size >= 15, '역풍 처방·명식마다 다른 결과(나의 원칙 × 올해 원칙 조합)');
 console.log('gaewoon-sim 통과', JSON.stringify(cnt), '서로 다른 결과', outs.size);
+// 2026-12-01 명리 근거 표시: 원칙 카드마다 십성 이름과 뜻 한 줄
+{ const ch0 = Manse.compute({ year: 1990, month: 5, day: 15, hour: 14, minute: 30, gender: 'F' }); const h = G.html(G.build(Manse, ch0, Date.UTC(2026, 11, 1)));
+  if (h) { ['관성', '식상', '비겁', '인성', '재성'].forEach(k => assert.ok(h.includes('<span class="gw-g">' + k + '</span>'), '원칙 카드 십성 ' + k)); assert.ok(/명리 근거 · 인성 = 나를 낳고 돕는 기운/.test(h), '명리 근거 줄'); assert.ok(/(관성|식상|비겁|인성|재성)\((마음을 속이지 않기|말의 덕 쌓기|척 지지 않기|받은 은혜 잊지 않기|남 잘되게 하기)\)/.test(h), '문장 속 인성(받은 은혜 잊지 않기) 꼴'); console.log('gaewoon 근거 표시 ok'); } }

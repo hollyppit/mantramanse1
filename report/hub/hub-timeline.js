@@ -562,9 +562,8 @@
       var mon = G.wolun ? '<h4 class="tq-h4">' + st.y + '년 월별 흐름 (절기 기준)</h4>' + barChart(ms, { label: st.y + '년 월별 흐름', cls: 'wolun', attr: function (it) { return 'data-m="' + it.month + '"'; }, sel: function (it) { return st.m === it.month; }, now: function (it) { return !!it.isNow; }, name: function (it) { return st.y + '년 ' + it.month + '월 ' + it.ganzhi + ' 월운'; }, top: function (it) { return it.month + '월'; }, sub: function (it) { return it.ganzhi; } }) : '';
       var cm = st.m != null ? ms.filter(function (x) { return x.month === st.m; })[0] : null, monthCard = cm ? detail(cm, '월운 ' + cm.ganzhi + ' · ' + st.y + '년 ' + cm.month + '월 (' + cm.term + ' 이후)', 'wolun') : '';
       var dy = dOf(st.y);
-      // 만트라 개운 5계(2026-11-28, /gaewoon.js): 고른 해의 세운으로 '그해 특히 붙잡을 원칙' 한 줄
-      var GW = root.MantraGaewoon, gwl = GW && GW.yearLine ? GW.yearLine(M, ch, st.y) : null;
-      var gwH = gwl ? '<div class="tq-gw" style="margin:10px 0;padding:10px 12px;border-radius:12px;background:rgba(213,185,127,.13);line-height:1.65"><p style="margin:0 0 4px;font-weight:700">' + st.y + '년의 개운 원칙 · ' + gwl.no + '. ' + esc(gwl.title) + '</p><p style="margin:0">' + esc(gwl.line) + '</p></div>' : '';
+      // 만트라 개운 5계 '그해의 개운 원칙' 상자는 2026-12-01 사용자 요청으로 뺐다(개운법은 상세풀이 개운법 장에서 명리 근거와 함께 본다)
+      var gwH = '';
       return (TG ? metricBar(true) + tenHtml() : '') + unitWrap('seun', yr + seun + gwH + (LV && LV.quick ? '' : pairHtml()), { d: dy }) +
         (mon ? unitWrap('wolun', mon + monthCard + '<p class="tq-sub">달은 절기 기준이에요(1월 칸은 소한부터). 날짜별 운은 <a class="tq-lnk" href="#/today">일진 캘린더</a>에서 볼 수 있어요.</p>', { d: dy }) : '<p class="tq-sub">날짜별 운은 <a class="tq-lnk" href="#/today">일진 캘린더</a>에서 볼 수 있어요.</p>');
     }

@@ -10,12 +10,13 @@
  *         역풍(조심)이면 원인에 맞는 처방 원칙을 꺼낸다(명리 처방):
  *           관살 압박 → 인성(살인상생) · 비겁 과다 → 식상(설기) · 인성 과다 → 재성(재극인) · 재성 과다 → 비겁(나눠 지기) · 식상 과다 → 인성(상관패인)
  *         단, 역풍인데 들어오는 기운이 나의 용신·희신 묶음이면 '과다'로 보지 않고 나의 원칙을 다시 붙잡게 한다.
- *  · 문안: 원칙 제목·본문은 사용자 승인 문안(2026-11-28). 고객 화면에는 십성 이름을 쓰지 않는다(GROUP_K 는 상담자용 화면에서만).
+ *  · 문안: 원칙 제목·본문은 사용자 승인 문안(2026-11-28).
+ *  · 2026-12-01 사용자 요청: 원칙마다 명리 근거를 함께 보인다 — '인성(받은 은혜 잊지 않기)'처럼 십성 이름 + 그 십성의 뜻(BASIS) 한 줄.
  *  브라우저: window.MantraGaewoon · Node: module.exports
  */
 (function (root) {
   'use strict';
-  var VERSION = 'gaewoon-20261128-1';
+  var VERSION = 'gaewoon-20261201-basis';
   var GROUP_K = ['비겁', '식상', '재성', '관성', '인성'];
   // 원칙 번호 순서대로. g = 십성 묶음
   var P = [
@@ -44,6 +45,8 @@
   ];
   // 순풍·무난: 들어오는 기운
   var KIND = ['사람·동료', '표현·재주', '돈·현실', '자리·책임', '도움·배움'];
+  // 명리 근거(십성 묶음의 뜻) — 원칙 카드에 한 줄
+  var BASIS = ['나와 같은 기운 — 형제·동료·경쟁', '내가 낳는 기운 — 말·표현·재주', '내가 다스리는 기운 — 돈·현실·결과', '나를 다스리는 기운 — 책임·규칙·명예', '나를 낳고 돕는 기운 — 부모·스승·배움'];
   // 역풍: 들어오는 묶음(원인) → 처방 묶음과 문장
   var REMEDY = {
     3: { to: 4, line: '지금은 위에서 누르는 힘이 센 때예요. 맞서기보다 윗사람과 스승을 먼저 챙기세요. 압박이 오히려 나를 키우는 힘으로 바뀌어요.' },
@@ -53,7 +56,7 @@
     1: { to: 4, line: '지금은 말과 행동이 앞서 실수가 나기 쉬운 때예요. 한 박자 쉬고, 받은 도움을 먼저 떠올리세요. 윗사람의 조언이 브레이크가 돼요.' },
   };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var q = function (p) { return '‘' + p.title + '’'; };
+  var q = function (p) { return GROUP_K[p.g] + '(' + p.title + ')'; };   // 예: 인성(받은 은혜 잊지 않기)
 
   function dayEl(M, ch) { try { return M.stemEl(ch.pillars.day.s); } catch (e) { return null; } }
   function groupOfEl(dEl, el) { return ((el - dEl) % 5 + 5) % 5; }
@@ -100,7 +103,9 @@
     '.gw5 .gw-p{border:1px solid var(--line,rgba(0,0,0,.12));border-radius:12px;padding:10px 12px;margin:8px 0}.gw5 .gw-p h4{margin:0 0 4px;font-size:.98rem}' +
     '.gw5 .gw-p h4 small{font-weight:400;opacity:.7;margin-left:6px}.gw5 .gw-p p{margin:4px 0;line-height:1.7}.gw5 .gw-p.is-on{border-color:rgba(155,59,42,.55)}' +
     '.gw5 .gw-badge{display:inline-block;font-size:.74rem;padding:1px 7px;border-radius:999px;margin-left:6px;vertical-align:1px;background:rgba(155,59,42,.12)}' +
-    '.gw5 .gw-p.is-hard p.hard{font-weight:600}';
+    '.gw5 .gw-p.is-hard p.hard{font-weight:600}' +
+    '.gw5 .gw-p h4 .gw-g{display:inline-block;margin-right:6px;padding:1px 8px;border-radius:6px;font-size:.8rem;font-weight:800;background:rgba(155,59,42,.12);color:#8A2A1F;vertical-align:1px}' +
+    '.gw5 .gw-p .gw-basis{margin:0 0 6px;font-size:.84rem;opacity:.78}';
   function html(o, opt) {
     if (!o || !o.life) return '';
     opt = opt || {};
@@ -112,8 +117,8 @@
       (o.seun ? '<p><b class="k">' + o.year + '년' + (o.seun.gz ? ' ' + esc(o.seun.gz) : '') + '</b>' + esc(o.seun.line) + '</p>' : '') + '</div>';
     var list = P.map(function (p) {
       var badges = (on[p.g] || []).map(function (t) { return '<span class="gw-badge">' + esc(t) + '</span>'; }).join(''), hard = p.hard && hardG[p.g];
-      return '<div class="gw-p' + (on[p.g] ? ' is-on' : '') + (hard ? ' is-hard' : '') + '"><h4>' + p.no + '. ' + esc(p.title) + (p.hanja ? ' <small>' + esc(p.hanja) + '</small>' : '') + badges + '</h4>' +
-        p.body.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + (p.hard ? '<p class="hard">' + esc(p.hard) + '</p>' : '') + '</div>';
+      return '<div class="gw-p' + (on[p.g] ? ' is-on' : '') + (hard ? ' is-hard' : '') + '"><h4><span class="gw-g">' + GROUP_K[p.g] + '</span>' + p.no + '. ' + esc(p.title) + (p.hanja ? ' <small>' + esc(p.hanja) + '</small>' : '') + badges + '</h4>' +
+        '<p class="gw-basis">명리 근거 · ' + GROUP_K[p.g] + ' = ' + esc(BASIS[p.g]) + '</p>' + p.body.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + (p.hard ? '<p class="hard">' + esc(p.hard) + '</p>' : '') + '</div>';
     }).join('');
     return '<style>' + CSS + '</style><section class="dp-embed dp gw5"><div class="cap">만트라 개운 5계</div>' +
       '<p class="lead">운을 바꾸는 다섯 가지 습관이에요. 다섯 모두 누구에게나 통하는 원칙이고, 그중 지금 당신이 특히 붙잡을 원칙에 표시를 해 뒀어요.</p>' + hi + list +
@@ -129,7 +134,7 @@
   function yearLine(M, ch, y) {
     try { var x = M.seunRange(ch, y, y)[0], r = period(M, ch, x, y + '년'); return r ? { no: r.p.no, title: r.p.title, line: r.line, wind: r.wind } : null; } catch (e) { return null; }
   }
-  var API = { VERSION: VERSION, P: P, BY_G: BY_G, GROUP_K: GROUP_K, REMEDY: REMEDY, KIND: KIND, LIFE_WHY: LIFE_WHY, groupOfEl: groupOfEl, life: life, period: period, build: build, html: html, block: block, yearLine: yearLine };
+  var API = { VERSION: VERSION, P: P, BY_G: BY_G, GROUP_K: GROUP_K, BASIS: BASIS, REMEDY: REMEDY, KIND: KIND, LIFE_WHY: LIFE_WHY, groupOfEl: groupOfEl, life: life, period: period, build: build, html: html, block: block, yearLine: yearLine };
   root.MantraGaewoon = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);
