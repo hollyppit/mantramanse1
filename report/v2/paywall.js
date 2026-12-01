@@ -210,7 +210,7 @@
       var el = document.createElement('div'); el.id = 'pw-buyer-sheet'; el.className = 'pw-sheet pw-top'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', '결제 방법');
       el.innerHTML = '<form class="pw-card pw-bform" novalidate><button type="button" class="pw-x" data-pw-bx aria-label="닫기">×</button><p class="pw-k">결제</p><h3>' + (chs.length > 1 ? '결제 방법을 골라 주세요' : '결제에 필요한 정보를 적어 주세요') + '</h3>' +
         (chs.length > 1 ? '<div class="pw-chs" role="radiogroup">' + chs.map(function (c) { return '<label class="pw-ch"><input type="radio" name="ch" value="' + esc(c.id) + '"' + (c === pick0 ? ' checked' : '') + '><span><b>' + esc(c.label) + '</b>' + (c.sub ? '<small>' + esc(c.sub) + '</small>' : '') + '</span></label>'; }).join('') + '</div>' : '') +
-        '<div class="pw-binfo"><p class="pw-sub">카드 결제사(<span data-pg></span>)가 결제 확인·영수증·결제 문의에 씁니다. 우리 서버에는 저장하지 않아요.</p>' +
+        '<div class="pw-binfo"><p class="pw-sub">결제사(<span data-pg></span>)가 결제 확인·영수증·결제 문의에 씁니다. 우리 서버에는 저장하지 않아요.</p>' +
         '<label data-f="fullName">이름<input name="fullName" autocomplete="name" maxlength="30" value="' + esc(saved.fullName || '') + '"></label>' +
         '<label data-f="phoneNumber">휴대폰 번호<input name="phoneNumber" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="010-0000-0000" value="' + esc(saved.phoneNumber || '') + '"></label>' +
         '<label data-f="email">이메일<input name="email" type="email" autocomplete="email" maxlength="120" value="' + esc(mail) + '"></label>' +
@@ -287,7 +287,7 @@
       var cust = { customerId: o.customerKey }; if (P.info.member && P.info.member.email) cust.email = P.info.member.email;
       if (buyer) { if (buyer.fullName) cust.fullName = buyer.fullName; if (buyer.phoneNumber) cust.phoneNumber = buyer.phoneNumber; if (buyer.email) cust.email = buyer.email; }   // 결제사 필수 구매자 정보(이니시스)
       saveResume();
-      return root.PortOne.requestPayment({ storeId: k.storeId, channelKey: chKey, paymentId: o.orderId, orderName: o.orderName, totalAmount: o.amount, currency: 'KRW', payMethod: 'CARD', redirectUrl: u.toString(), customer: cust });
+      return root.PortOne.requestPayment({ storeId: k.storeId, channelKey: chKey, paymentId: o.orderId, orderName: o.orderName, totalAmount: o.amount, currency: 'KRW', payMethod: pay && pay.channel && pay.channel.payMethod === 'TRANSFER' ? 'TRANSFER' : 'CARD', redirectUrl: u.toString(), customer: cust });
     }).then(function (res) {
       if (!res) return;   // 모바일: 이미 다른 페이지로 이동 중 — 이어 읽기 값은 돌아왔을 때 써야 하므로 지우지 않는다(2026-11-24)
       dropResume();   // 여기까지 오면 PC 결제창: 페이지를 떠나지 않았다

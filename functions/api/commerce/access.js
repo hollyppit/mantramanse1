@@ -15,16 +15,18 @@ import { touchLater } from '../../_activity.js';
 const PG_LABEL = { inicis: { label: '신용·체크카드', sub: 'KG이니시스' }, kpn: { label: '카드·간편결제', sub: 'KPN · 카카오페이 등' } };
 // 운영 채널 두 번째(선택): PORTONE_CHANNEL_KEY_2(공개 값)·PORTONE_PG_2(기본 'kpn') — 둘째 결제사 실연동 채널이 생기면 넣는다.
 //   넣으면 손님 구매 창에서 [첫째, 둘째] 중 고른다. 첫째와 키나 결제사가 같으면 무시. 결제 확인·환불은 결제 id 로 조회라 채널과 상관없다
-const pgChannel = (pg, channelKey) => ({ id: pg, ...(PG_LABEL[pg] || { label: '카드 결제', sub: '' }), channelKey, buyer: buyerFields({ PORTONE_PG: pg }) });
+const pgChannel = (pg, channelKey) => ({ id: pg, pg, ...(PG_LABEL[pg] || { label: '카드 결제', sub: '' }), channelKey, buyer: buyerFields({ PORTONE_PG: pg }) });
+// 2026-12-01: 이니시스 채널은 같은 채널 키로 '실시간 계좌이체'(payMethod TRANSFER)를 하나 더 보여 준다(이니시스 계약에 계좌이체 사용 중). 결제 확인·환불은 결제 id 조회라 같다
+const withTransfer = list => list.reduce((out, c) => { out.push(c); if (c.pg === 'inicis') out.push({ ...c, id: c.id + '-transfer', label: '실시간 계좌이체', sub: 'KG이니시스', payMethod: 'TRANSFER' }); return out; }, []);
 export function portoneKeys(env, testPay) {
   const mainPg = String(env.PORTONE_PG || 'kpn').trim().toLowerCase();
   const mains = [pgChannel(mainPg, env.PORTONE_CHANNEL_KEY)];
   const key2 = String(env.PORTONE_CHANNEL_KEY_2 || '').trim(), pg2 = String(env.PORTONE_PG_2 || 'kpn').trim().toLowerCase();
   if (key2 && key2 !== env.PORTONE_CHANNEL_KEY && pg2 !== mainPg) mains.push(pgChannel(pg2, key2));
-  if (!testPay || mains.some(m => m.channelKey === testPay.channelKey)) return { storeId: env.PORTONE_STORE_ID, channelKey: mains[0].channelKey, buyer: mains[0].buyer, channels: mains };
-  const test = { id: testPay.pg, ...(PG_LABEL[testPay.pg] || { label: '카드 결제(시험)', sub: '' }), channelKey: testPay.channelKey, buyer: testPay.buyer, test: true };
+  if (!testPay || mains.some(m => m.channelKey === testPay.channelKey)) return { storeId: env.PORTONE_STORE_ID, channelKey: mains[0].channelKey, buyer: mains[0].buyer, channels: withTransfer(mains) };
+  const test = { id: testPay.pg, pg: testPay.pg, ...(PG_LABEL[testPay.pg] || { label: '카드 결제(시험)', sub: '' }), channelKey: testPay.channelKey, buyer: testPay.buyer, test: true };
   const channels = [test, ...mains.filter(m => m.id !== testPay.pg)];   // 시험 채널과 같은 결제사의 운영 채널은 숨긴다(관리자가 실결제로 착각하지 않게)
-  return { storeId: env.PORTONE_STORE_ID, channelKey: test.channelKey, buyer: test.buyer, testChannel: testPay.pg, channels };
+  return { storeId: env.PORTONE_STORE_ID, channelKey: test.channelKey, buyer: test.buyer, testChannel: testPay.pg, channels: withTransfer(channels) };
 }
 export async function onRequestPost(ctx) {
   const { request, env } = ctx;

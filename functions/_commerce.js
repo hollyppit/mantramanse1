@@ -242,7 +242,7 @@ const patchOrder = (env, orderId, fields, from = 'pending') => sbRest(env, `comm
 // 오래된 '결제 대기' 주문을 정리할 때 붙이는 표시. 이 표시가 있는 실패 주문은 뒤늦게 결제가 확인되면 다시 살린다
 export const EXPIRED = 'expired';
 const revivable = o => o.status === 'failed' && o.failure === EXPIRED;
-const methodOf = m => !m ? null : m.type === 'PaymentMethodEasyPay' ? '간편결제' + (m.provider ? '(' + m.provider + ')' : '') : m.type === 'PaymentMethodCard' ? '카드' : String(m.type || '').replace(/^PaymentMethod/, '') || null;
+const methodOf = m => !m ? null : m.type === 'PaymentMethodEasyPay' ? '간편결제' + (m.provider ? '(' + m.provider + ')' : '') : m.type === 'PaymentMethodCard' ? '카드' : m.type === 'PaymentMethodTransfer' ? '계좌이체' : String(m.type || '').replace(/^PaymentMethod/, '') || null;
 // 포트원 결제를 서버에서 조회해 주문을 정리한다(결제창 복귀·웹훅 공용). 브라우저가 보낸 금액·상태는 쓰지 않는다.
 // 반환: { ok, already?, pending?, error?, worlds? }
 export async function settlePortone(env, order) {
