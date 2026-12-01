@@ -428,3 +428,15 @@ body.hubpage{ margin: 0; background: var(--bg); color: var(--ink); font-family: 
 #hub .tdet{ margin-top: 8px; }
 #hub .tdet > summary{ cursor: pointer; font-weight: 700; padding: 8px 0; opacity: .85; }
 #hub .tdet p{ margin: 8px 0; }
+
+/* 2026-12-01 월운 그래프 → 달마다 들어오는 운 칸(NOG, 막대 없음): 달 · 간지 · 오행 한자 · 십신 · 절기, 누르면 캘린더가 그 달로 */
+#hub .fortune-panel .mc-chart.mc-cells{ display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; height: auto; overflow: visible; padding: 4px 0 8px; background: none !important; }
+#hub .fortune-panel .mc-chart.mc-cells .mc-bar.mc-bar-n{ position: relative; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px; min-width: 0; padding: 10px 4px 8px; border: 1px solid color-mix(in srgb, var(--flow, #8a8f9c) 35%, transparent) !important; border-top: 4px solid var(--flow, #8a8f9c) !important; border-radius: 10px; background: color-mix(in srgb, var(--flow, #8a8f9c) 9%, transparent) !important; cursor: pointer; }
+#hub .fortune-panel .mc-chart.mc-cells .mc-bar-n span, #hub .fortune-panel .mc-chart.mc-cells .mc-bar-n small{ position: static; }
+#hub .fortune-panel .mc-chart.mc-cells .mc-bar-n span{ order: 1; font-size: 13px; font-weight: 800; }
+#hub .fortune-panel .mc-chart.mc-cells .mc-bar-n b{ order: 2; margin: 0; font-size: 14px; font-weight: 800; }
+#hub .fortune-panel .mc-chart.mc-cells .mc-bar-n .mc-elh{ font-size: 12px; }
+#hub .fortune-panel .mc-chart.mc-cells .mc-bar-n em.mc-tg{ order: 3; font-style: normal; font-size: 12px; font-weight: 700; }
+#hub .fortune-panel .mc-chart.mc-cells .mc-bar-n small{ order: 4; font-size: 11px; }
+#hub .fortune-panel .mc-chart.mc-cells .mc-bar-n.active{ box-shadow: 0 0 0 2px var(--flow, #B23A2C), 0 6px 16px -8px rgba(0,0,0,.35); background: color-mix(in srgb, var(--flow, #8a8f9c) 18%, transparent) !important; }
+@media (max-width: 480px){ #hub .fortune-panel .mc-chart.mc-cells{ grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; } }

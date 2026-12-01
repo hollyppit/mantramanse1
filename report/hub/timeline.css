@@ -445,3 +445,43 @@ html.theme-mist #hub #tq .tq-body > ol.tq-glance, #hub #tq .tq-body > ol.tq-glan
 #hub .tq-sjs.on{ border-style: solid; border-width: 2px; background: color-mix(in srgb, var(--sj) 14%, transparent); }
 #hub .tq-sjc-t, #hub .tq-sjc-tip{ margin: 0; font-size: .84rem; line-height: 1.6; } #hub .tq-sjc-tip{ color: var(--ink-2, var(--ink)); }
 #hub .tq-sjc-more > summary{ cursor: pointer; font-size: .8rem; font-weight: 700; color: var(--sj); } #hub .tq-sjc-more p, #hub .tq-sjc-more ul{ margin: 6px 0 0; font-size: .8rem; line-height: 1.6; } #hub .tq-sjc-more ul{ padding-left: 18px; }
+
+/* ═══ 2026-12-01 막대 그래프 → 운 칸(사용자 요청: "어떤 운이 들어오는지만 직관적으로") ═══
+   NOG(등급 숨김)일 때 대운·세운·월운 그래프는 막대 없이 칸 하나 = 한 시기: 시기 · 간지 · 오행(색·한자) · 십신. 누르면 그 시기 풀이가 열리는 것은 그대로 */
+#hub .tq .tq-chart.tq-cells{ display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; overflow: visible; padding: 12px 0 4px; }
+#hub .tq .tq-unit .tq-chart.daeun.tq-cells{ gap: 8px; }
+#hub .tq .tq-chart.tq-cells .tq-bar{ flex: none; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px; min-width: 0; padding: 12px 4px 10px; border: 1px solid color-mix(in srgb, var(--bc, var(--kc, #8a8f9c)) 35%, transparent); border-top: 4px solid var(--bc, var(--kc, #8a8f9c)); border-radius: 10px !important; background: color-mix(in srgb, var(--bc, var(--kc, #8a8f9c)) 9%, transparent) !important; opacity: 1 !important; filter: none !important; }
+#hub .tq .tq-chart.tq-cells .tq-bar > span{ order: 1; font-weight: 800; font-size: .82rem; color: var(--ink); }
+#hub .tq .tq-chart.tq-cells .tq-bar > small{ order: 2; font-size: .9rem; }
+#hub .tq .tq-chart.tq-cells .tq-bar > small .tq-gzc{ font-size: 1rem; }
+#hub .tq .tq-chart.tq-cells .tq-bar > b{ order: 3; min-height: 0; }
+#hub .tq .tq-chart.tq-cells .tq-bar > em{ order: 4; font-size: .76rem; font-weight: 700; color: var(--ink-2) !important; }
+#hub .tq .tq-chart.tq-cells .tq-bar > q{ order: 5; }
+#hub .tq .tq-chart.tq-cells .tq-bar > s{ top: -10px; }
+#hub .tq .tq-chart.tq-cells .tq-bar.now{ box-shadow: 0 0 0 2px var(--seal, #B23A2C); }
+#hub .tq .tq-chart.tq-cells .tq-bar.sel{ box-shadow: 0 0 0 2px var(--bc, var(--gold)), 0 6px 16px -8px rgba(0,0,0,.35); background: color-mix(in srgb, var(--bc, var(--kc, #8a8f9c)) 18%, transparent) !important; }
+#hub .tq .tq-chart.tq-cells .tq-bar.now.sel{ box-shadow: 0 0 0 2px var(--seal, #B23A2C), 0 6px 16px -8px rgba(0,0,0,.35); }
+#hub .tq .tq-chart.tq-cells .tq-bar.pre{ border-top-color: rgba(127,127,127,.4); }
+@media (max-width: 480px){ #hub .tq .tq-chart.tq-cells{ grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; } #hub .tq .tq-chart.tq-cells .tq-bar{ padding: 10px 2px 8px; } }
+
+/* ═══ 2026-12-01 무료 콘텐츠 카드 · 신년운세 큰 띠 ═══ */
+#hub #tq .tq-ny{ position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 18px; margin: 4px 0 14px; padding: 20px 22px; border-radius: 18px; overflow: hidden; text-decoration: none; color: #FBF1E4; isolation: isolate;
+  background: radial-gradient(120% 140% at 100% 0%, rgba(255,214,150,.28), transparent 55%), linear-gradient(125deg, #7E1F16 0%, #A3301F 45%, #5E1610 100%); box-shadow: 0 14px 34px -16px rgba(126,31,22,.75), inset 0 0 0 1px rgba(255,220,180,.25); }
+#hub #tq .tq-ny::after{ content: '福'; position: absolute; right: -6px; bottom: -34px; z-index: -1; font: 900 150px/1 var(--f-serif); color: rgba(255,230,200,.08); pointer-events: none; }
+#hub #tq .tq-ny-seal{ display: grid; place-items: center; width: 74px; height: 74px; border-radius: 14px; background: #F6E7C8; color: #8A2216; box-shadow: inset 0 0 0 2px #F6E7C8, inset 0 0 0 4px #A3301F; font-style: normal; transform: rotate(-3deg); }
+#hub #tq .tq-ny-seal b{ font: 900 1.25rem/1 var(--f-serif); letter-spacing: -.01em; }
+#hub #tq .tq-ny-seal span{ font: 700 .82rem/1 var(--f-serif); letter-spacing: .2em; margin-top: -10px; }
+#hub #tq .tq-ny-t small{ display: block; font-size: .78rem; letter-spacing: .08em; color: #FFD9A8; font-weight: 700; }
+#hub #tq .tq-ny-t h4{ margin: 4px 0 4px; font: 800 clamp(1.2rem, 3.4vw, 1.5rem)/1.3 var(--f-serif); color: #FFF6EA; }
+#hub #tq .tq-ny-t p{ margin: 0; font-size: .92rem; line-height: 1.6; color: rgba(255,240,225,.88); }
+#hub #tq .tq-ny-go{ white-space: nowrap; padding: 11px 18px; border-radius: 999px; background: #F6E7C8; color: #7E1F16; font-weight: 800; font-size: .95rem; box-shadow: 0 6px 14px -6px rgba(0,0,0,.45); }
+#hub #tq .tq-ny:hover .tq-ny-go, #hub #tq .tq-ny:focus-visible .tq-ny-go{ background: #fff; }
+#hub #tq .tq-ny:focus-visible{ outline: 3px solid #F6E7C8; outline-offset: 3px; }
+@media (max-width: 600px){ #hub #tq .tq-ny{ grid-template-columns: auto 1fr; gap: 12px 14px; padding: 16px; } #hub #tq .tq-ny-seal{ width: 60px; height: 60px; } #hub #tq .tq-ny-seal b{ font-size: 1.05rem; } #hub #tq .tq-ny-go{ grid-column: 1 / -1; text-align: center; } }
+/* 무료 카드: 왼쪽 한자 아이콘 + 단추형 바로가기 */
+#hub #tq .tq-fcs .tq-fc.has-ic{ position: relative; padding-left: 70px !important; min-height: 96px; }
+#hub #tq .tq-fc-ic{ position: absolute; left: 16px; top: 16px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; font: 800 1.15rem/1 var(--f-serif); font-style: normal; color: var(--seal, #B23A2C); background: color-mix(in srgb, var(--seal, #B23A2C) 10%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--seal, #B23A2C) 25%, transparent); }
+#hub #tq .tq-fc.has-ic h4{ font-size: 1.05rem; }
+#hub #tq .tq-fc > span{ align-self: flex-start; margin-top: 6px; padding: 5px 12px; border-radius: 999px; background: color-mix(in srgb, var(--seal, #B23A2C) 9%, transparent); font-weight: 700; }
+#hub .tq .tq-chart.tq-cells .tq-bar u{ display: none; }   /* 대운 전 칸에 남은 빈 막대 자리 */
+@media (max-width: 600px){ #hub #tq .tq-fcs .tq-fc.has-ic{ padding-left: 66px !important; min-height: 0; } #hub #tq .tq-fc-ic{ left: 14px; top: 14px; } }
