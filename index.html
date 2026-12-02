@@ -1013,6 +1013,7 @@ g.sj { cursor: pointer; text-decoration: none; }
 .ms-end { margin: 10px 0 2px; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--line, #e3ded3); font-weight: 700; line-height: 1.6; }
 .ms-lg { display: inline-block; width: 22px; height: 0; border-top: 4px dashed #3d7a4f; } .ms-lg.ke { border-top-color: #c9412d; }
 .ms-keys { list-style: none; margin: 12px 0 4px; padding: 0; display: grid; gap: 8px; } .ms-keys li { padding: 10px 12px; border-radius: 12px; background: var(--surface-2); border-left: 4px solid #b7b2a8; font-size: .9rem; line-height: 1.6; } .ms-keys li b { display: block; font-size: .76rem; color: var(--ink-3); margin-bottom: 2px; } .ms-keys li.good { border-left-color: #178a4a; } .ms-keys li.bad { border-left-color: #c9412d; } .ms-tag { display: inline-block; padding: 0 8px; border-radius: 999px; font-size: .72rem; font-weight: 800; color: #fff; background: #888; } .ms-tag.good { background: #178a4a; } .ms-tag.bad { background: #c9412d; }
+.mss-wrap { margin: 8px 0 4px; } .mss-head { margin: 10px 0 2px; font-size: 1.08rem; font-weight: 800; line-height: 1.5; color: var(--ink); } .mss-line { margin: 0 0 8px; font-size: .94rem; line-height: 1.6; color: var(--ink-2); } .mss-legend { list-style: none; margin: 8px 0 2px; padding: 0; display: grid; gap: 6px; } .mss-legend li { font-size: .88rem; line-height: 1.55; } .mss-legend b { display: inline-block; min-width: 4.5em; color: var(--ink-3); font-size: .78rem; }
 .ss-head { margin: 2px 0 4px; font-size: 1.12rem; font-weight: 800; line-height: 1.5; color: var(--ink); }
 .ss-sub { margin: 0 0 12px; }
 .ss-bars { display: grid; gap: 7px; } .ss-bar { display: grid; grid-template-columns: 9.5em 1fr 3em; align-items: center; gap: 8px; font-size: .86rem; }
@@ -1253,6 +1254,8 @@ table.dt td.gz, table.dt td.num { white-space: nowrap; }
 <script src="gyeokguk.js"></script>
 <script src="gyeok-structure.js?v=20261203-mh"></script>
 <script src="natal-overview.js"></script>
+<script src="mulsang.js"></script>
+<script src="mulsang-scene.js"></script>
 <script src="aptitude-data.js"></script>
 <script src="aptitude.js"></script>
 <script src="aptitude-view.js"></script>
@@ -5776,6 +5779,23 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     let h = ''; try { h = O.html(M, ch, { esc, term: (k, l) => term(k, l), link: (tab, label) => `<button type="button" class="btn-link" data-tab="${tab}">${label}</button>`, gyeokLink: gxOn() }); } catch (e) { h = ''; }
     return h ? `<section class="card ov-card" id="wonguk-overview"><div class="card-h"><h2>원국 한눈에 보기</h2><span class="note">강약·뿌리·필요한 기운·격을 한 장에</span></div>${h}</section>` : '';
   }
+  // ───────────── 사주 물상 장면(2026-12-03, mulsang-scene.js): AI 그림 없이 코드로 그리는 원국 풍경 애니메이션. 스위치 mulsangScene(기본 꺼짐) ─────────────
+  //  해석은 mulsang.js(엔진 값), 그림은 SVG·CSS. 일간 = 주인공, 월지 = 계절, 오행 비율 = 양, 합·충 = 움직임, 용신 = 들어오는 기운. 화면 밖이면 멈춘다.
+  const mssOn = () => !!(window.MantraMulsang && window.MantraMulsangScene && window.MANTRA_FLAGS && window.MANTRA_FLAGS.mulsangScene === true);
+  function sceneCard(ch) {
+    if (!mssOn()) return '';
+    const MM = window.MantraMulsang, SC = window.MantraMulsangScene; let spec, svg, T, L;
+    try { spec = MM.fromChart(M, ch); svg = SC.svg(spec, { uid: 'w' }); T = SC.text(spec); L = SC.legend(spec); } catch (e) { return ''; }
+    if (!spec || !svg || !T) return '';
+    return `<section class="card mss-card" id="wonguk-scene"><div class="card-h"><h2>사주 물상 풍경</h2><span class="note">여덟 글자를 한 장면으로</span></div>
+      <div class="mss-wrap">${svg}</div>
+      <p class="mss-head">${esc(T.headline)}</p><p class="mss-line">${esc(T.line)}</p>
+      <details class="ms-fold"><summary>그림 읽는 법</summary><ul class="mss-legend">${L.map(x => `<li><b>${esc(x.k)}</b> ${esc(x.t)}</li>`).join('')}</ul></details></section>`;
+  }
+  let mssIO = null, mssSeen = '';
+  function mssWatch() {   // 처음 보이는 장면만 등장 연출(.mss-live, 4초 뒤 뗌 — 내보내기 복제는 완성 그림), 화면 밖 장면은 멈춘다(배터리·성능)
+    try { if (mssIO) mssIO.disconnect(); const els = root.querySelectorAll('svg.mss'); if (!els.length) return; const key = [...els].map(x => x.getAttribute('aria-label') + x.outerHTML.length).join('|'); if (key !== mssSeen) { mssSeen = key; els.forEach(x => { x.classList.add('mss-live'); setTimeout(() => x.classList.remove('mss-live'), 4000); }); } if (!('IntersectionObserver' in window)) return; mssIO = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('mss-paused', !e.isIntersecting)), { rootMargin: '80px' }); els.forEach(x => mssIO.observe(x)); } catch (e) { }
+  }
   function renderWonguk() {
     const ch = S.ch, cols = ['hour', 'day', 'month', 'year'];
     const C = k => ch.cells[k];
@@ -5819,6 +5839,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       ${table}
     </section>
     ${renderOverview(ch)}
+    ${sceneCard(ch)}
     ${wpBlock('wonguk')}
     <section class="card">
       <div class="card-h"><h2>내 사주의 12운성</h2><span class="note">네 지지에서 기운이 생명주기의 어디쯤 있는지</span></div>
@@ -7993,8 +8014,8 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     // elementFlow(오행 흐름 상자)는 [모두 켜기]와 따로 관리자 스위치로 켠다(functions/api/luck-flags.js)
     // luckCycle(오행 사이클: 대운 30년·세운 2년 묶음)도 따로 켠다
     // gyeokAnalysis(오행·강약 탭 '사주 격국 분석' 카드, gyeok-structure.js)도 따로 켠다
-    const F = window.MANTRA_FLAGS; if (!F || (F.interpret && F.timeline && F.region && F.elementFlow && F.luckCycle && F.gyeokAnalysis && F.luckOverlay && F.tenGodRoles && F.macroEra && F.luckEnv && F.luckAlerts && F.mulsangArt && F.sajuHouse && F.aptitude && F.groupCompat && F.pairFlow && F.psych && window.MANTRA_OVERLAY_W)) return;   // 오행 겹쳐 보기 층 무게(overlayWeights)도 여기서 받는다
-    try { fetch('/api/luck-flags').then(r => r.ok ? r.json() : null).then(d => { if (!d) return; let ch = false; ['interpret', 'timeline', 'region', 'elementFlow', 'gyeokAnalysis', 'luckCycle', 'luckOverlay', 'tenGodRoles', 'macroEra', 'luckEnv', 'luckAlerts', 'mulsangArt', 'sajuHouse'].forEach(k => { if (d[k] === true && !F[k]) { F[k] = true; ch = true; } }); if (d.aptitude === true && !F.aptitude) { F.aptitude = true; ch = true; } if (d.groupCompat === true && !F.groupCompat) { F.groupCompat = true; ch = true; } if (d.pairFlow === true && !F.pairFlow) { F.pairFlow = true; ch = true; } if (d.psych === true && !F.psych) { F.psych = true; ch = true; } if (d.overlayWeights && typeof d.overlayWeights === 'object') { window.MANTRA_OVERLAY_W = d.overlayWeights; if (F.luckOverlay) ch = true; } if (ch) { readForm(); render(); } }).catch(() => { }); } catch (e) { }
+    const F = window.MANTRA_FLAGS; if (!F || (F.interpret && F.timeline && F.region && F.elementFlow && F.luckCycle && F.gyeokAnalysis && F.luckOverlay && F.tenGodRoles && F.macroEra && F.luckEnv && F.luckAlerts && F.mulsangArt && F.sajuHouse && F.mulsangScene && F.aptitude && F.groupCompat && F.pairFlow && F.psych && window.MANTRA_OVERLAY_W)) return;   // 오행 겹쳐 보기 층 무게(overlayWeights)도 여기서 받는다
+    try { fetch('/api/luck-flags').then(r => r.ok ? r.json() : null).then(d => { if (!d) return; let ch = false; ['interpret', 'timeline', 'region', 'elementFlow', 'gyeokAnalysis', 'luckCycle', 'luckOverlay', 'tenGodRoles', 'macroEra', 'luckEnv', 'luckAlerts', 'mulsangArt', 'sajuHouse', 'mulsangScene'].forEach(k => { if (d[k] === true && !F[k]) { F[k] = true; ch = true; } }); if (d.aptitude === true && !F.aptitude) { F.aptitude = true; ch = true; } if (d.groupCompat === true && !F.groupCompat) { F.groupCompat = true; ch = true; } if (d.pairFlow === true && !F.pairFlow) { F.pairFlow = true; ch = true; } if (d.psych === true && !F.psych) { F.psych = true; ch = true; } if (d.overlayWeights && typeof d.overlayWeights === 'object') { window.MANTRA_OVERLAY_W = d.overlayWeights; if (F.luckOverlay) ch = true; } if (ch) { readForm(); render(); } }).catch(() => { }); } catch (e) { }
   })();
   window.addEventListener('mantra:daycompat', () => { try { readForm(); render(); } catch (e) { } });   // 일주 적합도 2판(compat-day.js) 스위치가 늦게 켜지면 다시 그린다
   // 관리자가 승인·게시한 문구를 한 번 받아 반영한다(실패하면 기본 문구).
@@ -12207,6 +12228,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     root.innerHTML = renderTop() + `<main class="wrap" style="padding-top:16px">${renderAdminLogin()}${renderForm()}${S.ch && !['face', 'fs', 'space', 'tarot', 'iching'].includes(S.tab) ? alertBar() : ''}${body}${adminPw ? '' : '<div class="admin-link-row"><a class="admin-link" href="#admin" onclick="setTimeout(()=>scrollTo(0,0),0)">관리자</a></div>'}</main>`;
     enhanceFold();
     drawCharts();
+    mssWatch();
     renderSheet();
     // 좋은 신호(초록)·주의할 신호(빨강) 글자 색 — 용어 사전 탭은 뺀다(signal-colors.js, 2026-11-18)
     if (window.MantraSignalColors && S.tab !== 'gl') { try { window.MantraSignalColors.paint(root.querySelector('main')); } catch (e) { } }

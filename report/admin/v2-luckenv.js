@@ -103,6 +103,10 @@
     flagBox += '<div class="card" style="margin-top:12px"><p style="margin:0 0 8px"><b>두 사람의 운 흐름 겹쳐 보기</b> — 현재: <b style="color:' + (fl && fl.pairFlow ? '#62C2AE' : '#E0BC74') + '">' + (!fl ? '알 수 없음' : fl.pairFlow ? '● 켜짐' : '○ 꺼짐') + '</b></p>' +
       '<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button class="btn" id="lePF"' + (fl ? '' : ' disabled') + '>' + (fl && fl.pairFlow ? '운 흐름 겹쳐 보기 끄기' : '운 흐름 겹쳐 보기 켜기') + '</button><a class="btn" href="/?mantraFlags=pairFlow" target="_blank" rel="noopener">미리보기 주소</a></div>' +
       '<p class="muted" style="margin:8px 0 0">켜면 만세력 <b>궁합 탭</b> 두 사람 결과 아래에 두 사람 각자의 세운 흐름 점수(운세 흐름 탭과 같은 값)를 같은 연도 축에 두 곡선으로 겹친 카드가 생깁니다. 함께 좋음·한쪽 좋음 한쪽 조심·함께 조심 해, 방향이 엇갈리는 해, 곡선이 엇갈리는 자리, 각자 대운이 바뀌는 해를 표시하고, 연도를 누르면 그해 두 사람의 간지·점수·대운을 보여 줍니다. 여러 명 궁합(스위치 groupCompat)에서도 3~6명의 곡선을 함께 보여 줍니다(이름을 누르면 그 사람만 진하게, 흐름이 가장 높은 사람이 바뀌는 해 ★). 궁합 점수·엔진 계산은 바꾸지 않는 표시 전용입니다.</p></div>';
+    // 사주 물상 풍경(2026-12-03, mulsang-scene.js): 만세력 원국 탭 코드 애니메이션 장면, 표시 전용
+    flagBox += '<div class="card" style="margin-top:12px"><p style="margin:0 0 8px"><b>사주 물상 풍경(애니메이션)</b> — 현재: <b style="color:' + (fl && fl.mulsangScene ? '#62C2AE' : '#E0BC74') + '">' + (!fl ? '알 수 없음' : fl.mulsangScene ? '● 켜짐' : '○ 꺼짐') + '</b></p>' +
+      '<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button class="btn" id="leMS"' + (fl ? '' : ' disabled') + '>' + (fl && fl.mulsangScene ? '물상 풍경 끄기' : '물상 풍경 켜기') + '</button><a class="btn" href="/?mantraFlags=mulsangScene" target="_blank" rel="noopener">미리보기 주소</a></div>' +
+      '<p class="muted" style="margin:8px 0 0">켜면 만세력 <b>원국 탭</b> '원국 한눈에 보기' 아래에 원국을 한 장면으로 그린 풍경이 나옵니다. 일간이 주인공, 월지 계절이 배경·빛, 오행 비율이 물상의 양, 합·충이 끌림·흔들림, 용신이 오른쪽에서 들어오는 기운으로 움직입니다. AI 그림이 아니라 코드로 그려 비용·대기 시간이 없고, 엔진 값만 읽는 표시 전용입니다.</p></div>';
     // 인연운 궁합 장 여러 명 보기(2026-11-25, love-compat.js·love-group-view.js·/api/love-compat a:group)
     flagBox += '<div class="card" style="margin-top:12px"><p style="margin:0 0 8px"><b>인연운 궁합 장 여러 명 보기</b> — 현재: <b style="color:' + (fl && fl.loveGroup ? '#62C2AE' : '#E0BC74') + '">' + (!fl ? '알 수 없음' : fl.loveGroup ? '● 켜짐' : '○ 꺼짐') + '</b></p>' +
       '<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button class="btn" id="leLG"' + (fl ? '' : ' disabled') + '>' + (fl && fl.loveGroup ? '여러 명 보기 끄기' : '여러 명 보기 켜기') + '</button></div>' +
@@ -245,6 +249,12 @@
       var v = !(S.flags && S.flags.pairFlow);
       if (v && !confirm('만세력 궁합 탭의 두 사람 운 흐름 겹쳐 보기를 모든 사용자에게 공개합니다.\n켜시겠습니까?')) return;
       putFlags({ flags: { pairFlow: v } }, v ? '운 흐름 겹쳐 보기를 켰습니다(약 1분 안에 반영)' : '운 흐름 겹쳐 보기를 껐습니다(약 1분 안에 반영)');
+    };
+    $('#leMS').onclick = function () {   // 사주 물상 풍경 스위치(mulsang-scene.js)
+      var v = !(S.flags && S.flags.mulsangScene);
+      if (v && !confirm('만세력 원국 탭의 사주 물상 풍경을 모든 사용자에게 공개합니다.
+켜시겠습니까?')) return;
+      putFlags({ flags: { mulsangScene: v } }, v ? '물상 풍경을 켰습니다(약 1분 안에 반영)' : '물상 풍경을 껐습니다(약 1분 안에 반영)');
     };
     $('#leLG').onclick = function () {   // 인연운 궁합 장 여러 명 보기 스위치(love-compat.js)
       var v = !(S.flags && S.flags.loveGroup);
