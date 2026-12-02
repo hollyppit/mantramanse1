@@ -7,7 +7,7 @@
      진입 조건(barrier) 꼬리표는 손대지 않는다. 표시 전용 — 엔진·주특기 판정·용신은 바꾸지 않는다. */
 (function (G) {
   'use strict';
-  var VERSION = 'job-weapon-20261202-gyeok';   // 2판: 월령 격국이 일의 판, 상신이 두 번째 방식(아래 judgeGyeok). 1판은 judgeLegacy
+  var VERSION = 'job-weapon-20261203-gyeok2';   // 2판 보완: 상신에 강약 반영, 판·상신 둘 다 기신·구신이면 두 번째는 용신 쪽   // 2판: 월령 격국이 일의 판, 상신이 두 번째 방식(아래 judgeGyeok). 1판은 judgeLegacy
   var EL_K = ['목', '화', '토', '금', '수'], EL_H = ['木', '火', '土', '金', '水'], GN = ['비겁', '식상', '재성', '관성', '인성'];
   // 방식 다섯 갈래(g = 일간 기준 십성 묶음 번호, weapon.js 와 같음)
   var WAYS = [
@@ -65,14 +65,28 @@
     4: '배우기만 오래 하기보다 정해진 때에 내보내는 구조로',
   };
   var josa = function (w, a, b) { var c = String(w).slice(-1).charCodeAt(0); return w + (c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 !== 0 ? a : b); };
-  // 판·상신 정하기 → { path, frame(g), sang(g|null), sangText, kind, status, hold, text }
+  // 상신 후보(2판 보완 2026-12-03): 엔진 상신(켜진 것) → 구응 → 강약 보완 상신.
+  //  엔진 gyeokCore 상신은 신강·신약을 보지 않아, 신약한 식상·재·관격에 일간을 더 빼는 상신만 남는 일이 많았다(표본 신약 306명 중 253명).
+  //  자평진전 기준으로 신약(도움 42% 미만)이면 투출·통근한 인성·비겁을, 신강(58% 이상)인 비겁·인성 판이면 식상·재성을 후보에 더한다. 고르기는 rankWaysGyeok(용신 역할 순).
+  var WEAK = 42, STRONG = 58;
+  function sangCands(GK, ch, frame, sangOn, rescue) {
+    var help = ch.strength && ch.strength.help, lvl = GK.lvl || {}, out = [], seen = {};
+    var gl = function (g) { var m = 0; Object.keys(GOF_TG).forEach(function (t) { if (GOF_TG[t] === g && (lvl[t] || 0) > m) m = lvl[t]; }); return m; };
+    var add = function (g, text, kind) { if (g == null || g === frame || seen[g]) return; seen[g] = 1; out.push({ group: g, text: text, kind: kind }); };
+    sangOn.forEach(function (s) { add(s.group, s.text, 'sang'); });
+    rescue.forEach(function (s) { add(s.group, s.text, 'rescue'); });
+    if (help < WEAK && [1, 2, 3].indexOf(frame) >= 0) [4, 0].forEach(function (g) { if (gl(g) >= 2) add(g, GN[g] + '이 약한 일간을 받쳐 ' + GN[frame] + '의 판을 감당하게 함(신약 보완)', 'weak'); });
+    if (help >= STRONG && [0, 4].indexOf(frame) >= 0) [1, 2].forEach(function (g) { if (gl(g) >= 2) add(g, GN[g] + '이 넘치는 일간의 힘을 밖으로 쓰게 함(신강 보완)', 'strong'); });
+    return out;
+  }
+  // 판·상신 정하기 → { path, frame(g), cands[], kind, status, hold, text } — 상신(sang·sangText·sangKind)은 rankWaysGyeok 가 채운다
   function frameOf(M, ch) {
     var GK = null, JG = null; try { GK = M.gyeokCore ? M.gyeokCore(ch) : null; } catch (e) { GK = null; } try { JG = M.jongCore ? M.jongCore(ch) : null; } catch (e) { JG = null; }
     if (!GK) return null;
     var mb = ch.pillars.month.b, mbK = BR_K[mb] + '(' + BR_H[mb] + ')', mbGa = mbK + (josa(BR_K[mb], '이', '가').slice(-1)), hold = GK.status === 'hold', st = GK.statusRaw || GK.status;
     var base = { kind: GK.kind, status: st, hold: hold, monthBranch: mbK, gyeokEl: GK.el, gyeokGroup: GK.group };
     if (JG && JG.status === 'jin' && JG.follow != null) {
-      return Object.assign(base, { path: 'jong', kind: JONG_K[JG.follow] || JG.kind, frame: JG.follow, sang: JONG_SANG[JG.follow], sangText: GN[JONG_SANG[JG.follow]] + '이 따르는 기운을 이어 줌',
+      return Object.assign(base, { path: 'jong', kind: JONG_K[JG.follow] || JG.kind, frame: JG.follow, cands: [{ group: JONG_SANG[JG.follow], text: GN[JONG_SANG[JG.follow]] + '이 따르는 기운을 이어 줌', kind: 'jong' }],
         text: (JONG_K[JG.follow] || JG.kind) + '이라 따르는 ' + GN[JG.follow] + '의 판에서 일해요' });
     }
     var sangOn = (GK.sang || []).filter(function (s) { return s.on; });
@@ -84,22 +98,24 @@
     if (GK.key === 'wolgeop') {
       if (!GK.wolgeopUse || st === 'none')   // 파격(양인에 관살 없음 등)은 위에서 이미 1판 경로
         return Object.assign(base, { path: 'fallback', why: 'wolgeopNone', text: '월지 ' + mbGa + ' 일간과 같은 기운(' + GK.kind + ')인데 천간에 드러나 쓸 재·관·식상이 없어, 일의 판은 득이 되는 기운 순으로 골랐어요' });
-      var fg = GOF_TG[GK.wolgeopUse], s0 = sangOn.filter(function (s) { return s.group !== fg; })[0] || rescue[0] || null;
-      return Object.assign(base, { path: 'wolgeop', frame: fg, sang: s0 ? s0.group : null, sangText: s0 ? s0.text : '',
+      var fg = GOF_TG[GK.wolgeopUse];
+      return Object.assign(base, { path: 'wolgeop', frame: fg, cands: sangCands(GK, ch, fg, sangOn, rescue),
         text: '월지 ' + mbGa + ' 일간과 같은 기운(' + GK.kind + ')이라, 천간에 드러난 ' + josa(GK.wolgeopUse, '을', '를') + ' 일의 판으로 써요' });
     }
-    var s1 = sangOn.filter(function (s) { return s.group !== GK.group; })[0] || rescue.filter(function (s) { return s.group !== GK.group; })[0] || null;
-    return Object.assign(base, { path: 'gyeok', frame: GK.group, sang: s1 ? s1.group : null, sangText: s1 ? s1.text : '',
+    return Object.assign(base, { path: 'gyeok', frame: GK.group, cands: sangCands(GK, ch, GK.group, sangOn, rescue),
       text: '월령(월지 ' + mbK + ') ' + josa(GK.kind, '이라', '라') + ' 일의 판은 ' + GN[GK.group] + ' 쪽' + (st === 'part' ? '(부분 성립)' : '') + '이에요' });
   }
   // 격 중심 방식 순위: 판 → 상신 → 나머지는 1판 순서(용신 역할 → 업무 방식 축)
   function rankWaysGyeok(M, ch, F) {
     var base = rankWays(M, ch);
     if (!F || F.path === 'fallback') return { ways: base, pick: null };
-    var fr = base.filter(function (w) { return w.g === F.frame; })[0];
-    var sg = F.sang != null ? base.filter(function (w) { return w.g === F.sang; })[0] : null;
-    var rest = base.filter(function (w) { return w !== fr && w !== sg; });
-    var sec = sg || rest.filter(function (w) { return !w.costly; })[0] || rest[0];
+    var fr = base.filter(function (w) { return w.g === F.frame; })[0], wayOf = function (g) { return base.filter(function (w) { return w.g === g; })[0]; };
+    // 상신 고르기: 용신 역할이 좋은 후보 먼저(같으면 엔진 상신 → 구응 → 강약 보완 순서). 판과 상신이 둘 다 기신·구신이면 상신 대신 득이 되는 방식
+    var cs = (F.cands || []).map(function (c, i) { return { c: c, w: wayOf(c.group), i: i }; }).filter(function (x) { return x.w; }).sort(function (a, b) { return b.w.r - a.w.r || a.i - b.i; });
+    var best = cs[0] || null, sg = best && (best.w.r >= 0 || fr.r >= 0) ? best : null;
+    F.sang = sg ? sg.c.group : null; F.sangText = sg ? sg.c.text : ''; F.sangKind = sg ? sg.c.kind : null; F.sangSkipped = !sg && best ? best.c.text : '';
+    var rest = base.filter(function (w) { return w !== fr && (!sg || w !== sg.w); });
+    var sec = sg ? sg.w : rest.filter(function (w) { return !w.costly; })[0] || (best && best.w) || rest[0];
     fr = Object.assign({}, fr, { basis: 'frame' }); sec = Object.assign({}, sec, { basis: sg ? 'sang' : 'yong' });
     [fr, sec].forEach(function (w) { if (w.costly && (w.basis !== 'yong')) { w.costly = false; w.cond = josa(w.tg, '이', '가') + ' 이 사주에서는 ' + w.role + '이라, ' + COND[w.g] + ' 쓰는 편이 좋아요'; } });
     var ways = [fr, sec].concat(base.filter(function (w) { return w.g !== fr.g && w.g !== sec.g; }));
@@ -113,7 +129,10 @@
     var s1 = F.path === 'jong' ? '사주 전체가 ' + GN[F.frame] + ' 기운으로 쏠려 있어, 그 흐름을 따르는 ' + a + ' 쪽이 일의 큰 판이에요.'
       : F.path === 'wolgeop' ? m + '이 나 자신과 같은 기운이라, 사주에 드러난 ' + GN[F.frame] + ' 기운을 일의 큰 판으로 써요. 그래서 첫 번째 방식은 ' + a + josa(pick[0].name, '이에요', '예요').slice(pick[0].name.length) + '.'
       : m + '이 ' + GN[F.frame] + '이라 일의 큰 판은 ' + a + ' 쪽이에요.';
-    var s2 = pick[1].basis === 'sang' ? ' 이 판을 ' + GN[pick[1].g] + ' 기운이 받쳐 줘서 두 번째는 ' + b + ' 방식이에요.' : ' 두 번째는 사주에 득이 되는 기운 순으로 ' + b + ' 방식이에요.';
+    var s2 = pick[1].basis !== 'sang' ? ' 두 번째는 사주에 득이 되는 기운 순으로 ' + b + ' 방식이에요.'
+      : F.sangKind === 'weak' ? ' 타고난 힘이 약한 편이라, ' + GN[pick[1].g] + ' 기운으로 힘을 보태는 ' + b + ' 방식이 두 번째예요.'
+      : F.sangKind === 'strong' ? ' 타고난 힘이 넘치는 편이라, 그 힘을 밖으로 쓰는 ' + b + ' 방식이 두 번째예요.'
+      : ' 이 판을 ' + GN[pick[1].g] + ' 기운이 받쳐 줘서 두 번째는 ' + b + ' 방식이에요.';
     return pre + s1 + s2;
   }
   function judgeGyeok(M, ch, opt) {
@@ -138,7 +157,7 @@
     var matK = EL_K[w1.el] + '(' + EL_H[w1.el] + ')';
     out = out.map(function (x, k) { return { rank: k + 1, id: x.j.id, name: x.j.name, job: x.j, way: x.way, mat: x.mat, score: x.s, why: (x.mat > 0 ? matK + ' 특기를 ' : '') + x.way.verb + ' 방식으로 ' + (x.way.basis === 'frame' ? (F.path === 'jong' ? '종격의 판에서 ' : '월령 격의 판에서 ') : '') + '쓰는 일' }; });
     var costly = ways.filter(function (x) { return x.costly && pick.indexOf(x) < 0; });
-    var lead = (F.hold ? '(태어난 시간을 몰라 잠정) ' : '') + F.text + '. ' + (pick[1].basis === 'sang' ? '상신은 ‘' + F.sangText + '’이라 두 번째 방식은 ' : '상신이 뚜렷하지 않아 두 번째 방식은 득이 되는 기운 순으로 ') + josa(pick[1].name, '이에요', '예요') + '.';
+    var lead = (F.hold ? '(태어난 시간을 몰라 잠정) ' : '') + F.text + '. ' + (pick[1].basis === 'sang' ? '상신은 ‘' + F.sangText + '’이라 두 번째 방식은 ' : F.sangSkipped ? '상신 후보 ‘' + F.sangSkipped + '’도 판과 함께 기신·구신이라, 두 번째 방식은 득이 되는 기운 순으로 ' : '상신이 뚜렷하지 않아 두 번째 방식은 득이 되는 기운 순으로 ') + josa(pick[1].name, '이에요', '예요') + '.';
     var leadPlain = plainLead(F, pick);
     pick.forEach(function (p) { if (p.cond) p.condPlain = '이 기운이 이 사주에서는 부담이 될 수 있어, ' + COND[p.g] + ' 쓰는 편이 좋아요'; });
     return { ok: true, version: VERSION, mode: 'gyeok', gyeok: F, lead: lead, leadPlain: leadPlain, weapon: { el: w1.el, elK: EL_K[w1.el], elH: EL_H[w1.el], group: w1.group, groupName: GN[w1.group], title: G.MantraWeaponData && G.MantraWeaponData.el ? G.MantraWeaponData.el[w1.el].title : '' }, weapon2: w2 ? { el: w2.el, elK: EL_K[w2.el], groupName: GN[w2.group] } : null, status: A.status, ways: ways, pick: pick, costly: costly, jobs: out };
