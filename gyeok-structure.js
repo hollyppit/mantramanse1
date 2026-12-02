@@ -124,8 +124,12 @@
     var monthClash = rel.filter(function (r) { return r.kind === 'branch' && r.members.indexOf('month') >= 0 && r.type === '충'; });
     var monthHyung = rel.filter(function (r) { return r.kind === 'branch' && r.members.indexOf('month') >= 0 && r.type === '형' && !/자형/.test(r.name || ''); });
     var monthHap = rel.filter(function (r) { return r.kind === 'branch' && r.members.indexOf('month') >= 0 && ['육합', '삼합', '방합', '반합'].indexOf(r.type) >= 0; });
+    // 2026-12-03 월지 충·형 파격 기준은 엔진 gyeokMonthHit(만세력 격국 판단 카드와 같음): 붙은 연지·일지 충(합으로 안 묶임)·세 글자 형만 격을 깸,
+    //  요충(시지와의 충)·탐합망충·두 글자 형은 파격 요인으로 보이되 구응으로 버팀. 엔진에 함수가 없으면 이전 규칙.
+    var MH = M.gyeokMonthHit ? M.gyeokMonthHit(ch) : null;
+    var monthHits = MH ? rel.filter(function (r) { return r.kind === 'branch' && r.members.indexOf('month') >= 0 && (r.type === '충' || (r.type === '형' && !/자형/.test(r.name || ''))); }) : null;
     var root = M.analyzeNatalRoot ? M.analyzeNatalRoot(ch) : { natalRootScore: 0 };
-    return { monthHyung: monthHyung, d: d, dEl: dEl, P: P, L: L, gl: gl, touchedG: touchedG, rel: rel, stemOthers: stemOthers, hapOther: hapOther, hapDay: hapDay, monthClash: monthClash, monthHap: monthHap,
+    return { MH: MH, monthHits: monthHits, monthHyung: monthHyung, d: d, dEl: dEl, P: P, L: L, gl: gl, touchedG: touchedG, rel: rel, stemOthers: stemOthers, hapOther: hapOther, hapDay: hapDay, monthClash: monthClash, monthHap: monthHap,
       G: ch.weights.groups, pct: ch.weights.pct, help: ch.strength.help, hasHour: ch.hourKnown !== false && !!ch.pillars.hour, rootScore: root.natalRootScore || 0,
       grpEl: function (g) { return (dEl + g) % 5; }, elGrp: function (e) { return ((e - dEl) % 5 + 5) % 5; } };
   }
@@ -174,7 +178,7 @@
     if (method === '투출(합거)') { est = 'hold'; reasons.push('투출한 격신이 합거되고 다른 투출 후보가 없어 격을 세우기 어렵습니다.'); }
     else if (method === '정기') {
       est = 'weak';
-      if (C.monthClash.some(function (r) { return r.type === '충'; })) { est = 'hold'; reasons.push('투출이 없는데 월지가 충(' + uniqNames(C.monthClash.filter(function (r) { return r.type === '충'; })) + ')을 받아 월령 본기마저 흔들립니다.'); }
+      if (C.MH ? C.MH.broken : C.monthClash.some(function (r) { return r.type === '충'; })) { est = 'hold'; reasons.push('투출이 없는데 월지가 ' + (C.MH ? uniqNames(C.monthHits) : '충(' + uniqNames(C.monthClash.filter(function (r) { return r.type === '충'; })) + ')') + '을 받아 월령 본기마저 흔들립니다.'); }
       if (!C.hasHour) { est = 'hold'; reasons.push('태어난 시간을 몰라 시간(時干)에 월지 지장간이 투출했는지 알 수 없습니다.'); }
     } else {
       est = pick.at.indexOf('month') >= 0 || C.L(pick.tg) === 3 ? 'firm' : 'weak';
@@ -227,8 +231,9 @@
     else { sang.push(['관성이 월겁을 제어함(관살 제어)', gwanP, 3], ['재성으로 월겁의 힘을 쓰게 함(재성 활용)', jaeP, 2], ['식상으로 월겁의 기운을 풀어 줌(식상 설기)', sikP, 1]); pa.push(['쓸 재·관·식상이 천간에 드러나지 않음', !J0.use, null, null]); if (J0.name === '양인격') pa.push(['양인을 제어할 관살이 없음', !gwanP, 3, null]); }
     // 공통: 월령 충·형 — 다른 지지와 합이 함께 있으면 합이 충을 풀어 준다(탐합망충)
     var clash = C.monthClash, hapRescue = C.monthHap.some(function (r) { return r.type === '육합' || r.type === '삼합' || r.type === '방합'; });
-    if (clash.length) pa.push(['월지가 ' + uniqNames(clash) + '을 받아 월령이 흔들림', true, null, ['월지가 다른 지지와 합을 이뤄 충을 누그러뜨림(탐합망충)', hapRescue]]);
-    var note0 = C.monthHyung.length ? ['월지가 ' + uniqNames(C.monthHyung) + '을 이룹니다. 두 글자 형은 월령을 깨는 요인으로 세지 않고 참고로만 봅니다.'] : [];
+    if (C.MH) { if (C.MH.on) pa.push(['월지가 ' + uniqNames(C.monthHits) + '을 받아 월령이 흔들림', true, null, C.MH.why ? [C.MH.why, !C.MH.broken] : null]); }
+    else if (clash.length) pa.push(['월지가 ' + uniqNames(clash) + '을 받아 월령이 흔들림', true, null, ['월지가 다른 지지와 합을 이뤄 충을 누그러뜨림(탐합망충)', hapRescue]]);
+    var note0 = !C.MH && C.monthHyung.length ? ['월지가 ' + uniqNames(C.monthHyung) + '을 이룹니다. 두 글자 형은 월령을 깨는 요인으로 세지 않고 참고로만 봅니다.'] : [];
     var sangOn = sang.filter(function (s) { return s[1]; }), paOn = pa.filter(function (p) { return p[1]; });
     var broken = paOn.filter(function (p) { return !(p[3] && p[3][1]); }), rescued = paOn.filter(function (p) { return p[3] && p[3][1]; });
     var st = broken.length ? 'pa' : rescued.length ? 'rescued' : sangOn.length ? 'seong' : 'plain', raw = st, note = note0;
