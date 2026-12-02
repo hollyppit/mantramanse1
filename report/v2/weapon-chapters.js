@@ -255,7 +255,7 @@
       // 2026-11-28 직업 = 특기 × 쓰는 방식(/job-weapon.js, 만세력 SECTION 03 과 같은 판정). 모듈이 없으면 예전 조합 문장
       var JWm = root.MantraJobWeapon, jw = null; try { jw = JWm ? JWm.judge(B.M, B.ch, { n: 4 }) : null; } catch (e) { jw = null; }
       if (jw && jw.ok && jw.jobs.length && d.jobWay) { var JD = d.jobWay, wn = jw.weapon.elK + '(' + jw.weapon.title + ')', cj = function (a) { var t = a.join(', '), c = t.charCodeAt(t.length - 1) - 0xAC00; return t; };
-        body += '<h4>' + esc(JD.title) + '</h4><p>' + esc(fill(JD.lead, { w: wn, a: jw.pick[0].name, b: jw.pick[1] ? jw.pick[1].name : '' }) + (jw.costly.length ? fill(JD.costly, { c: cj(jw.costly.map(function (x) { return x.name; })) }) : '')) + '</p><ul class="dp-ul">' + jw.jobs.map(function (x) { return '<li><b>' + esc(x.name) + '</b> — ' + esc(fill(JD.item, { w: jw.weapon.elK, verb: x.way.verb })) + '</li>'; }).join('') + '</ul>'; }
+        body += '<h4>' + esc(JD.title) + '</h4><p>' + esc(fill(JD.lead, { w: wn, a: jw.pick[0].name, b: jw.pick[1] ? jw.pick[1].name : '' }) + (jw.costly.length ? fill(JD.costly, { c: cj(jw.costly.map(function (x) { return x.name; })) }) : '')) + '</p>' + (jw.leadPlain ? '<p>' + esc(jw.leadPlain + jw.pick.filter(function (p) { return p.condPlain; }).map(function (p) { return ' ' + p.name + ': ' + p.condPlain + '.'; }).join('')) + '</p>' : '') + '<ul class="dp-ul">' + jw.jobs.map(function (x) { return '<li><b>' + esc(x.name) + '</b> — ' + esc(fill(JD.item, { w: jw.weapon.elK, verb: x.way.verb })) + '</li>'; }).join('') + '</ul>'; }
       else body += '<h4>' + esc('주특기와 일에 쓰는 세 가지 힘') + '</h4><p>' + esc(fill(d.career.mixLine, { g3: G[3], g1: G[1], g2: G[2] }) + ' ' + (ck && C2.combo[ck] ? C2.combo[ck] : C2.comboNone)) + '</p>';
     }
     // 기존 직업 분석(엔진 careerProfile)과 맞춰 보기: 일하는 방식 축 · 앞선 직업 분야 · 업무 환경 — 서로 다르면 억지로 맞추지 않고 둘 다 살리는 자리를 제안
@@ -449,7 +449,7 @@
   function loadDeps() {
     // 직업 판정(/job-weapon.js)은 직업 DB(/wealth-career-data.js·/wealth-career-jobs.js)가 필요 — 없는 것만 불러온다
     var DOC = root.document; if (!DOC) return Promise.resolve();
-    var need = [[!WD(), '/weapon-data.js?v=20261129-jt'], [!W(), '/weapon.js?v=20261129-jt'], [!root.MantraWealthCareerData, '/wealth-career-data.js'], [!(root.MantraWealthCareerData && root.MantraWealthCareerData.JOBS && root.MantraWealthCareerData.JOBS.length), '/wealth-career-jobs.js'], [!root.MantraJobWeapon, '/job-weapon.js?v=20261129-jt']].filter(function (x) { return x[0]; }).map(function (x) { return x[1]; });
+    var need = [[!WD(), '/weapon-data.js?v=20261129-jt'], [!W(), '/weapon.js?v=20261129-jt'], [!root.MantraWealthCareerData, '/wealth-career-data.js'], [!(root.MantraWealthCareerData && root.MantraWealthCareerData.JOBS && root.MantraWealthCareerData.JOBS.length), '/wealth-career-jobs.js'], [!root.MantraJobWeapon, '/job-weapon.js?v=20261202-gk']].filter(function (x) { return x[0]; }).map(function (x) { return x[1]; });
     if (!need.length) return Promise.resolve();
     return need.reduce(function (p, src) { return p.then(function () { return new Promise(function (ok) { var s = DOC.createElement('script'); s.src = src; s.async = false; s.onload = ok; s.onerror = ok; DOC.head.appendChild(s); }); }); }, Promise.resolve());
   }

@@ -30,7 +30,7 @@
   // ── 스위치 ──
   var on = false, ready = false, rev = 0, waiters = [];
   function flagLocal() { try { var f = root.MANTRA_FLAGS; if (f && f.topicDeep === true) return true; var h = root.location && root.location.hostname || ''; if (/^(localhost|127\.0\.0\.1)$/.test(h) || /^[a-z0-9][a-z0-9-]*\.mantramanse\.pages\.dev$/i.test(h)) return /[?&]mantraFlags=[A-Za-z,]*\btopicDeep\b/.test(root.location.search || ''); } catch (e) { } return false; }
-  var DEPS = ['/luck-grade.js?v=20261125-strict', '/compat-pair.js', '/fengshui-data.js', '/fengshui-engine.js', '/wealth-career-data.js', '/wealth-career-data-2.js', '/wealth-career-data-3.js', '/wealth-career-jobs.js', '/wealth-career.js', '/region-data.js', '/region-reading-data.js', '/region-reading.js', '/wish-spots.js', '/weapon-data.js?v=20261129-jt', '/weapon.js?v=20261129-jt', '/job-weapon.js?v=20261129-jt'];   // 마지막 셋: 직업 = 특기 × 쓰는 방식(2026-11-28)
+  var DEPS = ['/luck-grade.js?v=20261125-strict', '/compat-pair.js', '/fengshui-data.js', '/fengshui-engine.js', '/wealth-career-data.js', '/wealth-career-data-2.js', '/wealth-career-data-3.js', '/wealth-career-jobs.js', '/wealth-career.js', '/region-data.js', '/region-reading-data.js', '/region-reading.js', '/wish-spots.js', '/weapon-data.js?v=20261129-jt', '/weapon.js?v=20261129-jt', '/job-weapon.js?v=20261202-gk'];   // 마지막 셋: 직업 = 특기 × 쓰는 방식(2026-11-28)
   var spots = null;
   function loadScripts() {
     return DEPS.reduce(function (p, src) { return p.then(function () { return new Promise(function (ok) { var s = DOC.createElement('script'); s.src = src; s.async = false; s.onload = ok; s.onerror = ok; DOC.head.appendChild(s); }); }); }, Promise.resolve());
@@ -108,7 +108,7 @@
   }
   // 직업 = 특기 × 쓰는 방식(/job-weapon.js — 만세력 특기·적성 SECTION 03·커리어 주특기 블록과 같은 판정). 주특기가 없거나 미확정이면 null
   function jwOf(H, n) { var J = root.MantraJobWeapon; if (!J || !H.M || !H.ch) return null; var k = '__jw' + (n || 6); if (H[k] !== undefined) return H[k]; var r = null; try { r = J.judge(H.M, H.ch, { n: n || 6 }); } catch (e) { r = null; } H[k] = r && r.ok && r.jobs.length ? r : null; return H[k]; }
-  function jwLead(jw) { return '타고난 특기 ' + jw.weapon.elK + '(' + jw.weapon.title + ')' + (/[목금]/.test(jw.weapon.elK) ? '을' : '를') + ' ① ' + jw.pick[0].name + (jw.pick[1] ? ' ② ' + jw.pick[1].name : '') + ' 방식으로 쓰는 직업을 골랐어요(만세력 특기·적성 ‘나에게 맞는 직업과 업종’과 같은 계산).'; }
+  function jwLead(jw) { return '타고난 특기 ' + jw.weapon.elK + '(' + jw.weapon.title + ')' + (/[목금]/.test(jw.weapon.elK) ? '을' : '를') + ' ① ' + jw.pick[0].name + (jw.pick[1] ? ' ② ' + jw.pick[1].name : '') + ' 방식으로 쓰는 직업을 골랐어요(만세력 특기·적성 ‘나에게 맞는 직업과 업종’과 같은 계산).' + (jw.leadPlain ? ' ' + jw.leadPlain : '') + jw.pick.filter(function (p) { return p.condPlain; }).map(function (p) { return ' ' + p.name + ': ' + p.condPlain + '.'; }).join(''); }
   function jwBrief(H) {
     var jw = jwOf(H, 4); if (!jw) return null;
     var body = '<ol class="td-ol">' + jw.jobs.map(function (x) { return '<li><b>' + esc(x.name) + '</b> <span class="td-mut">' + esc(jw.weapon.elK + ' 특기 × ' + x.way.name) + '</span></li>'; }).join('') + '</ol>';

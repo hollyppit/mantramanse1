@@ -150,7 +150,7 @@
         '특기 5영역: ' + C.r.talents.map(function (t) { return t.name + ' ' + (t.levelK || '근거 부족'); }).join(' · ') + '.',
         '앞선 특기의 결: ' + ts.map(function (t) { var y = typeOf(t); return y ? t.name + ' — ' + y.top.name + '(' + y.top.basis.map(function (b) { return b.label; }).slice(0, 2).join(', ') + ')' : ''; }).filter(Boolean).join(' · ') + '.',
         top.length ? '직업 강점이 잘 쓰이는 분야(100점에 가까울수록 잘 맞음): ' + top.map(function (c) { return c.name + ' ' + c.score; }).join(' · ') + '.' : '',
-        jw && jw.ok ? '쓰는 방식 순서(내 사주에 득이 되는 기운 순): ' + jw.ways.map(function (x) { return x.name + '(' + x.role + ')'; }).join(' · ') + '.' : '',
+        jw && jw.ok ? (jw.mode === 'gyeok' && jw.gyeok && jw.gyeok.path !== 'fallback' ? '쓰는 방식 순서(태어난 달의 판 → 받쳐 주는 기운 → 득이 되는 기운 순): ' : '쓰는 방식 순서(내 사주에 득이 되는 기운 순): ') + jw.ways.map(function (x) { return x.name + '(' + x.role + ')'; }).join(' · ') + '.' : '',
         ps.length ? '일하는 방식(양쪽 합 100%): ' + ps.slice(0, 3).map(function (p) { return p.name + ' ' + p.v + '%'; }).join(' · ') + '.' : '',
         '특기는 만세력 특기·적성 탭, 강점 분야는 커리어 장들과 같은 계산이에요. ' + D.NOTE,
       ]),
