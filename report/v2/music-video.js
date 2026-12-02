@@ -243,7 +243,7 @@
     }
     function setPP() { pp.textContent = audio.paused ? '▶' : '❚❚'; pp.setAttribute('aria-label', audio.paused ? '재생' : '일시정지'); }
     pp.onclick = function () { if (audio.paused) audio.play().catch(function () { }); else audio.pause(); };
-    audio.addEventListener('play', function () { var eb = el.querySelector('.mv-end'); if (eb && !eb._file && !eb.querySelector('[data-a="cancel"]')) eb.remove(); setPP(); root.cancelAnimationFrame(raf); raf = root.requestAnimationFrame(tick); });
+    audio.addEventListener('play', function () { var eb = el.querySelector('.mv-end'); if (eb && !eb._file && !(job && job.state === 'run' && job.song === d.song)) { if (eb._unsub) eb._unsub(); eb.remove(); } setPP(); root.cancelAnimationFrame(raf); raf = root.requestAnimationFrame(tick); });
     audio.addEventListener('pause', function () { setPP(); tick(); stage.querySelectorAll('video[data-v]').forEach(function (v) { v.pause(); }); });
     audio.addEventListener('playing', function () { if (lastSec >= 0) showVid(lastSec); });
     audio.addEventListener('timeupdate', tick); audio.addEventListener('seeked', tick);   // 탭이 뒤로 가 rAF 가 멈춰도 자막·패널이 따라온다
@@ -259,58 +259,129 @@
   function loadScript(src) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { no(new Error('스크립트를 불러오지 못했습니다')); }; document.head.appendChild(s); }); }
   var exportLibs = null;
   function loadExport() {
-    if (!exportLibs) exportLibs = Promise.all([root.Mp4Muxer ? 0 : loadScript(BASE + 'vendor/mp4-muxer-5.1.5.js'), R.MusicVideoExport ? 0 : loadScript(BASE + 'music-video-export.js?v=20261121g-mv')]).catch(function (e) { exportLibs = null; throw e; });
+    if (!exportLibs) exportLibs = Promise.all([root.Mp4Muxer ? 0 : loadScript(BASE + 'vendor/mp4-muxer-5.1.5.js'), R.MusicVideoMp4Check ? 0 : loadScript(BASE + 'music-video-mp4check.js?v=20261203a-mv'), R.MusicVideoExport ? 0 : loadScript(BASE + 'music-video-export.js?v=20261203a-mv')]).catch(function (e) { exportLibs = null; throw e; });
     return exportLibs;
   }
+  /* MP4 만들기 작업(2026-12-03 "오래 걸리면 백그라운드에서, 다 되면 알림"): 한 번에 하나. 플레이어를 닫거나 다른 탭으로 가도 계속 만들고,
+     닫은 뒤에는 화면 아래 작은 진행 표시(#mv-job)로 보여 준다. 다 되면 ① 진행 표시가 '저장하기' 로 바뀌고 ② 탭 제목 앞에 ✅ ③ 알림을 허락했으면 기기 알림.
+     빠른 방법(WebCodecs)은 실시간보다 빠르고 숨긴 탭에서도 같은 속도, 실시간 녹화(옛 사파리)는 곡 길이만큼 걸리고 화면을 켜 둬야 한다. */
+  var job = null, jobSubs = [];
+  function jobEmit() { jobSubs.slice().forEach(function (f) { try { f(job); } catch (e) { } }); }
+  function jobSub(f) { jobSubs.push(f); return function () { jobSubs = jobSubs.filter(function (g) { return g !== f; }); }; }
+  function notifyOk() { return !!(root.Notification && root.isSecureContext !== false); }
+  var baseTitle = null;
+  function setTitle(mark) { try { if (baseTitle == null) baseTitle = document.title; document.title = mark ? mark + ' ' + baseTitle : baseTitle; if (!mark) baseTitle = null; } catch (e) { } }
+  function onUnload(e) { if (job && job.state === 'run') { e.preventDefault(); e.returnValue = ''; return ''; } }
+  function startJob(d, track) {
+    if (job && job.state === 'run') return job;
+    if (job && job.url) { try { URL.revokeObjectURL(job.url); } catch (e) { } }
+    var my = job = { state: 'run', p: 0, msg: 'MP4 준비 중…', sig: { cancel: false }, song: d.song, path: '', file: null, url: '', err: '', notify: notifyOk() && root.Notification.permission === 'granted' };
+    root.addEventListener('beforeunload', onUnload);
+    track('mv_export_start', { topic: d.song.topic });
+    loadExport().then(function () {
+      var E = R.MusicVideoExport;
+      if (!E.canExport()) throw new Error('unsupported');
+      my.path = E.plannedPath ? E.plannedPath() : ''; jobEmit();
+      return E.make({
+        song: d.song, panels: d.panels || {}, audio: d.audio, signal: my.sig,
+        onProgress: function (p, msg) { my.p = p; my.msg = msg; if (E.lastPath && E.lastPath()) my.path = E.lastPath(); if (document.hidden) setTitle('⏳' + Math.round(p * 100) + '%'); jobEmit(); }
+      });
+    }).then(function (file) {
+      if (job !== my) return;
+      track('mv_export_done', { topic: d.song.topic, mb: Math.round(file.size / 1048576), path: my.path });
+      my.state = 'done'; my.file = file; my.url = URL.createObjectURL(file); my.p = 1;
+      if (document.hidden) {
+        setTitle('✅');
+        var back = function () { if (!document.hidden) { setTitle(''); document.removeEventListener('visibilitychange', back); } };
+        document.addEventListener('visibilitychange', back);
+        if (my.notify) { try { var n = new root.Notification('MP4가 완성됐어요', { body: (d.song.title || '내 사주 뮤직비디오') + ' — 눌러서 저장하세요', tag: 'mantra-mv-export' }); n.onclick = function () { try { root.focus(); } catch (e) { } n.close(); }; } catch (e) { } }
+      } else setTitle('');
+      jobEmit();
+    }).catch(function (err) {
+      if (job !== my) return;
+      var m = err && err.message;
+      setTitle('');
+      if (m === 'cancel') { job = null; jobEmit(); return; }
+      track('mv_export_fail', { topic: d.song.topic, reason: String(m || '').slice(0, 60) });
+      my.state = 'fail'; my.err = m === 'unsupported' ? 'unsupported' : 'fail'; jobEmit();
+    }).then(function () { root.removeEventListener('beforeunload', onUnload); });
+    jobEmit(); return my;
+  }
+  function askNotify() {
+    if (!notifyOk() || !job) return;
+    var my = job;
+    try { Promise.resolve(root.Notification.requestPermission()).then(function (r) { my.notify = r === 'granted'; jobEmit(); }).catch(function () { }); } catch (e) { }
+  }
+  /* 진행·완성·실패 조각(플레이어 끝 화면과 닫은 뒤 진행 표시가 같이 쓴다) */
+  function jobHtml(j, compact) {
+    if (j.state === 'run') {
+      var hint = j.path === 'record' ? '이 브라우저는 실시간 녹화라 곡 길이만큼 걸려요 · 이 화면을 켜 두세요' : '창을 닫거나 다른 탭에 가도 계속 만들어요 · 다 되면 알려 드려요';
+      var ask = j.path !== 'record' && !j.notify && notifyOk() && root.Notification.permission === 'default' ? '<button type="button" class="mv-b2" data-a="notify">🔔 완성되면 알림 받기</button>' : '';
+      return '<small class="mv-st">' + escH(j.msg) + '</small><div class="mv-prog"><span style="width:' + Math.round(j.p * 100) + '%"></span></div>' +
+        (compact ? '' : '<small>' + hint + '</small>' + ask) + '<button type="button" class="mv-b2" data-a="cancel">그만두기</button>';
+    }
+    if (j.state === 'done') {
+      var canShare = false; try { canShare = !!(root.navigator.canShare && root.navigator.canShare({ files: [j.file] })); } catch (x) { }
+      return '<a class="mv-b1" href="' + j.url + '" download="' + escH(j.file.name) + '">⬇ MP4 저장하기 (' + (j.file.size / 1048576).toFixed(1) + 'MB)</a>' +
+        (canShare ? '<button type="button" class="mv-b2" data-a="share">↗ 바로 공유하기</button>' : '') +
+        (compact ? '' : '<small>고화질 세로 9:16 · 1080×1920 · 30fps · H.264/AAC — 인스타그램 릴스·틱톡·유튜브 쇼츠에 그대로 올릴 수 있어요.</small>');
+    }
+    return '<small>' + (j.err === 'unsupported' ? '이 브라우저에서는 MP4를 만들 수 없어요. 크롬(PC·안드로이드) 또는 최신 사파리에서 다시 열어 주세요.' : 'MP4를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.') + '</small>';
+  }
+  function jobClick(a) {
+    if (!job) return false;
+    if (a === 'cancel') { job.sig.cancel = true; return true; }
+    if (a === 'notify') { askNotify(); return true; }
+    if (a === 'share' && job.file) { root.navigator.share({ files: [job.file], title: job.song.title }).catch(function () { }); return true; }
+    return false;
+  }
+  /* 플레이어를 닫은 뒤의 작은 진행 표시(화면 아래 가운데) */
+  var JOB_CSS = '.mv-job{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);transform:translateX(-50%);z-index:2147483000;width:min(360px,calc(100vw - 24px));box-sizing:border-box;padding:12px 14px;border-radius:16px;background:rgba(14,15,19,.94);color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.4);display:flex;flex-direction:column;gap:8px;font-size:14px}' +
+    '.mv-job b{font-size:14px;padding-right:22px}.mv-job .mv-x2{position:absolute;right:8px;top:6px;background:none;border:0;color:#fff;opacity:.6;font-size:16px;cursor:pointer;padding:4px}' +
+    '.mv-job button:not(.mv-x2),.mv-job a{display:block;text-align:center;text-decoration:none;border:0;border-radius:999px;padding:10px;font:inherit;font-weight:700;cursor:pointer}.mv-job .mv-b1{background:#fff;color:#111}.mv-job .mv-b2{background:rgba(255,255,255,.14);color:#fff}' +
+    '.mv-job .mv-prog{height:5px;background:rgba(255,255,255,.2);border-radius:5px;overflow:hidden}.mv-job .mv-prog span{display:block;height:100%;width:0;background:#fff;transition:width .3s}.mv-job small{opacity:.75;line-height:1.4}';
+  var unsubDock = null;
+  function dock() {
+    if (!job || document.getElementById('mv-job')) return;
+    if (!document.getElementById('mv-job-css')) { var s = document.createElement('style'); s.id = 'mv-job-css'; s.textContent = JOB_CSS; document.head.appendChild(s); }
+    var el = document.createElement('div'); el.id = 'mv-job'; el.className = 'mv-job'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); document.body.appendChild(el);
+    var paint = function (j) {
+      if (!j) { undock(); return; }
+      el.innerHTML = '<b>🎬 뮤직비디오 MP4' + (j.state === 'done' ? ' 완성!' : j.state === 'run' ? ' 만드는 중' : '') + '</b>' + (j.state !== 'run' ? '<button type="button" class="mv-x2" data-a="dismiss" aria-label="닫기">✕</button>' : '') + jobHtml(j, true);
+    };
+    el.addEventListener('click', function (e) { var b = e.target.closest('[data-a]'); if (!b) return; if (b.dataset.a === 'dismiss') { undock(); if (job && job.state !== 'run') job = null; return; } jobClick(b.dataset.a); });
+    unsubDock = jobSub(paint); paint(job);
+  }
+  function undock() { var el = document.getElementById('mv-job'); if (el) el.remove(); if (unsubDock) { unsubDock(); unsubDock = null; } }
   function endScreen(el, d, track, replay) {
     if (el.querySelector('.mv-end')) return;
+    undock();
     var box = document.createElement('div'); box.className = 'mv-end';
-    var base = function () {
-      box.innerHTML = '<button type="button" class="mv-b1" data-a="mp4">⬇ MP4로 저장 (세로 9:16 · SNS용)</button>' +
-        '<button type="button" class="mv-b2" data-a="again">↺ 처음부터 다시 보기</button><button type="button" class="mv-b2" data-a="opts">🎚 다른 느낌으로 다시 만들기</button>';
+    var tail = '<button type="button" class="mv-b2" data-a="again">↺ 처음부터 다시 보기</button>';
+    var paint = function (j) {
+      if (j && j.song === d.song) { box.innerHTML = jobHtml(j, false) + (j.state === 'run' ? '' : tail); box._file = j.file; return; }
+      box._file = null;
+      box.innerHTML = '<button type="button" class="mv-b1" data-a="mp4">⬇ 고화질 MP4로 저장 (1080×1920 · SNS용)</button>' + tail + '<button type="button" class="mv-b2" data-a="opts">🎚 다른 느낌으로 다시 만들기</button>';
     };
-    base(); el.appendChild(box);
-    var sig = null;
+    var unsub = box._unsub = jobSub(paint);
+    paint(job); el.appendChild(box);
     box.addEventListener('click', function (e) {
       var b = e.target.closest('[data-a]'); if (!b) return; var a = b.dataset.a;
-      if (a === 'again') { box.remove(); replay(); return; }
+      if (a === 'again') { unsub(); box.remove(); replay(); return; }
       if (a === 'opts') { if (el._reopen) el._reopen(); return; }
-      if (a === 'cancel') { if (sig) sig.cancel = true; return; }
-      if (a === 'mp4') {
-        sig = { cancel: false };
-        box.innerHTML = '<small class="mv-st">MP4 준비 중…</small><div class="mv-prog"><span></span></div><button type="button" class="mv-b2" data-a="cancel">그만두기</button>';
-        var st = box.querySelector('.mv-st'), bar = box.querySelector('.mv-prog span');
-        track('mv_export_start', { topic: d.song.topic });
-        loadExport().then(function () {
-          if (!R.MusicVideoExport.canExport()) throw new Error('unsupported');
-          return R.MusicVideoExport.make({ song: d.song, panels: d.panels || {}, audio: d.audio, signal: sig, onProgress: function (p, msg) { bar.style.width = Math.round(p * 100) + '%'; st.textContent = msg; } });
-        }).then(function (file) {
-          track('mv_export_done', { topic: d.song.topic, mb: Math.round(file.size / 1048576) });
-          var url = URL.createObjectURL(file), canShare = false; try { canShare = !!(root.navigator.canShare && root.navigator.canShare({ files: [file] })); } catch (x) { }
-          box.innerHTML = '<a class="mv-b1" href="' + url + '" download="' + escH(file.name) + '">⬇ MP4 저장하기 (' + (file.size / 1048576).toFixed(1) + 'MB)</a>' +
-            (canShare ? '<button type="button" class="mv-b2" data-a="share">↗ 바로 공유하기</button>' : '') +
-            '<small>세로 9:16 · 1080×1920 — 인스타그램 릴스·틱톡·유튜브 쇼츠에 그대로 올릴 수 있어요.</small><button type="button" class="mv-b2" data-a="again">↺ 처음부터 다시 보기</button>';
-          box._file = file;
-        }).catch(function (err) {
-          var m = err && err.message;
-          if (m === 'cancel') { base(); return; }
-          track('mv_export_fail', { topic: d.song.topic, reason: String(m || '').slice(0, 60) });
-          box.innerHTML = '<small>' + (m === 'unsupported' ? '이 브라우저에서는 MP4를 만들 수 없어요. 크롬(PC·안드로이드) 또는 최신 사파리에서 다시 열어 주세요.' : 'MP4를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.') + '</small>';
-          var again = document.createElement('div'); again.innerHTML = '<button type="button" class="mv-b2" data-a="again">↺ 처음부터 다시 보기</button>'; box.appendChild(again.firstChild);
-        });
-        return;
-      }
-      if (a === 'share' && box._file) { root.navigator.share({ files: [box._file], title: d.song.title }).catch(function () { }); }
+      if (a === 'mp4') { startJob(d, track); return; }
+      jobClick(a);
     });
   }
   function close() {
     var el = document.getElementById('mv-sheet'); if (!el) return;
-    var en = el.querySelector('.mv-end'); if (en && en.querySelector('[data-a="cancel"]')) en.querySelector('[data-a="cancel"]').click();   // 만들던 MP4 는 멈춘다
+    var en = el.querySelector('.mv-end'); if (en && en._unsub) en._unsub();
+    if (job && (job.state === 'run' || job.state === 'done')) dock();   // 만드는 중이면 멈추지 않고 화면 아래 진행 표시로 넘긴다(다 됐으면 저장 단추를 남긴다)
     if (el._stop) el._stop(); if (el._audio) { try { el._audio.pause(); el._audio.src = ''; } catch (e) { } }
     el.parentNode.removeChild(el); document.documentElement.style.overflow = '';
   }
   function escH(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
   if (root.document && root.fetch) { try { ready(); } catch (e) { } }
-  R.MusicVideo = { WORLD_TOPIC: WORLD_TOPIC, ready: ready, localFlag: localFlag, cardHtml: cardHtml, open: open, close: close, compactSd: compactSd, topicOfWorld: function (w) { return WORLD_TOPIC[w] || null; } };
+  R.MusicVideo = { exportJob: function () { return job; }, WORLD_TOPIC: WORLD_TOPIC, ready: ready, localFlag: localFlag, cardHtml: cardHtml, open: open, close: close, compactSd: compactSd, topicOfWorld: function (w) { return WORLD_TOPIC[w] || null; } };
 })(typeof window !== 'undefined' ? window : globalThis);
