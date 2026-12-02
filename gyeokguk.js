@@ -51,17 +51,18 @@
     // ── 규칙표: 상신 · 파격 요인 · 구응 ──
     var F = []; var add = function (type, text, ok, grp) { F.push({ type: type, text: text, ok: !!ok, grp: grp }); };
     var jaeP = gl(2) >= 2, inP = gl(4) >= 2, gwanP = gl(3) >= 2, sikP = gl(1) >= 2, biP = gl(0) >= 2;
-    var chung = (ch.relations || []).some(function (r) { return r.kind === 'branch' && (r.type === '충' || (r.type === '형' && !/자형/.test(r.name || ''))) && r.members && r.members.indexOf('month') >= 0; });
+    var MH = M.gyeokMonthHit ? M.gyeokMonthHit(ch) : { on: (ch.relations || []).some(function (r) { return r.kind === 'branch' && (r.type === '충' || (r.type === '형' && !/자형/.test(r.name || ''))) && r.members && r.members.indexOf('month') >= 0; }), broken: true, why: null };   // 2026-12-03 엔진과 같은 월지 충·형 기준(요충·탐합망충·두 글자 형)
+    var chung = MH.on, chungRescue = MH.on && MH.why ? [MH.why, !MH.broken] : null;
     var sang = [], pa = [];
     if (key === '정관') {
       sang.push(['재성이 관을 낳아 줌(재생관)', jaeP, 2], ['인성이 관을 지켜 줌(관인상생)', inP, 4]);
-      pa.push(['상관이 정관을 해침(상관견관)', L('상관') >= 2, 1, ['인성이 상관을 눌러 줌(상관패인)', inP]], ['편관이 섞여 관살혼잡', L('편관') >= 2, 3, ['식신이 편관을 눌러 줌(식신제살)', L('식신') >= 2]], ['월지가 충·형을 받음', chung, 3, null]);
+      pa.push(['상관이 정관을 해침(상관견관)', L('상관') >= 2, 1, ['인성이 상관을 눌러 줌(상관패인)', inP]], ['편관이 섞여 관살혼잡', L('편관') >= 2, 3, ['식신이 편관을 눌러 줌(식신제살)', L('식신') >= 2]], ['월지가 충·형을 받음', chung, 3, chungRescue]);
     } else if (key === '편관') {
       sang.push(['식신이 칠살을 제어함(식신제살)', L('식신') >= 2, 1], ['인성이 칠살을 받아 풀어 줌(살인상생)', inP, 4]);
       pa.push(['재성이 칠살을 키우는데 제어가 없음(재자약살)', gl(2) >= 3 && L('식신') < 2, 2, ['인성이 살을 받아 줌', inP]], ['정관이 섞여 관살혼잡', L('정관') >= 2, 3, ['식신이 칠살을 눌러 줌(식신제살)', L('식신') >= 2]], ['편인이 식신을 가로막음(효신탈식)', L('편인') >= 2 && L('식신') >= 2, 4, ['재성이 편인을 눌러 줌(재제효)', jaeP]]);
     } else if (key === '정재' || key === '편재') {
       sang.push(['관성이 재를 받아 줌(재생관)', gwanP, 3], ['식상이 재를 낳아 줌(식상생재)', sikP, 1]);
-      pa.push(['비겁이 재를 빼앗음(비겁탈재)', biP, 0, ['관성이 비겁을 눌러 줌', gwanP]], ['월지가 충·형을 받음', chung, 3, null]);
+      pa.push(['비겁이 재를 빼앗음(비겁탈재)', biP, 0, ['관성이 비겁을 눌러 줌', gwanP]], ['월지가 충·형을 받음', chung, 3, chungRescue]);
     } else if (key === '식신') {
       sang.push(['재성으로 식신의 기운을 이어 줌(식신생재)', jaeP, 2], ['편관을 식신이 제어함(식신제살)', L('편관') >= 2, 3]);
       pa.push(['편인이 식신을 가로막음(효신탈식)', L('편인') >= 2, 4, ['재성이 편인을 눌러 줌(재제효)', jaeP]]);

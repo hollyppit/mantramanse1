@@ -1730,6 +1730,30 @@ var MANSE_DATA={"y0":1899,"pastTerms":"-7u4rd4,-7u4ayo,-7u3uhk,-7u3dw7,-7u2x6b,-
   const GOF_TG = { 비견: 0, 겁재: 0, 식신: 1, 상관: 1, 편재: 2, 정재: 2, 편관: 3, 정관: 3, 편인: 4, 정인: 4 };
 
   // 격국 핵심 판정 — gyeokguk.js(화면 설명용)와 같은 규칙. 통합 엔진이 engine.js 하나로 돌도록 판정 부분만 옮겨 왔다(tests/unified-yongsin-sim.cjs 가 두 결과를 대조한다).
+  // 월지 충·형 파격 기준(2026-12-03 보완). 'strict' = 이전(월지에 충·형이 하나라도 걸리면 구응 없는 파격)
+  //  refined(자평진전 계열): 월지와 붙어 있는 연지·일지의 충만 격을 깬다. 시지와의 충은 떨어져 있어(요충) 깨지 못하고,
+  //  월지나 충하는 글자가 다른 글자와 합으로 묶여 있으면 충을 잊는다(탐합망충). 형은 세 글자가 다 모인 형만 깨고 두 글자 형은 깨지 않는다.
+  //  깨지 않는 경우는 파격 요인은 그대로 보이되 구응(rescue)으로 처리해 '부분 성립'이 된다. 화면용 gyeokguk.js 도 이 함수를 쓴다.
+  const GYEOK_CFG = { monthHit: 'refined' };
+  const GYEOK_HAP = ['육합', '삼합', '반합', '방합'];
+  function gyeokMonthHit(ch) {
+    const B = (ch.relations || []).filter(r => r.kind === 'branch' && r.members);
+    const hits = B.filter(r => r.members.includes('month') && (r.type === '충' || (r.type === '형' && !/자형/.test(r.name || ''))));
+    if (!hits.length) return { on: false, broken: false, why: null };
+    if (GYEOK_CFG.monthHit === 'strict') return { on: true, broken: true, why: null };
+    let broken = false; const why = [];
+    hits.forEach(h => {
+      const others = h.members.filter(m => m !== 'month');
+      const tied = B.some(r => GYEOK_HAP.includes(r.type) && r.members.some(m => m === 'month' || others.includes(m)));
+      if (h.type === '충') {
+        if (!others.some(m => m === 'year' || m === 'day')) why.push(h.name + '은 시지와 떨어진 충이라 월령을 깨지 못함(요충)');
+        else if (tied) why.push(h.name + '을 합이 묶어 풀어 줌(탐합망충)');
+        else broken = true;
+      } else if (h.members.length >= 3 && !tied) broken = true;
+      else why.push(h.name + (h.members.length >= 3 ? '을 합이 묶어 풀어 줌' : '은 두 글자 형이라 격을 깨지 않음'));
+    });
+    return { on: true, broken, why: broken ? null : why[0] || null };
+  }
   const _gyeokCore = new WeakMap();
   function gyeokCore(ch) {
     let res = _gyeokCore.get(ch); if (res) return res;
@@ -1750,12 +1774,12 @@ var MANSE_DATA={"y0":1899,"pastTerms":"-7u4rd4,-7u4ayo,-7u3uhk,-7u3dw7,-7u2x6b,-
     if (g === 0) { kind = tg === '비견' ? '건록격' : (d % 2 === 0 ? '양인격' : '월겁격'); key = 'wolgeop'; wolgeopUse = ['정관', '편관', '정재', '편재', '식신', '상관'].filter(t => per[t].touched).sort((a, b) => L(b) - L(a))[0] || null; }
     else { kind = tg + '격'; key = tg; }
     const jaeP = gl(2) >= 2, inP = gl(4) >= 2, gwanP = gl(3) >= 2, sikP = gl(1) >= 2, biP = gl(0) >= 2;
-    const chung = (ch.relations || []).some(r => r.kind === 'branch' && (r.type === '충' || (r.type === '형' && !/자형/.test(r.name || ''))) && r.members && r.members.includes('month'));
+    const MH = gyeokMonthHit(ch), chung = MH.on, chungRescue = MH.on && MH.why ? [MH.why, !MH.broken, null] : null;
     // sang: [설명, 성립, 십성 묶음]  pa: [설명, 성립, 원인 묶음(null=충), 구응 [설명, 성립, 묶음] | null]
     const sang = [], pa = [];
-    if (key === '정관') { sang.push(['재성이 관을 낳아 줌(재생관)', jaeP, 2], ['인성이 관을 지켜 줌(관인상생)', inP, 4]); pa.push(['상관이 정관을 해침(상관견관)', L('상관') >= 2, 1, ['인성이 상관을 눌러 줌(상관패인)', inP, 4]], ['편관이 섞여 관살혼잡', L('편관') >= 2, 3, ['식신이 편관을 눌러 줌(식신제살)', L('식신') >= 2, 1]], ['월지가 충·형을 받음', chung, null, null]); }
+    if (key === '정관') { sang.push(['재성이 관을 낳아 줌(재생관)', jaeP, 2], ['인성이 관을 지켜 줌(관인상생)', inP, 4]); pa.push(['상관이 정관을 해침(상관견관)', L('상관') >= 2, 1, ['인성이 상관을 눌러 줌(상관패인)', inP, 4]], ['편관이 섞여 관살혼잡', L('편관') >= 2, 3, ['식신이 편관을 눌러 줌(식신제살)', L('식신') >= 2, 1]], ['월지가 충·형을 받음', chung, null, chungRescue]); }
     else if (key === '편관') { sang.push(['식신이 칠살을 제어함(식신제살)', L('식신') >= 2, 1], ['인성이 칠살을 받아 풀어 줌(살인상생)', inP, 4]); pa.push(['재성이 칠살을 키우는데 제어가 없음(재자약살)', gl(2) >= 3 && L('식신') < 2, 2, ['인성이 살을 받아 줌', inP, 4]], ['정관이 섞여 관살혼잡', L('정관') >= 2, 3, ['식신이 칠살을 눌러 줌(식신제살)', L('식신') >= 2, 1]], ['편인이 식신을 가로막음(효신탈식)', L('편인') >= 2 && L('식신') >= 2, 4, ['재성이 편인을 눌러 줌(재제효)', jaeP, 2]]); }
-    else if (key === '정재' || key === '편재') { sang.push(['관성이 재를 받아 줌(재생관)', gwanP, 3], ['식상이 재를 낳아 줌(식상생재)', sikP, 1]); pa.push(['비겁이 재를 빼앗음(비겁탈재)', biP, 0, ['관성이 비겁을 눌러 줌', gwanP, 3]], ['월지가 충·형을 받음', chung, null, null]); }
+    else if (key === '정재' || key === '편재') { sang.push(['관성이 재를 받아 줌(재생관)', gwanP, 3], ['식상이 재를 낳아 줌(식상생재)', sikP, 1]); pa.push(['비겁이 재를 빼앗음(비겁탈재)', biP, 0, ['관성이 비겁을 눌러 줌', gwanP, 3]], ['월지가 충·형을 받음', chung, null, chungRescue]); }
     else if (key === '식신') { sang.push(['재성으로 식신의 기운을 이어 줌(식신생재)', jaeP, 2], ['편관을 식신이 제어함(식신제살)', L('편관') >= 2, 3]); pa.push(['편인이 식신을 가로막음(효신탈식)', L('편인') >= 2, 4, ['재성이 편인을 눌러 줌(재제효)', jaeP, 2]]); }
     else if (key === '상관') { sang.push(['재성으로 상관의 기운을 이어 줌(상관생재)', jaeP, 2], ['인성이 상관을 다듬어 줌(상관패인)', inP, 4]); pa.push(['정관을 상관이 해침(상관견관)', L('정관') >= 2, 3, ['인성이 상관을 눌러 줌(상관패인)', inP, 4]]); }
     else if (key === '정인') { sang.push(['관성이 인성을 낳아 줌(관인상생)', gwanP, 3]); pa.push(['재성이 인성을 깨뜨림(재파인)', gl(2) >= 3, 2, ['비겁이 재성을 막아 줌', biP, 0]], ['인성이 지나치게 많음(인다)', gl(4) >= 3 && ch.weights.groups[4] >= 35, 4, ['재성이 인성을 눌러 줌', jaeP, 2]]); }
@@ -1768,7 +1792,7 @@ var MANSE_DATA={"y0":1899,"pastTerms":"-7u4rd4,-7u4ayo,-7u3uhk,-7u3dw7,-7u2x6b,-
     const statusRaw = status; if (!hasHour) status = 'hold';
     res = { kind, key, group: g, el: elOfGroup(dEl, g), status, statusRaw, hasHour, wolgeopUse,
       sang: sang.map(s => ({ text: s[0], on: !!s[1], group: s[2], el: elOfGroup(dEl, s[2]) })),
-      pa: pa.map(p => ({ text: p[0], on: !!p[1], group: p[2], el: p[2] == null ? null : elOfGroup(dEl, p[2]), rescue: p[3] ? { text: p[3][0], on: !!p[3][1], group: p[3][2], el: elOfGroup(dEl, p[3][2]) } : null })) };
+      pa: pa.map(p => ({ text: p[0], on: !!p[1], group: p[2], el: p[2] == null ? null : elOfGroup(dEl, p[2]), rescue: p[3] ? { text: p[3][0], on: !!p[3][1], group: p[3][2], el: p[3][2] == null ? null : elOfGroup(dEl, p[3][2]) } : null })) };
     // 2026-11-20: 십성별 투출·통근(per)과 재료 단계(lvl)를 다른 모듈(wealth-career.js scan)이 같은 값으로 쓰게 내보낸다. 숨은 속성이라 결과 JSON은 그대로
     Object.defineProperty(res, 'lvl', { value: lvl, enumerable: false }); Object.defineProperty(res, 'per', { value: per, enumerable: false });
     _gyeokCore.set(ch, res); return res;
@@ -3949,7 +3973,7 @@ var MANSE_DATA={"y0":1899,"pastTerms":"-7u4rd4,-7u4ayo,-7u3uhk,-7u3dw7,-7u2x6b,-
 
   G.Manse = {
     pickDays, TAEK_PURPOSE, JIAN12, gongmangFxOf, groupPull,
-    compute, elementFlow, ELEMENT_FLOW_CFG, natalFlow, NATAL_FLOW_CFG, luckStructures, integrateYongsin, unifiedLuckFit, unifiedSupport, gyeokCore, jongCore, chainLink, UNIFIED_CFG, josa, evaluateLuckFlow, composeFlowState, flowLabel, flowSummary, flowName, migrateLegacyPhase, FLOW_CONFIG, LEVEL_WEIGHTS, ROOT_RULES, ROOT_CONFIG, ROOT_LEVEL_WEIGHTS, getRootRelation, rootRuleTable, validateRootHiddenData, analyzeNatalRoot, analyzeLuckRootSupport, evaluateCurrentRootState, rootFitEffect, rootSummary, rootLevelLabel, opportunityNote, CAREER_CONFIG, CAREER_KEYS, CAREER_ENV_KEYS, WORK_STYLE_AXES, JOB_PROFILES, CAREER_AXIS_KEYS, extractNatalFeatures, careerWorkStyle, evaluateCareerCategory, evaluateCareerEnvironment, careerProfile, careerLuckActivation, careerLevelWord, careerPole, getSamjae, samjaeCycle, SAMJAE_RULES, VOLATILITY_CONFIG, calculateVolatility, volatilityNote, DOMAIN_COMMON, LOVE_CONFIG, WEALTH_CONFIG, HEALTH_CONFIG, ACCIDENT_CONFIG, DOMAIN_LEVEL_WEIGHTS, DOMAIN_SCORE_THRESHOLDS, DOMAIN_KEYS, SUB_DOMAIN_KEYS, SUB_CONFIG, domainBand, extractLuckFeatures, evaluateDomainLuck, COMPAT_CONFIG, evaluateCompatibleElement, evaluateDayPillarCompatibility, compatDayPillars, evaluateAttraction, compatAttraction, luckItem, luckRelations, evaluateLuck, LUCK_CFG, methodAdvice, conditionOf, climate, ZW_PALACE, zwBright, ziweiPeriod, hourPillarsOfDay, sonOf, seunRange, gyoungi, wolun, ilun, monthsOfYear, yearPillarOf, daeunAt,
+    compute, elementFlow, ELEMENT_FLOW_CFG, natalFlow, NATAL_FLOW_CFG, luckStructures, integrateYongsin, unifiedLuckFit, unifiedSupport, gyeokCore, gyeokMonthHit, GYEOK_CFG, jongCore, chainLink, UNIFIED_CFG, josa, evaluateLuckFlow, composeFlowState, flowLabel, flowSummary, flowName, migrateLegacyPhase, FLOW_CONFIG, LEVEL_WEIGHTS, ROOT_RULES, ROOT_CONFIG, ROOT_LEVEL_WEIGHTS, getRootRelation, rootRuleTable, validateRootHiddenData, analyzeNatalRoot, analyzeLuckRootSupport, evaluateCurrentRootState, rootFitEffect, rootSummary, rootLevelLabel, opportunityNote, CAREER_CONFIG, CAREER_KEYS, CAREER_ENV_KEYS, WORK_STYLE_AXES, JOB_PROFILES, CAREER_AXIS_KEYS, extractNatalFeatures, careerWorkStyle, evaluateCareerCategory, evaluateCareerEnvironment, careerProfile, careerLuckActivation, careerLevelWord, careerPole, getSamjae, samjaeCycle, SAMJAE_RULES, VOLATILITY_CONFIG, calculateVolatility, volatilityNote, DOMAIN_COMMON, LOVE_CONFIG, WEALTH_CONFIG, HEALTH_CONFIG, ACCIDENT_CONFIG, DOMAIN_LEVEL_WEIGHTS, DOMAIN_SCORE_THRESHOLDS, DOMAIN_KEYS, SUB_DOMAIN_KEYS, SUB_CONFIG, domainBand, extractLuckFeatures, evaluateDomainLuck, COMPAT_CONFIG, evaluateCompatibleElement, evaluateDayPillarCompatibility, compatDayPillars, evaluateAttraction, compatAttraction, luckItem, luckRelations, evaluateLuck, LUCK_CFG, methodAdvice, conditionOf, climate, ZW_PALACE, zwBright, ziweiPeriod, hourPillarsOfDay, sonOf, seunRange, gyoungi, wolun, ilun, monthsOfYear, yearPillarOf, daeunAt,
     solarToLunar, lunarToSolar, lunarLeapMonth, jdnFromCivil, civilFromJdn, isJulianDate, civilToGreg, wallToUtc, tzOffset, zoneOf, currentTerm, termsOf, surroundingJie,
     yearPillarAt, monthPillarAt, dayPillarOfJdn, jdnFromYMD, pillarsFor, relationsAmong, tenGod, unseong, sinsal12, gongmangOf,
     STEM, STEM_K, BR, BR_K, EL, EL_K, TG, TG_GROUP, stemEl, BR_EL, HIDDEN, JIJANGGAN, WOLRYUL, hiddenLabels, mainHidden, yang, gzName, gzNameK,
