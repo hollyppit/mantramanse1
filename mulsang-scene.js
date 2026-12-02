@@ -14,20 +14,26 @@
    · 사용: MantraMulsangScene.svg(spec, {uid}) · .legend(spec) · .text(spec) — spec 은 MantraMulsang.fromChart(M, ch) */
 (function (G) {
   'use strict';
-  var VERSION = 'mulsang-scene-20261203-3';
+  /* 4판 화풍(2026-12-03, 사용자 요청 '더 퀄리티 있게'): 한국 채색 수묵 산수화 한 가지로 통일.
+     한지 바탕·석록·석청·주사·황토 광물 안료색, 먹선 윤곽·준법(바위 결 붓질), 아래로 갈수록 안개에 녹는 겹 봉우리(삼원법),
+     봉우리 사이를 흐르는 운무 띠, 붉은 해·흰 달, 청사초롱, 낙관(붉은 도장) 이름표, 합은 기운 띠(흐르는 빛), 충은 먹 튐. */
+  var VERSION = 'mulsang-scene-20261203-4';
   var MM = G.MantraMulsang || (typeof require === 'function' ? (function () { try { return require('./mulsang.js'); } catch (e) { return null; } })() : null);
   var W = 640, H = 360, HZ = 196;
   var EL_KO = ['목', '화', '토', '금', '수'], EL_HJ = ['木', '火', '土', '金', '水'];
   var STEM_HJ = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'], BR_HJ = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
   var POS_KO = { year: '년', month: '월', day: '일', hour: '시' };
-  var C = { wood: ['#1F3F0B', '#2F5A12', '#4E8A22', '#8DBE52'], fire: ['#9C2A1E', '#E0533A', '#F2A33A', '#FFD98A'], earth: ['#5A3A12', '#86592A', '#B98A4E', '#E2C48E'], metal: ['#3E4247', '#666B72', '#9AA0A6', '#D7DBDF'], water: ['#0E3E6E', '#1D64A8', '#4A93D6', '#A9D3F2'] };
-  var EL_COL = ['#3B6D11', '#D8492F', '#A8761E', '#6E737A', '#1D64A8'];
-  // 계절(0봄 1여름 2가을 3겨울): 하늘 위·아래, 먼 능선 3겹(멀리 → 가까이), 땅 위·아래, 빛 알갱이 색
+  // 광물 안료(석록·주사·황토·먹·석청) — 어두움 → 밝음
+  var C = { wood: ['#22392A', '#2E4D38', '#4F7A5A', '#9DB894'], fire: ['#7E2418', '#B8372A', '#D9774A', '#F2C58A'], earth: ['#4A3620', '#7A5A34', '#B48A4A', '#DCC394'], metal: ['#34322E', '#5E5B55', '#9A958B', '#DDD7CA'], water: ['#1F3F55', '#3E6E8E', '#7FA6BC', '#C9DCE1'] };
+  var INK = '#2B2620', PAPER = '#F3EAD6', SEAL = '#B8372A';
+  var EL_COL = ['#3F6B4A', '#B8372A', '#9A7136', '#5E5B55', '#3E6E8E'];
+  var SERIF = "'Nanum Myeongjo','Noto Serif KR','AppleMyungjo','Batang',serif";
+  // 계절(0봄 1여름 2가을 3겨울): 한지 위 하늘 위·아래, 겹 봉우리 3겹(멀리 → 가까이), 땅 위·아래, 빛 알갱이 색
   var SEASON = [
-    { top: '#9CC8E8', bot: '#F3F1DE', ridge: ['#C9D9C8', '#A8C49A', '#86AE72'], g1: '#BFD99A', g2: '#8DB866', mote: '#FFF6C8', name: '봄' },
-    { top: '#6FB2E6', bot: '#FFF0CF', ridge: ['#B7D0C4', '#8DB58A', '#5F9A5A'], g1: '#A9CF79', g2: '#6E9F45', mote: '#FFFFFF', name: '여름' },
-    { top: '#8FB3D3', bot: '#FBE0B0', ridge: ['#D8C2A2', '#C3A274', '#A07E4E'], g1: '#D9BC7E', g2: '#B08A4E', mote: '#FFE2A6', name: '가을' },
-    { top: '#93A8BE', bot: '#E9EEF3', ridge: ['#C9D3DD', '#AEBBC8', '#8E9FB0'], g1: '#EEF2F5', g2: '#CCD6DF', mote: '#FFFFFF', name: '겨울' }];
+    { top: '#D7E3D6', bot: '#F5EDDA', ridge: ['#B7C7BA', '#87A391', '#557A62'], g1: '#E3E3C6', g2: '#BFCB9E', mote: '#FFF8E0', name: '봄' },
+    { top: '#C9DEDD', bot: '#F6EBD3', ridge: ['#A9C1BA', '#759A87', '#456B53'], g1: '#D6DEB8', g2: '#A7BC8A', mote: '#FFFFF4', name: '여름' },
+    { top: '#E3D8C2', bot: '#F4E4C6', ridge: ['#CBBCA2', '#A68F70', '#7A6446'], g1: '#E6D5AC', g2: '#C9AC78', mote: '#FFE8B8', name: '가을' },
+    { top: '#D3D9DC', bot: '#F3F0E8', ridge: ['#C0C6CA', '#959FA6', '#67727A'], g1: '#F3F1EA', g2: '#DCD9CF', mote: '#FFFFFF', name: '겨울' }];
   var LAYOUT = { year: { x: 92, y: 222, s: 0.46 }, month: { x: 208, y: 212, s: 0.52 }, day: { x: 330, y: 306, s: 1 }, hour: { x: 542, y: 270, s: 0.64 } };
   var SKY_Y = { year: 74, month: 56, day: 82, hour: 70 };
   var U = 'a';   // 지금 그리는 장면의 고유 접미사(그라데이션 id 충돌 방지)
@@ -38,7 +44,7 @@
   var f1 = function (v) { return Math.round(v * 10) / 10; };
   var amtBand = function (v) { return v >= 40 ? 4 : v >= 25 ? 3 : v >= 10 ? 2 : v > 0 ? 1 : 0; };
   var pts = function (x, y, s, arr) { return arr.map(function (q) { return f1(x + q[0] * s) + ',' + f1(y + q[1] * s); }).join(' '); };
-  var shadow = function (x, y, rx, op) { return '<ellipse cx="' + f1(x) + '" cy="' + f1(y) + '" rx="' + f1(rx) + '" ry="' + f1(rx * 0.22) + '" fill="#1E2A1E" opacity="' + (op || 0.22) + '" filter="' + url('soft') + '"/>'; };
+  var shadow = function (x, y, rx, op) { return '<ellipse cx="' + f1(x) + '" cy="' + f1(y) + '" rx="' + f1(rx) + '" ry="' + f1(rx * 0.22) + '" fill="' + INK + '" opacity="' + (op || 0.22) + '" filter="' + url('soft') + '"/>'; };
   function seeded(spec) {   // 명세에서 씨앗 → 같은 사주는 늘 같은 배치
     var n = 7; ['year', 'month', 'day', 'hour'].forEach(function (k, i) { var p = spec.pillars[k]; n = (n * 31 + (p ? p.s * 12 + p.b + 1 : 0) * (i + 3)) % 2147483647; });
     spec.ratio.forEach(function (v) { n = (n * 17 + v) % 2147483647; });
@@ -53,120 +59,148 @@
     var rg = function (n, c, o0, o1) { return '<radialGradient id="' + id(n) + '"><stop offset="0" stop-color="' + c + '" stop-opacity="' + o0 + '"/><stop offset="1" stop-color="' + c + '" stop-opacity="' + (o1 || 0) + '"/></radialGradient>'; };
     return '<defs>' + lg('sky', S.top, S.bot) + lg('ground', S.g1, S.g2) + lg('haze', '#FFFFFF', '#FFFFFF', 0) +
       lg('water', C.water[3], C.water[1]) + lg('pine', C.wood[2], C.wood[0], null, 1, 0.3) + lg('rock', C.metal[3], C.metal[1], null, 0.6, 1) +
-      lg('mount', C.earth[2], C.earth[0], null, 1, 0.4) + lg('field1', C.wood[3], C.wood[2]) + lg('field2', C.earth[3], C.earth[2]) + lg('cloud', '#FFFFFF', C.metal[3]) +
-      lg('gem', '#F3FFFB', '#7FD6C0', null, 0.7, 1) + lg('sunc', C.fire[3], C.fire[2]) + lg('lamp', C.fire[3], C.fire[1]) +
+      lg('mount', C.earth[1], C.earth[3]) + lg('field1', C.wood[3], C.wood[2]) + lg('field2', C.earth[3], C.earth[2]) + lg('cloud', '#FFFDF7', '#E6DDCB') +
+      lg('gem', '#F3FBF4', '#7FB89A', null, 0.7, 1) + lg('sunc', '#D9573A', SEAL) + lg('lamp', '#F7D7A0', '#C2412E') + lg('bark', '#6E4630', '#3F2A1E', null, 1, 0) +
+      '<linearGradient id="' + id('fgL') + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + S.ridge[2] + '"/><stop offset="1" stop-color="' + INK + '" stop-opacity=".9"/></linearGradient>' +
+      '<filter id="' + id('brush') + '" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="' + (5 + P.mainSt) + '" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="3.2" xChannelSelector="R" yChannelSelector="G"/></filter>' +
+      '<filter id="' + id('wash') + '" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="1.6"/></filter>' +
       '<linearGradient id="' + id('dawn') + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6A7FB8" stop-opacity=".25"/><stop offset="1" stop-color="#F7B7A3" stop-opacity=".45"/></linearGradient>' +
       '<linearGradient id="' + id('dusk') + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5C4A8A" stop-opacity=".28"/><stop offset=".55" stop-color="#F59E6B" stop-opacity=".32"/><stop offset="1" stop-color="#7A3E2A" stop-opacity=".18"/></linearGradient>' +
       rg('glow', C.fire[3], 0.85) + rg('glowW', '#FFFFFF', 0.9) + rg('mote', S.mote, 1) +
-      '<radialGradient id="' + id('vig') + '" cx=".5" cy=".45" r=".75"><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#1A1A14" stop-opacity=".32"/></radialGradient>' +
+      '<radialGradient id="' + id('vig') + '" cx=".5" cy=".45" r=".78"><stop offset=".6" stop-color="#5A4428" stop-opacity="0"/><stop offset="1" stop-color="#5A4428" stop-opacity=".34"/></radialGradient>' +
       '<filter id="' + id('soft') + '" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="3"/></filter>' +
       '<filter id="' + id('far') + '" x="-5%" y="-20%" width="110%" height="140%"><feGaussianBlur stdDeviation=".9"/></filter>' +
       '<filter id="' + id('blur') + '" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>' +
-      '<filter id="' + id('grain') + '" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="' + (3 + P.mainSt) + '" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 .35  0 0 0 0 .3  0 0 0 0 .22  0 0 0 .55 0"/></filter>' +
+      '<filter id="' + id('grain') + '" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="' + (3 + P.mainSt) + '" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 .42  0 0 0 0 .34  0 0 0 0 .22  0 0 0 .6 0"/></filter>' +
+      '<filter id="' + id('fiber') + '" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".006 .5" numOctaves="3" seed="11" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 .55  0 0 0 0 .45  0 0 0 0 .3  0 0 0 .9 -.32"/></filter>' +
       '</defs>';
   }
 
   // ── 천간 물상 그림(바닥 기준점 x,y · 크기 s) ──
-  function pine(x, y, s, snow, noShadow) {
+  function inkLine(d, w, op) { return '<path d="' + d + '" fill="none" stroke="' + INK + '" stroke-width="' + f1(w) + '" stroke-linecap="round" stroke-linejoin="round" opacity="' + op + '"/>'; }
+  function pine(x, y, s, snow, noShadow) {   // 먼 소나무: 먹 줄기 + 납작한 잎 뭉치 셋(산수화 점경)
     if (s >= 0.5) return grandPine(x, y, s, snow, noShadow);
     var h = 150 * s, out = noShadow ? '' : shadow(x + 6 * s, y, 40 * s);
-    out += '<path d="M' + f1(x - 5 * s) + ' ' + f1(y) + ' L' + f1(x - 3 * s) + ' ' + f1(y - h * 0.5) + ' L' + f1(x + 3 * s) + ' ' + f1(y - h * 0.5) + ' L' + f1(x + 5 * s) + ' ' + f1(y) + ' Z" fill="#4A3524"/>';
-    for (var i = 0; i < 4; i++) {   // 아래 → 위 4단 잎
-      var ty = y - h * (0.28 + i * 0.19), tw = 62 * s * (1 - i * 0.2), th = h * 0.3;
-      out += '<path d="M' + f1(x) + ' ' + f1(ty - th) + ' Q' + f1(x - tw * 0.35) + ' ' + f1(ty - th * 0.35) + ' ' + f1(x - tw) + ' ' + f1(ty + 2 * s) + ' Q' + f1(x) + ' ' + f1(ty - 7 * s) + ' ' + f1(x + tw) + ' ' + f1(ty + 2 * s) + ' Q' + f1(x + tw * 0.35) + ' ' + f1(ty - th * 0.35) + ' ' + f1(x) + ' ' + f1(ty - th) + ' Z" fill="' + url('pine') + '"/>' +
-        '<path d="M' + f1(x) + ' ' + f1(ty - th) + ' Q' + f1(x - tw * 0.3) + ' ' + f1(ty - th * 0.4) + ' ' + f1(x - tw * 0.8) + ' ' + f1(ty) + ' Q' + f1(x - tw * 0.3) + ' ' + f1(ty - 6 * s) + ' ' + f1(x) + ' ' + f1(ty - th * 0.6) + ' Z" fill="' + C.wood[3] + '" opacity=".35"/>';
-      if (snow) out += '<path d="M' + f1(x - tw * 0.7) + ' ' + f1(ty - 1 * s) + ' Q' + f1(x - tw * 0.3) + ' ' + f1(ty - th * 0.45) + ' ' + f1(x) + ' ' + f1(ty - th * 0.62) + ' Q' + f1(x + tw * 0.3) + ' ' + f1(ty - th * 0.45) + ' ' + f1(x + tw * 0.7) + ' ' + f1(ty - 1 * s) + ' Q' + f1(x) + ' ' + f1(ty - th * 0.3) + ' ' + f1(x - tw * 0.7) + ' ' + f1(ty - 1 * s) + ' Z" fill="#FAFCFD" opacity=".9"/>';
-    }
+    var ln = ((Math.round(x) * 7) % 11 - 5) / 5, tx = x + ln * 16 * s;   // 그루마다 다른 기울기(자리에서 정해짐)
+    out += inkLine('M' + f1(x) + ' ' + f1(y) + ' C' + f1(x + ln * 2 * s) + ' ' + f1(y - h * 0.35) + ' ' + f1(x - ln * 10 * s) + ' ' + f1(y - h * 0.6) + ' ' + f1(tx) + ' ' + f1(y - h * 0.92), 4.2 * s, 0.85);
+    [[0.4, 40, -16], [0.6, 34, 14], [0.86, 30, 0]].forEach(function (c, i) {   // 엇갈린 잎 뭉치: 가지 → 세 덩이 겹친 솔잎 구름
+      var cy = y - h * c[0], rw = c[1] * s, cx = x + (c[2] + ln * 12 * c[0]) * s;
+      if (i < 2) out += inkLine('M' + f1(x + ln * 6 * s * c[0]) + ' ' + f1(cy + 4 * s) + ' Q' + f1((x + cx) / 2) + ' ' + f1(cy + 6 * s) + ' ' + f1(cx) + ' ' + f1(cy + 2 * s), 2 * s, 0.7);
+      [[-0.45, 0.5, 0.55], [0.35, 0.3, 0.6], [0, 0, 0.75]].forEach(function (l) {
+        var ex = cx + l[0] * rw, ey = cy + l[1] * 6 * s, er = rw * l[2];
+        out += '<ellipse cx="' + f1(ex) + '" cy="' + f1(ey + 2.5 * s) + '" rx="' + f1(er) + '" ry="' + f1(er * 0.36) + '" fill="' + C.wood[0] + '"/>' +
+          '<ellipse cx="' + f1(ex - 1.5 * s) + '" cy="' + f1(ey) + '" rx="' + f1(er * 0.88) + '" ry="' + f1(er * 0.28) + '" fill="' + C.wood[1] + '"/>' +
+          (snow ? '<ellipse cx="' + f1(ex - 1.5 * s) + '" cy="' + f1(ey - er * 0.14) + '" rx="' + f1(er * 0.7) + '" ry="' + f1(er * 0.11) + '" fill="#FBF9F4"/>' : '');
+      });
+    });
     return out;
   }
-  function grandPine(x, y, s, snow, noShadow) {   // 한국 소나무: 붉은 껍질의 굽은 줄기 + 층층이 퍼진 잎 뭉치
+  function grandPine(x, y, s, snow, noShadow) {   // 한국 소나무: 붉은 껍질의 굽은 줄기(먹 윤곽) + 층층이 퍼진 잎 뭉치(아래 먹선)
     var out = noShadow ? '' : shadow(x + 10 * s, y, 58 * s), h = 160 * s;
-    out += '<path d="M' + f1(x - 9 * s) + ' ' + f1(y) + ' C' + f1(x - 4 * s) + ' ' + f1(y - h * 0.3) + ' ' + f1(x - 22 * s) + ' ' + f1(y - h * 0.55) + ' ' + f1(x - 4 * s) + ' ' + f1(y - h * 0.92) + ' L' + f1(x + 4 * s) + ' ' + f1(y - h * 0.9) + ' C' + f1(x - 10 * s) + ' ' + f1(y - h * 0.55) + ' ' + f1(x + 8 * s) + ' ' + f1(y - h * 0.3) + ' ' + f1(x + 9 * s) + ' ' + f1(y) + ' Z" fill="#7A4A2E"/>' +
-      '<path d="M' + f1(x + 3 * s) + ' ' + f1(y - h * 0.1) + ' C' + f1(x) + ' ' + f1(y - h * 0.35) + ' ' + f1(x - 12 * s) + ' ' + f1(y - h * 0.55) + ' ' + f1(x - 2 * s) + ' ' + f1(y - h * 0.85) + '" fill="none" stroke="#A86A44" stroke-width="' + f1(2.4 * s) + '" opacity=".7"/>' +
-      '<path d="M' + f1(x - 8 * s) + ' ' + f1(y - h * 0.5) + ' Q' + f1(x - 30 * s) + ' ' + f1(y - h * 0.58) + ' ' + f1(x - 48 * s) + ' ' + f1(y - h * 0.56) + ' M' + f1(x - 4 * s) + ' ' + f1(y - h * 0.68) + ' Q' + f1(x + 22 * s) + ' ' + f1(y - h * 0.74) + ' ' + f1(x + 46 * s) + ' ' + f1(y - h * 0.7) + '" fill="none" stroke="#6A3F27" stroke-width="' + f1(3.4 * s) + '" stroke-linecap="round"/>';
-    [[-50, 0.6, 30], [44, 0.74, 32], [-6, 0.95, 38], [-34, 0.82, 26], [24, 0.9, 26], [8, 0.62, 22]].forEach(function (c) {
+    var trunk = 'M' + f1(x - 10 * s) + ' ' + f1(y) + ' C' + f1(x - 4 * s) + ' ' + f1(y - h * 0.3) + ' ' + f1(x - 24 * s) + ' ' + f1(y - h * 0.55) + ' ' + f1(x - 4 * s) + ' ' + f1(y - h * 0.92) + ' L' + f1(x + 4 * s) + ' ' + f1(y - h * 0.9) + ' C' + f1(x - 11 * s) + ' ' + f1(y - h * 0.55) + ' ' + f1(x + 8 * s) + ' ' + f1(y - h * 0.3) + ' ' + f1(x + 10 * s) + ' ' + f1(y) + ' Z';
+    out += '<path d="' + trunk + '" fill="' + url('bark') + '" stroke="' + INK + '" stroke-width="' + f1(1.6 * s) + '" stroke-linejoin="round"/>' +
+      '<path d="M' + f1(x + 3 * s) + ' ' + f1(y - h * 0.1) + ' C' + f1(x) + ' ' + f1(y - h * 0.35) + ' ' + f1(x - 12 * s) + ' ' + f1(y - h * 0.55) + ' ' + f1(x - 2 * s) + ' ' + f1(y - h * 0.85) + '" fill="none" stroke="#B0704A" stroke-width="' + f1(2.2 * s) + '" opacity=".6"/>';
+    for (var k = 0; k < 6; k++) out += inkLine('M' + f1(x - 6 * s + (k % 2) * 6 * s) + ' ' + f1(y - h * (0.08 + k * 0.13)) + ' q' + f1(3 * s) + ' ' + f1(-2 * s) + ' ' + f1(6 * s) + ' 0', 1 * s, 0.5);   // 거북등 껍질
+    out += inkLine('M' + f1(x - 8 * s) + ' ' + f1(y - h * 0.5) + ' Q' + f1(x - 30 * s) + ' ' + f1(y - h * 0.58) + ' ' + f1(x - 50 * s) + ' ' + f1(y - h * 0.56) + ' M' + f1(x - 4 * s) + ' ' + f1(y - h * 0.68) + ' Q' + f1(x + 22 * s) + ' ' + f1(y - h * 0.74) + ' ' + f1(x + 48 * s) + ' ' + f1(y - h * 0.7), 3.6 * s, 0.9);
+    [[-52, 0.6, 30], [46, 0.74, 32], [-6, 0.96, 38], [-34, 0.82, 26], [24, 0.9, 26], [8, 0.62, 22]].forEach(function (c) {
       var cx = x + c[0] * s, cy = y - h * c[1], rw = c[2] * s;
-      out += '<ellipse cx="' + f1(cx) + '" cy="' + f1(cy + 4 * s) + '" rx="' + f1(rw) + '" ry="' + f1(rw * 0.42) + '" fill="' + C.wood[0] + '"/>' +
-        '<ellipse cx="' + f1(cx - 2 * s) + '" cy="' + f1(cy) + '" rx="' + f1(rw * 0.92) + '" ry="' + f1(rw * 0.36) + '" fill="' + url('pine') + '"/>' +
-        '<ellipse cx="' + f1(cx - rw * 0.25) + '" cy="' + f1(cy - rw * 0.12) + '" rx="' + f1(rw * 0.5) + '" ry="' + f1(rw * 0.16) + '" fill="' + C.wood[3] + '" opacity=".45"/>' +
-        (snow ? '<ellipse cx="' + f1(cx - 2 * s) + '" cy="' + f1(cy - rw * 0.22) + '" rx="' + f1(rw * 0.8) + '" ry="' + f1(rw * 0.14) + '" fill="#FAFCFD"/>' : '');
+      out += '<ellipse cx="' + f1(cx) + '" cy="' + f1(cy + 4 * s) + '" rx="' + f1(rw) + '" ry="' + f1(rw * 0.4) + '" fill="' + C.wood[0] + '"/>' +
+        '<ellipse cx="' + f1(cx - 2 * s) + '" cy="' + f1(cy) + '" rx="' + f1(rw * 0.92) + '" ry="' + f1(rw * 0.34) + '" fill="' + url('pine') + '"/>' +
+        '<ellipse cx="' + f1(cx - rw * 0.25) + '" cy="' + f1(cy - rw * 0.1) + '" rx="' + f1(rw * 0.5) + '" ry="' + f1(rw * 0.14) + '" fill="' + C.wood[3] + '" opacity=".4"/>' +
+        inkLine('M' + f1(cx - rw) + ' ' + f1(cy + 3 * s) + ' Q' + f1(cx) + ' ' + f1(cy + rw * 0.5) + ' ' + f1(cx + rw) + ' ' + f1(cy + 3 * s), 1.3 * s, 0.55);
+      for (var n = -2; n <= 2; n++) out += inkLine('M' + f1(cx + n * rw * 0.32) + ' ' + f1(cy - rw * 0.05) + ' l' + f1(-2 * s) + ' ' + f1(-5 * s) + ' m' + f1(2 * s) + ' ' + f1(5 * s) + ' l' + f1(2 * s) + ' ' + f1(-5 * s), 0.8 * s, 0.35);   // 솔잎 붓질
+      if (snow) out += '<ellipse cx="' + f1(cx - 2 * s) + '" cy="' + f1(cy - rw * 0.2) + '" rx="' + f1(rw * 0.8) + '" ry="' + f1(rw * 0.13) + '" fill="#FBF9F4"/>';
     });
     return out;
   }
   function vine(x, y, s) {   // 바위를 타고 오르는 넝쿨과 들꽃
-    var out = shadow(x + 4 * s, y, 56 * s) + '<polygon points="' + pts(x, y, s, [[-50, 0], [-42, -40], [-10, -58], [28, -50], [50, -16], [46, 0]]) + '" fill="' + url('rock') + '"/><polygon points="' + pts(x, y, s, [[28, -50], [50, -16], [46, 0], [10, 0], [8, -30]]) + '" fill="' + C.metal[1] + '" opacity=".45"/>';
-    out += '<path d="M' + f1(x - 34 * s) + ' ' + f1(y) + ' C' + f1(x - 52 * s) + ' ' + f1(y - 42 * s) + ' ' + f1(x - 18 * s) + ' ' + f1(y - 82 * s) + ' ' + f1(x + 6 * s) + ' ' + f1(y - 64 * s) + ' S' + f1(x + 40 * s) + ' ' + f1(y - 34 * s) + ' ' + f1(x + 52 * s) + ' ' + f1(y - 6 * s) + '" fill="none" stroke="' + C.wood[1] + '" stroke-width="' + f1(3.6 * s) + '" stroke-linecap="round"/>';
-    [[-40, -26, -40], [-34, -56, 20], [-16, -76, -30], [4, -66, 40], [22, -52, -20], [38, -34, 30], [48, -16, -40], [-46, -12, 10], [-6, -72, 60]].forEach(function (l, i) { var cx = f1(x + l[0] * s), cy = f1(y + l[1] * s); out += '<path d="M' + cx + ' ' + cy + ' q' + f1(6 * s) + ' ' + f1(-7 * s) + ' ' + f1(14 * s) + ' 0 q' + f1(-8 * s) + ' ' + f1(7 * s) + ' ' + f1(-14 * s) + ' 0 Z" fill="' + (i % 2 ? C.wood[2] : C.wood[3]) + '" transform="rotate(' + l[2] + ' ' + cx + ' ' + cy + ')"/>'; });
-    [[-28, -68, '#F08BB0'], [12, -74, '#FFD36B'], [30, -44, '#F7B9CF'], [-44, -42, '#FFD36B'], [44, -22, '#F08BB0']].forEach(function (f) {
+    var rock = pts(x, y, s, [[-50, 0], [-42, -40], [-10, -58], [28, -50], [50, -16], [46, 0]]);
+    var out = shadow(x + 4 * s, y, 56 * s) + '<polygon points="' + rock + '" fill="' + url('rock') + '" stroke="' + INK + '" stroke-width="' + f1(1.5 * s) + '" stroke-linejoin="round" opacity=".95"/><polygon points="' + pts(x, y, s, [[28, -50], [50, -16], [46, 0], [10, 0], [8, -30]]) + '" fill="' + INK + '" opacity=".22"/>' +
+      inkLine('M' + pts(x, y, s, [[-30, -40]]) + ' l' + f1(4 * s) + ' ' + f1(14 * s) + ' M' + pts(x, y, s, [[-16, -50]]) + ' l' + f1(3 * s) + ' ' + f1(10 * s) + ' M' + pts(x, y, s, [[30, -30]]) + ' l' + f1(-2 * s) + ' ' + f1(14 * s), 1.1 * s, 0.4);
+    out += '<path d="M' + f1(x - 34 * s) + ' ' + f1(y) + ' C' + f1(x - 52 * s) + ' ' + f1(y - 42 * s) + ' ' + f1(x - 18 * s) + ' ' + f1(y - 82 * s) + ' ' + f1(x + 6 * s) + ' ' + f1(y - 64 * s) + ' S' + f1(x + 40 * s) + ' ' + f1(y - 34 * s) + ' ' + f1(x + 52 * s) + ' ' + f1(y - 6 * s) + '" fill="none" stroke="' + C.wood[1] + '" stroke-width="' + f1(3.2 * s) + '" stroke-linecap="round"/>';
+    [[-40, -26, -40], [-34, -56, 20], [-16, -76, -30], [4, -66, 40], [22, -52, -20], [38, -34, 30], [48, -16, -40], [-46, -12, 10], [-6, -72, 60]].forEach(function (l, i) { var cx = f1(x + l[0] * s), cy = f1(y + l[1] * s); out += '<path d="M' + cx + ' ' + cy + ' q' + f1(6 * s) + ' ' + f1(-7 * s) + ' ' + f1(14 * s) + ' 0 q' + f1(-8 * s) + ' ' + f1(7 * s) + ' ' + f1(-14 * s) + ' 0 Z" fill="' + (i % 2 ? C.wood[2] : C.wood[3]) + '" stroke="' + C.wood[0] + '" stroke-width="' + f1(0.6 * s) + '" transform="rotate(' + l[2] + ' ' + cx + ' ' + cy + ')"/>'; });
+    [[-28, -68, '#D9708F'], [12, -74, '#E8B84E'], [30, -44, '#E7A3B8'], [-44, -42, '#E8B84E'], [44, -22, '#D9708F']].forEach(function (f) {
       var cx = x + f[0] * s, cy = y + f[1] * s, r = 3.4 * s;
       for (var k = 0; k < 5; k++) { var an = k * Math.PI * 0.4; out += '<circle cx="' + f1(cx + Math.cos(an) * r) + '" cy="' + f1(cy + Math.sin(an) * r) + '" r="' + f1(r * 0.85) + '" fill="' + f[2] + '"/>'; }
       out += '<circle cx="' + f1(cx) + '" cy="' + f1(cy) + '" r="' + f1(r * 0.6) + '" fill="#FFF4D6"/>';
     });
     return out;
   }
-  function sun(x, y, s, cls) {
-    var r = 28 * s, rays = '';
-    for (var i = 0; i < 16; i++) { var a = i * Math.PI / 8, l = i % 2 ? 1.55 : 1.85; rays += '<line x1="' + f1(x + Math.cos(a) * r * 1.2) + '" y1="' + f1(y + Math.sin(a) * r * 1.2) + '" x2="' + f1(x + Math.cos(a) * r * l) + '" y2="' + f1(y + Math.sin(a) * r * l) + '" stroke="' + C.fire[3] + '" stroke-width="' + f1(2.2 * s) + '" stroke-linecap="round" opacity=".8"/>'; }
-    return '<circle cx="' + f1(x) + '" cy="' + f1(y) + '" r="' + f1(r * 3.2) + '" fill="' + url('glow') + '" opacity=".75"/>' +
-      '<g class="' + (cls || 'mss-spin') + '">' + rays + '</g><circle cx="' + f1(x) + '" cy="' + f1(y) + '" r="' + f1(r) + '" fill="' + url('sunc') + '"/><circle cx="' + f1(x - r * 0.3) + '" cy="' + f1(y - r * 0.3) + '" r="' + f1(r * 0.42) + '" fill="#FFFFFF" opacity=".35"/>';
+  function sun(x, y, s, cls) {   // 붉은 해(일월오봉도의 해처럼): 번지는 볕 + 주사 원 + 천천히 도는 옅은 햇무리
+    var r = 26 * s;
+    return '<circle cx="' + f1(x) + '" cy="' + f1(y) + '" r="' + f1(r * 3.4) + '" fill="' + url('glow') + '" opacity=".7"/>' +
+      '<g class="' + (cls || 'mss-spin') + '"><circle cx="' + f1(x) + '" cy="' + f1(y) + '" r="' + f1(r * 1.45) + '" fill="none" stroke="' + C.fire[3] + '" stroke-width="' + f1(2.4 * s) + '" stroke-dasharray="' + f1(3 * s) + ' ' + f1(7 * s) + '" stroke-linecap="round" opacity=".75"/></g>' +
+      '<circle cx="' + f1(x) + '" cy="' + f1(y) + '" r="' + f1(r * 1.08) + '" fill="' + C.fire[3] + '" opacity=".45" filter="' + url('wash') + '"/>' +
+      '<circle cx="' + f1(x) + '" cy="' + f1(y) + '" r="' + f1(r) + '" fill="' + url('sunc') + '"/><circle cx="' + f1(x - r * 0.28) + '" cy="' + f1(y - r * 0.3) + '" r="' + f1(r * 0.4) + '" fill="#FFE3C0" opacity=".3"/>';
   }
-  function lantern(x, y, s) {
-    var h = 120 * s, lx = x + 24 * s, ly = y - h + 30 * s;
+  function lantern(x, y, s) {   // 丁 청사초롱: 푸른 위아래 단 + 붉은 몸, 안에서 깜박이는 불
+    var h = 120 * s, lx = x + 26 * s, ly = y - h + 34 * s;
     return shadow(x, y, 20 * s) + '<ellipse cx="' + f1(lx) + '" cy="' + f1(y) + '" rx="' + f1(46 * s) + '" ry="' + f1(10 * s) + '" fill="' + url('glow') + '" opacity=".7"/>' +
-      '<path d="M' + f1(x) + ' ' + f1(y) + ' L' + f1(x) + ' ' + f1(y - h) + ' Q' + f1(x + 14 * s) + ' ' + f1(y - h - 6 * s) + ' ' + f1(lx) + ' ' + f1(y - h + 4 * s) + '" fill="none" stroke="#4A3524" stroke-width="' + f1(5 * s) + '" stroke-linecap="round"/>' +
-      '<circle class="mss-glow" cx="' + f1(lx) + '" cy="' + f1(ly) + '" r="' + f1(48 * s) + '" fill="' + url('glow') + '"/>' +
-      '<path d="M' + f1(lx - 13 * s) + ' ' + f1(ly - 14 * s) + ' Q' + f1(lx - 18 * s) + ' ' + f1(ly) + ' ' + f1(lx - 13 * s) + ' ' + f1(ly + 14 * s) + ' L' + f1(lx + 13 * s) + ' ' + f1(ly + 14 * s) + ' Q' + f1(lx + 18 * s) + ' ' + f1(ly) + ' ' + f1(lx + 13 * s) + ' ' + f1(ly - 14 * s) + ' Z" fill="' + url('lamp') + '"/>' +
-      '<rect x="' + f1(lx - 9 * s) + '" y="' + f1(ly - 18 * s) + '" width="' + f1(18 * s) + '" height="' + f1(5 * s) + '" rx="' + f1(2 * s) + '" fill="#4A3524"/><rect x="' + f1(lx - 9 * s) + '" y="' + f1(ly + 13 * s) + '" width="' + f1(18 * s) + '" height="' + f1(5 * s) + '" rx="' + f1(2 * s) + '" fill="#4A3524"/>' +
-      '<ellipse class="mss-flicker" cx="' + f1(lx) + '" cy="' + f1(ly + 2 * s) + '" rx="' + f1(5 * s) + '" ry="' + f1(8 * s) + '" fill="#FFF7D6"/>';
+      inkLine('M' + f1(x) + ' ' + f1(y) + ' L' + f1(x) + ' ' + f1(y - h) + ' Q' + f1(x + 14 * s) + ' ' + f1(y - h - 6 * s) + ' ' + f1(lx) + ' ' + f1(y - h + 2 * s) + ' L' + f1(lx) + ' ' + f1(ly - 20 * s), 4.4 * s, 0.9) +
+      '<circle class="mss-glow" cx="' + f1(lx) + '" cy="' + f1(ly) + '" r="' + f1(50 * s) + '" fill="' + url('glow') + '"/>' +
+      '<path d="M' + f1(lx - 13 * s) + ' ' + f1(ly - 12 * s) + ' Q' + f1(lx - 19 * s) + ' ' + f1(ly) + ' ' + f1(lx - 13 * s) + ' ' + f1(ly + 12 * s) + ' L' + f1(lx + 13 * s) + ' ' + f1(ly + 12 * s) + ' Q' + f1(lx + 19 * s) + ' ' + f1(ly) + ' ' + f1(lx + 13 * s) + ' ' + f1(ly - 12 * s) + ' Z" fill="' + url('lamp') + '" stroke="' + INK + '" stroke-width="' + f1(1 * s) + '"/>' +
+      '<rect x="' + f1(lx - 14 * s) + '" y="' + f1(ly - 20 * s) + '" width="' + f1(28 * s) + '" height="' + f1(8 * s) + '" rx="' + f1(2 * s) + '" fill="#2F4D7A" stroke="' + INK + '" stroke-width="' + f1(0.8 * s) + '"/>' +
+      '<rect x="' + f1(lx - 14 * s) + '" y="' + f1(ly + 12 * s) + '" width="' + f1(28 * s) + '" height="' + f1(8 * s) + '" rx="' + f1(2 * s) + '" fill="#2F4D7A" stroke="' + INK + '" stroke-width="' + f1(0.8 * s) + '"/>' +
+      '<path d="M' + f1(lx) + ' ' + f1(ly + 20 * s) + ' l0 ' + f1(10 * s) + ' M' + f1(lx - 3 * s) + ' ' + f1(ly + 30 * s) + ' l' + f1(3 * s) + ' ' + f1(8 * s) + ' l' + f1(3 * s) + ' ' + f1(-8 * s) + '" stroke="' + SEAL + '" stroke-width="' + f1(1.6 * s) + '" fill="none"/>' +
+      '<ellipse class="mss-flicker" cx="' + f1(lx) + '" cy="' + f1(ly + 1 * s) + '" rx="' + f1(5 * s) + '" ry="' + f1(8 * s) + '" fill="#FFF3D0"/>';
   }
-  function mountain(x, y, s, snow) {   // 우뚝 솟은 큰 산: 봉우리 셋, 밝은 면(왼쪽)·그늘 면(오른쪽), 바위 결, 산허리 안개
+  function mountain(x, y, s, snow) {   // 戊 큰 산: 봉우리 셋, 먹 윤곽, 황토 → 안개로 옅어지는 몸, 그늘 면, 준법 붓질, 산허리 운무
     var h = 150 * s, w = 150 * s, P_ = function (q) { return f1(x + q[0] * w) + ' ' + f1(y - q[1] * h); };
-    var ridge = 'M' + P_([-1, 0]) + ' C' + P_([-0.8, 0.18]) + ' ' + P_([-0.62, 0.5]) + ' ' + P_([-0.48, 0.58]) + ' C' + P_([-0.4, 0.62]) + ' ' + P_([-0.3, 0.6]) + ' ' + P_([-0.22, 0.72]) + ' L' + P_([-0.06, 0.96]) + ' L' + P_([0, 1]) + ' L' + P_([0.08, 0.93]) + ' C' + P_([0.18, 0.8]) + ' ' + P_([0.26, 0.74]) + ' ' + P_([0.36, 0.76]) + ' C' + P_([0.5, 0.6]) + ' ' + P_([0.72, 0.3]) + ' ' + P_([1, 0]) + ' Z';
-    var shade = 'M' + P_([0, 1]) + ' L' + P_([0.08, 0.93]) + ' C' + P_([0.18, 0.8]) + ' ' + P_([0.26, 0.74]) + ' ' + P_([0.36, 0.76]) + ' C' + P_([0.5, 0.6]) + ' ' + P_([0.72, 0.3]) + ' ' + P_([1, 0]) + ' L' + P_([0.12, 0]) + ' C' + P_([0.1, 0.3]) + ' ' + P_([0.02, 0.6]) + ' ' + P_([0, 1]) + ' Z';
-    var out = shadow(x + 12 * s, y, w * 0.95, 0.18) + '<path d="' + ridge + '" fill="' + url('mount') + '"/><path d="' + shade + '" fill="' + C.earth[0] + '" opacity=".42"/>';
-    [[-0.5, 0.4, 0.18], [-0.3, 0.25, 0.22], [0.25, 0.45, 0.16], [-0.12, 0.62, 0.12], [0.45, 0.22, 0.2]].forEach(function (q) { out += '<path d="M' + P_([q[0], q[1]]) + ' q' + f1(q[2] * w * 0.5) + ' ' + f1(-q[2] * h * 0.4) + ' ' + f1(q[2] * w) + ' ' + f1(-q[2] * h * 0.1) + '" fill="none" stroke="' + (q[0] < 0.05 ? C.earth[3] : C.earth[0]) + '" stroke-width="' + f1(1.8 * s) + '" stroke-linecap="round" opacity=".55"/>'; });
-    if (snow) out += '<path d="M' + P_([-0.2, 0.75]) + ' L' + P_([-0.06, 0.96]) + ' L' + P_([0, 1]) + ' L' + P_([0.08, 0.93]) + ' L' + P_([0.16, 0.82]) + ' L' + P_([0.06, 0.84]) + ' L' + P_([0, 0.78]) + ' L' + P_([-0.08, 0.82]) + ' Z" fill="#FAFCFD"/>';
-    [[-0.62, 0.22], [-0.48, 0.12], [0.55, 0.14], [0.68, 0.06]].forEach(function (q) { out += pine(x + q[0] * w, y - q[1] * h, 0.12 * s, snow, true); });
-    out += '<ellipse class="mss-mist" cx="' + f1(x) + '" cy="' + f1(y - h * 0.32) + '" rx="' + f1(w * 0.7) + '" ry="' + f1(9 * s) + '" fill="#FFFFFF" opacity=".45" filter="' + url('soft') + '"/>';
-    return out + '<ellipse cx="' + f1(x) + '" cy="' + f1(y - 6 * s) + '" rx="' + f1(w * 0.95) + '" ry="' + f1(10 * s) + '" fill="' + url('glowW') + '" opacity=".55"/>';
+    var top = 'M' + P_([-1, 0]) + ' C' + P_([-0.8, 0.18]) + ' ' + P_([-0.62, 0.5]) + ' ' + P_([-0.48, 0.58]) + ' C' + P_([-0.4, 0.62]) + ' ' + P_([-0.3, 0.6]) + ' ' + P_([-0.22, 0.72]) + ' C' + P_([-0.14, 0.86]) + ' ' + P_([-0.08, 1]) + ' ' + P_([0, 1]) + ' C' + P_([0.06, 1]) + ' ' + P_([0.1, 0.9]) + ' ' + P_([0.16, 0.82]) + ' C' + P_([0.22, 0.74]) + ' ' + P_([0.28, 0.76]) + ' ' + P_([0.36, 0.76]) + ' C' + P_([0.5, 0.6]) + ' ' + P_([0.72, 0.3]) + ' ' + P_([1, 0]);
+    var shade = 'M' + P_([0, 1]) + ' C' + P_([0.06, 1]) + ' ' + P_([0.1, 0.9]) + ' ' + P_([0.16, 0.82]) + ' C' + P_([0.22, 0.74]) + ' ' + P_([0.28, 0.76]) + ' ' + P_([0.36, 0.76]) + ' C' + P_([0.5, 0.6]) + ' ' + P_([0.72, 0.3]) + ' ' + P_([1, 0]) + ' L' + P_([0.14, 0]) + ' C' + P_([0.1, 0.3]) + ' ' + P_([0.04, 0.62]) + ' ' + P_([0, 1]) + ' Z';
+    var out = shadow(x + 12 * s, y, w * 0.95, 0.16) + '<g filter="' + url('brush') + '"><path d="' + top + ' Z" fill="' + url('mount') + '"/><path d="' + shade + '" fill="' + INK + '" opacity=".26"/>' + inkLine(top, 2.4 * s, 0.75) + '</g>';
+    for (var k = 0; k < 16; k++) {   // 준법: 봉우리에서 흘러내리는 짧은 붓질
+      var qx = -0.7 + k * 0.09, qy = Math.max(0.08, (1 - Math.abs(qx) * 1.05) * 0.85 - (k % 3) * 0.12);
+      out += inkLine('M' + P_([qx, qy]) + ' q' + f1(-3 * s * (qx < 0 ? 1 : -1)) + ' ' + f1(10 * s) + ' ' + f1(-1 * s) + ' ' + f1(20 * s + (k % 4) * 4 * s), (1 + (k % 2) * 0.6) * s, qx < 0.05 ? 0.28 : 0.42);
+    }
+    if (snow) out += '<path d="M' + P_([-0.2, 0.76]) + ' C' + P_([-0.12, 0.88]) + ' ' + P_([-0.06, 1]) + ' ' + P_([0, 1]) + ' C' + P_([0.06, 1]) + ' ' + P_([0.1, 0.9]) + ' ' + P_([0.16, 0.82]) + ' L' + P_([0.06, 0.84]) + ' L' + P_([0, 0.78]) + ' L' + P_([-0.08, 0.82]) + ' Z" fill="#FBF9F4"/>';
+    [[-0.62, 0.24], [-0.5, 0.14], [-0.3, 0.52], [0.55, 0.16], [0.68, 0.08], [0.26, 0.62]].forEach(function (q) { out += pine(x + q[0] * w, y - q[1] * h, 0.1 * s, snow, true); });
+    out += '<ellipse class="mss-mist" cx="' + f1(x) + '" cy="' + f1(y - h * 0.34) + '" rx="' + f1(w * 0.75) + '" ry="' + f1(10 * s) + '" fill="#FFFDF7" opacity=".6" filter="' + url('soft') + '"/>';
+    return out + '<ellipse cx="' + f1(x) + '" cy="' + f1(y - 4 * s) + '" rx="' + f1(w * 1.05) + '" ry="' + f1(14 * s) + '" fill="#FFFDF7" opacity=".55" filter="' + url('soft') + '"/>';
   }
-  function field(x, y, s) {
-    var out = shadow(x, y + 2 * s, 120 * s, 0.15), rows = 5;
+  function field(x, y, s) {   // 己 다랭이 논밭: 층층이 휘는 두렁(먹선) + 벼 포기 붓점
+    var out = shadow(x, y + 2 * s, 120 * s, 0.13), rows = 5;
     for (var i = rows - 1; i >= 0; i--) {
       var yy = y - i * 15 * s, ww = (128 - i * 19) * s;
       out += '<path d="M' + f1(x - ww) + ' ' + f1(yy) + ' Q' + f1(x) + ' ' + f1(yy - 14 * s) + ' ' + f1(x + ww) + ' ' + f1(yy) + ' L' + f1(x + ww * 0.96) + ' ' + f1(yy - 12 * s) + ' Q' + f1(x) + ' ' + f1(yy - 27 * s) + ' ' + f1(x - ww * 0.96) + ' ' + f1(yy - 12 * s) + ' Z" fill="' + url(i % 2 ? 'field2' : 'field1') + '"/>' +
-        '<path d="M' + f1(x - ww) + ' ' + f1(yy) + ' Q' + f1(x) + ' ' + f1(yy - 14 * s) + ' ' + f1(x + ww) + ' ' + f1(yy) + '" fill="none" stroke="' + C.earth[1] + '" stroke-width="' + f1(1.4 * s) + '" opacity=".7"/>';
-      for (var k = -3; k <= 3; k++) out += '<path d="M' + f1(x + k * ww * 0.24) + ' ' + f1(yy - 3 * s - Math.abs(k) * 0.4 * s) + ' l' + f1(1.5 * s) + ' ' + f1(-6 * s) + '" stroke="' + C.wood[1] + '" stroke-width="' + f1(1.2 * s) + '" opacity=".55"/>';
+        inkLine('M' + f1(x - ww) + ' ' + f1(yy) + ' Q' + f1(x) + ' ' + f1(yy - 14 * s) + ' ' + f1(x + ww) + ' ' + f1(yy), 1.3 * s, 0.55);
+      for (var k = -3; k <= 3; k++) out += '<path d="M' + f1(x + k * ww * 0.24) + ' ' + f1(yy - 3 * s - Math.abs(k) * 0.4 * s) + ' l' + f1(1.5 * s) + ' ' + f1(-6 * s) + ' m' + f1(-1.5 * s) + ' ' + f1(6 * s) + ' l' + f1(-1.5 * s) + ' ' + f1(-5 * s) + '" stroke="' + C.wood[1] + '" stroke-width="' + f1(1.1 * s) + '" fill="none" opacity=".6"/>';
     }
     return out;
   }
-  function ore(x, y, s, noShadow) {
-    return (noShadow ? '' : shadow(x + 4 * s, y, 62 * s)) + '<polygon points="' + pts(x, y, s, [[-60, 0], [-50, -46], [-12, -78], [32, -66], [62, -22], [56, 0]]) + '" fill="' + url('rock') + '"/>' +
-      '<polygon points="' + pts(x, y, s, [[-12, -78], [32, -66], [12, -32], [-26, -40]]) + '" fill="' + C.metal[3] + '" opacity=".75"/>' +
-      '<polygon points="' + pts(x, y, s, [[32, -66], [62, -22], [56, 0], [16, 0], [12, -32]]) + '" fill="' + C.metal[0] + '" opacity=".45"/>' +
-      '<path d="M' + pts(x, y, s, [[-40, -20]]) + ' L' + pts(x, y, s, [[-14, -30]]) + ' L' + pts(x, y, s, [[4, -14]]) + '" fill="none" stroke="#C9A25A" stroke-width="' + f1(2 * s) + '" opacity=".8"/>' +
+  function ore(x, y, s, noShadow) {   // 庚 원석 바위: 먹 윤곽·밝은 면·그늘 면·준법, 금맥 반짝임
+    return (noShadow ? '' : shadow(x + 4 * s, y, 62 * s)) + '<polygon points="' + pts(x, y, s, [[-60, 0], [-50, -46], [-12, -78], [32, -66], [62, -22], [56, 0]]) + '" fill="' + url('rock') + '" stroke="' + INK + '" stroke-width="' + f1(1.8 * s) + '" stroke-linejoin="round"/>' +
+      '<polygon points="' + pts(x, y, s, [[-12, -78], [32, -66], [12, -32], [-26, -40]]) + '" fill="' + C.metal[3] + '" opacity=".7"/>' +
+      '<polygon points="' + pts(x, y, s, [[32, -66], [62, -22], [56, 0], [16, 0], [12, -32]]) + '" fill="' + INK + '" opacity=".3"/>' +
+      inkLine('M' + pts(x, y, s, [[-46, -30]]) + ' l' + f1(4 * s) + ' ' + f1(16 * s) + ' M' + pts(x, y, s, [[-34, -50]]) + ' l' + f1(5 * s) + ' ' + f1(18 * s) + ' M' + pts(x, y, s, [[40, -40]]) + ' l' + f1(-3 * s) + ' ' + f1(20 * s) + ' M' + pts(x, y, s, [[50, -22]]) + ' l' + f1(-2 * s) + ' ' + f1(14 * s), 1.2 * s, 0.45) +
+      '<path d="M' + pts(x, y, s, [[-40, -20]]) + ' L' + pts(x, y, s, [[-14, -30]]) + ' L' + pts(x, y, s, [[4, -14]]) + '" fill="none" stroke="#C9A25A" stroke-width="' + f1(2 * s) + '" opacity=".85"/>' +
       '<g class="mss-twinkle">' + spark(x + 14 * s, y - 56 * s, 7 * s) + '</g><g class="mss-twinkle mss-d2">' + spark(x - 30 * s, y - 30 * s, 5 * s) + '</g>';
   }
   function spark(x, y, r) { return '<path d="M' + f1(x) + ' ' + f1(y - r) + ' Q' + f1(x) + ' ' + f1(y) + ' ' + f1(x + r) + ' ' + f1(y) + ' Q' + f1(x) + ' ' + f1(y) + ' ' + f1(x) + ' ' + f1(y + r) + ' Q' + f1(x) + ' ' + f1(y) + ' ' + f1(x - r) + ' ' + f1(y) + ' Q' + f1(x) + ' ' + f1(y) + ' ' + f1(x) + ' ' + f1(y - r) + ' Z" fill="#FFFFFF"/>'; }
-  function jewel(x, y, s) {
-    return shadow(x, y, 54 * s) + '<path d="M' + pts(x, y, s, [[-54, 0]]) + ' Q' + pts(x, y, s, [[-50, -26]]) + ' ' + pts(x, y, s, [[-10, -26]]) + ' L' + pts(x, y, s, [[30, -24]]) + ' Q' + pts(x, y, s, [[54, -20]]) + ' ' + pts(x, y, s, [[54, 0]]) + ' Z" fill="' + url('rock') + '"/>' +
+  function jewel(x, y, s) {   // 辛 옥돌: 받침 바위 위 비취색 보석
+    return shadow(x, y, 54 * s) + '<path d="M' + pts(x, y, s, [[-54, 0]]) + ' Q' + pts(x, y, s, [[-50, -26]]) + ' ' + pts(x, y, s, [[-10, -26]]) + ' L' + pts(x, y, s, [[30, -24]]) + ' Q' + pts(x, y, s, [[54, -20]]) + ' ' + pts(x, y, s, [[54, 0]]) + ' Z" fill="' + url('rock') + '" stroke="' + INK + '" stroke-width="' + f1(1.4 * s) + '"/>' +
       '<circle cx="' + f1(x) + '" cy="' + f1(y - 50 * s) + '" r="' + f1(40 * s) + '" fill="' + url('glowW') + '" opacity=".8"/>' +
-      '<polygon points="' + pts(x, y, s, [[0, -78], [-22, -50], [0, -24], [22, -50]]) + '" fill="' + url('gem') + '" stroke="#3FA88C" stroke-width="' + f1(1.2 * s) + '"/>' +
-      '<polygon points="' + pts(x, y, s, [[0, -78], [-22, -50], [0, -50]]) + '" fill="#FFFFFF" opacity=".85"/><polygon points="' + pts(x, y, s, [[0, -50], [22, -50], [0, -24]]) + '" fill="#2E8F76" opacity=".35"/>' +
+      '<polygon points="' + pts(x, y, s, [[0, -78], [-22, -50], [0, -24], [22, -50]]) + '" fill="' + url('gem') + '" stroke="#2F6F52" stroke-width="' + f1(1.3 * s) + '" stroke-linejoin="round"/>' +
+      '<polygon points="' + pts(x, y, s, [[0, -78], [-22, -50], [0, -50]]) + '" fill="#FFFFFF" opacity=".8"/><polygon points="' + pts(x, y, s, [[0, -50], [22, -50], [0, -24]]) + '" fill="#2F6F52" opacity=".35"/>' +
       '<g class="mss-twinkle">' + spark(x + 14 * s, y - 70 * s, 9 * s) + '</g><g class="mss-twinkle mss-d1">' + spark(x - 18 * s, y - 34 * s, 6 * s) + '</g>';
   }
   function pond(x, y, s) {
-    return '<ellipse cx="' + f1(x) + '" cy="' + f1(y - 8 * s) + '" rx="' + f1(84 * s) + '" ry="' + f1(22 * s) + '" fill="' + C.wood[1] + '" opacity=".35"/>' +
-      '<ellipse cx="' + f1(x) + '" cy="' + f1(y - 8 * s) + '" rx="' + f1(78 * s) + '" ry="' + f1(19 * s) + '" fill="' + url('water') + '"/>' +
-      '<ellipse cx="' + f1(x - 20 * s) + '" cy="' + f1(y - 13 * s) + '" rx="' + f1(30 * s) + '" ry="' + f1(4 * s) + '" fill="#FFFFFF" opacity=".45"/>' +
+    return '<ellipse cx="' + f1(x) + '" cy="' + f1(y - 8 * s) + '" rx="' + f1(84 * s) + '" ry="' + f1(22 * s) + '" fill="' + C.wood[1] + '" opacity=".3"/>' +
+      '<ellipse cx="' + f1(x) + '" cy="' + f1(y - 8 * s) + '" rx="' + f1(78 * s) + '" ry="' + f1(19 * s) + '" fill="' + url('water') + '" stroke="' + INK + '" stroke-width="' + f1(1 * s) + '" stroke-opacity=".35"/>' +
+      inkLine('M' + f1(x - 40 * s) + ' ' + f1(y - 12 * s) + ' q' + f1(10 * s) + ' ' + f1(-3 * s) + ' ' + f1(20 * s) + ' 0 M' + f1(x + 6 * s) + ' ' + f1(y - 4 * s) + ' q' + f1(10 * s) + ' ' + f1(-3 * s) + ' ' + f1(20 * s) + ' 0', 1 * s, 0.3) +
       '<ellipse class="mss-ripple" cx="' + f1(x + 10 * s) + '" cy="' + f1(y - 6 * s) + '" rx="' + f1(26 * s) + '" ry="' + f1(6 * s) + '" fill="none" stroke="#FFFFFF" stroke-width="' + f1(1.4 * s) + '"/>' +
       '<ellipse class="mss-ripple mss-d2" cx="' + f1(x + 10 * s) + '" cy="' + f1(y - 6 * s) + '" rx="' + f1(26 * s) + '" ry="' + f1(6 * s) + '" fill="none" stroke="#FFFFFF" stroke-width="' + f1(1.4 * s) + '"/>';
   }
-  function cloud(x, y, s) {
-    var out = '<g class="mss-drift"><ellipse cx="' + f1(x) + '" cy="' + f1(y + 20 * s) + '" rx="' + f1(60 * s) + '" ry="' + f1(8 * s) + '" fill="' + C.metal[2] + '" opacity=".35" filter="' + url('soft') + '"/>' +
-      [[-34, 6, 24], [-8, -10, 32], [24, -2, 28], [44, 10, 18], [6, 12, 26]].map(function (c) { return '<circle cx="' + f1(x + c[0] * s) + '" cy="' + f1(y + c[1] * s) + '" r="' + f1(c[2] * s) + '" fill="' + url('cloud') + '"/>'; }).join('') +
-      '<path d="M' + f1(x - 56 * s) + ' ' + f1(y + 18 * s) + ' L' + f1(x + 60 * s) + ' ' + f1(y + 18 * s) + '" stroke="' + C.metal[2] + '" stroke-width="' + f1(6 * s) + '" stroke-linecap="round" opacity=".5"/></g>';
-    for (var i = 0; i < 8; i++) out += '<line class="mss-rain mss-d' + (i % 4) + '" x1="' + f1(x + (-44 + i * 12) * s) + '" y1="' + f1(y + 28 * s) + '" x2="' + f1(x + (-48 + i * 12) * s) + '" y2="' + f1(y + 44 * s) + '" stroke="' + C.water[2] + '" stroke-width="' + f1(2 * s) + '" stroke-linecap="round"/>';
+  function cloud(x, y, s) {   // 癸 상서로운 구름(먹 윤곽 + 소용돌이 끝) + 가는 빗줄기
+    var b = function (q) { return f1(x + q[0] * s) + ' ' + f1(y + q[1] * s); };
+    var d = 'M' + b([-58, 16]) + ' C' + b([-66, 4]) + ' ' + b([-52, -10]) + ' ' + b([-38, -4]) + ' C' + b([-36, -26]) + ' ' + b([-10, -32]) + ' ' + b([-2, -16]) + ' C' + b([6, -36]) + ' ' + b([38, -32]) + ' ' + b([38, -10]) + ' C' + b([54, -16]) + ' ' + b([68, 0]) + ' ' + b([60, 16]) + ' Z';
+    var out = '<g class="mss-drift"><ellipse cx="' + f1(x) + '" cy="' + f1(y + 22 * s) + '" rx="' + f1(62 * s) + '" ry="' + f1(7 * s) + '" fill="' + C.metal[2] + '" opacity=".3" filter="' + url('soft') + '"/>' +
+      '<path d="' + d + '" fill="' + url('cloud') + '" stroke="' + INK + '" stroke-width="' + f1(1.6 * s) + '" stroke-linejoin="round" opacity=".97"/>' +
+      inkLine('M' + b([-38, -4]) + ' c' + f1(4 * s) + ' ' + f1(6 * s) + ' ' + f1(12 * s) + ' ' + f1(6 * s) + ' ' + f1(14 * s) + ' ' + f1(-2 * s) + ' c' + f1(1 * s) + ' ' + f1(-5 * s) + ' ' + f1(-5 * s) + ' ' + f1(-7 * s) + ' ' + f1(-7 * s) + ' ' + f1(-3 * s), 1.3 * s, 0.6) +
+      inkLine('M' + b([-2, -16]) + ' c' + f1(3 * s) + ' ' + f1(6 * s) + ' ' + f1(12 * s) + ' ' + f1(7 * s) + ' ' + f1(15 * s) + ' 0', 1.2 * s, 0.5) +
+      inkLine('M' + b([38, -10]) + ' c' + f1(-2 * s) + ' ' + f1(6 * s) + ' ' + f1(4 * s) + ' ' + f1(10 * s) + ' ' + f1(10 * s) + ' ' + f1(8 * s), 1.2 * s, 0.5) +
+      inkLine('M' + b([-58, 16]) + ' C' + b([-74, 18]) + ' ' + b([-80, 6]) + ' ' + b([-72, 2]) + ' C' + b([-66, 0]) + ' ' + b([-64, 8]) + ' ' + b([-69, 9]), 1.4 * s, 0.6) + '</g>';
+    for (var i = 0; i < 8; i++) out += '<line class="mss-rain mss-d' + (i % 4) + '" x1="' + f1(x + (-44 + i * 12) * s) + '" y1="' + f1(y + 26 * s) + '" x2="' + f1(x + (-48 + i * 12) * s) + '" y2="' + f1(y + 44 * s) + '" stroke="' + C.water[1] + '" stroke-width="' + f1(1.4 * s) + '" stroke-linecap="round" opacity=".8"/>';
     return out;
   }
   function ripples(x, y, s) {   // 壬 주인공: 큰 강 한가운데의 물결과 반짝임
@@ -208,13 +242,28 @@
     return { tod: tod, hourB: hb_, sc: sc, A: A, spec: s, R: R, bands: R.map(amtBand), rnd: rnd, d: sc.dEl, mainSt: mainSt, tb: tb, hb: hb, snow: snow, items: items, need: need, needAbsent: need != null && sc.absent.indexOf(need) >= 0, isYong: sc.yong.length > 0, absent: sc.absent, seasonKey: sc.seasonKey };
   }
 
-  // 부드러운 능선(씨앗 고정 사인 합)
-  function ridgePath(base, amp, rnd, bottom) {
-    var p1 = rnd() * 6, p2 = rnd() * 6, f1_ = 0.008 + rnd() * 0.006, f2_ = 0.021 + rnd() * 0.01, pts_ = [];
-    for (var x = -20; x <= W + 20; x += 20) pts_.push([x, base - amp * (0.55 + 0.3 * Math.sin(x * f1_ + p1) + 0.15 * Math.sin(x * f2_ + p2))]);
-    var d = 'M' + pts_[0][0] + ' ' + f1(pts_[0][1]);
-    for (var i = 1; i < pts_.length; i++) { var a = pts_[i - 1], b = pts_[i]; d += ' Q' + a[0] + ' ' + f1(a[1]) + ' ' + f1((a[0] + b[0]) / 2) + ' ' + f1((a[1] + b[1]) / 2); }
-    return d + ' L' + (W + 20) + ' ' + bottom + ' L-20 ' + bottom + ' Z';
+  // 산수화 겹 봉우리: 둥글고 가파른 봉우리 여럿(봉우리끼리는 골짜기), 아래로 갈수록 안개에 녹음. side=true 면 가운데를 비운 양옆 봉우리
+  function peakLayer(rnd, base, hmax, n, side) {
+    var pk = [], ph = rnd() * 6, i;
+    for (i = 0; i < n; i++) {
+      var c = side ? (i % 2 ? 480 + rnd() * 180 : -40 + rnd() * 190) : -40 + (i + 0.2 + rnd() * 0.6) * (W + 80) / n;
+      pk.push([c, 34 + rnd() * 52, hmax * (0.5 + rnd() * 0.5)]);
+    }
+    var P_ = [];
+    for (var x = -20; x <= W + 20; x += 6) {
+      var y = 0; pk.forEach(function (p) { var t = (x - p[0]) / p[1]; if (t > -1 && t < 1) { var v = p[2] * Math.pow(1 - t * t, 1.4); if (v > y) y = v; } });
+      P_.push([x, base - Math.max(0, y + (y > 2 ? 1.6 * Math.sin(x * 0.19 + ph) : 0))]);
+    }
+    var d = 'M' + P_[0][0] + ' ' + f1(P_[0][1]);
+    for (i = 1; i < P_.length; i++) { var a = P_[i - 1], b = P_[i]; d += ' Q' + a[0] + ' ' + f1(a[1]) + ' ' + f1((a[0] + b[0]) / 2) + ' ' + f1((a[1] + b[1]) / 2); }
+    return { top: d, fill: d + ' L' + (W + 20) + ' ' + (base + 14) + ' L-20 ' + (base + 14) + ' Z', pts: P_, base: base };
+  }
+  function peaksSvg(L, k, col, inkOp, cun) {   // 봉우리 한 겹: 색(위 진하고 아래 안개) + 먹 능선 + 준법
+    var gid = id('pk' + k), top = L.base - 130;
+    var out = '<defs><linearGradient id="' + gid + '" gradientUnits="userSpaceOnUse" x1="0" y1="' + top + '" x2="0" y2="' + (L.base + 14) + '"><stop offset="0" stop-color="' + col + '"/><stop offset=".62" stop-color="' + col + '" stop-opacity=".85"/><stop offset="1" stop-color="' + col + '" stop-opacity="0"/></linearGradient></defs>';
+    out += '<path d="' + L.fill + '" fill="url(#' + gid + ')"/>' + inkLine(L.top, 1.3, inkOp);
+    if (cun) L.pts.forEach(function (p, i) { if (i % 3 || L.base - p[1] < 14) return; var hh = L.base - p[1]; out += inkLine('M' + p[0] + ' ' + f1(p[1] + 3) + ' q' + (i % 2 ? -3 : 3) + ' ' + f1(hh * 0.2) + ' ' + (i % 2 ? -1 : 1) + ' ' + f1(Math.min(26, hh * 0.45)), 1, cun); });
+    return out;
   }
   // 원근 강: 지평선에서 좁게 시작해 앞으로 오며 넓어지는 띠
   function riverShape(P) {
@@ -227,46 +276,55 @@
       var len = Math.sqrt(dx * dx + dy * dy) || 1, nx = -dy / len, ny = dx / len, w = (w0 + (w1 - w0) * t * t) / 2;
       L.push([x + nx * w, y + ny * w * 0.45]); Rt.push([x - nx * w, y - ny * w * 0.45]); mid.push([x, y]);
     }
-    var poly = 'M' + L.map(function (q) { return f1(q[0]) + ' ' + f1(q[1]); }).join(' L') + ' L' + Rt.reverse().map(function (q) { return f1(q[0]) + ' ' + f1(q[1]); }).join(' L') + ' Z';
+    var sideL = 'M' + L.map(function (q) { return f1(q[0]) + ' ' + f1(q[1]); }).join(' L'), sideR = 'M' + Rt.map(function (q) { return f1(q[0]) + ' ' + f1(q[1]); }).join(' L');
+    var poly = sideL + ' L' + Rt.slice().reverse().map(function (q) { return f1(q[0]) + ' ' + f1(q[1]); }).join(' L') + ' Z';
     var line = 'M' + mid.map(function (q) { return f1(q[0]) + ' ' + f1(q[1]); }).join(' L');
-    return { poly: poly, line: line, w1: w1 };
+    return { poly: poly, line: line, w1: w1, banks: sideL + ' ' + sideR };
   }
 
   // ── 배경: 오행 비율 = 양 ──
   function background(P) {
     var S = SEASON[P.seasonKey], out = '', R = P.R, b = P.bands, rnd = P.rnd;
-    out += '<rect width="' + W + '" height="' + (HZ + 30) + '" fill="' + url('sky') + '"/>';
-    if (R[1] === 0) out += '<rect width="' + W + '" height="' + HZ + '" fill="#7D8590" opacity=".18"/>';   // 불이 없으면 볕이 약한 흐린 하늘
-    // 떠가는 구름 2~3
-    for (var k = 0; k < 3; k++) { var cx = 60 + k * 210 + rnd() * 60, cy = 30 + rnd() * 50; out += '<g class="mss-drift mss-d' + k + '" opacity=".75"><ellipse cx="' + f1(cx) + '" cy="' + f1(cy) + '" rx="' + f1(46 + rnd() * 20) + '" ry="10" fill="#FFFFFF" filter="' + url('soft') + '"/><ellipse cx="' + f1(cx + 14) + '" cy="' + f1(cy - 6) + '" rx="24" ry="9" fill="#FFFFFF" filter="' + url('soft') + '"/></g>'; }
-    // 화: 하늘의 해(주인공이 丙이면 주인공이, 용신이 화면 들어오는 해가 대신)
-    if (R[1] > 0 && P.mainSt !== 2 && P.need !== 1) out += '<g class="mss-bg-sun">' + sun(P.items.some(function (x) { return x.pos === 'hour' && isSky(x.stem); }) ? 360 : 440, 54, 0.32 + 0.12 * b[1], 'mss-spin') + '</g>';
-    var sunAt = P.mainSt === 2 ? [330, 82] : P.need === 1 ? [W - 46, 40] : R[1] > 0 ? [P.items.some(function (x) { return x.pos === 'hour' && isSky(x.stem); }) ? 360 : 440, 54] : null;
-    if (sunAt && P.tod !== 'night') for (var gr = 0; gr < 3; gr++) { var ang = 1.75 + gr * 0.32 - (sunAt[0] - 320) / 900, L2 = 420; out += '<polygon class="mss-ray mss-d' + gr + '" points="' + sunAt[0] + ',' + sunAt[1] + ' ' + f1(sunAt[0] + Math.cos(ang - 0.05) * L2) + ',' + f1(sunAt[1] + Math.sin(ang - 0.05) * L2) + ' ' + f1(sunAt[0] + Math.cos(ang + 0.05) * L2) + ',' + f1(sunAt[1] + Math.sin(ang + 0.05) * L2) + '" fill="#FFF3C4" opacity=".22"/>'; }
-    // 토: 겹 능선 3장(멀리 → 가까이) — 흙이 많을수록 높고 험하게
-    var amp = 10 + R[2] * 1.3;
-    var r0 = ridgePath(HZ - 18, amp * 1.15, rnd, HZ + 4), r1 = ridgePath(HZ - 6, amp * 0.85, rnd, HZ + 6);
-    out += '<g filter="' + url('far') + '"><path d="' + r0 + '" fill="' + S.ridge[0] + '"/>' + (P.snow ? '<path d="' + r0 + '" fill="#FFFFFF" opacity=".3"/>' : '') + '<path d="' + r1 + '" fill="' + S.ridge[1] + '"/></g>';
-    out += '<path d="' + ridgePath(HZ + 4, amp * 0.45, rnd, HZ + 10) + '" fill="' + S.ridge[2] + '"/>';
-    out += '<rect y="' + (HZ - 26) + '" width="' + W + '" height="40" fill="' + url('haze') + '" opacity=".55" transform="rotate(180 ' + (W / 2) + ' ' + (HZ - 6) + ')"/>';
-    // 땅
-    out += '<path d="M0 ' + (HZ + 8) + ' Q160 ' + (HZ + 2) + ' 320 ' + (HZ + 8) + ' T640 ' + (HZ + 6) + ' L640 ' + H + ' L0 ' + H + ' Z" fill="' + url('ground') + '"/>';
-    for (var g = 0; g < 26; g++) { var gx = rnd() * W, gy = HZ + 20 + rnd() * 140; out += '<path d="M' + f1(gx) + ' ' + f1(gy) + ' l-2 -6 M' + f1(gx + 3) + ' ' + f1(gy) + ' l1 -8 M' + f1(gx + 6) + ' ' + f1(gy) + ' l3 -5" stroke="' + (P.seasonKey === 3 ? '#B9C4CE' : S.g2) + '" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>'; }
+    out += '<rect width="' + W + '" height="' + H + '" fill="' + PAPER + '"/><rect width="' + W + '" height="' + (HZ + 30) + '" fill="' + url('sky') + '"/>';
+    if (R[1] === 0) out += '<rect width="' + W + '" height="' + HZ + '" fill="#8A8A84" opacity=".14"/>';   // 불이 없으면 볕이 약한 흐린 하늘
+    // 화: 하늘의 붉은 해(주인공이 丙이면 주인공이, 용신이 화면 들어오는 해가 대신) — 먼 봉우리 뒤로 걸린다
+    var hourSky = P.items.some(function (x) { return x.pos === 'hour' && isSky(x.stem); });
+    if (R[1] > 0 && P.mainSt !== 2 && P.need !== 1 && P.tod !== 'night') out += '<g class="mss-bg-sun">' + sun(hourSky ? 360 : 440, 70, 0.3 + 0.1 * b[1], 'mss-spin') + '</g>';
+    var sunAt = P.mainSt === 2 ? [330, 82] : P.need === 1 ? [W - 46, 40] : R[1] > 0 ? [hourSky ? 360 : 440, 70] : null;
+    if (sunAt && P.tod !== 'night') for (var gr = 0; gr < 3; gr++) { var ang = 1.75 + gr * 0.32 - (sunAt[0] - 320) / 900, L2 = 420; out += '<polygon class="mss-ray mss-d' + gr + '" points="' + sunAt[0] + ',' + sunAt[1] + ' ' + f1(sunAt[0] + Math.cos(ang - 0.05) * L2) + ',' + f1(sunAt[1] + Math.sin(ang - 0.05) * L2) + ' ' + f1(sunAt[0] + Math.cos(ang + 0.05) * L2) + ',' + f1(sunAt[1] + Math.sin(ang + 0.05) * L2) + '" fill="#FFF3D6" opacity=".2"/>'; }
+    // 하늘 운무(가로로 길게 흐르는 구름 띠)
+    for (var k = 0; k < 3; k++) { var cx = 70 + k * 210 + rnd() * 50, cy = 26 + rnd() * 40; out += '<g class="mss-drift mss-d' + k + '" opacity=".8"><ellipse cx="' + f1(cx) + '" cy="' + f1(cy) + '" rx="' + f1(70 + rnd() * 30) + '" ry="6" fill="#FFFDF7" filter="' + url('soft') + '"/><ellipse cx="' + f1(cx + 26) + '" cy="' + f1(cy - 5) + '" rx="30" ry="5" fill="#FFFDF7" filter="' + url('soft') + '"/></g>'; }
+    // 토: 겹 봉우리(삼원법) — 흙이 많을수록 높고 험하게. 먼 겹은 흐리고 옅게, 가까운 겹은 먹이 진하게
+    var hm = Math.min(120, 58 + R[2] * 1.1);
+    var L0 = peakLayer(rnd, HZ - 6, hm, 6, false), L1 = peakLayer(rnd, HZ + 12, hm * 0.62, 5, false), L2 = peakLayer(rnd, HZ + 34, 34 + R[2] * 0.4, 4, true);
+    out += '<g filter="' + url('far') + '" opacity=".85">' + peaksSvg(L0, 0, S.ridge[0], 0.18, 0) + (P.snow ? '<path d="' + L0.fill + '" fill="#FFFFFF" opacity=".25"/>' : '') + '</g>';
+    out += '<ellipse class="mss-mist" cx="' + (W / 2) + '" cy="' + (HZ - 14) + '" rx="' + (W * 0.62) + '" ry="12" fill="#FFFDF7" opacity=".75" filter="' + url('blur') + '"/>';
+    out += '<g filter="' + url('brush') + '">' + peaksSvg(L1, 1, S.ridge[1], 0.32, 0.16) + '</g>';
+    L1.pts.forEach(function (p, i) { if (i % 4 !== 1 || L1.base - p[1] < 10) return; out += '<ellipse cx="' + p[0] + '" cy="' + f1(p[1] + 2) + '" rx="3.4" ry="1.6" fill="' + INK + '" opacity=".38"/><ellipse cx="' + (p[0] + 4) + '" cy="' + f1(p[1] + 5) + '" rx="2.6" ry="1.3" fill="' + INK + '" opacity=".3"/>'; });   // 능선 위 먹점 숲(점경)
+    out += '<ellipse class="mss-mist mss-d2" cx="' + (W / 2) + '" cy="' + (HZ + 10) + '" rx="' + (W * 0.7) + '" ry="12" fill="#FFFDF7" opacity=".7" filter="' + url('blur') + '"/>';
+    // 땅: 한지 위 옅은 채색 + 마른 붓 결
+    out += '<path d="M0 ' + (HZ + 14) + ' Q160 ' + (HZ + 8) + ' 320 ' + (HZ + 14) + ' T640 ' + (HZ + 12) + ' L640 ' + H + ' L0 ' + H + ' Z" fill="' + url('ground') + '"/>';
+    for (var g = 0; g < 9; g++) { var wy = HZ + 34 + g * 15 + rnd() * 8, wx = rnd() * 420; out += '<path d="M' + f1(wx) + ' ' + f1(wy) + ' q' + f1(80 + rnd() * 60) + ' ' + f1(-3) + ' ' + f1(180 + rnd() * 80) + ' 1" fill="none" stroke="' + INK + '" stroke-width="' + f1(4 + rnd() * 5) + '" stroke-linecap="round" opacity=".05" filter="' + url('wash') + '"/>'; }
+    out += '<g filter="' + url('brush') + '">' + peaksSvg(L2, 2, S.ridge[2], 0.5, 0.3) + '</g>';
+    for (var gt = 0; gt < 22; gt++) { var gx = rnd() * W, gy = HZ + 40 + rnd() * 124; out += inkLine('M' + f1(gx) + ' ' + f1(gy) + ' q-1 -4 -3 -7 M' + f1(gx + 3) + ' ' + f1(gy) + ' q0 -5 1 -9 M' + f1(gx + 6) + ' ' + f1(gy) + ' q2 -3 4 -5', 1, P.seasonKey === 3 ? 0.22 : 0.3); }
     // 목: 지평선 숲(그루 수·크기 = 목 비율)
     var nT = [0, 2, 4, 7, 11][b[0]];
-    for (var t = 0; t < nT; t++) { var tx = 20 + rnd() * 600, ts = 0.14 + 0.04 * b[0] + rnd() * 0.08; out += '<g class="mss-sway mss-d' + (t % 3) + '">' + pine(tx, HZ + 8, ts, P.snow, true) + '</g>'; }
-    // 수: 원근 강(폭 = 수 비율)
+    for (var t = 0; t < nT; t++) { var tx = 20 + rnd() * 600, ts = 0.14 + 0.04 * b[0] + rnd() * 0.08; out += '<g class="mss-sway mss-d' + (t % 3) + '">' + pine(tx, HZ + 14, ts, P.snow, true) + '</g>'; }
+    // 수: 원근 강(폭 = 수 비율) — 옅은 석청에 먹 물결
     if (R[4] > 0) {
       var rv = riverShape(P);
-      out += '<g class="mss-river"><path d="' + rv.poly + '" fill="' + C.water[3] + '" opacity=".6" transform="translate(0 3)"/><path d="' + rv.poly + '" fill="' + url('water') + '"/>' +
-        '<path class="mss-flow" d="' + rv.line + '" fill="none" stroke="#FFFFFF" stroke-width="' + f1(Math.max(1.4, rv.w1 * 0.05)) + '" stroke-dasharray="4 26" stroke-linecap="round" opacity=".75"/>' +
-        '<path class="mss-flow mss-d2" d="' + rv.line + '" fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-dasharray="2 40" stroke-linecap="round" opacity=".6" transform="translate(' + f1(rv.w1 * 0.18) + ' 2)"/>';
+      out += '<g class="mss-river"><path d="' + rv.poly + '" fill="' + url('water') + '" opacity=".92"/>' + inkLine(rv.banks, 1.3, 0.4) +
+        '<path class="mss-flow" d="' + rv.line + '" fill="none" stroke="#FFFFFF" stroke-width="' + f1(Math.max(1.4, rv.w1 * 0.05)) + '" stroke-dasharray="6 30" stroke-linecap="round" opacity=".7"/>' +
+        '<path class="mss-flow mss-d2" d="' + rv.line + '" fill="none" stroke="' + INK + '" stroke-width="1" stroke-dasharray="8 34" stroke-linecap="round" opacity=".3" transform="translate(' + f1(rv.w1 * 0.16) + ' 2)"/>';
       if (P.tb === 'C') out += '<path d="' + rv.poly + '" fill="#F3F7FA" opacity="' + (P.mainSt === 8 ? 0.25 : 0.55) + '"/>';   // 얼음
       out += '</g>';
     }
     // 금: 바위(수 = 금 비율)
     var nR = [0, 1, 2, 3, 5][b[3]];
     for (var r = 0; r < nR; r++) { var rx = 40 + rnd() * 560, rY = 236 + rnd() * 104, rs = 0.16 + rnd() * 0.12; if (Math.abs(rx - 330) < 90 && rY > 250) rx += 170; out += ore(Math.min(620, rx), Math.min(352, rY), rs); }
+    // 앞 언덕(양 모서리, 그림의 틀이 되는 짙은 먹 언덕)
+    out += '<g filter="' + url('brush') + '" opacity=".78"><path d="M-10 ' + H + ' L-10 318 C30 306 90 312 140 ' + (H - 8) + ' L150 ' + H + ' Z" fill="' + url('fgL') + '"/><path d="M' + (W + 10) + ' ' + H + ' L' + (W + 10) + ' 324 C' + (W - 40) + ' 314 ' + (W - 100) + ' 322 ' + (W - 150) + ' ' + H + ' Z" fill="' + url('fgL') + '"/>' +
+      inkLine('M-10 318 C30 306 90 312 140 ' + (H - 8), 1.8, 0.55) + inkLine('M' + (W + 10) + ' 324 C' + (W - 40) + ' 314 ' + (W - 100) + ' 322 ' + (W - 150) + ' ' + H, 1.8, 0.55) + '</g>';
     return out;
   }
   // ── 조후: 날씨 ──
@@ -288,8 +346,9 @@
   function timeLight(P) {   // 시지가 정하는 하루의 빛 — 원국 판정과 무관한 분위기
     var out = '';
     if (P.tod === 'night') {
-      out += '<rect width="' + W + '" height="' + (HZ + 24) + '" fill="#13214A" opacity=".5"/><rect y="' + (HZ + 24) + '" width="' + W + '" height="' + (H - HZ - 24) + '" fill="#13214A" opacity=".3"/>';
-      if (P.mainSt !== 2) out += '<circle cx="286" cy="34" r="30" fill="' + url('glowW') + '" opacity=".55"/><circle cx="286" cy="34" r="13" fill="#FFF8DC"/><circle cx="292" cy="30" r="11.5" fill="#2A3A66" opacity=".85"/>';   // 초승달
+      out += '<rect width="' + W + '" height="' + (HZ + 24) + '" fill="#1C2742" opacity=".5"/><rect y="' + (HZ + 24) + '" width="' + W + '" height="' + (H - HZ - 24) + '" fill="#1C2742" opacity=".34"/>';
+      if (P.mainSt !== 2) out += '<circle cx="286" cy="38" r="' + (34 + 9 * P.bands[1]) + '" fill="' + url('glowW') + '" opacity=".5"/>' + (P.R[1] > 0 ? '<circle class="mss-glow" cx="286" cy="38" r="' + (20 + 4 * P.bands[1]) + '" fill="none" stroke="' + C.fire[3] + '" stroke-width="' + (1 + P.bands[1] * 0.6) + '" opacity=".55"/>' : '') + '<circle cx="286" cy="38" r="15" fill="#FBF6E6"/><circle cx="281" cy="35" r="3.2" fill="#D9D2BE" opacity=".6"/><circle cx="291" cy="42" r="2.2" fill="#D9D2BE" opacity=".5"/>' +
+        '<ellipse class="mss-drift" cx="300" cy="44" rx="46" ry="4" fill="#C9CEDA" opacity=".55" filter="' + url('soft') + '"/>';   // 흰 보름달과 그 앞을 지나는 구름 띠
       for (var i = 0; i < 18; i++) out += '<g class="mss-twinkle mss-d' + (i % 4) + '">' + spark(f1(130 + (i * 53) % 480), f1(14 + (i * 37) % 120), i % 3 ? 2.6 : 4) + '</g>';
     }
     else if (P.tod === 'dawn') out += '<rect width="' + W + '" height="' + (HZ + 20) + '" fill="' + url('dawn') + '"/>';
@@ -320,7 +379,8 @@
         '<g class="mss-enter-tr">' + sun(W - 46, 40, 0.42 + 0.08 * P.bands[1], 'mss-spin') + '</g>'; tx = W - 80; ty = 118;
     } else if (e === 4) {
       var wp = 'M' + (W + 10) + ' 206 C560 214 480 ' + f1(a[1] + 40) + ' ' + f1(a[0] + 40) + ' ' + f1(a[1] + 26);
-      out = '<path d="' + wp + '" fill="none" stroke="' + C.water[3] + '" stroke-width="14" stroke-linecap="round" opacity=".7"/><path d="' + wp + '" fill="none" stroke="' + C.water[2] + '" stroke-width="8" stroke-linecap="round"/><path class="mss-flow" d="' + wp + '" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-dasharray="5 14" stroke-linecap="round"/>' +
+      out = '<path d="' + wp + '" fill="none" stroke="' + INK + '" stroke-width="13" stroke-linecap="round" opacity=".38"/><path d="' + wp + '" fill="none" stroke="' + C.water[3] + '" stroke-width="10.4" stroke-linecap="round"/><path d="' + wp + '" fill="none" stroke="' + C.water[2] + '" stroke-width="4" stroke-linecap="round" opacity=".55" transform="translate(0 1.5)"/>' +
+        '<path class="mss-flow" d="' + wp + '" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-dasharray="4 20" stroke-linecap="round" opacity=".9"/><path class="mss-flow mss-d2" d="' + wp + '" fill="none" stroke="' + INK + '" stroke-width=".9" stroke-dasharray="6 26" stroke-linecap="round" opacity=".35" transform="translate(0 -2.5)"/>' +
         '<g class="mss-enter-r">' + cloud(W - 70, 64, 0.48) + '</g>'; tx = W - 70; ty = 128;
     } else if (e === 0) {
       out = '<g class="mss-grow">' + pine(a[0] + 104, main.y + 4, 0.55, false) + '</g>' +
@@ -331,8 +391,10 @@
       out = '<g class="mss-roll">' + ore(a[0] + 118, main.y + 8, 0.44) + '</g>'; tx = a[0] + 124; ty = main.y - 54;
     }
     var lab = (ab ? '멀리서 오는 ' : '들어오는 ') + NEED_WORD[e] + '(' + EL_HJ[e] + ')';
-    var lw = lab.length * 12 + 20, lx = Math.max(6, Math.min(W - lw - 6, tx - lw / 2));
-    out += '<g class="mss-tag"><rect x="' + f1(lx) + '" y="' + f1(ty - 12) + '" width="' + lw + '" height="24" rx="12" fill="#FFFFFF" stroke="' + EL_COL[e] + '" stroke-width="1.4" opacity=".95"/><circle cx="' + f1(lx + 12) + '" cy="' + f1(ty) + '" r="4" fill="' + EL_COL[e] + '"/><text x="' + f1(lx + lw / 2 + 5) + '" y="' + f1(ty + 4) + '" text-anchor="middle" font-size="12" font-weight="700" fill="' + EL_COL[e] + '">' + esc(lab) + '</text></g>';
+    var lw = lab.length * 12 + 26, lx = Math.max(12, Math.min(W - lw - 12, tx - lw / 2));   // 한지 쪽지 + 오행 색 도장
+    out += '<g class="mss-tag"><rect x="' + f1(lx + 1.5) + '" y="' + f1(ty - 10.5) + '" width="' + lw + '" height="24" rx="2" fill="' + INK + '" opacity=".16" filter="' + url('soft') + '"/><rect x="' + f1(lx) + '" y="' + f1(ty - 12) + '" width="' + lw + '" height="24" rx="2" fill="#FBF6EA" stroke="' + INK + '" stroke-width=".8" stroke-opacity=".5"/>' +
+      '<rect x="' + f1(lx + 5) + '" y="' + f1(ty - 7) + '" width="14" height="14" rx="1.5" fill="' + EL_COL[e] + '"/><text x="' + f1(lx + 12) + '" y="' + f1(ty + 4) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#FFF8EC">' + EL_HJ[e] + '</text>' +
+      '<text x="' + f1(lx + 24 + (lw - 28) / 2) + '" y="' + f1(ty + 4.5) + '" text-anchor="middle" font-size="12.5" font-weight="700" fill="' + INK + '">' + esc(lab) + '</text></g>';
     return '<g class="' + cls + '">' + out + '</g>';
   }
   // ── 합·충·형 ──
@@ -345,25 +407,28 @@
       var d = 'M' + f1(a[0]) + ' ' + f1(a[1]) + ' Q' + f1(mx) + ' ' + f1(my) + ' ' + f1(b[0]) + ' ' + f1(b[1]), pid = id('p' + i);
       if (r.t === 'bond') {
         var col = r.el != null ? EL_COL[r.el] : '#B98A2E';
-        out += '<path d="' + d + '" fill="none" stroke="#FFFFFF" stroke-width="5" opacity=".5" stroke-linecap="round"/><path id="' + pid + '" d="' + d + '" fill="none" stroke="' + col + '" stroke-width="2" stroke-dasharray="5 6" stroke-linecap="round" opacity=".85"/>' +
+        out += '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="12" opacity=".14" stroke-linecap="round" filter="' + url('wash') + '"/><path d="' + d + '" fill="none" stroke="#FFFDF7" stroke-width="4" opacity=".55" stroke-linecap="round"/>' +
+          '<path id="' + pid + '" d="' + d + '" fill="none" stroke="' + col + '" stroke-width="1.4" stroke-linecap="round" opacity=".75"/><path class="mss-qi" d="' + d + '" fill="none" stroke="#FFFDF7" stroke-width="2.4" stroke-dasharray="3 16" stroke-linecap="round" opacity=".9"/>' +
           '<circle r="7" fill="' + url('glowW') + '"><animateMotion dur="3.2s" repeatCount="indefinite" keyPoints="0;1;0" keyTimes="0;.5;1" calcMode="linear"><mpath href="#' + pid + '"/></animateMotion></circle>' +
           '<circle r="3.6" fill="' + col + '"><animateMotion dur="3.2s" repeatCount="indefinite" keyPoints="0;1;0" keyTimes="0;.5;1" calcMode="linear"><mpath href="#' + pid + '"/></animateMotion></circle>';
         its.forEach(function (it, j) { if (!moves[it.pos]) moves[it.pos] = (it.x < (j ? its[0] : its[1]).x) ? 'mss-pull-r' : 'mss-pull-l'; });
       } else if (r.t === 'clash') {
-        out += '<path d="' + d + '" fill="none" stroke="#B3261E" stroke-width="1.6" stroke-dasharray="10 4" opacity=".55"/>';
-        var sx = (a[0] + b[0]) / 2, sy = (a[1] + b[1]) / 2 - 20;
-        out += '<g class="mss-spark"><circle cx="' + f1(sx) + '" cy="' + f1(sy) + '" r="18" fill="' + url('glow') + '"/><polygon points="' + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (k) { var rr = k % 2 ? 5 : 15, an = k * Math.PI / 5; return f1(sx + Math.cos(an) * rr) + ',' + f1(sy + Math.sin(an) * rr); }).join(' ') + '" fill="#E0533A"/><circle cx="' + f1(sx) + '" cy="' + f1(sy) + '" r="3.5" fill="#FFF4D6"/></g>';
+        out += '<path d="' + d + '" fill="none" stroke="' + SEAL + '" stroke-width="1.5" stroke-dasharray="14 5 3 5" stroke-linecap="round" opacity=".6"/>';
+        var sx = (a[0] + b[0]) / 2, sy = (a[1] + b[1]) / 2 - 20;   // 부딪히는 자리: 주사 먹 튐(불규칙한 방울 + 튀는 점)
+        out += '<g class="mss-spark"><circle cx="' + f1(sx) + '" cy="' + f1(sy) + '" r="20" fill="' + url('glow') + '"/><polygon points="' + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(function (k) { var rr = k % 2 ? 5 + (k % 3) : 12 + (k % 4) * 2, an = k * Math.PI / 6; return f1(sx + Math.cos(an) * rr) + ',' + f1(sy + Math.sin(an) * rr); }).join(' ') + '" fill="' + SEAL + '" stroke="' + INK + '" stroke-width=".8" stroke-linejoin="round"/>' +
+          [[18, -6, 2.2], [-17, 8, 1.8], [10, 16, 1.5], [-12, -15, 1.6], [22, 9, 1.2]].map(function (q) { return '<circle cx="' + f1(sx + q[0]) + '" cy="' + f1(sy + q[1]) + '" r="' + q[2] + '" fill="' + SEAL + '"/>'; }).join('') + '<circle cx="' + f1(sx) + '" cy="' + f1(sy) + '" r="3.2" fill="#FFF4D6"/></g>';
         its.forEach(function (it) { moves[it.pos] = 'mss-shake'; });
       } else {
         if (sameClash(P, r)) return;   // 같은 두 글자의 충이 이미 그려지면 형은 생략
-        out += '<path d="' + d + '" fill="none" stroke="#8E3A5C" stroke-width="2" stroke-dasharray="1 5" stroke-linecap="round" opacity=".75"/>';
+        out += '<path d="' + d + '" fill="none" stroke="#7A3552" stroke-width="2.2" stroke-dasharray=".5 6" stroke-linecap="round" opacity=".7"/>';
         its.forEach(function (it) { if (!moves[it.pos]) moves[it.pos] = 'mss-tense'; });
       }
     });
     return { svg: out, moves: moves };
   }
 
-  var CSS = '.mss{display:block;width:100%;height:auto;border-radius:16px;box-shadow:0 6px 22px rgba(40,34,20,.14)}' +
+  var CSS = '.mss{display:block;width:100%;height:auto;border-radius:16px;box-shadow:0 6px 22px rgba(40,34,20,.14);background:' + PAPER + '}.mss text{font-family:' + SERIF.replace(/'/g, '"') + '}' +
+    '.mss .mss-qi{animation:mssQi 2.4s linear infinite}@keyframes mssQi{to{stroke-dashoffset:-38}}' +
     '.mss [class*="mss-"]{transform-box:fill-box}' +
     '.mss .mss-sway{transform-origin:50% 100%;animation:mssSway 5.5s ease-in-out infinite}' +
     '.mss .mss-spin{transform-origin:50% 50%;animation:mssSpin 60s linear infinite}' +
@@ -425,18 +490,23 @@
       out += '<g class="mss-it mss-' + it.pos + (it.main ? ' mss-main' : '') + (mv ? ' ' + mv : '') + '" data-pos="' + it.pos + '" data-stem="' + it.stem + '">' + inner + '</g></g>';
       var an = anchor(it), ly = isSky(it.stem) ? an[1] + (it.main ? 58 : 36) * (it.main ? 1 : it.s * 1.4) : it.y + 14;
       ly = Math.min(H - 26, ly);
-      var lt = it.main ? '나 · ' + STEM_HJ[it.stem] : POS_KO[it.pos] + ' ' + STEM_HJ[it.stem];
-      var lw = lt.length * (it.main ? 13 : 11) + 18, hh = it.main ? 23 : 19;
-      labels += '<g class="mss-lab"><rect x="' + f1(it.x - lw / 2) + '" y="' + f1(ly + 1.5) + '" width="' + lw + '" height="' + hh + '" rx="' + (hh / 2) + '" fill="#1E1E1A" opacity=".18" filter="' + url('soft') + '"/><rect x="' + f1(it.x - lw / 2) + '" y="' + f1(ly) + '" width="' + lw + '" height="' + hh + '" rx="' + (hh / 2) + '" fill="' + (it.main ? '#2A2722' : '#FFFFFF') + '" opacity="' + (it.main ? 0.9 : 0.88) + '"/><text x="' + f1(it.x) + '" y="' + f1(ly + (it.main ? 15.5 : 13.5)) + '" text-anchor="middle" font-size="' + (it.main ? 13 : 11) + '" font-weight="700" fill="' + (it.main ? '#FFF6E2' : '#3E3A33') + '">' + esc(lt) + '</text></g>';
+      // 낙관(붉은 도장) 이름표: 도장 안에 천간 한 글자, 옆에 먹 글씨 자리 이름
+      var sq = it.main ? 24 : 18, cap = it.main ? '나 · ' + STEM_HJ[it.stem] : POS_KO[it.pos] + '간', cw = cap.length * (it.main ? 12.5 : 10.5) + 8, tw = sq + 4 + cw, lx0 = Math.max(10, Math.min(W - tw - 10, it.x - tw / 2));
+      labels += '<g class="mss-lab"><rect x="' + f1(lx0 - 3) + '" y="' + f1(ly - 2) + '" width="' + f1(tw + 8) + '" height="' + (sq + 4) + '" rx="3" fill="#FBF6EA" opacity="' + (it.main ? 0.9 : 0.78) + '"/>' +
+        '<rect x="' + f1(lx0) + '" y="' + f1(ly) + '" width="' + sq + '" height="' + sq + '" rx="2" fill="' + SEAL + '" stroke="#8E2419" stroke-width="1"/><rect x="' + f1(lx0 + 2) + '" y="' + f1(ly + 2) + '" width="' + (sq - 4) + '" height="' + (sq - 4) + '" rx="1" fill="none" stroke="#F8E6D6" stroke-width=".7" opacity=".7"/>' +
+        '<text x="' + f1(lx0 + sq / 2) + '" y="' + f1(ly + sq * 0.74) + '" text-anchor="middle" font-size="' + (it.main ? 16 : 12) + '" font-weight="700" fill="#FFF6EA">' + STEM_HJ[it.stem] + '</text>' +
+        '<text x="' + f1(lx0 + sq + 5) + '" y="' + f1(ly + sq * 0.72) + '" font-size="' + (it.main ? 13.5 : 11) + '" font-weight="700" fill="' + INK + '">' + esc(cap) + '</text></g>';
     });
     out += '<g class="mss-rel mss-intro-f">' + R.svg + '</g>';
     out += '<g class="mss-fx">' + weather(P) + drift(P) + motes(P) + '</g>' + timeLight(P) + incoming(P, main) + '<g class="mss-labs">' + labels + '</g>';
     // 없는 오행: 점선 빈자리
     P.absent.forEach(function (e, i) {
       var x = 18 + i * 66, y = 336;
-      out += '<g class="mss-absent" data-el="' + e + '"><rect x="' + (x - 4) + '" y="' + (y - 14) + '" width="60" height="28" rx="14" fill="#FFFFFF" opacity=".7"/><circle cx="' + (x + 10) + '" cy="' + y + '" r="9" fill="none" stroke="' + EL_COL[e] + '" stroke-width="1.5" stroke-dasharray="3 3"/><text x="' + (x + 10) + '" y="' + (y + 4) + '" text-anchor="middle" font-size="11" fill="' + EL_COL[e] + '">' + EL_HJ[e] + '</text><text x="' + (x + 24) + '" y="' + (y + 4) + '" font-size="11" fill="#5F5E5A">없음</text></g>';
+      out += '<g class="mss-absent" data-el="' + e + '"><rect x="' + (x - 4) + '" y="' + (y - 14) + '" width="60" height="28" rx="2" fill="#FBF6EA" stroke="' + INK + '" stroke-width=".7" stroke-opacity=".35" opacity=".9"/><circle cx="' + (x + 10) + '" cy="' + y + '" r="9" fill="none" stroke="' + EL_COL[e] + '" stroke-width="1.5" stroke-dasharray="3 3"/><text x="' + (x + 10) + '" y="' + (y + 4) + '" text-anchor="middle" font-size="11" font-weight="700" fill="' + EL_COL[e] + '">' + EL_HJ[e] + '</text><text x="' + (x + 24) + '" y="' + (y + 4) + '" font-size="11" fill="' + INK + '">없음</text></g>';
     });
-    out += '<rect width="' + W + '" height="' + H + '" fill="' + url('vig') + '" pointer-events="none"/><rect width="' + W + '" height="' + H + '" filter="' + url('grain') + '" opacity=".35" pointer-events="none"/>';
+    // 한지 마감: 따뜻한 한 겹 + 섬유 결 + 가장자리 그늘 + 족자 테두리
+    out += '<g pointer-events="none"><rect width="' + W + '" height="' + H + '" fill="#F0DFBC" opacity=".1"/><rect width="' + W + '" height="' + H + '" filter="' + url('fiber') + '" opacity=".22"/><rect width="' + W + '" height="' + H + '" fill="' + url('vig') + '"/><rect width="' + W + '" height="' + H + '" filter="' + url('grain') + '" opacity=".4"/>' +
+      '<rect x="5" y="5" width="' + (W - 10) + '" height="' + (H - 10) + '" rx="11" fill="none" stroke="#FBF3E2" stroke-width="3" opacity=".75"/><rect x="8.5" y="8.5" width="' + (W - 17) + '" height="' + (H - 17) + '" rx="8" fill="none" stroke="' + INK + '" stroke-width=".8" opacity=".3"/></g>';
     return out + '</svg>';
   }
 
@@ -455,7 +525,7 @@
     out.push({ k: '주인공', t: '가운데 ' + main.obj.short + ' = 일간 ' + STEM_HJ[main.stem] + EL_KO[main.el] + '. 크기는 ' + EL_KO[main.el] + ' 기운 ' + P.R[main.el] + '%를 따라요.' });
     out.push({ k: '계절·빛', t: '하늘과 땅 색 = 월지 ' + BR_HJ[mB] + '(' + SEASON[P.seasonKey].name + ')' + (air || wet ? '. 날씨 = 조후 ' + [air, wet].filter(Boolean).join(' · ') : '') + '.' });
     if (P.hourB != null) out.push({ k: '하루의 빛', t: '시지 ' + BR_HJ[P.hourB] + ' = ' + { night: '밤(별빛)', dawn: '새벽(분홍 지평선)', dusk: '해 질 무렵(노을)', day: '낮' }[P.tod] + '. 판정과는 상관없는 분위기예요.' });
-    var amt = ['지평선 숲 그루 수', '하늘의 해 크기', '뒤 능선 높이', '바위 수', '강 폭'];
+    var amt = ['지평선 숲 그루 수', P.tod === 'night' && P.mainSt !== 2 && P.need !== 1 ? '달무리 크기' : '하늘의 해 크기', '뒤 능선 높이', '바위 수', '강 폭'];
     out.push({ k: '오행의 양', t: [0, 1, 2, 3, 4].map(function (e) { return amt[e] + ' = ' + EL_KO[e] + ' ' + P.R[e] + '%'; }).join(' · ') + '.' });
     var others = P.items.filter(function (x) { return !x.main; });
     if (others.length) out.push({ k: '다른 천간', t: others.map(function (x) { return POS_KO[x.pos] + '간 ' + STEM_HJ[x.stem] + ' ' + MM.STEM_OBJ[x.stem].short; }).join(' · ') + ' (년은 왼쪽 멀리, 월은 뒤 가운데, 시는 오른쪽 앞).' });
