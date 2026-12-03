@@ -14,8 +14,9 @@ const read=p=>fs.readFileSync(p,'utf8');
  try {
  const page=await browser.newPage();await page.setContent('<main id="chapter"><section class="rd-sec" data-ch="0"><p>생성 대기 중인 본문</p></section><section class="rd-sec" data-ch="1"><p>다음 장의 본문</p></section></main>');
  await page.addScriptTag({content:read('report/v2/reader.js')});
- const result=await page.evaluate(()=>{let blocked=true;const reader=ReportV2.Reading.mount(document.querySelector('main'),{reduce:true,flow:{auto:false},canAdvance:()=>!blocked});reader.play();const waiting=reader.state();blocked=false;reader.measure();reader.readingReady();const ready=reader.state();reader.pause();reader.readingReady();const manual=reader.state();reader.destroy();return {waiting,ready,manual};});
- assert.equal(result.waiting,'PAUSED');assert.equal(result.ready,'PLAYING');assert.equal(result.manual,'PAUSED');
+ const result=await page.evaluate(()=>{let blocked=true;const reader=ReportV2.Reading.mount(document.querySelector('main'),{reduce:true,flow:{auto:false},canAdvance:()=>!blocked});const y0=scrollY;reader.play();const waiting=reader.state();blocked=false;reader.measure();reader.readingReady();const ready=reader.state();const ctl=!!document.querySelector('.rd-ctl'),on=document.body.classList.contains('rd-on'),moved=scrollY!==y0;reader.destroy();return {waiting,ready,ctl,on,moved};});
+ // 2026-12-04: 자동 스크롤 없음 — play() 해도 진행하지 않고, 하단 재생 컨트롤도 붙지 않는다
+ assert.notEqual(result.waiting,'PLAYING');assert.notEqual(result.ready,'PLAYING');assert.equal(result.ctl,false);assert.equal(result.on,false);assert.equal(result.moved,false);
  // Exercise the production panel planner and wrapper against the promoted character chapter.
  const src=read('report/v2/viewer.js');const fn=(name,next)=>src.slice(src.indexOf('  function '+name+'('),src.indexOf('  function '+next+'('));
  const html=await page.evaluate(({ch,planner,wrap,panel,panelHtml})=>{const S={pv:{},media:[{id:'panel-water-identity-M',type:'image',url:'/panel.webp',themeTags:['identity']}],sd:{gender:'M',dayMaster:{el:'water'}},bg:[]},R={Director:{pickMedia:(_,lib)=>lib[0]},Scenes:{panelThemes:()=>['identity']}};const themeOf=()=> 'identity',esc=s=>s,layoutOf=()=> 'TEXT',BG_BLACK=-1,BG_PH=-2,EL_COLOR={};eval(panel);eval(panelHtml);eval(wrap);eval(planner);planPanels({chapters:[ch]});const head=ch.scenes.find(s=>s.sceneType==='chapterIntro');return secWrap('<section class="reading-pending">대기</section>',head,ch,0);},{ch,planner:fn('planPanels','buildDoc'),wrap:src.slice(src.indexOf('  function secWrap('),src.indexOf('  // 패널:')),panel:fn('panelOf','panelHtml'),panelHtml:fn('panelHtml','layoutOf')});
@@ -25,6 +26,6 @@ const read=p=>fs.readFileSync(p,'utf8');
  vm.runInThisContext(read('report/v2/full-reading.js'));
  const realTimeout=global.setTimeout;global.setTimeout=(fn,ms,...args)=>realTimeout(fn,ms===90000?0:ms,...args);global.fetch=()=>new Promise(()=>{});
  try{const stalled={id:'timeout',scenes:[{body:'응답 본문도 도착하지 않는 요청이 무한히 대기하지 않는지 확인하기 위한 테스트 전용 충분한 길이의 문장입니다.'}]};let settled;const done=new Promise(ok=>settled=ok);ReportV2.FullReading.prepare({chapters:[stalled]}, {}, '',settled);ReportV2.FullReading.prioritize('timeout');await done;assert.equal(stalled.readingWarning,'server-timeout');assert(!stalled.scenes[0].body);}finally{global.setTimeout=realTimeout;}
- console.log('reader-media-recovery: inline character videos, pending panel DOM, automatic recovery and manual pause PASS');
+ console.log('reader-media-recovery: inline character videos, pending panel DOM, no auto-scroll controller PASS');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

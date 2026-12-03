@@ -8,6 +8,7 @@
 (function (root) {
   var R = root.ReportV2 = root.ReportV2 || {};
   var DEFAULTS = { auto: true, startDelay: 1.5, stopAtChoice: true, readSpeed: 6.5, bgMotion: 1, playbackRate: 1 };
+  var NO_AUTO = true;   // 자동 스크롤 없음(2026-12-04)
   var RATES = [0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4, 5];
   var num = function (v, lo, hi, d) { v = v === '' || v == null ? NaN : +v; return isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
   // 관리자 "읽기 모드" 설정(= 저장된 flow). 예전 연출 필드(anim·duration…)는 읽지 않고 그대로 둔다(스키마 삭제 없음).
@@ -103,7 +104,9 @@
     ctl.innerHTML = '<div class="rd-seek" role="slider" tabindex="0" aria-label="읽기 위치" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="rd-row"><button type="button" class="rd-play" aria-label="재생"></button><span class="rd-time">00:00 / 00:00</span><span class="rd-gap"></span>' +
       '<button type="button" class="rd-tg" data-k="scroll" aria-pressed="true">스크롤</button>' + (o.bgm ? '<button type="button" class="rd-tg" data-k="bgm" aria-pressed="true">BGM</button>' : '') + '</div>';
     var note = doc.createElement('div'); note.className = 'rd-note'; note.setAttribute('aria-live', 'polite'); note.hidden = true;
-    doc.body.appendChild(ctl); doc.body.appendChild(note); doc.body.classList.add('rd-on');
+    // 2026-12-04 사용자 결정: PC·모바일 모두 자동 스크롤(자동 진행) 기능을 없앤다 — 하단 재생·시간·스크롤 컨트롤을 붙이지 않고, play() 는 아무것도 하지 않는다.
+    //   장 이동(gotoEl)·배경 전환·진행률·섹션 추적은 그대로. 컨트롤이 없으니 rd-on 도 붙이지 않아 ♪ BGM 단추가 다시 보인다.
+    if (!NO_AUTO) { doc.body.appendChild(ctl); doc.body.appendChild(note); doc.body.classList.add('rd-on'); }
     var $c = function (s) { return ctl.querySelector(s); }, playBtn = $c('.rd-play'), timeEl = $c('.rd-time'), seekEl = $c('.rd-seek'), fillEl = $c('.rd-seek i');
     var showNote = function (t, ms) { clearTimeout(note._t); if (!t) { note.hidden = true; return; } note.textContent = t; note.hidden = false; if (ms) note._t = setTimeout(function () { note.hidden = true; }, ms); };
     function elapsed() {
@@ -186,7 +189,7 @@
     }
     function finish() { clearTimers(); state = 'ENDED'; pi = Math.max(0, pages.length - 1); remain = 0; ui(); if (o.onEnd) o.onEnd(); }
     function play() {
-      if (dead) return; showNote('');
+      if (dead || NO_AUTO) return; showNote('');
       if (state === 'ENDED') { state = 'PLAYING'; pausedBy = ''; startPage(0); return; }
       if (state === 'PLAYING') return;
       var resync = userMoved || state === 'USER_READING' || state === 'IDLE'; state = 'PLAYING'; pausedBy = '';
@@ -234,7 +237,7 @@
     measure(); secs.forEach(function (s) { io.observe(s); });
     if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(function () { if (!dead) measure(); });
     tick = setInterval(function () { if (state === 'PLAYING') ui(); else if (o.bgm) ui(); }, 500);
-    if (o.autoStart !== false && f.auto) setTimeout(function () { if (!dead && state === 'IDLE') play(); }, f.startDelay * 1000);
+    if (!NO_AUTO && o.autoStart !== false && f.auto) setTimeout(function () { if (!dead && state === 'IDLE') play(); }, f.startDelay * 1000);
     else if (o.autoStart === false && pages.length) { state = 'PAUSED'; }
     ui();
 
@@ -255,5 +258,5 @@
       choiceMade: function () { if (pausedBy === 'choice' && state === 'PAUSED') setTimeout(function () { if (!dead && pausedBy === 'choice' && state === 'PAUSED') play(); }, 1800); } };
   }
 
-  R.Reading = { RATES: RATES, DEFAULTS: DEFAULTS, clean: clean, estimate: estimate, reveal: reveal, paginate: paginate, anchorY: anchorY, fmt: fmt, mount: mount };
+  R.Reading = { NO_AUTO: NO_AUTO, RATES: RATES, DEFAULTS: DEFAULTS, clean: clean, estimate: estimate, reveal: reveal, paginate: paginate, anchorY: anchorY, fmt: fmt, mount: mount };
 })(typeof window !== 'undefined' ? window : globalThis);
