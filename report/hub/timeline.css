@@ -179,8 +179,9 @@ body.tq-wide #hub #screen{ overflow: clip; max-width: 980px; padding-left: clamp
 /* 일주 포스터 프로필(둥둥 뜨는 애니메이션) */
 #hub .tq-ava{ display: grid; justify-items: center; gap: 6px; width: max-content; margin: 0 auto 18px; color: inherit; text-decoration: none; opacity: 0; transform: translateY(8px); transition: opacity .6s ease, transform .6s ease; }
 #hub .tq-ava.on{ opacity: 1; transform: none; }
-#hub .tq-ava-ring{ width: clamp(104px, 22vw, 136px); aspect-ratio: 1; border-radius: 50%; padding: 4px; background: conic-gradient(from 210deg, #cdb27a, #f3e3b8, #8a6f3d, #cdb27a); box-shadow: 0 0 34px rgba(205,178,122,.28); animation: tqFloat 4.2s ease-in-out infinite; }
-#hub .tq-ava-ring img{ width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: 50% 18%; display: block; background: #0b0e17; border: 2px solid #0b0e17; }
+#hub .tq-ava-ring{ width: clamp(104px, 22vw, 136px); aspect-ratio: 1; border-radius: 18%; padding: 4px; background: conic-gradient(from 210deg, #cdb27a, #f3e3b8, #8a6f3d, #cdb27a); box-shadow: 0 0 34px rgba(205,178,122,.28); animation: tqFloat 4.2s ease-in-out infinite; }
+#hub .tq-ava-ring img{ width: 100%; height: 100%; border-radius: 15%; object-fit: cover; object-position: 50% 18%; display: block; background: #0b0e17; border: 2px solid #0b0e17; }
+/* 2026-12-04: 일주 프로필 사진은 둥근 사각(원형 → 둥근 사각, 사용자 요청) */
 #hub .tq-ava b{ font-family: var(--f-serif); font-size: 1rem; color: var(--gold-l); font-weight: 500; } #hub .tq-ava small{ font-size: .72rem; color: var(--ink-3); }
 #hub .tq-ava:hover .tq-ava-ring{ box-shadow: 0 0 44px rgba(205,178,122,.42); }
 @keyframes tqFloat{ 0%, 100%{ transform: translateY(0); } 50%{ transform: translateY(-9px); } }
