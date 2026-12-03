@@ -139,7 +139,7 @@
     try { fig = LV.overlayFigure(root.Manse, ch, x, kind, { flags: LVF.flags, esc: esc, secret: true, weights: LVF.ow || undefined }); } catch (e) { fig = ''; }
     var ext = ''; try { ext = LV.extras ? LV.extras(root.Manse, ch, x, kind, { esc: esc }) : ''; } catch (e) { ext = ''; }   /* 이 달·이 날의 암합·일 전략 */
     if (!q && !fig && !ext) return '';
-    var more = fig + ext; if (NOG && q && more) more = '<details class="lv-more"><summary>자세히 보기 <span>오행 겹쳐 보기 · 숨은 합 · 시기 전략</span></summary>' + more + '</details>';
+    var more = fig + ext; if (NOG && q) more = '';   /* 2026-12-04 사용자 결정: 일진 캘린더 월운·일진의 '자세히 보기'(오행 겹쳐 보기·숨은 합·시기 전략)는 빼고 한눈에 보기만 */
     return '<section class="fortune-panel lv-cal"' + (id ? ' id="' + id + '"' : '') + '><p class="kick">' + (kind === 'wolun' ? 'MONTH · 월운' : 'DAY · 일진') + '</p><h2 class="lv-cal-h">' + esc(title) + '</h2>' + q + more + '</section>';
   }
   function calendar(ch, ctx) {
@@ -237,7 +237,7 @@
         }).join('');
         var ev = d.evidence, why = '<details class="dd why" id="d-why"><summary><span><b>왜 이런 결과가 나왔나요?</b></span><i class="chev" aria-hidden="true"></i></summary><div class="ddb"><p>' + esc(ev.intro) + '</p>' +
           ev.plain.map(function (x) { return '<div class="ev"><h5>' + esc(x.title) + '</h5><p>' + esc(x.body) + '</p></div>'; }).join('') +
-          '<details class="pro"><summary>전문 해석 보기</summary>' + lis(ev.pro) + '</details></div></details>';
+          '</div></details>';   /* 2026-12-04 사용자 결정: '전문 해석 보기'(엔진 근거 목록)는 무료 화면에서 뺀다 — ev.pro 계산은 그대로 */
         // 2026-11-26 용어 각주: 타임라인·상세풀이와 같은 term-notes.js — 명리 용어를 누르면 뜻이 말풍선으로 뜬다(제목·단추·링크 안은 건드리지 않음, 같은 용어는 처음 한 번만)
         var tnMark = function (h) { var TN = root.ReportV2 && root.ReportV2.TermNotes; try { return TN && TN.mark ? TN.mark(h) : h; } catch (e) { return h; } };
         var el = H.view(tnMark(cal.html() + '<section class="tscore" id="selected-fortune"><h2>' + cal.title() + '</h2><p class="kick">' + +d.date.slice(5, 7) + '월 ' + +d.date.slice(8) + '일 ' + d.dow + '요일 · ' + esc(d.gz) + '日</p>' + (NOG ? '<div class="ring" style="--p:0"><b>' + esc(d.gz) + '</b></div><div class="tflow">' + esc(d.tg ? d.tg + ' 기운이 들어오는 날' : d.gz + '일') + '</div>' : '<div class="ring" style="--p:' + d.overallScore + '"><b>' + d.overallScore + '</b></div><div class="tflow">' + esc((d.tg || '') + '') + ' · ' + esc(d.grade || d.cond) + '</div>') + '<p class="sub" style="margin-top:6px">' + (nm ? esc(nm) + '님, ' : '') + esc(d.line) + '</p>' +

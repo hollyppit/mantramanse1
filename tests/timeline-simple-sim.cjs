@@ -22,7 +22,8 @@ let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
   // 접어도 같은 계산을 부른다(지우지 않고 접기만)
   const simpleBlock = js.slice(js.indexOf('if (SIMPLE) {   // 간단 보기'), js.indexOf("return '<article class=\"tq-card u-'"));
   ['themeHtml(it, lvl)', 'ovFig(it, lvl)', 'lvHtml(it, lvl,', 'structHtml(it, lvl)', 'pairHtml(it.year)', 'domHtml(it, lvl)', 'qk', "data-ev=\"' + lvl"].forEach(k => ok(simpleBlock.includes(k) || js.includes("var acts = '<div class=\"tq-card-acts\"><button type=\"button\" class=\"tq-lnk\" data-ev=\"' + lvl"), '간단 카드에도 ' + k));
-  ok(/<details class="tq-fold tq-more"><summary>자세히 보기/.test(js), '자세히 보기 접기');
+  ok(!/tq-more|자세히 보기 <span>풀이 전문/.test(simpleBlock), '대운·세운·월운 카드에 자세히 보기 접기 없음(2026-12-04 사용자 결정: 타임라인 홈에서 뺌)');
+  ok(js.includes("LIFE_AFTER = SIMPLE ? '' : lf"), '간단 보기에서 인생 전체 한 줄로 보기 없음(2026-12-04 사용자 결정)');
 
   const css = rd('report/hub/timeline-occult.css');
   const rules = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@keyframes[^{]+\{(?:[^{}]*\{[^}]*\})*\s*\}/g, '').replace(/@media[^{]+\{/g, '').split('}').map(x => x.split('{')[0].trim()).filter(Boolean);
