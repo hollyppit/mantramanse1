@@ -52,6 +52,9 @@ for (const [mode, opt] of [['public', { monthStyle: 'premium', deepApproved: tru
     // 좋은 점·조심할 점: 항목 수만큼 화면에서 줄이 나뉘어야 함(마침표 없는 항목이 한 덩어리로 붙던 문제)
     const tsec = r.chapters.find(c => c.id === 'total').sections.find(x => x.id === 'tojeong'), md = (globalThis.TojeongModern || {})[r.tojeong.gua];
     if (md && mode === 'preview') for (const role of ['good', 'caution']) { const pp = tsec.paras.find(x => x.role === role); if (pp && (md[role] || []).length > 1) assert.ok(pp.text.split(/(?<=[.!?])\s+/).length >= md[role].length,r.tojeong.gua + ' ' + role + ' 줄 나눔: ' + pp.text); }
+    // 나이대 맞춤(3차 검토): 65세 이상에게 직장·학교 장면, 20세 미만에게 월급·승진·퇴사 같은 어른 생활 장면이 남지 않게
+    const ageY = 2027 - b.year, AGE_ODD = ageY >= 65 ? /취업 준비|입사|(?<![가-힣])신입|승진|이직|면접 |중간고사|신학기|팀 개편|야근|윗사람|퇴근|상사|부서|인사이동|시제품|포트폴리오|연봉|회식/ : ageY < 20 ? /월급|연봉|승진|퇴사|이직|상사|회사|퇴근|야근|팀 개편|부서|연말정산|종합소득세|카드값|카드 할부|전세|대출|연차|보너스|거래처|부업/ : null;
+    if (AGE_ODD) C.sentences(r).filter(x => !['tojeong', 'basis', 'note', 'good', 'caution', 'symbol'].includes(x.role)).forEach(x => assert.ok(!AGE_ODD.test(x.text), ageY + '세에 안 맞는 장면: ' + x.text));
     // 금지 표현(조합 결과 전체)
     const titles = new Set(r.chapters.flatMap(c => (c.months || []).map(m => m.hook)).filter(Boolean));   // 월 카드 제목(「재물이 들어오는 달」)은 문장이 아니다
     const probs = Q.checkReading(C.sentences(r)).filter(x => x.kind !== '같은 풀이 안 반복' && !titles.has(x.text));
@@ -68,7 +71,8 @@ for (const [mode, opt] of [['public', { monthStyle: 'premium', deepApproved: tru
     // 분야 장: 이렇게 해 보세요는 등급에 맞는 묶음에서만
     for (const key of ['wealth', 'career', 'love', 'health']) {
       const c = r.chapters.find(x => x.id === key), tips = c.sections.find(s => s.id === 'tips').paras[0].text;
-      const pool = R.TIPS[key][c.level] || R.TIPS[key].mid;
+      const age = 2027 - b.year, amap = R.AGE[age >= 65 ? 'senior' : age < 20 ? 'young' : ''] || {};
+      const pool = (R.TIPS[key][c.level] || R.TIPS[key].mid).map(t => t.split(/(?<=[.!?])\s+/).map(x => amap[x] || x).join(' '));   // 나이대 맞춤으로 바뀐 조언도 같은 묶음
       const hit = pool.filter(t => tips.includes(t)); assert.ok(hit.length === 3 && tips.split('\n').every(t => hit.includes(t)), key + ' 등급(' + c.level + ')과 다른 조언: ' + tips);
       if (mode !== 'preview') assert.ok(c.sections.some(s => s.id === 'me') && c.sections.some(s => s.id === 'quarters'), key + ' 보강 절');
     }

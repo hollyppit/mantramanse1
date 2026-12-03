@@ -421,7 +421,7 @@
         qSaid[t] = qi; return q.name + ': ' + t;
       }).filter(Boolean).join('\n') }];
       if (RICH.YONG_LIFE[yongEl]) out.push({ role: 'situation', text: RICH.YONG_LIFE[yongEl] });
-      if (RICH.GI_AVOID[giEl]) out.push({ role: 'situation', text: RICH.GI_AVOID[giEl] });
+      if (RICH.GI_AVOID[giEl] && !avoidB) out.push({ role: 'situation', text: RICH.GI_AVOID[giEl] });   // 조심할 기운 블록이 이미 같은 말(새로 벌이지 말기 등)을 하면 빼서 세 번 반복을 막는다
       var yw = yearWords().filter(Boolean), monthsOf = function (l) { return l.map(function (p) { return +p.solarStart.slice(5, 7) + '월'; }).join('·'); };
       var sum = [];
       if (yw.length >= 2) sum.push('올해의 낱말: ' + yw.map(function (w) { return '「' + w + '」'; }).join('·'));
@@ -437,6 +437,23 @@
       domainChapter('wealth', '재물운'), domainChapter('career', '직업·사업운'), domainChapter('love', '연애·인연운'), health,
       { id: 'months', title: '12개월 운세', note: '토정비결은 음력 달, 사주는 절기(입춘부터) 달로 봐요. 날짜는 양력으로 함께 적었어요.', months: months },
       peak, action];
+    // 나이대 맞춤: 올해 만 나이 65세 이상·20세 미만이면 직장 생활 장면 문장을 그 나이에 맞춘 문장으로 바꾼다(RICH.AGE, 원문·근거 문단은 건드리지 않음)
+    var ageNow = Y - (+input.birth.year), ageBand = ageNow >= 65 ? 'senior' : ageNow < 20 ? 'young' : '';
+    if (RICH && RICH.AGE && ageBand && RICH.AGE[ageBand]) {
+      var AMAP = RICH.AGE[ageBand], HEAD = /^((?:재물|일|관계|건강|돈|사람|집|몸|이동|방향) — |(?:해 볼 것|조심할 것): |[1-4]분기\([^)]*\): )/;
+      var ageFix = function (p) {
+        if (!p || !p.text || ['tojeong', 'basis', 'note', 'h1', 'h2'].indexOf(p.role) >= 0) return;
+        p.text = String(p.text).split('\n').map(function (line) {
+          var m = HEAD.exec(line), head = m ? m[1] : '', body = line.slice(head.length);
+          return head + body.split(/(?<=[.!?])\s+/).map(function (s) { return AMAP[s] || s; }).join(' ');
+        }).join('\n');
+      };
+      chapters.forEach(function (c) {
+        (c.paras || []).forEach(ageFix);
+        (c.sections || []).forEach(function (s) { s.paras.forEach(ageFix); });
+        (c.months || []).forEach(function (m) { m.paras.forEach(ageFix); if (m.saju) m.saju.paras.forEach(ageFix); });
+      });
+    }
     return {
       version: 'newyear-compose-1', year: Y, mode: mode,
       tojeong: { gua: g, zhouyi: src ? src.zhouyi : null, guaxiang: src ? src.guaxiang : sup ? sup.front.slice(0, 2) : null, source: src ? 'kyu1077' : sup ? 'nl-supplement' : null, steps: tj.steps, notes: tj.notes, modernStatus: mod ? mod.status : null, modernShown: !!modOk },
