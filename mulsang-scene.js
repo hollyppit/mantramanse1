@@ -17,7 +17,7 @@
   /* 4판 화풍(2026-12-03, 사용자 요청 '더 퀄리티 있게'): 한국 채색 수묵 산수화 한 가지로 통일.
      한지 바탕·석록·석청·주사·황토 광물 안료색, 먹선 윤곽·준법(바위 결 붓질), 아래로 갈수록 안개에 녹는 겹 봉우리(삼원법),
      봉우리 사이를 흐르는 운무 띠, 붉은 해·흰 달, 청사초롱, 낙관(붉은 도장) 이름표, 합은 기운 띠(흐르는 빛), 충은 먹 튐. */
-  var VERSION = 'mulsang-scene-20261203-11';
+  var VERSION = 'mulsang-scene-20261203-12';
   var MM = G.MantraMulsang || (typeof require === 'function' ? (function () { try { return require('./mulsang.js'); } catch (e) { return null; } })() : null);
   var W = 640, H = 360, HZ = 196;
   var EL_KO = ['목', '화', '토', '금', '수'], EL_HJ = ['木', '火', '土', '金', '水'];
@@ -498,24 +498,32 @@
   }
   function qpt(a, m, b, t) { var u = 1 - t; return [u * u * a[0] + 2 * u * t * m[0] + t * t * b[0], u * u * a[1] + 2 * u * t * m[1] + t * t * b[1]]; }
   function relations(P, byPos) {
-    var out = '', moves = {};
-    P.sc.rels.slice(0, 4).forEach(function (r, i) {
+    var out = '', moves = {}, uses = {}, seen = {}, spans = [];
+    var list = P.sc.rels.slice(0, 4).filter(function (r) { return !(r.t === 'strain' && sameClash(P, r)) && r.its.filter(function (x) { return byPos[x.pos]; }).length >= 2; });
+    var keyOf = function (r) { return r.t + ':' + r.its.slice(0, 2).map(function (x) { return x.pos; }).sort().join('-'); }, dup = {};   // 같은 두 글자의 같은 관계(천간·지지 겹침)는 한 획으로, 더 굵게
+    list = list.filter(function (r) { var k = keyOf(r); dup[k] = (dup[k] || 0) + 1; return dup[k] === 1; });
+    list.forEach(function (r) { r.its.slice(0, 2).forEach(function (x) { uses[x.pos] = (uses[x.pos] || 0) + 1; }); });
+    list.forEach(function (r, i) {
       var its = r.its.map(function (x) { return byPos[x.pos]; }).filter(Boolean); if (its.length < 2) return;
-      var a = anchor(its[0]), b = anchor(its[1]), mx = (a[0] + b[0]) / 2, my = Math.max(16, Math.min(a[1], b[1]) - 30 - i * 10);
+      // 한 글자에 선이 여럿 닿으면 끝점을 옆으로 벌리고, 겹치는 구간의 선은 더 높이(다른 층으로) 띄운다
+      var fan = function (it) { var n = uses[it.pos] || 1, k = seen[it.pos] = (seen[it.pos] == null ? 0 : seen[it.pos] + 1), p = anchor(it); return [p[0] + (k - (n - 1) / 2) * 12, p[1] + (k - (n - 1) / 2) * 3]; };
+      var a = fan(its[0]), b = fan(its[1]), x0 = Math.min(a[0], b[0]), x1 = Math.max(a[0], b[0]);
+      var lane = spans.filter(function (q) { return q[0] < x1 - 10 && x0 + 10 < q[1]; }).length; spans.push([x0, x1]);
+      var mx = (a[0] + b[0]) / 2 + (lane % 2 ? 1 : -1) * lane * 16, my = Math.max(14, Math.min(a[1], b[1]) - 30 - lane * 26);
       var d = 'M' + f1(a[0]) + ' ' + f1(a[1]) + ' Q' + f1(mx) + ' ' + f1(my) + ' ' + f1(b[0]) + ' ' + f1(b[1]), pid = id('p' + i);
       if (r.t === 'bond') {
         var col = r.el != null ? EL_COL[r.el] : '#B98A2E';
         var qa = [a[0], a[1]], qm = [mx, my], qb = [b[0], b[1]];
         out += '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="14" opacity=".12" stroke-linecap="round" filter="' + url('wash') + '"/>' +
-          '<path d="' + ribbon(qa, qm, qb, 0.03, 0.97, 3.4) + '" fill="' + col + '" opacity=".5" filter="' + url('brush') + '"/>' +
+          '<path d="' + ribbon(qa, qm, qb, 0.03, 0.97, dup[keyOf(r)] > 1 ? 4.8 : 3.4) + '" fill="' + col + '" opacity=".5" filter="' + url('brush') + '"/>' +
           '<path d="' + ribbon(qa, qm, qb, 0.12, 0.88, 1.2) + '" fill="#FFFDF7" opacity=".55" transform="translate(0 -1.2)"/>' +
           '<path id="' + pid + '" d="' + d + '" fill="none" stroke="none"/><path class="mss-qi" d="' + d + '" fill="none" stroke="#FFFDF7" stroke-width="1.8" stroke-dasharray="2 9 5 22" stroke-linecap="round" opacity=".95"/>' +
           '<circle r="7" fill="' + url('glowW') + '"><animateMotion dur="3.2s" repeatCount="indefinite" keyPoints="0;1;0" keyTimes="0;.5;1" calcMode="linear"><mpath href="#' + pid + '"/></animateMotion></circle>' +
           '<circle r="3.6" fill="' + col + '"><animateMotion dur="3.2s" repeatCount="indefinite" keyPoints="0;1;0" keyTimes="0;.5;1" calcMode="linear"><mpath href="#' + pid + '"/></animateMotion></circle>';
         its.forEach(function (it, j) { if (!moves[it.pos]) moves[it.pos] = (it.x < (j ? its[0] : its[1]).x) ? 'mss-pull-r' : 'mss-pull-l'; });
       } else if (r.t === 'clash') {
-        var ca = [a[0], a[1]], cm = [mx, my], cb = [b[0], b[1]], mid = qpt(ca, cm, cb, 0.5);
-        out += '<g filter="' + url('brush') + '" opacity=".62"><path d="' + ribbon(ca, cm, cb, 0.04, 0.43, 3.6, 'in') + '" fill="' + SEAL + '"/><path d="' + ribbon(ca, cm, cb, 0.57, 0.96, 3.6, 'out') + '" fill="' + SEAL + '"/></g>' +
+        var ca = [a[0], a[1]], cm = [mx, my], cb = [b[0], b[1]], mid = qpt(ca, cm, cb, 0.5), cw = dup[keyOf(r)] > 1 ? 5 : 3.6;
+        out += '<g filter="' + url('brush') + '" opacity=".62"><path d="' + ribbon(ca, cm, cb, 0.04, 0.43, cw, 'in') + '" fill="' + SEAL + '"/><path d="' + ribbon(ca, cm, cb, 0.57, 0.96, cw, 'out') + '" fill="' + SEAL + '"/></g>' +
           '<path d="' + ribbon(ca, cm, cb, 0.1, 0.4, 1, 'in') + '" fill="' + INK + '" opacity=".35"/><path d="' + ribbon(ca, cm, cb, 0.6, 0.9, 1, 'out') + '" fill="' + INK + '" opacity=".35"/>';
         var sx = mid[0], sy = mid[1];   // 부딪히는 자리: 주사 먹 튐(불규칙한 방울 + 튀는 점)
         var spl = '<circle cx="' + f1(sx) + '" cy="' + f1(sy) + '" r="20" fill="' + url('glow') + '"/><polygon points="' + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(function (k) { var rr = k % 2 ? 5 + (k % 3) : 12 + (k % 4) * 2, an = k * Math.PI / 6; return f1(sx + Math.cos(an) * rr) + ',' + f1(sy + Math.sin(an) * rr); }).join(' ') + '" fill="' + SEAL + '" stroke="' + INK + '" stroke-width=".8" stroke-linejoin="round"/>' +

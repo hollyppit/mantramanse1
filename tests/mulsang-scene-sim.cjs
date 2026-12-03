@@ -46,8 +46,10 @@ for (let i = 0; i < 4200; i++) {
   if (need != null && sc.absent.indexOf(need) >= 0) ok(svg.includes('mss-in mss-far') && svg.includes('멀리서 오는'), `없는 용신은 멀리서 ${id}`);
   // 합·충
   const rels = sc.rels.slice(0, 4), bonds = rels.filter(r => r.t === 'bond').length, clashes = rels.filter(r => r.t === 'clash').length;
-  ok(count(svg, /<animateMotion /g) === bonds * 2, `합 움직임 수 ${id}`);
-  ok(count(svg, /class="mss-spark"/g) === clashes, `충 불꽃 수 ${id}`);
+  const bondPairs = new Set(rels.filter(r => r.t === 'bond').map(r => r.its.slice(0, 2).map(x => x.pos).sort().join('-'))).size;   // 같은 두 글자의 합(천간·지지)은 한 획으로 합쳐 그림
+  ok(count(svg, /<animateMotion /g) === bondPairs * 2, `합 움직임 수 ${id}`);
+  const clashPairs = new Set(rels.filter(r => r.t === 'clash').map(r => r.its.slice(0, 2).map(x => x.pos).sort().join('-'))).size;
+  ok(count(svg, /class="mss-spark"/g) === clashPairs, `충 불꽃 수 ${id}`);
   rels.filter(r => r.t === 'clash').forEach(r => r.its.forEach(it => ok(new RegExp(`mss-${it.pos}[^"]* mss-shake"`).test(svg), `충 글자 흔들림 ${id}`)));
   // 계절·조후
   if (P.tb === 'C') ok(count(svg, /class="mss-snow/g) >= 10, `몹시 찬 원국에 눈 ${id}`);
