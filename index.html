@@ -1256,6 +1256,8 @@ table.dt td.gz, table.dt td.num { white-space: nowrap; }
 <script src="natal-overview.js"></script>
 <script src="mulsang.js"></script>
 <script src="mulsang-scene.js"></script>
+<script src="saju-house.js"></script>
+<script src="saju-house-scene.js"></script>
 <script src="aptitude-data.js"></script>
 <script src="aptitude.js"></script>
 <script src="aptitude-view.js"></script>
@@ -5792,6 +5794,19 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       <p class="mss-head">${esc(T.headline)}</p><p class="mss-line">${esc(T.line)}</p>
       <details class="ms-fold"><summary>그림 읽는 법</summary><ul class="mss-legend">${L.map(x => `<li><b>${esc(x.k)}</b> ${esc(x.t)}</li>`).join('')}</ul></details></section>`;
   }
+  // ───────────── 사주의 집 애니메이션(2026-12-03, saju-house-scene.js): 십성을 한 채의 한옥으로 — 기둥(비겁)·창·물길(식상)·물독(재성)·담장(관성)·지붕(인성). 스위치 houseScene(기본 꺼짐) ─────────────
+  //  해석은 saju-house.js(ten-god-roles 판정), 그림은 SVG·CSS. svg 에 mss 클래스도 붙여 물상 풍경과 같이 등장 연출·화면 밖 멈춤.
+  const hssOn = () => !!(window.MantraSajuHouse && window.MantraSajuHouseScene && window.MANTRA_FLAGS && window.MANTRA_FLAGS.houseScene === true);
+  function houseSceneCard(ch) {
+    if (!hssOn()) return '';
+    const HS = window.MantraSajuHouse, SC = window.MantraSajuHouseScene; let spec, svg, T, L;
+    try { spec = HS.fromChart(M, ch); svg = SC.svg(spec, { uid: 'w' }); T = SC.text(spec); L = SC.legend(spec); } catch (e) { return ''; }
+    if (!spec || !svg || !T) return '';
+    return `<section class="card mss-card" id="wonguk-house"><div class="card-h"><h2>사주의 집</h2><span class="note">물 = 재물로 보는 내 힘의 구조</span></div>
+      <div class="mss-wrap">${svg}</div>
+      <p class="mss-head">${esc(T.headline)}</p><p class="mss-line">${esc(T.sub)}</p>${T.scene ? `<p class="mss-line"><b>이런 적 있지 않나요?</b> ${esc(T.scene)}</p>` : ''}
+      <details class="ms-fold"><summary>그림 읽는 법</summary><ul class="mss-legend">${L.map(x => `<li><b>${esc(x.k)}</b> ${esc(x.t)}</li>`).join('')}</ul></details></section>`;
+  }
   let mssIO = null, mssSeen = '';
   function mssWatch() {   // 처음 보이는 장면만 등장 연출(.mss-live, 4초 뒤 뗌 — 내보내기 복제는 완성 그림), 화면 밖 장면은 멈춘다(배터리·성능)
     try { if (mssIO) mssIO.disconnect(); const els = root.querySelectorAll('svg.mss'); if (!els.length) return; const key = [...els].map(x => x.getAttribute('aria-label') + x.outerHTML.length).join('|'); if (key !== mssSeen) { mssSeen = key; els.forEach(x => { x.classList.add('mss-live'); setTimeout(() => x.classList.remove('mss-live'), 4000); }); } if (!('IntersectionObserver' in window)) return; mssIO = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('mss-paused', !e.isIntersecting)), { rootMargin: '80px' }); els.forEach(x => mssIO.observe(x)); } catch (e) { }
@@ -5840,6 +5855,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     </section>
     ${renderOverview(ch)}
     ${sceneCard(ch)}
+    ${houseSceneCard(ch)}
     ${wpBlock('wonguk')}
     <section class="card">
       <div class="card-h"><h2>내 사주의 12운성</h2><span class="note">네 지지에서 기운이 생명주기의 어디쯤 있는지</span></div>
@@ -8014,8 +8030,8 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     // elementFlow(오행 흐름 상자)는 [모두 켜기]와 따로 관리자 스위치로 켠다(functions/api/luck-flags.js)
     // luckCycle(오행 사이클: 대운 30년·세운 2년 묶음)도 따로 켠다
     // gyeokAnalysis(오행·강약 탭 '사주 격국 분석' 카드, gyeok-structure.js)도 따로 켠다
-    const F = window.MANTRA_FLAGS; if (!F || (F.interpret && F.timeline && F.region && F.elementFlow && F.luckCycle && F.gyeokAnalysis && F.luckOverlay && F.tenGodRoles && F.macroEra && F.luckEnv && F.luckAlerts && F.mulsangArt && F.sajuHouse && F.mulsangScene && F.aptitude && F.groupCompat && F.pairFlow && F.psych && window.MANTRA_OVERLAY_W)) return;   // 오행 겹쳐 보기 층 무게(overlayWeights)도 여기서 받는다
-    try { fetch('/api/luck-flags').then(r => r.ok ? r.json() : null).then(d => { if (!d) return; let ch = false; ['interpret', 'timeline', 'region', 'elementFlow', 'gyeokAnalysis', 'luckCycle', 'luckOverlay', 'tenGodRoles', 'macroEra', 'luckEnv', 'luckAlerts', 'mulsangArt', 'sajuHouse', 'mulsangScene'].forEach(k => { if (d[k] === true && !F[k]) { F[k] = true; ch = true; } }); if (d.aptitude === true && !F.aptitude) { F.aptitude = true; ch = true; } if (d.groupCompat === true && !F.groupCompat) { F.groupCompat = true; ch = true; } if (d.pairFlow === true && !F.pairFlow) { F.pairFlow = true; ch = true; } if (d.psych === true && !F.psych) { F.psych = true; ch = true; } if (d.overlayWeights && typeof d.overlayWeights === 'object') { window.MANTRA_OVERLAY_W = d.overlayWeights; if (F.luckOverlay) ch = true; } if (ch) { readForm(); render(); } }).catch(() => { }); } catch (e) { }
+    const F = window.MANTRA_FLAGS; if (!F || (F.interpret && F.timeline && F.region && F.elementFlow && F.luckCycle && F.gyeokAnalysis && F.luckOverlay && F.tenGodRoles && F.macroEra && F.luckEnv && F.luckAlerts && F.mulsangArt && F.sajuHouse && F.mulsangScene && F.houseScene && F.aptitude && F.groupCompat && F.pairFlow && F.psych && window.MANTRA_OVERLAY_W)) return;   // 오행 겹쳐 보기 층 무게(overlayWeights)도 여기서 받는다
+    try { fetch('/api/luck-flags').then(r => r.ok ? r.json() : null).then(d => { if (!d) return; let ch = false; ['interpret', 'timeline', 'region', 'elementFlow', 'gyeokAnalysis', 'luckCycle', 'luckOverlay', 'tenGodRoles', 'macroEra', 'luckEnv', 'luckAlerts', 'houseScene', 'mulsangArt', 'sajuHouse', 'mulsangScene'].forEach(k => { if (d[k] === true && !F[k]) { F[k] = true; ch = true; } }); if (d.aptitude === true && !F.aptitude) { F.aptitude = true; ch = true; } if (d.groupCompat === true && !F.groupCompat) { F.groupCompat = true; ch = true; } if (d.pairFlow === true && !F.pairFlow) { F.pairFlow = true; ch = true; } if (d.psych === true && !F.psych) { F.psych = true; ch = true; } if (d.overlayWeights && typeof d.overlayWeights === 'object') { window.MANTRA_OVERLAY_W = d.overlayWeights; if (F.luckOverlay) ch = true; } if (ch) { readForm(); render(); } }).catch(() => { }); } catch (e) { }
   })();
   window.addEventListener('mantra:daycompat', () => { try { readForm(); render(); } catch (e) { } });   // 일주 적합도 2판(compat-day.js) 스위치가 늦게 켜지면 다시 그린다
   // 관리자가 승인·게시한 문구를 한 번 받아 반영한다(실패하면 기본 문구).

@@ -106,7 +106,11 @@
     // 사주 물상 풍경(2026-12-03, mulsang-scene.js): 만세력 원국 탭 코드 애니메이션 장면, 표시 전용
     flagBox += '<div class="card" style="margin-top:12px"><p style="margin:0 0 8px"><b>사주 물상 풍경(애니메이션)</b> — 현재: <b style="color:' + (fl && fl.mulsangScene ? '#62C2AE' : '#E0BC74') + '">' + (!fl ? '알 수 없음' : fl.mulsangScene ? '● 켜짐' : '○ 꺼짐') + '</b></p>' +
       '<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button class="btn" id="leMS"' + (fl ? '' : ' disabled') + '>' + (fl && fl.mulsangScene ? '물상 풍경 끄기' : '물상 풍경 켜기') + '</button><a class="btn" href="/?mantraFlags=mulsangScene" target="_blank" rel="noopener">미리보기 주소</a></div>' +
-      '<p class="muted" style="margin:8px 0 0">켜면 만세력 <b>원국 탭</b> '원국 한눈에 보기' 아래에 원국을 한 장면으로 그린 풍경이 나옵니다. 일간이 주인공, 월지 계절이 배경·빛, 오행 비율이 물상의 양, 합·충이 끌림·흔들림, 용신이 오른쪽에서 들어오는 기운으로 움직입니다. AI 그림이 아니라 코드로 그려 비용·대기 시간이 없고, 엔진 값만 읽는 표시 전용입니다.</p></div>';
+      '<p class="muted" style="margin:8px 0 0">켜면 만세력 <b>원국 탭</b> 「원국 한눈에 보기」 아래에 원국을 한 장면으로 그린 풍경이 나옵니다. 일간이 주인공, 월지 계절이 배경·빛, 오행 비율이 물상의 양, 합·충이 끌림·흔들림, 용신이 오른쪽에서 들어오는 기운으로 움직입니다. AI 그림이 아니라 코드로 그려 비용·대기 시간이 없고, 엔진 값만 읽는 표시 전용입니다.</p></div>';
+    // 사주의 집 애니메이션(2026-12-03, saju-house-scene.js): 만세력 원국 탭, 물상 풍경 아래, 표시 전용
+    flagBox += '<div class="card" style="margin-top:12px"><p style="margin:0 0 8px"><b>사주의 집(애니메이션)</b> — 현재: <b style="color:' + (fl && fl.houseScene ? '#62C2AE' : '#E0BC74') + '">' + (!fl ? '알 수 없음' : fl.houseScene ? '● 켜짐' : '○ 꺼짐') + '</b></p>' +
+      '<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button class="btn" id="leHS"' + (fl ? '' : ' disabled') + '>' + (fl && fl.houseScene ? '사주의 집 끄기' : '사주의 집 켜기') + '</button><a class="btn" href="/?mantraFlags=houseScene" target="_blank" rel="noopener">미리보기 주소</a></div>' +
+      '<p class="muted" style="margin:8px 0 0">켜면 만세력 <b>원국 탭</b> 사주 물상 풍경 아래에 십성을 한 채의 한옥으로 그린 그림이 나옵니다. 기둥 = 비겁, 창·물길 = 식상, 물독 = 재성, 담장·대문 = 관성, 지붕 = 인성이고, 크기는 비율, 금빛은 용신·희신이에요. AI 그림 없이 코드로 그립니다.</p></div>';
     // 인연운 궁합 장 여러 명 보기(2026-11-25, love-compat.js·love-group-view.js·/api/love-compat a:group)
     flagBox += '<div class="card" style="margin-top:12px"><p style="margin:0 0 8px"><b>인연운 궁합 장 여러 명 보기</b> — 현재: <b style="color:' + (fl && fl.loveGroup ? '#62C2AE' : '#E0BC74') + '">' + (!fl ? '알 수 없음' : fl.loveGroup ? '● 켜짐' : '○ 꺼짐') + '</b></p>' +
       '<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button class="btn" id="leLG"' + (fl ? '' : ' disabled') + '>' + (fl && fl.loveGroup ? '여러 명 보기 끄기' : '여러 명 보기 켜기') + '</button></div>' +
@@ -250,10 +254,14 @@
       if (v && !confirm('만세력 궁합 탭의 두 사람 운 흐름 겹쳐 보기를 모든 사용자에게 공개합니다.\n켜시겠습니까?')) return;
       putFlags({ flags: { pairFlow: v } }, v ? '운 흐름 겹쳐 보기를 켰습니다(약 1분 안에 반영)' : '운 흐름 겹쳐 보기를 껐습니다(약 1분 안에 반영)');
     };
+    $('#leHS').onclick = function () {   // 사주의 집 애니메이션 스위치(saju-house-scene.js)
+      var v = !(S.flags && S.flags.houseScene);
+      if (v && !confirm('만세력 원국 탭의 사주의 집 그림을 모든 사용자에게 공개합니다.\n켜시겠습니까?')) return;
+      putFlags({ flags: { houseScene: v } }, v ? '사주의 집을 켰습니다(약 1분 안에 반영)' : '사주의 집을 껐습니다(약 1분 안에 반영)');
+    };
     $('#leMS').onclick = function () {   // 사주 물상 풍경 스위치(mulsang-scene.js)
       var v = !(S.flags && S.flags.mulsangScene);
-      if (v && !confirm('만세력 원국 탭의 사주 물상 풍경을 모든 사용자에게 공개합니다.
-켜시겠습니까?')) return;
+      if (v && !confirm('만세력 원국 탭의 사주 물상 풍경을 모든 사용자에게 공개합니다.\n켜시겠습니까?')) return;
       putFlags({ flags: { mulsangScene: v } }, v ? '물상 풍경을 켰습니다(약 1분 안에 반영)' : '물상 풍경을 껐습니다(약 1분 안에 반영)');
     };
     $('#leLG').onclick = function () {   // 인연운 궁합 장 여러 명 보기 스위치(love-compat.js)
