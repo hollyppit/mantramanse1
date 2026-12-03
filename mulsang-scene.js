@@ -17,7 +17,7 @@
   /* 4판 화풍(2026-12-03, 사용자 요청 '더 퀄리티 있게'): 한국 채색 수묵 산수화 한 가지로 통일.
      한지 바탕·석록·석청·주사·황토 광물 안료색, 먹선 윤곽·준법(바위 결 붓질), 아래로 갈수록 안개에 녹는 겹 봉우리(삼원법),
      봉우리 사이를 흐르는 운무 띠, 붉은 해·흰 달, 청사초롱, 낙관(붉은 도장) 이름표, 합은 기운 띠(흐르는 빛), 충은 먹 튐. */
-  var VERSION = 'mulsang-scene-20261203-7';
+  var VERSION = 'mulsang-scene-20261203-8';
   var MM = G.MantraMulsang || (typeof require === 'function' ? (function () { try { return require('./mulsang.js'); } catch (e) { return null; } })() : null);
   var W = 640, H = 360, HZ = 196;
   var EL_KO = ['목', '화', '토', '금', '수'], EL_HJ = ['木', '火', '土', '金', '水'];
@@ -38,7 +38,7 @@
   var NIGHT = { top: '#141D33', bot: '#3B4865', mist: '#A9B6CE', veil: '#1C2742' };
   var LAYOUT = { year: { x: 92, y: 222, s: 0.46 }, month: { x: 208, y: 212, s: 0.52 }, day: { x: 330, y: 306, s: 1 }, hour: { x: 542, y: 270, s: 0.64 } };
   var SKY_Y = { year: 74, month: 56, day: 82, hour: 70 };
-  var U = 'a';   // 지금 그리는 장면의 고유 접미사(그라데이션 id 충돌 방지)
+  var U = 'a', SK = 0;   // SK: 지금 장면의 계절(논 색)   // 지금 그리는 장면의 고유 접미사(그라데이션 id 충돌 방지)
   var id = function (n) { return 'mss' + U + n; }, url = function (n) { return 'url(#' + id(n) + ')'; };
 
   var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
@@ -179,13 +179,22 @@
     out += '<ellipse class="mss-mist" cx="' + f1(x) + '" cy="' + f1(y - h * 0.34) + '" rx="' + f1(w * 0.75) + '" ry="' + f1(10 * s) + '" fill="#FFFDF7" opacity=".6" filter="' + url('soft') + '"/>';
     return out + '<ellipse cx="' + f1(x) + '" cy="' + f1(y - 4 * s) + '" rx="' + f1(w * 1.05) + '" ry="' + f1(14 * s) + '" fill="#FFFDF7" opacity=".55" filter="' + url('soft') + '"/>';
   }
-  function field(x, y, s) {   // 己 다랭이 논밭: 층층이 휘는 두렁(먹선) + 벼 포기 붓점
-    var out = shadow(x, y + 2 * s, 120 * s, 0.13), rows = 5;
+  function field(x, y, s) {   // 己 다랭이 논: 비탈을 따라 굽이치는 논배미(위 면) + 흙 두렁(앞 벽) — 계절 따라 물 댄 논·푸른 벼·누런 벼·눈 덮인 논
+    var rows = 5, out = shadow(x, y + 3 * s, 128 * s, 0.14), sk = SK;
+    var face = [['#A6C8D2', '#A9C69A'], ['#8DB373', '#7AA563'], ['#E0BE62', '#CFA347'], ['#FAF8F3', '#F7F5EF']][sk];
     for (var i = rows - 1; i >= 0; i--) {
-      var yy = y - i * 15 * s, ww = (128 - i * 19) * s;
-      out += '<path d="M' + f1(x - ww) + ' ' + f1(yy) + ' Q' + f1(x) + ' ' + f1(yy - 14 * s) + ' ' + f1(x + ww) + ' ' + f1(yy) + ' L' + f1(x + ww * 0.96) + ' ' + f1(yy - 12 * s) + ' Q' + f1(x) + ' ' + f1(yy - 27 * s) + ' ' + f1(x - ww * 0.96) + ' ' + f1(yy - 12 * s) + ' Z" fill="' + url(i % 2 ? 'field2' : 'field1') + '"/>' +
-        inkLine('M' + f1(x - ww) + ' ' + f1(yy) + ' Q' + f1(x) + ' ' + f1(yy - 14 * s) + ' ' + f1(x + ww) + ' ' + f1(yy), 1.3 * s, 0.55);
-      for (var k = -3; k <= 3; k++) out += '<path d="M' + f1(x + k * ww * 0.24) + ' ' + f1(yy - 3 * s - Math.abs(k) * 0.4 * s) + ' l' + f1(1.5 * s) + ' ' + f1(-6 * s) + ' m' + f1(-1.5 * s) + ' ' + f1(6 * s) + ' l' + f1(-1.5 * s) + ' ' + f1(-5 * s) + '" stroke="' + C.wood[1] + '" stroke-width="' + f1(1.1 * s) + '" fill="none" opacity=".6"/>';
+      var yy = y - i * 15.5 * s, ww = (132 - i * 21 + ((i * 7) % 5 - 2) * 4) * s, cx = x + (i % 2 ? 7 : -6) * s * (0.4 + i * 0.35), dep = (10.5 + (i % 2) * 2) * s;
+      var L = cx - ww, R = cx + ww, sag = (5 + (i % 3) * 2) * s;
+      var front = 'M' + f1(L) + ' ' + f1(yy) + ' C' + f1(L + ww * 0.4) + ' ' + f1(yy + sag) + ' ' + f1(R - ww * 0.5) + ' ' + f1(yy + sag * 0.6) + ' ' + f1(R) + ' ' + f1(yy);
+      var back = 'C' + f1(R - ww * 0.12) + ' ' + f1(yy - dep * 0.9) + ' ' + f1(cx + ww * 0.3) + ' ' + f1(yy - dep - sag * 0.4) + ' ' + f1(cx) + ' ' + f1(yy - dep - sag * 0.3) + ' S' + f1(L + ww * 0.1) + ' ' + f1(yy - dep * 0.8) + ' ' + f1(L) + ' ' + f1(yy);
+      var water = sk === 0 && i % 2 === 0;
+      out += '<path d="' + front + ' ' + back + ' Z" fill="' + (water ? face[0] : face[1]) + '"/>';
+      if (water) out += '<path d="M' + f1(cx - ww * 0.55) + ' ' + f1(yy - dep * 0.45) + ' q' + f1(ww * 0.3) + ' ' + f1(-2 * s) + ' ' + f1(ww * 0.62) + ' ' + f1(-1 * s) + '" stroke="#FFFFFF" stroke-width="' + f1(1.4 * s) + '" fill="none" opacity=".8"/><path d="M' + f1(cx + ww * 0.15) + ' ' + f1(yy - dep * 0.3) + ' l' + f1(ww * 0.22) + ' 0" stroke="#FFFFFF" stroke-width="' + f1(1 * s) + '" opacity=".6"/>';
+      else if (sk !== 3) for (var k = 0; k < 9; k++) { var t = (k + 0.5) / 9, px = L + (R - L) * t + ((k * 13 + i * 7) % 5 - 2) * s, py = yy - dep * (0.2 + ((k + i) % 3) * 0.22); out += '<path d="M' + f1(px) + ' ' + f1(py) + ' l' + f1(-1.2 * s) + ' ' + f1(-5 * s) + ' M' + f1(px + 1.6 * s) + ' ' + f1(py) + ' l' + f1(1 * s) + ' ' + f1(-5.5 * s) + '" stroke="' + (sk === 2 ? C.earth[1] : C.wood[0]) + '" stroke-width="' + f1(1 * s) + '" fill="none" opacity="' + (sk === 0 ? 0.45 : 0.6) + '"/>'; }
+      else out += '<path d="M' + f1(cx - ww * 0.6) + ' ' + f1(yy - dep * 0.35) + ' q' + f1(ww * 0.3) + ' ' + f1(-1.5 * s) + ' ' + f1(ww * 0.6) + ' 0" stroke="#9FB0C4" stroke-width="' + f1(1.2 * s) + '" fill="none" opacity=".5"/>';
+      var wall = front + ' L' + f1(R) + ' ' + f1(yy + 6 * s) + ' C' + f1(R - ww * 0.5) + ' ' + f1(yy + sag * 0.6 + 6 * s) + ' ' + f1(L + ww * 0.4) + ' ' + f1(yy + sag + 6 * s) + ' ' + f1(L) + ' ' + f1(yy + 6 * s) + ' Z';
+      out += '<path d="' + wall + '" fill="' + (sk === 3 ? '#6E6A62' : C.earth[1]) + '" opacity=".9"/><g filter="' + url('brush') + '">' + inkLine(front, 1.3 * s, 0.6) + inkLine(back.replace(/^C/, 'M' + f1(R) + ' ' + f1(yy) + ' C'), 0.8 * s, 0.28) + '</g>';
+      if (i < rows - 1) out += inkLine('M' + f1(cx + ww * 0.35) + ' ' + f1(yy + 5 * s) + ' l' + f1(-3 * s) + ' ' + f1(-dep - 4 * s), 0.9 * s, 0.35);   // 두렁 사이 오르는 길
     }
     return out;
   }
@@ -526,7 +535,7 @@
   // ── 장면 SVG ──
   function svg(spec, opt) {
     opt = opt || {}; var P = plan(spec); if (!P) return '';
-    U = String(opt.uid || 'a').replace(/[^a-z0-9]/gi, '') || 'a';
+    U = String(opt.uid || 'a').replace(/[^a-z0-9]/gi, '') || 'a'; SK = P.seasonKey;
     var main = P.items.filter(function (x) { return x.main; })[0];
     var byPos = {}; P.items.forEach(function (x) { byPos[x.pos] = x; });
     var R = relations(P, byPos);
