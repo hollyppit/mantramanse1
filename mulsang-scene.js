@@ -17,7 +17,7 @@
   /* 4판 화풍(2026-12-03, 사용자 요청 '더 퀄리티 있게'): 한국 채색 수묵 산수화 한 가지로 통일.
      한지 바탕·석록·석청·주사·황토 광물 안료색, 먹선 윤곽·준법(바위 결 붓질), 아래로 갈수록 안개에 녹는 겹 봉우리(삼원법),
      봉우리 사이를 흐르는 운무 띠, 붉은 해·흰 달, 청사초롱, 낙관(붉은 도장) 이름표, 합은 기운 띠(흐르는 빛), 충은 먹 튐. */
-  var VERSION = 'mulsang-scene-20261203-13';
+  var VERSION = 'mulsang-scene-20261203-14';
   var MM = G.MantraMulsang || (typeof require === 'function' ? (function () { try { return require('./mulsang.js'); } catch (e) { return null; } })() : null);
   var W = 640, H = 360, HZ = 196;
   var EL_KO = ['목', '화', '토', '금', '수'], EL_HJ = ['木', '火', '土', '金', '水'];
@@ -455,7 +455,8 @@
   function timeLight(P) {   // 시지가 정하는 하루의 빛 — 원국 판정과 무관한 분위기
     var out = '';
     if (P.tod === 'night') out += '<rect width="' + W + '" height="' + H + '" fill="' + NIGHT.veil + '" opacity=".12"/><rect y="' + (HZ + 24) + '" width="' + W + '" height="' + (H - HZ - 24) + '" fill="' + NIGHT.veil + '" opacity="' + (P.snow ? 0.16 : 0.14) + '"/>';
-    else if (P.tod === 'dawn') out += '<rect width="' + W + '" height="' + (HZ + 20) + '" fill="' + url('dawn') + '"/>';
+    if (P.tod === 'night') P.items.forEach(function (it) { if (it.stem !== 3) return; var a = anchor(it); out += '<circle class="mss-glow" cx="' + f1(a[0] + (it.main ? 0 : 26 * it.s)) + '" cy="' + f1(a[1] - (it.main ? 2 : -10) * it.s) + '" r="' + f1(80 * it.s) + '" fill="' + url('glow') + '" opacity=".55"/>' + '<ellipse cx="' + f1(it.x) + '" cy="' + f1(it.y + 2) + '" rx="' + f1(90 * it.s) + '" ry="' + f1(16 * it.s) + '" fill="' + url('glow') + '" opacity=".45"/>'; });   // 밤에는 등불이 둘레를 밝힘
+    if (P.tod === 'dawn') out += '<rect width="' + W + '" height="' + (HZ + 20) + '" fill="' + url('dawn') + '"/>';
     else if (P.tod === 'dusk') out += '<rect width="' + W + '" height="' + H + '" fill="' + url('dusk') + '"/>';
     return out;
   }
@@ -474,6 +475,14 @@
   }
   // ── 용신(필요한 기운)이 들어오는 연출 ──
   var NEED_WORD = ['새싹', '햇살', '단단한 흙', '바위', '물줄기'];
+  function earthHill(P, main) {   // 들어오는 흙: 주인공이 올라앉는 낮은 흙 언덕(밝은 등·먹 능선·풀 붓질)
+    if (P.need !== 2) return '';
+    var a = anchor(main), gy = isSky(main.stem) ? LAYOUT.day.y - 6 : main.y, out = '';
+      var hx = a[0], hb = gy + 22, hill = 'M' + f1(hx - 150) + ' ' + f1(hb) + ' C' + f1(hx - 100) + ' ' + f1(hb - 40) + ' ' + f1(hx + 60) + ' ' + f1(hb - 46) + ' ' + f1(hx + 150) + ' ' + f1(hb);
+      out = '<g class="mss-rise"><path d="' + hill + ' Z" fill="' + C.earth[2] + '" opacity=".9"/><path d="M' + f1(hx - 100) + ' ' + f1(hb - 12) + ' C' + f1(hx - 50) + ' ' + f1(hb - 24) + ' ' + f1(hx + 50) + ' ' + f1(hb - 27) + ' ' + f1(hx + 110) + ' ' + f1(hb - 10) + ' C' + f1(hx + 40) + ' ' + f1(hb - 16) + ' ' + f1(hx - 40) + ' ' + f1(hb - 14) + ' ' + f1(hx - 100) + ' ' + f1(hb - 12) + ' Z" fill="' + C.earth[3] + '" opacity=".8"/>' +
+        '<g filter="' + url('brush') + '">' + inkLine(hill, 1.4, 0.5) + '</g>' + [-90, -40, 20, 70, 110].map(function (k, j) { var gx = hx + k, gyy = hb - 8 - (j % 2) * 6; return inkLine('M' + gx + ' ' + gyy + ' q-1 -4 -3 -7 M' + (gx + 3) + ' ' + gyy + ' q0 -5 1 -9', 1, 0.4); }).join('') + '</g>';
+    return '<g class="mss-in' + (P.needAbsent ? ' mss-far' : '') + '">' + out + '</g>';
+  }
   function incoming(P, main) {
     if (P.need == null) return '';
     var a = anchor(main), gy = isSky(main.stem) ? LAYOUT.day.y - 6 : main.y, e = P.need, ab = P.needAbsent, cls = 'mss-in' + (ab ? ' mss-far' : ''), out = '', tx = 600, ty = 120;
@@ -490,9 +499,7 @@
       out = '<g class="mss-grow">' + pine(a[0] + 104, gy + 4, 0.55, false) + '</g>' +
         '<g class="mss-enter-r">' + [0, 1, 2, 3].map(function (i) { var lx = W - 36 - i * 24, ly = 96 + i * 14; return '<path d="M' + lx + ' ' + ly + ' q5 -6 12 0 q-6 6 -12 0 Z" fill="' + C.wood[2] + '" transform="rotate(-30 ' + lx + ' ' + ly + ')"/>'; }).join('') + '</g>'; tx = a[0] + 104; ty = gy - 104;
     } else if (e === 2) {
-      var hx = a[0], hb = gy + 18, hill = 'M' + f1(hx - 150) + ' ' + f1(hb) + ' C' + f1(hx - 90) + ' ' + f1(hb - 22) + ' ' + f1(hx + 50) + ' ' + f1(hb - 30) + ' ' + f1(hx + 150) + ' ' + f1(hb);
-      out = '<g class="mss-rise"><path d="' + hill + ' Z" fill="' + C.earth[2] + '" opacity=".9"/><path d="M' + f1(hx - 100) + ' ' + f1(hb - 12) + ' C' + f1(hx - 50) + ' ' + f1(hb - 24) + ' ' + f1(hx + 50) + ' ' + f1(hb - 27) + ' ' + f1(hx + 110) + ' ' + f1(hb - 10) + ' C' + f1(hx + 40) + ' ' + f1(hb - 16) + ' ' + f1(hx - 40) + ' ' + f1(hb - 14) + ' ' + f1(hx - 100) + ' ' + f1(hb - 12) + ' Z" fill="' + C.earth[3] + '" opacity=".8"/>' +
-        '<g filter="' + url('brush') + '">' + inkLine(hill, 1.4, 0.5) + '</g>' + [-90, -40, 20, 70, 110].map(function (k, j) { var gx = hx + k, gyy = hb - 8 - (j % 2) * 6; return inkLine('M' + gx + ' ' + gyy + ' q-1 -4 -3 -7 M' + (gx + 3) + ' ' + gyy + ' q0 -5 1 -9', 1, 0.4); }).join('') + '</g>'; tx = a[0] + 150; ty = gy + 22;
+      out = '';   // 흙 언덕은 주인공 뒤에 깔리도록 svg()에서 먼저 그림(earthHill) tx = a[0] + 150; ty = gy + 22;
     } else if (e === 3) {
       out = '<g class="mss-roll">' + ore(a[0] + 118, gy + 8, 0.44) + '</g>'; tx = a[0] + 124; ty = gy - 54;
     }
@@ -615,7 +622,7 @@
     var title = esc(P.A ? P.A.headline : '사주 물상 풍경');
     var out = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" class="mss" role="img" aria-label="' + title + '" data-v="' + VERSION + '">' +
       '<title>' + title + '</title><style>' + CSS + '</style>' + defs(P);
-    out += '<g class="mss-bg">' + background(P) + '</g>';
+    out += '<g class="mss-bg">' + background(P) + '</g>' + earthHill(P, main);
     if (isSky(main.stem)) out += '<g class="mss-reflect">' + (main.stem === 9 ? pond(main.x, LAYOUT.day.y, 0.8) : '<ellipse cx="' + main.x + '" cy="' + (LAYOUT.day.y - 8) + '" rx="130" ry="22" fill="' + url('glow') + '"/>') + '</g>';   // 하늘의 주인공(해·비)이 비추거나 고이는 땅
     var order = P.items.filter(function (x) { return !x.main; }).sort(function (a, b) { return a.y - b.y; }).concat([main]);
     var labels = ''; P.labBoxes = [];
