@@ -17,7 +17,7 @@
   /* 4판 화풍(2026-12-03, 사용자 요청 '더 퀄리티 있게'): 한국 채색 수묵 산수화 한 가지로 통일.
      한지 바탕·석록·석청·주사·황토 광물 안료색, 먹선 윤곽·준법(바위 결 붓질), 아래로 갈수록 안개에 녹는 겹 봉우리(삼원법),
      봉우리 사이를 흐르는 운무 띠, 붉은 해·흰 달, 청사초롱, 낙관(붉은 도장) 이름표, 합은 기운 띠(흐르는 빛), 충은 먹 튐. */
-  var VERSION = 'mulsang-scene-20261203-14';
+  var VERSION = 'mulsang-scene-20261203-15';
   var MM = G.MantraMulsang || (typeof require === 'function' ? (function () { try { return require('./mulsang.js'); } catch (e) { return null; } })() : null);
   var W = 640, H = 360, HZ = 196;
   var EL_KO = ['목', '화', '토', '금', '수'], EL_HJ = ['木', '火', '土', '金', '水'];
@@ -105,15 +105,19 @@
       '<path d="M' + f1(x + 3 * s) + ' ' + f1(y - h * 0.1) + ' C' + f1(x) + ' ' + f1(y - h * 0.35) + ' ' + f1(x - 12 * s) + ' ' + f1(y - h * 0.55) + ' ' + f1(x - 2 * s) + ' ' + f1(y - h * 0.85) + '" fill="none" stroke="#B0704A" stroke-width="' + f1(2.2 * s) + '" opacity=".6"/>';
     for (var k = 0; k < 6; k++) out += inkLine('M' + f1(x - 6 * s + (k % 2) * 6 * s) + ' ' + f1(y - h * (0.08 + k * 0.13)) + ' q' + f1(3 * s) + ' ' + f1(-2 * s) + ' ' + f1(6 * s) + ' 0', 1 * s, 0.5);   // 거북등 껍질
     out += inkLine('M' + f1(x - 8 * s) + ' ' + f1(y - h * 0.5) + ' Q' + f1(x - 30 * s) + ' ' + f1(y - h * 0.58) + ' ' + f1(x - 50 * s) + ' ' + f1(y - h * 0.56) + ' M' + f1(x - 4 * s) + ' ' + f1(y - h * 0.68) + ' Q' + f1(x + 22 * s) + ' ' + f1(y - h * 0.74) + ' ' + f1(x + 48 * s) + ' ' + f1(y - h * 0.7), 3.6 * s, 0.9);
-    [[-52, 0.6, 30], [46, 0.74, 32], [-6, 0.96, 38], [-34, 0.82, 26], [24, 0.9, 26], [8, 0.62, 22]].forEach(function (c) {
-      var cx = x + c[0] * s, cy = y - h * c[1], rw = c[2] * s;
-      out += '<ellipse cx="' + f1(cx) + '" cy="' + f1(cy + 4 * s) + '" rx="' + f1(rw) + '" ry="' + f1(rw * 0.4) + '" fill="' + C.wood[0] + '"/>' +
-        '<ellipse cx="' + f1(cx - 2 * s) + '" cy="' + f1(cy) + '" rx="' + f1(rw * 0.92) + '" ry="' + f1(rw * 0.34) + '" fill="' + url('pine') + '"/>' +
-        '<ellipse cx="' + f1(cx - rw * 0.25) + '" cy="' + f1(cy - rw * 0.1) + '" rx="' + f1(rw * 0.5) + '" ry="' + f1(rw * 0.14) + '" fill="' + C.wood[3] + '" opacity=".4"/>' +
-        inkLine('M' + f1(cx - rw) + ' ' + f1(cy + 3 * s) + ' Q' + f1(cx) + ' ' + f1(cy + rw * 0.5) + ' ' + f1(cx + rw) + ' ' + f1(cy + 3 * s), 1.3 * s, 0.55);
-      for (var n = -2; n <= 2; n++) out += inkLine('M' + f1(cx + n * rw * 0.32) + ' ' + f1(cy - rw * 0.05) + ' l' + f1(-2 * s) + ' ' + f1(-5 * s) + ' m' + f1(2 * s) + ' ' + f1(5 * s) + ' l' + f1(2 * s) + ' ' + f1(-5 * s), 0.8 * s, 0.35);   // 솔잎 붓질
-      if (snow) out += '<ellipse cx="' + f1(cx - 2 * s) + '" cy="' + f1(cy - rw * 0.2) + '" rx="' + f1(rw * 0.8) + '" ry="' + f1(rw * 0.13) + '" fill="#FBF9F4"/>';
+    [[-52, 0.6, 30], [46, 0.74, 32], [-6, 0.96, 38], [-34, 0.82, 26], [24, 0.9, 26], [8, 0.62, 22]].forEach(function (c, ci) {   // 잎 뭉치: 번진 바탕 + 아래 먹선 + 부채꼴 솔잎 붓질 다발
+      var cx = x + c[0] * s, cy = y - h * c[1], rw = c[2] * s, blob = [[-1, 0.12], [-0.82, -0.2], [-0.45, -0.38], [-0.05, -0.44], [0.4, -0.36], [0.82, -0.18], [1, 0.1], [0.55, 0.3], [0, 0.34], [-0.55, 0.3]];
+      out += '<path d="' + smooth(cx, cy + 3 * s, rw, blob) + '" fill="' + C.wood[0] + '"/><path d="' + smooth(cx - 2 * s, cy, rw * 0.94, blob) + '" fill="' + url('pine') + '"/>' +
+        inkLine('M' + f1(cx - rw) + ' ' + f1(cy + 4 * s) + ' Q' + f1(cx) + ' ' + f1(cy + rw * 0.55) + ' ' + f1(cx + rw) + ' ' + f1(cy + 4 * s), 1.3 * s, 0.6);
+      var nf = Math.max(4, Math.round(rw / (5.5 * s)));
+      for (var n = 0; n < nf; n++) {
+        var t = (n + 0.5) / nf, fx = cx + (t * 2 - 1) * rw * 0.82, fy = cy - rw * (0.3 - Math.abs(t - 0.5) * 0.4) + ((n * 7 + ci) % 3) * 2 * s, fan = '';
+        for (var q = -2; q <= 2; q++) { var an = -Math.PI / 2 + q * 0.42, L = (5.5 + (q % 2 ? 0 : 1.5)) * s; fan += 'M' + f1(fx) + ' ' + f1(fy) + ' l' + f1(Math.cos(an) * L) + ' ' + f1(Math.sin(an) * L) + ' '; }
+        out += '<path d="' + fan + '" stroke="' + (n % 3 === 1 ? C.wood[3] : C.wood[0]) + '" stroke-width="' + f1(0.8 * s) + '" stroke-linecap="round" fill="none" opacity="' + (n % 3 === 1 ? 0.7 : 0.6) + '"/>';
+      }
+      if (snow) out += '<path d="' + smooth(cx - 2 * s, cy - rw * 0.2, rw * 0.8, [[-1, 0.05], [-0.5, -0.2], [0.1, -0.26], [0.7, -0.15], [1, 0.05], [0, 0.12]]) + '" fill="#FBF9F4"/>';
     });
+    for (var bk = 0; bk < 5; bk++) out += '<ellipse cx="' + f1(x - 4 * s + (bk % 2) * 5 * s) + '" cy="' + f1(y - h * (0.15 + bk * 0.15)) + '" rx="' + f1(3.2 * s) + '" ry="' + f1(1.6 * s) + '" fill="' + INK + '" opacity=".35"/>';   // 껍질 비늘
     return out;
   }
   function smooth(x, y, s, arr) {   // 꼭짓점 → 중점을 잇는 부드러운 닫힌 곡선(붓으로 그린 바위 윤곽)
