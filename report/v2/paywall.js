@@ -237,7 +237,8 @@
       };
       var done = function () { if (el.parentNode) el.parentNode.removeChild(el); };
       var cancel = function () { done(); reject(new Error('user-cancel')); };
-      el.addEventListener('click', function (e) { if (e.target === el || e.target.closest('[data-pw-bx]')) cancel(); });
+      // 2026-12-04: 바깥(어두운 배경)을 누르거나 입력 칸에서 끌다 바깥에서 놓아도 닫히던 것을 막는다(적던 결제 정보가 사라져 결제 흐름이 끊김). 닫기는 × 와 Esc 로만
+      el.addEventListener('click', function (e) { if (e.target.closest('[data-pw-bx]')) cancel(); });
       el.addEventListener('keydown', function (e) { if (e.key === 'Escape') cancel(); });
       f.addEventListener('change', function (e) { if (e.target.name === 'ch') sync(); });
       f.addEventListener('submit', function (e) {

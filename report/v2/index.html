@@ -29,6 +29,10 @@
 <link rel="stylesheet" href="/report/occult-theme.css">
 <link rel="stylesheet" href="seal-reader.css?v=20261110-peak"><link rel="stylesheet" href="/report/natal-table.css?v=20261116-natal2"><link rel="stylesheet" href="seal-topics.css">
 <link id="smReaderStyles" rel="stylesheet" href="toon-reader.css">
+<!-- 2026-12-03: 타임라인·내 구매 내역 등에서 넘어올 때(넘겨받은 입력이 있음) 스크립트를 싣는 동안 옛 생년월일시 입력 화면 대신 불러오는 화면을 보인다.
+     viewer.js view() 가 처음 화면을 바꿀 때 이 표시를 지우고, 넘겨받기가 실패하면 입력 화면으로 돌아간다 -->
+<script>try{var h=sessionStorage.getItem('mt_v2_input'),r=sessionStorage.getItem('mt_v2_restore'),n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];if(h||(r&&n&&n.type==='reload'&&JSON.parse(r).scope===location.search))document.documentElement.classList.add('v2-handoff');}catch(e){}</script>
+<style>html.v2-handoff #v-input{display:none!important}html.v2-handoff #v-load[hidden]{display:block!important}</style>
 </head>
 <body>
 <noscript><p style="padding:30vh 20px;color:#E9E4D8">이 페이지는 자바스크립트가 필요합니다.</p></noscript>
@@ -188,7 +192,7 @@
 <script src="reality-context.js"></script>
 <script src="notify-ask.js?v=20261203-nask"></script>
 <script src="bundle-saving.js?v=20261203-price"></script>
-<script src="paywall.js?v=20261203-price"></script>
+<script src="paywall.js?v=20261204-bx"></script>
 <script src="full-reading.js?v=20261124-pay2"></script>
 <script src="life-doc.js"></script>
 <script src="luck6.js"></script>
@@ -206,7 +210,7 @@
 <script src="explore.js?v=20261110-pay1"></script>
 <script src="reader.js?v=20261021-navigation"></script>
 <script src="cinema-render.js"></script>
-<script src="viewer.js?v=20261129-jt"></script><script src="reader-tidy.js?v=20261201-tidy"></script>
+<script src="viewer.js?v=20261204-nof"></script><script src="reader-tidy.js?v=20261201-tidy"></script>
 <script src="../guide-control.js"></script>
 <script>
 // 재방문자는 공용 인트로를 생략한다 (첫 방문에만 /api/intro 영상 재생). 인트로 영상은 관리자 "입장 인트로" 탭에서 설정.

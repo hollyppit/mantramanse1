@@ -17,7 +17,7 @@
   var HUB = !PREVIEW && /[?&]from=hub(&|$)/.test(location.search); // /report/hub/ 에서 넘어온 경우: 일간·일주 영상·프롤로그는 허브가 이미 보여 줬으므로 건너뛰고 바로 인생 지도로 간다
   var WORLD = (/[?&]world=([\w-]{1,30})(&|$)/.exec(location.search) || [])[1] || '';
   var S = { bg: [], cur: false, sd: null, rep: null, pack: null, awk: null, idx: 0, visited: {}, ended: {}, scroll: {}, name: '', pdfUnlocked: false, started: false, media: [] };
-  var view = function (v) { var steps0 = document.getElementById('wsteps'); if (steps0 && v !== 'reader') steps0.hidden = true; var ws0 = document.getElementById('wstrip'); if (ws0 && v !== 'reader' && v !== 'home') { ws0.hidden = true; document.documentElement.style.removeProperty('--bar-h'); } if(v!=='reader'&&R.FullReading&&R.FullReading.cancelMany)R.FullReading.cancelMany();if (v !== 'reader' && R.ReadingMedia)R.ReadingMedia.unmount($('#chapter')); if (v !== 'reader' && S.mv) { S.mv.destroy(); S.mv = null; } $('#app').dataset.view = v; $$('.view').forEach(function (e) { e.hidden = e.id !== 'v-' + v; }); window.scrollTo(0, 0); };
+  var view = function (v) { document.documentElement.classList.remove('v2-handoff'); var steps0 = document.getElementById('wsteps'); if (steps0 && v !== 'reader') steps0.hidden = true; var ws0 = document.getElementById('wstrip'); if (ws0 && v !== 'reader' && v !== 'home') { ws0.hidden = true; document.documentElement.style.removeProperty('--bar-h'); } if(v!=='reader'&&R.FullReading&&R.FullReading.cancelMany)R.FullReading.cancelMany();if (v !== 'reader' && R.ReadingMedia)R.ReadingMedia.unmount($('#chapter')); if (v !== 'reader' && S.mv) { S.mv.destroy(); S.mv = null; } $('#app').dataset.view = v; $$('.view').forEach(function (e) { e.hidden = e.id !== 'v-' + v; }); window.scrollTo(0, 0); };
   // 좋은 신호(초록)·주의할 신호(빨강) 글자 색(2026-11-18, /signal-colors.js) — 장이 그려지거나 봉인이 열려 새 문단이 생기면 다시 칠한다(이미 칠한 곳은 건너뜀)
   var swObs = null, swT = 0;
   function swWatch() { var el = document.getElementById('chapter'); if (!el || !window.MantraSignalColors) return; var run = function () { try { window.MantraSignalColors.paint(el); } catch (e) { } }; run(); if (!swObs && window.MutationObserver) { swObs = new MutationObserver(function () { clearTimeout(swT); swT = setTimeout(run, 150); }); swObs.observe(el, { childList: true, subtree: true }); } if (!document.getElementById('sw-css')) { var st = document.createElement('style'); st.id = 'sw-css'; st.textContent = '#chapter .sw-g{color:#5fd68d;font-weight:700}#chapter .sw-b{color:#ff7a66;font-weight:700}html.theme-mist #chapter .sw-g,.light #chapter .sw-g{color:#178a4a}html.theme-mist #chapter .sw-b,.light #chapter .sw-b{color:#c9412d}'; document.head.appendChild(st); } }
@@ -335,7 +335,12 @@
     S.xpKey = (S.rep.meta && S.rep.meta.key) || 'default'; S.xp = R.Explore.load(S.xpKey); S.xpWorlds = R.Explore.mergeWorlds(null); S.topicSource = S.rep.chapters.slice(); S.rep.chapters = R.Explore.applyTopics(S.topicSource, S.xpWorlds); buildWmap();
     Object.keys(S.xp.ended).forEach(function (id) { S.ended[id] = 1; S.visited[id] = 1; });
     // 프롤로그(영상 또는 텍스트)가 끝나면 곧바로 세계 지도. 일간·일주 소개와 일주 영상은 지도에서 '천명의 서고'로 들어가 볼 수 있다.
-    openDoc(0, { autoStart: false }); showHome();
+    // 2026-12-03: 타임라인 주제 타일(?world=)·이어 읽기(resumeChapter)로 들어오면 목적지가 열릴 때까지 불러오는 화면을 둔다(세계 지도가 잠깐 비치지 않게).
+    //    목적지를 못 찾거나 잠긴 장이라 구매 창만 뜨면 land() 가 세계 지도(또는 그 세계)로 돌아간다
+    var direct = !PREVIEW && !!((WORLD && !S.deepWorld) || S.guideResume);
+    var land = function (wid) { if (direct && $('#app').dataset.view === 'load') showHome(wid); };
+    openDoc(0, { autoStart: false });
+    if (direct) { view('load'); S.view = 'load'; var lt = $('#loadText'); if (lt) { lt.style.opacity = 1; lt.textContent = '고른 이야기를 펼치는 중이에요'; } } else showHome();
     // 관리자가 저장한 세계 정의(이름·색·연결 챕터·순서·활성화)가 있으면 기본값 위에 덮어 쓴다. 실패하면 기본 6개 세계 그대로.
     var ctl = window.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ctl) ctl.abort(); }, 4000);
     fetch('/api/worlds', { signal: ctl && ctl.signal }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
@@ -345,11 +350,11 @@
       if (S.guideResume && !PREVIEW) {
         var resumeId = S.guideResume; S.guideResume = null;
         var resumeIndex = S.rep.chapters.findIndex(function (c) { return c.id === resumeId; });
-        if (resumeIndex >= 0) { worldPrologue(S.wmap && S.wmap.idx[resumeIndex], function () { enterFromHome(resumeIndex); }); return; }
+        if (resumeIndex >= 0) { worldPrologue(S.wmap && S.wmap.idx[resumeIndex], function () { enterFromHome(resumeIndex); land(S.wmap && S.wmap.idx[resumeIndex]); }); return; }
       }
-      if (!WORLD || PREVIEW || S.deepWorld) return; S.deepWorld = 1;
+      if (!WORLD || PREVIEW || S.deepWorld) { land(); return; } S.deepWorld = 1;
       var g = R.Explore.worldsModel(S.rep.chapters, S.xpWorlds, S.ended, S.idx).filter(function (x) { return x.world.id === WORLD; })[0];
-      if (g) worldPrologue(g.world.id, function () { worldIntro(g, function () { enterWorld(g.world.id); }); });
+      if (g) worldPrologue(g.world.id, function () { worldIntro(g, function () { enterWorld(g.world.id); land(g.world.id); }); }); else land();
     });
   }
   /* ── 챕터 탭 줄: 지금 읽는 챕터가 속한 세계의 챕터를 가로로 늘어놓는다. 읽는 중·세계 도구 화면 어디서든 바로 이동. ── */
@@ -1095,8 +1100,8 @@
       var navigation = performance.getEntriesByType('navigation')[0], restored = sg('mt_v2_restore');
       if (navigation && navigation.type === 'reload' && restored && JSON.parse(restored).scope === location.search) raw = restored;
     } catch (e) { } }
-    if (!raw || !window.Manse) return; try { sessionStorage.removeItem('mt_v2_input'); } catch (e) { }
-    try { var h = JSON.parse(raw), ch = window.Manse.compute(h.inp); S.ch = ch; S.name = String(h.name || '').slice(0, 20); S.interest = h.interest || ''; S.realityContext=R.Editorial?R.Editorial.cleanContext(h.realityContext):{}; S.guide = h.guide; S.guideResume = h.resumeChapter || null; S.payResume = h.resumeChapter || null; setTimeout(function () { start(ch, h.inp.gender); }, 0); } catch (e) { /* 입력이 올바르지 않으면 폼을 그대로 보여 준다 */ }
+    if (!raw || !window.Manse) { document.documentElement.classList.remove('v2-handoff'); return; } try { sessionStorage.removeItem('mt_v2_input'); } catch (e) { }
+    try { var h = JSON.parse(raw), ch = window.Manse.compute(h.inp); S.ch = ch; S.name = String(h.name || '').slice(0, 20); S.interest = h.interest || ''; S.realityContext=R.Editorial?R.Editorial.cleanContext(h.realityContext):{}; S.guide = h.guide; S.guideResume = h.resumeChapter || null; S.payResume = h.resumeChapter || null; setTimeout(function () { start(ch, h.inp.gender); }, 0); } catch (e) { /* 입력이 올바르지 않으면 폼을 그대로 보여 준다 */ document.documentElement.classList.remove('v2-handoff'); }
   })();
   window.addEventListener('mantra:guide-change', function (e) {
     S.guide = e.detail.guide;
