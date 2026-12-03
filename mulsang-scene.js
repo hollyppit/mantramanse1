@@ -17,7 +17,7 @@
   /* 4판 화풍(2026-12-03, 사용자 요청 '더 퀄리티 있게'): 한국 채색 수묵 산수화 한 가지로 통일.
      한지 바탕·석록·석청·주사·황토 광물 안료색, 먹선 윤곽·준법(바위 결 붓질), 아래로 갈수록 안개에 녹는 겹 봉우리(삼원법),
      봉우리 사이를 흐르는 운무 띠, 붉은 해·흰 달, 청사초롱, 낙관(붉은 도장) 이름표, 합은 기운 띠(흐르는 빛), 충은 먹 튐. */
-  var VERSION = 'mulsang-scene-20261203-10';
+  var VERSION = 'mulsang-scene-20261203-11';
   var MM = G.MantraMulsang || (typeof require === 'function' ? (function () { try { return require('./mulsang.js'); } catch (e) { return null; } })() : null);
   var W = 640, H = 360, HZ = 196;
   var EL_KO = ['목', '화', '토', '금', '수'], EL_HJ = ['木', '火', '土', '金', '水'];
@@ -486,6 +486,17 @@
   }
   // ── 합·충·형 ──
   var sameClash = function (P, r) { return r.t === 'strain' && P.sc.rels.some(function (q) { return q.t === 'clash' && q.its.length === r.its.length && q.its.every(function (x) { return r.its.indexOf(x) >= 0; }); }); };
+  function ribbon(a, m, b, t0, t1, wMax, taper) {   // 붓 한 획: 2차 곡선 위 t0~t1 구간을 굵기가 변하는 띠로(가운데 굵고 끝은 가늘게, taper='in'이면 끝으로 갈수록 굵게)
+    var L = [], R = [], n = 22;
+    for (var i = 0; i <= n; i++) {
+      var t = t0 + (t1 - t0) * i / n, u = 1 - t, x = u * u * a[0] + 2 * u * t * m[0] + t * t * b[0], y = u * u * a[1] + 2 * u * t * m[1] + t * t * b[1];
+      var dx = 2 * u * (m[0] - a[0]) + 2 * t * (b[0] - m[0]), dy = 2 * u * (m[1] - a[1]) + 2 * t * (b[1] - m[1]), len = Math.sqrt(dx * dx + dy * dy) || 1, k = i / n;
+      var w = 0.35 + wMax * (taper === 'in' ? Math.pow(k, 0.7) : taper === 'out' ? Math.pow(1 - k, 0.7) : Math.pow(Math.sin(Math.PI * k), 0.8)) * (1 + 0.12 * Math.sin(i * 1.7));
+      L.push([x - dy / len * w, y + dx / len * w]); R.push([x + dy / len * w, y - dx / len * w]);
+    }
+    return 'M' + L.map(function (q) { return f1(q[0]) + ' ' + f1(q[1]); }).join(' L') + ' L' + R.reverse().map(function (q) { return f1(q[0]) + ' ' + f1(q[1]); }).join(' L') + ' Z';
+  }
+  function qpt(a, m, b, t) { var u = 1 - t; return [u * u * a[0] + 2 * u * t * m[0] + t * t * b[0], u * u * a[1] + 2 * u * t * m[1] + t * t * b[1]]; }
   function relations(P, byPos) {
     var out = '', moves = {};
     P.sc.rels.slice(0, 4).forEach(function (r, i) {
@@ -494,20 +505,26 @@
       var d = 'M' + f1(a[0]) + ' ' + f1(a[1]) + ' Q' + f1(mx) + ' ' + f1(my) + ' ' + f1(b[0]) + ' ' + f1(b[1]), pid = id('p' + i);
       if (r.t === 'bond') {
         var col = r.el != null ? EL_COL[r.el] : '#B98A2E';
-        out += '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="12" opacity=".14" stroke-linecap="round" filter="' + url('wash') + '"/><path d="' + d + '" fill="none" stroke="#FFFDF7" stroke-width="4" opacity=".55" stroke-linecap="round"/>' +
-          '<path id="' + pid + '" d="' + d + '" fill="none" stroke="' + col + '" stroke-width="1.4" stroke-linecap="round" opacity=".75"/><path class="mss-qi" d="' + d + '" fill="none" stroke="#FFFDF7" stroke-width="2.4" stroke-dasharray="3 16" stroke-linecap="round" opacity=".9"/>' +
+        var qa = [a[0], a[1]], qm = [mx, my], qb = [b[0], b[1]];
+        out += '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="14" opacity=".12" stroke-linecap="round" filter="' + url('wash') + '"/>' +
+          '<path d="' + ribbon(qa, qm, qb, 0.03, 0.97, 3.4) + '" fill="' + col + '" opacity=".5" filter="' + url('brush') + '"/>' +
+          '<path d="' + ribbon(qa, qm, qb, 0.12, 0.88, 1.2) + '" fill="#FFFDF7" opacity=".55" transform="translate(0 -1.2)"/>' +
+          '<path id="' + pid + '" d="' + d + '" fill="none" stroke="none"/><path class="mss-qi" d="' + d + '" fill="none" stroke="#FFFDF7" stroke-width="1.8" stroke-dasharray="2 9 5 22" stroke-linecap="round" opacity=".95"/>' +
           '<circle r="7" fill="' + url('glowW') + '"><animateMotion dur="3.2s" repeatCount="indefinite" keyPoints="0;1;0" keyTimes="0;.5;1" calcMode="linear"><mpath href="#' + pid + '"/></animateMotion></circle>' +
           '<circle r="3.6" fill="' + col + '"><animateMotion dur="3.2s" repeatCount="indefinite" keyPoints="0;1;0" keyTimes="0;.5;1" calcMode="linear"><mpath href="#' + pid + '"/></animateMotion></circle>';
         its.forEach(function (it, j) { if (!moves[it.pos]) moves[it.pos] = (it.x < (j ? its[0] : its[1]).x) ? 'mss-pull-r' : 'mss-pull-l'; });
       } else if (r.t === 'clash') {
-        out += '<path d="' + d + '" fill="none" stroke="' + SEAL + '" stroke-width="1.5" stroke-dasharray="14 5 3 5" stroke-linecap="round" opacity=".6"/>';
-        var sx = (a[0] + b[0]) / 2, sy = (a[1] + b[1]) / 2 - 20;   // 부딪히는 자리: 주사 먹 튐(불규칙한 방울 + 튀는 점)
-        out += '<g class="mss-spark"><circle cx="' + f1(sx) + '" cy="' + f1(sy) + '" r="20" fill="' + url('glow') + '"/><polygon points="' + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(function (k) { var rr = k % 2 ? 5 + (k % 3) : 12 + (k % 4) * 2, an = k * Math.PI / 6; return f1(sx + Math.cos(an) * rr) + ',' + f1(sy + Math.sin(an) * rr); }).join(' ') + '" fill="' + SEAL + '" stroke="' + INK + '" stroke-width=".8" stroke-linejoin="round"/>' +
-          [[18, -6, 2.2], [-17, 8, 1.8], [10, 16, 1.5], [-12, -15, 1.6], [22, 9, 1.2]].map(function (q) { return '<circle cx="' + f1(sx + q[0]) + '" cy="' + f1(sy + q[1]) + '" r="' + q[2] + '" fill="' + SEAL + '"/>'; }).join('') + '<circle cx="' + f1(sx) + '" cy="' + f1(sy) + '" r="3.2" fill="#FFF4D6"/></g>';
+        var ca = [a[0], a[1]], cm = [mx, my], cb = [b[0], b[1]], mid = qpt(ca, cm, cb, 0.5);
+        out += '<g filter="' + url('brush') + '" opacity=".62"><path d="' + ribbon(ca, cm, cb, 0.04, 0.43, 3.6, 'in') + '" fill="' + SEAL + '"/><path d="' + ribbon(ca, cm, cb, 0.57, 0.96, 3.6, 'out') + '" fill="' + SEAL + '"/></g>' +
+          '<path d="' + ribbon(ca, cm, cb, 0.1, 0.4, 1, 'in') + '" fill="' + INK + '" opacity=".35"/><path d="' + ribbon(ca, cm, cb, 0.6, 0.9, 1, 'out') + '" fill="' + INK + '" opacity=".35"/>';
+        var sx = mid[0], sy = mid[1];   // 부딪히는 자리: 주사 먹 튐(불규칙한 방울 + 튀는 점)
+        var spl = '<circle cx="' + f1(sx) + '" cy="' + f1(sy) + '" r="20" fill="' + url('glow') + '"/><polygon points="' + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(function (k) { var rr = k % 2 ? 5 + (k % 3) : 12 + (k % 4) * 2, an = k * Math.PI / 6; return f1(sx + Math.cos(an) * rr) + ',' + f1(sy + Math.sin(an) * rr); }).join(' ') + '" fill="' + SEAL + '" stroke="' + INK + '" stroke-width=".8" stroke-linejoin="round"/>' +
+          [[18, -6, 2.2], [-17, 8, 1.8], [10, 16, 1.5], [-12, -15, 1.6], [22, 9, 1.2]].map(function (q) { return '<circle cx="' + f1(sx + q[0]) + '" cy="' + f1(sy + q[1]) + '" r="' + q[2] + '" fill="' + SEAL + '"/>'; }).join('') + '<circle cx="' + f1(sx) + '" cy="' + f1(sy) + '" r="3.2" fill="#FFF4D6"/>';   // 먹 튐: 늘 보이는 옅은 자국 + 터지는 움직임
+        out += '<g opacity=".55">' + spl + '</g><g class="mss-spark">' + spl + '</g>';
         its.forEach(function (it) { moves[it.pos] = 'mss-shake'; });
       } else {
         if (sameClash(P, r)) return;   // 같은 두 글자의 충이 이미 그려지면 형은 생략
-        out += '<path d="' + d + '" fill="none" stroke="#7A3552" stroke-width="2.2" stroke-dasharray=".5 6" stroke-linecap="round" opacity=".7"/>';
+        out += '<path d="' + ribbon([a[0], a[1]], [mx, my], [b[0], b[1]], 0.04, 0.96, 1.5) + '" fill="#7A3552" opacity=".4" filter="' + url('brush') + '"/><path d="' + d + '" fill="none" stroke="#7A3552" stroke-width="2.4" stroke-dasharray=".5 9" stroke-linecap="round" opacity=".75"/>';
         its.forEach(function (it) { if (!moves[it.pos]) moves[it.pos] = 'mss-tense'; });
       }
     });
