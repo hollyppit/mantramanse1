@@ -10,7 +10,7 @@
    · 사용: MantraSajuHouseScene.svg(spec, {uid}) · .text(spec) · .legend(spec) — spec = MantraSajuHouse.fromChart(M, ch) */
 (function (G) {
   'use strict';
-  var VERSION = 'saju-house-scene-20261203-8';
+  var VERSION = 'saju-house-scene-20261203-9';
   var HS = function () { return G.MantraSajuHouse || (typeof require === 'function' ? require('./saju-house.js') : null); };
   var W = 640, H = 360, GY = 270, HX = 330, PT = 180;   // 땅 높이 · 집 가운데 · 기둥 윗선
   var INK = '#2B2620', PAPER = '#F4EEDF', SEAL = '#B8382A', GREEN = '#3F7A3A';
@@ -262,6 +262,14 @@
       if (p.absent) return; var b = partBox(p.i, P);
       if (p.good) out += '<ellipse class="hss-glow" cx="' + f1(b[0]) + '" cy="' + f1(b[1]) + '" rx="' + f1(b[2]) + '" ry="' + f1(b[3]) + '" fill="' + url('gold') + '" opacity="' + (p.role === 'Y' ? 1 : 0.65) + '" style="mix-blend-mode:screen"/>';
       else if (p.bad) out += '<ellipse cx="' + f1(b[0]) + '" cy="' + f1(b[1]) + '" rx="' + f1(b[2]) + '" ry="' + f1(b[3]) + '" fill="' + url('shade') + '" opacity="' + (p.role === 'K' ? 0.8 : 0.5) + '"/>';
+      if (p.good) [[-0.8, -0.9, 6], [0.85, -0.4, 4.5], [0.2, -1.2, 5]].forEach(function (q, k) {   // 금빛 별
+        var sx = b[0] + b[2] * q[0], sy = Math.max(12, b[1] + b[3] * q[1]), z = q[2] * (p.role === 'Y' ? 1.15 : 0.85);
+        out += '<path class="hss-glow hss-d' + ((p.i + k) % 4) + '" d="M' + f1(sx) + ' ' + f1(sy - z) + ' Q' + f1(sx) + ' ' + f1(sy) + ' ' + f1(sx + z) + ' ' + f1(sy) + ' Q' + f1(sx) + ' ' + f1(sy) + ' ' + f1(sx) + ' ' + f1(sy + z) + ' Q' + f1(sx) + ' ' + f1(sy) + ' ' + f1(sx - z) + ' ' + f1(sy) + ' Q' + f1(sx) + ' ' + f1(sy) + ' ' + f1(sx) + ' ' + f1(sy - z) + ' Z" fill="#F2B941" stroke="#B07A12" stroke-width=".5"/>';
+      });
+      else if (p.bad) {   // 먹구름 그늘
+        var cx = b[0] + b[2] * 0.45, cy = Math.max(16, b[1] - b[3] - 12), k2 = p.role === 'K' ? 1 : 0.8;
+        out += '<g class="hss-drift hss-d3" opacity="' + (p.role === 'K' ? 0.75 : 0.55) + '"><ellipse cx="' + f1(cx) + '" cy="' + f1(cy + 3 * k2) + '" rx="' + f1(16 * k2) + '" ry="' + f1(5 * k2) + '" fill="#8A847C"/><circle cx="' + f1(cx - 6 * k2) + '" cy="' + f1(cy) + '" r="' + f1(6 * k2) + '" fill="#8A847C"/><circle cx="' + f1(cx + 4 * k2) + '" cy="' + f1(cy - 2 * k2) + '" r="' + f1(8 * k2) + '" fill="#8A847C"/>' + ink('M' + f1(cx - 14 * k2) + ' ' + f1(cy + 6 * k2) + ' L' + f1(cx + 14 * k2) + ' ' + f1(cy + 6 * k2), 0.7, 0.4) + '</g>';
+      }
     });
     return out;
   }
@@ -270,7 +278,8 @@
     var J = P.jar, pos = [[HX + 40, GY + 52], [58, 186], [J.x, Math.min(H - 16, J.y + 26)], [(HX + 150 + W) / 2 - 10, P.wallTop - 30], [0, 0]], out = '';
     sc.parts.forEach(function (p, i) {
       var mark = S.over === i ? '넘침' : S.need === i ? '필요' : '', col = mark === '넘침' ? SEAL : mark === '필요' ? GREEN : '#6A6255';
-      var t1 = EASY[i] + ' ' + p.p + '%', t2 = PART_KO[i] + '·' + p.gn, tw = Math.max(t1.length * 11.5, t2.length * 9.6) + 30 + (mark ? 30 : 0);
+      var rk = { Y: '용신', H: '희신', K: '기신', G: '구신' }[p.role] || '', rc = p.role === 'Y' || p.role === 'H' ? '#A8700E' : '#5E5650';
+      var t1 = EASY[i] + ' ' + p.p + '%', t2 = PART_KO[i] + '·' + p.gn, tw = Math.max(t1.length * 11.5, (t2.length + (rk ? 3 : 0)) * 9.6) + 30 + (mark ? 30 : 0);
       var x = Math.max(8, Math.min(W - tw - 8, pos[i][0] - tw / 2)), y = Math.max(8, pos[i][1] - 16), lead = '';
       if (i === 3 && P.eaveR && x < P.eaveR[0] + 8 && y < P.eaveR[1] + 12 && y + 34 > P.ridge) {
         x = W - tw - 12; y = Math.max(78, P.eaveR[1] - 62);
@@ -281,7 +290,7 @@
       var ox = x < 110 ? '0%' : x + tw > W - 110 ? '100%' : '50%', oy = y < 60 ? '0%' : y > H - 80 ? '100%' : '50%';
       out += lead + '<g class="hss-tag" data-part="' + i + '" style="transform-origin:' + ox + ' ' + oy + '">' + '<rect x="' + f1(x + 1.5) + '" y="' + f1(y + 1.5) + '" width="' + f1(tw) + '" height="34" rx="3" fill="' + INK + '" opacity=".14"/><rect x="' + f1(x) + '" y="' + f1(y) + '" width="' + f1(tw) + '" height="34" rx="3" fill="#FBF6EA" stroke="' + col + '" stroke-width="' + (mark ? 1.6 : 0.8) + '" stroke-opacity="' + (mark ? 0.9 : 0.5) + '"/>' +
         '<rect x="' + f1(x + 5) + '" y="' + f1(y + 8) + '" width="18" height="18" rx="2" fill="' + EL_COL[p.el] + '"/><text x="' + f1(x + 14) + '" y="' + f1(y + 21.5) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#FFF8EC">' + ['木', '火', '土', '金', '水'][p.el] + '</text>' +
-        '<text x="' + f1(x + 28) + '" y="' + f1(y + 15) + '" font-size="12.5" font-weight="700" fill="' + INK + '">' + esc(t1) + '</text><text x="' + f1(x + 28) + '" y="' + f1(y + 28) + '" font-size="10" fill="#6A6255">' + esc(t2) + '</text>' +
+        '<text x="' + f1(x + 28) + '" y="' + f1(y + 15) + '" font-size="12.5" font-weight="700" fill="' + INK + '">' + esc(t1) + '</text><text x="' + f1(x + 28) + '" y="' + f1(y + 28) + '" font-size="10" fill="#6A6255">' + esc(t2) + (rk ? '·<tspan fill="' + rc + '" font-weight="700">' + rk + '</tspan>' : '') + '</text>' +
         (mark ? '<rect x="' + f1(x + tw - 31) + '" y="' + f1(y + 7) + '" width="26" height="20" rx="2" fill="' + col + '"/><text x="' + f1(x + tw - 18) + '" y="' + f1(y + 21) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFF6EA">' + mark + '</text>' : '') + '</g>';
     });
     return '<g class="hss-tags">' + out + '</g>';
