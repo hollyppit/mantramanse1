@@ -10,7 +10,7 @@
    · 사용: MantraSajuHouseScene.svg(spec, {uid}) · .text(spec) · .legend(spec) — spec = MantraSajuHouse.fromChart(M, ch) */
 (function (G) {
   'use strict';
-  var VERSION = 'saju-house-scene-20261203-4';
+  var VERSION = 'saju-house-scene-20261203-5';
   var HS = function () { return G.MantraSajuHouse || (typeof require === 'function' ? require('./saju-house.js') : null); };
   var W = 640, H = 360, GY = 270, HX = 330, PT = 180;   // 땅 높이 · 집 가운데 · 기둥 윗선
   var INK = '#2B2620', PAPER = '#F4EEDF', SEAL = '#B8382A', GREEN = '#3F7A3A';
@@ -34,6 +34,7 @@
     '.hss .hss-glow{animation:hssGlow 3.2s ease-in-out infinite}.hss .hss-drip{animation:hssDrip 1.7s ease-in infinite}' +
     '.hss .hss-rip{transform-origin:50% 50%;animation:hssRip 2.6s ease-out infinite}.hss .hss-rays{transform-origin:50% 50%;animation:hssSpin 80s linear infinite}' +
     '.hss .hss-smoke{transform-origin:50% 100%;animation:hssSmoke 5s ease-in-out infinite}.hss .hss-sway{transform-origin:50% 100%;animation:hssSway 4.5s ease-in-out infinite}' +
+    '.hss .hss-drift{animation:hssDrift 22s ease-in-out infinite alternate}@keyframes hssDrift{to{transform:translateX(18px)}}' +
     '.hss .hss-d1{animation-delay:-.6s}.hss .hss-d2{animation-delay:-1.2s}.hss .hss-d3{animation-delay:-1.8s}' +
     '.hss.mss-live .hss-p{animation:hssIn .9s cubic-bezier(.2,.7,.3,1) both}.hss.mss-live .hss-p0{animation-delay:.1s}.hss.mss-live .hss-p4{animation-delay:.5s}.hss.mss-live .hss-p1{animation-delay:.9s}.hss.mss-live .hss-p2{animation-delay:1.3s}.hss.mss-live .hss-p3{animation-delay:1.7s}.hss.mss-live .hss-tags{animation:hssFade .8s 2.3s both}' +
     '.hss.mss-paused *{animation-play-state:paused!important}' +
@@ -57,11 +58,16 @@
   // ── 배경: 한지 하늘 · 먼 먹산 · 땅 · 왼쪽 냇물 ──
   function background(sc) {
     var out = '<rect width="' + W + '" height="' + H + '" fill="' + url('sky') + '"/>';
+    [[262, 54, 1.35], [446, 88, 1.05]].forEach(function (c, i) {   // 전통 구름 문양
+      var x = c[0], y = c[1], k = c[2], d = 'M' + f1(x - 34 * k) + ' ' + f1(y + 6 * k) + ' q' + f1(-4 * k) + ' ' + f1(-12 * k) + ' ' + f1(10 * k) + ' ' + f1(-12 * k) + ' q' + f1(4 * k) + ' ' + f1(-14 * k) + ' ' + f1(20 * k) + ' ' + f1(-10 * k) + ' q' + f1(10 * k) + ' ' + f1(-10 * k) + ' ' + f1(22 * k) + ' ' + f1(2 * k) + ' q' + f1(14 * k) + ' ' + f1(-2 * k) + ' ' + f1(12 * k) + ' ' + f1(14 * k) + ' Z';
+      out += '<g class="hss-drift' + (i ? ' hss-d2' : '') + '"><path d="' + d + '" fill="#FBF7EE" opacity=".85"/>' + ink(d, 0.9, 0.35) + ink('M' + f1(x - 6 * k) + ' ' + f1(y - 2 * k) + ' q' + f1(6 * k) + ' ' + f1(-6 * k) + ' ' + f1(10 * k) + ' 0 q' + f1(2 * k) + ' ' + f1(4 * k) + ' ' + f1(-3 * k) + ' ' + f1(4 * k), 0.9, 0.35) + '</g>';
+    });
     out += '<path d="M0 196 C60 150 110 168 160 140 C210 112 250 150 300 130 C360 104 400 146 450 124 C510 98 560 140 640 118 L640 ' + GY + ' L0 ' + GY + ' Z" fill="#A9B1A3" opacity=".6" filter="' + url('soft') + '"/>';
     out += '<path d="M0 222 C70 196 120 214 190 192 C260 172 300 206 370 190 C440 174 500 204 560 188 C600 178 620 190 640 186 L640 ' + GY + ' L0 ' + GY + ' Z" fill="#8E9B88" opacity=".62"/>' + ink('M0 222 C70 196 120 214 190 192 C260 172 300 206 370 190 C440 174 500 204 560 188 C600 178 620 190 640 186', 1.3, 0.45, ' filter="' + url('brush') + '"') + ink('M0 196 C60 150 110 168 160 140 C210 112 250 150 300 130 C360 104 400 146 450 124 C510 98 560 140 640 118', 1, 0.25, ' filter="' + url('brush') + '"');
     [[90, 150], [470, 136]].forEach(function (q) { for (var t = 0; t < 3; t++) { var px = q[0] + t * 12, py = q[1] + (t % 2) * 4; out += ink('M' + px + ' ' + (py + 14) + ' l0 -14', 1, 0.4) + '<ellipse cx="' + px + '" cy="' + (py - 2) + '" rx="6" ry="2.6" fill="#5E7058" opacity=".55"/><ellipse cx="' + px + '" cy="' + (py + 4) + '" rx="8" ry="3" fill="#5E7058" opacity=".5"/>'; } });   // 먼 능선 소나무
     out += '<rect x="0" y="' + (GY - 46) + '" width="' + W + '" height="26" fill="#FFFFFF" opacity=".35" filter="' + url('blur') + '"/>';   // 산허리 안개
     out += '<rect y="' + (GY - 6) + '" width="' + W + '" height="' + (H - GY + 6) + '" fill="' + url('ground') + '"/>' + ink('M0 ' + (GY - 6) + ' C160 ' + (GY - 10) + ' 420 ' + (GY - 2) + ' 640 ' + (GY - 8), 1.1, 0.35);
+    [[150, GY + 52, 60], [400, GY + 66, 80], [560, GY + 44, 46]].forEach(function (q) { out += '<ellipse cx="' + q[0] + '" cy="' + q[1] + '" rx="' + q[2] + '" ry="7" fill="#BFAA80" opacity=".22" filter="' + url('soft') + '"/>'; });   // 마당 흙 얼룩
     var sd = 'M20 214 C40 236 18 262 34 290 C48 316 26 340 40 362';   // 냇물(물의 근원)
     out += '<path d="' + sd + '" stroke="' + url('water') + '" stroke-width="34" fill="none" stroke-linecap="round" opacity=".85"/>' + ink('M3 214 C23 236 1 262 17 290 C31 316 9 340 23 362', 1.1, 0.5) + ink('M37 214 C57 236 35 262 51 290 C65 316 43 340 57 362', 1.1, 0.5) +
       (function () { var w = ''; for (var k = 0; k < 9; k++) { var y = 222 + k * 16, x = 20 + 14 * Math.sin((y - 214) / 46) + (k % 2 ? 5 : -5), z = 3 + k * 0.5; var d = 'M' + f1(x - z) + ' ' + y + ' q' + f1(z / 2) + ' ' + f1(-z * 0.45) + ' ' + f1(z) + ' 0 q' + f1(z / 2) + ' ' + f1(-z * 0.45) + ' ' + f1(z) + ' 0'; w += '<path d="' + d + '" fill="none" stroke="' + INK + '" stroke-width=".8" opacity=".25" transform="translate(0 1.5)"/><path class="hss-glow hss-d' + (k % 4) + '" d="' + d + '" fill="none" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round" opacity=".85"/>'; } return w; })();   // 물결 붓질(가운데 점선은 찻길처럼 보여 뺌)
@@ -74,6 +80,7 @@
     var th = sc.help < 30 ? 8 : sc.help < 42 ? 11 : sc.help < 58 ? 14 : 18, x0 = HX - 132, x1 = HX + 132;
     var out = '<ellipse cx="' + HX + '" cy="' + (GY + 4) + '" rx="150" ry="9" fill="' + INK + '" opacity=".2" filter="' + url('soft') + '"/><rect x="' + x0 + '" y="' + (GY - th) + '" width="' + (x1 - x0) + '" height="' + th + '" fill="' + url('stone') + '" stroke="' + INK + '" stroke-width="1.2" stroke-opacity=".7"/>';
     for (var x = x0 + 22; x < x1; x += 30) out += ink('M' + x + ' ' + (GY - th + 1) + ' l0 ' + (th - 2), 0.7, 0.35);
+    out += '<rect x="' + (HX - 24) + '" y="' + (GY + 1) + '" width="48" height="8" rx="3" fill="' + url('stone') + '" stroke="' + INK + '" stroke-width="1" stroke-opacity=".7"/>';   // 섬돌
     if (sc.help < 30) out += ink('M' + (x0 + 40) + ' ' + (GY - th) + ' l6 4 l-3 4', 0.8, 0.5);   // 여린 뼈대: 금 간 기단
     return out;
   }
@@ -273,6 +280,7 @@
     out += '<g class="hss-bg">' + background(sc) + '</g>';
     var jarS = jar(sc, P), pil = pillars(sc, P), bod = body(sc, P), rf = roof(sc, P), wl = wall(sc, P), pp = pipe(sc, P);
     out += roles(sc, P);
+    if (sc.parts[3].f && P.gateX) out += '<path d="M' + (HX + 26) + ' ' + (GY + 12) + ' Q' + (HX + 120) + ' ' + (GY + 10) + ' ' + (P.gateX + 4) + ' ' + (GY + 3) + ' L' + (P.gateX + 30) + ' ' + (GY + 3) + ' Q' + (HX + 140) + ' ' + (GY + 18) + ' ' + (HX + 40) + ' ' + (GY + 18) + ' Z" fill="#EBDFC4" opacity=".8"/>';   // 대문까지 마당 길
     out += '<g class="hss-p hss-p3">' + wl + '</g>';
     out += '<g' + tilt + '><g class="hss-p hss-p0">' + base(sc) + bod + pil + '</g><g class="hss-p hss-p4">' + rf + '</g></g>';
     var toJar = sc.ix.some(function (o) { return o.k === 'siksaengjae'; });
