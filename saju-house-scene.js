@@ -10,7 +10,7 @@
    · 사용: MantraSajuHouseScene.svg(spec, {uid}) · .text(spec) · .legend(spec) — spec = MantraSajuHouse.fromChart(M, ch) */
 (function (G) {
   'use strict';
-  var VERSION = 'saju-house-scene-20261203-6';
+  var VERSION = 'saju-house-scene-20261203-7';
   var HS = function () { return G.MantraSajuHouse || (typeof require === 'function' ? require('./saju-house.js') : null); };
   var W = 640, H = 360, GY = 270, HX = 330, PT = 180;   // 땅 높이 · 집 가운데 · 기둥 윗선
   var INK = '#2B2620', PAPER = '#F4EEDF', SEAL = '#B8382A', GREEN = '#3F7A3A';
@@ -43,6 +43,7 @@
     '@keyframes hssRip{0%{transform:scale(.35);opacity:.85}100%{transform:scale(1.4);opacity:0}}@keyframes hssSpin{to{transform:rotate(360deg)}}' +
     '@keyframes hssSmoke{0%,100%{transform:translateX(0) scaleY(1);opacity:.5}50%{transform:translateX(5px) scaleY(1.08);opacity:.8}}@keyframes hssSway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}' +
     '@keyframes hssIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}@keyframes hssFade{from{opacity:0}to{opacity:1}}' +
+    '@media (max-width:640px){.hss .hss-tag{scale:1.3}}@media (max-width:420px){.hss .hss-tag{scale:1.42}}' +
     '@media (prefers-reduced-motion:reduce){.hss *{animation:none!important}}';
 
   function defs() {
@@ -260,13 +261,14 @@
   }
   // ── 이름표: 다섯 부분 = 쉬운 이름 + 십성 + 비율, 넘침은 붉은 도장, 필요는 초록 도장 ──
   function tags(sc, S, P) {
-    var J = P.jar, pos = [[HX - 20, GY + 52], [58, 186], [J.x, Math.min(H - 16, J.y + 26)], [(HX + 150 + W) / 2 - 10, P.wallTop - 30], [0, 0]], out = '';
+    var J = P.jar, pos = [[HX + 40, GY + 52], [58, 186], [J.x, Math.min(H - 16, J.y + 26)], [(HX + 150 + W) / 2 - 10, P.wallTop - 30], [0, 0]], out = '';
     sc.parts.forEach(function (p, i) {
       var mark = S.over === i ? '넘침' : S.need === i ? '필요' : '', col = mark === '넘침' ? SEAL : mark === '필요' ? GREEN : '#6A6255';
       var t1 = EASY[i] + ' ' + p.p + '%', t2 = PART_KO[i] + '·' + p.gn, tw = Math.max(t1.length * 11.5, t2.length * 9.6) + 30 + (mark ? 30 : 0);
       var x = Math.max(8, Math.min(W - tw - 8, pos[i][0] - tw / 2)), y = Math.max(8, pos[i][1] - 16), lead = '';
       if (i === 4) { x = 14; y = 14; var a = P.roofPt, lx = x + tw * 0.7, ly = y + 34; lead = '<path d="M' + f1(lx) + ' ' + ly + ' Q' + f1(lx + 6) + ' ' + f1((ly + a[1]) / 2 + 6) + ' ' + f1(a[0]) + ' ' + f1(a[1]) + '" fill="none" stroke="' + INK + '" stroke-width=".9" stroke-dasharray="2 3" opacity=".55"/><circle cx="' + f1(a[0]) + '" cy="' + f1(a[1]) + '" r="2.6" fill="#FBF6EA" stroke="' + INK + '" stroke-width="1"/>'; }   // 지붕 이름표: 왼쪽 위 하늘 + 지시선
-      out += '<g class="hss-tag" data-part="' + i + '">' + lead + '<rect x="' + f1(x + 1.5) + '" y="' + f1(y + 1.5) + '" width="' + f1(tw) + '" height="34" rx="3" fill="' + INK + '" opacity=".14"/><rect x="' + f1(x) + '" y="' + f1(y) + '" width="' + f1(tw) + '" height="34" rx="3" fill="#FBF6EA" stroke="' + col + '" stroke-width="' + (mark ? 1.6 : 0.8) + '" stroke-opacity="' + (mark ? 0.9 : 0.5) + '"/>' +
+      var ox = x < 110 ? '0%' : x + tw > W - 110 ? '100%' : '50%', oy = y < 60 ? '0%' : y > H - 80 ? '100%' : '50%';
+      out += lead + '<g class="hss-tag" data-part="' + i + '" style="transform-origin:' + ox + ' ' + oy + '">' + '<rect x="' + f1(x + 1.5) + '" y="' + f1(y + 1.5) + '" width="' + f1(tw) + '" height="34" rx="3" fill="' + INK + '" opacity=".14"/><rect x="' + f1(x) + '" y="' + f1(y) + '" width="' + f1(tw) + '" height="34" rx="3" fill="#FBF6EA" stroke="' + col + '" stroke-width="' + (mark ? 1.6 : 0.8) + '" stroke-opacity="' + (mark ? 0.9 : 0.5) + '"/>' +
         '<rect x="' + f1(x + 5) + '" y="' + f1(y + 8) + '" width="18" height="18" rx="2" fill="' + EL_COL[p.el] + '"/><text x="' + f1(x + 14) + '" y="' + f1(y + 21.5) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#FFF8EC">' + ['木', '火', '土', '金', '水'][p.el] + '</text>' +
         '<text x="' + f1(x + 28) + '" y="' + f1(y + 15) + '" font-size="12.5" font-weight="700" fill="' + INK + '">' + esc(t1) + '</text><text x="' + f1(x + 28) + '" y="' + f1(y + 28) + '" font-size="10" fill="#6A6255">' + esc(t2) + '</text>' +
         (mark ? '<rect x="' + f1(x + tw - 31) + '" y="' + f1(y + 7) + '" width="26" height="20" rx="2" fill="' + col + '"/><text x="' + f1(x + tw - 18) + '" y="' + f1(y + 21) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFF6EA">' + mark + '</text>' : '') + '</g>';
