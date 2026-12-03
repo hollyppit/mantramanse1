@@ -42,4 +42,12 @@ assert.match(html, /id="ny-home"/, '다른 생년월일로 보기(목차 안)');
 assert.match(app, /onChange: memberChanged/); assert.match(app, /seq !== S\.loadSeq/, '로그인 전·후 겹친 요청은 최근 답만');
 assert.match(app, /mt_ny_resume_/); assert.match(app, /pagehide/); assert.match(app, /S\.restoreY/);
 
-console.log('newyear-ui-sim ok: 파일 연결·구매 창 연동·내 구매 내역 연결·맛보기·PDF 없음·타임라인 돌아가기·이어 읽기·로그인 뒤 다시 받기');
+// 7) 2026-12-04: 타임라인 입구 카드는 유료라 '오늘 무료로 보기'가 아니라 '지금 나의 운' 맨 위. 가격은 상품표 값, 산 회원은 '구매함 · 이어 읽기'
+const tl = rd('report/hub/hub-timeline.js');
+const fnBody = name => { const i = tl.indexOf('function ' + name + '()'); assert.ok(i > 0, name); return tl.slice(i, tl.indexOf('\n    }', i)); };
+assert.doesNotMatch(fnBody('freeHtml'), /id="tqNy"|nyEntryHtml\(\)/, '무료 칸에 신년운세 카드 없음');
+assert.match(fnBody('nowHtml'), /id="tqNy">' \+ nyEntryHtml\(\)/, '지금 나의 운 맨 위');
+assert.match(tl, /이어 읽기/); assert.match(tl, /'x-member-token': tok/); assert.match(tl, /·\\s\*무료\\s\*\$/, '유료·구매함이면 무료 글자 지움');
+assert.doesNotMatch(tl.slice(tl.indexOf('function nyEntryHtml'), tl.indexOf('function nyEntryHtml') + 900), /할인|특별가|한정/);
+
+console.log('newyear-ui-sim ok: 파일 연결·구매 창 연동·내 구매 내역 연결·맛보기·PDF 없음·타임라인 돌아가기·이어 읽기·로그인 뒤 다시 받기·입구 카드 자리·가격·구매함');

@@ -31,10 +31,15 @@
     });
     return nyP;
   }
+  // 2026-12-04: 신년운세는 유료 상품이라 '오늘 무료로 보기'에서 '지금 나의 운' 맨 위로 옮겼다. 가격은 상품표 값 그대로(할인·기간 한정 문구 없음),
+  // 이미 산 회원(로그인 + 같은 사주)에게는 가격 대신 '구매함 · 이어 읽기'. NYO = { 2027: 1 } 처럼 산 해, 모르면 null.
+  var NYO = null, NYK = '';   // NYK = 그 답을 받은 로그인·사주(바뀌면 다시 묻는다)
   function nyEntryHtml() {
     var e = NYE; if (!e || !e.year) return '';
-    var won = e.paid && e.price > 0 ? ' · ' + (+e.price).toLocaleString('ko-KR') + '원' : '';
-    return '<a class="tq-ny" href="/report/newyear/?from=timeline" data-ny-go="' + (+e.year) + '" data-track="fortune_content_click" data-p="newyear_' + (+e.year) + '"><i class="tq-ny-seal" aria-hidden="true"><b>' + (+e.year) + '</b><span>新年</span></i><div class="tq-ny-t"><small>' + esc(e.kick) + esc(won) + '</small><h4>' + esc(e.title) + '</h4><p>' + esc(e.line) + '</p></div><span class="tq-ny-go">' + esc(e.go) + ' →</span></a>';
+    var own = !!(NYO && NYO[e.year]), kick = String(e.kick || '');
+    if (own || e.paid) kick = kick.replace(/\s*·\s*무료\s*$/, '');
+    var tag = own ? ' · 구매함' : e.paid && e.price > 0 ? ' · ' + (+e.price).toLocaleString('ko-KR') + '원' : '';
+    return '<a class="tq-ny' + (own ? ' is-own' : '') + '" href="/report/newyear/?from=timeline" data-ny-go="' + (+e.year) + '" data-track="fortune_content_click" data-p="newyear_' + (+e.year) + '"><i class="tq-ny-seal" aria-hidden="true"><b>' + (+e.year) + '</b><span>新年</span></i><div class="tq-ny-t"><small>' + esc(kick) + esc(tag) + '</small><h4>' + esc(e.title) + '</h4><p>' + esc(e.line) + '</p></div><span class="tq-ny-go">' + esc(own ? '이어 읽기' : e.go) + ' →</span></a>';
   }
 
   // 관리자가 저장한 세계 정의(/api/worlds). 4초 안에 못 받으면 코드 기본 6개 세계로 간다(운명 세계 지도와 같은 규칙).
@@ -564,7 +569,7 @@
       var dy = dOf(st.y);
       // 만트라 개운 5계 '그해의 개운 원칙' 상자는 2026-12-01 사용자 요청으로 뺐다(개운법은 상세풀이 개운법 장에서 명리 근거와 함께 본다)
       var gwH = '';
-      return (TG ? metricBar(true) + tenHtml() : '') + unitWrap('seun', yr + seun + gwH + (LV && LV.quick ? '' : pairHtml()), { d: dy }) +
+      return (PREVIEW ? '' : '<div id="tqNy">' + nyEntryHtml() + '</div>') + (TG ? metricBar(true) + tenHtml() : '') + unitWrap('seun', yr + seun + gwH + (LV && LV.quick ? '' : pairHtml()), { d: dy }) +
         (mon ? unitWrap('wolun', mon + monthCard + '<p class="tq-sub">달은 절기 기준이에요(1월 칸은 소한부터). 날짜별 운은 <a class="tq-lnk" href="#/today">일진 캘린더</a>에서 볼 수 있어요.</p>', { d: dy }) : '<p class="tq-sub">날짜별 운은 <a class="tq-lnk" href="#/today">일진 캘린더</a>에서 볼 수 있어요.</p>');
     }
 
@@ -586,13 +591,12 @@
       if (!PREVIEW && H.Saju && H.Saju.todayData) { try { var t = H.Saju.todayData(ch), ph = t.tg || ''; today = '<a class="tq-today" href="#/today" data-track="fortune_content_click" data-p="today_card">' + (NOG ? '<div class="ring" style="--p:0"><b>' + esc(t.gz) + '</b></div>' : '<div class="ring" style="--p:' + t.score + '"><b>' + t.score + '</b></div>') + '<div><small>TODAY · 오늘의 일진 ' + esc(t.gz) + '日' + (ph ? ' · ' + esc(ph) : '') + '</small><h4>' + esc(NOG ? '오늘은 ' + t.gz + '일' + (ph ? ', ' + ph + ' 기운이 들어와요' : '') : t.gradeDay || t.cond + '의 날') + '</h4><p>' + esc(t.line || '') + '</p><span>일진 캘린더 열기 →</span></div></a>'; } catch (e) { } }
       var card = function (href, p, kick, title, line, go, ic) { return '<a class="tq-fc' + (ic ? ' has-ic' : '') + '" href="' + href + '" data-track="fortune_content_click" data-p="' + p + '">' + (ic ? '<i class="tq-fc-ic" aria-hidden="true">' + ic + '</i>' : '') + '<small>' + kick + '</small><h4>' + title + '</h4><p>' + line + '</p><span>' + go + ' →</span></a>'; };
       var chip = function (f, label, p) { return '<a class="tq-fchip" href="#/today?f=' + f + '" data-track="fortune_content_click" data-p="' + p + '">' + label + '</a>'; };
-      return (PREVIEW ? '' : '<div id="tqNy">' + nyEntryHtml() + '</div>') + today +
+      return today +
         '<div class="tq-fcs">' +
         card('#/today', 'calendar', 'CALENDAR · 무료', '일진 캘린더', '달마다·날마다 들어오는 운, 내 일정에 맞는 날 고르기', '캘린더 열기', '曆') +
         card('#/tarot', 'tarot', 'TAROT CARD · 무료 이벤트 중', '타로 카드', '마음속 질문 하나, 카드 한 장으로 가볍게 확인합니다', '카드 뽑기', '占') +
         card('#/awaken?replay=1&to=timeline', 'ilju_replay', 'ILJU · 무료', '일주 각성 영상 다시 보기', esc(ju) + '일주 · 타고난 기질과 강점을 영상으로 다시 만납니다', '영상 보기', '柱') +
-        // 신년운세(별도 연도 상품, /report/newyear/) 입구는 2026-12-01부터 무료 칸 맨 위 큰 띠(#tqNy). 보이기·문구는 관리자 › 신년운세 › 공개 범위(/api/newyear/entry, nyEntryHtml).
-        // 누르면 지금 사주를 넘겨 바로 풀이가 열린다(아래 [data-ny-go] 처리).
+        // 신년운세(별도 연도 상품, /report/newyear/) 입구 큰 띠(#tqNy)는 2026-12-04부터 '지금 나의 운' 맨 위(nowHtml). 보이기·문구는 관리자 › 신년운세 › 공개 범위(/api/newyear/entry, nyEntryHtml).
         '</div><p class="tq-fh">오늘의 분야별 흐름</p><div class="tq-fchips">' +
         chip('money', '재물운', 'today_money') + chip('work', '일·사업운', 'today_work') + chip('love', '연애운', 'today_love') + chip('health', '컨디션', 'today_health') + chip('action', '오늘의 행동 가이드', 'today_action') + '</div>';
     }
@@ -627,7 +631,21 @@
     DOC.body.classList.add('tq-wide'); var prevClean = H.cleanup; H.cleanup = function () { DOC.body.classList.remove('tq-wide'); if (io) io.disconnect(); if (prevClean) prevClean(); };
     var root0 = $('#tq', el);
     if (!PREVIEW && H.Auth && H.Auth.badge) H.Auth.badge(root0);   // 1:1 문의 새 답변 표시(hub-me.js)
-    if (!PREVIEW) loadNyEntry().then(function () { var s = $('#tqNy', root0); if (s && H.alive(ctx)) s.innerHTML = nyEntryHtml(); });   // 신년운세 입구 카드(관리자 설정)
+    var nyPaint = function () { var s = $('#tqNy', root0); if (s && H.alive(ctx)) s.innerHTML = nyEntryHtml(); };
+    // 유료 해면 로그인한 회원만 이 사주로 샀는지 묻는다(무빙툰·신년운세와 같은 사주 열쇠: 네 기둥 한자 + 성별). 실패하면 가격 그대로
+    var nyOwned = function () {
+      var tok = H.Auth && H.Auth.token ? H.Auth.token() : ''; if (!tok || !NYE || !NYE.paid) { NYO = null; NYK = ''; return null; }
+      var Pp = ch.pillars, hz = function (p) { return p ? { hanja: M.gzName(p) } : null; };
+      var sd = { pillars: { year: hz(Pp.year), month: hz(Pp.month), day: hz(Pp.day), hour: ch.hourKnown ? hz(Pp.hour) : null }, gender: ch.gender }, key = tok.slice(-24) + JSON.stringify(sd);
+      if (key === NYK) return null; if (NYK) { NYO = null; nyPaint(); } NYK = key;
+      return fetch('/api/commerce/access', { method: 'POST', headers: { 'content-type': 'application/json', 'x-member-token': tok }, body: JSON.stringify({ sd: sd }) })
+        .then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+          if (!d || !d.member || NYK !== key) return; var o = {};
+          (d.annual || []).forEach(function (a) { var y = a.year || +((String(a.id).match(/(\d{4})$/) || [])[1]); if (a.owned && y) o[y] = 1; });
+          NYO = o; nyPaint();
+        }).catch(function () { });
+    };
+    if (!PREVIEW) loadNyEntry().then(function () { nyPaint(); nyOwned(); });   // 신년운세 입구 카드(관리자 설정)
 
     function redraw(id) { var b = $('#tqb-' + id, root0); if (b) { var y = root.scrollY; b.innerHTML = build(id); swPaint(b); root.scrollTo(0, y); } }
     root0.addEventListener('click', function (e) {
