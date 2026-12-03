@@ -29,9 +29,10 @@
 <link rel="stylesheet" href="/report/occult-theme.css">
 <link rel="stylesheet" href="seal-reader.css?v=20261110-peak"><link rel="stylesheet" href="/report/natal-table.css?v=20261116-natal2"><link rel="stylesheet" href="seal-topics.css">
 <link id="smReaderStyles" rel="stylesheet" href="toon-reader.css">
-<!-- 2026-12-03: 타임라인·내 구매 내역 등에서 넘어올 때(넘겨받은 입력이 있음) 스크립트를 싣는 동안 옛 생년월일시 입력 화면 대신 불러오는 화면을 보인다.
+<!-- 2026-12-04: 넘겨받은 입력 없이 직접 열면(관리자·미리보기·확인용·결제 복귀 주소 제외) 옛 입력 화면 대신 운명의 타임라인으로 보낸다(viewer.js handoff 와 같은 규칙).
+     2026-12-03: 타임라인·내 구매 내역 등에서 넘어올 때(넘겨받은 입력이 있음) 스크립트를 싣는 동안 옛 생년월일시 입력 화면 대신 불러오는 화면을 보인다.
      viewer.js view() 가 처음 화면을 바꿀 때 이 표시를 지우고, 넘겨받기가 실패하면 입력 화면으로 돌아간다 -->
-<script>try{var h=sessionStorage.getItem('mt_v2_input'),r=sessionStorage.getItem('mt_v2_restore'),n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];if(h||(r&&n&&n.type==='reload'&&JSON.parse(r).scope===location.search))document.documentElement.classList.add('v2-handoff');}catch(e){}</script>
+<script>try{var h=sessionStorage.getItem('mt_v2_input'),r=sessionStorage.getItem('mt_v2_restore'),n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];if(h||(r&&n&&n.type==='reload'&&JSON.parse(r).scope===location.search))document.documentElement.classList.add('v2-handoff');else if(!sessionStorage.getItem('mt_pw')&&!/[?&](preview|qa|map|mantraFlags|explore|flow|pay|paymentKey|paymentId|orderId|txId|code)=/.test(location.search))location.replace('/report/#/timeline');}catch(e){}</script>
 <style>html.v2-handoff #v-input{display:none!important}html.v2-handoff #v-load[hidden]{display:block!important}</style>
 </head>
 <body>
@@ -102,7 +103,7 @@
 </div>
 
 <!-- 챕터 목록 -->
-<dialog id="drawer" aria-label="챕터 목록"><div class="dr"><div class="drh"><b>전체 챕터</b><button type="button" id="drHome" class="chipbtn" hidden>탐험 홈</button><button type="button" id="drClose" class="chipbtn" aria-label="닫기">닫기</button></div><ol id="drList"></ol></div></dialog>
+<dialog id="drawer" aria-label="챕터 목록"><div class="dr"><div class="drh"><b>전체 챕터</b><button type="button" id="drHome" class="chipbtn" hidden>주제 목록</button><button type="button" id="drClose" class="chipbtn" aria-label="닫기">닫기</button></div><ol id="drList"></ol></div></dialog>
 <a id="hubBack" class="chipbtn" href="/report/">‹ 홈</a>
 <div id="toast" class="toast" role="status" hidden></div>
 
@@ -210,7 +211,7 @@
 <script src="explore.js?v=20261110-pay1"></script>
 <script src="reader.js?v=20261021-navigation"></script>
 <script src="cinema-render.js"></script>
-<script src="viewer.js?v=20261204-nof"></script><script src="reader-tidy.js?v=20261201-tidy"></script>
+<script src="viewer.js?v=20261204-nomap"></script><script src="reader-tidy.js?v=20261201-tidy"></script>
 <script src="../guide-control.js"></script>
 <script>
 // 재방문자는 공용 인트로를 생략한다 (첫 방문에만 /api/intro 영상 재생). 인트로 영상은 관리자 "입장 인트로" 탭에서 설정.

@@ -330,7 +330,12 @@
     return { ch: c ? c.id : '', world: (S.wmap && S.wmap.idx && S.wmap.idx[S.idx]) || '', flow: PREVIEW ? 'preview' : EXPLORE ? 'explore' : 'classic', v: String((S.pack && S.pack.lib && S.pack.lib.version) || '').slice(0, 40) };
   });
   function xpSave() { if (!S.xp || !S.xpKey) return; S.xp.ended = S.ended; S.xp.last = S.cur ? S.idx : S.xp.last; R.Explore.save(S.xpKey, S.xp); }
+  // 2026-12-04: 옛 운명 세계 지도는 쓰지 않는다. 주제 없이 들어오면(인생 흐름·심층 무빙툰·내 구매 내역 등) 관심 분야의 주제로, 없으면 종합풀이로 바로 연다.
+  //    지도는 관리자 미리보기(?preview=1)·확인용(?map=)에서만 남긴다
+  var NO_MAP = !PREVIEW && !MAPQ, INTEREST_WORLD = { money: 'w2', career: 'w7', love: 'w3', marriage: 'w3', relation: 'w3' };
+  function toTimeline() { try { if (S.mv) S.mv.pause(); } catch (e) { } T('map_to_timeline', {}); location.href = '/report/#/timeline?z=themes'; }
   function exploreEntry() {
+    if (NO_MAP && !WORLD) WORLD = INTEREST_WORLD[S.interest] || 'w1';
     ensureStrip();
     S.xpKey = (S.rep.meta && S.rep.meta.key) || 'default'; S.xp = R.Explore.load(S.xpKey); S.xpWorlds = R.Explore.mergeWorlds(null); S.topicSource = S.rep.chapters.slice(); S.rep.chapters = R.Explore.applyTopics(S.topicSource, S.xpWorlds); buildWmap();
     Object.keys(S.xp.ended).forEach(function (id) { S.ended[id] = 1; S.visited[id] = 1; });
@@ -488,6 +493,7 @@
     el.addEventListener('click', go); document.body.appendChild(el); T('world_intro', { world: w.id });
   }
   function showHome(worldId) {
+    if (!worldId && NO_MAP) { toTimeline(); return; }   // 2026-12-04: 전체 지도 대신 운명의 타임라인 주제 목록
     if(S.pendingWorlds){var current=S.rep.chapters[S.idx];S.xpWorlds=R.Explore.mergeWorlds(S.pendingWorlds);S.pendingWorlds=null;S.rep.chapters=R.Explore.applyTopics(S.topicSource,S.xpWorlds);buildWmap();if(current){var nextIndex=S.rep.chapters.findIndex(function(c){return c.id===current.id;});if(nextIndex>=0)S.idx=nextIndex;}}
     var rep = S.rep, st = S.xp; if (!st) return;
     if ($('#app').dataset.view === 'reader') S.scroll.doc = window.scrollY; xpSave();
@@ -1063,7 +1069,7 @@
     $('#v-final').innerHTML = '<div class="fin"><p class="kicker">運路</p><h2>' + (S.name ? esc(S.name) + '에게는,<br>' + esc(S.name) + "때가 있습니다." : "모든 사람에게는,<br>자신에게 맞는 때가 있습니다.") + '</h2><p>' + rep.chapters.length + "개의 챕터를 살펴봤습니다.<br>타고난 특징부터 운의 흐름,<br>일상에서 시도할 행동까지 정리했습니다.</p>" +
       '<div class="cap" style="margin-top:28px">다음 장면의 전략</div><div class="strategy">' + steps.map(function (x, i) { return (i ? '<i aria-hidden="true">→</i>' : '') + '<b>' + esc(x.label) + '</b>'; }).join('') + '</div>' +
       '<div class="btns"><button type="button" class="btn gold big" id="fShare">공유 카드 만들기</button><button type="button" class="btn" id="fCompat">궁합 볼 사람 추가하기</button><button type="button" class="btn" id="fBack">리포트 다시 보기</button></div>' + '<p class="fine">사주는 참고용 콘텐츠이며 미래를 단정하지 않습니다.</p></div>';
-    if (EXPLORE) { var bk = $('#fBack'), mp = document.createElement('button'); mp.type = 'button'; mp.className = 'btn big'; mp.id = 'fMap'; mp.textContent = '운명 세계 지도로 가기'; bk.parentNode.insertBefore(mp, bk); mp.onclick = function () { showHome(); }; }
+    if (EXPLORE) { var bk = $('#fBack'), mp = document.createElement('button'); mp.type = 'button'; mp.className = 'btn big'; mp.id = 'fMap'; mp.textContent = '다른 주제 보기'; bk.parentNode.insertBefore(mp, bk); mp.onclick = function () { showHome(); }; }
     $('#fBack').onclick = function () { resumeReader(); };
     $('#fCompat').onclick = function () { T('compatibility_cta_clicked', { chapter: 'final' }); toast('두 사람의 궁합은 곧 열립니다.'); };
     $('#fShare').onclick = function () { var C = R.ShareCard; if (C && C.create) { T('share_clicked', {}); C.create(S.repPdf || S.rep, S.sd, S.awk).then(function () { T('share_card_created', {}); }).catch(function (e) { toast(e.message || '카드를 만들지 못했습니다.'); }); } else toast('공유 카드는 곧 제공됩니다.'); };
@@ -1100,6 +1106,8 @@
       var navigation = performance.getEntriesByType('navigation')[0], restored = sg('mt_v2_restore');
       if (navigation && navigation.type === 'reload' && restored && JSON.parse(restored).scope === location.search) raw = restored;
     } catch (e) { } }
+    var isAdmin = false; try { isAdmin = !!sessionStorage.getItem('mt_pw'); } catch (e) { }
+    if (!raw && !PREVIEW && !isAdmin && !/[?&](preview|qa|map|mantraFlags|explore|flow|pay|paymentKey|paymentId|orderId|txId|code)=/.test(location.search)) { location.replace('/report/#/timeline'); return; }   // 2026-12-04: 넘겨받은 입력 없이 직접 열면 옛 생년월일시 입력 화면 대신 운명의 타임라인
     if (!raw || !window.Manse) { document.documentElement.classList.remove('v2-handoff'); return; } try { sessionStorage.removeItem('mt_v2_input'); } catch (e) { }
     try { var h = JSON.parse(raw), ch = window.Manse.compute(h.inp); S.ch = ch; S.name = String(h.name || '').slice(0, 20); S.interest = h.interest || ''; S.realityContext=R.Editorial?R.Editorial.cleanContext(h.realityContext):{}; S.guide = h.guide; S.guideResume = h.resumeChapter || null; S.payResume = h.resumeChapter || null; setTimeout(function () { start(ch, h.inp.gender); }, 0); } catch (e) { /* 입력이 올바르지 않으면 폼을 그대로 보여 준다 */ document.documentElement.classList.remove('v2-handoff'); }
   })();
