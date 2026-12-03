@@ -17,7 +17,7 @@
   /* 4판 화풍(2026-12-03, 사용자 요청 '더 퀄리티 있게'): 한국 채색 수묵 산수화 한 가지로 통일.
      한지 바탕·석록·석청·주사·황토 광물 안료색, 먹선 윤곽·준법(바위 결 붓질), 아래로 갈수록 안개에 녹는 겹 봉우리(삼원법),
      봉우리 사이를 흐르는 운무 띠, 붉은 해·흰 달, 청사초롱, 낙관(붉은 도장) 이름표, 합은 기운 띠(흐르는 빛), 충은 먹 튐. */
-  var VERSION = 'mulsang-scene-20261203-9';
+  var VERSION = 'mulsang-scene-20261203-10';
   var MM = G.MantraMulsang || (typeof require === 'function' ? (function () { try { return require('./mulsang.js'); } catch (e) { return null; } })() : null);
   var W = 640, H = 360, HZ = 196;
   var EL_KO = ['목', '화', '토', '금', '수'], EL_HJ = ['木', '火', '土', '金', '水'];
@@ -206,19 +206,39 @@
       '<g class="mss-twinkle">' + spark(x + 14 * s, y - 58 * s, 7 * s) + '</g><g class="mss-twinkle mss-d2">' + spark(x - 30 * s, y - 30 * s, 5 * s) + '</g>';
   }
   function spark(x, y, r) { return '<path d="M' + f1(x) + ' ' + f1(y - r) + ' Q' + f1(x) + ' ' + f1(y) + ' ' + f1(x + r) + ' ' + f1(y) + ' Q' + f1(x) + ' ' + f1(y) + ' ' + f1(x) + ' ' + f1(y + r) + ' Q' + f1(x) + ' ' + f1(y) + ' ' + f1(x - r) + ' ' + f1(y) + ' Q' + f1(x) + ' ' + f1(y) + ' ' + f1(x) + ' ' + f1(y - r) + ' Z" fill="#FFFFFF"/>'; }
-  function jewel(x, y, s) {   // 辛 옥돌: 받침 바위 위 비취색 보석
-    return shadow(x, y, 54 * s) + '<path d="M' + pts(x, y, s, [[-54, 0]]) + ' Q' + pts(x, y, s, [[-50, -26]]) + ' ' + pts(x, y, s, [[-10, -26]]) + ' L' + pts(x, y, s, [[30, -24]]) + ' Q' + pts(x, y, s, [[54, -20]]) + ' ' + pts(x, y, s, [[54, 0]]) + ' Z" fill="' + url('rock') + '" stroke="' + INK + '" stroke-width="' + f1(1.4 * s) + '"/>' +
-      '<circle cx="' + f1(x) + '" cy="' + f1(y - 50 * s) + '" r="' + f1(40 * s) + '" fill="' + url('glowW') + '" opacity=".8"/>' +
-      '<polygon points="' + pts(x, y, s, [[0, -78], [-22, -50], [0, -24], [22, -50]]) + '" fill="' + url('gem') + '" stroke="#2F6F52" stroke-width="' + f1(1.3 * s) + '" stroke-linejoin="round"/>' +
-      '<polygon points="' + pts(x, y, s, [[0, -78], [-22, -50], [0, -50]]) + '" fill="#FFFFFF" opacity=".8"/><polygon points="' + pts(x, y, s, [[0, -50], [22, -50], [0, -24]]) + '" fill="#2F6F52" opacity=".35"/>' +
-      '<g class="mss-twinkle">' + spark(x + 14 * s, y - 70 * s, 9 * s) + '</g><g class="mss-twinkle mss-d1">' + spark(x - 18 * s, y - 34 * s, 6 * s) + '</g>';
+  function dotTree(x, y, s, sk) {   // 활엽수 점경: 먹 줄기 둘 + 미점(옆으로 눕힌 먹점) 덩이, 계절 색. 겨울은 빈 가지
+    var h = 150 * s, out = inkLine('M' + f1(x) + ' ' + f1(y) + ' q' + f1(-2 * s) + ' ' + f1(-h * 0.4) + ' ' + f1(-6 * s) + ' ' + f1(-h * 0.7) + ' M' + f1(x - 1 * s) + ' ' + f1(y - h * 0.35) + ' q' + f1(8 * s) + ' ' + f1(-h * 0.15) + ' ' + f1(12 * s) + ' ' + f1(-h * 0.36), 3 * s, 0.8);
+    if (sk === 3) return out + inkLine('M' + f1(x - 6 * s) + ' ' + f1(y - h * 0.7) + ' l' + f1(-10 * s) + ' ' + f1(-12 * s) + ' M' + f1(x - 6 * s) + ' ' + f1(y - h * 0.7) + ' l' + f1(6 * s) + ' ' + f1(-14 * s) + ' M' + f1(x + 11 * s) + ' ' + f1(y - h * 0.7) + ' l' + f1(8 * s) + ' ' + f1(-10 * s), 1.4 * s, 0.6);
+    var col = [[C.wood[1], C.wood[2]], [C.wood[0], C.wood[1]], [C.fire[2], C.earth[2]], null][sk];
+    for (var i = 0; i < 26; i++) { var a = i * 2.4, r = (5 + (i % 5) * 6) * s, dx = x + 2 * s + Math.cos(a) * r * 1.35, dy = y - h * 0.76 + Math.sin(a) * r * 0.75; out += '<ellipse cx="' + f1(dx) + '" cy="' + f1(dy) + '" rx="' + f1(7.5 * s) + '" ry="' + f1(3.2 * s) + '" fill="' + col[i % 2] + '" opacity="' + (i % 3 ? 0.9 : 0.75) + '"/>'; }
+    return out;
   }
-  function pond(x, y, s) {
-    return '<ellipse cx="' + f1(x) + '" cy="' + f1(y - 8 * s) + '" rx="' + f1(84 * s) + '" ry="' + f1(22 * s) + '" fill="' + C.wood[1] + '" opacity=".3"/>' +
-      '<ellipse cx="' + f1(x) + '" cy="' + f1(y - 8 * s) + '" rx="' + f1(78 * s) + '" ry="' + f1(19 * s) + '" fill="' + url('water') + '" stroke="' + INK + '" stroke-width="' + f1(1 * s) + '" stroke-opacity=".35"/>' +
-      inkLine('M' + f1(x - 40 * s) + ' ' + f1(y - 12 * s) + ' q' + f1(10 * s) + ' ' + f1(-3 * s) + ' ' + f1(20 * s) + ' 0 M' + f1(x + 6 * s) + ' ' + f1(y - 4 * s) + ' q' + f1(10 * s) + ' ' + f1(-3 * s) + ' ' + f1(20 * s) + ' 0', 1 * s, 0.3) +
-      '<ellipse class="mss-ripple" cx="' + f1(x + 10 * s) + '" cy="' + f1(y - 6 * s) + '" rx="' + f1(26 * s) + '" ry="' + f1(6 * s) + '" fill="none" stroke="#FFFFFF" stroke-width="' + f1(1.4 * s) + '"/>' +
-      '<ellipse class="mss-ripple mss-d2" cx="' + f1(x + 10 * s) + '" cy="' + f1(y - 6 * s) + '" rx="' + f1(26 * s) + '" ry="' + f1(6 * s) + '" fill="none" stroke="#FFFFFF" stroke-width="' + f1(1.4 * s) + '"/>';
+  function jewel(x, y, s) {   // 辛 옥돌: 낮은 괴석 받침 + 비취 결정 셋(긴 것·짧은 것), 먹 윤곽은 옅게, 속빛 번짐
+    var out = shadow(x, y, 56 * s) + rock(x, y, s, [[-58, 0], [-54, -14], [-40, -24], [-18, -28], [4, -24], [24, -30], [44, -22], [56, -10], [58, 0]], [[-38, -22], [-16, -26], [2, -20], [-14, -12]], [[24, -28], [44, -20], [54, -6], [54, 0], [26, 0], [20, -16]],
+      [[-44, -10, 3, 8], [-24, -18, 3, 9], [40, -14, -2, 9]], [[-40, -22], [-30, -26], [32, -28], [46, -20]]);
+    out += '<circle cx="' + f1(x) + '" cy="' + f1(y - 56 * s) + '" r="' + f1(38 * s) + '" fill="' + url('glowW') + '" opacity=".7"/>';
+    [[-14, -24, 13, 40, -16], [14, -26, 11, 30, 18], [0, -26, 16, 56, 0]].forEach(function (g) {   // [x, 바닥, 폭, 높이, 기울기]
+      var bx = x + g[0] * s, by = y + g[1] * s, w = g[2] * s, h = g[3] * s, r = g[4];
+      var p = [[bx - w, by], [bx - w, by - h * 0.62], [bx, by - h], [bx + w, by - h * 0.62], [bx + w, by]].map(function (q) { return f1(q[0]) + ',' + f1(q[1]); }).join(' ');
+      out += '<g transform="rotate(' + r + ' ' + f1(bx) + ' ' + f1(by) + ')"><polygon points="' + p + '" fill="' + url('gem') + '" stroke="#2F5F4A" stroke-width="' + f1(0.9 * s) + '" stroke-opacity=".7" stroke-linejoin="round"/>' +
+        '<polygon points="' + f1(bx - w) + ',' + f1(by - h * 0.62) + ' ' + f1(bx) + ',' + f1(by - h) + ' ' + f1(bx - w * 0.15) + ',' + f1(by - h * 0.5) + ' ' + f1(bx - w) + ',' + f1(by) + '" fill="#FFFFFF" opacity=".55"/>' +
+        '<polygon points="' + f1(bx + w) + ',' + f1(by - h * 0.62) + ' ' + f1(bx) + ',' + f1(by - h) + ' ' + f1(bx + w * 0.1) + ',' + f1(by - h * 0.5) + ' ' + f1(bx + w) + ',' + f1(by) + '" fill="#2F5F4A" opacity=".28"/></g>';
+    });
+    return out + '<g class="mss-twinkle">' + spark(x + 6 * s, y - 80 * s, 8 * s) + '</g><g class="mss-twinkle mss-d1">' + spark(x - 22 * s, y - 50 * s, 5 * s) + '</g>';
+  }
+  function pond(x, y, s) {   // 못: 굽은 물가(먹 기슭) + 물가 돌 + 갈대 + 계절(여름 연잎·겨울 얼음)
+    var cy = y - 8 * s, edge = smooth(x, cy, s, [[-84, 2], [-70, -14], [-30, -20], [10, -18], [52, -21], [82, -8], [78, 10], [36, 20], [-20, 19], [-66, 14]]);
+    var out = '<path d="' + smooth(x, cy + 3 * s, s, [[-92, 2], [-74, -17], [-30, -24], [12, -22], [56, -25], [90, -9], [84, 13], [36, 24], [-22, 23], [-72, 17]]) + '" fill="' + C.wood[1] + '" opacity=".28"/>' +
+      '<path d="' + edge + '" fill="' + url('water') + '"/><path d="' + smooth(x, cy - 7 * s, s, [[-60, -6], [-20, -12], [30, -11], [64, -6], [20, -2], [-30, -2]]) + '" fill="' + C.water[3] + '" opacity=".7"/>' +
+      '<g filter="' + url('brush') + '"><path d="' + edge + '" fill="none" stroke="' + INK + '" stroke-width="' + f1(1.3 * s) + '" stroke-opacity=".55"/></g>';
+    if (SK === 3) out += '<path d="' + edge + '" fill="#F3F7FA" opacity=".5"/>' + inkLine('M' + f1(x - 30 * s) + ' ' + f1(cy - 2 * s) + ' l' + f1(18 * s) + ' ' + f1(6 * s) + ' l' + f1(14 * s) + ' ' + f1(-4 * s), 0.8 * s, 0.35);
+    else out += inkLine('M' + f1(x - 40 * s) + ' ' + f1(cy + 2 * s) + ' q' + f1(10 * s) + ' ' + f1(-3 * s) + ' ' + f1(20 * s) + ' 0 M' + f1(x + 6 * s) + ' ' + f1(cy + 8 * s) + ' q' + f1(10 * s) + ' ' + f1(-3 * s) + ' ' + f1(20 * s) + ' 0', 1 * s, 0.3) +
+      '<ellipse class="mss-ripple" cx="' + f1(x + 10 * s) + '" cy="' + f1(cy + 2 * s) + '" rx="' + f1(26 * s) + '" ry="' + f1(6 * s) + '" fill="none" stroke="#FFFFFF" stroke-width="' + f1(1.4 * s) + '"/>' +
+      '<ellipse class="mss-ripple mss-d2" cx="' + f1(x + 10 * s) + '" cy="' + f1(cy + 2 * s) + '" rx="' + f1(26 * s) + '" ry="' + f1(6 * s) + '" fill="none" stroke="#FFFFFF" stroke-width="' + f1(1.4 * s) + '"/>';
+    if (SK === 1) [[-50, 4, 9], [-36, 10, 7], [44, 6, 8]].forEach(function (l) { var lx = x + l[0] * s, ly = cy + l[1] * s, r = l[2] * s; out += '<ellipse cx="' + f1(lx) + '" cy="' + f1(ly) + '" rx="' + f1(r) + '" ry="' + f1(r * 0.42) + '" fill="' + C.wood[2] + '" stroke="' + C.wood[0] + '" stroke-width="' + f1(0.6 * s) + '"/><path d="M' + f1(lx) + ' ' + f1(ly) + ' l' + f1(r * 0.8) + ' ' + f1(-r * 0.2) + '" stroke="' + C.wood[0] + '" stroke-width="' + f1(0.6 * s) + '"/>'; });
+    [[-80, 6, 0.9], [-70, 12, 0.7], [70, 4, 0.8]].forEach(function (b) { out += ore(x + b[0] * s, cy + b[1] * s + 4 * s, 0.11 * s * b[2] * 2, true); });   // 물가 돌
+    for (var i = 0; i < 6; i++) { var rx = x + (62 + i * 4) * s, ry = cy + 4 * s, hh = (18 + (i % 3) * 7) * s; out += inkLine('M' + f1(rx) + ' ' + f1(ry) + ' q' + f1((i % 2 ? 2 : -2) * s) + ' ' + f1(-hh * 0.6) + ' ' + f1((i % 2 ? 5 : -1) * s) + ' ' + f1(-hh), 1 * s, 0.55); if (i % 2 === 0 && SK !== 3) out += '<ellipse cx="' + f1(rx + (i % 2 ? 5 : -1) * s) + '" cy="' + f1(ry - hh + 3 * s) + '" rx="' + f1(1.6 * s) + '" ry="' + f1(4 * s) + '" fill="' + (SK === 2 ? C.earth[2] : C.earth[1]) + '"/>'; }   // 갈대
+    return out;
   }
   function cloud(x, y, s) {   // 癸 상서로운 구름(먹 윤곽 + 소용돌이 끝) + 가는 빗줄기
     var b = function (q) { return f1(x + q[0] * s) + ' ' + f1(y + q[1] * s); };
@@ -372,7 +392,7 @@
     for (var gt = 0; gt < 22; gt++) { var gx = rnd() * W, gy = HZ + 40 + rnd() * 124; out += inkLine('M' + f1(gx) + ' ' + f1(gy) + ' q-1 -4 -3 -7 M' + f1(gx + 3) + ' ' + f1(gy) + ' q0 -5 1 -9 M' + f1(gx + 6) + ' ' + f1(gy) + ' q2 -3 4 -5', 1, P.seasonKey === 3 ? 0.22 : 0.3); }
     // 목: 지평선 숲(그루 수·크기 = 목 비율)
     var nT = [0, 2, 4, 7, 11][b[0]];
-    for (var t = 0; t < nT; t++) { var tx = 20 + rnd() * 600, ts = 0.14 + 0.04 * b[0] + rnd() * 0.08; out += '<g class="mss-sway mss-d' + (t % 3) + '">' + pine(tx, HZ + 14, ts, P.snow, true) + '</g>'; }
+    for (var t = 0; t < nT; t++) { var tx = 20 + rnd() * 600, ts = 0.14 + 0.04 * b[0] + rnd() * 0.08; out += '<g class="mss-sway mss-d' + (t % 3) + '">' + (t % 3 === 1 ? dotTree(tx, HZ + 14, ts * 0.9, P.seasonKey) : pine(tx, HZ + 14, ts * (t % 2 ? 0.85 : 1.08), P.snow, true)) + '</g>'; }
     // 수: 원근 강(폭 = 수 비율) — 옅은 석청에 먹 물결
     if (R[4] > 0) {
       var rv = riverShape(P);
