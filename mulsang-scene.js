@@ -17,7 +17,7 @@
   /* 4판 화풍(2026-12-03, 사용자 요청 '더 퀄리티 있게'): 한국 채색 수묵 산수화 한 가지로 통일.
      한지 바탕·석록·석청·주사·황토 광물 안료색, 먹선 윤곽·준법(바위 결 붓질), 아래로 갈수록 안개에 녹는 겹 봉우리(삼원법),
      봉우리 사이를 흐르는 운무 띠, 붉은 해·흰 달, 청사초롱, 낙관(붉은 도장) 이름표, 합은 기운 띠(흐르는 빛), 충은 먹 튐. */
-  var VERSION = 'mulsang-scene-20261203-8';
+  var VERSION = 'mulsang-scene-20261203-9';
   var MM = G.MantraMulsang || (typeof require === 'function' ? (function () { try { return require('./mulsang.js'); } catch (e) { return null; } })() : null);
   var W = 640, H = 360, HZ = 196;
   var EL_KO = ['목', '화', '토', '금', '수'], EL_HJ = ['木', '火', '土', '金', '水'];
@@ -336,6 +336,10 @@
     }
     return out;
   }
+  function edgeOrigin(x, w, y) {   // 휴대폰에서 키울 때 그림 밖으로 잘리지 않게: 가장자리 쪽 이름표는 가장자리를 기준으로 커진다
+    var ox = x < 110 ? '0%' : x + w > W - 110 ? '100%' : '50%', oy = y < 60 ? '0%' : y > H - 70 ? '100%' : '50%';
+    return ox === '50%' && oy === '50%' ? '' : ' style="transform-origin:' + ox + ' ' + oy + '"';
+  }
   function overlaps(a, list) { return list.some(function (b) { return a[0] < b[0] + b[2] + 4 && b[0] < a[0] + a[2] + 4 && a[1] < b[1] + b[3] + 4 && b[1] < a[1] + a[3] + 4; }); }
 
   // ── 배경: 오행 비율 = 양 ──
@@ -411,7 +415,7 @@
   }
   function timeLight(P) {   // 시지가 정하는 하루의 빛 — 원국 판정과 무관한 분위기
     var out = '';
-    if (P.tod === 'night') out += '<rect width="' + W + '" height="' + H + '" fill="' + NIGHT.veil + '" opacity=".12"/><rect y="' + (HZ + 24) + '" width="' + W + '" height="' + (H - HZ - 24) + '" fill="' + NIGHT.veil + '" opacity="' + (P.snow ? 0.24 : 0.14) + '"/>';
+    if (P.tod === 'night') out += '<rect width="' + W + '" height="' + H + '" fill="' + NIGHT.veil + '" opacity=".12"/><rect y="' + (HZ + 24) + '" width="' + W + '" height="' + (H - HZ - 24) + '" fill="' + NIGHT.veil + '" opacity="' + (P.snow ? 0.16 : 0.14) + '"/>';
     else if (P.tod === 'dawn') out += '<rect width="' + W + '" height="' + (HZ + 20) + '" fill="' + url('dawn') + '"/>';
     else if (P.tod === 'dusk') out += '<rect width="' + W + '" height="' + H + '" fill="' + url('dusk') + '"/>';
     return out;
@@ -455,7 +459,7 @@
     var lw = lab.length * 12 + 26, lx = Math.max(12, Math.min(W - lw - 12, tx - lw / 2));   // 한지 쪽지 + 오행 색 도장
     var boxes = P.labBoxes || [], tries = [[0, 0], [0, -30], [0, 30], [-60, 0], [0, -58], [0, 58], [-120, 0], [-60, -30], [-60, 30]];   // 이름표와 겹치면 비켜 앉기
     for (var q = 0; q < tries.length; q++) { var nx = Math.max(12, Math.min(W - lw - 12, lx + tries[q][0])), ny = Math.max(26, Math.min(H - 52, ty + tries[q][1])); if (!overlaps([nx, ny - 12, lw, 24], boxes)) { lx = nx; ty = ny; break; } }
-    out += '<g class="mss-tag"><rect x="' + f1(lx + 1.5) + '" y="' + f1(ty - 10.5) + '" width="' + lw + '" height="24" rx="2" fill="' + INK + '" opacity=".16" filter="' + url('soft') + '"/><rect x="' + f1(lx) + '" y="' + f1(ty - 12) + '" width="' + lw + '" height="24" rx="2" fill="#FBF6EA" stroke="' + INK + '" stroke-width=".8" stroke-opacity=".5"/>' +
+    out += '<g class="mss-tag"' + edgeOrigin(lx, lw, ty - 12) + '><rect x="' + f1(lx + 1.5) + '" y="' + f1(ty - 10.5) + '" width="' + lw + '" height="24" rx="2" fill="' + INK + '" opacity=".16" filter="' + url('soft') + '"/><rect x="' + f1(lx) + '" y="' + f1(ty - 12) + '" width="' + lw + '" height="24" rx="2" fill="#FBF6EA" stroke="' + INK + '" stroke-width=".8" stroke-opacity=".5"/>' +
       '<rect x="' + f1(lx + 5) + '" y="' + f1(ty - 7) + '" width="14" height="14" rx="1.5" fill="' + EL_COL[e] + '"/><text x="' + f1(lx + 12) + '" y="' + f1(ty + 4) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#FFF8EC">' + EL_HJ[e] + '</text>' +
       '<text x="' + f1(lx + 24 + (lw - 28) / 2) + '" y="' + f1(ty + 4.5) + '" text-anchor="middle" font-size="12.5" font-weight="700" fill="' + INK + '">' + esc(lab) + '</text></g>';
     return '<g class="' + cls + '">' + out + '</g>';
@@ -512,6 +516,9 @@
     '.mss .mss-beam{animation:mssBeam 4s ease-in-out 1s infinite both;opacity:.45}' +
     '.mss .mss-grow,.mss .mss-rise{transform-origin:50% 100%}.mss.mss-live .mss-grow{animation:mssGrow 2.4s cubic-bezier(.2,.8,.2,1) .6s both}.mss.mss-live .mss-rise{animation:mssGrow 2.2s ease-out .6s both}.mss.mss-live .mss-roll{animation:mssRoll 2.4s cubic-bezier(.2,.8,.2,1) .4s both}' +
     '.mss.mss-live .mss-tag{animation:mssFade .8s ease-out 1.6s both}.mss .mss-far{opacity:.62}' +
+    // 좁은 화면(휴대폰): 그림 전체가 작아지므로 이름표·쪽지·빈자리 표만 제자리에서 키운다
+    '.mss .mss-lab,.mss .mss-tag,.mss .mss-absent{transform-origin:50% 50%}' +
+    '@media (max-width:640px){.mss .mss-lab,.mss .mss-tag{scale:1.32}.mss .mss-absent{scale:1.18}}@media (max-width:420px){.mss .mss-lab,.mss .mss-tag{scale:1.5}.mss .mss-absent{scale:1.3}}' +
     '.mss .mss-d0{animation-delay:-.4s}.mss .mss-d1{animation-delay:-1.6s}.mss .mss-d2{animation-delay:-2.8s}.mss .mss-d3{animation-delay:-4.6s}' +
     '@keyframes mssSway{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}}@keyframes mssSpin{to{transform:rotate(360deg)}}' +
     '@keyframes mssFlow{to{stroke-dashoffset:-60}}@keyframes mssSnow{0%{transform:translate(0,-20px);opacity:0}10%{opacity:1}50%{transform:translate(8px,150px)}100%{transform:translate(-4px,330px);opacity:0}}' +
@@ -556,7 +563,7 @@
       // 낙관(붉은 도장) 이름표: 도장 안에 천간 한 글자, 옆에 먹 글씨 자리 이름
       var sq = it.main ? 24 : 18, cap = it.main ? '나 · ' + STEM_HJ[it.stem] : POS_KO[it.pos] + '간', cw = cap.length * (it.main ? 12.5 : 10.5) + 8, tw = sq + 4 + cw, lx0 = Math.max(10, Math.min(W - tw - 10, it.x - tw / 2));
       P.labBoxes.push([lx0 - 3, ly - 2, tw + 8, sq + 4]);
-      labels += '<g class="mss-lab"><rect x="' + f1(lx0 - 3) + '" y="' + f1(ly - 2) + '" width="' + f1(tw + 8) + '" height="' + (sq + 4) + '" rx="3" fill="#FBF6EA" opacity="' + (it.main ? 0.9 : 0.78) + '"/>' +
+      labels += '<g class="mss-lab"' + edgeOrigin(lx0, tw, ly) + '><rect x="' + f1(lx0 - 3) + '" y="' + f1(ly - 2) + '" width="' + f1(tw + 8) + '" height="' + (sq + 4) + '" rx="3" fill="#FBF6EA" opacity="' + (it.main ? 0.9 : 0.78) + '"/>' +
         '<rect x="' + f1(lx0) + '" y="' + f1(ly) + '" width="' + sq + '" height="' + sq + '" rx="2" fill="' + SEAL + '" stroke="#8E2419" stroke-width="1"/><rect x="' + f1(lx0 + 2) + '" y="' + f1(ly + 2) + '" width="' + (sq - 4) + '" height="' + (sq - 4) + '" rx="1" fill="none" stroke="#F8E6D6" stroke-width=".7" opacity=".7"/>' +
         '<text x="' + f1(lx0 + sq / 2) + '" y="' + f1(ly + sq * 0.74) + '" text-anchor="middle" font-size="' + (it.main ? 16 : 12) + '" font-weight="700" fill="#FFF6EA">' + STEM_HJ[it.stem] + '</text>' +
         '<text x="' + f1(lx0 + sq + 5) + '" y="' + f1(ly + sq * 0.72) + '" font-size="' + (it.main ? 13.5 : 11) + '" font-weight="700" fill="' + INK + '">' + esc(cap) + '</text></g>';
