@@ -27,6 +27,12 @@ let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
   ok(js.includes("fold('원국 한눈에 보기', '강약 · 필요한 기운 · 격', SIMPLE ? '' : ovBox)") && js.includes("fold('내 사주의 기운 흐름', '기운끼리 돕고 누르는 모습', SIMPLE ? '' : nfBox)"), '간단 보기에서 원국 한눈에 보기·기운 흐름 없음(2026-12-04)');
   ok(/if \(SIMPLE\) return '';\s+\/\* 2026-12-04 사용자 결정: 무료 화면에서 '장기 운세 요약'/.test(js) && js.includes("(SIMPLE ? '</div>' : '' +"), '간단 보기에서 장기 운세 요약·자미두수 10년·해마다 흐름 없음(2026-12-04)');
   ok(!/function carHtml\(\) \{\s+if \(SIMPLE\) return/.test(js), '자동차로 쉽게 보기는 남김(2026-12-04 사용자 결정)');
+  ok(js.includes('TG.nowChain(M, ch, now, { nog: NOG })'), '자동차 비유에 등급 글자 빼기 옵션(nog) 전달');
+  { require('vm').runInThisContext(rd('engine.js'), { filename: 'engine.js' }); globalThis.window = globalThis; ['luck-grade.js', 'report/hub/timeline-graph.js'].forEach(f => { try { require('vm').runInThisContext(rd(f), { filename: f }); } catch (e) { } }); const M2 = globalThis.Manse;
+    const TGx = globalThis.MantraTLGraph, ch1 = M2.compute({ year: 1990, month: 3, day: 15, hour: 14, minute: 0, gender: 'F' }), now1 = Date.UTC(2026, 11, 4);
+    const c1 = TGx.nowChain(M2, ch1, now1, { nog: true }), all1 = c1.line + ' ' + c1.items.map(x => x.now).join(' ');
+    ok(!/좋음|무난|조심|부담|보수적으로/.test(all1), '무료 자동차 비유에 등급 글자 없음: ' + all1.slice(0, 120));
+    const c2 = TGx.nowChain(M2, ch1, now1); ok(/좋음|무난|조심/.test(c2.line + c2.items.map(x => x.now).join(' ')), '옵션 없으면 예전 그대로(등급 표시)'); }
   ok(js.includes("LIFE_AFTER = SIMPLE ? '' : lf"), '간단 보기에서 인생 전체 한 줄로 보기 없음(2026-12-04 사용자 결정)');
 
   const css = rd('report/hub/timeline-occult.css');

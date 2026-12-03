@@ -68,16 +68,17 @@
     return out;
   }
   // "운은 어떻게 작동하나요?" — 만세력 운세 흐름 탭의 자동차 비유와 같은 틀에 지금의 대운·세운·월운·일진을 넣는다(새 명리 판단 없음).
-  function nowChain(M, ch, now) {
+  function nowChain(M, ch, now, opt) {
+    var nog = !!(opt && opt.nog);   // 2026-12-04 무료 화면: 좋음·무난·조심·부담 등급 글자를 빼고 십신·변화만
     var kst = new Date(now + 9 * 3600e3), Y = kst.getUTCFullYear(), Mo = kst.getUTCMonth() + 1, D = kst.getUTCDate();
     var du = null, se = null, wm = null, il = null;
     try { du = M.daeunAt(ch, now); } catch (e) { }
     try { var sy = M.yearPillarAt(now).sajuYear; se = M.seunRange(ch, sy, sy)[0]; var ws = M.wolun(ch, sy); wm = ws[0]; ws.forEach(function (m) { if (m.startMs <= now) wm = m; }); } catch (e) { }
     try { il = M.ilun(ch, Y, Mo)[D - 1]; } catch (e) { }
     // 2026-11-20: 6분류 이름 대신 십신(천간 기준) + 변화·부담 신호 + 상태
-    var lab = function (x) { try { if (!x) return ''; var o = x.ev.overlays || {}; return (x.stemTG || '') + (o.volatility && o.volatility.active ? ' + 변화' : '') + (o.defense && o.defense.active ? ' + 부담' : '') + ' · ' + sigFlow(M, x.ev.fitScore).n; } catch (e) { return ''; } };   // 등급은 3단계(좋음·무난·조심), 엔진 상태 글자 대신
+    var lab = function (x) { try { if (!x) return ''; var o = x.ev.overlays || {}; return (x.stemTG || '') + (o.volatility && o.volatility.active ? ' + 변화' : '') + (!nog && o.defense && o.defense.active ? ' + 부담' : '') + (nog ? '' : ' · ' + sigFlow(M, x.ev.fitScore).n); } catch (e) { return ''; } };   // 등급은 3단계(좋음·무난·조심), 엔진 상태 글자 대신
     var vol = function (x) { return !!(x && x.ev && x.ev.overlays && x.ev.overlays.volatility && x.ev.overlays.volatility.active); };
-    var def = function (x) { return !!(x && x.ev && x.ev.overlays && x.ev.overlays.defense && x.ev.overlays.defense.active); };
+    var def = function (x) { return !nog && !!(x && x.ev && x.ev.overlays && x.ev.overlays.defense && x.ev.overlays.defense.active); };
     var line;
     if (du) {
       line = '당신이라는 자동차가 지금 ' + M.gzName(du) + ' 대운이라는 도로(' + lab(du) + ')를 달리고 있어요.';
