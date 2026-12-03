@@ -49,7 +49,8 @@ births.forEach(b=>{
 // 궁합 일주: 얼굴 이미지 슬롯(spouse:<일지>:<상대 성별>)과 쉬운 일주 설명, 점수
 {
  const ch=mk(1992,6,23,1,'M'),sd=R.SajuData.build(ch,{now}),H={M,ch,sd,now,name:'',assets:everyAsset,videos:{}},o=FEAT.build(withFeature({id:'timeline_self_28'},H)),all=o.rest;
- ok((all.match(/data-slot="spouse:[^:]+:F"/g)||[]).length>=10,'궁합 일주마다 얼굴 이미지(여성) 슬롯');
+ // 같은 일지 얼굴은 한 번만(2026-12-04, 반복 그림 금지): 얼굴 슬롯은 여러 개, 같은 그림 주소 반복 0
+ { const slots=all.match(/data-slot="spouse:[^:]+:F"/g)||[],srcs=(all.match(/<img src="[^"]+"/g)||[]); ok(slots.length>=3&&new Set(slots).size===slots.length,'궁합 일주 얼굴 이미지(여성) 슬롯, 같은 얼굴 반복 없음'); ok(new Set(srcs).size===srcs.length,'같은 그림 반복 없음'); }
  ok((all.match(/dp-idesc/g)||[]).length>=10,'일주 쉬운 설명');
  ok((strip(all).match(/\d+점/g)||[]).length>=10,'일주 점수');
 }

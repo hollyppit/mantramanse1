@@ -21,8 +21,14 @@
   }
   var HJ_PH = { car: '車', spouse: '緣', past: '前', career: '業', place: '處', wealth: '器', style: '裝', children: '育' };
   // 이미지 슬롯: 관리자가 만든 이미지가 있으면 보여 주고, 없으면 같은 자리에 한자 자리표시
+  // 같은 그림은 리포트에서 한 번만(2026-12-04): 한 장 안에서 두 번째부터, 다른 장이 먼저 보여 준 그림이면 그림 칸을 빼고 글만 둔다(fact-once.js 장 주인 기록)
+  var FIG_CH = '', FIG_NOW = {};
+  function figBegin(id) { FIG_CH = id || ''; FIG_NOW = {}; }
+  function figEnd() { FIG_CH = ''; FIG_NOW = {}; }
+  function figOnce(H, u) { if (!FIG_CH || !u) return true; if (FIG_NOW[u]) return false; var FO = R.FactOnce; if (FO && FO.own && H.sd && !FO.own(H.sd, 'img:' + u, FIG_CH)) return false; FIG_NOW[u] = 1; return true; }
   function fig(H, slot, kind, alt, cls) {
     var base = slot.replace(/^(past:[^:]+:[^:]+):[FM]$/, '$1'), u = H.assets && (H.assets[slot] || H.assets[base]), v = u && H.videos && (H.videos[slot] || (H.assets[slot] ? '' : H.videos[base])); // 영상은 이미지와 같은 슬롯에서 온 것만(전생 대체 슬롯 포함)
+    if (u && !figOnce(H, u)) return '';
     if (u && v) return '<figure class="rd-fig dp-fig' + (cls ? ' ' + cls : '') + '" data-slot="' + esc(slot) + '"><video data-asv="1" src="' + esc(v) + '" poster="' + esc(u) + '" muted loop playsinline autoplay preload="metadata" aria-label="' + esc(alt || '') + '"></video></figure>';
     var _u = u;  // 전생은 성별 슬롯이 없으면 예전(성별 없는) 이미지를 대신 쓴다
     return '<figure class="rd-fig dp-fig' + (cls ? ' ' + cls : '') + (u ? '' : ' dp-ph') + '" data-slot="' + esc(slot) + '">' + (u ? '<img src="' + esc(u) + '" alt="' + esc(alt || '') + '" loading="lazy" decoding="async">' : '<span aria-hidden="true">' + (HJ_PH[kind] || '像') + '</span>') + '</figure>';
@@ -194,5 +200,5 @@
   })();
 
   R.Deep = R.Deep || {};
-  Object.assign(R.Deep, { SECTIONS: SECTIONS, esc: esc, br: br, clamp: clamp, scene: scene, sec: sec, cap: cap, chip: chip, bar: bar, fig: fig, who: who, nz: nz, pct10: pct10, scoreOf: scoreOf, ageSpan: ageSpan, ageWord: ageWord, eventTitle: eventTitle, SEA: SEA, EL_HJ: EL_HJ, EL_COLOR: EL_COLOR, STEMS: STEMS, STEM_EL: STEM_EL, sid: sid, TG_DO: TG_DO, SEA_MOOD: SEA_MOOD });
+  Object.assign(R.Deep, { SECTIONS: SECTIONS, esc: esc, br: br, clamp: clamp, scene: scene, sec: sec, cap: cap, chip: chip, bar: bar, fig: fig, figBegin: figBegin, figEnd: figEnd, who: who, nz: nz, pct10: pct10, scoreOf: scoreOf, ageSpan: ageSpan, ageWord: ageWord, eventTitle: eventTitle, SEA: SEA, EL_HJ: EL_HJ, EL_COLOR: EL_COLOR, STEMS: STEMS, STEM_EL: STEM_EL, sid: sid, TG_DO: TG_DO, SEA_MOOD: SEA_MOOD });
 })(typeof window !== 'undefined' ? window : globalThis);

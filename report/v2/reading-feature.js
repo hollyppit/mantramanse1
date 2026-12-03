@@ -202,7 +202,7 @@ function teaser(c){var id=c&&(c.editorialContractId||c.id),H=c&&c.readingFeature
 function embed(html){return String(html||'').replace(/^<section class="scene rv dp/,'<section class="dp-embed dp');}
 function build(c){var f=c&&c.readingFeature,id=c&&(c.editorialContractId||c.id),spec=SPEC[id],D=R.Deep;if(!f||!f.sd||!spec||!D||!D.SECTIONS)return null;
  var key=id+':'+Object.keys(f.assets||{}).length+':'+(R.TopicDeep?R.TopicDeep.rev:0);   // TopicDeep(주제 심화 2차)이 늦게 준비되면 다시 만든다if(c.__rfCache&&c.__rfCache.key===key)return c.__rfCache.out;
- var scenes=[];
+ var scenes=[];if(D.figBegin)D.figBegin(id);
  spec.parts.forEach(function(part){try{
   if(part.custom==='places'){var p=placeRank(f);if(p)scenes.push(p);return;}
   if(part.custom==='rank'){var rk=rankBlock(id,f);if(rk)scenes.push(rk);return;}
@@ -227,6 +227,7 @@ function build(c){var f=c&&c.readingFeature,id=c&&(c.editorialContractId||c.id),
  var KEEP_P=/data-keep|class="[^"]*\b(?:dp-key|dp-chartnote)\b/;
  // 같은 블록·같은 안내 문장이 여러 장에 반복되지 않게: 똑같은 블록은 처음 보여 준 장에만, 문단 안 문장은 다른 장이 이미 보여 준 것을 뺀다(fact-once.js).
  var FO=R.FactOnce;if(FO&&FO.uniq){scenes=scenes.filter(function(h){var k=String(h).replace(/<[^>]+>/g,' ').replace(/\s+/g,'');return k.length<20||FO.own(f.sd,'blk:'+k,id);}).map(function(h){return String(h).replace(/(<(p|li)\b[^>]*>)((?:<span[^>]*>[^<]*<\/span>)?)([^<]+)(<\/\2>)/g,function(m,open,tag,lab,txt,close){if(KEEP_P.test(open))return m;var u=FO.uniq(f.sd,txt,id);return u.trim()?open+lab+u+close:'';}).replace(/<div><dt>([^<]*)<\/dt><dd>([^<]+)<\/dd><\/div>/g,function(m,dt,dd){var u=FO.uniq(f.sd,dd,id);return u.trim()?'<div><dt>'+dt+'</dt><dd>'+u+'</dd></div>':'';});});}
+ if(D.figEnd)D.figEnd();
  var out=null;if(scenes.length){var lead=Math.min(spec.lead||0,scenes.length),rest=scenes.slice(lead);
   out={id:id,lead:lead?'<div class="reading-feature reading-feature-lead" data-reading-feature="'+esc(id)+'">'+scenes.slice(0,lead).join('')+'</div>':'',rest:rest.length?'<div class="reading-feature" data-reading-feature="'+esc(id)+'"><h3 class="reading-feature-title">'+esc(spec.title)+'</h3>'+rest.join('')+'</div>':''};}
  try{Object.defineProperty(c,'__rfCache',{value:{key:key,out:out},writable:true,configurable:true,enumerable:false});}catch(e){}
