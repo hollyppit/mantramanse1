@@ -24,6 +24,12 @@
   .tag { display: inline-block; font-size: 12px; border: 1px solid var(--accent); color: var(--accent); border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: 2px; }
   .cta { display: inline-block; margin-top: 14px; padding: 12px 18px; border-radius: 12px; background: var(--accent); color: #fff; text-decoration: none; font-weight: 700; }
   .muted { color: var(--ink-2); font-size: 13px; }
+  .inc { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; font-size: 14px; }
+  .inc li { display: flex; justify-content: space-between; gap: 12px; color: var(--ink-2); }
+  .inc li span:last-child { white-space: nowrap; }
+  .cmp { padding-top: 8px; border-top: 1px dashed var(--line); }
+  .cmp li:nth-child(2) { color: var(--ink); font-weight: 700; }
+  .cmp b { color: var(--accent); }
 </style>
 </head>
 <body data-legal-footer>
@@ -68,6 +74,7 @@
   </article>
 </div>
 <script src="business.js"></script>
+<script src="/report/v2/bundle-saving.js?v=20261203-price"></script>
 <script>
 /* 상품·가격은 관리자 화면(결제·상품)에서 정한 값을 그대로 보여 준다(/api/commerce/access). 판매 중인 상품만 나온다.
    주제 설명은 무빙툰 세계 소개 문구와 같다(report/v2/explore.js DEFAULT_WORLDS). */
@@ -86,10 +93,14 @@
     if (!list.length) { box.innerHTML = '<p class="muted">지금은 판매 중인 상품이 없습니다. 무빙툰의 모든 장을 무료로 볼 수 있습니다.</p>'; return; }
     var ORDER = ['bundle', 'w1', 'w2', 'w7', 'w3'], rank = function (p) { var i = ORDER.indexOf(p.id); return i < 0 ? 99 : i; };
     var sorted = list.slice().sort(function (a, b) { return rank(a) - rank(b); });   // 묶음 → 종합 → 재물 → 커리어 → 인연(무빙툰 세계 순서)
+    // 묶음 비교(표시 전용, /report/v2/bundle-saving.js): 포함 주제를 같은 조건으로 따로 살 수 있을 때만 개별 가격 합계·절약액을 보인다
+    var BS = window.BundleSaving, sv = BS ? BS.bundleSaving(list) : null;
     box.innerHTML = sorted.map(function (p) {
       var names = p.worlds.map(function (w) { return DESC[w] ? DESC[w][0] : w; });
       var body = p.kind === 'bundle'
-        ? '<p>판매 중인 유료 주제 ' + p.worlds.length + '개(' + esc(names.join(' · ')) + ')를 한 번에 엽니다. 구매 시점에 판매 중인 주제만 포함되며, 이후 새로 추가되는 주제는 포함되지 않습니다.</p>'
+        ? '<p>판매 중인 유료 주제 ' + p.worlds.length + '개(' + esc(names.join(' · ')) + ')를 한 번에 엽니다. 구매 시점에 판매 중인 주제만 포함되며, 이후 새로 추가되는 주제는 포함되지 않습니다.</p>' +
+          (sv && sv.bundleId === p.id ? '<ul class="inc">' + sv.items.map(function (x) { return '<li><span>' + esc(x.name) + '</span><span>' + won(x.price) + '</span></li>'; }).join('') + '</ul>' +
+            '<ul class="inc cmp"><li><span>개별 가격 합계</span><span>' + won(sv.sum) + '</span></li><li><span>전체 패키지</span><span>' + won(sv.price) + '</span></li><li><b>' + esc(sv.text) + '</b></li></ul>' : '')
         : '<p>' + esc((DESC[p.worlds[0]] || ['', ''])[1]) + '</p>';
       return '<div class="prod' + (p.kind === 'bundle' ? ' best' : '') + '"><h3><span>' + esc(p.name) + (p.kind === 'bundle' ? '<span class="tag">묶음</span>' : '') + '</span><span class="price">' + won(p.price) + '</span></h3>' + body + '</div>';
     }).join('');
