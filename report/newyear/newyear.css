@@ -115,10 +115,11 @@ a { color: var(--gold-l); }
 .ny-p.basis { font-size: .86rem; color: var(--ink2); padding: 10px 12px; border-left: 1px solid var(--gold-d); background: rgba(17, 18, 21, .78); }
 .ny-p.basis::before { content: "근거 "; color: var(--gold); font-weight: 700; font-family: var(--f-serif); }
 /* 옛 글귀(원문·원문 해석): 한지 서찰에 먹글씨 */
-.ny-p.tojeong { position: relative; font-family: var(--f-serif); color: #2A2118; background: radial-gradient(120% 100% at 50% 0%, rgba(255, 252, 240, .5), transparent 70%), #D9CCAC; text-shadow: none; border: 0; border-radius: 1px; padding: 18px 18px 18px 22px; margin: 6px 0 16px; box-shadow: inset 0 0 0 5px #D9CCAC, inset 0 0 0 6px rgba(110, 36, 27, .45), 0 14px 30px rgba(0, 0, 0, .45); }
+.ny-p.tojeong { position: relative; font-family: var(--f-serif); color: #2A2118; background: radial-gradient(120% 100% at 50% 0%, rgba(255, 252, 240, .42), transparent 70%), url(img/hanji-paper.webp) 0 0 / 512px 512px repeat, #D9CCAC; text-shadow: none; border: 0; border-radius: 1px; padding: 18px 18px 18px 22px; margin: 6px 0 16px; box-shadow: 0 14px 30px rgba(0, 0, 0, .45); }
+.ny-p.tojeong::after { content: ""; position: absolute; inset: 5px; border: 1px solid rgba(110, 36, 27, .45); pointer-events: none; }   /* 안쪽 붉은 선(예전 inset 그림자는 종이 결을 5px 띠로 덮었다) */
 .ny-p.tojeong::before { content: ""; position: absolute; left: 11px; top: 14px; bottom: 14px; width: 1px; background: rgba(168, 57, 42, .6); }
 .ny-p.tojeong.plain { color: var(--ink); background: none; box-shadow: none; padding: 0; margin: 0 0 12px; text-shadow: 0 1px 6px rgba(11, 12, 14, .8); }
-.ny-p.tojeong.plain::before { content: none; }
+.ny-p.tojeong.plain::before, .ny-p.tojeong.plain::after { content: none; }
 /* 원문 바로 아래 해석 */
 .ny-verse .ny-vlabel { display: block; font-size: .74rem; letter-spacing: .12em; color: #7A2A1E; margin-bottom: 8px; }
 .ny-vpair + .ny-vpair { margin-top: 12px; padding-top: 12px; border-top: 1px dashed rgba(110, 36, 27, .35); }
