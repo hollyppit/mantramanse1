@@ -61,11 +61,13 @@
     P.sbP = (root.supabase ? Promise.resolve() : script(SB_SDK)).then(function () {
       if (P.sb) return P.sb;
       P.sb = root.supabase.createClient(k.supabaseUrl, k.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' } });
-      P.sb.auth.onAuthStateChange(function (_e, session) { var t = session && session.access_token || ''; if (t !== P.token) { P.token = t; refresh(); } });
+      P.sb.auth.onAuthStateChange(function (_e, session) { var t = session && session.access_token || ''; if (t !== P.token) { P.token = t; refresh(); } askNotify(t); });
       return P.sb;
     }).catch(function (e) { P.sbP = null; throw e; });
     return P.sbP;
   }
+  // 로그인한 회원에게 카카오톡 알림 번호를 한 번 묻는다(notify-ask.js, 2026-12-03). 관리자 보기에서는 묻지 않는다
+  function askNotify(t) { if (t && !adminPw() && root.MtNotifyAsk) setTimeout(function () { root.MtNotifyAsk.maybe(t); }, 1200); }
   function fetchOnce() {
     return fetch('/api/commerce/access', { method: 'POST', headers: Object.assign({ 'content-type': 'application/json' }, headers()), body: JSON.stringify({ sd: safeSd(P.sd) }) })
       .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
