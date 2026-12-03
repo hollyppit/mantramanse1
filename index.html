@@ -1013,7 +1013,7 @@ g.sj { cursor: pointer; text-decoration: none; }
 .ms-end { margin: 10px 0 2px; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--line, #e3ded3); font-weight: 700; line-height: 1.6; }
 .ms-lg { display: inline-block; width: 22px; height: 0; border-top: 4px dashed #3d7a4f; } .ms-lg.ke { border-top-color: #c9412d; }
 .ms-keys { list-style: none; margin: 12px 0 4px; padding: 0; display: grid; gap: 8px; } .ms-keys li { padding: 10px 12px; border-radius: 12px; background: var(--surface-2); border-left: 4px solid #b7b2a8; font-size: .9rem; line-height: 1.6; } .ms-keys li b { display: block; font-size: .76rem; color: var(--ink-3); margin-bottom: 2px; } .ms-keys li.good { border-left-color: #178a4a; } .ms-keys li.bad { border-left-color: #c9412d; } .ms-tag { display: inline-block; padding: 0 8px; border-radius: 999px; font-size: .72rem; font-weight: 800; color: #fff; background: #888; } .ms-tag.good { background: #178a4a; } .ms-tag.bad { background: #c9412d; }
-.mss-wrap { margin: 8px 0 4px; } .mss-head { margin: 10px 0 2px; font-size: 1.08rem; font-weight: 800; line-height: 1.5; color: var(--ink); } .mss-line { margin: 0 0 8px; font-size: .94rem; line-height: 1.6; color: var(--ink-2); } .mss-legend { list-style: none; margin: 8px 0 2px; padding: 0; display: grid; gap: 6px; } .mss-legend li { font-size: .88rem; line-height: 1.55; } .mss-legend b { display: inline-block; min-width: 4.5em; color: var(--ink-3); font-size: .78rem; }
+.mss-wrap { margin: 8px 0 4px; } .mss-keys { list-style: none; margin: 8px 0 4px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; } .mss-keys li { font-size: .84rem; line-height: 1.4; padding: 4px 10px; border-radius: 999px; background: var(--paper-2, #F6F0E2); color: var(--ink-2); border: 1px solid rgba(60,50,30,.12); } .mss-head { margin: 10px 0 2px; font-size: 1.08rem; font-weight: 800; line-height: 1.5; color: var(--ink); } .mss-line { margin: 0 0 8px; font-size: .94rem; line-height: 1.6; color: var(--ink-2); } .mss-legend { list-style: none; margin: 8px 0 2px; padding: 0; display: grid; gap: 6px; } .mss-legend li { font-size: .88rem; line-height: 1.55; } .mss-legend b { display: inline-block; min-width: 4.5em; color: var(--ink-3); font-size: .78rem; }
 .ss-head { margin: 2px 0 4px; font-size: 1.12rem; font-weight: 800; line-height: 1.5; color: var(--ink); }
 .ss-sub { margin: 0 0 12px; }
 .ss-bars { display: grid; gap: 7px; } .ss-bar { display: grid; grid-template-columns: 9.5em 1fr 3em; align-items: center; gap: 8px; font-size: .86rem; }
@@ -5791,6 +5791,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     if (!spec || !svg || !T) return '';
     return `<section class="card mss-card" id="wonguk-scene"><div class="card-h"><h2>사주 물상 풍경</h2><span class="note">여덟 글자를 한 장면으로</span></div>
       <div class="mss-wrap">${svg}</div>
+      ${T.keys && T.keys.length ? `<ul class="mss-keys" aria-label="한눈에 읽기">${T.keys.map(k => `<li>${esc(k)}</li>`).join('')}</ul>` : ''}
       <p class="mss-head">${esc(T.headline)}</p><p class="mss-line">${esc(T.line)}</p>
       <details class="ms-fold"><summary>그림 읽는 법</summary><ul class="mss-legend">${L.map(x => `<li><b>${esc(x.k)}</b> ${esc(x.t)}</li>`).join('')}</ul></details></section>`;
   }

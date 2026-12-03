@@ -17,7 +17,7 @@
   /* 4판 화풍(2026-12-03, 사용자 요청 '더 퀄리티 있게'): 한국 채색 수묵 산수화 한 가지로 통일.
      한지 바탕·석록·석청·주사·황토 광물 안료색, 먹선 윤곽·준법(바위 결 붓질), 아래로 갈수록 안개에 녹는 겹 봉우리(삼원법),
      봉우리 사이를 흐르는 운무 띠, 붉은 해·흰 달, 청사초롱, 낙관(붉은 도장) 이름표, 합은 기운 띠(흐르는 빛), 충은 먹 튐. */
-  var VERSION = 'mulsang-scene-20261203-28';
+  var VERSION = 'mulsang-scene-20261203-29';
   var MM = G.MantraMulsang || (typeof require === 'function' ? (function () { try { return require('./mulsang.js'); } catch (e) { return null; } })() : null);
   var W = 640, H = 360, HZ = 196;
   var EL_KO = ['목', '화', '토', '금', '수'], EL_HJ = ['木', '火', '土', '金', '水'];
@@ -591,7 +591,7 @@
     } else if (e === 3) {
       out = '<g class="mss-roll">' + ore(a[0] + 118, gy + 8, 0.44) + '</g>'; tx = a[0] + 124; ty = gy - 54;
     }
-    var lab = (ab ? '멀리서 오는 ' : '들어오는 ') + NEED_WORD[e] + '(' + EL_HJ[e] + ')';
+    var lab = (P.isYong ? '필요한 기운 · ' : '도움 되는 기운 · ') + (ab ? '멀리서 오는 ' : '') + NEED_WORD[e] + '(' + EL_HJ[e] + ')';
     var lw = lab.length * 12 + 26, lx = Math.max(12, Math.min(W - lw - 12, tx - lw / 2));   // 한지 쪽지 + 오행 색 도장
     var boxes = P.labBoxes || [], tries = [[0, 0], [0, -30], [0, 30], [-60, 0], [0, -58], [0, 58], [-120, 0], [-60, -30], [-60, 30]];   // 이름표와 겹치면 비켜 앉기
     for (var q = 0; q < tries.length; q++) { var nx = Math.max(12, Math.min(W - lw - 12, lx + tries[q][0])), ny = Math.max(26, Math.min(H - 52, ty + tries[q][1])); if (!overlaps([nx, ny - 12, lw, 24], boxes)) { lx = nx; ty = ny; break; } }
@@ -742,8 +742,8 @@
     out = out.replace('<!--MSSBEAM-->', P.beamBack || '').replace('<!--MSSBACKIN-->', P.backIn ? '<g class="mss-in">' + P.backIn + '</g>' : ''); P.beamBack = ''; P.backIn = '';
     // 없는 오행: 점선 빈자리
     P.absent.forEach(function (e, i) {
-      var x = 18 + i * 66, y = 336;
-      out += '<g class="mss-absent" data-el="' + e + '"><rect x="' + (x - 4) + '" y="' + (y - 14) + '" width="60" height="28" rx="2" fill="#FBF6EA" stroke="' + INK + '" stroke-width=".7" stroke-opacity=".35" opacity=".9"/><circle cx="' + (x + 10) + '" cy="' + y + '" r="9" fill="none" stroke="' + EL_COL[e] + '" stroke-width="1.5" stroke-dasharray="3 3"/><text x="' + (x + 10) + '" y="' + (y + 4) + '" text-anchor="middle" font-size="11" font-weight="700" fill="' + EL_COL[e] + '">' + EL_HJ[e] + '</text><text x="' + (x + 24) + '" y="' + (y + 4) + '" font-size="11" fill="' + INK + '">없음</text></g>';
+      var x = 18 + i * 92, y = 336;
+      out += '<g class="mss-absent" data-el="' + e + '"><rect x="' + (x - 4) + '" y="' + (y - 14) + '" width="84" height="28" rx="2" fill="#FBF6EA" stroke="' + INK + '" stroke-width=".7" stroke-opacity=".35" opacity=".9"/><circle cx="' + (x + 10) + '" cy="' + y + '" r="9" fill="none" stroke="' + EL_COL[e] + '" stroke-width="1.5" stroke-dasharray="3 3"/><text x="' + (x + 10) + '" y="' + (y + 4) + '" text-anchor="middle" font-size="11" font-weight="700" fill="' + EL_COL[e] + '">' + EL_HJ[e] + '</text><text x="' + (x + 24) + '" y="' + (y + 4) + '" font-size="11" fill="' + INK + '">없는 기운</text></g>';
     });
     // 한지 마감: 따뜻한 한 겹 + 섬유 결 + 가장자리 그늘 + 족자 테두리
     out += '<g pointer-events="none"><rect width="' + W + '" height="' + H + '" fill="#F0DFBC" opacity=".1"/><rect width="' + W + '" height="' + H + '" filter="' + url('fiber') + '" opacity=".22"/><rect width="' + W + '" height="' + H + '" fill="' + url('vig') + '"/><rect width="' + W + '" height="' + H + '" filter="' + url('grain') + '" opacity=".4"/>' +
@@ -756,7 +756,13 @@
     var P = plan(spec); if (!P || !P.A) return null;
     var A = P.A, NEED_SAY = ['자라날 새싹(나무)', '따뜻한 햇살(불)', '발 디딜 단단한 흙', '단단한 바위(쇠)', '시원한 물'];
     var second = P.need == null ? A.season + '.' : (P.needAbsent ? '오른쪽 멀리서 다가오는 ' : '오른쪽에서 들어오는 ') + NEED_SAY[P.need] + (ga(NEED_SAY[P.need]) ? '이' : '가') + (P.isYong ? ' 이 사주에 가장 필요한 기운이에요' : ' 이 사주에 도움이 되는 기운이에요') + (P.needAbsent ? ' — 원국에 없어 살면서 밖에서 채워 가요.' : '.');
-    return { headline: A.headline, line: second, season: A.season };
+    var main = P.sc.main, keys = ['가운데 ' + main.obj.short + ' = 나'];
+    if (P.need != null) keys.push('오른쪽 ' + NEED_WORD[P.need] + ' = ' + (P.isYong ? '가장 필요한 기운' : '도움 되는 기운'));
+    if (P.items.some(function (x) { return !x.main; })) keys.push('주변 물상 = 사주의 다른 글자');
+    var rk = {}; P.sc.rels.slice(0, 4).forEach(function (r) { if (!sameClash(P, r)) rk[r.t] = 1; });
+    if (rk.bond) keys.push('빛이 오가는 이음선 = 서로 끌어당김(합)'); if (rk.clash) keys.push('붉은 불꽃 = 서로 부딪힘(충)'); if (rk.strain) keys.push('자주색 점선 = 긴장(형)');
+    if (P.absent.length) keys.push('아래 점선 동그라미 = 사주에 없는 기운');
+    return { headline: A.headline, line: second, season: A.season, keys: keys };
   }
   // ── 그림 읽는 법(만세력: 상담자용이라 명리 용어 함께) ──
   function legend(spec) {

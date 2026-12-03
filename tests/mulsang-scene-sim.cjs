@@ -60,6 +60,7 @@ for (let i = 0; i < 4200; i++) {
   ok((spec.ratio[4] > 0) === svg.includes('class="mss-river"'), `강 = 수 비율 ${id}`);
   // 문안
   const T = SC.text(spec), L = SC.legend(spec);
+  ok(Array.isArray(T.keys) && T.keys.length >= 1 && /= 나$/.test(T.keys[0]) && T.keys.every(k => k && !/undefined|NaN/.test(k)), `한눈에 읽기 열쇠말 ${id}`);
   ok(T && T.headline && T.line, `쉬운 말 두 줄 ${id}`);
   const all = [T.headline, T.line].concat(L.map(x => x.k + ' ' + x.t)).join('\n');
   ok(!/undefined|NaN|null/.test(all), `문안에 undefined ${id}`);
