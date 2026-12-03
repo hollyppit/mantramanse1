@@ -25,9 +25,11 @@ const sentOf = t => String(t).split(/\n|(?<=[.?!])\s+/).map(x => x.trim()).filte
 const MIN = { open: 9, total: 22, wealth: 20, career: 20, love: 20, health: 28, months: 90, peak: 15, action: 14 };   // 보강 전 최대: 10·36·11·14·14·20·79·13·14
 const OLD = { wealth: 14, career: 14, love: 14 };
 const stems = new Set();
-for (const [mode, opt] of [['public', { monthStyle: 'premium', deepApproved: true }], ['preview', {}]]) {
+// prod: 운영처럼 괘 해석이 검수 완료(reviewed)이고 월별 심화가 켜진 상태 — 심화 월 카드·괘 분야 절까지 검사
+for (const [mode, opt] of [['public', { monthStyle: 'premium', deepApproved: true }], ['preview', {}], ['prod', { monthStyle: 'premium', deepApproved: true }]]) {
+  if (mode === 'prod') for (const g in globalThis.TojeongModern) globalThis.TojeongModern[g].status = 'reviewed';
   for (const b of people) {
-    const r = C.compose({ birth: b, targetYear: 2027, mode, ...opt });
+    const r = C.compose({ birth: b, targetYear: 2027, mode: mode === 'prod' ? 'public' : mode, ...opt });
     stems.add(r.saju.natal.dayMaster.stem);
     const seen = new Map();
     for (const c of r.chapters) {
@@ -45,10 +47,14 @@ for (const [mode, opt] of [['public', { monthStyle: 'premium', deepApproved: tru
           seen.set(k, c.id);
         }
       }
-      if (mode === 'public') assert.ok(n >= MIN[c.id], `${c.id} 분량 ${n} < ${MIN[c.id]} (${JSON.stringify(b)})`);
+      if (mode !== 'preview') assert.ok(n >= MIN[c.id], `${c.id} 분량 ${n} < ${MIN[c.id]} (${JSON.stringify(b)})`);
     }
+    // 좋은 점·조심할 점: 항목 수만큼 화면에서 줄이 나뉘어야 함(마침표 없는 항목이 한 덩어리로 붙던 문제)
+    const tsec = r.chapters.find(c => c.id === 'total').sections.find(x => x.id === 'tojeong'), md = (globalThis.TojeongModern || {})[r.tojeong.gua];
+    if (md && mode === 'preview') for (const role of ['good', 'caution']) { const pp = tsec.paras.find(x => x.role === role); if (pp && (md[role] || []).length > 1) assert.ok(pp.text.split(/(?<=[.!?])\s+/).length >= md[role].length,r.tojeong.gua + ' ' + role + ' 줄 나눔: ' + pp.text); }
     // 금지 표현(조합 결과 전체)
-    const probs = Q.checkReading(C.sentences(r)).filter(x => x.kind !== '같은 풀이 안 반복');
+    const titles = new Set(r.chapters.flatMap(c => (c.months || []).map(m => m.hook)).filter(Boolean));   // 월 카드 제목(「재물이 들어오는 달」)은 문장이 아니다
+    const probs = Q.checkReading(C.sentences(r)).filter(x => x.kind !== '같은 풀이 안 반복' && !titles.has(x.text));
     assert.deepEqual(probs, [], JSON.stringify(probs.slice(0, 2)));
     // 모순: 여는 장 엮음 문장이 올해 흐름과 맞는지
     const open = r.chapters[0].paras.map(p => p.text).join(' '), band = r.saju.year.band;
@@ -64,12 +70,26 @@ for (const [mode, opt] of [['public', { monthStyle: 'premium', deepApproved: tru
       const c = r.chapters.find(x => x.id === key), tips = c.sections.find(s => s.id === 'tips').paras[0].text;
       const pool = R.TIPS[key][c.level] || R.TIPS[key].mid;
       const hit = pool.filter(t => tips.includes(t)); assert.ok(hit.length === 3 && tips.split('\n').every(t => hit.includes(t)), key + ' 등급(' + c.level + ')과 다른 조언: ' + tips);
-      if (mode === 'public') assert.ok(c.sections.some(s => s.id === 'me') && c.sections.some(s => s.id === 'quarters'), key + ' 보강 절');
+      if (mode !== 'preview') assert.ok(c.sections.some(s => s.id === 'me') && c.sections.some(s => s.id === 'quarters'), key + ' 보강 절');
     }
-    if (mode === 'public') {
+    if (mode !== 'preview') {
       const total = r.chapters.find(c => c.id === 'total');
       assert.equal(total.sections[1].id, 'me', '총운 둘째 절 = 나에게 정미년은');
+      // 전수 검토(2026-12-04): 해요체·쉬운 날짜·건강 안 사고 절·끝 요약
+      const allText = C.sentences(r).filter(x => x.role !== 'tojeong').map(x => x.text).join('\n');
+      assert.ok(!/입니다\.|습니다\./.test(allText), '합니다체 남음: ' + (allText.match(/[^\n.]*(입니다|습니다)\./) || [''])[0]);
+      assert.ok(!/\d{4}-\d\d-\d\d/.test(allText), '숫자 날짜(2027-06-06) 남음: ' + (allText.match(/[^\n]*\d{4}-\d\d-\d\d[^\n]*/) || [''])[0]);
+      assert.ok(r.chapters.find(c => c.id === 'health').sections.some(x => x.id === 'safety'), '건강: 사고·안전 절');
+      assert.ok(r.chapters.find(c => c.id === 'action').paras.some(x => x.label === '올해를 한 장으로'), '행동 지침: 올해를 한 장으로');
       // 월마다 재물·일·관계·건강 네 줄
+      // 2차 검토(2026-12-04): 건강 등급 뒤집힘·분기 할 일 반복·계절 문장 달 어긋남
+      const hc = r.chapters.find(c => c.id === 'health');
+      if (/부담/.test(hc.band)) assert.notEqual(hc.level, 'high', '건강 부담 높음인데 좋은 문안: ' + hc.band);
+      const aq = r.chapters.find(c => c.id === 'action').paras.find(p => p.label === '분기별로 할 일');
+      if (aq) { const ts = aq.text.split('\n').map(l => l.replace(/^[^:]+:\s*/, '')); assert.equal(new Set(ts).size, ts.length, '분기 할 일 반복: ' + aq.text); }
+      const SEASON_M = { 1: /^1월은/, 2: /^2월은/, 3: /^3월은/, 4: /^4월은/, 5: /^5월은/, 6: /^6월은/, 7: /^7월은/, 8: /^8월은/, 9: /^9월은/, 10: /^10월은/, 11: /^11월은/, 12: /^12월은/ };
+      r.chapters.find(c => c.id === 'months').months.forEach(m => { const sc = m.paras.find(p => p.role === 'scene' && /^\d+월은/.test(p.text)); if (!sc) return; const [y1, m1, d1] = m.solar.split(' ~ ')[0].split('-').map(Number), [y2, m2, d2] = m.solar.split(' ~ ')[1].split('-').map(Number); const mid = new Date((Date.UTC(y1, m1 - 1, d1) + Date.UTC(y2, m2 - 1, d2)) / 2).getUTCMonth() + 1; assert.ok(SEASON_M[mid].test(sc.text), m.label + ' 계절 문장 달 어긋남: ' + sc.text); });
+      for (const k of ['career', 'love']) { const tj = (r.chapters.find(c => c.id === k).sections.find(x => x.id === 'tojeong') || { paras: [] }).paras.map(p => p.text).join(' '); assert.ok(!/한 해 풀이에서[^」]*「[^」]*재물/.test(tj), k + ' 장에 돈 문장: ' + tj); }
       r.chapters.find(c => c.id === 'months').months.forEach(m => { const rows = m.paras.find(p => p.role === 'rows'); assert.ok(rows, m.label + ' 네 줄'); ['재물 —', '일 —', '관계 —', '건강 —'].forEach(h => assert.ok(rows.text.includes(h), m.label + h)); });
     }
   }
@@ -82,4 +102,10 @@ assert.deepEqual(old.chapters.find(c => c.id === 'total').sections.map(s => s.id
 for (const k of Object.keys(OLD)) assert.ok(!old.chapters.find(c => c.id === k).sections, k + ' 예전엔 절 없음');
 assert.ok(old.chapters.find(c => c.id === 'months').months.every(m => !m.paras.some(p => p.role === 'rows')));
 
-console.log('newyear-rich-sim: OK — 문안 ' + nText + '줄, 200명 × 2갈래, 일간 ' + stems.size + '개');
+// 4) 월 심화 핵심어: '비록 좋으나(財數雖吉)'는 재물 좋음, '得而難聚'처럼 다시 뒤집으면 나쁨
+const MT = globalThis.TojeongMonthMotif, kw = ph => MT.readPhrase(ph).map(h => h.k.id + ':' + h.pol);
+assert.ok(kw(['財數雖吉', '身上有憂']).includes('jae:pos'), '財數雖吉 → 재물 좋음');
+assert.ok(kw(['雖有得財', '得而難聚']).includes('jae:neg'), '得而難聚 → 재물 나쁨');
+assert.ok(kw(['雖得財利', '別無所得']).includes('jae:neg'), '別無所得 → 재물 나쁨');
+
+console.log('newyear-rich-sim: OK — 문안 ' + nText + '줄, 200명 × 3갈래, 일간 ' + stems.size + '개');

@@ -59,12 +59,20 @@
     badAv: ['서두르는 결정은 미루세요.', '무리한 약속은 잡지 마세요.', '감정이 오른 날의 말은 아끼세요.', '손해를 만회하려는 급한 선택은 피하세요.', '혼자 끙끙 앓지 마세요.'],
     midAv: ['큰 결정을 몰아서 하지 마세요.', '남의 속도에 휩쓸리지 마세요.', '작은 약속을 가볍게 여기지 마세요.']
   };
+  var FB_LIFE = {
+    good: ['큰 걸림돌 없이 하던 일이 이어지기 쉬운 달이에요.', '마음먹은 일이 생각보다 순하게 풀리기 쉬운 때예요.', '작은 일 하나가 잘 끝나 기분이 가벼워지기 쉬운 달이에요.', '미뤄 둔 일을 꺼내도 부담이 덜한 때예요.'],
+    bad: ['작은 일에도 마음이 쓰이기 쉬운 달이에요.', '평소보다 손이 더 가고 피곤이 쉽게 쌓이는 때예요.', '계획한 일이 조금씩 밀리기 쉬운 달이에요.', '괜히 마음이 무거워 쉬고 싶어지는 때예요.'],
+    mid: ['눈에 띄는 큰일보다 평소의 일상이 이어지기 쉬운 달이에요.', '특별한 일 없이 하루하루가 비슷하게 흘러가는 때예요.', '크게 들뜨지도 가라앉지도 않는 달이에요.', '해 오던 일을 차분히 이어 가기 좋은 때예요.']
+  };
   var DIRS = { 東: '동', 西: '서', 南: '남', 北: '북' }, ELS = { 金: '금(金)', 木: '목(木)', 水: '수(水)', 火: '화(火)', 土: '토(土)' };
   // 원문 구(8자) 하나에서 핵심어와 좋고 나쁨을 읽는다
   // 좋고 나쁨은 핵심어가 든 네 글자에서 먼저 읽고(그 네 글자에 표시가 없거나 '비록(雖)'으로 시작하면 짝이 되는 네 글자로) 정한다
   //   예: 財數平吉 口舌愼之 → 재물은 '吉'(좋음), 구설은 '愼'(조심) / 雖有財物 聚財不能 → 재물은 뒤 '不能'(나쁨)
   var POS = /吉|得|旺|來|助|成|慶|喜|興|滿|豊|榮|福|順|和|通|如意|千金|大通|陳陳|自來|隨身|臨身/;
   function polOf(own, other) {
+    // '비록 좋으나'(財數雖吉·雖有吉運)처럼 雖 바로 뒤에 좋은 말이 오면 이 핵심어 자체는 좋음(뒤의 나쁨은 다른 일 이야기)
+    //   단, 짝 구가 같은 일을 다시 뒤집으면(得而難聚 모으기 어렵다·別無所得 남는 게 없다) 그대로 나쁨으로 읽는다
+    if (/雖(有)?(吉|好|旺|美|得|榮)/.test(own) && !/聚|所得|得而|財|無益|虛/.test(other)) return 'pos';
     if (!/雖/.test(own)) { if (NEG.test(own)) return 'neg'; if (POS.test(own)) return 'pos'; }
     if (NEG.test(other)) return 'neg'; if (POS.test(other)) return 'pos';
     return NEG.test(own) ? 'neg' : 'pos';
@@ -91,7 +99,7 @@
   // 한 괘 전체(12달) — 같은 문장은 변형을 돌려 쓰고, 주제는 앞 달과 겹치지 않게
   function build(g, src, mod) {
     if (!src || !src.months || !mod || !mod.months) return null;
-    var use = {}, pick = function (k, pol, field) { var arr = (k[pol] || {})[field] || []; if (!arr.length) return ''; var key = k.id + pol + field, n = use[key] || 0; use[key] = n + 1; return arr[n % arr.length]; };
+    var use = {}, pick = function (k, pol, field) { var arr = (k[pol] || {})[field] || []; if (!arr.length) return ''; var key = k.id + pol + field, n = use[key] || 0; use[key] = n + 1; return n < arr.length ? arr[n] : ''; };   // 다 쓰면 빈 값(같은 문장을 두 달에 다시 쓰지 않는다)
     var months = {}, prevTheme = '', usedDo = {}, usedAv = {}, usedTheme = {};
     for (var m = 1; m <= 12; m++) {
       var ph = src.months[m] || [], mm = mod.months[m] || {}, tone = mm.tone || 'neutral';
@@ -110,20 +118,24 @@
       var LEAD = ['이달 글귀를 풀면 이래요.', '원문은 이달을 이렇게 그려요.', '옛 글이 말하는 이달은 이래요.', '이달 원문의 뜻은 이래요.'];
       var e = { theme: theme, symbolLead: LEAD[(m - 1) % LEAD.length], symbol: mm.gist ? LEAD[(m - 1) % LEAD.length] + ' ' + mm.gist : '' };
       var lead = themeHit || order[0];
-      e.life = lead ? pick(lead.k, lead.pol, 'scene') : (good ? '큰 걸림돌 없이 하던 일이 이어지기 쉬운 달이에요.' : bad ? '작은 일에도 마음이 쓰이기 쉬운 달이에요.' : '눈에 띄는 큰일보다 평소의 일상이 이어지기 쉬운 달이에요.');
-      if (ph.some(function (p) { return /先吉後凶/.test(p.join('')); })) e.life += ' 원문은 처음엔 좋고 뒤가 어렵다고 해요. 달 초에 잘 풀린 일은 달 말 전에 매듭지어 두세요.';
-      if (ph.some(function (p) { return /先凶後吉|苦盡甘來|初困後泰|初困後吉/.test(p.join('')); })) e.life += ' 원문은 처음엔 막혀도 뒤에 풀린다고 해요. 달 초의 막힘에 너무 낙담하지 마세요.';
+      e.life = lead ? pick(lead.k, lead.pol, 'scene') : (FB_LIFE[good ? 'good' : bad ? 'bad' : 'mid'][(use.lifeFB = use.lifeFB || {}, use.lifeFB[good ? 'g' : bad ? 'b' : 'm'] = (use.lifeFB[good ? 'g' : bad ? 'b' : 'm'] || 0) + 1) - 1] || '');   // 핵심어 없는 달의 기본 문장도 돌려 쓰고, 다 쓰면 비운다
+      if (ph.some(function (p) { return /先吉後凶/.test(p.join('')); })) e.life += [' 원문은 처음엔 좋고 뒤가 어렵다고 해요. 달 초에 잘 풀린 일은 달 말 전에 매듭지어 두세요.', ' 이달도 앞이 좋고 뒤가 어렵다는 글이 있어요. 잘될 때 마무리를 서두르세요.', ' 이번에도 시작은 순하고 끝이 까다롭다는 말이 붙어요. 달 후반 일정은 가볍게 잡으세요.'][(use.xg = (use.xg || 0) + 1) - 1] || '';
+      if (ph.some(function (p) { return /先凶後吉|苦盡甘來|初困後泰|初困後吉/.test(p.join('')); })) e.life += [' 원문은 처음엔 막혀도 뒤에 풀린다고 해요. 달 초의 막힘에 너무 낙담하지 마세요.', ' 이달도 처음 막힘 뒤에 풀린다는 글이 있어요. 달 후반을 기다려 보세요.', ' 이번에도 늦게 풀리는 달이라고 해요. 서두르지 말고 순서만 지키세요.'][(use.xb = (use.xb || 0) + 1) - 1] || '';
       // 분야: 원문이 말한 칸만, 칸마다 첫 핵심어
       var seenKind = {}, peopleLines = [];
       hits.forEach(function (h) {
         if (!h.k.kind || !(h.k[h.pol] || {}).line) return;
-        if (h.k.kind === 'people') { if (peopleLines.length < 2) peopleLines.push(pick(h.k, h.pol, 'line')); return; }
-        if (seenKind[h.k.kind]) return; seenKind[h.k.kind] = 1; e[h.k.kind] = pick(h.k, h.pol, 'line');
+        if (h.k.kind === 'people') { if (peopleLines.length < 2) { var pl = pick(h.k, h.pol, 'line'); if (pl) peopleLines.push(pl); } return; }
+        if (seenKind[h.k.kind]) return; var ln = pick(h.k, h.pol, 'line'); if (!ln) return; seenKind[h.k.kind] = 1; e[h.k.kind] = ln;
       });
       var ow = oldWords(ph);
-      if (ow.sur) peopleLines.push('원문에는 ' + ow.sur.el + ' 성씨에 대한 옛 표현이 있어요. 성씨로 사람을 가리기보다, ' + (ow.sur.bad ? '이달 새로 가까워진 사람과의 약속은 서두르지 않는 정도로 읽으세요.' : '이달 먼저 손 내미는 사람을 반갑게 맞으라는 정도로 읽으세요.'));
+      // 성씨·방위 풀이는 처음 한 번만 길게, 다음 달부터는 짧게 돌려 쓴다(같은 문장이 여러 달 반복되지 않게)
+      var SUR_T = { bad: ['이달 새로 가까워진 사람과의 약속은 서두르지 않는 정도로 읽으세요.', '이번에도 새 약속은 한 박자 늦추라는 뜻으로 읽으면 돼요.', '이달도 처음 만난 사람과의 돈 약속만 조심하면 충분해요.'], good: ['이달 먼저 손 내미는 사람을 반갑게 맞으라는 정도로 읽으세요.', '이번에도 먼저 다가오는 사람을 반겨 보라는 뜻이에요.', '이달도 새로 알게 된 사람에게 마음을 열어 보라는 정도예요.'] };
+      var DIR_T = { bad: ['평소와 다른 먼 곳으로 움직일 때 한 번 더 살피라는 정도로 읽으세요.', '이번에도 낯선 길은 여유 있게 다니라는 뜻으로 읽으면 돼요.', '이달도 먼 이동은 일정을 넉넉히 잡으라는 정도예요.'], good: ['평소 가던 곳 밖으로 한 걸음 넓혀 보라는 정도로 읽으세요.', '이번에도 새 장소나 모임에 한 번 나가 보라는 뜻이에요.', '이달도 익숙한 동선 밖에서 기회를 찾아보라는 정도예요.'] };
+      var AGAIN = ['또 나와요', '다시 보여요', '한 번 더 나와요'];   // 넷째부터는 같은 풀이를 더 붙이지 않는다
+      if (ow.sur && (use.sur || 0) < 3) { var sn = (use.sur = (use.sur || 0) + 1) - 1, st = SUR_T[ow.sur.bad ? 'bad' : 'good']; peopleLines.push(sn ? '원문에 ' + ow.sur.el + ' 성씨 이야기가 ' + AGAIN[(sn - 1) % 3] + '. ' + st[sn % st.length] : '원문에는 ' + ow.sur.el + ' 성씨에 대한 옛 표현이 있어요. 성씨로 사람을 가리기보다, ' + st[0]); }
       if (peopleLines.length) e.people = peopleLines.slice(0, 2).join(' ');
-      if (ow.dir) e.dir = '원문에는 ' + ow.dir.d + '쪽에 대한 옛 표현이 있어요(' + (ow.dir.bad ? '나서지 말라는 뜻' : '이익이 있다는 뜻') + '). 실제 방위보다, ' + (ow.dir.bad ? '평소와 다른 먼 곳으로 움직일 때 한 번 더 살피라는 정도로 읽으세요.' : '평소 가던 곳 밖으로 한 걸음 넓혀 보라는 정도로 읽으세요.');
+      if (ow.dir && (use.dir || 0) < 3) { var dn = (use.dir = (use.dir || 0) + 1) - 1, dt = DIR_T[ow.dir.bad ? 'bad' : 'good']; e.dir = dn ? '원문에 ' + ow.dir.d + '쪽 이야기가 ' + AGAIN[(dn - 1) % 3] + '(' + (ow.dir.bad ? '나서지 말라는 뜻' : '이익이 있다는 뜻') + '). ' + dt[dn % dt.length] : '원문에는 ' + ow.dir.d + '쪽에 대한 옛 표현이 있어요(' + (ow.dir.bad ? '나서지 말라는 뜻' : '이익이 있다는 뜻') + '). 실제 방위보다, ' + dt[0]; }
       // 해 볼 것·조심할 것: 주제 핵심어 → 다른 핵심어 → 결 기본값
       // 해 볼 것·조심할 것: 이 괘에서 아직 쓰지 않은 문장 가운데 주제 핵심어 → 다른 핵심어 → 결 기본값 순(같은 문장이 두 달에 나오면 화면에서 지워지므로)
       var firstFree = function (lists, used) { for (var i = 0; i < lists.length; i++) for (var j = 0; j < lists[i].length; j++) if (!used[lists[i][j]]) { used[lists[i][j]] = 1; return lists[i][j]; } return ''; };
@@ -143,9 +155,9 @@
       var best = []; a.forEach(function (t, i) { if (t === 'good') best.push(from + i + 1); });
       var s = label + '는 ' + (c.up ? '밝은 달 ' + c.up + '개' : '밝은 달 없이') + ', ' + (c.down ? '조심하는 달 ' + c.down + '개예요. ' : '조심하는 달은 없어요. ');
       var th = function (mo) { return '(「' + months[mo].theme + '」)'; };
-      if (c.up > c.down + 2) s += '원문의 결이 대체로 밝아요. ' + best[0] + '월' + th(best[0]) + '부터 흐름이 열리고' + (ms.length ? ', ' + ms.join('·') + '월에는 조심하라는 글이 끼어요' + th(ms[0]) + '.' : ' 끝까지 이어져요.');
-      else if (c.down > c.up + 2) s += '조심하라는 글이 많은 구간이에요. ' + ms[0] + '월' + th(ms[0]) + '부터 숨을 고르고' + (best.length ? ', ' + best.join('·') + '월에는 숨통이 트여요' + th(best[0]) + '.' : ' 무리하지 않는 쪽이 좋아요.');
-      else s += '밝은 달과 조심하는 달이 번갈아 와요' + (best.length ? '. 힘을 쓸 달은 ' + best.join('·') + '월' : '') + (ms.length ? ', 숨을 고를 달은 ' + ms.join('·') + '월이에요.' : (best.length ? '이에요.' : '.'));
+      if (c.up > c.down + 2) s += (from ? '이 구간은 밝은 글이 많아요. ' : '원문의 결이 대체로 밝아요. ') + best[0] + '월' + th(best[0]) + '부터 흐름이 열리고' + (ms.length ? ', ' + ms.join('·') + '월에는 조심하라는 글이 끼어요' + th(ms[0]) + '.' : ' 끝까지 이어져요.');
+      else if (c.down > c.up + 2) s += (from ? '이 구간은 조심하라는 글이 많아요. ' : '조심하라는 글이 많은 구간이에요. ') + ms[0] + '월' + th(ms[0]) + '부터 숨을 고르고' + (best.length ? ', ' + best.join('·') + '월에는 숨통이 트여요' + th(best[0]) + '.' : ' 무리하지 않는 쪽이 좋아요.');
+      else s += (from ? '하반기는 밝은 달과 조심하는 달이 고루 섞여 있어요' : '밝은 달과 조심하는 달이 번갈아 와요') + (best.length ? '. 힘을 쓸 달은 ' + best.join('·') + '월' : '') + (ms.length ? ', 숨을 고를 달은 ' + ms.join('·') + '월이에요.' : (best.length ? '이에요.' : '.'));
       return s;
     };
     var all = cnt(tones);

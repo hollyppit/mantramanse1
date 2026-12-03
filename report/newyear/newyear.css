@@ -219,3 +219,11 @@ a.ny-ico, a.ny-btn { display: inline-flex; align-items: center; justify-content:
 .ny-p.tips.ny-list li::before { background: var(--good); }
 .ny-rows li.sum { padding-left: 0; margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--line); color: var(--gold-l); }
 .ny-rows li.sum::before { content: none; }
+/* 전수 검토(2026-12-04): 장 안 바로가기·월 카드 앞뒤 달 */
+.ny-secnav { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 18px; }
+.ny-secnav button { font: inherit; font-size: .8rem; color: var(--ink2, var(--ink)); background: rgba(17, 18, 21, .6); border: 1px solid var(--line); border-radius: 999px; padding: 6px 11px; cursor: pointer; }
+.ny-secnav button:hover, .ny-secnav button:focus-visible { color: var(--gold-l); border-color: var(--gold-d); }
+.ny-sec { scroll-margin-top: 76px; }
+.ny-mnav { display: flex; justify-content: space-between; gap: 10px; margin-top: 18px; }
+.ny-mnav .ny-btn { flex: 1; min-height: 44px; padding: 10px 12px; font-size: .88rem; }
+.ny-nav .ny-btn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

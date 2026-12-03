@@ -180,13 +180,19 @@
   function sajuBox(x) { return x && x.paras && x.paras.length ? '<details class="ny-saju"><summary>' + esc(x.title) + '</summary>' + paras(x.paras) + '</details>' : ''; }
   // 한 해의 흐름(시범): 음력 열두 달 원문 결을 한 줄 띠로
   function toneStrip(tl) { return tl && tl.length ? '<ol class="ny-tones">' + tl.map(function (t) { return '<li class="t-' + esc(t.tone || 'none') + '" title="' + esc(t.theme || '') + '"><b>' + t.m + '월</b><span>' + esc(DIR[t.tone] || '-') + '</span></li>'; }).join('') + '</ol>' : ''; }
+  function fd(s) { return String(s || '').replace(/(\d{4})-(\d\d)-(\d\d)/g, function (x, y, mo, d) { return (+y !== YEAR ? y + '년 ' : '') + (+mo) + '월 ' + (+d) + '일'; }); }
+  // 월 카드 끝에서 바로 앞뒤 달로(위로 올라가 칩을 누르지 않아도 되게)
+  function monthNav(ms) {
+    var a = ms[S.month - 1], b = ms[S.month + 1];
+    return '<div class="ny-mnav">' + (a ? '<button type="button" class="ny-btn ghost" data-m="' + (S.month - 1) + '">← ' + esc(a.label) + '</button>' : '<span></span>') + (b ? '<button type="button" class="ny-btn ghost" data-m="' + (S.month + 1) + '">' + esc(b.label) + ' →</button>' : '') + '</div>';
+  }
   function renderMonths(ch) {
     var ms = ch.months || [], m = ms[S.month] || ms[0];
     var chips = '<div class="ny-mchips" role="tablist">' + ms.map(function (x, i) { return '<button type="button" role="tab" data-m="' + i + '" aria-current="' + (i === S.month) + '">' + x.lunarMonth + '월' + (x.direction ? '<i class="d-' + x.direction + '"></i>' : '') + '</button>'; }).join('') + '</div>';
     var card = !m ? '' : m.locked ? '<div class="ny-month"><h3>' + esc(m.label) + '</h3><p class="when">' + esc(m.solar) + '</p></div>' + lockCard(ch) :
       '<div class="ny-month"><h3>' + esc(m.label) + (m.compare && CMP[m.compare] ? '<span class="ny-cmp ' + m.compare + '">' + CMP[m.compare] + '</span>' : '') + '</h3>' +
-      '<p class="when">양력 ' + esc(m.solar) + ' · 사주 ' + esc(m.sajuMonth) + '월 흐름 ' + esc(DIR[m.direction] || '') + (m.tojeongTone ? ' · 토정 ' + esc(DIR[m.tojeongTone]) : '') + '</p>' +
-      (m.hook ? '<p class="ny-p hook">' + esc(m.hook) + '</p>' : '') + paras(m.paras) + sajuBox(m.saju) + '</div>';
+      '<p class="when">양력 ' + esc(fd(m.solar)) + ' · 사주 ' + esc(m.sajuMonth) + '월 흐름 ' + esc(DIR[m.direction] || '') + (m.tojeongTone ? ' · 토정 ' + esc(DIR[m.tojeongTone]) : '') + '</p>' +
+      (m.hook ? '<p class="ny-p hook">' + esc(m.hook) + '</p>' : '') + paras(m.paras) + sajuBox(m.saju) + monthNav(ms) + '</div>';
     return (ch.note ? '<p class="ny-p note">' + esc(ch.note) + '</p>' : '') + chips + card;
   }
   function panel(ch, slot) { return root.NewyearLook ? root.NewyearLook.panelHtml(ch.id, slot) : ''; }   // 관리자 패널 이미지에서 고른 삽화(없으면 빈 문자열)
@@ -197,10 +203,11 @@
     if (ch.id === 'months') return html + renderMonths(ch);
     if (ch.locked && !(ch.sections && ch.sections.length)) return html + lockCard(ch);
     if (ch.score != null) html += '<div class="ny-score">지수 <b>' + esc(ch.score) + '</b> ' + esc(ch.band || '') + '</div>';
+    if (ch.sections && ch.sections.length >= 4 && !ch.locked) html += '<nav class="ny-secnav" aria-label="이 장 바로가기">' + ch.sections.map(function (s, si) { return '<button type="button" data-sec="' + si + '">' + esc(s.title.replace(/ —.*$/, '').replace(/ \(.*\)$/, '')) + '</button>'; }).join('') + '</nav>';
     html += paras(ch.paras);
     (ch.sections || []).forEach(function (s, si, all) {
       if (si === 2 && all.length >= 3) html += panel(ch, 1);
-      html += '<section class="ny-sec"><h3 class="ny-sec-t">' + esc(s.title) + (s.compare && CMP[s.compare.kind] ? '<span class="ny-cmp ' + s.compare.kind + '">' + CMP[s.compare.kind] + '</span>' : '') + '</h3>' + toneStrip(s.timeline) + paras(s.paras) + '</section>';
+      html += '<section class="ny-sec" id="ny-sec-' + si + '"><h3 class="ny-sec-t">' + esc(s.title) + (s.compare && CMP[s.compare.kind] ? '<span class="ny-cmp ' + s.compare.kind + '">' + CMP[s.compare.kind] + '</span>' : '') + '</h3>' + toneStrip(s.timeline) + paras(s.paras) + '</section>';
     });
     if (ch.locked) html += lockCard(ch);
     if (ch.note) html += '<p class="ny-p note">' + esc(ch.note) + '</p>';
@@ -212,7 +219,7 @@
     $('#ny-stage').style.animation = 'none'; void $('#ny-stage').offsetWidth; $('#ny-stage').style.animation = '';
     $('#ny-prog-i').style.width = ((S.idx + 1) / cs.length * 100) + '%';
     $('#ny-count').textContent = (S.idx + 1) + '/' + cs.length;
-    $('#ny-prev').disabled = S.idx === 0; $('#ny-next').textContent = S.idx === cs.length - 1 ? '처음으로' : '다음 장';
+    $('#ny-prev').disabled = S.idx === 0; $('#ny-next').textContent = S.idx === cs.length - 1 ? '처음으로' : '다음 · ' + cs[S.idx + 1].title.replace(/^2027 /, '');
     $('#ny-toc').innerHTML = cs.map(function (c, i) { return '<button type="button" data-go="' + i + '" aria-current="' + (i === S.idx) + '"><span>' + esc(c.title) + '</span><small>' + (c.locked ? '잠김' : '') + '</small></button>'; }).join('');
     root.scrollTo(0, 0); $('#ny-stage').focus({ preventScroll: true });
     if (S.restoreY) { var y = S.restoreY; S.restoreY = 0; root.requestAnimationFrame(function () { root.scrollTo(0, y); }); }
@@ -240,7 +247,8 @@
   $('#ny-back').onclick = function () { writeForm(S.birth); view('input'); };
   $('#ny-retry').onclick = function () { load(); };
   $('#ny-toc-btn').onclick = function () { $('#ny-toc-wrap').hidden = !$('#ny-toc-wrap').hidden; };
-  document.addEventListener('click', function (e) { if (e.target.closest('[data-tl]')) saveResume(); }, true);   // 타임라인으로 나가기 직전 위치 저장
+  document.addEventListener('click', function (e) { if (e.target.closest('[data-tl]')) saveResume(); }, true);
+  document.addEventListener('click', function (e) { var t = e.target.closest('[data-sec]'); if (!t) return; var el = document.getElementById('ny-sec-' + t.dataset.sec); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); });   // 타임라인으로 나가기 직전 위치 저장
   document.addEventListener('click', function (e) {
     var t = e.target.closest('[data-go],[data-m],[data-login],[data-buy],[data-reload]'); if (!t) return;
     if (t.dataset.go) return go(+t.dataset.go);
