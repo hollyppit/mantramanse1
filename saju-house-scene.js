@@ -10,7 +10,7 @@
    · 사용: MantraSajuHouseScene.svg(spec, {uid}) · .text(spec) · .legend(spec) — spec = MantraSajuHouse.fromChart(M, ch) */
 (function (G) {
   'use strict';
-  var VERSION = 'saju-house-scene-20261203-5';
+  var VERSION = 'saju-house-scene-20261203-6';
   var HS = function () { return G.MantraSajuHouse || (typeof require === 'function' ? require('./saju-house.js') : null); };
   var W = 640, H = 360, GY = 270, HX = 330, PT = 180;   // 땅 높이 · 집 가운데 · 기둥 윗선
   var INK = '#2B2620', PAPER = '#F4EEDF', SEAL = '#B8382A', GREEN = '#3F7A3A';
@@ -34,6 +34,7 @@
     '.hss .hss-glow{animation:hssGlow 3.2s ease-in-out infinite}.hss .hss-drip{animation:hssDrip 1.7s ease-in infinite}' +
     '.hss .hss-rip{transform-origin:50% 50%;animation:hssRip 2.6s ease-out infinite}.hss .hss-rays{transform-origin:50% 50%;animation:hssSpin 80s linear infinite}' +
     '.hss .hss-smoke{transform-origin:50% 100%;animation:hssSmoke 5s ease-in-out infinite}.hss .hss-sway{transform-origin:50% 100%;animation:hssSway 4.5s ease-in-out infinite}' +
+    '.hss .hss-flap{animation:hssFlap 1.6s ease-in-out infinite}@keyframes hssFlap{50%{transform:scaleY(.55)}}' +
     '.hss .hss-drift{animation:hssDrift 22s ease-in-out infinite alternate}@keyframes hssDrift{to{transform:translateX(18px)}}' +
     '.hss .hss-d1{animation-delay:-.6s}.hss .hss-d2{animation-delay:-1.2s}.hss .hss-d3{animation-delay:-1.8s}' +
     '.hss.mss-live .hss-p{animation:hssIn .9s cubic-bezier(.2,.7,.3,1) both}.hss.mss-live .hss-p0{animation-delay:.1s}.hss.mss-live .hss-p4{animation-delay:.5s}.hss.mss-live .hss-p1{animation-delay:.9s}.hss.mss-live .hss-p2{animation-delay:1.3s}.hss.mss-live .hss-p3{animation-delay:1.7s}.hss.mss-live .hss-tags{animation:hssFade .8s 2.3s both}' +
@@ -62,6 +63,7 @@
       var x = c[0], y = c[1], k = c[2], d = 'M' + f1(x - 34 * k) + ' ' + f1(y + 6 * k) + ' q' + f1(-4 * k) + ' ' + f1(-12 * k) + ' ' + f1(10 * k) + ' ' + f1(-12 * k) + ' q' + f1(4 * k) + ' ' + f1(-14 * k) + ' ' + f1(20 * k) + ' ' + f1(-10 * k) + ' q' + f1(10 * k) + ' ' + f1(-10 * k) + ' ' + f1(22 * k) + ' ' + f1(2 * k) + ' q' + f1(14 * k) + ' ' + f1(-2 * k) + ' ' + f1(12 * k) + ' ' + f1(14 * k) + ' Z';
       out += '<g class="hss-drift' + (i ? ' hss-d2' : '') + '"><path d="' + d + '" fill="#FBF7EE" opacity=".85"/>' + ink(d, 0.9, 0.35) + ink('M' + f1(x - 6 * k) + ' ' + f1(y - 2 * k) + ' q' + f1(6 * k) + ' ' + f1(-6 * k) + ' ' + f1(10 * k) + ' 0 q' + f1(2 * k) + ' ' + f1(4 * k) + ' ' + f1(-3 * k) + ' ' + f1(4 * k), 0.9, 0.35) + '</g>';
     });
+    out += '<g class="hss-drift hss-d1">' + [[340, 74, 1], [356, 66, 0.8]].map(function (b) { var x = b[0], y = b[1], k = b[2]; return '<g class="hss-flap" style="transform-origin:50% 50%">' + ink('M' + f1(x - 7 * k) + ' ' + f1(y - 3 * k) + ' q' + f1(4 * k) + ' ' + f1(-1 * k) + ' ' + f1(7 * k) + ' ' + f1(3 * k) + ' q' + f1(3 * k) + ' ' + f1(-4 * k) + ' ' + f1(7 * k) + ' ' + f1(-3 * k), 1.2, 0.6) + '</g>'; }).join('') + '</g>';   // 새 두 마리
     out += '<path d="M0 196 C60 150 110 168 160 140 C210 112 250 150 300 130 C360 104 400 146 450 124 C510 98 560 140 640 118 L640 ' + GY + ' L0 ' + GY + ' Z" fill="#A9B1A3" opacity=".6" filter="' + url('soft') + '"/>';
     out += '<path d="M0 222 C70 196 120 214 190 192 C260 172 300 206 370 190 C440 174 500 204 560 188 C600 178 620 190 640 186 L640 ' + GY + ' L0 ' + GY + ' Z" fill="#8E9B88" opacity=".62"/>' + ink('M0 222 C70 196 120 214 190 192 C260 172 300 206 370 190 C440 174 500 204 560 188 C600 178 620 190 640 186', 1.3, 0.45, ' filter="' + url('brush') + '"') + ink('M0 196 C60 150 110 168 160 140 C210 112 250 150 300 130 C360 104 400 146 450 124 C510 98 560 140 640 118', 1, 0.25, ' filter="' + url('brush') + '"');
     [[90, 150], [470, 136]].forEach(function (q) { for (var t = 0; t < 3; t++) { var px = q[0] + t * 12, py = q[1] + (t % 2) * 4; out += ink('M' + px + ' ' + (py + 14) + ' l0 -14', 1, 0.4) + '<ellipse cx="' + px + '" cy="' + (py - 2) + '" rx="6" ry="2.6" fill="#5E7058" opacity=".55"/><ellipse cx="' + px + '" cy="' + (py + 4) + '" rx="8" ry="3" fill="#5E7058" opacity=".5"/>'; } });   // 먼 능선 소나무
@@ -123,6 +125,9 @@
         '<rect x="' + f1(x - w / 2 - 3) + '" y="' + (GY - P.baseTh - 5) + '" width="' + (w + 6) + '" height="5" fill="#B9B1A0" stroke="' + INK + '" stroke-width=".8" stroke-opacity=".6"/>';   // 주춧돌
       if (p.f === 0) out += ink('M' + f1(x) + ' ' + (PT + 30) + ' l2 8 l-2 7', 0.8, 0.6);   // 가는 기둥 하나: 금
     });
+    var bc = mix(col, '#4A3222', 0.6);
+    out += '<rect x="' + (x0 - 10) + '" y="' + (PT - 3) + '" width="' + (x1 - x0 + 20) + '" height="9" fill="' + bc + '" stroke="' + INK + '" stroke-width="1" stroke-opacity=".8"/><rect x="' + (x0 - 10) + '" y="' + (PT - 3) + '" width="' + (x1 - x0 + 20) + '" height="2" fill="#FFFFFF" opacity=".15"/>';   // 창방
+    xs.forEach(function (x) { out += '<path d="M' + f1(x - w / 2 - 4) + ' ' + (PT + 6) + ' l3 6 l' + f1(w + 2) + ' 0 l3 -6 Z" fill="' + bc + '" stroke="' + INK + '" stroke-width=".8" stroke-opacity=".7"/>'; });   // 주두
     P.pillarX = xs; P.pillarW = w;
     return out;
   }
@@ -255,7 +260,7 @@
   }
   // ── 이름표: 다섯 부분 = 쉬운 이름 + 십성 + 비율, 넘침은 붉은 도장, 필요는 초록 도장 ──
   function tags(sc, S, P) {
-    var J = P.jar, pos = [[HX, GY + 30], [58, 186], [J.x, Math.min(H - 16, J.y + 26)], [(HX + 150 + W) / 2 - 10, P.wallTop - 30], [0, 0]], out = '';
+    var J = P.jar, pos = [[HX - 20, GY + 52], [58, 186], [J.x, Math.min(H - 16, J.y + 26)], [(HX + 150 + W) / 2 - 10, P.wallTop - 30], [0, 0]], out = '';
     sc.parts.forEach(function (p, i) {
       var mark = S.over === i ? '넘침' : S.need === i ? '필요' : '', col = mark === '넘침' ? SEAL : mark === '필요' ? GREEN : '#6A6255';
       var t1 = EASY[i] + ' ' + p.p + '%', t2 = PART_KO[i] + '·' + p.gn, tw = Math.max(t1.length * 11.5, t2.length * 9.6) + 30 + (mark ? 30 : 0);
