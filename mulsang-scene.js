@@ -17,7 +17,7 @@
   /* 4판 화풍(2026-12-03, 사용자 요청 '더 퀄리티 있게'): 한국 채색 수묵 산수화 한 가지로 통일.
      한지 바탕·석록·석청·주사·황토 광물 안료색, 먹선 윤곽·준법(바위 결 붓질), 아래로 갈수록 안개에 녹는 겹 봉우리(삼원법),
      봉우리 사이를 흐르는 운무 띠, 붉은 해·흰 달, 청사초롱, 낙관(붉은 도장) 이름표, 합은 기운 띠(흐르는 빛), 충은 먹 튐. */
-  var VERSION = 'mulsang-scene-20261203-19';
+  var VERSION = 'mulsang-scene-20261203-20';
   var MM = G.MantraMulsang || (typeof require === 'function' ? (function () { try { return require('./mulsang.js'); } catch (e) { return null; } })() : null);
   var W = 640, H = 360, HZ = 196;
   var EL_KO = ['목', '화', '토', '금', '수'], EL_HJ = ['木', '火', '土', '金', '水'];
@@ -166,6 +166,16 @@
       '<circle cx="' + f1(x) + '" cy="' + f1(y) + '" r="' + f1(r * 1.08) + '" fill="' + C.fire[3] + '" opacity=".45" filter="' + url('wash') + '"/>' +
       '<circle cx="' + f1(x) + '" cy="' + f1(y) + '" r="' + f1(r) + '" fill="' + url('sunc') + '"/><circle cx="' + f1(x - r * 0.28) + '" cy="' + f1(y - r * 0.3) + '" r="' + f1(r * 0.4) + '" fill="#FFE3C0" opacity=".3"/>';
   }
+  function bigSun(x, y, s) {   // 丙 주인공 해: 천천히 도는 붓 빛살 + 해 + 해 아랫자락을 지나는 상서로운 구름 띠
+    var r = 26 * s * 1.1, rays = '';
+    for (var i = 0; i < 16; i++) {
+      var a = i / 16 * Math.PI * 2, a1 = a - 0.07, a2 = a + 0.07, r0 = r * 1.3, r1 = r * (i % 2 ? 1.85 : 2.35);
+      rays += 'M' + f1(x + Math.cos(a1) * r0) + ' ' + f1(y + Math.sin(a1) * r0) + ' L' + f1(x + Math.cos(a) * r1) + ' ' + f1(y + Math.sin(a) * r1) + ' L' + f1(x + Math.cos(a2) * r0) + ' ' + f1(y + Math.sin(a2) * r0) + ' Z ';
+    }
+    var band = function (cx, cy, w, op) { return '<path d="' + smooth(cx, cy, w, [[-1, 0.04], [-0.75, -0.1], [-0.45, -0.06], [-0.2, -0.16], [0.15, -0.1], [0.45, -0.17], [0.8, -0.07], [1, 0.03], [0.5, 0.09], [-0.5, 0.09]]) + '" fill="#FBF6EA" opacity="' + op + '" stroke="' + INK + '" stroke-width="' + f1(0.9 * s) + '" stroke-opacity=".28"/>'; };
+    return '<g class="mss-spin"><path d="' + rays + '" fill="' + C.fire[3] + '" opacity=".42"/></g>' + sun(x, y, s * 1.1) +
+      '<g>' + band(x - r * 0.35, y + r * 0.62, r * 1.5, 0.88) + band(x + r * 0.9, y + r * 0.95, r * 1.05, 0.75) + '</g>';
+  }
   function lantern(x, y, s) {   // 丁 청사초롱: 푸른 위아래 단 + 붉은 몸, 안에서 깜박이는 불
     var h = 120 * s, lx = x + 26 * s, ly = y - h + 34 * s;
     return shadow(x, y, 20 * s) + '<ellipse cx="' + f1(lx) + '" cy="' + f1(y) + '" rx="' + f1(46 * s) + '" ry="' + f1(10 * s) + '" fill="' + url('glow') + '" opacity=".7"/>' +
@@ -291,7 +301,7 @@
     return out + '<g class="mss-twinkle">' + spark(x - 30 * s, y - 26 * s, 6 * s) + '</g><g class="mss-twinkle mss-d2">' + spark(x + 34 * s, y - 20 * s, 5 * s) + '</g>';
   }
   function glyph(st, x, y, s, snow, main) {
-    return st === 0 ? pine(x, y, s, snow) : st === 1 ? vine(x, y, s) : st === 2 ? sun(x, y, s * 1.1) : st === 3 ? (main ? stoneLantern(x, y, s) : lantern(x, y, s)) : st === 4 ? mountain(x, y, s, snow) : st === 5 ? field(x, y, s) : st === 6 ? ore(x, y, s) : st === 7 ? jewel(x, y, s) : st === 8 ? (main ? ripples(x, y, s) : pond(x, y, s)) : cloud(x, y, s);
+    return st === 0 ? pine(x, y, s, snow) : st === 1 ? vine(x, y, s) : st === 2 ? (main ? bigSun(x, y, s) : sun(x, y, s * 1.1)) : st === 3 ? (main ? stoneLantern(x, y, s) : lantern(x, y, s)) : st === 4 ? mountain(x, y, s, snow) : st === 5 ? field(x, y, s) : st === 6 ? ore(x, y, s) : st === 7 ? jewel(x, y, s) : st === 8 ? (main ? ripples(x, y, s) : pond(x, y, s)) : cloud(x, y, s);
   }
   var SWAY = { 0: 'mss-sway', 1: 'mss-sway' };
   function anchor(it) {   // 물상의 중심(관계선이 닿는 곳)
@@ -649,7 +659,7 @@
     var out = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" class="mss" role="img" aria-label="' + title + '" data-v="' + VERSION + '">' +
       '<title>' + title + '</title><style>' + CSS + '</style>' + defs(P);
     out += '<g class="mss-bg">' + background(P) + '</g>' + earthHill(P, main);
-    if (isSky(main.stem)) out += '<g class="mss-reflect">' + (main.stem === 9 ? pond(main.x, LAYOUT.day.y, 0.8) : '<ellipse cx="' + main.x + '" cy="' + (LAYOUT.day.y - 8) + '" rx="130" ry="22" fill="' + url('glow') + '"/>') + '</g>';   // 하늘의 주인공(해·비)이 비추거나 고이는 땅
+    if (isSky(main.stem)) out += '<g class="mss-reflect">' + (main.stem === 9 ? pond(main.x, LAYOUT.day.y, 0.8) : '<ellipse cx="' + main.x + '" cy="' + (LAYOUT.day.y - 8) + '" rx="130" ry="22" fill="' + url('glow') + '"/>' + (main.stem === 2 ? [[-60, -14, 50], [10, -8, 70], [-30, 0, 44], [40, 4, 36]].map(function (q) { return '<path d="M' + (main.x + q[0]) + ' ' + (LAYOUT.day.y + q[1]) + ' q' + f1(q[2] / 2) + ' -2 ' + q[2] + ' 0" stroke="' + C.fire[2] + '" stroke-width="2" stroke-linecap="round" fill="none" opacity=".35"/>'; }).join('') : '')) + '</g>';   // 하늘의 주인공(해·비)이 비추거나 고이는 땅
     var order = P.items.filter(function (x) { return !x.main; }).sort(function (a, b) { return a.y - b.y; }).concat([main]);
     var labels = ''; P.labBoxes = [];
     order.forEach(function (it) {
