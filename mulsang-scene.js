@@ -17,7 +17,7 @@
   /* 4판 화풍(2026-12-03, 사용자 요청 '더 퀄리티 있게'): 한국 채색 수묵 산수화 한 가지로 통일.
      한지 바탕·석록·석청·주사·황토 광물 안료색, 먹선 윤곽·준법(바위 결 붓질), 아래로 갈수록 안개에 녹는 겹 봉우리(삼원법),
      봉우리 사이를 흐르는 운무 띠, 붉은 해·흰 달, 청사초롱, 낙관(붉은 도장) 이름표, 합은 기운 띠(흐르는 빛), 충은 먹 튐. */
-  var VERSION = 'mulsang-scene-20261203-26';
+  var VERSION = 'mulsang-scene-20261203-27';
   var MM = G.MantraMulsang || (typeof require === 'function' ? (function () { try { return require('./mulsang.js'); } catch (e) { return null; } })() : null);
   var W = 640, H = 360, HZ = 196;
   var EL_KO = ['목', '화', '토', '금', '수'], EL_HJ = ['木', '火', '土', '金', '水'];
@@ -578,7 +578,12 @@
       var px = a[0] + 104, py = gy + 4, ps = 0.55, sap = '';
       if (main.stem === 4) { px = main.x + 92 * main.s; py = main.y - 46 * main.s; P.beamBack = (P.beamBack || '') + '<g class="mss-grow">' + pine(px, py, ps, false) + '</g>'; }   // 큰 산이면 오른쪽 산비탈 너머에서 솟게(산을 가리지 않게 주인공 뒤로)
       else if (main.stem === 5) { px = main.x + 28 * main.s; py = main.y - 60 * main.s; ps = 0.42; sap = '<g class="mss-grow">' + pine(px, py, ps, false) + '</g>'; }   // 다랭이 논이면 맨 윗 논두렁에 작게
-      else { if (main.stem === 0) px = main.x + 150 * main.s; sap = '<g class="mss-grow">' + pine(px, py, ps, false) + '</g>'; }   // 큰 소나무 주인공이면 잎층이 겹치지 않게 더 비켜
+      else {
+        if (main.stem === 0) px = main.x + 150 * main.s;   // 큰 소나무 주인공이면 잎층이 겹치지 않게 더 비켜
+        var hIt = P.items.filter(function (q) { return q.pos === 'hour' && !isSky(q.stem); })[0];
+        if (hIt && Math.abs(px - hIt.x) < 110) { px = hIt.x - 74; py = HZ + 40; ps = 0.5; P.backIn = '<g class="mss-grow">' + pine(px, py, ps, false) + '</g>'; }   // 시주 물상 앞을 가리면 그 뒤 먼 들판에 세움
+        else sap = '<g class="mss-grow">' + pine(px, py, ps, false) + '</g>';
+      }
       out = sap +
         '<g class="mss-enter-r">' + [0, 1, 2, 3].map(function (i) { var lx = W - 36 - i * 24, ly = 96 + i * 14; return '<path d="M' + lx + ' ' + ly + ' q5 -6 12 0 q-6 6 -12 0 Z" fill="' + C.wood[2] + '" transform="rotate(-30 ' + lx + ' ' + ly + ')"/>'; }).join('') + '</g>'; tx = px; ty = py - 108 * ps / 0.55;
     } else if (e === 2) {
@@ -705,7 +710,7 @@
     var title = esc(P.A ? P.A.headline : '사주 물상 풍경');
     var out = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" class="mss" role="img" aria-label="' + title + '" data-v="' + VERSION + '">' +
       '<title>' + title + '</title><style>' + CSS + '</style>' + defs(P);
-    out += '<g class="mss-bg">' + background(P) + '</g>' + earthHill(P, main);
+    out += '<g class="mss-bg">' + background(P) + '</g>' + earthHill(P, main) + '<!--MSSBACKIN-->';
     if (isSky(main.stem)) out += '<g class="mss-reflect">' + (main.stem === 9 ? pond(main.x, LAYOUT.day.y, 0.8) + [[-22, -8, 0], [14, -4, 1], [-2, 2, 2], [30, -10, 3]].map(function (q) { return '<ellipse class="mss-ripple mss-d' + q[2] + '" cx="' + (main.x + q[0]) + '" cy="' + (LAYOUT.day.y + q[1]) + '" rx="9" ry="2.4" fill="none" stroke="#FFFFFF" stroke-width="1.1"/>'; }).join('') : '<ellipse cx="' + main.x + '" cy="' + (LAYOUT.day.y - 8) + '" rx="130" ry="22" fill="' + url('glow') + '"/>' + (main.stem === 2 ? [[-60, -14, 50], [10, -8, 70], [-30, 0, 44], [40, 4, 36]].map(function (q) { return '<path d="M' + (main.x + q[0]) + ' ' + (LAYOUT.day.y + q[1]) + ' q' + f1(q[2] / 2) + ' -2 ' + q[2] + ' 0" stroke="' + C.fire[2] + '" stroke-width="2" stroke-linecap="round" fill="none" opacity=".35"/>'; }).join('') : '')) + '</g>';   // 하늘의 주인공(해·비)이 비추거나 고이는 땅
     var order = P.items.filter(function (x) { return !x.main; }).sort(function (a, b) { return a.y - b.y; }).concat([main]);
     var labels = ''; P.labBoxes = [];
@@ -726,7 +731,7 @@
         '<text x="' + f1(lx0 + sq + 5) + '" y="' + f1(ly + sq * 0.72) + '" font-size="' + (it.main ? 13.5 : 11) + '" font-weight="700" fill="' + INK + '">' + esc(cap) + '</text></g>';
     });
     out += '<g class="mss-fx">' + weather(P) + drift(P) + motes(P) + '</g>' + timeLight(P) + incoming(P, main) + '<g class="mss-labs">' + labels + '</g>';
-    out = out.replace('<!--MSSBEAM-->', P.beamBack || ''); P.beamBack = '';
+    out = out.replace('<!--MSSBEAM-->', P.beamBack || '').replace('<!--MSSBACKIN-->', P.backIn ? '<g class="mss-in">' + P.backIn + '</g>' : ''); P.beamBack = ''; P.backIn = '';
     // 없는 오행: 점선 빈자리
     P.absent.forEach(function (e, i) {
       var x = 18 + i * 66, y = 336;
