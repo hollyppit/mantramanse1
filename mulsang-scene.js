@@ -17,7 +17,7 @@
   /* 4판 화풍(2026-12-03, 사용자 요청 '더 퀄리티 있게'): 한국 채색 수묵 산수화 한 가지로 통일.
      한지 바탕·석록·석청·주사·황토 광물 안료색, 먹선 윤곽·준법(바위 결 붓질), 아래로 갈수록 안개에 녹는 겹 봉우리(삼원법),
      봉우리 사이를 흐르는 운무 띠, 붉은 해·흰 달, 청사초롱, 낙관(붉은 도장) 이름표, 합은 기운 띠(흐르는 빛), 충은 먹 튐. */
-  var VERSION = 'mulsang-scene-20261203-18';
+  var VERSION = 'mulsang-scene-20261203-19';
   var MM = G.MantraMulsang || (typeof require === 'function' ? (function () { try { return require('./mulsang.js'); } catch (e) { return null; } })() : null);
   var W = 640, H = 360, HZ = 196;
   var EL_KO = ['목', '화', '토', '금', '수'], EL_HJ = ['木', '火', '土', '金', '水'];
@@ -83,10 +83,10 @@
   function inkLine(d, w, op) { return '<path d="' + d + '" fill="none" stroke="' + INK + '" stroke-width="' + f1(w) + '" stroke-linecap="round" stroke-linejoin="round" opacity="' + op + '"/>'; }
   function pine(x, y, s, snow, noShadow) {   // 먼 소나무: 먹 줄기 + 납작한 잎 뭉치 셋(산수화 점경)
     if (s >= 0.5) return grandPine(x, y, s, snow, noShadow);
-    var h = 150 * s, out = noShadow ? '' : shadow(x + 6 * s, y, 40 * s);
+    var h = 124 * s, out = noShadow ? '' : shadow(x + 6 * s, y, 40 * s);   // 줄기를 줄여 우산·막대 사탕처럼 길쭉해 보이지 않게
     var ln = ((Math.round(x) * 7) % 11 - 5) / 5, tx = x + ln * 16 * s;   // 그루마다 다른 기울기(자리에서 정해짐)
     out += inkLine('M' + f1(x) + ' ' + f1(y) + ' C' + f1(x + ln * 2 * s) + ' ' + f1(y - h * 0.35) + ' ' + f1(x - ln * 10 * s) + ' ' + f1(y - h * 0.6) + ' ' + f1(tx) + ' ' + f1(y - h * 0.92), 4.2 * s, 0.85);
-    [[0.4, 40, -16], [0.6, 34, 14], [0.86, 30, 0]].forEach(function (c, i) {   // 엇갈린 잎 뭉치: 가지 → 세 덩이 겹친 솔잎 구름
+    [[0.34, 42, -16], [0.58, 36, 14], [0.84, 30, 0]].forEach(function (c, i) {   // 엇갈린 잎 뭉치: 가지 → 세 덩이 겹친 솔잎 구름
       var cy = y - h * c[0], rw = c[1] * s, cx = x + (c[2] + ln * 12 * c[0]) * s;
       if (i < 2) out += inkLine('M' + f1(x + ln * 6 * s * c[0]) + ' ' + f1(cy + 4 * s) + ' Q' + f1((x + cx) / 2) + ' ' + f1(cy + 6 * s) + ' ' + f1(cx) + ' ' + f1(cy + 2 * s), 2 * s, 0.7);
       var tier = [[-1.05, 0.1], [-0.8, -0.1], [-0.5, -0.08], [-0.3, -0.24], [0, -0.18], [0.25, -0.28], [0.55, -0.14], [0.85, -0.16], [1.08, 0.06], [0.5, 0.16], [-0.5, 0.16]];   // 납작 원반 대신 울퉁불퉁한 윗선의 평평한 잎층
@@ -424,7 +424,10 @@
     for (var gt = 0; gt < 22; gt++) { var gx = rnd() * W, gy = HZ + 40 + rnd() * 124; out += inkLine('M' + f1(gx) + ' ' + f1(gy) + ' q-1 -4 -3 -7 M' + f1(gx + 3) + ' ' + f1(gy) + ' q0 -5 1 -9 M' + f1(gx + 6) + ' ' + f1(gy) + ' q2 -3 4 -5', 1, P.seasonKey === 3 ? 0.22 : 0.3); }
     // 목: 지평선 숲(그루 수·크기 = 목 비율)
     var nT = [0, 2, 4, 7, 11][b[0]];
-    for (var t = 0; t < nT; t++) { var tx = 20 + rnd() * 600, ts = 0.14 + 0.04 * b[0] + rnd() * 0.08; out += '<g class="mss-sway mss-d' + (t % 3) + '">' + (t % 3 === 1 ? dotTree(tx, HZ + 14, ts * 0.9, P.seasonKey) : pine(tx, HZ + 14, ts * (t % 2 ? 0.85 : 1.08), P.snow, true)) + '</g>'; }
+    var mI = P.items.filter(function (q) { return q.main; })[0], mHalf = mI && !isSky(mI.stem) ? 70 * mI.s + 24 : 0;   // 주인공 몸 뒤에 숨는 그루는 옆으로 비켜 세움(잎에 가려 줄기만 삐죽 나오지 않게)
+    for (var t = 0; t < nT; t++) { var tx = 20 + rnd() * 600, ts = 0.14 + 0.04 * b[0] + rnd() * 0.08;
+      if (mHalf && Math.abs(tx - mI.x) < mHalf) tx = Math.max(14, Math.min(W - 14, tx < mI.x ? mI.x - mHalf - (t % 3) * 14 : mI.x + mHalf + (t % 3) * 14));
+      out += '<g class="mss-sway mss-d' + (t % 3) + '">' + (t % 3 === 1 ? dotTree(tx, HZ + 14, ts * 0.9, P.seasonKey) : pine(tx, HZ + 14, ts * (t % 2 ? 0.85 : 1.08), P.snow, true)) + '</g>'; }
     // 수: 원근 강(폭 = 수 비율) — 옅은 석청에 먹 물결
     if (R[4] > 0) {
       var rv = riverShape(P);
