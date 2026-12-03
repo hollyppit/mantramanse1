@@ -17,7 +17,7 @@
   /* 4판 화풍(2026-12-03, 사용자 요청 '더 퀄리티 있게'): 한국 채색 수묵 산수화 한 가지로 통일.
      한지 바탕·석록·석청·주사·황토 광물 안료색, 먹선 윤곽·준법(바위 결 붓질), 아래로 갈수록 안개에 녹는 겹 봉우리(삼원법),
      봉우리 사이를 흐르는 운무 띠, 붉은 해·흰 달, 청사초롱, 낙관(붉은 도장) 이름표, 합은 기운 띠(흐르는 빛), 충은 먹 튐. */
-  var VERSION = 'mulsang-scene-20261203-23';
+  var VERSION = 'mulsang-scene-20261203-24';
   var MM = G.MantraMulsang || (typeof require === 'function' ? (function () { try { return require('./mulsang.js'); } catch (e) { return null; } })() : null);
   var W = 640, H = 360, HZ = 196;
   var EL_KO = ['목', '화', '토', '금', '수'], EL_HJ = ['木', '火', '土', '金', '水'];
@@ -569,8 +569,12 @@
         '<path class="mss-flow" d="' + wp + '" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-dasharray="4 20" stroke-linecap="round" opacity=".9"/><path class="mss-flow mss-d2" d="' + wp + '" fill="none" stroke="' + INK + '" stroke-width=".9" stroke-dasharray="6 26" stroke-linecap="round" opacity=".35" transform="translate(0 -2.5)"/>' +
         '<g class="mss-enter-r">' + cloud(W - 70, 64, 0.48) + '</g>'; tx = W - 70; ty = 128;
     } else if (e === 0) {
-      out = '<g class="mss-grow">' + pine(a[0] + 104, gy + 4, 0.55, false) + '</g>' +
-        '<g class="mss-enter-r">' + [0, 1, 2, 3].map(function (i) { var lx = W - 36 - i * 24, ly = 96 + i * 14; return '<path d="M' + lx + ' ' + ly + ' q5 -6 12 0 q-6 6 -12 0 Z" fill="' + C.wood[2] + '" transform="rotate(-30 ' + lx + ' ' + ly + ')"/>'; }).join('') + '</g>'; tx = a[0] + 104; ty = gy - 104;
+      var px = a[0] + 104, py = gy + 4, ps = 0.55, sap = '';
+      if (main.stem === 4) { px = main.x + 92 * main.s; py = main.y - 46 * main.s; P.beamBack = (P.beamBack || '') + '<g class="mss-grow">' + pine(px, py, ps, false) + '</g>'; }   // 큰 산이면 오른쪽 산비탈 너머에서 솟게(산을 가리지 않게 주인공 뒤로)
+      else if (main.stem === 5) { px = main.x + 28 * main.s; py = main.y - 60 * main.s; ps = 0.42; sap = '<g class="mss-grow">' + pine(px, py, ps, false) + '</g>'; }   // 다랭이 논이면 맨 윗 논두렁에 작게
+      else sap = '<g class="mss-grow">' + pine(px, py, ps, false) + '</g>';
+      out = sap +
+        '<g class="mss-enter-r">' + [0, 1, 2, 3].map(function (i) { var lx = W - 36 - i * 24, ly = 96 + i * 14; return '<path d="M' + lx + ' ' + ly + ' q5 -6 12 0 q-6 6 -12 0 Z" fill="' + C.wood[2] + '" transform="rotate(-30 ' + lx + ' ' + ly + ')"/>'; }).join('') + '</g>'; tx = px; ty = py - 108 * ps / 0.55;
     } else if (e === 2) {
       out = '';   // 흙 언덕은 주인공 뒤에 깔리도록 svg()에서 먼저 그림(earthHill) tx = a[0] + 150; ty = gy + 22;
     } else if (e === 3) {
