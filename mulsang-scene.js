@@ -17,7 +17,7 @@
   /* 4판 화풍(2026-12-03, 사용자 요청 '더 퀄리티 있게'): 한국 채색 수묵 산수화 한 가지로 통일.
      한지 바탕·석록·석청·주사·황토 광물 안료색, 먹선 윤곽·준법(바위 결 붓질), 아래로 갈수록 안개에 녹는 겹 봉우리(삼원법),
      봉우리 사이를 흐르는 운무 띠, 붉은 해·흰 달, 청사초롱, 낙관(붉은 도장) 이름표, 합은 기운 띠(흐르는 빛), 충은 먹 튐. */
-  var VERSION = 'mulsang-scene-20261203-22';
+  var VERSION = 'mulsang-scene-20261203-23';
   var MM = G.MantraMulsang || (typeof require === 'function' ? (function () { try { return require('./mulsang.js'); } catch (e) { return null; } })() : null);
   var W = 640, H = 360, HZ = 196;
   var EL_KO = ['목', '화', '토', '금', '수'], EL_HJ = ['木', '火', '土', '金', '水'];
@@ -243,9 +243,9 @@
   function ore(x, y, s, noShadow) {   // 庚 원석 바위: 둥근 괴석, 밝은 면·그늘 면·준법·태점, 금맥 반짝임
     return (noShadow ? '' : shadow(x + 4 * s, y, 64 * s)) + rock(x, y, s, [[-64, 0], [-62, -22], [-52, -34], [-46, -54], [-30, -60], [-24, -78], [-6, -84], [8, -74], [22, -82], [38, -70], [46, -52], [58, -44], [66, -22], [62, 0]], [[-30, -62], [-6, -76], [24, -68], [10, -36], [-22, -40]], [[30, -68], [56, -40], [62, -6], [56, 0], [18, 0], [14, -34]],
       [[-50, -30, 4, 18], [-36, -52, 5, 20], [42, -46, -3, 22], [52, -24, -2, 16], [-14, -30, 3, 14], [20, -50, -2, 12]], [[-36, -62], [-24, -70], [-4, -78], [10, -79], [32, -70], [48, -54]]) +
-      '<ellipse cx="' + f1(x + 16 * s) + '" cy="' + f1(y - 44 * s) + '" rx="' + f1(7 * s) + '" ry="' + f1(5 * s) + '" fill="' + INK + '" opacity=".55" stroke="' + INK + '" stroke-width="' + f1(1.1 * s) + '"/><ellipse cx="' + f1(x + 17 * s) + '" cy="' + f1(y - 42.5 * s) + '" rx="' + f1(4.2 * s) + '" ry="' + f1(2.6 * s) + '" fill="' + C.metal[2] + '" opacity=".5"/>' +
-      '<path d="M' + pts(x, y, s, [[-42, -20]]) + ' Q' + pts(x, y, s, [[-26, -30]]) + ' ' + pts(x, y, s, [[-12, -28]]) + ' T' + pts(x, y, s, [[6, -12]]) + '" fill="none" stroke="#D8B35E" stroke-width="' + f1(2.2 * s) + '" stroke-linecap="round" opacity=".9"/><path d="M' + pts(x, y, s, [[-26, -30]]) + ' l' + f1(4 * s) + ' ' + f1(-14 * s) + '" fill="none" stroke="#D8B35E" stroke-width="' + f1(1.4 * s) + '" stroke-linecap="round" opacity=".8"/>' +
-      '<g class="mss-twinkle">' + spark(x + 14 * s, y - 58 * s, 7 * s) + '</g><g class="mss-twinkle mss-d2">' + spark(x - 30 * s, y - 30 * s, 5 * s) + '</g>';
+      '<path d="M' + pts(x, y, s, [[30, -62]]) + ' L' + pts(x, y, s, [[34, -50]]) + ' L' + pts(x, y, s, [[30, -38]]) + ' L' + pts(x, y, s, [[35, -28]]) + ' L' + pts(x, y, s, [[29, -34]]) + ' L' + pts(x, y, s, [[27, -48]]) + ' Z" fill="' + INK + '" opacity=".45"/>' +   // 갈라진 틈(둥근 구멍은 눈처럼 보여 뺌)
+      '<path d="M' + [[24, -70], [18, -60], [20, -52], [10, -44], [12, -36], [2, -28], [-2, -18]].map(function (q) { return pts(x, y, s, [q]); }).join(' L') + '" fill="none" stroke="#D8B35E" stroke-width="' + f1(1.8 * s) + '" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/><path d="M' + pts(x, y, s, [[10, -44]]) + ' L' + pts(x, y, s, [[2, -48]]) + '" stroke="#D8B35E" stroke-width="' + f1(1.1 * s) + '" stroke-linecap="round" opacity=".8"/>' +   // 아래로 흐르는 금맥
+      '<g class="mss-twinkle">' + spark(x + 12 * s, y - 46 * s, 7 * s) + '</g><g class="mss-twinkle mss-d2">' + spark(x + 2 * s, y - 24 * s, 5 * s) + '</g>';
   }
   function bigOre(x, y, s) {   // 庚 주인공 원석 바위: 우뚝 선 괴석(부벽준 면·접힌 모서리·갈라진 틈) + 틈을 따라 번쩍이는 금맥·원석 결정 + 발치 자갈·풀
     var P2 = function (q) { return f1(x + q[0] * s) + ' ' + f1(y + q[1] * s); };
@@ -277,18 +277,20 @@
     for (var i = 0; i < 26; i++) { var a = i * 2.4, r = (5 + (i % 5) * 6) * s, dx = x + 2 * s + Math.cos(a) * r * 1.35, dy = y - h * 0.76 + Math.sin(a) * r * 0.75; out += '<ellipse cx="' + f1(dx) + '" cy="' + f1(dy) + '" rx="' + f1(7.5 * s) + '" ry="' + f1(3.2 * s) + '" fill="' + col[i % 2] + '" opacity="' + (i % 3 ? 0.9 : 0.75) + '"/>'; }
     return out;
   }
-  function jewel(x, y, s) {   // 辛 옥돌: 낮은 괴석 받침 + 비취 결정 셋(긴 것·짧은 것), 먹 윤곽은 옅게, 속빛 번짐
+  function jewel(x, y, s, main) {   // 辛 옥돌: 낮은 괴석 받침 + 비취 결정 셋(긴 것·짧은 것), 먹 윤곽은 옅게, 속빛 번짐
     var out = shadow(x, y, 56 * s) + rock(x, y, s, [[-58, 0], [-54, -14], [-40, -24], [-18, -28], [4, -24], [24, -30], [44, -22], [56, -10], [58, 0]], [[-38, -22], [-16, -26], [2, -20], [-14, -12]], [[24, -28], [44, -20], [54, -6], [54, 0], [26, 0], [20, -16]],
       [[-44, -10, 3, 8], [-24, -18, 3, 9], [40, -14, -2, 9]], [[-40, -22], [-30, -26], [32, -28], [46, -20]]);
     out += '<circle cx="' + f1(x) + '" cy="' + f1(y - 56 * s) + '" r="' + f1(38 * s) + '" fill="' + url('glowW') + '" opacity=".7"/>';
-    [[-14, -24, 13, 40, -16], [14, -26, 11, 30, 18], [0, -26, 16, 56, 0]].forEach(function (g) {   // [x, 바닥, 폭, 높이, 기울기]
+    if (main) { var ry = ''; for (var k = 0; k < 9; k++) { var a = Math.PI * (1.02 + k / 8 * 0.96), r0 = 30 * s, r1 = (k % 2 ? 58 : 76) * s, cx0 = x, cy0 = y - 52 * s; ry += 'M' + f1(cx0 + Math.cos(a) * r0) + ' ' + f1(cy0 + Math.sin(a) * r0) + ' L' + f1(cx0 + Math.cos(a) * r1) + ' ' + f1(cy0 + Math.sin(a) * r1) + ' '; } out += '<g class="mss-glow"><path d="' + ry + '" stroke="#E9F7EE" stroke-width="' + f1(2.2 * s) + '" stroke-linecap="round" opacity=".55"/></g>'; }   // 주인공 옥돌: 위로 퍼지며 숨 쉬듯 밝아지는 맑은 빛살
+    (main ? [[-30, -20, 8, 22, -34], [32, -20, 7, 18, 32], [-14, -24, 13, 44, -16], [14, -26, 11, 34, 18], [0, -26, 16, 62, 0]] : [[-14, -24, 13, 40, -16], [14, -26, 11, 30, 18], [0, -26, 16, 56, 0]]).forEach(function (g) {   // [x, 바닥, 폭, 높이, 기울기]
       var bx = x + g[0] * s, by = y + g[1] * s, w = g[2] * s, h = g[3] * s, r = g[4];
       var p = [[bx - w, by], [bx - w, by - h * 0.62], [bx, by - h], [bx + w, by - h * 0.62], [bx + w, by]].map(function (q) { return f1(q[0]) + ',' + f1(q[1]); }).join(' ');
       out += '<g transform="rotate(' + r + ' ' + f1(bx) + ' ' + f1(by) + ')"><polygon points="' + p + '" fill="' + url('gem') + '" stroke="#2F5F4A" stroke-width="' + f1(0.9 * s) + '" stroke-opacity=".7" stroke-linejoin="round"/>' +
         '<polygon points="' + f1(bx - w) + ',' + f1(by - h * 0.62) + ' ' + f1(bx) + ',' + f1(by - h) + ' ' + f1(bx - w * 0.15) + ',' + f1(by - h * 0.5) + ' ' + f1(bx - w) + ',' + f1(by) + '" fill="#FFFFFF" opacity=".55"/>' +
         '<polygon points="' + f1(bx + w) + ',' + f1(by - h * 0.62) + ' ' + f1(bx) + ',' + f1(by - h) + ' ' + f1(bx + w * 0.1) + ',' + f1(by - h * 0.5) + ' ' + f1(bx + w) + ',' + f1(by) + '" fill="#2F5F4A" opacity=".28"/></g>';
     });
-    return out + '<g class="mss-twinkle">' + spark(x + 6 * s, y - 80 * s, 8 * s) + '</g><g class="mss-twinkle mss-d1">' + spark(x - 22 * s, y - 50 * s, 5 * s) + '</g>';
+    if (main) [[-46, 4, 4, 8, -50], [44, 6, 3.4, 7, 40], [-58, 8, 2.6, 5, 70]].forEach(function (g) { var bx = x + g[0] * s, by = y + g[1] * s, w = g[2] * s, h = g[3] * s; out += '<polygon points="' + f1(bx - w) + ',' + f1(by) + ' ' + f1(bx) + ',' + f1(by - h) + ' ' + f1(bx + w) + ',' + f1(by) + '" fill="' + url('gem') + '" stroke="#2F5F4A" stroke-width="' + f1(0.7 * s) + '" stroke-opacity=".6" transform="rotate(' + g[4] + ' ' + f1(bx) + ' ' + f1(by) + ')"/>'; });   // 발치에 흩어진 옥 조각
+    return out + '<g class="mss-twinkle">' + spark(x + 6 * s, y - (main ? 86 : 80) * s, 8 * s) + '</g><g class="mss-twinkle mss-d1">' + spark(x - 22 * s, y - 50 * s, 5 * s) + '</g>';
   }
   function pond(x, y, s) {   // 못: 굽은 물가(먹 기슭) + 물가 돌 + 갈대 + 계절(여름 연잎·겨울 얼음)
     var cy = y - 8 * s, edge = smooth(x, cy, s, [[-84, 2], [-70, -14], [-30, -20], [10, -18], [52, -21], [82, -8], [78, 10], [36, 20], [-20, 19], [-66, 14]]);
@@ -336,7 +338,7 @@
     return out + '<g class="mss-twinkle">' + spark(x - 30 * s, y - 26 * s, 6 * s) + '</g><g class="mss-twinkle mss-d2">' + spark(x + 34 * s, y - 20 * s, 5 * s) + '</g>';
   }
   function glyph(st, x, y, s, snow, main) {
-    return st === 0 ? pine(x, y, s, snow) : st === 1 ? vine(x, y, s) : st === 2 ? (main ? bigSun(x, y, s) : sun(x, y, s * 1.1)) : st === 3 ? (main ? stoneLantern(x, y, s) : lantern(x, y, s)) : st === 4 ? mountain(x, y, s, snow) : st === 5 ? field(x, y, s) : st === 6 ? (main ? bigOre(x, y, s) : ore(x, y, s)) : st === 7 ? jewel(x, y, s) : st === 8 ? (main ? ripples(x, y, s) : pond(x, y, s)) : (main ? bigRain(x, y, s) : cloud(x, y, s));
+    return st === 0 ? pine(x, y, s, snow) : st === 1 ? vine(x, y, s) : st === 2 ? (main ? bigSun(x, y, s) : sun(x, y, s * 1.1)) : st === 3 ? (main ? stoneLantern(x, y, s) : lantern(x, y, s)) : st === 4 ? mountain(x, y, s, snow) : st === 5 ? field(x, y, s) : st === 6 ? (main ? bigOre(x, y, s) : ore(x, y, s)) : st === 7 ? jewel(x, y, s, main) : st === 8 ? (main ? ripples(x, y, s) : pond(x, y, s)) : (main ? bigRain(x, y, s) : cloud(x, y, s));
   }
   var SWAY = { 0: 'mss-sway', 1: 'mss-sway' };
   function anchor(it) {   // 물상의 중심(관계선이 닿는 곳)
