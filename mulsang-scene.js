@@ -17,7 +17,7 @@
   /* 4판 화풍(2026-12-03, 사용자 요청 '더 퀄리티 있게'): 한국 채색 수묵 산수화 한 가지로 통일.
      한지 바탕·석록·석청·주사·황토 광물 안료색, 먹선 윤곽·준법(바위 결 붓질), 아래로 갈수록 안개에 녹는 겹 봉우리(삼원법),
      봉우리 사이를 흐르는 운무 띠, 붉은 해·흰 달, 청사초롱, 낙관(붉은 도장) 이름표, 합은 기운 띠(흐르는 빛), 충은 먹 튐. */
-  var VERSION = 'mulsang-scene-20261203-20';
+  var VERSION = 'mulsang-scene-20261203-21';
   var MM = G.MantraMulsang || (typeof require === 'function' ? (function () { try { return require('./mulsang.js'); } catch (e) { return null; } })() : null);
   var W = 640, H = 360, HZ = 196;
   var EL_KO = ['목', '화', '토', '금', '수'], EL_HJ = ['木', '火', '土', '金', '水'];
@@ -61,7 +61,7 @@
     var rg = function (n, c, o0, o1) { return '<radialGradient id="' + id(n) + '"><stop offset="0" stop-color="' + c + '" stop-opacity="' + o0 + '"/><stop offset="1" stop-color="' + c + '" stop-opacity="' + (o1 || 0) + '"/></radialGradient>'; };
     return '<defs>' + lg('sky', S.top, S.bot) + lg('ground', S.g1, S.g2) + lg('haze', '#FFFFFF', '#FFFFFF', 0) +
       lg('water', C.water[3], C.water[1]) + lg('waterD', C.water[2], C.water[0]) + lg('pine', C.wood[2], C.wood[0], null, 1, 0.3) + lg('rock', C.metal[3], C.metal[1], null, 0.6, 1) +
-      lg('mount', C.earth[1], C.earth[3]) + lg('field1', C.wood[3], C.wood[2]) + lg('field2', C.earth[3], C.earth[2]) + lg('cloud', '#FFFDF7', '#E6DDCB') +
+      lg('mount', C.earth[1], C.earth[3]) + lg('field1', C.wood[3], C.wood[2]) + lg('field2', C.earth[3], C.earth[2]) + lg('cloud', '#FFFDF7', '#E6DDCB') + lg('rainv', C.water[1], C.water[1], 0) +
       lg('gem', '#F3FBF4', '#7FB89A', null, 0.7, 1) + lg('sunc', '#D9573A', SEAL) + lg('lamp', '#F7D7A0', '#C2412E') + lg('bark', '#6E4630', '#3F2A1E', null, 1, 0) +
       '<linearGradient id="' + id('fgL') + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + S.ridge[2] + '"/><stop offset="1" stop-color="' + INK + '" stop-opacity=".9"/></linearGradient>' +
       '<filter id="' + id('brush') + '" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="' + (5 + P.mainSt) + '" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="3.2" xChannelSelector="R" yChannelSelector="G"/></filter>' +
@@ -295,13 +295,26 @@
     for (var i = 0; i < 8; i++) out += '<line class="mss-rain mss-d' + (i % 4) + '" x1="' + f1(x + (-44 + i * 12) * s) + '" y1="' + f1(y + 26 * s) + '" x2="' + f1(x + (-48 + i * 12) * s) + '" y2="' + f1(y + 44 * s) + '" stroke="' + C.water[1] + '" stroke-width="' + f1(1.6 * s) + '" stroke-linecap="round" opacity=".55" filter="' + url('wash') + '"/>';
     return out;
   }
+  function bigRain(x, y, s) {   // 癸 주인공 비: 먹빛 비구름 뭉치 + 땅까지 내려오는 빗발 장막 + 비스듬한 빗줄기
+    var gy = LAYOUT.day.y - 14, out = '';
+    out += '<path d="M' + f1(x - 56 * s) + ' ' + f1(y + 18 * s) + ' L' + f1(x + 58 * s) + ' ' + f1(y + 18 * s) + ' L' + f1(x + 84 * s - 26) + ' ' + f1(gy) + ' Q' + f1(x) + ' ' + f1(gy + 12) + ' ' + f1(x - 96 * s - 26) + ' ' + f1(gy) + ' Z" fill="' + url('rainv') + '" opacity=".42" filter="' + url('blur') + '"/>';
+    for (var k = 0; k < 9; k++) { var vx = x + (-50 + k * 13) * s; out += '<path d="M' + f1(vx) + ' ' + f1(y + 22 * s) + ' L' + f1(vx - 22 - k * 1.5) + ' ' + f1(gy - 4) + '" stroke="' + C.water[1] + '" stroke-width="' + f1((k % 3 ? 3 : 5) * s) + '" stroke-linecap="round" opacity=".1" filter="' + url('soft') + '"/>'; }   // 먹 번진 빗발
+    out += '<path d="' + smooth(x + 6 * s, y - 2 * s, 86 * s, [[-1, 0.12], [-0.86, -0.12], [-0.6, -0.26], [-0.3, -0.36], [0.05, -0.4], [0.4, -0.32], [0.7, -0.24], [0.95, -0.06], [1.02, 0.12], [0.5, 0.26], [0, 0.3], [-0.5, 0.26]]) + '" fill="#7F8C96" opacity=".3" filter="' + url('blur') + '"/>';   // 뒤 먹구름
+    out += cloud(x, y, s * 1.18);
+    var t = '';
+    for (var i = 0; i < 26; i++) {
+      var fy = (i * 37 % 100) / 100, fx = (i * 61 % 100) / 100 - 0.5, yy = y + 34 * s + fy * (gy - y - 60 * s), wid = 110 * s + fy * 60, xx = x + fx * wid - fy * 20, len = (12 + (i % 4) * 5) * s;
+      t += '<line class="mss-rain mss-d' + (i % 4) + '" x1="' + f1(xx) + '" y1="' + f1(yy) + '" x2="' + f1(xx - len * 0.28) + '" y2="' + f1(yy + len) + '" stroke="' + (i % 3 ? C.water[1] : INK) + '" stroke-width="' + f1((i % 3 ? 1.3 : 1) * s) + '" stroke-linecap="round" opacity="' + (i % 3 ? '.6' : '.32') + '"/>';
+    }
+    return out + t;
+  }
   function ripples(x, y, s) {   // 壬 주인공: 큰 강 한가운데의 물결과 반짝임
     var out = '';
     for (var i = 0; i < 3; i++) out += '<ellipse class="mss-ripple mss-d' + i + '" cx="' + f1(x) + '" cy="' + f1(y - 14 * s) + '" rx="' + f1(40 * s) + '" ry="' + f1(9 * s) + '" fill="none" stroke="#FFFFFF" stroke-width="' + f1(1.8 * s) + '"/>';
     return out + '<g class="mss-twinkle">' + spark(x - 30 * s, y - 26 * s, 6 * s) + '</g><g class="mss-twinkle mss-d2">' + spark(x + 34 * s, y - 20 * s, 5 * s) + '</g>';
   }
   function glyph(st, x, y, s, snow, main) {
-    return st === 0 ? pine(x, y, s, snow) : st === 1 ? vine(x, y, s) : st === 2 ? (main ? bigSun(x, y, s) : sun(x, y, s * 1.1)) : st === 3 ? (main ? stoneLantern(x, y, s) : lantern(x, y, s)) : st === 4 ? mountain(x, y, s, snow) : st === 5 ? field(x, y, s) : st === 6 ? ore(x, y, s) : st === 7 ? jewel(x, y, s) : st === 8 ? (main ? ripples(x, y, s) : pond(x, y, s)) : cloud(x, y, s);
+    return st === 0 ? pine(x, y, s, snow) : st === 1 ? vine(x, y, s) : st === 2 ? (main ? bigSun(x, y, s) : sun(x, y, s * 1.1)) : st === 3 ? (main ? stoneLantern(x, y, s) : lantern(x, y, s)) : st === 4 ? mountain(x, y, s, snow) : st === 5 ? field(x, y, s) : st === 6 ? ore(x, y, s) : st === 7 ? jewel(x, y, s) : st === 8 ? (main ? ripples(x, y, s) : pond(x, y, s)) : (main ? bigRain(x, y, s) : cloud(x, y, s));
   }
   var SWAY = { 0: 'mss-sway', 1: 'mss-sway' };
   function anchor(it) {   // 물상의 중심(관계선이 닿는 곳)
@@ -659,7 +672,7 @@
     var out = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" class="mss" role="img" aria-label="' + title + '" data-v="' + VERSION + '">' +
       '<title>' + title + '</title><style>' + CSS + '</style>' + defs(P);
     out += '<g class="mss-bg">' + background(P) + '</g>' + earthHill(P, main);
-    if (isSky(main.stem)) out += '<g class="mss-reflect">' + (main.stem === 9 ? pond(main.x, LAYOUT.day.y, 0.8) : '<ellipse cx="' + main.x + '" cy="' + (LAYOUT.day.y - 8) + '" rx="130" ry="22" fill="' + url('glow') + '"/>' + (main.stem === 2 ? [[-60, -14, 50], [10, -8, 70], [-30, 0, 44], [40, 4, 36]].map(function (q) { return '<path d="M' + (main.x + q[0]) + ' ' + (LAYOUT.day.y + q[1]) + ' q' + f1(q[2] / 2) + ' -2 ' + q[2] + ' 0" stroke="' + C.fire[2] + '" stroke-width="2" stroke-linecap="round" fill="none" opacity=".35"/>'; }).join('') : '')) + '</g>';   // 하늘의 주인공(해·비)이 비추거나 고이는 땅
+    if (isSky(main.stem)) out += '<g class="mss-reflect">' + (main.stem === 9 ? pond(main.x, LAYOUT.day.y, 0.8) + [[-22, -8, 0], [14, -4, 1], [-2, 2, 2], [30, -10, 3]].map(function (q) { return '<ellipse class="mss-ripple mss-d' + q[2] + '" cx="' + (main.x + q[0]) + '" cy="' + (LAYOUT.day.y + q[1]) + '" rx="9" ry="2.4" fill="none" stroke="#FFFFFF" stroke-width="1.1"/>'; }).join('') : '<ellipse cx="' + main.x + '" cy="' + (LAYOUT.day.y - 8) + '" rx="130" ry="22" fill="' + url('glow') + '"/>' + (main.stem === 2 ? [[-60, -14, 50], [10, -8, 70], [-30, 0, 44], [40, 4, 36]].map(function (q) { return '<path d="M' + (main.x + q[0]) + ' ' + (LAYOUT.day.y + q[1]) + ' q' + f1(q[2] / 2) + ' -2 ' + q[2] + ' 0" stroke="' + C.fire[2] + '" stroke-width="2" stroke-linecap="round" fill="none" opacity=".35"/>'; }).join('') : '')) + '</g>';   // 하늘의 주인공(해·비)이 비추거나 고이는 땅
     var order = P.items.filter(function (x) { return !x.main; }).sort(function (a, b) { return a.y - b.y; }).concat([main]);
     var labels = ''; P.labBoxes = [];
     order.forEach(function (it) {
