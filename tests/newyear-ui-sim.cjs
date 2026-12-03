@@ -6,7 +6,7 @@ const root = path.join(__dirname, '..'), rd = p => fs.readFileSync(path.join(roo
 // 1) index.html 이 부르는 파일이 모두 있다
 const html = rd('report/newyear/index.html');
 for (const m of html.matchAll(/(?:src|href)="([^"]+?)(?:\?[^"]*)?"/g)) {
-  const u = m[1]; if (/^https?:|^\/\/|^#/.test(u) || u === '/report/my/' || /^\/report\/legal\//.test(u)) continue;
+  const u = m[1].split('#')[0]; if (!u || /^https?:|^\/\//.test(u) || u === '/report/my/' || /^\/report\/legal\//.test(u)) continue;
   const p = u.startsWith('/') ? u.slice(1) : 'report/newyear/' + u;
   assert.ok(fs.existsSync(path.join(root, p)), '없는 파일: ' + u);
 }
@@ -35,4 +35,11 @@ const css = rd('report/newyear/newyear.css');
 assert.doesNotMatch(css, /\.ny-print/); assert.doesNotMatch(app, /printAll|root\.print\(|ny-pdf/);
 assert.match(css, /prefers-reduced-motion/);
 
-console.log('newyear-ui-sim ok: 파일 연결·구매 창 연동·내 구매 내역 연결·맛보기·PDF 없음');
+// 6) 2026-12-03: 입력·읽기·안내 화면 어디서든 운명의 타임라인으로 돌아가기, 돌아오면 읽던 장·달·스크롤 위치로 이어 읽기,
+//    로그인 토큰이 늦게 잡혀도(카카오 로그인 복귀) 회원 상태가 바뀌면 풀이를 다시 받는다
+assert.equal((html.match(/href="\/report\/#\/timeline" data-tl/g) || []).length, 3, '타임라인으로 돌아가기 링크 3곳(입력·안내·읽기)');
+assert.match(html, /id="ny-home"/, '다른 생년월일로 보기(목차 안)');
+assert.match(app, /onChange: memberChanged/); assert.match(app, /seq !== S\.loadSeq/, '로그인 전·후 겹친 요청은 최근 답만');
+assert.match(app, /mt_ny_resume_/); assert.match(app, /pagehide/); assert.match(app, /S\.restoreY/);
+
+console.log('newyear-ui-sim ok: 파일 연결·구매 창 연동·내 구매 내역 연결·맛보기·PDF 없음·타임라인 돌아가기·이어 읽기·로그인 뒤 다시 받기');

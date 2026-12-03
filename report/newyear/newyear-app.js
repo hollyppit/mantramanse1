@@ -9,6 +9,7 @@
   var lsGet = function (k) { try { return JSON.parse(root.localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
   var lsSet = function (k, v) { try { if (v == null) root.localStorage.removeItem(k); else root.localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
   var ssTake = function (k) { try { var v = root.sessionStorage.getItem(k); root.sessionStorage.removeItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } };
+  var ssGet = function (k) { try { return JSON.parse(root.sessionStorage.getItem(k) || 'null'); } catch (e) { return null; } };
   var ssSet = function (k, v) { try { root.sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
   var PW = function () { return root.ReportV2 && root.ReportV2.Paywall; };
   var S = { birth: null, data: null, idx: 0, month: 0, remember: true, pwReady: null };
@@ -71,9 +72,16 @@
     try { if (root.NewyearLook) root.NewyearLook.setPerson(sdOf(b).pillars.day.hanja.charAt(0), b.gender); } catch (e) { }   // 패널 이미지: 일간 오행·성별
     lsSet(LS_KEY, S.remember ? { birth: b, idx: S.idx } : null);
     var pw = PW();
-    if (pw && !S.pwReady) S.pwReady = pw.init(sdOf(b), { chapters: function () { return []; }, resume: function () { return { inp: S.birth, __ny: true }; }, onPurchased: function () { load(); } }).catch(function () { });
+    // onChange: 로그인 토큰은 구매 창 정보를 처음 받은 뒤에야 잡힌다(카카오 등 로그인 복귀·재방문). 회원 상태가 바뀌면 풀이를 다시 받아 '로그인해 주세요'에 멈추지 않게 한다(2026-12-03)
+    if (pw && !S.pwReady) S.pwReady = pw.init(sdOf(b), { chapters: function () { return []; }, resume: function () { return { inp: S.birth, __ny: true }; }, onPurchased: function () { load(); }, onChange: memberChanged }).catch(function () { });
     else if (pw) pw._state.sd = sdOf(b);
     load();
+  }
+  function memberChanged(d) {
+    if (!d) return;   // 구매 창 정보를 못 받은 경우: 회원 상태를 알 수 없으니 그대로 둔다
+    var m = d.member && d.member.id || '';
+    if (S.member === undefined) { S.member = m; return; }   // 처음 받은 상태는 load() 가 이미 쓴다
+    if (m !== S.member) { S.member = m; if (S.birth) load(); }
   }
   function headers() {
     var h = { 'content-type': 'application/json' }, pw = PW();
@@ -88,13 +96,15 @@
         .then(function (r) { return r.json().then(function (j) { return { status: r.status, j: j }; }); });
     };
     var panels = root.NewyearLook ? root.NewyearLook.loadPanels().catch(function () { }) : Promise.resolve();
+    var seq = S.loadSeq = (S.loadSeq || 0) + 1;   // 로그인 전·후 요청이 겹치면 가장 최근 답만 쓴다
     (S.pwReady || Promise.resolve()).then(go).then(function (x) { return panels.then(function () { return x; }); }).then(function (x) {
+      if (seq !== S.loadSeq) return;
       if (x.status === 400) return msg('출생 정보를 확인해 주세요', x.j.message || '입력한 날짜로 계산하지 못했어요.', false);
       if (!x.j.ok) return msg('풀이를 불러오지 못했어요', '잠시 후 다시 시도해 주세요.', true);
       if (x.j.access.state === 'closed') return msg('2027 신년운세는 곧 열려요', '지금은 준비 중이에요. 공개되면 이 화면에서 바로 볼 수 있어요.', false);
       S.data = x.j; S.idx = Math.min(S.idx, x.j.reading.chapters.length - 1);
       view('read'); render();
-    }).catch(function () { msg('연결이 끊겼어요', '인터넷 연결을 확인한 뒤 다시 시도해 주세요. 입력한 정보는 그대로 있어요.', true); });
+    }).catch(function () { if (seq !== S.loadSeq) return; msg('연결이 끊겼어요', '인터넷 연결을 확인한 뒤 다시 시도해 주세요. 입력한 정보는 그대로 있어요.', true); });
   }
 
   // ── 읽기 화면
@@ -194,10 +204,24 @@
     $('#ny-count').textContent = (S.idx + 1) + '/' + cs.length;
     $('#ny-prev').disabled = S.idx === 0; $('#ny-next').textContent = S.idx === cs.length - 1 ? '처음으로' : '다음 장';
     $('#ny-toc').innerHTML = cs.map(function (c, i) { return '<button type="button" data-go="' + i + '" aria-current="' + (i === S.idx) + '"><span>' + esc(c.title) + '</span><small>' + (c.locked ? '잠김' : '') + '</small></button>'; }).join('');
-    if (S.remember) lsSet(LS_KEY, { birth: S.birth, idx: S.idx });
     root.scrollTo(0, 0); $('#ny-stage').focus({ preventScroll: true });
+    if (S.restoreY) { var y = S.restoreY; S.restoreY = 0; root.requestAnimationFrame(function () { root.scrollTo(0, y); }); }
+    saveResume();
   }
-  function go(i) { var n = chapters().length; if (!n) return; S.idx = (i + n) % n; S.month = 0; $('#ny-toc').hidden = true; render(); }
+  function go(i) { var n = chapters().length; if (!n) return; S.idx = (i + n) % n; S.month = 0; $('#ny-toc-wrap').hidden = true; render(); }
+
+  // ── 이어 읽기(2026-12-03): 운명의 타임라인 등으로 나갔다 들어오면 읽던 장·달·스크롤 위치로 돌아온다.
+  //    이 탭(sessionStorage)에는 늘 남기고, '이 기기에서 이어보기'를 켰으면 기기(localStorage)에도 남긴다
+  var RESUME = 'mt_ny_resume_' + YEAR;
+  function saveResume() {
+    if (!S.birth || $('#v-read').hidden) return;
+    var v = { birth: S.birth, idx: S.idx, month: S.month, y: Math.round(root.scrollY || 0) };
+    ssSet(RESUME, v); if (S.remember) lsSet(LS_KEY, v);
+  }
+  var saveT = null;
+  root.addEventListener('scroll', function () { if (saveT) return; saveT = setTimeout(function () { saveT = null; saveResume(); }, 400); }, { passive: true });
+  root.addEventListener('pagehide', saveResume);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') saveResume(); });
 
   // ── 버튼·키보드·쓸어넘기기
   $('#ny-prev').onclick = function () { if (S.idx > 0) go(S.idx - 1); };
@@ -205,7 +229,8 @@
   $('#ny-home').onclick = function () { writeForm(S.birth); view('input'); };
   $('#ny-back').onclick = function () { writeForm(S.birth); view('input'); };
   $('#ny-retry').onclick = function () { load(); };
-  $('#ny-toc-btn').onclick = function () { $('#ny-toc').hidden = !$('#ny-toc').hidden; };
+  $('#ny-toc-btn').onclick = function () { $('#ny-toc-wrap').hidden = !$('#ny-toc-wrap').hidden; };
+  document.addEventListener('click', function (e) { if (e.target.closest('[data-tl]')) saveResume(); }, true);   // 타임라인으로 나가기 직전 위치 저장
   document.addEventListener('click', function (e) {
     var t = e.target.closest('[data-go],[data-m],[data-login],[data-buy],[data-reload]'); if (!t) return;
     if (t.dataset.go) return go(+t.dataset.go);
@@ -232,9 +257,11 @@
   (function boot() {
     if (root.NewyearLook) root.NewyearLook.boot(YEAR);   // 관리자 화면 꾸미기: 배경 이미지·진입 프롤로그(같은 탭 한 번)
     try { var v2 = JSON.parse(root.sessionStorage.getItem('mt_v2_input') || 'null'); if (v2 && v2.__ny) root.sessionStorage.removeItem('mt_v2_input'); } catch (e) { }   // 구매 창이 남긴 무빙툰용 값은 지운다
-    var h = ssTake(HANDOFF), saved = lsGet(LS_KEY);
+    var h = ssTake(HANDOFF), saved = lsGet(LS_KEY), tab = ssGet(RESUME);
     if (h && h.birth) { S.remember = h.remember !== false; writeForm(h.birth); return start(h.birth, h.idx || 0); }
-    if (saved && saved.birth) { writeForm(saved.birth); return start(saved.birth, saved.idx || 0); }
+    // 이어 읽기: 이 탭에서 읽던 것 → 이 기기에 남긴 것. 같은 사주면 둘 중 더 최근인 이 탭 값을 쓴다
+    var r = tab && tab.birth ? tab : saved && saved.birth ? saved : null;
+    if (r) { S.remember = !!(saved && saved.birth); form.remember.checked = S.remember; writeForm(r.birth); start(r.birth, r.idx || 0); S.month = r.month || 0; S.restoreY = r.y || 0; return; }
     view('input');
     // 결제창에서 바로 돌아왔는데 넘겨받기 값이 없으면(다른 탭 등) 구매 확인만 처리해 둔다
     if (/[?&]pay=/.test(root.location.search) && PW()) PW().init(null, { chapters: function () { return []; } }).catch(function () { });
