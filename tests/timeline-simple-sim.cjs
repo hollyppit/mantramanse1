@@ -27,6 +27,7 @@ let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
   ok(/history\.replaceState\(history\.state, '', location\.pathname \+ location\.search \+ '#\/timeline'\)/.test(rd('report/hub/hub.js')), '#/go 관문: 떠나기 전 주소를 타임라인으로(뒤로 오면 테마 유지)');
   ok(js.includes("fold('원국 한눈에 보기', '강약 · 필요한 기운 · 격', SIMPLE ? '' : ovBox)") && js.includes("fold('내 사주의 기운 흐름', '기운끼리 돕고 누르는 모습', SIMPLE ? '' : nfBox)"), '간단 보기에서 원국 한눈에 보기·기운 흐름 없음(2026-12-04)');
   ok(/if \(SIMPLE\) return '';\s+\/\* 2026-12-04 사용자 결정: 무료 화면에서 '장기 운세 요약'/.test(js) && js.includes("(SIMPLE ? '</div>' : '' +"), '간단 보기에서 장기 운세 요약·자미두수 10년·해마다 흐름 없음(2026-12-04)');
+  ok(js.includes("(SIMPLE ? '' : fold('자미두수', '별자리로 본 나',"), '간단 보기에서 자미두수 접기 없음(2026-12-04 사용자 결정)');
   ok(!/function carHtml\(\) \{\s+if \(SIMPLE\) return/.test(js), '자동차로 쉽게 보기는 남김(2026-12-04 사용자 결정)');
   ok(js.includes('TG.nowChain(M, ch, now, { nog: NOG })'), '자동차 비유에 등급 글자 빼기 옵션(nog) 전달');
   { require('vm').runInThisContext(rd('engine.js'), { filename: 'engine.js' }); globalThis.window = globalThis; ['luck-grade.js', 'report/hub/timeline-graph.js'].forEach(f => { try { require('vm').runInThisContext(rd(f), { filename: f }); } catch (e) { } }); const M2 = globalThis.Manse;

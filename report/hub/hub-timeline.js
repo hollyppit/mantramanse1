@@ -516,7 +516,7 @@
         '<div class="tq-two tq-two-me"><div class="tq-box tq-me"><h4>' + tip('일간') + ' · ' + tip('일주') + '</h4><p class="tq-ju"><b>' + esc(M.STEM[day.s] + M.BR[day.b]) + '</b><span>' + esc(ju) + '일주</span></p>' + (ig ? '<p class="tq-line">' + esc(String(ig.line).replace(/\n/g, ' ')) + '</p>' : '') + (jc ? '<p class="tq-trait">' + esc(jc.trait) + '</p>' : S5.strength ? '<p class="tq-trait">' + esc(S5.strength) + '</p>' : '') +
         '<a class="tq-lnk" href="#/awaken?replay=1&to=timeline" data-track="fortune_content_click" data-p="ilju_replay">일주 각성 영상 다시 보기 →</a></div></div>' +
         '<details class="tq-pro" data-pro' + (proOpen ? ' open' : '') + '><summary><b>내 원국</b><span>태어난 순간의 여덟 글자</span></summary>' + cols +
-          fold('원국 한눈에 보기', '강약 · 필요한 기운 · 격', SIMPLE ? '' : ovBox) + fold('오행 · 십성 비율', '어떤 기운이 많고 적은지', els) + fold('내 사주의 기운 흐름', '기운끼리 돕고 누르는 모습', SIMPLE ? '' : nfBox) + fold('자미두수', '별자리로 본 나', G.ziwei && TG && TG.ziwei ? zwHtml() : zw) + '</details>';
+          fold('원국 한눈에 보기', '강약 · 필요한 기운 · 격', SIMPLE ? '' : ovBox) + fold('오행 · 십성 비율', '어떤 기운이 많고 적은지', els) + fold('내 사주의 기운 흐름', '기운끼리 돕고 누르는 모습', SIMPLE ? '' : nfBox) + (SIMPLE ? '' : fold('자미두수', '별자리로 본 나', G.ziwei && TG && TG.ziwei ? zwHtml() : zw))   /* 2026-12-04 사용자 결정: 간단 보기(무료)에서 자미두수 접기는 뺀다 */  + '</details>';
     }
     // 2026-11-13: 자미두수 — 만세력 자미두수 탭의 "쉽게 보기"와 10년 대한·유년 그래프(같은 계산: timeline-graph.js ziwei)
     function zwHtml() {
