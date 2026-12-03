@@ -17,7 +17,7 @@
   /* 4판 화풍(2026-12-03, 사용자 요청 '더 퀄리티 있게'): 한국 채색 수묵 산수화 한 가지로 통일.
      한지 바탕·석록·석청·주사·황토 광물 안료색, 먹선 윤곽·준법(바위 결 붓질), 아래로 갈수록 안개에 녹는 겹 봉우리(삼원법),
      봉우리 사이를 흐르는 운무 띠, 붉은 해·흰 달, 청사초롱, 낙관(붉은 도장) 이름표, 합은 기운 띠(흐르는 빛), 충은 먹 튐. */
-  var VERSION = 'mulsang-scene-20261203-12';
+  var VERSION = 'mulsang-scene-20261203-13';
   var MM = G.MantraMulsang || (typeof require === 'function' ? (function () { try { return require('./mulsang.js'); } catch (e) { return null; } })() : null);
   var W = 640, H = 360, HZ = 196;
   var EL_KO = ['목', '화', '토', '금', '수'], EL_HJ = ['木', '火', '土', '金', '水'];
@@ -165,6 +165,25 @@
       '<path d="M' + f1(lx) + ' ' + f1(ly + 20 * s) + ' l0 ' + f1(10 * s) + ' M' + f1(lx - 3 * s) + ' ' + f1(ly + 30 * s) + ' l' + f1(3 * s) + ' ' + f1(8 * s) + ' l' + f1(3 * s) + ' ' + f1(-8 * s) + '" stroke="' + SEAL + '" stroke-width="' + f1(1.6 * s) + '" fill="none"/>' +
       '<ellipse class="mss-flicker" cx="' + f1(lx) + '" cy="' + f1(ly + 1 * s) + '" rx="' + f1(5 * s) + '" ry="' + f1(8 * s) + '" fill="#FFF3D0"/>';
   }
+  function stoneLantern(x, y, s) {   // 丁 주인공: 석등 — 연꽃 받침·기둥·불창에서 새는 불빛·휘어 오른 지붕돌·보주
+    var P = function (arr) { return arr.map(function (q) { return f1(x + q[0] * s) + ',' + f1(y + q[1] * s); }).join(' '); };
+    var stone = function (pts) { return '<polygon points="' + P(pts) + '" fill="' + url('rock') + '" stroke="' + INK + '" stroke-width="' + f1(1.4 * s) + '" stroke-linejoin="round"/>'; };
+    var out = shadow(x + 4 * s, y, 52 * s) + '<circle cx="' + f1(x) + '" cy="' + f1(y - 72 * s) + '" r="' + f1(70 * s) + '" fill="' + url('glow') + '" opacity=".75"/>' +
+      '<ellipse cx="' + f1(x) + '" cy="' + f1(y) + '" rx="' + f1(60 * s) + '" ry="' + f1(12 * s) + '" fill="' + url('glow') + '" opacity=".6"/><g filter="' + url('brush') + '">' +
+      stone([[-40, 0], [-36, -8], [36, -8], [40, 0]]) + stone([[-30, -8], [-24, -16], [24, -16], [30, -8]]) +   // 바닥돌 두 단
+      inkLine([-20, -6, 0, 6, 20].map(function (k) { return 'M' + f1(x + (k - 6) * s) + ' ' + f1(y - 9 * s) + ' q' + f1(6 * s) + ' ' + f1(-8 * s) + ' ' + f1(12 * s) + ' 0'; }).join(' '), 0.9 * s, 0.5) +   // 아래 연꽃잎
+      stone([[-8, -16], [-6.5, -50], [6.5, -50], [8, -16]]) + '<path d="M' + f1(x - 3 * s) + ' ' + f1(y - 18 * s) + ' L' + f1(x - 2.4 * s) + ' ' + f1(y - 48 * s) + '" stroke="' + C.metal[3] + '" stroke-width="' + f1(1.6 * s) + '" opacity=".6"/>' +   // 기둥
+      stone([[-24, -50], [-20, -58], [20, -58], [24, -50]]) + inkLine([-14, 0, 14].map(function (k) { return 'M' + f1(x + (k - 6) * s) + ' ' + f1(y - 52 * s) + ' q' + f1(6 * s) + ' ' + f1(6 * s) + ' ' + f1(12 * s) + ' 0'; }).join(' '), 0.9 * s, 0.5) +   // 위 연꽃잎(받침)
+      stone([[-16, -58], [-16, -88], [16, -88], [16, -58]]) + '</g>' +   // 불집
+      '<rect x="' + f1(x - 7 * s) + '" y="' + f1(y - 83 * s) + '" width="' + f1(14 * s) + '" height="' + f1(20 * s) + '" rx="' + f1(1.5 * s) + '" fill="' + C.fire[3] + '" stroke="' + INK + '" stroke-width="' + f1(1 * s) + '"/>' +
+      '<rect class="mss-flicker" x="' + f1(x - 5 * s) + '" y="' + f1(y - 81 * s) + '" width="' + f1(10 * s) + '" height="' + f1(16 * s) + '" fill="#FFF3D0"/><ellipse class="mss-flicker" cx="' + f1(x) + '" cy="' + f1(y - 72 * s) + '" rx="' + f1(2.6 * s) + '" ry="' + f1(5 * s) + '" fill="' + C.fire[2] + '"/>' +
+      '<path d="M' + f1(x - 16 * s) + ' ' + f1(y - 73 * s) + ' l' + f1(-5 * s) + ' 0 M' + f1(x + 16 * s) + ' ' + f1(y - 73 * s) + ' l' + f1(5 * s) + ' 0" stroke="' + C.fire[3] + '" stroke-width="' + f1(2 * s) + '" opacity=".7"/>' +
+      '<g filter="' + url('brush') + '"><path d="M' + f1(x - 38 * s) + ' ' + f1(y - 86 * s) + ' Q' + f1(x - 30 * s) + ' ' + f1(y - 90 * s) + ' ' + f1(x - 22 * s) + ' ' + f1(y - 92 * s) + ' Q' + f1(x - 8 * s) + ' ' + f1(y - 104 * s) + ' ' + f1(x) + ' ' + f1(y - 108 * s) + ' Q' + f1(x + 8 * s) + ' ' + f1(y - 104 * s) + ' ' + f1(x + 22 * s) + ' ' + f1(y - 92 * s) + ' Q' + f1(x + 30 * s) + ' ' + f1(y - 90 * s) + ' ' + f1(x + 38 * s) + ' ' + f1(y - 86 * s) + ' Q' + f1(x + 26 * s) + ' ' + f1(y - 87 * s) + ' ' + f1(x + 20 * s) + ' ' + f1(y - 88 * s) + ' L' + f1(x - 20 * s) + ' ' + f1(y - 88 * s) + ' Q' + f1(x - 26 * s) + ' ' + f1(y - 87 * s) + ' ' + f1(x - 38 * s) + ' ' + f1(y - 86 * s) + ' Z" fill="' + url('rock') + '" stroke="' + INK + '" stroke-width="' + f1(1.5 * s) + '" stroke-linejoin="round"/>' +   // 지붕돌(끝이 들린 처마)
+      '<path d="M' + f1(x - 20 * s) + ' ' + f1(y - 93 * s) + ' Q' + f1(x) + ' ' + f1(y - 104 * s) + ' ' + f1(x + 20 * s) + ' ' + f1(y - 93 * s) + '" stroke="' + INK + '" stroke-width="' + f1(0.8 * s) + '" fill="none" opacity=".45"/>' +
+      '<ellipse cx="' + f1(x) + '" cy="' + f1(y - 110 * s) + '" rx="' + f1(5 * s) + '" ry="' + f1(3 * s) + '" fill="' + url('rock') + '" stroke="' + INK + '" stroke-width="' + f1(1 * s) + '"/><path d="M' + f1(x - 3.4 * s) + ' ' + f1(y - 113 * s) + ' Q' + f1(x) + ' ' + f1(y - 124 * s) + ' ' + f1(x + 3.4 * s) + ' ' + f1(y - 113 * s) + ' Z" fill="' + url('rock') + '" stroke="' + INK + '" stroke-width="' + f1(1 * s) + '"/></g>' +   // 보주
+      moss(x, y, s, [[-30, -10], [26, -10], [-18, -90], [16, -91], [-8, -52]]);
+    return out;
+  }
   function mountain(x, y, s, snow) {   // 戊 큰 산: 봉우리 셋, 먹 윤곽, 황토 → 안개로 옅어지는 몸, 그늘 면, 준법 붓질, 산허리 운무
     var h = 150 * s, w = 150 * s, P_ = function (q) { return f1(x + q[0] * w) + ' ' + f1(y - q[1] * h); };
     var top = 'M' + P_([-1, 0]) + ' C' + P_([-0.8, 0.18]) + ' ' + P_([-0.62, 0.5]) + ' ' + P_([-0.48, 0.58]) + ' C' + P_([-0.4, 0.62]) + ' ' + P_([-0.3, 0.6]) + ' ' + P_([-0.22, 0.72]) + ' C' + P_([-0.14, 0.86]) + ' ' + P_([-0.08, 1]) + ' ' + P_([0, 1]) + ' C' + P_([0.06, 1]) + ' ' + P_([0.1, 0.9]) + ' ' + P_([0.16, 0.82]) + ' C' + P_([0.22, 0.74]) + ' ' + P_([0.28, 0.76]) + ' ' + P_([0.36, 0.76]) + ' C' + P_([0.5, 0.6]) + ' ' + P_([0.72, 0.3]) + ' ' + P_([1, 0]);
@@ -259,7 +278,7 @@
     return out + '<g class="mss-twinkle">' + spark(x - 30 * s, y - 26 * s, 6 * s) + '</g><g class="mss-twinkle mss-d2">' + spark(x + 34 * s, y - 20 * s, 5 * s) + '</g>';
   }
   function glyph(st, x, y, s, snow, main) {
-    return st === 0 ? pine(x, y, s, snow) : st === 1 ? vine(x, y, s) : st === 2 ? sun(x, y, s * 1.1) : st === 3 ? lantern(x, y, s) : st === 4 ? mountain(x, y, s, snow) : st === 5 ? field(x, y, s) : st === 6 ? ore(x, y, s) : st === 7 ? jewel(x, y, s) : st === 8 ? (main ? ripples(x, y, s) : pond(x, y, s)) : cloud(x, y, s);
+    return st === 0 ? pine(x, y, s, snow) : st === 1 ? vine(x, y, s) : st === 2 ? sun(x, y, s * 1.1) : st === 3 ? (main ? stoneLantern(x, y, s) : lantern(x, y, s)) : st === 4 ? mountain(x, y, s, snow) : st === 5 ? field(x, y, s) : st === 6 ? ore(x, y, s) : st === 7 ? jewel(x, y, s) : st === 8 ? (main ? ripples(x, y, s) : pond(x, y, s)) : cloud(x, y, s);
   }
   var SWAY = { 0: 'mss-sway', 1: 'mss-sway' };
   function anchor(it) {   // 물상의 중심(관계선이 닿는 곳)
@@ -471,7 +490,9 @@
       out = '<g class="mss-grow">' + pine(a[0] + 104, gy + 4, 0.55, false) + '</g>' +
         '<g class="mss-enter-r">' + [0, 1, 2, 3].map(function (i) { var lx = W - 36 - i * 24, ly = 96 + i * 14; return '<path d="M' + lx + ' ' + ly + ' q5 -6 12 0 q-6 6 -12 0 Z" fill="' + C.wood[2] + '" transform="rotate(-30 ' + lx + ' ' + ly + ')"/>'; }).join('') + '</g>'; tx = a[0] + 104; ty = gy - 104;
     } else if (e === 2) {
-      out = '<g class="mss-rise"><ellipse cx="' + f1(a[0]) + '" cy="' + f1(gy + 14) + '" rx="120" ry="24" fill="' + C.earth[2] + '"/><ellipse cx="' + f1(a[0]) + '" cy="' + f1(gy + 8) + '" rx="88" ry="13" fill="' + C.earth[3] + '"/></g>'; tx = a[0] + 150; ty = gy + 22;
+      var hx = a[0], hb = gy + 18, hill = 'M' + f1(hx - 150) + ' ' + f1(hb) + ' C' + f1(hx - 90) + ' ' + f1(hb - 22) + ' ' + f1(hx + 50) + ' ' + f1(hb - 30) + ' ' + f1(hx + 150) + ' ' + f1(hb);
+      out = '<g class="mss-rise"><path d="' + hill + ' Z" fill="' + C.earth[2] + '" opacity=".9"/><path d="M' + f1(hx - 100) + ' ' + f1(hb - 12) + ' C' + f1(hx - 50) + ' ' + f1(hb - 24) + ' ' + f1(hx + 50) + ' ' + f1(hb - 27) + ' ' + f1(hx + 110) + ' ' + f1(hb - 10) + ' C' + f1(hx + 40) + ' ' + f1(hb - 16) + ' ' + f1(hx - 40) + ' ' + f1(hb - 14) + ' ' + f1(hx - 100) + ' ' + f1(hb - 12) + ' Z" fill="' + C.earth[3] + '" opacity=".8"/>' +
+        '<g filter="' + url('brush') + '">' + inkLine(hill, 1.4, 0.5) + '</g>' + [-90, -40, 20, 70, 110].map(function (k, j) { var gx = hx + k, gyy = hb - 8 - (j % 2) * 6; return inkLine('M' + gx + ' ' + gyy + ' q-1 -4 -3 -7 M' + (gx + 3) + ' ' + gyy + ' q0 -5 1 -9', 1, 0.4); }).join('') + '</g>'; tx = a[0] + 150; ty = gy + 22;
     } else if (e === 3) {
       out = '<g class="mss-roll">' + ore(a[0] + 118, gy + 8, 0.44) + '</g>'; tx = a[0] + 124; ty = gy - 54;
     }
