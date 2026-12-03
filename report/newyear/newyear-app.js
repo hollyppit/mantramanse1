@@ -121,8 +121,18 @@
     var items = String(x.text).split(/(?<=[.!?])\s+/).filter(Boolean);
     return items.length < 2 ? null : '<div class="ny-p ny-list ' + x.role + '"><ul>' + items.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>';
   }
+  // 줄 목록(분기별 흐름·이달 네 가지·분기별 할 일): 한 줄에 하나, 앞머리(재물 —, 1분기(...):)는 굵게
+  function rowsBox(x) {
+    var lines = String(x.text).split('\n').filter(Boolean);
+    return '<div class="ny-p ny-rows">' + (x.label ? '<p class="ny-rows-t">' + esc(x.label) + '</p>' : '') + '<ul>' + lines.map(function (t) {
+      var m = /^(.{1,24}?)(:| —) (.*)$/.exec(t);
+      return m ? '<li><b>' + esc(m[1]) + '</b> ' + esc(m[3]) + '</li>' : '<li class="sum">' + esc(t) + '</li>';   // 앞머리 없는 줄 = 이달 세기 한 줄(맺음)
+    }).join('') + '</ul></div>';
+  }
   function p(x) {
     if (x.merged) return '';
+    if (x.role === 'rows') return rowsBox(x);
+    if (x.role === 'tips') return '<div class="ny-p tips ny-list"><ul>' + String(x.text).split('\n').filter(Boolean).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>';
     if (x.verses && x.verses.length) return verseBox(x);
     if (x.role === 'good' || x.role === 'caution') { var l = listBox(x); if (l) return l; }
     var cls = 'ny-p ' + x.role + (x.plain ? ' plain' : '');   // plain: 토정 칸이지만 옛 글귀가 아닌 풀이

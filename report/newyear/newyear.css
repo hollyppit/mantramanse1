@@ -207,3 +207,14 @@ a.ny-ico, a.ny-btn { display: inline-flex; align-items: center; justify-content:
 .ny-tl-ico { padding: 0 10px; white-space: nowrap; }
 #ny-toc { display: grid; gap: 2px; }
 .ny-toc .ny-toc-home { justify-content: center; border-bottom: 0; margin-top: 6px; color: var(--ink3); font-family: inherit; font-size: .82rem; }
+
+/* 보강(2026-12-04): 줄 목록·이렇게 해 보세요 목록 */
+.ny-rows { margin: 10px 0 16px; padding: 12px 14px; border: 1px solid var(--line); background: rgba(17, 18, 21, .55); }
+.ny-rows-t { margin: 0 0 6px; font-family: var(--f-serif); font-size: .86rem; color: var(--gold); }
+.ny-rows ul { list-style: none; margin: 0; padding: 0; } .ny-rows li { position: relative; padding-left: 14px; margin-top: 7px; line-height: 1.65; }
+.ny-rows li::before { content: ""; position: absolute; left: 1px; top: .72em; width: 5px; height: 5px; background: var(--gold-d); transform: rotate(45deg); }
+.ny-rows li b { color: var(--gold-l); font-weight: 700; }
+.ny-p.tips.ny-list { background: rgba(143, 184, 162, .08); border-left: 1px solid var(--good); padding: 10px 14px; }
+.ny-p.tips.ny-list li::before { background: var(--good); }
+.ny-rows li.sum { padding-left: 0; margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--line); color: var(--gold-l); }
+.ny-rows li.sum::before { content: none; }

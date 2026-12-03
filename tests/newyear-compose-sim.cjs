@@ -22,7 +22,7 @@ const base = { year: 1990, month: 5, day: 15, hour: 14, minute: 30, gender: 'M',
 const r = C.compose({ birth: base, targetYear: 2027, mode: 'preview' });
 assert.deepEqual(r.chapters.map(c => c.id), ['open', 'total', 'wealth', 'career', 'love', 'health', 'months', 'peak', 'action']);
 const total = r.chapters.find(c => c.id === 'total');
-assert.deepEqual(total.sections.map(s => s.id), ['core', 'tojeong', 'compare', 'opportunity', 'change']);
+assert.deepEqual(total.sections.map(s => s.id), ['core', 'me', 'tojeong', 'compare', 'opportunity', 'change']);   // me = 나에게 정미년은(보강 2026-12-04)
 const core = total.sections[0].paras.map(p => p.role);
 const order = ['hook', 'basis', 'situation', 'scene', 'advice'].filter(x => core.includes(x));
 assert.deepEqual(core.filter(x => order.includes(x)), order, '총운 핵심: 후킹 → 근거 → 상황 → 사례 → 조언 순서');

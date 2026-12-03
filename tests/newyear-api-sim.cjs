@@ -12,7 +12,7 @@ const imp = p => import(url.pathToFileURL(path.join(root, p)).href);
   assert.equal(globalThis.Manse.gzName(globalThis.Manse.compute({ year: 1990, month: 5, day: 15, hour: 14, minute: 30, calendar: 'solar' }).pillars.day), '庚辰');
   // 런타임 import 목록 = 폴더의 문구 파일·연도 자료
   const dir = path.join(root, 'report', 'newyear');
-  const onDisk = fs.readdirSync(path.join(dir, 'texts')).filter(f => /^(tojeong-modern-\d+|saju-blocks-[\w-]+)\.js$/.test(f)).map(f => 'texts/' + f)
+  const onDisk = fs.readdirSync(path.join(dir, 'texts')).filter(f => /^(tojeong-modern-\d+|saju-blocks-[\w-]+|saju-rich)\.js$/.test(f)).map(f => 'texts/' + f)
     .concat(fs.readdirSync(path.join(dir, 'years')).filter(y => /^\d{4}$/.test(y)).map(y => `years/${y}/pack.js`)).sort();
   assert.deepEqual([...RT.RUNTIME_FILES].sort(), onDisk, '_newyear-runtime.js import 목록이 폴더와 같음');
   assert.deepEqual(RT.YEARS(), [2027]);

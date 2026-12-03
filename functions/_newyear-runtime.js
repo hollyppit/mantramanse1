@@ -21,15 +21,16 @@ import '../report/newyear/texts/saju-blocks-domain.js';
 import '../report/newyear/texts/saju-blocks-misc.js';
 import '../report/newyear/texts/saju-blocks-month.js';
 import '../report/newyear/texts/saju-blocks-total.js';
+import '../report/newyear/texts/saju-rich.js';   // 보강 문안(2026-12-04)
 import '../report/newyear/years/2027/pack.js';
 
 export const RUNTIME_FILES = [
   'texts/tojeong-modern-1.js', 'texts/tojeong-modern-2.js', 'texts/tojeong-modern-3.js', 'texts/tojeong-modern-4.js', 'texts/tojeong-modern-5.js', 'texts/tojeong-modern-6.js',
-  'texts/saju-blocks-domain.js', 'texts/saju-blocks-misc.js', 'texts/saju-blocks-month.js', 'texts/saju-blocks-total.js', 'years/2027/pack.js',
+  'texts/saju-blocks-domain.js', 'texts/saju-blocks-misc.js', 'texts/saju-blocks-month.js', 'texts/saju-blocks-total.js', 'texts/saju-rich.js', 'years/2027/pack.js',
 ];
 export const NY = () => ({
   Manse: globalThis.Manse, TojeongEngine: globalThis.TojeongEngine, TojeongText: globalThis.TojeongText, TojeongSupplement: globalThis.TojeongSupplement,
   TojeongModern: globalThis.TojeongModern, NewyearSajuLink: globalThis.NewyearSajuLink, NewyearBlocks: globalThis.NewyearBlocks, NewyearPacks: globalThis.NewyearPacks,
-  NewyearCompose: globalThis.NewyearCompose, TojeongMonthDeep: globalThis.TojeongMonthDeep,
+  NewyearCompose: globalThis.NewyearCompose, TojeongMonthDeep: globalThis.TojeongMonthDeep, NewyearRich: globalThis.NewyearRich,
 });
 export const YEARS = () => Object.keys(globalThis.NewyearPacks || {}).map(Number).sort();
