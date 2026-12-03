@@ -10,7 +10,7 @@
    · 사용: MantraSajuHouseScene.svg(spec, {uid}) · .text(spec) · .legend(spec) — spec = MantraSajuHouse.fromChart(M, ch) */
 (function (G) {
   'use strict';
-  var VERSION = 'saju-house-scene-20261203-7';
+  var VERSION = 'saju-house-scene-20261203-8';
   var HS = function () { return G.MantraSajuHouse || (typeof require === 'function' ? require('./saju-house.js') : null); };
   var W = 640, H = 360, GY = 270, HX = 330, PT = 180;   // 땅 높이 · 집 가운데 · 기둥 윗선
   var INK = '#2B2620', PAPER = '#F4EEDF', SEAL = '#B8382A', GREEN = '#3F7A3A';
@@ -197,7 +197,13 @@
   function wall(sc, P) {   // 담장·대문(관성): 높이·대문, 관살과다면 더 높게
     var p = sc.parts[3], f = p.f, x0 = HX + 150, x1 = W - 6, out = '';
     if (!f) {   // 담 없이 열린 마당: 돌 몇 개
-      [[x0 + 20, 0.8], [x0 + 70, 1], [x0 + 120, 0.7]].forEach(function (s) { out += '<ellipse cx="' + s[0] + '" cy="' + (GY + 4) + '" rx="' + (9 * s[1]) + '" ry="' + (5 * s[1]) + '" fill="' + url('stone') + '" stroke="' + INK + '" stroke-width=".9" stroke-opacity=".6"/>'; });
+      [[x0 + 18, 0.8], [x0 + 58, 1.1], [x0 + 96, 0.7], [x0 + 130, 0.9]].forEach(function (s, k) {
+        var sx = s[0], sy = GY + 6, w = 10 * s[1], h = 8 * s[1];
+        out += '<ellipse cx="' + f1(sx + 2) + '" cy="' + f1(sy + 1) + '" rx="' + f1(w * 1.2) + '" ry="2.6" fill="' + INK + '" opacity=".18" filter="' + url('soft') + '"/>' +
+          '<path d="M' + f1(sx - w) + ' ' + sy + ' Q' + f1(sx - w * 0.9) + ' ' + f1(sy - h) + ' ' + f1(sx - w * 0.1) + ' ' + f1(sy - h * 1.05) + ' Q' + f1(sx + w * 0.9) + ' ' + f1(sy - h * 0.9) + ' ' + f1(sx + w) + ' ' + sy + ' Z" fill="' + url('stone') + '" stroke="' + INK + '" stroke-width=".9" stroke-opacity=".6"/>' +
+          ink('M' + f1(sx - w * 0.5) + ' ' + f1(sy - h * 0.7) + ' q' + f1(w * 0.3) + ' -2 ' + f1(w * 0.6) + ' 0', 0.7, 0.35) +
+          (k % 2 ? ink('M' + f1(sx + w + 4) + ' ' + sy + ' q-1 -6 -3 -9 M' + f1(sx + w + 6) + ' ' + sy + ' q1 -7 3 -10', 0.8, 0.45) : '');
+      });   // 담 없이 열린 마당: 땅에 박힌 경계석만
       P.wallTop = GY - 8; return out;
     }
     var wh = [0, 18, 28, 40, 52][f] + (sc.pats.indexOf('gwanda') >= 0 ? 14 : 0), top = GY - wh, col = mix(EL_COL[p.el], '#CFC4AC', 0.55), gx = x0 + 42;
@@ -210,7 +216,7 @@
       '<path d="M' + (gx - 6) + ' ' + (gy + 2) + ' L' + (gx + 17) + ' ' + (gy - 10) + ' L' + (gx + 40) + ' ' + (gy + 2) + ' Z" fill="' + mix(EL_DARK[p.el], '#3A3A3A', 0.4) + '" stroke="' + INK + '" stroke-width="1"/>';
     if (f >= 3) out += '<rect x="' + (gx + 13) + '" y="' + (gy + gh * 0.45) + '" width="8" height="6" fill="#C9A24A" stroke="' + INK + '" stroke-width=".7"/>';   // 자물쇠
     if (sc.ix.some(function (o) { return o.k === 'gyeongwan'; })) out += ink('M' + (gx + 8) + ' ' + (gy + 4) + ' l4 6 l-3 5 l5 7', 1.2, 0.8);   // 대문에 금
-    P.wallTop = top; P.gateX = gx;
+    P.wallTop = top; P.gateX = gx; P.gateTop = gy - 10;
     return out;
   }
   function waves(a, b, yf, z) {   // 물 위에 하나씩 반짝이는 물결 붓질(점선 대신)
@@ -266,6 +272,11 @@
       var mark = S.over === i ? '넘침' : S.need === i ? '필요' : '', col = mark === '넘침' ? SEAL : mark === '필요' ? GREEN : '#6A6255';
       var t1 = EASY[i] + ' ' + p.p + '%', t2 = PART_KO[i] + '·' + p.gn, tw = Math.max(t1.length * 11.5, t2.length * 9.6) + 30 + (mark ? 30 : 0);
       var x = Math.max(8, Math.min(W - tw - 8, pos[i][0] - tw / 2)), y = Math.max(8, pos[i][1] - 16), lead = '';
+      if (i === 3 && P.eaveR && x < P.eaveR[0] + 8 && y < P.eaveR[1] + 12 && y + 34 > P.ridge) {
+        x = W - tw - 12; y = Math.max(78, P.eaveR[1] - 62);
+        var gx = (P.gateX || x + tw / 2) + 17, gy = (P.gateTop || P.wallTop) - 2;
+        lead = '<path d="M' + f1(x + tw * 0.55) + ' ' + (y + 34) + ' L' + f1(gx) + ' ' + f1(gy) + '" fill="none" stroke="' + INK + '" stroke-width=".9" stroke-dasharray="2 3" opacity=".55"/><circle cx="' + f1(gx) + '" cy="' + f1(gy) + '" r="2.6" fill="#FBF6EA" stroke="' + INK + '" stroke-width="1"/>';
+      }
       if (i === 4) { x = 14; y = 14; var a = P.roofPt, lx = x + tw * 0.7, ly = y + 34; lead = '<path d="M' + f1(lx) + ' ' + ly + ' Q' + f1(lx + 6) + ' ' + f1((ly + a[1]) / 2 + 6) + ' ' + f1(a[0]) + ' ' + f1(a[1]) + '" fill="none" stroke="' + INK + '" stroke-width=".9" stroke-dasharray="2 3" opacity=".55"/><circle cx="' + f1(a[0]) + '" cy="' + f1(a[1]) + '" r="2.6" fill="#FBF6EA" stroke="' + INK + '" stroke-width="1"/>'; }   // 지붕 이름표: 왼쪽 위 하늘 + 지시선
       var ox = x < 110 ? '0%' : x + tw > W - 110 ? '100%' : '50%', oy = y < 60 ? '0%' : y > H - 80 ? '100%' : '50%';
       out += lead + '<g class="hss-tag" data-part="' + i + '" style="transform-origin:' + ox + ' ' + oy + '">' + '<rect x="' + f1(x + 1.5) + '" y="' + f1(y + 1.5) + '" width="' + f1(tw) + '" height="34" rx="3" fill="' + INK + '" opacity=".14"/><rect x="' + f1(x) + '" y="' + f1(y) + '" width="' + f1(tw) + '" height="34" rx="3" fill="#FBF6EA" stroke="' + col + '" stroke-width="' + (mark ? 1.6 : 0.8) + '" stroke-opacity="' + (mark ? 0.9 : 0.5) + '"/>' +
