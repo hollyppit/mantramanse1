@@ -413,7 +413,7 @@
     function spanHtml() {
       var LC = LCm(); if (!LC || !LC.longSummary) return '';
       try { var r = LC.longSummary(M, ch); if (!r || !r.rows.length) return '';
-        if (SIMPLE) return '<details class="tq-fold tq-more"><summary>장기 운세 요약 <span>대운 ' + r.rows.length + '개를 순서대로</span></summary>' + spanBody(r) + '</details>';
+        if (SIMPLE) return '';   /* 2026-12-04 사용자 결정: 무료 화면에서 '장기 운세 요약'은 뺀다(흐름 부담·주의·점수가 드러남) */
         return spanBody(r);
       } catch (e) { return ''; }
     }
@@ -516,7 +516,7 @@
         '<div class="tq-two tq-two-me"><div class="tq-box tq-me"><h4>' + tip('일간') + ' · ' + tip('일주') + '</h4><p class="tq-ju"><b>' + esc(M.STEM[day.s] + M.BR[day.b]) + '</b><span>' + esc(ju) + '일주</span></p>' + (ig ? '<p class="tq-line">' + esc(String(ig.line).replace(/\n/g, ' ')) + '</p>' : '') + (jc ? '<p class="tq-trait">' + esc(jc.trait) + '</p>' : S5.strength ? '<p class="tq-trait">' + esc(S5.strength) + '</p>' : '') +
         '<a class="tq-lnk" href="#/awaken?replay=1&to=timeline" data-track="fortune_content_click" data-p="ilju_replay">일주 각성 영상 다시 보기 →</a></div></div>' +
         '<details class="tq-pro" data-pro' + (proOpen ? ' open' : '') + '><summary><b>내 원국</b><span>태어난 순간의 여덟 글자</span></summary>' + cols +
-          fold('원국 한눈에 보기', '강약 · 필요한 기운 · 격', ovBox) + fold('오행 · 십성 비율', '어떤 기운이 많고 적은지', els) + fold('내 사주의 기운 흐름', '기운끼리 돕고 누르는 모습', nfBox) + fold('자미두수', '별자리로 본 나', G.ziwei && TG && TG.ziwei ? zwHtml() : zw) + '</details>';
+          fold('원국 한눈에 보기', '강약 · 필요한 기운 · 격', SIMPLE ? '' : ovBox) + fold('오행 · 십성 비율', '어떤 기운이 많고 적은지', els) + fold('내 사주의 기운 흐름', '기운끼리 돕고 누르는 모습', SIMPLE ? '' : nfBox) + fold('자미두수', '별자리로 본 나', G.ziwei && TG && TG.ziwei ? zwHtml() : zw) + '</details>';
     }
     // 2026-11-13: 자미두수 — 만세력 자미두수 탭의 "쉽게 보기"와 10년 대한·유년 그래프(같은 계산: timeline-graph.js ziwei)
     function zwHtml() {
@@ -535,10 +535,10 @@
       };
       var dh = bars(z.daehan, { step: 50, h: 190, b: 50, label: '10년 대한 흐름', label2: function (it, cx, base) { return '<text x="' + cx + '" y="' + (base + 14) + '" text-anchor="middle" font-size="11" font-weight="800" fill="#E9E4D8">' + esc(it.name) + '</text><text x="' + cx + '" y="' + (base + 27) + '" text-anchor="middle" font-size="9.5" fill="#8a8f9c">' + it.from + '~' + it.to + '세</text>' + (it.cur ? '<text x="' + cx + '" y="' + (base + 40) + '" text-anchor="middle" font-size="9.5" font-weight="800" fill="#cdb27a">▲ 지금</text>' : ''); } });
       var lv = bars(z.liu, { step: 56, h: 180, b: 48, label: '유년 흐름', label2: function (it, cx, base) { return '<text x="' + cx + '" y="' + (base + 14) + '" text-anchor="middle" font-size="11" font-weight="800" fill="#E9E4D8">' + it.Y + '</text><text x="' + cx + '" y="' + (base + 27) + '" text-anchor="middle" font-size="9.5" fill="#8a8f9c">' + esc(it.name) + ' · ' + it.age + '세</text><text x="' + cx + '" y="' + (base + 40) + '" text-anchor="middle" font-size="9"><tspan fill="#7FD3A0">록' + esc(it.lu) + '</tspan> <tspan fill="#EB6B5B">기' + esc(it.gi) + '</tspan></text>'; } });
-      return '<div class="tq-box tq-zw"><h4>자미두수 쉽게 보기 <small>자미두수 용어 옆 괄호에 쉬운 풀이를 붙였어요</small></h4><div class="tq-zw-rows">' + z.rows.map(function (r) { return '<div class="tq-zw-row"><span>' + esc(r.t) + '</span><p>' + r.b + (r.s ? '<br><small>' + esc(r.s) + '</small>' : '') + '</p></div>'; }).join('') + '</div>' +
+      return '<div class="tq-box tq-zw"><h4>자미두수 쉽게 보기 <small>자미두수 용어 옆 괄호에 쉬운 풀이를 붙였어요</small></h4><div class="tq-zw-rows">' + z.rows.map(function (r) { return '<div class="tq-zw-row"><span>' + esc(r.t) + '</span><p>' + r.b + (r.s ? '<br><small>' + esc(r.s) + '</small>' : '') + '</p></div>'; }).join('') + '</div>' + (SIMPLE ? '</div>' : '' +
         '<details class="tq-fold"><summary>10년·해마다 자미두수 흐름 보기</summary>' +
         '<h4 class="tq-h4">10년 대한 흐름 <small>막대 = 그 10년 동안 명궁 역할을 하는 칸의 강도</small></h4>' + dh + '<p class="tq-sub">칸 하나가 10년이에요. 금색 배경이 지금 걷는 대한이며, 막대가 높을수록 그 10년은 해당 영역을 중심으로 힘이 실린다고 읽어요.</p>' +
-        '<h4 class="tq-h4">유년 흐름 <small>앞으로 10년</small></h4>' + lv + '<p class="tq-sub">막대는 그해 명궁 역할을 하는 칸의 강도, 아래 글자는 그해 화록(초록)·화기(빨강)가 떨어지는 영역이에요. 점수는 좋고 나쁨의 판정이 아니라 내 명반 안에서 비교한 상대 지표예요. 삼합파 기준이며 태어난 시각이 정확할수록 잘 맞아요.</p></details></div>';
+        '<h4 class="tq-h4">유년 흐름 <small>앞으로 10년</small></h4>' + lv + '<p class="tq-sub">막대는 그해 명궁 역할을 하는 칸의 강도, 아래 글자는 그해 화록(초록)·화기(빨강)가 떨어지는 영역이에요. 점수는 좋고 나쁨의 판정이 아니라 내 명반 안에서 비교한 상대 지표예요. 삼합파 기준이며 태어난 시각이 정확할수록 잘 맞아요.</p></details></div>');   /* 2026-12-04 사용자 결정: 무료 화면(간단 보기)에서 10년·해마다 자미두수 점수 흐름은 뺀다 */
     }
 
     /* ── 영역 2: 인생 전체의 흐름 ── */
