@@ -19,10 +19,11 @@ let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
   ok(/var SEC_ORDER = \['glance', 'now', 'birth', 'free', 'flow', 'themes', 'mine'\]/.test(js), '꺼짐: 명부 3번째(2026-12-01)');
   ok(/if \(SIMPLE\) \{ SEC_ORDER = \['free', 'glance', 'birth', 'now', 'flow', 'themes', 'mine'\]/.test(js), '켜짐: 무료 콘텐츠 맨 위·명부 3번째');
   ok(/class="tq' \+ \(SIMPLE \? ' tq-simple' : ''\)/.test(js), '루트 class');
-  // 접어도 같은 계산을 부른다(지우지 않고 접기만)
+  // 2026-12-04: 간단 보기 카드는 한 줄 결론·한눈에 보기·분야 점수·상세 풀이 링크만 (자세히 보기·근거 상자는 사용자 결정으로 뺌)
   const simpleBlock = js.slice(js.indexOf('if (SIMPLE) {   // 간단 보기'), js.indexOf("return '<article class=\"tq-card u-'"));
-  ['themeHtml(it, lvl)', 'ovFig(it, lvl)', 'lvHtml(it, lvl,', 'structHtml(it, lvl)', 'pairHtml(it.year)', 'domHtml(it, lvl)', 'qk', "data-ev=\"' + lvl"].forEach(k => ok(simpleBlock.includes(k) || js.includes("var acts = '<div class=\"tq-card-acts\"><button type=\"button\" class=\"tq-lnk\" data-ev=\"' + lvl"), '간단 카드에도 ' + k));
+  ['qk', 'domHtml(it, lvl)', 'fieldBars(it)', 'acts'].forEach(k => ok(simpleBlock.includes(k), '간단 카드에 ' + k));
   ok(!/tq-more|자세히 보기 <span>풀이 전문/.test(simpleBlock), '대운·세운·월운 카드에 자세히 보기 접기 없음(2026-12-04 사용자 결정: 타임라인 홈에서 뺌)');
+  const actsLine = js.split(String.fromCharCode(10)).find(l => l.includes('var acts = ')) || ''; const actsCode = actsLine.split('/*')[0]; ok(actsLine && !/자세한 근거 보기|tq-evbox|data-ev=/.test(actsCode) && /이 시기 상세 풀이/.test(actsLine), '간단 보기 카드에 자세한 근거 보기 없음(2026-12-04 사용자 결정)');
   ok(js.includes("LIFE_AFTER = SIMPLE ? '' : lf"), '간단 보기에서 인생 전체 한 줄로 보기 없음(2026-12-04 사용자 결정)');
 
   const css = rd('report/hub/timeline-occult.css');
