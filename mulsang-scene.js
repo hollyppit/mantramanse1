@@ -17,7 +17,7 @@
   /* 4판 화풍(2026-12-03, 사용자 요청 '더 퀄리티 있게'): 한국 채색 수묵 산수화 한 가지로 통일.
      한지 바탕·석록·석청·주사·황토 광물 안료색, 먹선 윤곽·준법(바위 결 붓질), 아래로 갈수록 안개에 녹는 겹 봉우리(삼원법),
      봉우리 사이를 흐르는 운무 띠, 붉은 해·흰 달, 청사초롱, 낙관(붉은 도장) 이름표, 합은 기운 띠(흐르는 빛), 충은 먹 튐. */
-  var VERSION = 'mulsang-scene-20261203-24';
+  var VERSION = 'mulsang-scene-20261203-25';
   var MM = G.MantraMulsang || (typeof require === 'function' ? (function () { try { return require('./mulsang.js'); } catch (e) { return null; } })() : null);
   var W = 640, H = 360, HZ = 196;
   var EL_KO = ['목', '화', '토', '금', '수'], EL_HJ = ['木', '火', '土', '金', '水'];
@@ -409,8 +409,8 @@
   // 원근 강: 지평선에서 좁게 시작해 앞으로 오며 넓어지는 띠
   function riverShape(P) {
     var R = P.R[4], mainRiver = P.mainSt === 8;
-    var c = mainRiver ? [[250, HZ + 2], [300, HZ + 40], [380, 250], [300, 372]] : [[470, HZ + 2], [380, HZ + 40], [60, 250], [-30, 330]];
-    var w0 = 2 + R * 0.08, w1 = mainRiver ? Math.max(120, 40 + R * 2.2) : 14 + R * 1.7, L = [], Rt = [], mid = [];
+    var c = mainRiver ? [[250, HZ + 2], [292, HZ + 40], [400, 252], [318, 384]] : [[470, HZ + 2], [380, HZ + 40], [60, 250], [-30, 330]];
+    var w0 = mainRiver ? 6 : 2 + R * 0.08, w1 = mainRiver ? Math.max(230, 90 + R * 2.8) : 14 + R * 1.7, L = [], Rt = [], mid = [];
     for (var i = 0; i <= 24; i++) {
       var t = i / 24, u = 1 - t, x = u * u * u * c[0][0] + 3 * u * u * t * c[1][0] + 3 * u * t * t * c[2][0] + t * t * t * c[3][0], y = u * u * u * c[0][1] + 3 * u * u * t * c[1][1] + 3 * u * t * t * c[2][1] + t * t * t * c[3][1];
       var dx = 3 * u * u * (c[1][0] - c[0][0]) + 6 * u * t * (c[2][0] - c[1][0]) + 3 * t * t * (c[3][0] - c[2][0]), dy = 3 * u * u * (c[1][1] - c[0][1]) + 6 * u * t * (c[2][1] - c[1][1]) + 3 * t * t * (c[3][1] - c[2][1]);
@@ -420,7 +420,7 @@
     var sideL = 'M' + L.map(function (q) { return f1(q[0]) + ' ' + f1(q[1]); }).join(' L'), sideR = 'M' + Rt.map(function (q) { return f1(q[0]) + ' ' + f1(q[1]); }).join(' L');
     var poly = sideL + ' L' + Rt.slice().reverse().map(function (q) { return f1(q[0]) + ' ' + f1(q[1]); }).join(' L') + ' Z';
     var line = 'M' + mid.map(function (q) { return f1(q[0]) + ' ' + f1(q[1]); }).join(' L');
-    return { poly: poly, line: line, w1: w1, banks: sideL + ' ' + sideR };
+    return { poly: poly, line: line, w1: w1, banks: sideL + ' ' + sideR, L: L, Rt: Rt };
   }
 
   function mounds(P, S) {   // 들판의 낮은 언덕: 위는 밝고 아래 그늘, 먹 능선 한 줄. 눈이면 흰 언덕에 푸른 그늘 + 바람 자국
@@ -478,9 +478,15 @@
     // 수: 원근 강(폭 = 수 비율) — 옅은 석청에 먹 물결
     if (R[4] > 0) {
       var rv = riverShape(P);
-      out += '<g class="mss-river"><path d="' + rv.poly + '" fill="' + url(P.mainSt === 8 ? 'waterD' : 'water') + '" opacity=".92"/>' + inkLine(rv.banks, P.mainSt === 8 ? 2 : 1.3, P.mainSt === 8 ? 0.62 : 0.4) +
-        '<path class="mss-flow" d="' + rv.line + '" fill="none" stroke="#FFFFFF" stroke-width="' + f1(Math.max(1.4, rv.w1 * 0.05)) + '" stroke-dasharray="6 30" stroke-linecap="round" opacity=".7"/>' +
-        '<path class="mss-flow mss-d2" d="' + rv.line + '" fill="none" stroke="' + INK + '" stroke-width="1" stroke-dasharray="8 34" stroke-linecap="round" opacity=".3" transform="translate(' + f1(rv.w1 * 0.16) + ' 2)"/>';
+      var main8 = P.mainSt === 8, wv = '', wk = '', nW = main8 ? 26 : 14;   // 물결 붓질: 앞으로 갈수록 커짐(가운데 흰 점선은 길처럼 보여 뺌)
+      for (var wi = 0; wi < nW; wi++) {
+        var tt = (main8 ? 0.22 : 0.12) + (wi / (nW - 1)) * (main8 ? 0.74 : 0.84), k = Math.round(tt * 24), fr = 0.2 + ((wi * 37) % 60) / 100, pa = rv.L[k], pb = rv.Rt[k], wx = pa[0] + (pb[0] - pa[0]) * fr, wy = pa[1] + (pb[1] - pa[1]) * fr, sz = main8 ? 3 + tt * tt * 15 : 2 + tt * 5;
+        var d = 'M' + f1(wx - sz) + ' ' + f1(wy) + ' q' + f1(sz * 0.5) + ' ' + f1(-sz * 0.42) + ' ' + f1(sz) + ' 0 q' + f1(sz * 0.5) + ' ' + f1(-sz * 0.42) + ' ' + f1(sz) + ' 0';
+        wk += '<path d="' + d + '" fill="none" stroke="' + INK + '" stroke-width="' + f1(0.8 + tt) + '" stroke-linecap="round" opacity=".22" transform="translate(0 ' + f1(1 + tt * 1.5) + ')"/>';
+        wv += '<path class="mss-glow mss-d' + (wi % 4) + '" d="' + d + '" fill="none" stroke="#FFFFFF" stroke-width="' + f1((main8 ? 1 : 0.8) + tt * (main8 ? 1.6 : 0.8)) + '" stroke-linecap="round" opacity="' + (main8 ? '.8' : '.7') + '"/>';
+      }
+      out += '<g class="mss-river">' + (main8 ? '<path d="' + rv.banks + '" fill="none" stroke="#E6D9BA" stroke-width="7" stroke-linejoin="round" opacity=".75"/>' : '') + '<path d="' + rv.poly + '" fill="' + url(main8 ? 'waterD' : 'water') + '" opacity="' + (main8 ? '.94' : '.92') + '"/>' +
+        (main8 ? '<path d="' + rv.poly + '" fill="' + C.water[3] + '" opacity=".22" transform="translate(0 -3)" filter="' + url('wash') + '"/>' : '') + inkLine(rv.banks, main8 ? 2 : 1.3, main8 ? 0.62 : 0.4) + wk + wv;
       if (P.tb === 'C') out += '<path d="' + rv.poly + '" fill="#F3F7FA" opacity="' + (P.mainSt === 8 ? 0.16 : 0.38) + '"/>';   // 얼음(물빛이 비치게 옅게)
       out += '</g>';
     }
