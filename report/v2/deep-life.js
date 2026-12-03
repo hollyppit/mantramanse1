@@ -139,14 +139,31 @@
     var mutual = ca.slice().sort(function (a, b) { return (b.attract.mutual || 0) - (a.attract.mutual || 0); }).slice(0, 5);
     // 상대 일주의 일지(배우자 인상과 같은 12지 동물상)를 얼굴 이미지로 쓴다. 이미지가 없으면 한자 자리표시.
     var face = function (x) { var br = String(x.ganzhiK || '').charAt(1), f = FACE[br]; return f ? fig(H, 'spouse:' + br + ':' + (H.sd.gender === 'M' ? 'F' : 'M'), 'spouse', f[0], 'dp-thumb dp-ithumb') + '<span class="dp-iface">' + esc(f[0]) + '</span>' : ''; };
-    var cut = function (s) { return String(s || '').replace(/[()]/g, '').replace(/^.{0,2}$/, ''); };
+    // 2026-12-04 엔진 근거 문장(만세력용 명리 용어)을 고객 화면용 쉬운 말로 바꾼다. 못 바꾸는 전문 문장은 뺀다
+    var GRP_SAY = { 비겁: '나와 같은 기운이라 생각과 속도가 비슷해요', 식상: '내가 마음을 표현하고 챙겨 주게 되는 사이예요', 재성: '내가 이끌고 챙기는 사이예요', 관성: '나를 다잡아 주는 사이예요', 인성: '나를 받쳐 주고 채워 주는 사이예요' };
+    var HIT_SAY = { 원진: '이유 없이 서운함이 쌓이기 쉬워요', 충: '생활 속도와 방향이 자주 부딪혀요', 형: '서로 고집을 세우다 상처 주기 쉬워요', 파: '세운 계획이 어긋나기 쉬워요', 해: '사소한 오해가 쌓이기 쉬워요' };
+    var cut = function (s) { s = String(s || ''); var m;
+      if ((m = /((비겁|식상|재성|관성|인성)) 기운입니다/.exec(s))) return GRP_SAY[m[1]];
+      if (/필요(한|로 하는) 기운/.test(s)) return '내게 부족한 기운을 채워 줘요';
+      if (/이미 많거나 꺼리는/.test(s)) return '이미 많은 기운을 더 키워 부담이 될 수 있어요';
+      if (/지장간.*공급/.test(s)) return '속에 품은 기운이 내게 필요한 힘을 보태 줘요';
+      if ((m = /(원진|충|형|파|해)(?:([^)]*))? — /.exec(s))) return HIT_SAY[m[1]];
+      if (/온도·습도.*맞춰/.test(s)) return '서로의 온도를 맞춰 주는 사이예요';
+      if (/온도·습도.*키웁/.test(s)) return '한쪽으로 치우친 기운을 더 키워요';
+      if (/원국 구조와 잘 맞물/.test(s)) return '내 사주 구조와 잘 맞물려요';
+      if (/결속·연결/.test(s)) return '서로 끌어당기는 연결이 있어요';
+      if (/뚜렷한 끌림 신호가 적/.test(s)) return '뚜렷하게 끌리는 점은 적어요';
+      if (/[一-鿿]|십성|일간|일지|용신|지장간|비견|겁재|식신|상관|편재|정재|편관|정관|편인|정인|비겁|식상|재성|관성|인성|육합|삼합|반합/.test(s)) return '';
+      return s.replace(/입니다$/, '이에요').replace(/합니다$/, '해요').replace(/습니다$/, '어요'); };
+    var whys = function (list, k) { var seen = whys.u || {};   /* 2026-12-04: 한 목록(TOP 5) 안에서 앞 카드가 쓴 이유는 다시 쓰지 않는다 */ return (list || []).map(cut).filter(function (t) { if (!t || seen[t]) return false; seen[t] = 1; return true; }).slice(0, k || 2).join(' · '); };
     // 일주 한 줄 설명 + 같은 일주 유명인(ilju-data.js)
     var info = function (x) { var I = R.IljuInfo && R.IljuInfo.get(x.ganzhiK); return I ? '<p class="dp-idesc">' + esc(I.d) + '</p><div class="dp-ifam" role="note"><span class="dp-ifam-label">같은 일주의 유명인</span><span class="dp-ifam-names">' + I.f.map(function (name) { return '<span class="dp-ifam-person">' + esc(name) + '</span>'; }).join('<span class="dp-ifam-sep" aria-hidden="true"> · </span>') + '</span></div>' : ''; };
     var row = function (x, score, sub, color, why) { return '<div class="dp-ilju"><div class="dp-iname">' + face(x) + '<b>' + esc(x.ganzhiK) + '일주</b><small>' + esc(x.ganzhi) + '</small></div><div class="dp-iscore">' + bar('', score, { cls: 'dp-slim', color: color, text: score + '점' }) + '<small>' + esc(sub) + '</small></div>' + info(x) + '<p>' + esc(why) + '</p></div>'; };
-    out.push(scene(sec('', cap('잘 맞는 일주 · 서로 끌리는 일주 · 부딪히는 일주') + '<p class="lead">상대의 생년월일시는 모르니, <b>60가지 일주</b>를 전부 ' + esc(who(H)) + ' 사주와 맞대어 점수를 냈어요(오행 보완 · 조후 · 일간·일지 관계 · 합충 · 과잉 위험). 일주는 사람의 "본바탕"이라 큰 경향을 보기에 좋습니다. 100점 만점이고, 점수는 상대적 순위의 참고입니다.</p>')));
-    out.push(scene(sec('', cap('내게 잘 맞는 일주 TOP 5') + good.map(function (x) { return row(x, x.score, x.type + ' · ' + x.condition, '#5FBF9A', (x.reasons || []).slice(0, 2).map(cut).join(' · ')); }).join(''))));
-    out.push(scene(sec('', cap('서로 끌리는 일주 TOP 5') + '<p class="dp-lead2">궁합(보완)과는 다른 축입니다. 배우자성·합·매력 신호처럼 <b>마음이 움직이는 정도</b>입니다. 내가 끌리는 점수와 상대가 나를 좋아할 점수를 같이 보입니다.</p>' + mutual.map(function (x) { var a = x.attract; return '<div class="dp-ilju"><div class="dp-iname">' + face(x) + '<b>' + esc(x.ganzhiK) + '일주</b><small>' + esc(x.ganzhi) + '</small></div><div class="dp-iscore">' + bar('내가 끌림', a.toThem.score, { cls: 'dp-slim', color: '#D9869A', text: a.toThem.score + '점' }) + bar('나를 좋아함', a.toMe.score, { cls: 'dp-slim', color: '#E6B866', text: a.toMe.score + '점' }) + '</div>' + info(x) + '<p>' + esc((a.reasons || []).slice(0, 2).map(cut).join(' · ')) + '</p></div>'; }).join(''))));
-    out.push(scene(sec('', cap('부딪히기 쉬운 일주 TOP 5') + '<p class="dp-lead2">나쁜 사람이라는 뜻이 아니라, 이 일주와는 <b>서로 다른 속도·기운 때문에 마찰이 생기기 쉬운</b> 조합이라는 뜻입니다. 알고 만나면 조율할 수 있습니다.</p>' + bad.map(function (x) { return row(x, x.score, x.type + ' · ' + x.condition, '#FF9A3C', (x.cautions || []).slice(0, 2).map(cut).join(' · ') || (x.reasons || []).slice(0, 1).map(cut).join('')); }).join(''))));
+    out.push(scene(sec('', cap('잘 맞는 일주 · 서로 끌리는 일주 · 부딪히는 일주') + '<p class="lead">상대의 생년월일시는 모르니, <b>60가지 일주</b>를 전부 ' + esc(who(H)) + ' 사주와 맞대어 점수를 냈어요. 일주(태어난 날)는 사람의 본바탕이라 큰 경향을 보기에 좋아요. 100점 만점이고, 순위를 보는 참고 점수예요.</p>')));
+    out.push(scene(sec('', cap('내게 잘 맞는 일주 TOP 5') + (whys.u = {}, good).map(function (x) { return row(x, x.score, x.type + ' · ' + x.condition, '#5FBF9A', whys(x.reasons)); }).join(''))));
+    out.push(scene(sec('', cap('서로 끌리는 일주 TOP 5') + '<p class="dp-lead2">잘 맞는 것과 끌리는 것은 달라요. 여기는 <b>마음이 움직이는 정도</b>예요. 내가 끌리는 점수와 상대가 나를 좋아할 점수를 같이 보여 드려요.</p>' + (whys.u = {}, mutual).map(function (x) { var a = x.attract; return '<div class="dp-ilju"><div class="dp-iname">' + face(x) + '<b>' + esc(x.ganzhiK) + '일주</b><small>' + esc(x.ganzhi) + '</small></div><div class="dp-iscore">' + bar('내가 끌림', a.toThem.score, { cls: 'dp-slim', color: '#D9869A', text: a.toThem.score + '점' }) + bar('나를 좋아함', a.toMe.score, { cls: 'dp-slim', color: '#E6B866', text: a.toMe.score + '점' }) + '</div>' + info(x) + '<p>' + esc(whys(a.reasons)) + '</p></div>'; }).join(''))));
+    out.push(scene(sec('', cap('부딪히기 쉬운 일주 TOP 5') + '<p class="dp-lead2">나쁜 사람이라는 뜻이 아니라, <b>서로 속도와 기운이 달라 마찰이 생기기 쉬운</b> 조합이라는 뜻이에요. 알고 만나면 맞춰 갈 수 있어요.</p>' + (whys.u = {}, bad).map(function (x) { return row(x, x.score, x.type + ' · ' + x.condition, '#FF9A3C', whys(x.cautions) || whys(x.reasons, 1)); }).join(''))));
+    whys.u = null;
     return { title: '맞는 일주 · 끌리는 일주 · 부딪히는 일주', sub: '60일주 전체 점수로 고른 후보', scenes: out };
   };
 
@@ -199,6 +216,9 @@
   function jo(w, a, b) { w = String(w || ''); var ch = w.replace(/[^가-힣]+$/, '').slice(-1); if (!ch) return w + a; return w + (((ch.charCodeAt(0) - 0xAC00) % 28) ? a : b); }
   function firstSentence(s) { s = String(s || ''); var m = /^.*?[.!?](?=\s|$)/.exec(s); return m ? m[0] : s; }
   function dayCard(H, line) {
+    // 2026-12-04 같은 일주 표가 여러 장에 반복되면 정신없다: 기둥 표·세부는 처음 보여 준 장에만, 다른 장은 일주 이름만
+    var FO = R.FactOnce, chId = D.chapter ? D.chapter() : '';
+    if (FO && FO.own && chId && H.sd && !FO.own(H.sd, 'blk:daycard', chId)) { var d0 = (H.sd.pillars || {}).day || {}, i0 = gzInfo(String(d0.hanja || '')) || {}; return '<div class="fd-card fd-mini"><h3 class="fd-ilju"><b>' + esc(String(d0.hanja || '')) + '</b><span>' + esc((d0.ko || '') + '일주') + '</span></h3><p class="fd-sub">' + esc([i0.animal, i0.naeum].filter(Boolean).join(' · ')) + '</p>' + (line ? '<p class="fd-line">' + esc(line) + '</p>' : '') + '</div>'; }
     var sd = H.sd, P = sd.pillars || {}, d = P.day || {}, hz = String(d.hanja || ''), info = gzInfo(hz) || {}, ts = sd.twelveStages || {}, ss = sd.sinsal12 || {};
     var cols = [['hour', '시주'], ['day', '일주'], ['month', '월주'], ['year', '연주']].map(function (k) {
       var p = P[k[0]], h = p && p.hanja ? String(p.hanja) : '';

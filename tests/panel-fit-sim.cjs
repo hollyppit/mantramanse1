@@ -17,7 +17,7 @@ for (const el of EL) {
 const chapters = (globalThis.MantraEditorial.defaults().chapters || []).filter(c => c.state !== 'archived' && /^timeline_/.test(c.id)).sort((a, b) => (a.order || 0) - (b.order || 0)).map(c => ({ id: c.id, editorialContractId: c.id, editorialTopicId: c.topicId, title: c.title }));
 assert.equal(chapters.length, 64, '운영 64장');
 // 어울림 표에 모든 운영 장이 있어야 한다(새 장이 생기면 표에 그 장에 맞는 그림을 적는다)
-const src = fs.readFileSync(path.join(root, 'report/v2/reading-media.js'), 'utf8'), FIT = vm.runInNewContext('(' + /var FIT=(\{[\s\S]*?\});\n/.exec(src)[1] + ')');
+const src = fs.readFileSync(path.join(root, 'report/v2/reading-media.js'), 'utf8'), FIT = vm.runInNewContext('(' + /var FIT=(\{[\s\S]*?\});\r?\n/.exec(src)[1] + ')');
 chapters.forEach(c => assert.ok(Array.isArray(FIT[c.id]), c.id + ' 어울림 표 없음'));
 Object.values(FIT).forEach(l => l.forEach(k => assert.ok(THEMES.includes(k) || SLOTS.includes(k), '없는 그림 종류: ' + k)));
 const kind = id => (/^panel(?:bg)?-[a-z]+-([a-z_]+?)(?:-[MF])?$/.exec(id) || [])[1];

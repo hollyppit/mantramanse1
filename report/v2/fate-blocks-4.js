@@ -41,12 +41,14 @@
   function topicFor(H, k) { var base = TOPIC[k] || TOPIC.wealth, AF = R.AgeFit, b = AF ? AF.band(H && H.sd) : '', o = b && TOPIC_AGE[b] && TOPIC_AGE[b][k]; return o ? Object.assign({}, base, o) : base; }
   var roleTxt = function (r) { return r === '용신' ? '나를 채워 주는 기운' : r === '희신' ? '나를 돕는 기운' : r === '기신' ? '부딪히는 기운' : r === '구신' ? '부담이 되는 기운' : '중간 기운'; };
 
+  // 2026-12-04: 천간·지지 대신 한 줄 쉬운 말
+  function yrSay(x) { var g = function (r) { return r === '용신' || r === '희신'; }, b = function (r) { return r === '기신' || r === '구신'; }; return g(x.sr) && g(x.br) ? '앞뒤로 내게 필요한 기운이 들어와요' : (g(x.sr) || g(x.br)) && !(b(x.sr) || b(x.br)) ? '내게 필요한 기운이 반쯤 들어와요' : b(x.sr) && b(x.br) ? '부담 되는 기운이 겹쳐 들어와요' : (b(x.sr) || b(x.br)) && !(g(x.sr) || g(x.br)) ? '부담 되는 기운이 들어와요' : '좋고 부담 되는 기운이 섞여 들어와요'; }
   /* ── 움직일 해 · 기다릴 해 ── */
   FB.add('fx:years', function (H, part) {
     var t = topicFor(H, part.topic), ys = years(H, 10), go = ys.filter(function (x) { return x.s >= 2; }).sort(function (a, b) { return b.s - a.s || a.y - b.y; }).slice(0, 3), wait = ys.filter(function (x) { return x.s <= -2; }).sort(function (a, b) { return a.s - b.s || a.y - b.y; }).slice(0, 3);
     var chip = '<div class="fx-yr">' + ys.map(function (x) { return '<span class="is-' + tone(x.s, x) + '"><b>' + x.y + '</b><small>' + esc(x.gz) + '</small></span>'; }).join('') + '</div>';
-    var list = function (arr, good) { return arr.length ? arr.map(function (x) { return '<li><b>' + x.y + '년 ' + esc(x.gz) + '</b><small>' + esc('천간 ' + x.se + ' · ' + roleTxt(x.sr) + ' / 지지 ' + x.be + ' · ' + roleTxt(x.br)) + '</small></li>'; }).join('') : '<li>' + (good ? '앞으로 10년 안에 뚜렷한 순풍 해는 없어요. 해마다 조금씩 쌓는 쪽이 맞아요.' : '앞으로 10년 안에 크게 막히는 해는 없어요.') + '</li>'; };
-    return '<section class="dp-embed dp fx">' + head('命簿 · 해마다의 바람', '앞으로 10년, 움직일 해와 기다릴 해', '그해 들어오는 기운이 내 사주에 필요한지에, 계절·뿌리·합과 충돌까지 함께 따진 만세력 흐름 점수로 나눴어요. 밝은 칸은 순풍, 붉은 칸은 맞바람이에요.') + chip +
+    var list = function (arr, good) { return arr.length ? arr.map(function (x) { return '<li><b>' + x.y + '년</b><small>' + esc(yrSay(x)) + '</small></li>'; }).join('') : '<li>' + (good ? '앞으로 10년 안에 뚜렷한 순풍 해는 없어요. 해마다 조금씩 쌓는 쪽이 맞아요.' : '앞으로 10년 안에 크게 막히는 해는 없어요.') + '</li>'; };
+    return '<section class="dp-embed dp fx">' + head('命簿 · 해마다의 바람', '앞으로 10년, 움직일 해와 기다릴 해', '그해 들어오는 기운이 내게 필요한 기운인지 따져서 나눴어요. 밝은 칸은 밀어 주는 해, 붉은 칸은 버텨야 하는 해예요.') + chip +
       '<div class="fx-two"><div class="fx-side fx-best"><p class="fx-sk">動 · 움직일 해</p><p class="fx-note">' + esc(t.go) + '</p><ul class="fx-ul">' + list(go, true) + '</ul></div><div class="fx-side fx-worst"><p class="fx-sk">靜 · 기다릴 해</p><p class="fx-note">' + esc(t.wait) + '</p><ul class="fx-ul">' + list(wait, false) + '</ul></div></div></section>';
   });
 

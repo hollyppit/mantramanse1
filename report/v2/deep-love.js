@@ -90,14 +90,14 @@
     }).filter(Boolean);
   }
   function tagsOf(r, P, mode) {
-    var t = [r.v >= 70 ? '좋은 편' : r.v >= 55 ? '무난' : '준비가 필요']; if (r.star) t.push('배우자성(' + P.grp + ') 유입'); if (r.rel === '합') t.push('배우자궁과 합'); if (r.rel === '충') t.push('배우자궁과 충 · 변동'); if (r.rel === '형' || r.rel === '해' || r.rel === '원진') t.push('배우자궁과 ' + r.rel);
+    var t = [r.v >= 70 ? '좋은 편' : r.v >= 55 ? '무난' : '준비가 필요']; if (r.star) t.push('인연 기운이 들어옴'); if (r.rel === '합') t.push('마음이 붙는 해'); if (r.rel === '충') t.push('변화가 큰 해'); if (r.rel === '형' || r.rel === '해' || r.rel === '원진') t.push('서운함이 쌓이기 쉬움');   // 2026-12-04 쉬운 말
     if (mode === 'mar' && r.c.stability >= 66) t.push('안정도 높음'); if (mode === 'love' && r.c.activity >= 62) t.push('관계 활동 활발'); if (r.warn) t.push('변동 큼'); return t.slice(0, 5);
   }
   function rankCards(rows, label, P, mode, act) {
     return rows.map(function (r, i) {
-      return '<div class="dp-tl' + (i === 0 ? ' up' : '') + '"><div class="dp-tl1"><b>' + esc(label(r)) + '</b><small>' + (mode === 'mar' ? '결혼 지수' : '연애 지수') + ' ' + r.v + '</small></div><div class="dp-tl2"><div class="dp-tlh">' + (i + 1) + '순위 · ' + esc(r.gz) + (r.rel ? ' · 일지와 ' + esc(r.rel) : '') + '</div>' +
-        bar('', r.v, { cls: 'dp-slim', color: '#D9869A', text: '' }) + '<div class="dp-tags">' + tagsOf(r, P, mode).map(function (t) { return chip(t, /변동|충|형|해|원진/.test(t) ? 'warn' : ''); }).join('') + '</div>' +
-        (r.why.length ? '<p class="dp-tlb">' + esc('근거 · ' + r.why.join(' / ')) + '</p>' : '') + '<p class="dp-tlb"><b>행동 · </b>' + esc(act(r, i)) + '</p></div></div>';
+      return '<div class="dp-tl' + (i === 0 ? ' up' : '') + '"><div class="dp-tl1"><b>' + esc(label(r)) + '</b><small>' + (mode === 'mar' ? '결혼 지수' : '연애 지수') + ' ' + r.v + '</small></div><div class="dp-tl2"><div class="dp-tlh">' + (i + 1) + '순위</div>' +
+        bar('', r.v, { cls: 'dp-slim', color: '#D9869A', text: '' }) + '<div class="dp-tags">' + tagsOf(r, P, mode).map(function (t) { return chip(t, /변동|변화가 큰|서운함|충|형|원진/.test(t) ? 'warn' : ''); }).join('') + '</div>' +
+        (r.why.length ? '<details class="dp-tlb"><summary>왜 이 해인가요</summary><p>' + esc(r.why.join(' / ')) + '</p></details>' : '') + '<p class="dp-tlb"><b>행동 · </b>' + esc(act(r, i)) + '</p></div></div>';
     }).join('');
   }
 

@@ -98,7 +98,9 @@
   FB.add('fx:profile', function (H, part) {
     var p = PROF[part.set] || PROF.relate, sd = H.sd, b = FB.base(H), band = sd.strength && sd.strength.band, bandKey = band === '신강' || band === '신약' ? band : '중화';
     var val = function (k) { return k === 'e' ? sd.dayMaster && sd.dayMaster.el : k === 'b' ? bandKey : k === 't' ? sd.dominantGroup : k === 'l' ? sd.weakestGroup : k === 'y' ? b.yong : b.gi; };
-    var basisOf = function (k) { var v = val(k); return k === 'e' ? '일간 ' + v + '(' + EL_HJ[v] + ')' : k === 'b' ? band || v : k === 't' ? '가장 큰 기운 ' + v : k === 'l' ? '가장 작은 기운 ' + v : k === 'y' ? '용신 ' + v + '(' + EL_HJ[v] + ')' : '기신 ' + v + '(' + EL_HJ[v] + ')'; };
+    // 2026-12-04 근거 꼬리표도 쉬운 말(명리 용어 없이): 가장 많은 기운 · 약속·책임 / 나를 돕는 기운 · 금(金)
+    var EASY = { 비겁: '내 방식·주도성', 식상: '표현·실행', 재성: '돈·결과', 관성: '약속·책임', 인성: '배움·준비' }, BAND = { 신강: '힘이 센 편', 신약: '도움이 필요한 편', 중화: '고른 편' };
+    var basisOf = function (k) { var v = val(k); return k === 'e' ? '태어난 날 기운 · ' + v + '(' + EL_HJ[v] + ')' : k === 'b' ? '사주의 힘 · ' + (BAND[v] || v) : k === 't' ? '가장 많은 기운 · ' + (EASY[v] || v) : k === 'l' ? '가장 적은 기운 · ' + (EASY[v] || v) : k === 'y' ? '나를 돕는 기운 · ' + v + '(' + EL_HJ[v] + ')' : '부담 주는 기운 · ' + v + '(' + EL_HJ[v] + ')'; };
     var rows = p.rows.map(function (r, i) { var v = r[2][val(r[1])]; return v ? '<li><i>' + HZ[i] + '</i><b>' + esc(r[0]) + '</b><span>' + esc(v) + '</span><em>' + esc(basisOf(r[1])) + '</em></li>' : ''; }).join('');
     var card = R.Deep && R.Deep.dayCard ? R.Deep.dayCard(H, '') : '';
     return '<section class="dp-embed dp fx fx-prof">' + head(p.kick, p.title, '') + card + '<ul class="fx-list">' + rows + '</ul></section>';

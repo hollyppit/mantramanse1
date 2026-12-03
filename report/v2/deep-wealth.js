@@ -100,13 +100,14 @@
   function gauges(p) {
     var size = clamp(p.C * 2.8, 4, 100), solid = clamp(30 + (p.rooted ? 25 : 0) + (p.vault.length ? 25 : 0) + (p.pj >= p.pp ? 10 : 0) - (p.open.length ? 20 : 0) - Math.max(0, p.clashN - 1) * 4, 6, 100),
       leak = p.leak, flow = clamp(p.O * 2.6 + (p.C >= 10 && p.O >= 15 ? 12 : 0), 4, 100), hold = p.band === '신강' ? 80 : p.band === '신약' ? 32 : 58, r = ROLE_TXT[p.role];
+    // 2026-12-04 명리 모르는 사람도 읽게: 막대 이름·설명을 쉬운 말로(재성·식상생재·신강 같은 용어 뺌), 숫자 대신 말로
     var g = [
-      { name: '크기', sub: '돈의 기운(재성)의 양', v: size, text: size >= 66 ? '큰 편' : size >= 38 ? '보통' : '작은 편', plain: size >= 66 ? '재성의 비중이 두드러지는 상징입니다. 부의 크기를 뜻하지 않습니다.' : size >= 38 ? '재성의 비중이 중간인 상징입니다. 생활비 충당 여부는 별도입니다.' : '재성의 비중이 낮은 상징입니다. 소득이나 자산이 적다는 뜻은 아닙니다.', color: '#5FBF9A' },
-      { name: '단단함', sub: '재성의 뿌리 · 재고(창고) · 충', v: solid, text: solid >= 66 ? '단단함' : solid >= 40 ? '보통' : '흔들림', plain: solid >= 66 ? '한번 담으면 잘 지켜지는 그릇입니다.' : solid >= 40 ? '지키는 힘은 평범해서 관리가 도움이 됩니다.' : '충·뿌리 부족으로 돈이 흔들리기 쉽습니다.', color: '#8AA7D6' },
-      { name: '새는 정도', sub: '비겁·겁재가 나눠 가져가는 힘', v: leak, text: leak >= 68 ? '많이 샘' : leak >= 45 ? '조금 샘' : '거의 안 샘', plain: leak >= 68 ? '사람·경쟁·체면으로 나가는 돈이 큽니다. 틈 막기가 1순위입니다.' : leak >= 45 ? '가끔 새는 곳이 있으니 한도를 정해 두세요.' : '새는 곳이 적어 모으기 유리합니다.', color: '#FF9A3C', bad: true },
-      { name: '물길', sub: '식상생재 · 재주가 돈이 되는 통로', v: flow, text: flow >= 55 ? '잘 흐름' : flow >= 28 ? '보통' : '가는 편', plain: flow >= 55 ? '재주와 일이 곧 수입이 되는 통로가 넓습니다.' : flow >= 28 ? '재능을 돈으로 바꾸는 노력이 필요합니다.' : '재주가 돈으로 이어지는 연결을 만들어야 합니다.', color: '#4A9BD1' },
-      { name: '감당력', sub: '일간(나)의 힘 · 신강·신약', v: hold, text: p.band || '중화', plain: p.band === '신강' ? '일간을 돕는 기운이 우세한 모델 분류입니다. 실제 자금 감당 능력과는 구분합니다.' : p.band === '신약' ? '일간을 돕는 기운이 상대적으로 적은 모델 분류입니다. 의지나 자산 규모의 평가가 아닙니다.' : '기운의 쏠림이 크지 않은 모델 분류입니다. 실제 위험 부담은 재무 상황으로 확인합니다.', color: '#D5B97F' }];
-    if (r) g.push({ name: '재물 인연', sub: "재성이 용신·희신인지, 기신·구신인지 궁금합니다.", v: r[2], text: p.role, plain: r[0] + '.', color: '#C58BD6' });
+      { name: '크기', sub: '사주에 돈 기운이 얼마나 있나', v: size, text: size >= 66 ? '큰 편' : size >= 38 ? '보통' : '작은 편', plain: size >= 66 ? '돈 기운이 넉넉한 편이에요. 재산 크기를 정하는 건 아니에요.' : size >= 38 ? '돈 기운이 알맞게 있어요.' : '돈 기운이 적은 편이에요. 소득이 적다는 뜻은 아니고, 모으는 방법을 정해 두면 좋아요.', color: '#5FBF9A' },
+      { name: '단단함', sub: '한번 모은 돈을 지키는 힘', v: solid, text: solid >= 66 ? '단단함' : solid >= 40 ? '보통' : '흔들림', plain: solid >= 66 ? '한번 담으면 잘 지켜요.' : solid >= 40 ? '지키는 힘은 보통이라 관리하면 더 좋아져요.' : '모은 돈이 흔들리기 쉬워요. 묶어 두는 장치를 만들어 두세요.', color: '#8AA7D6' },
+      { name: '새는 정도', sub: '사람·경쟁·체면으로 나가는 돈', v: leak, text: leak >= 68 ? '많이 샘' : leak >= 45 ? '조금 샘' : '거의 안 샘', plain: leak >= 68 ? '사람·경쟁·체면 때문에 나가는 돈이 커요. 새는 틈부터 막으세요.' : leak >= 45 ? '가끔 새는 곳이 있으니 한도를 정해 두세요.' : '새는 곳이 적어 모으기 좋아요.', color: '#FF9A3C', bad: true },
+      { name: '물길', sub: '재주가 돈으로 이어지는 길', v: flow, text: flow >= 55 ? '잘 흐름' : flow >= 28 ? '보통' : '가는 편', plain: flow >= 55 ? '재주와 일이 바로 수입이 되는 길이 넓어요.' : flow >= 28 ? '재능을 돈으로 바꾸는 노력이 조금 더 필요해요.' : '재주가 돈으로 이어지는 연결을 따로 만들어야 해요.', color: '#4A9BD1' },
+      { name: '감당력', sub: '큰돈을 다룰 때 버티는 힘', v: hold, text: p.band === '신강' ? '센 편' : p.band === '신약' ? '여린 편' : '보통', plain: p.band === '신강' ? '큰돈을 다뤄도 잘 버티는 편이에요.' : p.band === '신약' ? '혼자 다 떠안기보다 사람·제도의 도움을 받을 때 편해요.' : '무리하지 않으면 무난하게 감당해요.', color: '#D5B97F' }];
+    if (r) g.push({ name: '돈과의 궁합', sub: '돈이 나에게 힘이 되는지, 부담이 되는지', v: r[2], text: r[2] >= 70 ? '좋음' : r[2] >= 50 ? '무난' : '부담', plain: r[0] + '.', color: '#C58BD6' });
     return g;
   }
   // 돈 버는 방식 6종 — 각각 사주에서 어떤 값이 받쳐 주는지로 0~100 점수(상대적 성향이지 수익 예측이 아님). 재성이 용신·희신이면 조금 올리고 기신·구신이면 확장형(사업·투자)을 내린다.
@@ -141,8 +142,8 @@
     // 5) ④ 재물 인연(용신 관점)
     if (role) out.push(scene(sec('', cap('④ 재물 인연 · ' + role[0]) + '<p class="lead">' + esc('재성의 오행은 ' + p.el + '(' + EL_HJ[p.el] + ')이고, 이 사주에서 ' + p.role + ' 자리입니다. ' + role[1]) + '</p>')));
     // 6) 그릇 사양 그래프
-    out.push(scene(sec('', cap('그릇 사양 · 한눈에 보기') + '<p class="dp-lead2">크고 작음은 그릇 종류가 아니라 아래 막대로 봅니다. 막대 길이는 각 전통 조건의 내부 표시값입니다. 주황색 "새는 정도"도 실제 지출액이나 손실 확률이 아니며, 지출 내역을 확인할 점검 항목입니다.</p><div class="dp-parts">' +
-      g.map(function (x) { return '<div class="dp-part"><div class="dp-ph1"><b>' + esc(x.name) + '</b><small>' + esc(x.sub) + '</small></div>' + bar(x.text, x.v, { text: Math.round(x.v) + '', color: x.color }) + '<p>' + esc(x.plain) + '</p></div>'; }).join('') + '</div>')));
+    out.push(scene(sec('', cap('그릇 사양 · 한눈에 보기') + '<p class="dp-lead2">막대가 길수록 그 힘이 커요. 주황색 「새는 정도」만 짧을수록 좋아요. 실제 재산·지출 금액은 아니에요.</p><div class="dp-parts">' +
+      g.map(function (x) { return '<div class="dp-part"><div class="dp-ph1"><b>' + esc(x.name) + '</b><small>' + esc(x.sub) + '</small></div>' + bar('', x.v, { text: x.text, color: x.color }) + '<p>' + esc(x.plain) + '</p></div>'; }).join('') + '</div>')));
     // 7) 장단점 + 일간 성향
     out.push(scene(sec('', cap('이 그릇의 장점과 조심할 점') + '<div class="dp-pc"><div class="dp-pro"><h4>장점</h4><ul>' + P.pros.map(li).join('') + '</ul></div><div class="dp-con"><h4>조심할 점</h4><ul>' + P.cons.map(li).join('') + '</ul></div></div><p class="dp-note">그릇을 잘 쓰는 법: ' + esc(P.tip) + '</p>')));
     out.push(scene(sec('', cap('돈을 다루는 나의 성향 · 일간 ' + st + '(' + el + EL_HJ[el] + ')') + '<p class="lead">' + esc('일간 ' + st + (/[무기계]/.test(st) ? '는 ' : '은 ') + SH[0] + '입니다. ' + SH[1]) + '</p>')));
