@@ -10,7 +10,7 @@
    · 사용: MantraSajuHouseScene.svg(spec, {uid}) · .text(spec) · .legend(spec) — spec = MantraSajuHouse.fromChart(M, ch) */
 (function (G) {
   'use strict';
-  var VERSION = 'saju-house-scene-20261203-10';
+  var VERSION = 'saju-house-scene-20261203-11';
   var HS = function () { return G.MantraSajuHouse || (typeof require === 'function' ? require('./saju-house.js') : null); };
   var W = 640, H = 360, GY = 270, HX = 330, PT = 180;   // 땅 높이 · 집 가운데 · 기둥 윗선
   var INK = '#2B2620', PAPER = '#F4EEDF', SEAL = '#B8382A', GREEN = '#3F7A3A';
@@ -286,8 +286,8 @@
     var J = P.jar, pos = [[HX + 40, GY + 52], [58, 186], [J.x, Math.min(H - 16, J.y + 26)], [(HX + 150 + W) / 2 - 10, P.wallTop - 30], [0, 0]], out = '';
     sc.parts.forEach(function (p, i) {
       var mark = S.over === i ? '넘침' : S.need === i ? '필요' : '', col = mark === '넘침' ? SEAL : mark === '필요' ? GREEN : '#6A6255';
-      var rk = { Y: '용신', H: '희신', K: '기신', G: '구신' }[p.role] || '', rc = p.role === 'Y' || p.role === 'H' ? '#A8700E' : '#5E5650';
-      var t1 = EASY[i] + ' ' + p.p + '%', t2 = PART_KO[i] + '·' + p.gn, tw = Math.max(t1.length * 11.5, (t2.length + (rk ? 3 : 0)) * 9.6) + 30 + (mark ? 30 : 0);
+      var rk = (P.plain ? { Y: '꼭 필요', H: '도움', K: '부담', G: '부담' } : { Y: '용신', H: '희신', K: '기신', G: '구신' })[p.role] || '', rc = p.role === 'Y' || p.role === 'H' ? '#A8700E' : '#5E5650';
+      var t1 = EASY[i] + ' ' + p.p + '%', t2 = PART_KO[i] + (P.plain ? '' : '·' + p.gn), tw = Math.max(t1.length * 11.5, (t2.length + (rk ? 3 : 0)) * 9.6) + 30 + (mark ? 30 : 0);
       var x = Math.max(8, Math.min(W - tw - 8, pos[i][0] - tw / 2)), y = Math.max(8, pos[i][1] - 16), lead = '';
       if (i === 3 && P.eaveR && x < P.eaveR[0] + 8 && y < P.eaveR[1] + 12 && y + 34 > P.ridge) {
         x = W - tw - 12; y = Math.max(78, P.eaveR[1] - 62);
@@ -309,7 +309,7 @@
     opt = opt || {}; var H_ = HS(); if (!H_) return '';
     var sc = H_.scene(spec), S = H_.summary(spec); if (!sc || !S) return '';
     U = String(opt.uid || 'a').replace(/[^a-z0-9]/gi, '') || 'a';
-    var P = { baseTh: sc.help < 30 ? 8 : sc.help < 42 ? 11 : sc.help < 58 ? 14 : 18, pillarX: [] };
+    var P = { plain: !!opt.plain, baseTh: sc.help < 30 ? 8 : sc.help < 42 ? 11 : sc.help < 58 ? 14 : 18, pillarX: [] };
     var title = esc('사주의 집 — ' + S.headline);
     var tilt = sc.pats.indexOf('jaeda') >= 0 ? ' transform="rotate(-1.6 ' + HX + ' ' + GY + ')"' : '';   // 재다신약: 큰 물독 무게에 집이 기울어짐
     var out = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" class="hss mss" role="img" aria-label="' + title + '" data-v="' + VERSION + '"><title>' + title + '</title><style>' + CSS + '</style>' + defs();
@@ -326,9 +326,14 @@
     out += '<rect width="' + W + '" height="' + H + '" filter="' + url('grain') + '" opacity=".5" pointer-events="none"/><rect x="3" y="3" width="' + (W - 6) + '" height="' + (H - 6) + '" rx="13" fill="none" stroke="#8C7B5E" stroke-width="2" opacity=".55"/>';
     return out + '</svg>';
   }
-  function text(spec) {
+  function text(spec, opt) {
     var H_ = HS(); if (!H_) return null; var S = H_.summary(spec); if (!S) return null;
-    return { headline: S.headline, sub: S.sub, scene: S.scenes[0] ? S.scenes[0].s : '' };
+    var sub = opt && opt.plain ? S.sub.replace(/\((비겁|식상|재성|관성|인성)\)/g, '').replace(/\((용신|희신)\)/g, '') : S.sub;   // 고객 화면: 명리 용어 괄호 빼기
+    var sc = H_.scene(spec), keys = [];   // 그림 아래 '한눈에 읽기' 열쇠말(고객 화면에서 늘 보임)
+    if (sc) { sc.parts.forEach(function (p, i) { if (!p.absent) keys.push(PART_KO[i] + ' = ' + EASY[i]); }); keys.push('물 = 재물');
+      if (sc.parts.some(function (p) { return p.good && !p.absent; })) keys.push('금빛 별 = 꼭 필요한 기운');
+      if (sc.parts.some(function (p) { return p.bad && !p.absent; })) keys.push('먹구름 = 부담이 되는 기운'); }
+    return { headline: S.headline, sub: sub, scene: S.scenes[0] ? S.scenes[0].s : '', keys: keys };
   }
   function legend(spec) {
     var H_ = HS(), sc = H_ && H_.scene(spec); if (!sc) return [];

@@ -17,12 +17,12 @@
   /* 4판 화풍(2026-12-03, 사용자 요청 '더 퀄리티 있게'): 한국 채색 수묵 산수화 한 가지로 통일.
      한지 바탕·석록·석청·주사·황토 광물 안료색, 먹선 윤곽·준법(바위 결 붓질), 아래로 갈수록 안개에 녹는 겹 봉우리(삼원법),
      봉우리 사이를 흐르는 운무 띠, 붉은 해·흰 달, 청사초롱, 낙관(붉은 도장) 이름표, 합은 기운 띠(흐르는 빛), 충은 먹 튐. */
-  var VERSION = 'mulsang-scene-20261203-29';
+  var VERSION = 'mulsang-scene-20261203-30';
   var MM = G.MantraMulsang || (typeof require === 'function' ? (function () { try { return require('./mulsang.js'); } catch (e) { return null; } })() : null);
   var W = 640, H = 360, HZ = 196;
   var EL_KO = ['목', '화', '토', '금', '수'], EL_HJ = ['木', '火', '土', '金', '水'];
   var STEM_HJ = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'], BR_HJ = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
-  var POS_KO = { year: '년', month: '월', day: '일', hour: '시' };
+  var POS_KO = { year: '년', month: '월', day: '일', hour: '시' }, POS_PLAIN = { year: '태어난 해', month: '태어난 달', day: '태어난 날', hour: '태어난 시' };   // opt.plain(고객 화면): 자리 이름을 쉬운 말로
   // 광물 안료(석록·주사·황토·먹·석청) — 어두움 → 밝음
   var C = { wood: ['#22392A', '#2E4D38', '#4F7A5A', '#9DB894'], fire: ['#7E2418', '#B8372A', '#D9774A', '#F2C58A'], earth: ['#4A3620', '#7A5A34', '#B48A4A', '#DCC394'], metal: ['#34322E', '#5E5B55', '#9A958B', '#DDD7CA'], water: ['#1F3F55', '#3E6E8E', '#7FA6BC', '#C9DCE1'] };
   var INK = '#2B2620', PAPER = '#F3EAD6', SEAL = '#B8372A';
@@ -628,7 +628,7 @@
       var mx = (a[0] + b[0]) / 2 + (lane % 2 ? 1 : -1) * lane * 16, my = Math.max(14, Math.min(a[1], b[1]) - 30 - lane * 26);
       var d = 'M' + f1(a[0]) + ' ' + f1(a[1]) + ' Q' + f1(mx) + ' ' + f1(my) + ' ' + f1(b[0]) + ' ' + f1(b[1]), pid = id('p' + i);
       var top = qpt([a[0], a[1]], [mx, my], [b[0], b[1]], 0.5), nm = r.its.slice(0, 2).map(function (x) { return r.k === 'stem' ? STEM_HJ[x.stem] : BR_HJ[x.br]; }).join('');
-      tags.push({ x: top[0], y: top[1] - (r.t === 'clash' ? 26 : 12), t: nm + ' ' + (r.t === 'bond' ? '합 · 당김' : r.t === 'clash' ? '충 · 부딪힘' : '형 · 긴장'), c: r.t === 'bond' ? (r.el != null ? EL_COL[r.el] : '#8A6420') : r.t === 'clash' ? '#8E2419' : '#7A3552' });
+      tags.push({ x: top[0], y: top[1] - (r.t === 'clash' ? 26 : 12), t: P.plain ? (r.t === 'bond' ? '서로 끌어당김' : r.t === 'clash' ? '서로 부딪힘' : '서로 긴장') : nm + ' ' + (r.t === 'bond' ? '합 · 당김' : r.t === 'clash' ? '충 · 부딪힘' : '형 · 긴장'), c: r.t === 'bond' ? (r.el != null ? EL_COL[r.el] : '#8A6420') : r.t === 'clash' ? '#8E2419' : '#7A3552' });
       if (r.t === 'bond') {
         var col = r.el != null ? EL_COL[r.el] : '#B98A2E';
         var qa = [a[0], a[1]], qm = [mx, my], qb = [b[0], b[1]];
@@ -704,7 +704,7 @@
 
   // ── 장면 SVG ──
   function svg(spec, opt) {
-    opt = opt || {}; var P = plan(spec); if (!P) return '';
+    opt = opt || {}; var P = plan(spec); if (!P) return ''; P.plain = !!opt.plain;
     U = String(opt.uid || 'a').replace(/[^a-z0-9]/gi, '') || 'a'; SK = P.seasonKey;
     var main = P.items.filter(function (x) { return x.main; })[0];
     var byPos = {}; P.items.forEach(function (x) { byPos[x.pos] = x; });
@@ -725,7 +725,7 @@
       var an = anchor(it), ly = isSky(it.stem) ? an[1] + (it.main ? 58 : 36) * (it.main ? 1 : it.s * 1.4) : it.y + 14;
       ly = Math.min(H - 26, ly);
       // 낙관(붉은 도장) 이름표: 도장 안에 천간 한 글자, 옆에 먹 글씨 자리 이름
-      var sq = it.main ? 24 : 18, cap = (it.main ? '나' : POS_KO[it.pos] + '간') + ' · ' + MM.STEM_OBJ[it.stem].short, cw = cap.length * (it.main ? 12.5 : 10.5) + 8, tw = sq + 4 + cw, lx0 = Math.max(10, Math.min(W - tw - 10, it.x - tw / 2));
+      var sq = it.main ? 24 : 18, cap = (it.main ? '나' : P.plain ? POS_PLAIN[it.pos] : POS_KO[it.pos] + '간') + ' · ' + MM.STEM_OBJ[it.stem].short, cw = cap.length * (it.main ? 12.5 : 10.5) + 8, tw = sq + 4 + cw, lx0 = Math.max(10, Math.min(W - tw - 10, it.x - tw / 2));
       P.labBoxes.push([lx0 - 3, ly - 2, tw + 8, sq + 4]);
       labels += '<g class="mss-lab"' + edgeOrigin(lx0, tw, ly) + '><rect x="' + f1(lx0 - 3) + '" y="' + f1(ly - 2) + '" width="' + f1(tw + 8) + '" height="' + (sq + 4) + '" rx="3" fill="#FBF6EA" opacity="' + (it.main ? 0.9 : 0.78) + '"/>' +
         '<rect x="' + f1(lx0) + '" y="' + f1(ly) + '" width="' + sq + '" height="' + sq + '" rx="2" fill="' + SEAL + '" stroke="#8E2419" stroke-width="1"/><rect x="' + f1(lx0 + 2) + '" y="' + f1(ly + 2) + '" width="' + (sq - 4) + '" height="' + (sq - 4) + '" rx="1" fill="none" stroke="#F8E6D6" stroke-width=".7" opacity=".7"/>' +
@@ -752,15 +752,15 @@
   }
 
   // ── 그림 아래 쉬운 말(두 줄) ──
-  function text(spec) {
-    var P = plan(spec); if (!P || !P.A) return null;
+  function text(spec, opt) {
+    var P = plan(spec); if (!P || !P.A) return null; var plain = !!(opt && opt.plain);
     var A = P.A, NEED_SAY = ['자라날 새싹(나무)', '따뜻한 햇살(불)', '발 디딜 단단한 흙', '단단한 바위(쇠)', '시원한 물'];
     var second = P.need == null ? A.season + '.' : (P.needAbsent ? '오른쪽 멀리서 다가오는 ' : '오른쪽에서 들어오는 ') + NEED_SAY[P.need] + (ga(NEED_SAY[P.need]) ? '이' : '가') + (P.isYong ? ' 이 사주에 가장 필요한 기운이에요' : ' 이 사주에 도움이 되는 기운이에요') + (P.needAbsent ? ' — 원국에 없어 살면서 밖에서 채워 가요.' : '.');
     var main = P.sc.main, keys = ['가운데 ' + main.obj.short + ' = 나'];
     if (P.need != null) keys.push('오른쪽 ' + NEED_WORD[P.need] + ' = ' + (P.isYong ? '가장 필요한 기운' : '도움 되는 기운'));
     if (P.items.some(function (x) { return !x.main; })) keys.push('주변 물상 = 사주의 다른 글자');
     var rk = {}; P.sc.rels.slice(0, 4).forEach(function (r) { if (!sameClash(P, r)) rk[r.t] = 1; });
-    if (rk.bond) keys.push('빛이 오가는 이음선 = 서로 끌어당김(합)'); if (rk.clash) keys.push('붉은 불꽃 = 서로 부딪힘(충)'); if (rk.strain) keys.push('자주색 점선 = 긴장(형)');
+    if (rk.bond) keys.push('빛이 오가는 이음선 = 서로 끌어당김' + (plain ? '' : '(합)')); if (rk.clash) keys.push('붉은 불꽃 = 서로 부딪힘' + (plain ? '' : '(충)')); if (rk.strain) keys.push('자주색 점선 = 긴장' + (plain ? '' : '(형)'));
     if (P.absent.length) keys.push('아래 점선 동그라미 = 사주에 없는 기운');
     return { headline: A.headline, line: second, season: A.season, keys: keys };
   }
