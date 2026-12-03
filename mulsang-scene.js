@@ -17,7 +17,7 @@
   /* 4판 화풍(2026-12-03, 사용자 요청 '더 퀄리티 있게'): 한국 채색 수묵 산수화 한 가지로 통일.
      한지 바탕·석록·석청·주사·황토 광물 안료색, 먹선 윤곽·준법(바위 결 붓질), 아래로 갈수록 안개에 녹는 겹 봉우리(삼원법),
      봉우리 사이를 흐르는 운무 띠, 붉은 해·흰 달, 청사초롱, 낙관(붉은 도장) 이름표, 합은 기운 띠(흐르는 빛), 충은 먹 튐. */
-  var VERSION = 'mulsang-scene-20261203-25';
+  var VERSION = 'mulsang-scene-20261203-26';
   var MM = G.MantraMulsang || (typeof require === 'function' ? (function () { try { return require('./mulsang.js'); } catch (e) { return null; } })() : null);
   var W = 640, H = 360, HZ = 196;
   var EL_KO = ['목', '화', '토', '금', '수'], EL_HJ = ['木', '火', '土', '金', '水'];
@@ -450,7 +450,7 @@
     if (night) out += nightSky(P);   // 불이 없으면 볕이 약한 흐린 하늘
     // 화: 하늘의 붉은 해(주인공이 丙이면 주인공이, 용신이 화면 들어오는 해가 대신) — 먼 봉우리 뒤로 걸린다
     var hourSky = P.items.some(function (x) { return x.pos === 'hour' && isSky(x.stem); });
-    if (R[1] > 0 && P.mainSt !== 2 && P.need !== 1 && P.tod !== 'night') out += '<g class="mss-bg-sun">' + sun(hourSky ? 360 : 440, 70, 0.3 + 0.1 * b[1], 'mss-spin') + '</g>';
+    if (R[1] > 0 && P.mainSt !== 2 && P.need !== 1 && P.tod !== 'night' && !P.items.some(function (x) { return x.stem === 2; })) out += '<g class="mss-bg-sun">' + sun(hourSky ? 360 : 440, 70, 0.3 + 0.1 * b[1], 'mss-spin') + '</g>';
     var sunAt = P.mainSt === 2 ? [330, 82] : P.need === 1 ? [W - 46, 40] : R[1] > 0 ? [hourSky ? 360 : 440, 70] : null;
     if (sunAt && P.tod !== 'night') for (var gr = 0; gr < 3; gr++) { var ang = 1.75 + gr * 0.32 - (sunAt[0] - 320) / 900, L2 = 420; out += '<polygon class="mss-ray mss-d' + gr + '" points="' + sunAt[0] + ',' + sunAt[1] + ' ' + f1(sunAt[0] + Math.cos(ang - 0.05) * L2) + ',' + f1(sunAt[1] + Math.sin(ang - 0.05) * L2) + ' ' + f1(sunAt[0] + Math.cos(ang + 0.05) * L2) + ',' + f1(sunAt[1] + Math.sin(ang + 0.05) * L2) + '" fill="#FFF3D6" opacity=".2"/>'; }
     // 하늘 운무(가로로 길게 흐르는 구름 띠)
@@ -578,7 +578,7 @@
       var px = a[0] + 104, py = gy + 4, ps = 0.55, sap = '';
       if (main.stem === 4) { px = main.x + 92 * main.s; py = main.y - 46 * main.s; P.beamBack = (P.beamBack || '') + '<g class="mss-grow">' + pine(px, py, ps, false) + '</g>'; }   // 큰 산이면 오른쪽 산비탈 너머에서 솟게(산을 가리지 않게 주인공 뒤로)
       else if (main.stem === 5) { px = main.x + 28 * main.s; py = main.y - 60 * main.s; ps = 0.42; sap = '<g class="mss-grow">' + pine(px, py, ps, false) + '</g>'; }   // 다랭이 논이면 맨 윗 논두렁에 작게
-      else sap = '<g class="mss-grow">' + pine(px, py, ps, false) + '</g>';
+      else { if (main.stem === 0) px = main.x + 150 * main.s; sap = '<g class="mss-grow">' + pine(px, py, ps, false) + '</g>'; }   // 큰 소나무 주인공이면 잎층이 겹치지 않게 더 비켜
       out = sap +
         '<g class="mss-enter-r">' + [0, 1, 2, 3].map(function (i) { var lx = W - 36 - i * 24, ly = 96 + i * 14; return '<path d="M' + lx + ' ' + ly + ' q5 -6 12 0 q-6 6 -12 0 Z" fill="' + C.wood[2] + '" transform="rotate(-30 ' + lx + ' ' + ly + ')"/>'; }).join('') + '</g>'; tx = px; ty = py - 108 * ps / 0.55;
     } else if (e === 2) {
