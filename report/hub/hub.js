@@ -141,6 +141,8 @@
   });
   H.route('go', function (q) { // 저장된 정보가 있어야 하는 심층 콘텐츠로의 관문
     if (!P.has()) return H.replace('#/input?next=' + encodeURIComponent(q.to || 'my'));
+    // 2026-12-04: 상세풀이에서 뒤로 오면 #/go 주소 그대로 예전 화면이 복원돼 타임라인 테마(theme-mist, 주소로 판단)가 꺼져 보였다 → 떠나기 전에 주소를 타임라인으로 바꿔 둔다
+    try { if (history.replaceState) history.replaceState(history.state, '', location.pathname + location.search + '#/timeline'); } catch (e) { }
     var INT = ['money', 'career', 'love', 'marriage', 'future', 'relation', 'self'];
     if (q.world) H.toV2({ world: q.world }); else if (q.to === 'deep') H.toV2({ classic: true }); else if (INT.indexOf(q.to) >= 0) H.toV2({ interest: q.to }); else H.toV2(); // life(기본): 인생 지도 문서. 관심 분야(interest)를 넘기면 그 이야기가 먼저 나온다
   });
