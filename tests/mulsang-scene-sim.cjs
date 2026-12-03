@@ -35,7 +35,8 @@ for (let i = 0; i < 4200; i++) {
   // 주인공 = 일간, 기둥 수
   ok(new RegExp(`class="mss-it mss-day mss-main[^"]*" data-pos="day" data-stem="${dayStem}"`).test(svg), `주인공이 일간이 아님 ${id}`);
   ok(count(svg, /class="mss-it /g) === sc.items.length, `기둥 물상 수 ${id}`);
-  ok(svg.includes('나 · ' + '甲乙丙丁戊己庚辛壬癸'[dayStem]), `주인공 이름표 ${id}`);
+  ok(svg.includes('>' + '甲乙丙丁戊己庚辛壬癸'[dayStem] + '</text>') && svg.includes('나 · ' + MM.STEM_OBJ[dayStem].short), `주인공 이름표(도장 글자 + 나 · 물상 이름) ${id}`);
+  ok(/(년|월|시)간 · /.test(svg) || !/class="mss-it mss-(year|month|hour)/.test(svg), `다른 천간 이름표에 물상 이름 ${id}`);
   ok(!!spec.pillars.hour === svg.includes('data-pos="hour"'), `시주 있음/없음 ${id}`);
   // 없는 오행
   ok(count(svg, /class="mss-absent"/g) === sc.absent.length, `없는 오행 점선 수 ${id}`);
@@ -74,7 +75,7 @@ ok(combos.size === 120, `일간×월지 조합 ${combos.size}/120`);
 {
   const ch = M.compute({ year: 1990, month: 3, day: 15, hour: 14, minute: 30, gender: 'F', calendar: 'solar' });
   const spec = MM.fromChart(M, ch), svg = SC.svg(spec, { uid: 'x' }), T = SC.text(spec);
-  ok(svg.includes('data-stem="5"') && svg.includes('나 · 己'), '예시 사주 주인공 己 논밭');
+  ok(svg.includes('data-stem="5"') && svg.includes('나 · 논밭') && svg.includes('>己</text>'), '예시 사주 주인공 己 논밭');
   ok(T.line.includes('햇살'), '예시 사주 용신 화 = 햇살 ' + T.line);
 }
 // 움직임 줄이기·화면 밖 멈춤

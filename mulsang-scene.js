@@ -17,7 +17,7 @@
   /* 4판 화풍(2026-12-03, 사용자 요청 '더 퀄리티 있게'): 한국 채색 수묵 산수화 한 가지로 통일.
      한지 바탕·석록·석청·주사·황토 광물 안료색, 먹선 윤곽·준법(바위 결 붓질), 아래로 갈수록 안개에 녹는 겹 봉우리(삼원법),
      봉우리 사이를 흐르는 운무 띠, 붉은 해·흰 달, 청사초롱, 낙관(붉은 도장) 이름표, 합은 기운 띠(흐르는 빛), 충은 먹 튐. */
-  var VERSION = 'mulsang-scene-20261203-27';
+  var VERSION = 'mulsang-scene-20261203-28';
   var MM = G.MantraMulsang || (typeof require === 'function' ? (function () { try { return require('./mulsang.js'); } catch (e) { return null; } })() : null);
   var W = 640, H = 360, HZ = 196;
   var EL_KO = ['목', '화', '토', '금', '수'], EL_HJ = ['木', '火', '土', '金', '水'];
@@ -614,7 +614,7 @@
   }
   function qpt(a, m, b, t) { var u = 1 - t; return [u * u * a[0] + 2 * u * t * m[0] + t * t * b[0], u * u * a[1] + 2 * u * t * m[1] + t * t * b[1]]; }
   function relations(P, byPos) {
-    var out = '', moves = {}, uses = {}, seen = {}, spans = [];
+    var out = '', moves = {}, uses = {}, seen = {}, spans = [], tags = [];
     var list = P.sc.rels.slice(0, 4).filter(function (r) { return !(r.t === 'strain' && sameClash(P, r)) && r.its.filter(function (x) { return byPos[x.pos]; }).length >= 2; });
     var keyOf = function (r) { return r.t + ':' + r.its.slice(0, 2).map(function (x) { return x.pos; }).sort().join('-'); }, dup = {};   // 같은 두 글자의 같은 관계(천간·지지 겹침)는 한 획으로, 더 굵게
     list = list.filter(function (r) { var k = keyOf(r); dup[k] = (dup[k] || 0) + 1; return dup[k] === 1; });
@@ -627,6 +627,8 @@
       var lane = spans.filter(function (q) { return q[0] < x1 - 10 && x0 + 10 < q[1]; }).length; spans.push([x0, x1]);
       var mx = (a[0] + b[0]) / 2 + (lane % 2 ? 1 : -1) * lane * 16, my = Math.max(14, Math.min(a[1], b[1]) - 30 - lane * 26);
       var d = 'M' + f1(a[0]) + ' ' + f1(a[1]) + ' Q' + f1(mx) + ' ' + f1(my) + ' ' + f1(b[0]) + ' ' + f1(b[1]), pid = id('p' + i);
+      var top = qpt([a[0], a[1]], [mx, my], [b[0], b[1]], 0.5), nm = r.its.slice(0, 2).map(function (x) { return r.k === 'stem' ? STEM_HJ[x.stem] : BR_HJ[x.br]; }).join('');
+      tags.push({ x: top[0], y: top[1] - (r.t === 'clash' ? 26 : 12), t: nm + ' ' + (r.t === 'bond' ? '합 · 당김' : r.t === 'clash' ? '충 · 부딪힘' : '형 · 긴장'), c: r.t === 'bond' ? (r.el != null ? EL_COL[r.el] : '#8A6420') : r.t === 'clash' ? '#8E2419' : '#7A3552' });
       if (r.t === 'bond') {
         var col = r.el != null ? EL_COL[r.el] : '#B98A2E';
         var qa = [a[0], a[1]], qm = [mx, my], qb = [b[0], b[1]];
@@ -652,7 +654,7 @@
         its.forEach(function (it) { if (!moves[it.pos]) moves[it.pos] = 'mss-tense'; });
       }
     });
-    return { svg: out, moves: moves };
+    return { svg: out, moves: moves, tags: tags };
   }
 
   var CSS = '.mss{display:block;width:100%;height:auto;border-radius:16px;box-shadow:0 6px 22px rgba(40,34,20,.14);background:' + PAPER + '}.mss text{font-family:' + SERIF.replace(/'/g, '"') + '}' +
@@ -723,13 +725,19 @@
       var an = anchor(it), ly = isSky(it.stem) ? an[1] + (it.main ? 58 : 36) * (it.main ? 1 : it.s * 1.4) : it.y + 14;
       ly = Math.min(H - 26, ly);
       // 낙관(붉은 도장) 이름표: 도장 안에 천간 한 글자, 옆에 먹 글씨 자리 이름
-      var sq = it.main ? 24 : 18, cap = it.main ? '나 · ' + STEM_HJ[it.stem] : POS_KO[it.pos] + '간', cw = cap.length * (it.main ? 12.5 : 10.5) + 8, tw = sq + 4 + cw, lx0 = Math.max(10, Math.min(W - tw - 10, it.x - tw / 2));
+      var sq = it.main ? 24 : 18, cap = (it.main ? '나' : POS_KO[it.pos] + '간') + ' · ' + MM.STEM_OBJ[it.stem].short, cw = cap.length * (it.main ? 12.5 : 10.5) + 8, tw = sq + 4 + cw, lx0 = Math.max(10, Math.min(W - tw - 10, it.x - tw / 2));
       P.labBoxes.push([lx0 - 3, ly - 2, tw + 8, sq + 4]);
       labels += '<g class="mss-lab"' + edgeOrigin(lx0, tw, ly) + '><rect x="' + f1(lx0 - 3) + '" y="' + f1(ly - 2) + '" width="' + f1(tw + 8) + '" height="' + (sq + 4) + '" rx="3" fill="#FBF6EA" opacity="' + (it.main ? 0.9 : 0.78) + '"/>' +
         '<rect x="' + f1(lx0) + '" y="' + f1(ly) + '" width="' + sq + '" height="' + sq + '" rx="2" fill="' + SEAL + '" stroke="#8E2419" stroke-width="1"/><rect x="' + f1(lx0 + 2) + '" y="' + f1(ly + 2) + '" width="' + (sq - 4) + '" height="' + (sq - 4) + '" rx="1" fill="none" stroke="#F8E6D6" stroke-width=".7" opacity=".7"/>' +
         '<text x="' + f1(lx0 + sq / 2) + '" y="' + f1(ly + sq * 0.74) + '" text-anchor="middle" font-size="' + (it.main ? 16 : 12) + '" font-weight="700" fill="#FFF6EA">' + STEM_HJ[it.stem] + '</text>' +
         '<text x="' + f1(lx0 + sq + 5) + '" y="' + f1(ly + sq * 0.72) + '" font-size="' + (it.main ? 13.5 : 11) + '" font-weight="700" fill="' + INK + '">' + esc(cap) + '</text></g>';
     });
+    (R.tags || []).forEach(function (t) {
+      var tw = t.t.length * 9.2 + 12, bx = Math.max(12, Math.min(W - tw - 12, t.x - tw / 2)), by = Math.max(12, t.y - 9), box = [bx, by, tw, 18];
+      if (overlaps(box, P.labBoxes)) { by = t.y + 22; box = [bx, by, tw, 18]; if (overlaps(box, P.labBoxes)) return; }
+      P.labBoxes.push(box);
+      labels += '<g class="mss-lab mss-rtag"' + edgeOrigin(bx, tw, by) + '><rect x="' + f1(bx) + '" y="' + f1(by) + '" width="' + f1(tw) + '" height="18" rx="9" fill="#FBF6EA" stroke="' + t.c + '" stroke-width="1" opacity=".92"/><text x="' + f1(bx + tw / 2) + '" y="' + f1(by + 12.8) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="' + t.c + '">' + esc(t.t) + '</text></g>';
+    });   // 합·충·형 이름표
     out += '<g class="mss-fx">' + weather(P) + drift(P) + motes(P) + '</g>' + timeLight(P) + incoming(P, main) + '<g class="mss-labs">' + labels + '</g>';
     out = out.replace('<!--MSSBEAM-->', P.beamBack || '').replace('<!--MSSBACKIN-->', P.backIn ? '<g class="mss-in">' + P.backIn + '</g>' : ''); P.beamBack = ''; P.backIn = '';
     // 없는 오행: 점선 빈자리
