@@ -237,10 +237,13 @@
     var cur = ps[ci], prev = ps[ci - 1], n1 = ps[ci + 1], n2 = ps[ci + 2], cross = crossing(cur, n1, now), adultOnly = function (p) { return !(spec.young && p.age0 >= 20); };
     // 자녀·결혼 장은 스무 살 안팎의 지나온 칸을 뺀다(그 나이에 '자녀를 돌봤다' 같은 단정이 어색해서)
     var ADULT_CH = { timeline_self_34: 1, timeline_self_29: 1, timeline_love_07: 1, timeline_love_08: 1, timeline_love_09: 1, timeline_love_11: 1 };
-    if (prev && prev.age1 >= 20 && !spec.young && !(ADULT_CH[chapterId] && prev.age0 < 25)) items.push(cardItem(prev, '지나온 10년', pastFirst(g[prev.group])));
-    items.push(cardItem(cur, cross ? '지금 · 곧 끝나요' : '지금', g[cur.group]));
-    if (n1 && n1.age0 < 85 && adultOnly(n1)) items.push(cardItem(n1, cross ? '곧 들어와요' : '다음 10년', n1.group === cur.group ? contFirst(g[n1.group]) : g[n1.group]));
-    if (n2 && n2.age0 < 85 && n1 && adultOnly(n2) && !spec.months) items.push(cardItem(n2, '그다음 10년', n2.group === n1.group ? contFirst(g[n2.group]) : g[n2.group]));
+    // 같은 성격의 10년이 세 번째로 나오면 장 문장을 또 쓰지 않는다(2026-12-04: '독립심이 강점으로 빛나지만…'이 지나온·지금·다음 칸에 연달아 나왔다)
+    var shown = {}, MORE = ['같은 성격의 10년이 한 번 더 와요. 앞에서 굳힌 방식이 그대로 이어지기 쉬우니, 이때는 바꿀 점 하나만 골라 보세요.', '이 기운이 또 이어져요. 오래 써 온 방식이라 익숙하지만, 그만큼 점검 없이 굴러가기 쉬워요.'];
+    var say = function (p, before, first) { var k = shown[p.group] || 0; shown[p.group] = k + 1; if (k >= 2) return MORE[(k - 2) % MORE.length]; if (k === 1 && before && before.group === p.group) return contFirst(g[p.group]); return first ? first(g[p.group]) : g[p.group]; };
+    if (prev && prev.age1 >= 20 && !spec.young && !(ADULT_CH[chapterId] && prev.age0 < 25)) items.push(cardItem(prev, '지나온 10년', say(prev, null, pastFirst)));
+    items.push(cardItem(cur, cross ? '지금 · 곧 끝나요' : '지금', say(cur, items.length ? prev : null)));
+    if (n1 && n1.age0 < 85 && adultOnly(n1)) items.push(cardItem(n1, cross ? '곧 들어와요' : '다음 10년', say(n1, cur)));
+    if (n2 && n2.age0 < 85 && n1 && adultOnly(n2) && !spec.months) items.push(cardItem(n2, '그다음 10년', say(n2, n1)));
     items.forEach(function (x) { x.text = String(x.text || '').trim(); });
     return items.length >= 2 ? { items: items, cross: cross ? CROSS_TIP : '' } : null;
   }

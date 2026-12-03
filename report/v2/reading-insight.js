@@ -175,7 +175,8 @@ function assign(sd){if(CACHE&&CACHE.has(sd))return CACHE.get(sd);
  PLAN.forEach(function(p){if(!(out[p[0]]||[]).length)take(p[1],p[0],FALLBACK,1);});
  if(CACHE)CACHE.set(sd,out);return out;}
 function paragraphs(c,sd){var id=c&&(c.editorialContractId||c.id);if(!id||!sd||!sd.dayMaster||!PLAN_BY_ID[id])return [];
- var a=assign(sd),FO=R.FactOnce;return (a[id]||[]).map(function(x){var t=FO&&x.fk&&x.short&&!FO.own(sd,x.fk,id)?x.short:x.text;return {key:x.key,text:FO&&FO.uniq?FO.uniq(sd,t,id):t};}).filter(function(p){return p.text;});}
+ var a=assign(sd),FO=R.FactOnce,seenP={};   // 긴 문장이 짧은 꼴로 바뀌면 두 문단이 같아질 수 있어 같은 글은 한 번만(2026-12-04)
+ return (a[id]||[]).map(function(x){var t=FO&&x.fk&&x.short&&!FO.own(sd,x.fk,id)?x.short:x.text;return {key:x.key,text:FO&&FO.uniq?FO.uniq(sd,t,id):t};}).filter(function(p){var k=String(p.text||'').replace(/\s+/g,'');if(!k||seenP[k])return false;seenP[k]=1;return true;});}
 function html(c,esc){var sd=c&&c.readingVisualData,ps=paragraphs(c,sd),AF=R.AgeFit,ab=AF?AF.band(sd):'';if(ab)ps=ps.map(function(p){return {key:p.key,text:AF.text(p.text,ab)};}).filter(function(p){return p.text;});if(!ps.length)return '';
  return '<div class="reading-insight"><h3>이 사주에서만 읽히는 포인트</h3>'+ps.map(function(p){return '<p class="lead" data-reading-role="insight" data-insight-key="'+p.key+'">'+esc(p.text)+'</p>';}).join('')+'</div>';}
 R.ReadingInsightData=R.ReadingInsightData||{};
