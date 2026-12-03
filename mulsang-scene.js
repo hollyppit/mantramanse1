@@ -17,7 +17,7 @@
   /* 4판 화풍(2026-12-03, 사용자 요청 '더 퀄리티 있게'): 한국 채색 수묵 산수화 한 가지로 통일.
      한지 바탕·석록·석청·주사·황토 광물 안료색, 먹선 윤곽·준법(바위 결 붓질), 아래로 갈수록 안개에 녹는 겹 봉우리(삼원법),
      봉우리 사이를 흐르는 운무 띠, 붉은 해·흰 달, 청사초롱, 낙관(붉은 도장) 이름표, 합은 기운 띠(흐르는 빛), 충은 먹 튐. */
-  var VERSION = 'mulsang-scene-20261203-15';
+  var VERSION = 'mulsang-scene-20261203-16';
   var MM = G.MantraMulsang || (typeof require === 'function' ? (function () { try { return require('./mulsang.js'); } catch (e) { return null; } })() : null);
   var W = 640, H = 360, HZ = 196;
   var EL_KO = ['목', '화', '토', '금', '수'], EL_HJ = ['木', '火', '土', '金', '水'];
@@ -100,24 +100,34 @@
   }
   function grandPine(x, y, s, snow, noShadow) {   // 한국 소나무: 붉은 껍질의 굽은 줄기(먹 윤곽) + 층층이 퍼진 잎 뭉치(아래 먹선)
     var out = noShadow ? '' : shadow(x + 10 * s, y, 58 * s), h = 160 * s;
-    var trunk = 'M' + f1(x - 10 * s) + ' ' + f1(y) + ' C' + f1(x - 4 * s) + ' ' + f1(y - h * 0.3) + ' ' + f1(x - 24 * s) + ' ' + f1(y - h * 0.55) + ' ' + f1(x - 4 * s) + ' ' + f1(y - h * 0.92) + ' L' + f1(x + 4 * s) + ' ' + f1(y - h * 0.9) + ' C' + f1(x - 11 * s) + ' ' + f1(y - h * 0.55) + ' ' + f1(x + 8 * s) + ' ' + f1(y - h * 0.3) + ' ' + f1(x + 10 * s) + ' ' + f1(y) + ' Z';
-    out += '<path d="' + trunk + '" fill="' + url('bark') + '" stroke="' + INK + '" stroke-width="' + f1(1.6 * s) + '" stroke-linejoin="round"/>' +
-      '<path d="M' + f1(x + 3 * s) + ' ' + f1(y - h * 0.1) + ' C' + f1(x) + ' ' + f1(y - h * 0.35) + ' ' + f1(x - 12 * s) + ' ' + f1(y - h * 0.55) + ' ' + f1(x - 2 * s) + ' ' + f1(y - h * 0.85) + '" fill="none" stroke="#B0704A" stroke-width="' + f1(2.2 * s) + '" opacity=".6"/>';
-    for (var k = 0; k < 6; k++) out += inkLine('M' + f1(x - 6 * s + (k % 2) * 6 * s) + ' ' + f1(y - h * (0.08 + k * 0.13)) + ' q' + f1(3 * s) + ' ' + f1(-2 * s) + ' ' + f1(6 * s) + ' 0', 1 * s, 0.5);   // 거북등 껍질
-    out += inkLine('M' + f1(x - 8 * s) + ' ' + f1(y - h * 0.5) + ' Q' + f1(x - 30 * s) + ' ' + f1(y - h * 0.58) + ' ' + f1(x - 50 * s) + ' ' + f1(y - h * 0.56) + ' M' + f1(x - 4 * s) + ' ' + f1(y - h * 0.68) + ' Q' + f1(x + 22 * s) + ' ' + f1(y - h * 0.74) + ' ' + f1(x + 48 * s) + ' ' + f1(y - h * 0.7), 3.6 * s, 0.9);
-    [[-52, 0.6, 30], [46, 0.74, 32], [-6, 0.96, 38], [-34, 0.82, 26], [24, 0.9, 26], [8, 0.62, 22]].forEach(function (c, ci) {   // 잎 뭉치: 번진 바탕 + 아래 먹선 + 부채꼴 솔잎 붓질 다발
-      var cx = x + c[0] * s, cy = y - h * c[1], rw = c[2] * s, blob = [[-1, 0.12], [-0.82, -0.2], [-0.45, -0.38], [-0.05, -0.44], [0.4, -0.36], [0.82, -0.18], [1, 0.1], [0.55, 0.3], [0, 0.34], [-0.55, 0.3]];
-      out += '<path d="' + smooth(cx, cy + 3 * s, rw, blob) + '" fill="' + C.wood[0] + '"/><path d="' + smooth(cx - 2 * s, cy, rw * 0.94, blob) + '" fill="' + url('pine') + '"/>' +
-        inkLine('M' + f1(cx - rw) + ' ' + f1(cy + 4 * s) + ' Q' + f1(cx) + ' ' + f1(cy + rw * 0.55) + ' ' + f1(cx + rw) + ' ' + f1(cy + 4 * s), 1.3 * s, 0.6);
-      var nf = Math.max(4, Math.round(rw / (5.5 * s)));
+    var P = function (dx, k) { return f1(x + dx * s) + ' ' + f1(y - h * k); };   // 줄기: 밑동이 벌어지고 두 번 굽어 오르며 가늘어짐
+    var trunk = 'M' + P(-17, 0) + ' Q' + P(-9, 0.04) + ' ' + P(-9, 0.14) + ' C' + P(-4, 0.34) + ' ' + P(-26, 0.5) + ' ' + P(-14, 0.66) + ' C' + P(-6, 0.78) + ' ' + P(2, 0.86) + ' ' + P(-3, 0.95) +
+      ' L' + P(3, 0.94) + ' C' + P(7, 0.84) + ' ' + P(-1, 0.76) + ' ' + P(-6, 0.66) + ' C' + P(-16, 0.5) + ' ' + P(6, 0.34) + ' ' + P(8, 0.14) + ' Q' + P(9, 0.04) + ' ' + P(18, 0) + ' Z';
+    var spine = function (k) { var t = Math.min(1, k / 0.95); return x + s * (k < 0.14 ? 0 : k < 0.66 ? -0.5 - 10 * Math.sin((k - 0.14) / 0.52 * Math.PI) : -10 + (k - 0.66) * 28); };   // 줄기 가운데 x
+    var limbs = '', clumps = [[-58, 0.58, 36], [50, 0.72, 38], [-6, 0.97, 42], [-40, 0.8, 30], [26, 0.89, 32], [10, 0.6, 26]];
+    clumps.forEach(function (c) { var sx = spine(c[1] - 0.08), sy = y - h * (c[1] - 0.08), ex = x + c[0] * s * 0.8, ey = y - h * c[1] + 6 * s;   // 잎 뭉치마다 가지
+      limbs += '<path d="M' + f1(sx - 3 * s) + ' ' + f1(sy + 4 * s) + ' Q' + f1((sx + ex) / 2) + ' ' + f1(Math.min(sy, ey) - 10 * s) + ' ' + f1(ex) + ' ' + f1(ey) + ' Q' + f1((sx + ex) / 2) + ' ' + f1(Math.min(sy, ey) - 4 * s) + ' ' + f1(sx + 3 * s) + ' ' + f1(sy - 3 * s) + ' Z" fill="' + C.earth[0] + '" stroke="' + INK + '" stroke-width="' + f1(1 * s) + '" stroke-linejoin="round"/>'; });
+    out += limbs + '<path d="' + trunk + '" fill="' + url('bark') + '" stroke="' + INK + '" stroke-width="' + f1(1.7 * s) + '" stroke-linejoin="round"/>';
+    for (var k = 0.06; k < 0.9; k += 0.045) {   // 거북등 껍질: 어긋나게 쌓인 비늘 조각 + 오른쪽 그늘
+      var cx0 = spine(k), row = Math.round(k / 0.045) % 2, wd = (k < 0.14 ? 13 : 8 - k * 4) * s;
+      out += '<path d="M' + f1(cx0 - wd * 0.7 + row * 3 * s) + ' ' + f1(y - h * k) + ' l' + f1(wd * 0.5) + ' ' + f1(-2.2 * s) + ' l' + f1(wd * 0.45) + ' ' + f1(1.2 * s) + '" fill="none" stroke="' + INK + '" stroke-width="' + f1(0.9 * s) + '" stroke-linecap="round" opacity=".55"/>' +
+        '<path d="M' + f1(cx0 + wd * 0.35) + ' ' + f1(y - h * k) + ' l' + f1(wd * 0.45) + ' 0" stroke="' + INK + '" stroke-width="' + f1(3 * s) + '" stroke-linecap="round" opacity=".18"/>';
+    }
+    var blob = [[-1.15, 0.14], [-1, -0.06], [-0.78, -0.2], [-0.52, -0.16], [-0.32, -0.32], [-0.04, -0.26], [0.22, -0.36], [0.52, -0.22], [0.78, -0.26], [1.05, -0.06], [1.18, 0.12], [0.6, 0.22], [0, 0.2], [-0.6, 0.22]];
+    clumps.forEach(function (c, ci) {   // 잎 뭉치: 넓고 평평한 층(울퉁불퉁한 윗선) + 진한 아래 + 밝은 윗결 + 부채꼴 솔잎
+      var cx = x + c[0] * s, cy = y - h * c[1], rw = c[2] * s;
+      out += '<path d="' + smooth(cx, cy + 3 * s, rw, blob) + '" fill="' + C.wood[0] + '"/><path d="' + smooth(cx - 2 * s, cy, rw * 0.95, blob) + '" fill="' + url('pine') + '"/>' +
+        '<path d="' + smooth(cx - 3 * s, cy - rw * 0.08, rw * 0.72, blob) + '" fill="' + C.wood[3] + '" opacity=".22"/>' +
+        inkLine('M' + f1(cx - rw * 1.1) + ' ' + f1(cy + rw * 0.16) + ' Q' + f1(cx) + ' ' + f1(cy + rw * 0.34) + ' ' + f1(cx + rw * 1.12) + ' ' + f1(cy + rw * 0.14), 1.3 * s, 0.6);
+      var nf = Math.max(5, Math.round(rw / (5 * s)));
       for (var n = 0; n < nf; n++) {
-        var t = (n + 0.5) / nf, fx = cx + (t * 2 - 1) * rw * 0.82, fy = cy - rw * (0.3 - Math.abs(t - 0.5) * 0.4) + ((n * 7 + ci) % 3) * 2 * s, fan = '';
+        var t = (n + 0.5) / nf, fx = cx + (t * 2 - 1) * rw * 0.95, fy = cy - rw * (0.2 - Math.abs(t - 0.5) * 0.18) + ((n * 7 + ci) % 3) * 2.4 * s, fan = '';
         for (var q = -2; q <= 2; q++) { var an = -Math.PI / 2 + q * 0.42, L = (5.5 + (q % 2 ? 0 : 1.5)) * s; fan += 'M' + f1(fx) + ' ' + f1(fy) + ' l' + f1(Math.cos(an) * L) + ' ' + f1(Math.sin(an) * L) + ' '; }
         out += '<path d="' + fan + '" stroke="' + (n % 3 === 1 ? C.wood[3] : C.wood[0]) + '" stroke-width="' + f1(0.8 * s) + '" stroke-linecap="round" fill="none" opacity="' + (n % 3 === 1 ? 0.7 : 0.6) + '"/>';
       }
-      if (snow) out += '<path d="' + smooth(cx - 2 * s, cy - rw * 0.2, rw * 0.8, [[-1, 0.05], [-0.5, -0.2], [0.1, -0.26], [0.7, -0.15], [1, 0.05], [0, 0.12]]) + '" fill="#FBF9F4"/>';
+      if (snow) out += '<path d="' + smooth(cx - 2 * s, cy - rw * 0.02, rw * 0.95, [[-1.05, 0.02], [-0.8, -0.22], [-0.52, -0.18], [-0.32, -0.34], [-0.04, -0.28], [0.22, -0.38], [0.52, -0.24], [0.8, -0.28], [1.08, -0.02], [0.78, -0.1], [0.45, -0.06], [0.12, -0.15], [-0.22, -0.08], [-0.6, -0.11]]) + '" fill="#FBF9F4" opacity=".93"/>' +
+        inkLine('M' + f1(cx - rw * 0.55) + ' ' + f1(cy - rw * 0.11) + ' q' + f1(rw * 0.3) + ' ' + f1(rw * 0.06) + ' ' + f1(rw * 0.6) + ' ' + f1(-rw * 0.04), 0.7 * s, 0.25);   // 눈: 잎층 윗선을 따라 쌓인 한 줄
     });
-    for (var bk = 0; bk < 5; bk++) out += '<ellipse cx="' + f1(x - 4 * s + (bk % 2) * 5 * s) + '" cy="' + f1(y - h * (0.15 + bk * 0.15)) + '" rx="' + f1(3.2 * s) + '" ry="' + f1(1.6 * s) + '" fill="' + INK + '" opacity=".35"/>';   // 껍질 비늘
     return out;
   }
   function smooth(x, y, s, arr) {   // 꼭짓점 → 중점을 잇는 부드러운 닫힌 곡선(붓으로 그린 바위 윤곽)
@@ -491,9 +501,9 @@
     if (P.need == null) return '';
     var a = anchor(main), gy = isSky(main.stem) ? LAYOUT.day.y - 6 : main.y, e = P.need, ab = P.needAbsent, cls = 'mss-in' + (ab ? ' mss-far' : ''), out = '', tx = 600, ty = 120;
     if (e === 1) {
-      out = '<polygon class="mss-beam" points="' + (W - 46) + ',40 ' + f1(a[0] - 60) + ',' + f1(a[1] + 36) + ' ' + f1(a[0] + 60) + ',' + f1(a[1] + 36) + '" fill="' + C.fire[3] + '" filter="' + url('soft') + '"/>' +
-        '<ellipse class="mss-beam" cx="' + f1(a[0]) + '" cy="' + f1(a[1] + 20) + '" rx="80" ry="40" fill="' + url('glow') + '"/>' +
-        '<g class="mss-enter-tr">' + sun(W - 46, 40, 0.42 + 0.08 * P.bands[1], 'mss-spin') + '</g>'; tx = W - 80; ty = 118;
+      P.beamBack = '<polygon class="mss-beam" points="' + (W - 46) + ',40 ' + f1(a[0] - 60) + ',' + f1(a[1] + 36) + ' ' + f1(a[0] + 60) + ',' + f1(a[1] + 36) + '" fill="' + C.fire[3] + '" filter="' + url('soft') + '"/>' +
+        '<ellipse class="mss-beam" cx="' + f1(a[0]) + '" cy="' + f1(a[1] + 20) + '" rx="80" ry="40" fill="' + url('glow') + '"/>';   // 햇살 빛기둥은 주인공 뒤로(주인공을 덮어 흐리게 하지 않게)
+      out = '<g class="mss-enter-tr">' + sun(W - 46, 40, 0.42 + 0.08 * P.bands[1], 'mss-spin') + '</g>'; tx = W - 80; ty = 118;
     } else if (e === 4) {
       var wp = 'M' + (W + 10) + ' 206 C560 214 480 ' + f1(a[1] + 40) + ' ' + f1(a[0] + 40) + ' ' + f1(a[1] + 26);
       out = '<path d="' + wp + '" fill="none" stroke="' + INK + '" stroke-width="13" stroke-linecap="round" opacity=".38"/><path d="' + wp + '" fill="none" stroke="' + C.water[3] + '" stroke-width="10.4" stroke-linecap="round"/><path d="' + wp + '" fill="none" stroke="' + C.water[2] + '" stroke-width="4" stroke-linecap="round" opacity=".55" transform="translate(0 1.5)"/>' +
@@ -631,6 +641,7 @@
     var order = P.items.filter(function (x) { return !x.main; }).sort(function (a, b) { return a.y - b.y; }).concat([main]);
     var labels = ''; P.labBoxes = [];
     order.forEach(function (it) {
+      if (it.main) out += '<!--MSSBEAM--><g class="mss-rel mss-intro-f">' + R.svg + '</g>';   // 합·충 붓길은 주인공 뒤로 — 큰 주인공이 붓길 안개에 덮이지 않게
       var mv = R.moves[it.pos] || '', inner = glyph(it.stem, it.x, it.y, it.s, P.snow, it.main);
       if (SWAY[it.stem] && !mv) inner = '<g class="mss-sway">' + inner + '</g>';
       out += '<g class="mss-intro mss-i-' + it.pos + '">';
@@ -645,8 +656,8 @@
         '<text x="' + f1(lx0 + sq / 2) + '" y="' + f1(ly + sq * 0.74) + '" text-anchor="middle" font-size="' + (it.main ? 16 : 12) + '" font-weight="700" fill="#FFF6EA">' + STEM_HJ[it.stem] + '</text>' +
         '<text x="' + f1(lx0 + sq + 5) + '" y="' + f1(ly + sq * 0.72) + '" font-size="' + (it.main ? 13.5 : 11) + '" font-weight="700" fill="' + INK + '">' + esc(cap) + '</text></g>';
     });
-    out += '<g class="mss-rel mss-intro-f">' + R.svg + '</g>';
     out += '<g class="mss-fx">' + weather(P) + drift(P) + motes(P) + '</g>' + timeLight(P) + incoming(P, main) + '<g class="mss-labs">' + labels + '</g>';
+    out = out.replace('<!--MSSBEAM-->', P.beamBack || ''); P.beamBack = '';
     // 없는 오행: 점선 빈자리
     P.absent.forEach(function (e, i) {
       var x = 18 + i * 66, y = 336;
