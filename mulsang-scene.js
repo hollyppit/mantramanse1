@@ -17,7 +17,7 @@
   /* 4판 화풍(2026-12-03, 사용자 요청 '더 퀄리티 있게'): 한국 채색 수묵 산수화 한 가지로 통일.
      한지 바탕·석록·석청·주사·황토 광물 안료색, 먹선 윤곽·준법(바위 결 붓질), 아래로 갈수록 안개에 녹는 겹 봉우리(삼원법),
      봉우리 사이를 흐르는 운무 띠, 붉은 해·흰 달, 청사초롱, 낙관(붉은 도장) 이름표, 합은 기운 띠(흐르는 빛), 충은 먹 튐. */
-  var VERSION = 'mulsang-scene-20261203-4';
+  var VERSION = 'mulsang-scene-20261203-5';
   var MM = G.MantraMulsang || (typeof require === 'function' ? (function () { try { return require('./mulsang.js'); } catch (e) { return null; } })() : null);
   var W = 640, H = 360, HZ = 196;
   var EL_KO = ['목', '화', '토', '금', '수'], EL_HJ = ['木', '火', '土', '金', '水'];
@@ -33,7 +33,9 @@
     { top: '#D7E3D6', bot: '#F5EDDA', ridge: ['#B7C7BA', '#87A391', '#557A62'], g1: '#E3E3C6', g2: '#BFCB9E', mote: '#FFF8E0', name: '봄' },
     { top: '#C9DEDD', bot: '#F6EBD3', ridge: ['#A9C1BA', '#759A87', '#456B53'], g1: '#D6DEB8', g2: '#A7BC8A', mote: '#FFFFF4', name: '여름' },
     { top: '#E3D8C2', bot: '#F4E4C6', ridge: ['#CBBCA2', '#A68F70', '#7A6446'], g1: '#E6D5AC', g2: '#C9AC78', mote: '#FFE8B8', name: '가을' },
-    { top: '#D3D9DC', bot: '#F3F0E8', ridge: ['#C0C6CA', '#959FA6', '#67727A'], g1: '#F3F1EA', g2: '#DCD9CF', mote: '#FFFFFF', name: '겨울' }];
+    { top: '#B9C6D0', bot: '#F1F0EA', ridge: ['#A9B5BF', '#6F7F8C', '#3A4854'], g1: '#F6F5F0', g2: '#D5D6D2', mote: '#FFFFFF', name: '겨울' }];   // 겨울: 먹빛 짙은 산 몸 + 흰 눈 → 대비로 읽히게
+  // 밤: 하늘만 남색으로 깊게, 땅·사물은 옅은 한 겹만(주인공이 묻히지 않게)
+  var NIGHT = { top: '#141D33', bot: '#3B4865', mist: '#A9B6CE', veil: '#1C2742' };
   var LAYOUT = { year: { x: 92, y: 222, s: 0.46 }, month: { x: 208, y: 212, s: 0.52 }, day: { x: 330, y: 306, s: 1 }, hour: { x: 542, y: 270, s: 0.64 } };
   var SKY_Y = { year: 74, month: 56, day: 82, hour: 70 };
   var U = 'a';   // 지금 그리는 장면의 고유 접미사(그라데이션 id 충돌 방지)
@@ -66,7 +68,8 @@
       '<filter id="' + id('wash') + '" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="1.6"/></filter>' +
       '<linearGradient id="' + id('dawn') + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6A7FB8" stop-opacity=".25"/><stop offset="1" stop-color="#F7B7A3" stop-opacity=".45"/></linearGradient>' +
       '<linearGradient id="' + id('dusk') + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5C4A8A" stop-opacity=".28"/><stop offset=".55" stop-color="#F59E6B" stop-opacity=".32"/><stop offset="1" stop-color="#7A3E2A" stop-opacity=".18"/></linearGradient>' +
-      rg('glow', C.fire[3], 0.85) + rg('glowW', '#FFFFFF', 0.9) + rg('mote', S.mote, 1) +
+      '<linearGradient id="' + id('night') + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + NIGHT.top + '" stop-opacity=".94"/><stop offset=".7" stop-color="' + NIGHT.bot + '" stop-opacity=".78"/><stop offset="1" stop-color="' + NIGHT.bot + '" stop-opacity=".45"/></linearGradient>' +
+      rg('glow', C.fire[3], 0.85) + rg('glowW', '#FFFFFF', 0.9) + rg('mote', S.mote, 1) + rg('moonlit', '#EEF2FA', 0.55) +
       '<radialGradient id="' + id('vig') + '" cx=".5" cy=".45" r=".78"><stop offset=".6" stop-color="#5A4428" stop-opacity="0"/><stop offset="1" stop-color="#5A4428" stop-opacity=".34"/></radialGradient>' +
       '<filter id="' + id('soft') + '" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="3"/></filter>' +
       '<filter id="' + id('far') + '" x="-5%" y="-20%" width="110%" height="140%"><feGaussianBlur stdDeviation=".9"/></filter>' +
@@ -265,6 +268,18 @@
     if (cun) L.pts.forEach(function (p, i) { if (i % 3 || L.base - p[1] < 14) return; var hh = L.base - p[1]; out += inkLine('M' + p[0] + ' ' + f1(p[1] + 3) + ' q' + (i % 2 ? -3 : 3) + ' ' + f1(hh * 0.2) + ' ' + (i % 2 ? -1 : 1) + ' ' + f1(Math.min(26, hh * 0.45)), 1, cun); });
     return out;
   }
+  function snowCaps(L, minH) {   // 겨울 봉우리 머리의 흰 눈: 꼭대기 능선을 따라가다 아래로 톱니처럼 끊김
+    var p = L.pts, out = '';
+    for (var i = 4; i < p.length - 4; i++) {
+      var hh = L.base - p[i][1]; if (hh < minH) continue;
+      if (!(p[i][1] <= p[i - 1][1] && p[i][1] < p[i + 1][1] && p[i][1] <= p[i - 3][1] && p[i][1] <= p[i + 3][1])) continue;
+      var k = Math.max(2, Math.min(5, Math.round(hh / 14), i, p.length - 1 - i)), d = 'M' + p[i - k][0] + ' ' + f1(p[i - k][1]);
+      for (var j = i - k + 1; j <= i + k; j++) d += ' L' + p[j][0] + ' ' + f1(p[j][1]);
+      for (j = i + k; j >= i - k; j--) { var dip = hh * (0.18 + 0.14 * (1 - Math.abs(j - i) / k)) * (j % 2 ? 1 : 0.62); d += ' L' + p[j][0] + ' ' + f1(Math.min(p[j][1] + dip, L.base)); }
+      out += '<path d="' + d + ' Z" fill="#FBFAF6" opacity=".92"/>';
+    }
+    return out;
+  }
   // 원근 강: 지평선에서 좁게 시작해 앞으로 오며 넓어지는 띠
   function riverShape(P) {
     var R = P.R[4], mainRiver = P.mainSt === 8;
@@ -286,26 +301,28 @@
   function background(P) {
     var S = SEASON[P.seasonKey], out = '', R = P.R, b = P.bands, rnd = P.rnd;
     out += '<rect width="' + W + '" height="' + H + '" fill="' + PAPER + '"/><rect width="' + W + '" height="' + (HZ + 30) + '" fill="' + url('sky') + '"/>';
-    if (R[1] === 0) out += '<rect width="' + W + '" height="' + HZ + '" fill="#8A8A84" opacity=".14"/>';   // 불이 없으면 볕이 약한 흐린 하늘
+    var night = P.tod === 'night', mistC = night ? NIGHT.mist : '#FFFDF7', mistK = night ? 0.6 : 1;
+    if (R[1] === 0 && !night) out += '<rect width="' + W + '" height="' + HZ + '" fill="#8A8A84" opacity=".14"/>';
+    if (night) out += nightSky(P);   // 불이 없으면 볕이 약한 흐린 하늘
     // 화: 하늘의 붉은 해(주인공이 丙이면 주인공이, 용신이 화면 들어오는 해가 대신) — 먼 봉우리 뒤로 걸린다
     var hourSky = P.items.some(function (x) { return x.pos === 'hour' && isSky(x.stem); });
     if (R[1] > 0 && P.mainSt !== 2 && P.need !== 1 && P.tod !== 'night') out += '<g class="mss-bg-sun">' + sun(hourSky ? 360 : 440, 70, 0.3 + 0.1 * b[1], 'mss-spin') + '</g>';
     var sunAt = P.mainSt === 2 ? [330, 82] : P.need === 1 ? [W - 46, 40] : R[1] > 0 ? [hourSky ? 360 : 440, 70] : null;
     if (sunAt && P.tod !== 'night') for (var gr = 0; gr < 3; gr++) { var ang = 1.75 + gr * 0.32 - (sunAt[0] - 320) / 900, L2 = 420; out += '<polygon class="mss-ray mss-d' + gr + '" points="' + sunAt[0] + ',' + sunAt[1] + ' ' + f1(sunAt[0] + Math.cos(ang - 0.05) * L2) + ',' + f1(sunAt[1] + Math.sin(ang - 0.05) * L2) + ' ' + f1(sunAt[0] + Math.cos(ang + 0.05) * L2) + ',' + f1(sunAt[1] + Math.sin(ang + 0.05) * L2) + '" fill="#FFF3D6" opacity=".2"/>'; }
     // 하늘 운무(가로로 길게 흐르는 구름 띠)
-    for (var k = 0; k < 3; k++) { var cx = 70 + k * 210 + rnd() * 50, cy = 26 + rnd() * 40; out += '<g class="mss-drift mss-d' + k + '" opacity=".8"><ellipse cx="' + f1(cx) + '" cy="' + f1(cy) + '" rx="' + f1(70 + rnd() * 30) + '" ry="6" fill="#FFFDF7" filter="' + url('soft') + '"/><ellipse cx="' + f1(cx + 26) + '" cy="' + f1(cy - 5) + '" rx="30" ry="5" fill="#FFFDF7" filter="' + url('soft') + '"/></g>'; }
+    for (var k = 0; k < 3; k++) { var cx = 70 + k * 210 + rnd() * 50, cy = 26 + rnd() * 40; out += '<g class="mss-drift mss-d' + k + '" opacity="' + (night ? 0.45 : 0.8) + '"><ellipse cx="' + f1(cx) + '" cy="' + f1(cy) + '" rx="' + f1(70 + rnd() * 30) + '" ry="6" fill="' + mistC + '" filter="' + url('soft') + '"/><ellipse cx="' + f1(cx + 26) + '" cy="' + f1(cy - 5) + '" rx="30" ry="5" fill="' + mistC + '" filter="' + url('soft') + '"/></g>'; }
     // 토: 겹 봉우리(삼원법) — 흙이 많을수록 높고 험하게. 먼 겹은 흐리고 옅게, 가까운 겹은 먹이 진하게
     var hm = Math.min(120, 58 + R[2] * 1.1);
     var L0 = peakLayer(rnd, HZ - 6, hm, 6, false), L1 = peakLayer(rnd, HZ + 12, hm * 0.62, 5, false), L2 = peakLayer(rnd, HZ + 34, 34 + R[2] * 0.4, 4, true);
-    out += '<g filter="' + url('far') + '" opacity=".85">' + peaksSvg(L0, 0, S.ridge[0], 0.18, 0) + (P.snow ? '<path d="' + L0.fill + '" fill="#FFFFFF" opacity=".25"/>' : '') + '</g>';
-    out += '<ellipse class="mss-mist" cx="' + (W / 2) + '" cy="' + (HZ - 14) + '" rx="' + (W * 0.62) + '" ry="12" fill="#FFFDF7" opacity=".75" filter="' + url('blur') + '"/>';
-    out += '<g filter="' + url('brush') + '">' + peaksSvg(L1, 1, S.ridge[1], 0.32, 0.16) + '</g>';
+    out += '<g filter="' + url('far') + '" opacity=".85">' + peaksSvg(L0, 0, S.ridge[0], 0.18, 0) + (P.snow ? snowCaps(L0, 26) : '') + '</g>';
+    out += '<ellipse class="mss-mist" cx="' + (W / 2) + '" cy="' + (HZ - 14) + '" rx="' + (W * 0.62) + '" ry="12" fill="' + mistC + '" opacity="' + f1(0.75 * mistK) + '" filter="' + url('blur') + '"/>';
+    out += '<g filter="' + url('brush') + '">' + peaksSvg(L1, 1, S.ridge[1], 0.32, 0.16) + (P.snow ? snowCaps(L1, 18) : '') + '</g>';
     L1.pts.forEach(function (p, i) { if (i % 4 !== 1 || L1.base - p[1] < 10) return; out += '<ellipse cx="' + p[0] + '" cy="' + f1(p[1] + 2) + '" rx="3.4" ry="1.6" fill="' + INK + '" opacity=".38"/><ellipse cx="' + (p[0] + 4) + '" cy="' + f1(p[1] + 5) + '" rx="2.6" ry="1.3" fill="' + INK + '" opacity=".3"/>'; });   // 능선 위 먹점 숲(점경)
-    out += '<ellipse class="mss-mist mss-d2" cx="' + (W / 2) + '" cy="' + (HZ + 10) + '" rx="' + (W * 0.7) + '" ry="12" fill="#FFFDF7" opacity=".7" filter="' + url('blur') + '"/>';
+    out += '<ellipse class="mss-mist mss-d2" cx="' + (W / 2) + '" cy="' + (HZ + 10) + '" rx="' + (W * 0.7) + '" ry="12" fill="' + mistC + '" opacity="' + f1(0.7 * mistK) + '" filter="' + url('blur') + '"/>';
     // 땅: 한지 위 옅은 채색 + 마른 붓 결
-    out += '<path d="M0 ' + (HZ + 14) + ' Q160 ' + (HZ + 8) + ' 320 ' + (HZ + 14) + ' T640 ' + (HZ + 12) + ' L640 ' + H + ' L0 ' + H + ' Z" fill="' + url('ground') + '"/>';
+    out += '<path d="M0 ' + (HZ + 14) + ' Q160 ' + (HZ + 8) + ' 320 ' + (HZ + 14) + ' T640 ' + (HZ + 12) + ' L640 ' + H + ' L0 ' + H + ' Z" fill="' + url('ground') + '"/>' + (P.tb === 'C' ? '<path d="M0 ' + (HZ + 14) + ' Q160 ' + (HZ + 8) + ' 320 ' + (HZ + 14) + ' T640 ' + (HZ + 12) + ' L640 ' + H + ' L0 ' + H + ' Z" fill="#FFFFFF" opacity=".4"/>' : '');
     for (var g = 0; g < 9; g++) { var wy = HZ + 34 + g * 15 + rnd() * 8, wx = rnd() * 420; out += '<path d="M' + f1(wx) + ' ' + f1(wy) + ' q' + f1(80 + rnd() * 60) + ' ' + f1(-3) + ' ' + f1(180 + rnd() * 80) + ' 1" fill="none" stroke="' + INK + '" stroke-width="' + f1(4 + rnd() * 5) + '" stroke-linecap="round" opacity=".05" filter="' + url('wash') + '"/>'; }
-    out += '<g filter="' + url('brush') + '">' + peaksSvg(L2, 2, S.ridge[2], 0.5, 0.3) + '</g>';
+    out += '<g filter="' + url('brush') + '">' + peaksSvg(L2, 2, S.ridge[2], 0.5, 0.3) + (P.snow ? snowCaps(L2, 14) : '') + '</g>';
     for (var gt = 0; gt < 22; gt++) { var gx = rnd() * W, gy = HZ + 40 + rnd() * 124; out += inkLine('M' + f1(gx) + ' ' + f1(gy) + ' q-1 -4 -3 -7 M' + f1(gx + 3) + ' ' + f1(gy) + ' q0 -5 1 -9 M' + f1(gx + 6) + ' ' + f1(gy) + ' q2 -3 4 -5', 1, P.seasonKey === 3 ? 0.22 : 0.3); }
     // 목: 지평선 숲(그루 수·크기 = 목 비율)
     var nT = [0, 2, 4, 7, 11][b[0]];
@@ -316,7 +333,7 @@
       out += '<g class="mss-river"><path d="' + rv.poly + '" fill="' + url('water') + '" opacity=".92"/>' + inkLine(rv.banks, 1.3, 0.4) +
         '<path class="mss-flow" d="' + rv.line + '" fill="none" stroke="#FFFFFF" stroke-width="' + f1(Math.max(1.4, rv.w1 * 0.05)) + '" stroke-dasharray="6 30" stroke-linecap="round" opacity=".7"/>' +
         '<path class="mss-flow mss-d2" d="' + rv.line + '" fill="none" stroke="' + INK + '" stroke-width="1" stroke-dasharray="8 34" stroke-linecap="round" opacity=".3" transform="translate(' + f1(rv.w1 * 0.16) + ' 2)"/>';
-      if (P.tb === 'C') out += '<path d="' + rv.poly + '" fill="#F3F7FA" opacity="' + (P.mainSt === 8 ? 0.25 : 0.55) + '"/>';   // 얼음
+      if (P.tb === 'C') out += '<path d="' + rv.poly + '" fill="#F3F7FA" opacity="' + (P.mainSt === 8 ? 0.16 : 0.38) + '"/>';   // 얼음(물빛이 비치게 옅게)
       out += '</g>';
     }
     // 금: 바위(수 = 금 비율)
@@ -325,6 +342,7 @@
     // 앞 언덕(양 모서리, 그림의 틀이 되는 짙은 먹 언덕)
     out += '<g filter="' + url('brush') + '" opacity=".78"><path d="M-10 ' + H + ' L-10 318 C30 306 90 312 140 ' + (H - 8) + ' L150 ' + H + ' Z" fill="' + url('fgL') + '"/><path d="M' + (W + 10) + ' ' + H + ' L' + (W + 10) + ' 324 C' + (W - 40) + ' 314 ' + (W - 100) + ' 322 ' + (W - 150) + ' ' + H + ' Z" fill="' + url('fgL') + '"/>' +
       inkLine('M-10 318 C30 306 90 312 140 ' + (H - 8), 1.8, 0.55) + inkLine('M' + (W + 10) + ' 324 C' + (W - 40) + ' 314 ' + (W - 100) + ' 322 ' + (W - 150) + ' ' + H, 1.8, 0.55) + '</g>';
+    if (night) { var mn = P.items.filter(function (x) { return x.main; })[0]; if (mn && !isSky(mn.stem)) out += '<ellipse cx="' + mn.x + '" cy="' + f1(mn.y - 46 * mn.s) + '" rx="' + f1(150 * mn.s) + '" ry="' + f1(92 * mn.s) + '" fill="' + url('moonlit') + '"/>'; }   // 달빛이 주인공을 비춤
     return out;
   }
   // ── 조후: 날씨 ──
@@ -332,8 +350,7 @@
     var out = '', i;
     if (P.tb === 'C' || P.tb === 'c') {
       var n = P.tb === 'C' ? 16 : 7;
-      if (P.tb === 'C') out += '<rect y="' + HZ + '" width="' + W + '" height="' + (H - HZ) + '" fill="#FFFFFF" opacity=".3"/>';
-      for (i = 0; i < n; i++) out += '<circle class="mss-snow mss-d' + (i % 4) + '" cx="' + f1(20 + (i * 47) % 610) + '" cy="' + f1(10 + (i * 29) % 60) + '" r="' + (i % 3 ? 1.8 : 2.8) + '" fill="#FFFFFF" opacity=".95"/>';
+            for (i = 0; i < n; i++) out += '<circle class="mss-snow mss-d' + (i % 4) + '" cx="' + f1(20 + (i * 47) % 610) + '" cy="' + f1(10 + (i * 29) % 60) + '" r="' + (i % 3 ? 1.8 : 2.8) + '" fill="#FFFFFF" opacity=".95"/>';
     }
     if (P.tb === 'H' || P.tb === 'h') {
       out += '<rect width="' + W + '" height="' + H + '" fill="' + C.fire[3] + '" opacity="' + (P.tb === 'H' ? 0.12 : 0.06) + '"/>';
@@ -343,14 +360,16 @@
     if (P.hb === 'D' || P.hb === 'd') { for (i = 0; i < (P.hb === 'D' ? 5 : 2); i++) { var cx = 70 + i * 120, cy = 324 + (i % 2) * 16; out += '<path d="M' + cx + ' ' + cy + ' l12 -6 l8 8 l14 -4 l6 6 M' + (cx + 20) + ' ' + (cy + 2) + ' l4 9" fill="none" stroke="' + C.earth[1] + '" stroke-width="1.4" opacity=".55"/>'; } }
     return out;
   }
+  function nightSky(P) {   // 밤하늘(남색 → 지평선 쪽 옅게) + 흰 보름달 + 별 — 산 뒤에 그려 능선이 밤하늘에 또렷하게 선다
+    var out = '<rect width="' + W + '" height="' + (HZ + 30) + '" fill="' + url('night') + '"/>';
+    if (P.mainSt !== 2) out += '<circle cx="286" cy="38" r="' + (34 + 9 * P.bands[1]) + '" fill="' + url('glowW') + '" opacity=".5"/>' + (P.R[1] > 0 ? '<circle class="mss-glow" cx="286" cy="38" r="' + (20 + 4 * P.bands[1]) + '" fill="none" stroke="' + C.fire[3] + '" stroke-width="' + (1 + P.bands[1] * 0.6) + '" opacity=".55"/>' : '') + '<circle cx="286" cy="38" r="15" fill="#FBF6E6"/><circle cx="281" cy="35" r="3.2" fill="#D9D2BE" opacity=".6"/><circle cx="291" cy="42" r="2.2" fill="#D9D2BE" opacity=".5"/>' +
+      '<ellipse class="mss-drift" cx="300" cy="44" rx="46" ry="4" fill="#C9CEDA" opacity=".55" filter="' + url('soft') + '"/>';   // 흰 보름달과 그 앞을 지나는 구름 띠
+    for (var i = 0; i < 18; i++) out += '<g class="mss-twinkle mss-d' + (i % 4) + '">' + spark(f1(130 + (i * 53) % 480), f1(14 + (i * 37) % 120), i % 3 ? 2.6 : 4) + '</g>';
+    return out;
+  }
   function timeLight(P) {   // 시지가 정하는 하루의 빛 — 원국 판정과 무관한 분위기
     var out = '';
-    if (P.tod === 'night') {
-      out += '<rect width="' + W + '" height="' + (HZ + 24) + '" fill="#1C2742" opacity=".5"/><rect y="' + (HZ + 24) + '" width="' + W + '" height="' + (H - HZ - 24) + '" fill="#1C2742" opacity=".34"/>';
-      if (P.mainSt !== 2) out += '<circle cx="286" cy="38" r="' + (34 + 9 * P.bands[1]) + '" fill="' + url('glowW') + '" opacity=".5"/>' + (P.R[1] > 0 ? '<circle class="mss-glow" cx="286" cy="38" r="' + (20 + 4 * P.bands[1]) + '" fill="none" stroke="' + C.fire[3] + '" stroke-width="' + (1 + P.bands[1] * 0.6) + '" opacity=".55"/>' : '') + '<circle cx="286" cy="38" r="15" fill="#FBF6E6"/><circle cx="281" cy="35" r="3.2" fill="#D9D2BE" opacity=".6"/><circle cx="291" cy="42" r="2.2" fill="#D9D2BE" opacity=".5"/>' +
-        '<ellipse class="mss-drift" cx="300" cy="44" rx="46" ry="4" fill="#C9CEDA" opacity=".55" filter="' + url('soft') + '"/>';   // 흰 보름달과 그 앞을 지나는 구름 띠
-      for (var i = 0; i < 18; i++) out += '<g class="mss-twinkle mss-d' + (i % 4) + '">' + spark(f1(130 + (i * 53) % 480), f1(14 + (i * 37) % 120), i % 3 ? 2.6 : 4) + '</g>';
-    }
+    if (P.tod === 'night') out += '<rect width="' + W + '" height="' + H + '" fill="' + NIGHT.veil + '" opacity=".12"/><rect y="' + (HZ + 24) + '" width="' + W + '" height="' + (H - HZ - 24) + '" fill="' + NIGHT.veil + '" opacity="' + (P.snow ? 0.24 : 0.14) + '"/>';
     else if (P.tod === 'dawn') out += '<rect width="' + W + '" height="' + (HZ + 20) + '" fill="' + url('dawn') + '"/>';
     else if (P.tod === 'dusk') out += '<rect width="' + W + '" height="' + H + '" fill="' + url('dusk') + '"/>';
     return out;
