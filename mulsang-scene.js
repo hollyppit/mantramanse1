@@ -17,7 +17,7 @@
   /* 4판 화풍(2026-12-03, 사용자 요청 '더 퀄리티 있게'): 한국 채색 수묵 산수화 한 가지로 통일.
      한지 바탕·석록·석청·주사·황토 광물 안료색, 먹선 윤곽·준법(바위 결 붓질), 아래로 갈수록 안개에 녹는 겹 봉우리(삼원법),
      봉우리 사이를 흐르는 운무 띠, 붉은 해·흰 달, 청사초롱, 낙관(붉은 도장) 이름표, 합은 기운 띠(흐르는 빛), 충은 먹 튐. */
-  var VERSION = 'mulsang-scene-20261203-16';
+  var VERSION = 'mulsang-scene-20261203-17';
   var MM = G.MantraMulsang || (typeof require === 'function' ? (function () { try { return require('./mulsang.js'); } catch (e) { return null; } })() : null);
   var W = 640, H = 360, HZ = 196;
   var EL_KO = ['목', '화', '토', '금', '수'], EL_HJ = ['木', '火', '土', '金', '水'];
@@ -209,7 +209,8 @@
     }
     if (snow) out += '<path d="M' + P_([-0.2, 0.76]) + ' C' + P_([-0.12, 0.88]) + ' ' + P_([-0.06, 1]) + ' ' + P_([0, 1]) + ' C' + P_([0.06, 1]) + ' ' + P_([0.1, 0.9]) + ' ' + P_([0.16, 0.82]) + ' L' + P_([0.06, 0.84]) + ' L' + P_([0, 0.78]) + ' L' + P_([-0.08, 0.82]) + ' Z" fill="#FBF9F4"/>';
     [[-0.62, 0.24], [-0.5, 0.14], [-0.3, 0.52], [0.55, 0.16], [0.68, 0.08], [0.26, 0.62]].forEach(function (q) { out += pine(x + q[0] * w, y - q[1] * h, 0.1 * s, snow, true); });
-    out += '<ellipse class="mss-mist" cx="' + f1(x) + '" cy="' + f1(y - h * 0.34) + '" rx="' + f1(w * 0.75) + '" ry="' + f1(10 * s) + '" fill="#FFFDF7" opacity=".6" filter="' + url('soft') + '"/>';
+    out += '<ellipse class="mss-mist" cx="' + f1(x - w * 0.5) + '" cy="' + f1(y - h * 0.3) + '" rx="' + f1(w * 0.38) + '" ry="' + f1(9 * s) + '" fill="#FFFDF7" opacity=".55" filter="' + url('soft') + '"/>' +   // 산허리 운무: 끊긴 두 자락(가운데 봉우리는 또렷이)
+      '<ellipse class="mss-mist mss-d2" cx="' + f1(x + w * 0.58) + '" cy="' + f1(y - h * 0.42) + '" rx="' + f1(w * 0.3) + '" ry="' + f1(8 * s) + '" fill="#FFFDF7" opacity=".5" filter="' + url('soft') + '"/>';
     return out + '<ellipse cx="' + f1(x) + '" cy="' + f1(y - 4 * s) + '" rx="' + f1(w * 1.05) + '" ry="' + f1(14 * s) + '" fill="#FFFDF7" opacity=".55" filter="' + url('soft') + '"/>';
   }
   function field(x, y, s) {   // 己 다랭이 논: 비탈을 따라 굽이치는 논배미(위 면) + 흙 두렁(앞 벽) — 계절 따라 물 댄 논·푸른 벼·누런 벼·눈 덮인 논
@@ -455,7 +456,17 @@
       out += '<rect width="' + W + '" height="' + H + '" fill="' + C.fire[3] + '" opacity="' + (P.tb === 'H' ? 0.12 : 0.06) + '"/>';
       for (i = 0; i < (P.tb === 'H' ? 6 : 3); i++) { var hx = 60 + i * 100; out += '<path class="mss-heat mss-d' + (i % 3) + '" d="M' + hx + ' ' + (HZ + 30) + ' q8 -10 0 -20 t0 -20 t0 -20" fill="none" stroke="' + C.fire[3] + '" stroke-width="2" opacity=".5"/>'; }
     }
-    if (P.hb === 'W' || P.hb === 'w') { out += '<ellipse class="mss-mist" cx="' + (W / 2) + '" cy="' + (HZ - 4) + '" rx="' + (W * 0.7) + '" ry="22" fill="#FFFFFF" opacity="' + (P.hb === 'W' ? 0.6 : 0.38) + '" filter="' + url('blur') + '"/>'; if (P.hb === 'W') out += '<ellipse class="mss-mist mss-d2" cx="' + (W / 2) + '" cy="' + (HZ + 56) + '" rx="' + (W * 0.6) + '" ry="16" fill="#FFFFFF" opacity=".45" filter="' + url('blur') + '"/>'; }
+    if (P.hb === 'W' || P.hb === 'w') {   // 젖은 원국: 끊어진 안개 자락 여러 개(주인공 몸통은 비켜 감 — 가로 줄무늬처럼 덮지 않게)
+      var mn = P.items.filter(function (q) { return q.main; })[0], mx = mn ? mn.x : W / 2, half = mn ? 70 * mn.s + 40 : 0, wisps = P.hb === 'W' ? [[HZ - 4, 0.55], [HZ + 56, 0.42], [HZ + 24, 0.3]] : [[HZ - 4, 0.36]];
+      wisps.forEach(function (wq, wi) {
+        for (var j = 0; j < 4; j++) {
+          var cx = 40 + j * 175 + ((wi * 61 + j * 37) % 50), rx = 60 + ((wi * 13 + j * 29) % 40);
+          if (Math.abs(cx - mx) < half + rx * 0.5) cx = cx < mx ? mx - half - rx * 0.5 : mx + half + rx * 0.5;   // 주인공 앞은 비움
+          if (cx < -40 || cx > W + 40) continue;
+          out += '<ellipse class="mss-mist' + (wi ? ' mss-d2' : '') + '" cx="' + f1(cx) + '" cy="' + (wq[0] + (j % 2) * 6) + '" rx="' + rx + '" ry="' + (wi === 1 ? 12 : 16) + '" fill="#FFFFFF" opacity="' + wq[1] + '" filter="' + url('blur') + '"/>';
+        }
+      });
+    }
     if (P.hb === 'D' || P.hb === 'd') { for (i = 0; i < (P.hb === 'D' ? 5 : 2); i++) { var cx = 70 + i * 120, cy = 324 + (i % 2) * 16; out += '<path d="M' + cx + ' ' + cy + ' l12 -6 l8 8 l14 -4 l6 6 M' + (cx + 20) + ' ' + (cy + 2) + ' l4 9" fill="none" stroke="' + C.earth[1] + '" stroke-width="1.4" opacity=".55"/>'; } }
     return out;
   }
