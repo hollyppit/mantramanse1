@@ -12,7 +12,7 @@
  *         단, 역풍인데 들어오는 기운이 나의 용신·희신 묶음이면 '과다'로 보지 않고 나의 원칙을 다시 붙잡게 한다.
  *  · 문안: 원칙 제목·본문은 사용자 승인 문안(2026-11-28).
  *  · 2026-12-01 사용자 요청: 원칙마다 명리 근거를 함께 보인다 — '인성(받은 은혜 잊지 않기)'처럼 십성 이름 + 그 십성의 뜻(BASIS) 한 줄.
- *  · 2026-12-04 사용자 요청: 상세풀이 카드에서 생활 습관 제목·본문('마음을 속이지 않기' 등)을 빼고 십성·명리 근거·명리 개운 설명(MYEONGRI)만 보인다. P 문안은 자료로만 남긴다.
+ *  · 2026-12-04 사용자 요청: 상세풀이 카드에서 습관 제목('마음을 속이지 않기' 등)은 빼고, 십성·명리 근거·명리 개운 설명(MYEONGRI)에 생활 실천 문장(P.body '생활에서는'·P.hard '운이 막힐 때')을 섞어 보인다.
  *  브라우저: window.MantraGaewoon · Node: module.exports
  */
 (function (root) {
@@ -114,7 +114,8 @@
     '.gw5 .gw-badge{display:inline-block;font-size:.74rem;padding:1px 7px;border-radius:999px;margin-left:6px;vertical-align:1px;background:rgba(155,59,42,.12)}' +
     '.gw5 .gw-p.is-hard p.hard{font-weight:600}' +
     '.gw5 .gw-p h4 .gw-g{display:inline-block;margin-right:6px;padding:1px 8px;border-radius:6px;font-size:.8rem;font-weight:800;background:rgba(155,59,42,.12);color:#8A2A1F;vertical-align:1px}' +
-    '.gw5 .gw-p .gw-basis{margin:0 0 6px;font-size:.84rem;opacity:.78}';
+    '.gw5 .gw-p .gw-basis{margin:0 0 6px;font-size:.84rem;opacity:.78}' +
+    '.gw5 .gw-p p.gw-life{background:rgba(213,185,127,.1);border-radius:8px;padding:6px 10px}.gw5 .gw-p p.gw-life b{display:block;font-size:.78rem;opacity:.75;margin-bottom:2px}';
   function html(o, opt) {
     if (!o || !o.life) return '';
     opt = opt || {};
@@ -123,13 +124,16 @@
     var hi = '<div class="gw-hi"><p><b class="k">나의 원칙</b>' + esc(o.life.line) + '</p>' +
       (o.daeun ? '<p><b class="k">이번 대운' + (o.daeun.gz ? ' ' + esc(o.daeun.gz) : '') + '</b>' + esc(o.daeun.line) + '</p>' : '') +
       (o.seun ? '<p><b class="k">' + o.year + '년' + (o.seun.gz ? ' ' + esc(o.seun.gz) : '') + '</b>' + esc(o.seun.line) + '</p>' : '') + '</div>';
+    var hardG = {}; [o.daeun, o.seun].forEach(function (x) { if (x && x.wind === 'care') hardG[x.g] = 1; });
     var list = [0, 1, 2, 3, 4].map(function (g) {   // 십성 상생 순서(비겁→식상→재성→관성→인성)
-      var badges = (on[g] || []).map(function (t) { return '<span class="gw-badge">' + esc(t) + '</span>'; }).join(''), sp = BASIS[g].split(' — ');
-      return '<div class="gw-p' + (on[g] ? ' is-on' : '') + '"><h4><span class="gw-g">' + GROUP_K[g] + '</span>' + esc(sp[0]) + badges + '</h4>' +
-        '<p class="gw-basis">명리 근거 · ' + esc(sp[1] || '') + '</p>' + MYEONGRI[g].map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '</div>';
+      var badges = (on[g] || []).map(function (t) { return '<span class="gw-badge">' + esc(t) + '</span>'; }).join(''), sp = BASIS[g].split(' — '), p = BY_G[g], hard = p.hard && hardG[g];
+      return '<div class="gw-p' + (on[g] ? ' is-on' : '') + (hard ? ' is-hard' : '') + '"><h4><span class="gw-g">' + GROUP_K[g] + '</span>' + esc(sp[0]) + badges + '</h4>' +
+        '<p class="gw-basis">명리 근거 · ' + esc(sp[1] || '') + '</p>' + '<p>' + esc(MYEONGRI[g][0]) + '</p>' +
+        p.body.map(function (t) { return '<p class="gw-life"><b>생활에서는</b>' + esc(t) + '</p>'; }).join('') + '<p>' + esc(MYEONGRI[g][1]) + '</p>' +
+        (p.hard ? '<p class="gw-life hard"><b>운이 막힐 때</b>' + esc(p.hard) + '</p>' : '') + '</div>';   // 2026-12-04 사용자: 명리 설명과 생활 실천 문장을 섞어서
     }).join('');
     return '<style>' + CSS + '</style><section class="dp-embed dp gw5"><div class="cap">만트라 개운 5계</div>' +
-      '<p class="lead">명리학에서는 십성 다섯 묶음의 기운을 살리거나 덜어 내는 것으로 운을 열어요. 다섯 묶음이 서로 낳고 누르는 짜임을 따라 정리했고, 그중 지금 당신이 특히 붙잡을 십성에 표시를 해 뒀어요.</p>' + hi + list +
+      '<p class="lead">명리학에서는 십성 다섯 묶음의 기운을 살리거나 덜어 내는 것으로 운을 열어요. 묶음마다 명리 원리와 생활에서 해 볼 일을 함께 적었고, 그중 지금 당신이 특히 붙잡을 십성에 표시를 해 뒀어요.</p>' + hi + list +
       '<p class="dp-mi">십성의 생극(서로 낳고 누르는 관계)을 따라 정리한 만트라의 개운법이에요. 운을 대신 바꿔 주는 비법이 아니라, 꾸준히 지킬 때 흐름이 바뀌는 방향이에요.</p></section>';
   }
   // 상세풀이(reading-feature custom:'gw') — H = readingFeature(M·ch·now)

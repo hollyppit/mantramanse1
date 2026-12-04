@@ -41,7 +41,7 @@ for (let i = 0; i < N; i++) {
   if (o.seun) { cnt.seunNo[o.seun.p.no] = (cnt.seunNo[o.seun.p.no] || 0) + 1; cnt.wind[o.seun.wind] = (cnt.wind[o.seun.wind] || 0) + 1; }
   const h = G.html(o), txt = h.replace(/<style>[\s\S]*?<\/style>/, '').replace(/<[^>]+>/g, ' ');
   G.GROUP_K.forEach(k => assert.ok(h.includes('<span class="gw-g">' + k + '</span>'), '다섯 십성 카드 모두 보임: ' + k));
-  G.P.forEach(p => assert.ok(!txt.includes(p.title) && !txt.includes(p.body[0].slice(0, 12)), '습관 문장 없음(2026-12-04): ' + p.title));
+  G.P.forEach(p => assert.ok(!txt.includes(p.title) && txt.includes(p.body[0].slice(0, 12)) && (!p.hard || txt.includes(p.hard.slice(0, 12))), '습관 제목 없음·생활 문장 있음(2026-12-04): ' + p.title));
   G.MYEONGRI.forEach(m => assert.ok(txt.includes(m[0].slice(0, 20)), '명리 개운 설명'));
   assert.ok(!BAN.test(txt), '금지 표현: ' + (txt.match(BAN) || [''])[0]);
   assert.ok(!JOSA.test(txt), '조사: ' + (txt.match(JOSA) || [''])[0]);
