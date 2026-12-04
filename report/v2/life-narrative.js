@@ -437,7 +437,7 @@
   // 만 20세 미만: 일반 규칙의 후킹 질문이 어른 생활을 물으면 장별 질문(YOUNG_HOOK)으로 바꾼다
   var HOOK_ADULT_RE = /회사|직장|출근|퇴근|연봉|이직|퇴사|승진|상사|동료|부서|사업|창업|대출|월급|결혼|배우자|남편|아내|아이(?!디어)|부부|시댁|처가|보증|계약|연차|육아|자녀|전세|할부|투자|거래처|납품|팀장|명함|직함|직급|회의|월세|집값|통장|카드값/;
   function youngHook(P, pick, chapterId, D0) { return P.has('age:young') && pick.all.indexOf('age:young') < 0 && HOOK_ADULT_RE.test(pick.hook) && D0.YOUNG_HOOK && D0.YOUNG_HOOK[chapterId] || pick.hook; }
-  var TIME_NOTE = '지나온 시기의 문장은 원국과 대운으로 맞춰 본 해석이라 실제 기억과 비교해 보시면 되고, 지금과 앞으로의 문장은 사건 예언이 아니라 준비할 방향이에요.';
+  var TIME_NOTE = '지나온 시기의 문장은 타고난 사주와 10년 운으로 맞춰 본 해석이라 실제 기억과 비교해 보시면 되고, 지금과 앞으로의 문장은 사건 예언이 아니라 준비할 방향이에요.';
   // opts.rules: 미리보기용 규칙 목록(관리자 초안 포함), opts.state: 미리보기마다 새 상태(운영 화면의 중복 기록과 섞지 않는다)
   function compose(M, ch, now, chapterId, opts) {
     opts = opts || {};
