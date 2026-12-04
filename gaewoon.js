@@ -12,11 +12,12 @@
  *         단, 역풍인데 들어오는 기운이 나의 용신·희신 묶음이면 '과다'로 보지 않고 나의 원칙을 다시 붙잡게 한다.
  *  · 문안: 원칙 제목·본문은 사용자 승인 문안(2026-11-28).
  *  · 2026-12-01 사용자 요청: 원칙마다 명리 근거를 함께 보인다 — '인성(받은 은혜 잊지 않기)'처럼 십성 이름 + 그 십성의 뜻(BASIS) 한 줄.
+ *  · 2026-12-04 사용자 요청: 상세풀이 카드에서 생활 습관 제목·본문('마음을 속이지 않기' 등)을 빼고 십성·명리 근거·명리 개운 설명(MYEONGRI)만 보인다. P 문안은 자료로만 남긴다.
  *  브라우저: window.MantraGaewoon · Node: module.exports
  */
 (function (root) {
   'use strict';
-  var VERSION = 'gaewoon-20261201-basis';
+  var VERSION = 'gaewoon-20261204-myeongri';
   var GROUP_K = ['비겁', '식상', '재성', '관성', '인성'];
   // 원칙 번호 순서대로. g = 십성 묶음
   var P = [
@@ -47,6 +48,14 @@
   var KIND = ['사람·동료', '표현·재주', '돈·현실', '자리·책임', '도움·배움'];
   // 명리 근거(십성 묶음의 뜻) — 원칙 카드에 한 줄
   var BASIS = ['나와 같은 기운 — 형제·동료·경쟁', '내가 낳는 기운 — 말·표현·재주', '내가 다스리는 기운 — 돈·현실·결과', '나를 다스리는 기운 — 책임·규칙·명예', '나를 낳고 돕는 기운 — 부모·스승·배움'];
+  // 명리 개운 설명(십성 묶음별, 2026-12-04) — 상세풀이 카드 본문
+  var MYEONGRI = [
+    ['비겁은 일간과 같은 오행으로, 일간이 서 있는 뿌리예요. 일간이 약할 때 비겁은 버팀목이 되니, 같은 뜻을 가진 동료·형제와 힘을 모으는 것이 개운이에요.', '재성이 버거울 만큼 많을 때는 비겁이 짐을 나눠 져 재물을 감당하게 해 줘요. 반대로 비겁이 넘치면 재물을 두고 다투게 되니(군겁쟁재), 식상으로 기운을 흘려보내야 해요.'],
+    ['식상은 일간의 기운을 밖으로 내보내는 통로예요. 말·글·손재주로 기운을 흘려보내는 것이 식상을 쓰는 개운이에요.', '비겁이 넘쳐 답답할 때 식상으로 빼 주면(설기) 막힌 기운이 재성으로 이어져 결과가 돼요(식상생재). 식상이 지나치면 관성을 치니(상관견관), 인성으로 다듬어 줘야 해요(상관패인).'],
+    ['재성은 일간이 다스리는 기운으로, 돈과 현실의 결과예요. 쥔 것을 흐르게 해 결과로 바꾸는 것이 재성을 살리는 개운이에요.', '재성은 관성을 살려 자리와 이름을 만들어 줘요(재생관). 인성이 넘쳐 생각만 많고 몸이 무거울 때는 재성이 눌러 움직이게 해요(재극인). 다만 일간이 약한데 재성이 많으면 감당이 어려우니 비겁과 나눠 져야 해요.'],
+    ['관성은 일간을 다스리는 기운으로, 규칙·책임·명예예요. 맡은 자리에서 약속과 규칙을 지켜 이름을 쌓는 것이 관성을 살리는 개운이에요.', '관성이 너무 세면 압박이 되는데, 이때 인성이 그 힘을 받아 일간으로 넘겨 주면 오히려 나를 키우는 힘이 돼요(살인상생). 관성이 약하면 스스로 자리와 직함을 만들어 관을 세워야 해요.'],
+    ['인성은 일간을 낳고 돕는 기운으로, 배움·자격·윗사람의 도움이에요. 배우고 도움을 받아들이는 것이 인성을 살리는 개운이에요.', '관성의 압박을 받아 일간에게 넘겨 주고(살인상생), 식상이 넘칠 때 다듬어 줘요(상관패인). 인성이 지나치면 생각만 많아지니, 재성으로 눌러 몸을 움직여야 해요(재극인).'],
+  ];
   // 역풍: 들어오는 묶음(원인) → 처방 묶음과 문장
   var REMEDY = {
     3: { to: 4, line: '지금은 위에서 누르는 힘이 센 때예요. 맞서기보다 윗사람과 스승을 먼저 챙기세요. 압박이 오히려 나를 키우는 힘으로 바뀌어요.' },
@@ -56,7 +65,7 @@
     1: { to: 4, line: '지금은 말과 행동이 앞서 실수가 나기 쉬운 때예요. 한 박자 쉬고, 받은 도움을 먼저 떠올리세요. 윗사람의 조언이 브레이크가 돼요.' },
   };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var q = function (p) { return GROUP_K[p.g] + '(' + p.title + ')'; };   // 예: 인성(받은 은혜 잊지 않기)
+  var q = function (p) { return GROUP_K[p.g]; };   // 2026-12-04: 습관 제목 없이 십성 이름만(다섯 모두 받침 → 이에요·을)
 
   function dayEl(M, ch) { try { return M.stemEl(ch.pillars.day.s); } catch (e) { return null; } }
   function groupOfEl(dEl, el) { return ((el - dEl) % 5 + 5) % 5; }
@@ -65,7 +74,7 @@
     var u = ch && ch.unified, dEl = dayEl(M, ch);
     if (!u || !Number.isFinite(u.yong) || dEl == null) return null;
     var g = groupOfEl(dEl, u.yong), hee = Number.isFinite(u.hee) ? groupOfEl(dEl, u.hee) : null;
-    return { g: g, hee: hee, p: BY_G[g], line: '당신에게 복이 들어오는 문은 ' + q(BY_G[g]) + '예요. ' + LIFE_WHY[g] };
+    return { g: g, hee: hee, p: BY_G[g], line: '당신에게 복이 들어오는 문은 ' + q(BY_G[g]) + '이에요. ' + LIFE_WHY[g] };
   }
   // ② 지금의 원칙(x = 대운·세운 항목). label 예: '2026년', '이번 대운(기유)'
   function period(M, ch, x, label) {
@@ -78,8 +87,8 @@
     var L = life(M, ch), mine = L && (top === L.g || top === L.hee);
     var g, line;
     if (wind === 'care' && !mine) { g = REMEDY[top].to; line = label ? REMEDY[top].line.replace(/^지금은 /, label + '은 ') : REMEDY[top].line; }   // '2027년은'·'이번 대운은'(둘 다 받침)
-    else if (wind === 'care') { g = L.g; line = '흐름이 거친 때일수록 나의 원칙으로 돌아가세요. ' + q(BY_G[g]) + '를 붙잡으면 버티는 힘이 생겨요.'; }
-    else { g = top; line = (label ? label + '엔 ' : '') + KIND[top] + ' 기운이 들어와요. ' + q(BY_G[g]) + '를 붙잡으면 이 흐름을 제대로 탈 수 있어요.'; }
+    else if (wind === 'care') { g = L.g; line = '흐름이 거친 때일수록 나의 원칙으로 돌아가세요. ' + q(BY_G[g]) + '을 붙잡으면 버티는 힘이 생겨요.'; }
+    else { g = top; line = (label ? label + '엔 ' : '') + KIND[top] + ' 기운이 들어와요. ' + q(BY_G[g]) + '을 붙잡으면 이 흐름을 제대로 탈 수 있어요.'; }
     return { g: g, src: top, wind: wind, fit: fit, p: BY_G[g], line: line };
   }
   function nowItems(M, ch, now) {
@@ -111,18 +120,17 @@
     opt = opt || {};
     var on = {}; var mark = function (g, t) { (on[g] = on[g] || []).push(t); };
     mark(o.life.g, '나의 원칙'); if (o.daeun) mark(o.daeun.g, '이번 대운'); if (o.seun) mark(o.seun.g, o.year + '년');
-    var hardG = {}; [o.daeun, o.seun].forEach(function (x) { if (x && x.wind === 'care') hardG[x.g] = 1; });
     var hi = '<div class="gw-hi"><p><b class="k">나의 원칙</b>' + esc(o.life.line) + '</p>' +
       (o.daeun ? '<p><b class="k">이번 대운' + (o.daeun.gz ? ' ' + esc(o.daeun.gz) : '') + '</b>' + esc(o.daeun.line) + '</p>' : '') +
       (o.seun ? '<p><b class="k">' + o.year + '년' + (o.seun.gz ? ' ' + esc(o.seun.gz) : '') + '</b>' + esc(o.seun.line) + '</p>' : '') + '</div>';
-    var list = P.map(function (p) {
-      var badges = (on[p.g] || []).map(function (t) { return '<span class="gw-badge">' + esc(t) + '</span>'; }).join(''), hard = p.hard && hardG[p.g];
-      return '<div class="gw-p' + (on[p.g] ? ' is-on' : '') + (hard ? ' is-hard' : '') + '"><h4><span class="gw-g">' + GROUP_K[p.g] + '</span>' + p.no + '. ' + esc(p.title) + (p.hanja ? ' <small>' + esc(p.hanja) + '</small>' : '') + badges + '</h4>' +
-        '<p class="gw-basis">명리 근거 · ' + GROUP_K[p.g] + ' = ' + esc(BASIS[p.g]) + '</p>' + p.body.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + (p.hard ? '<p class="hard">' + esc(p.hard) + '</p>' : '') + '</div>';
+    var list = [0, 1, 2, 3, 4].map(function (g) {   // 십성 상생 순서(비겁→식상→재성→관성→인성)
+      var badges = (on[g] || []).map(function (t) { return '<span class="gw-badge">' + esc(t) + '</span>'; }).join(''), sp = BASIS[g].split(' — ');
+      return '<div class="gw-p' + (on[g] ? ' is-on' : '') + '"><h4><span class="gw-g">' + GROUP_K[g] + '</span>' + esc(sp[0]) + badges + '</h4>' +
+        '<p class="gw-basis">명리 근거 · ' + esc(sp[1] || '') + '</p>' + MYEONGRI[g].map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '</div>';
     }).join('');
     return '<style>' + CSS + '</style><section class="dp-embed dp gw5"><div class="cap">만트라 개운 5계</div>' +
-      '<p class="lead">운을 바꾸는 다섯 가지 습관이에요. 다섯 모두 누구에게나 통하는 원칙이고, 그중 지금 당신이 특히 붙잡을 원칙에 표시를 해 뒀어요.</p>' + hi + list +
-      '<p class="dp-mi">이 원칙은 사주의 기운을 생활 습관으로 옮긴 만트라의 개운법이에요. 운을 대신 바꿔 주는 비법이 아니라, 꾸준히 지킬 때 흐름이 바뀌는 방향이에요.</p></section>';
+      '<p class="lead">명리학에서는 십성 다섯 묶음의 기운을 살리거나 덜어 내는 것으로 운을 열어요. 다섯 묶음이 서로 낳고 누르는 짜임을 따라 정리했고, 그중 지금 당신이 특히 붙잡을 십성에 표시를 해 뒀어요.</p>' + hi + list +
+      '<p class="dp-mi">십성의 생극(서로 낳고 누르는 관계)을 따라 정리한 만트라의 개운법이에요. 운을 대신 바꿔 주는 비법이 아니라, 꾸준히 지킬 때 흐름이 바뀌는 방향이에요.</p></section>';
   }
   // 상세풀이(reading-feature custom:'gw') — H = readingFeature(M·ch·now)
   function block(H) {
@@ -134,7 +142,7 @@
   function yearLine(M, ch, y) {
     try { var x = M.seunRange(ch, y, y)[0], r = period(M, ch, x, y + '년'); return r ? { no: r.p.no, title: r.p.title, line: r.line, wind: r.wind } : null; } catch (e) { return null; }
   }
-  var API = { VERSION: VERSION, P: P, BY_G: BY_G, GROUP_K: GROUP_K, BASIS: BASIS, REMEDY: REMEDY, KIND: KIND, LIFE_WHY: LIFE_WHY, groupOfEl: groupOfEl, life: life, period: period, build: build, html: html, block: block, yearLine: yearLine };
+  var API = { VERSION: VERSION, P: P, MYEONGRI: MYEONGRI, BY_G: BY_G, GROUP_K: GROUP_K, BASIS: BASIS, REMEDY: REMEDY, KIND: KIND, LIFE_WHY: LIFE_WHY, groupOfEl: groupOfEl, life: life, period: period, build: build, html: html, block: block, yearLine: yearLine };
   root.MantraGaewoon = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);

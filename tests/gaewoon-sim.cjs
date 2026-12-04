@@ -40,7 +40,9 @@ for (let i = 0; i < N; i++) {
   }
   if (o.seun) { cnt.seunNo[o.seun.p.no] = (cnt.seunNo[o.seun.p.no] || 0) + 1; cnt.wind[o.seun.wind] = (cnt.wind[o.seun.wind] || 0) + 1; }
   const h = G.html(o), txt = h.replace(/<style>[\s\S]*?<\/style>/, '').replace(/<[^>]+>/g, ' ');
-  G.P.forEach(p => assert.ok(txt.includes(p.no + '. ' + p.title), '다섯 원칙 모두 보임: ' + p.title));
+  G.GROUP_K.forEach(k => assert.ok(h.includes('<span class="gw-g">' + k + '</span>'), '다섯 십성 카드 모두 보임: ' + k));
+  G.P.forEach(p => assert.ok(!txt.includes(p.title) && !txt.includes(p.body[0].slice(0, 12)), '습관 문장 없음(2026-12-04): ' + p.title));
+  G.MYEONGRI.forEach(m => assert.ok(txt.includes(m[0].slice(0, 20)), '명리 개운 설명'));
   assert.ok(!BAN.test(txt), '금지 표현: ' + (txt.match(BAN) || [''])[0]);
   assert.ok(!JOSA.test(txt), '조사: ' + (txt.match(JOSA) || [''])[0]);
   assert.ok(/class="gw-badge">나의 원칙/.test(h), '나의 원칙 표시');
@@ -63,4 +65,4 @@ assert.ok(cnt.care > 0 && outs.size >= 15, '역풍 처방·명식마다 다른 �
 console.log('gaewoon-sim 통과', JSON.stringify(cnt), '서로 다른 결과', outs.size);
 // 2026-12-01 명리 근거 표시: 원칙 카드마다 십성 이름과 뜻 한 줄
 { const ch0 = Manse.compute({ year: 1990, month: 5, day: 15, hour: 14, minute: 30, gender: 'F' }); const h = G.html(G.build(Manse, ch0, Date.UTC(2026, 11, 1)));
-  if (h) { ['관성', '식상', '비겁', '인성', '재성'].forEach(k => assert.ok(h.includes('<span class="gw-g">' + k + '</span>'), '원칙 카드 십성 ' + k)); assert.ok(/명리 근거 · 인성 = 나를 낳고 돕는 기운/.test(h), '명리 근거 줄'); assert.ok(/(관성|식상|비겁|인성|재성)\((마음을 속이지 않기|말의 덕 쌓기|척 지지 않기|받은 은혜 잊지 않기|남 잘되게 하기)\)/.test(h), '문장 속 인성(받은 은혜 잊지 않기) 꼴'); console.log('gaewoon 근거 표시 ok'); } }
+  if (h) { ['관성', '식상', '비겁', '인성', '재성'].forEach(k => assert.ok(h.includes('<span class="gw-g">' + k + '</span>'), '원칙 카드 십성 ' + k)); assert.ok(/<\/span>나를 낳고 돕는 기운/.test(h) && /명리 근거 · 부모·스승·배움/.test(h), '명리 근거 줄'); assert.ok(!/(관성|식상|비겁|인성|재성)\(/.test(h), '문장 속 습관 제목 괄호 없음'); console.log('gaewoon 근거 표시 ok'); } }
