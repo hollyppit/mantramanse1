@@ -107,33 +107,47 @@
   }
 
   // ── 화면 ──
-  var CSS = '.gw5 .gw-hi{border-radius:12px;padding:10px 12px;margin:8px 0;background:rgba(213,185,127,.14)}.gw5 .gw-hi p{margin:4px 0;line-height:1.65}' +
-    '.gw5 .gw-hi b.k{display:inline-block;font-size:.78rem;padding:1px 8px;border-radius:999px;margin-right:6px;background:rgba(155,59,42,.12)}' +
-    '.gw5 .gw-p{border:1px solid var(--line,rgba(0,0,0,.12));border-radius:12px;padding:10px 12px;margin:8px 0}.gw5 .gw-p h4{margin:0 0 4px;font-size:.98rem}' +
-    '.gw5 .gw-p h4 small{font-weight:400;opacity:.7;margin-left:6px}.gw5 .gw-p p{margin:4px 0;line-height:1.7}.gw5 .gw-p.is-on{border-color:rgba(155,59,42,.55)}' +
-    '.gw5 .gw-badge{display:inline-block;font-size:.74rem;padding:1px 7px;border-radius:999px;margin-left:6px;vertical-align:1px;background:rgba(155,59,42,.12)}' +
-    '.gw5 .gw-p.is-hard p.hard{font-weight:600}' +
-    '.gw5 .gw-p h4 .gw-g{display:inline-block;margin-right:6px;padding:1px 8px;border-radius:6px;font-size:.8rem;font-weight:800;background:rgba(155,59,42,.12);color:#8A2A1F;vertical-align:1px}' +
-    '.gw5 .gw-p .gw-basis{margin:0 0 6px;font-size:.84rem;opacity:.78}' +
-    '.gw5 .gw-p p.gw-life{background:rgba(213,185,127,.1);border-radius:8px;padding:6px 10px}.gw5 .gw-p p.gw-life b{display:block;font-size:.78rem;opacity:.75;margin-bottom:2px}';
+  var CSS = '.gw5 .gw-hi{border-radius:12px;padding:10px 12px;margin:10px 0 14px;background:rgba(213,185,127,.14)}.gw5 .gw-hi p{margin:6px 0;line-height:1.65}' +
+    '.gw5 .gw-hi b.k{display:inline-block;font-size:.76rem;padding:1px 8px;border-radius:999px;margin-right:6px;background:rgba(155,59,42,.12)}' +
+    '.gw5 .gw-sub{margin:16px 0 4px;font-size:.82rem;font-weight:700;letter-spacing:.02em;opacity:.7}' +
+    '.gw5 .gw-p{border:1px solid var(--line,rgba(0,0,0,.12));border-radius:12px;padding:12px 14px;margin:8px 0}.gw5 .gw-p.is-on{border-color:rgba(155,59,42,.55)}' +
+    '.gw5 .gw-p h4{margin:0;font-size:1rem;display:flex;flex-wrap:wrap;align-items:center;gap:6px}' +
+    '.gw5 .gw-p h4 .gw-g{padding:1px 8px;border-radius:6px;font-size:.8rem;font-weight:800;background:rgba(155,59,42,.12);color:#8A2A1F}' +
+    '.gw5 .gw-badge{font-size:.72rem;font-weight:600;padding:1px 7px;border-radius:999px;background:rgba(155,59,42,.12)}' +
+    '.gw5 .gw-tags{margin:6px 0 10px;display:flex;flex-wrap:wrap;gap:4px}.gw5 .gw-tags span{font-size:.74rem;padding:1px 8px;border-radius:999px;border:1px solid var(--line,rgba(0,0,0,.14));opacity:.85}' +
+    '.gw5 .gw-row{display:grid;grid-template-columns:6.2em 1fr;gap:10px;padding:8px 0;border-top:1px dashed var(--line,rgba(0,0,0,.12))}' +
+    '.gw5 .gw-row>b{font-size:.76rem;line-height:1.9;opacity:.72}.gw5 .gw-row>div{line-height:1.7}.gw5 .gw-row p{margin:0}' +
+    '.gw5 .gw-row ul{margin:0;padding-left:1.1em}.gw5 .gw-row li{margin:2px 0;line-height:1.65}' +
+    '.gw5 .gw-row.life>div{background:rgba(213,185,127,.12);border-radius:8px;padding:6px 10px}' +
+    '.gw5 .gw-p.is-hard .gw-row.hard>div{font-weight:600;background:rgba(155,59,42,.1)}' +
+    '@media (max-width:520px){.gw5 .gw-row{grid-template-columns:1fr;gap:3px}.gw5 .gw-row>b{line-height:1.4}}';
+  // 2026-12-04 가독성: 항목마다 '명리로 보면 · 생활에서는 · 넘치거나 모자랄 때(문장마다 한 줄) · 운이 막힐 때' 줄로 나누고,
+  //   지금 붙잡을 십성(표시된 카드)을 먼저, 나머지를 뒤에 둔다. 표시 줄의 간지는 뺀다.
+  function card(g, on, hardG) {
+    var badges = (on[g] || []).map(function (t) { return '<span class="gw-badge">' + esc(t) + '</span>'; }).join(''), sp = BASIS[g].split(' — '), p = BY_G[g], hard = p.hard && hardG[g];
+    var row = function (cls, label, inner) { return '<div class="gw-row' + (cls ? ' ' + cls : '') + '"><b>' + label + '</b><div>' + inner + '</div></div>'; };
+    var lines = MYEONGRI[g][1].split(/(?<=\.)\s+/);
+    return '<div class="gw-p' + (on[g] ? ' is-on' : '') + (hard ? ' is-hard' : '') + '"><h4><span class="gw-g">' + GROUP_K[g] + '</span>' + esc(sp[0]) + badges + '</h4>' +
+      '<div class="gw-tags">' + String(sp[1] || '').split('·').map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>' +
+      row('', '명리로 보면', '<p>' + esc(MYEONGRI[g][0]) + '</p>') +
+      row('life', '생활에서는', p.body.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('')) +
+      row('', '넘치거나<br>모자랄 때', '<ul>' + lines.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>') +
+      (p.hard ? row('life hard', '운이 막힐 때', '<p>' + esc(p.hard) + '</p>') : '') + '</div>';
+  }
   function html(o, opt) {
     if (!o || !o.life) return '';
     opt = opt || {};
-    var on = {}; var mark = function (g, t) { (on[g] = on[g] || []).push(t); };
+    var on = {}, order = []; var mark = function (g, t) { (on[g] = on[g] || []).push(t); if (order.indexOf(g) < 0) order.push(g); };
     mark(o.life.g, '나의 원칙'); if (o.daeun) mark(o.daeun.g, '이번 대운'); if (o.seun) mark(o.seun.g, o.year + '년');
     var hi = '<div class="gw-hi"><p><b class="k">나의 원칙</b>' + esc(o.life.line) + '</p>' +
-      (o.daeun ? '<p><b class="k">이번 대운' + (o.daeun.gz ? ' ' + esc(o.daeun.gz) : '') + '</b>' + esc(o.daeun.line) + '</p>' : '') +
-      (o.seun ? '<p><b class="k">' + o.year + '년' + (o.seun.gz ? ' ' + esc(o.seun.gz) : '') + '</b>' + esc(o.seun.line) + '</p>' : '') + '</div>';
+      (o.daeun ? '<p><b class="k">이번 대운</b>' + esc(o.daeun.line) + '</p>' : '') +
+      (o.seun ? '<p><b class="k">' + o.year + '년</b>' + esc(o.seun.line) + '</p>' : '') + '</div>';
     var hardG = {}; [o.daeun, o.seun].forEach(function (x) { if (x && x.wind === 'care') hardG[x.g] = 1; });
-    var list = [0, 1, 2, 3, 4].map(function (g) {   // 십성 상생 순서(비겁→식상→재성→관성→인성)
-      var badges = (on[g] || []).map(function (t) { return '<span class="gw-badge">' + esc(t) + '</span>'; }).join(''), sp = BASIS[g].split(' — '), p = BY_G[g], hard = p.hard && hardG[g];
-      return '<div class="gw-p' + (on[g] ? ' is-on' : '') + (hard ? ' is-hard' : '') + '"><h4><span class="gw-g">' + GROUP_K[g] + '</span>' + esc(sp[0]) + badges + '</h4>' +
-        '<p class="gw-basis">명리 근거 · ' + esc(sp[1] || '') + '</p>' + '<p>' + esc(MYEONGRI[g][0]) + '</p>' +
-        p.body.map(function (t) { return '<p class="gw-life"><b>생활에서는</b>' + esc(t) + '</p>'; }).join('') + '<p>' + esc(MYEONGRI[g][1]) + '</p>' +
-        (p.hard ? '<p class="gw-life hard"><b>운이 막힐 때</b>' + esc(p.hard) + '</p>' : '') + '</div>';   // 2026-12-04 사용자: 명리 설명과 생활 실천 문장을 섞어서
-    }).join('');
+    var rest = [0, 1, 2, 3, 4].filter(function (g) { return order.indexOf(g) < 0; });   // 십성 상생 순서(비겁→식상→재성→관성→인성)
     return '<style>' + CSS + '</style><section class="dp-embed dp gw5"><div class="cap">만트라 개운 5계</div>' +
-      '<p class="lead">명리학에서는 십성 다섯 묶음의 기운을 살리거나 덜어 내는 것으로 운을 열어요. 묶음마다 명리 원리와 생활에서 해 볼 일을 함께 적었고, 그중 지금 당신이 특히 붙잡을 십성에 표시를 해 뒀어요.</p>' + hi + list +
+      '<p class="lead">명리학에서는 십성 다섯 묶음의 기운을 살리거나 덜어 내는 것으로 운을 열어요. 묶음마다 명리 원리와 생활에서 해 볼 일을 함께 적었어요.</p>' + hi +
+      '<p class="gw-sub">지금 특히 붙잡을 십성</p>' + order.map(function (g) { return card(g, on, hardG); }).join('') +
+      (rest.length ? '<p class="gw-sub">나머지 십성</p>' + rest.map(function (g) { return card(g, on, hardG); }).join('') : '') +
       '<p class="dp-mi">십성의 생극(서로 낳고 누르는 관계)을 따라 정리한 만트라의 개운법이에요. 운을 대신 바꿔 주는 비법이 아니라, 꾸준히 지킬 때 흐름이 바뀌는 방향이에요.</p></section>';
   }
   // 상세풀이(reading-feature custom:'gw') — H = readingFeature(M·ch·now)

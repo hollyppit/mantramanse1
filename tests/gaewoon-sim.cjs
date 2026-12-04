@@ -65,4 +65,4 @@ assert.ok(cnt.care > 0 && outs.size >= 15, '역풍 처방·명식마다 다른 �
 console.log('gaewoon-sim 통과', JSON.stringify(cnt), '서로 다른 결과', outs.size);
 // 2026-12-01 명리 근거 표시: 원칙 카드마다 십성 이름과 뜻 한 줄
 { const ch0 = Manse.compute({ year: 1990, month: 5, day: 15, hour: 14, minute: 30, gender: 'F' }); const h = G.html(G.build(Manse, ch0, Date.UTC(2026, 11, 1)));
-  if (h) { ['관성', '식상', '비겁', '인성', '재성'].forEach(k => assert.ok(h.includes('<span class="gw-g">' + k + '</span>'), '원칙 카드 십성 ' + k)); assert.ok(/<\/span>나를 낳고 돕는 기운/.test(h) && /명리 근거 · 부모·스승·배움/.test(h), '명리 근거 줄'); assert.ok(!/(관성|식상|비겁|인성|재성)\(/.test(h), '문장 속 습관 제목 괄호 없음'); console.log('gaewoon 근거 표시 ok'); } }
+  if (h) { ['관성', '식상', '비겁', '인성', '재성'].forEach(k => assert.ok(h.includes('<span class="gw-g">' + k + '</span>'), '원칙 카드 십성 ' + k)); assert.ok(/<\/span>나를 낳고 돕는 기운/.test(h) && /<span>부모<\/span><span>스승<\/span><span>배움<\/span>/.test(h), '명리 근거 줄'); assert.ok(!/(관성|식상|비겁|인성|재성)\(/.test(h), '문장 속 습관 제목 괄호 없음'); console.log('gaewoon 근거 표시 ok'); } }
