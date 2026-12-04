@@ -30,14 +30,15 @@ export async function onRequestPost({ request, env }) {
   const admin = isAdmin(request, env), mode = admin && (request.headers.get('x-content-mode') || '') === 'preview' ? 'preview' : 'public';
   let tj; try { tj = deps.TojeongEngine.compute({ birth, targetYear: year }, M); }
   catch (e) { return json({ ok: false, error: 'compute-failed', message: String((e && e.message) || e).slice(0, 120) }, 400); }
-  const g = tj.gua, src = (deps.TojeongText.gua || {})[g] || null;
+  const g = tj.gua, src = (deps.TojeongText.gua || {})[g] || null, sup = ((deps.TojeongSupplement || {}).gua || {})[g] || null;
   const live = applyContent(deps, await loadContent(env), mode), mod = live.TojeongModern[g] || null;
   const modOk = mod && (mode === 'preview' || mod.status === 'reviewed');
   const months = [];
   for (let m = 1; m <= 12; m++) {
     let span; try { span = lunarMonthSpan(M, year, m); } catch { continue; }
     const base = { lunarMonth: m, label: '음력 ' + m + '월', solar: span.start + ' ~ ' + span.end };
-    const tjm = src && src.months ? src.months[m] || src.months[String(m)] : null, mm = modOk && mod.months ? mod.months[m] : null;
+    const raw = src && src.months ? src.months[m] || src.months[String(m)] : sup && sup.months ? sup.months[m] : null, ok = raw ? raw.filter(p => !/□/.test(p.join(''))) : [], tjm = ok.length ? ok : null,   // □ 든 구는 화면에서 뺌, 보충 4괘는 1975년 간행본 달 원문
+      mm = modOk && mod.months ? mod.months[m] : null;
     const paras = [];
     if (tjm) paras.push({ role: 'tojeong', text: '토정비결 ' + m + '월: ' + tjm.map(p => p.join(' ')).join(' / ') });
     if (mm && mm.gist) paras.push({ role: 'tojeong', text: mm.gist });

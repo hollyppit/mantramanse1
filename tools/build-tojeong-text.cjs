@@ -19,6 +19,9 @@ const sidesOf = d => fs.readdirSync(d).filter(f => /^\d{3}[ab]\.json$/.test(f)).
 const A = path.join(dir, 'passA'), B = path.join(dir, 'passB');
 const adj = {};
 for (const f of fs.readdirSync(dir).filter(f => /^adj-\d+\.json$/.test(f))) for (const r of read(path.join(dir, f))) adj[r.side + '|' + r.key] = r;
+// 두 판독 모두 □ 로 남긴 칸을 다른 판본으로 채운 값(fill-*.json: side·key·value·source). □ 가 든 칸에만 쓴다
+const fill = {};
+for (const f of fs.readdirSync(dir).filter(f => /^fill-[\w-]+\.json$/.test(f))) for (const r of read(path.join(dir, f))) fill[r.side + '|' + r.key] = r;
 
 const cellKeys = j => {
   const o = { 'guaxiang.0': j.guaxiang[0], 'guaxiang.1': j.guaxiang[1] };
@@ -42,6 +45,10 @@ for (const s of sidesOf(A)) {
     if (!d) { unresolved.push(`${s} ${k} A=${ca[k]} B=${cb[k]}`); fin[k] = norm(ca[k]); continue; }
     fin[k] = norm(d.value);
   }
+  const filled = [];
+  for (const k of Object.keys(fin)) { const r = fill[s + '|' + k]; if (r && /□/.test(fin[k])) { filled.push({ where: k, was: fin[k], value: norm(r.value), source: r.source }); fin[k] = norm(r.value); } }
+  let zy = norm(a.zhouyi.includes('□') ? b.zhouyi : a.zhouyi);
+  if (fill[s + '|zhouyi'] && /□/.test(zy)) { filled.push({ where: 'zhouyi', was: zy, value: norm(fill[s + '|zhouyi'].value), source: fill[s + '|zhouyi'].source }); zy = norm(fill[s + '|zhouyi'].value); }
   const pair = (bi, kind, k) => [fin[`b${bi}.${kind}${k}.0`], fin[`b${bi}.${kind}${k}.1`]];
   const guaci = [], months = {};
   for (let bi = 0; bi < 3; bi++) for (let k = 0; k < 3; k++) guaci.push(pair(bi, 'guaci', k));
@@ -51,9 +58,9 @@ for (const s of sidesOf(A)) {
   const boxes = Object.entries(fin).filter(([, v]) => /□/.test(v)).map(([k, v]) => ({ where: k, read: v }));
   const zj = hanjaOnly(a.zhujie) === hanjaOnly(b.zhujie) ? a.zhujie : (adj[s + '|zhujie'] ? adj[s + '|zhujie'].value : a.zhujie);
   gua[a.gua] = {
-    side: s, zhouyi: norm(a.zhouyi.includes('□') ? b.zhouyi : a.zhouyi), zhujie: norm(zj),
+    side: s, zhouyi: zy, zhujie: norm(zj),
     guaxiang: [fin['guaxiang.0'], fin['guaxiang.1']], guaci, months,
-    review: { illegible: boxes, uncertain: unc.length, adjudicated: Object.keys(adj).filter(k => k.startsWith(s + '|')).length },
+    review: { illegible: boxes, uncertain: unc.length, adjudicated: Object.keys(adj).filter(k => k.startsWith(s + '|')).length, filled },
   };
 }
 // 구조 검사: 괘사 9구·월 12×3구, 모든 구 4자

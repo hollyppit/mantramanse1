@@ -129,17 +129,20 @@
     var basisChange = sj.prevYear ? '2026년 ' + sj.prevYear.gz + '년의 흐름(' + sj.prevYear.band + ')과 비교하면 ' + (sj.change.daeunChanged ? (change === 'up' ? '한 단계 올라서고' : change === 'down' ? '한 단계 내려오고' : '비슷한 높이지만') + ', 10년 단위의 큰 흐름(대운)도 이 무렵 바뀌어요.' : (change === 'up' ? '한 단계 올라서요.' : change === 'down' ? '한 단계 내려와요.' : '비슷한 높이예요.')) : '';
 
     // ── 1. 여는 장 ─────────────────────────
-    var gx = src ? src.guaxiang.join(' ') : sup ? sup.front.slice(0, 2).join(' ') : '';
+    // 판독 못 한 글자(□)가 든 구는 화면에 내보내지 않는다(그 구만 뺌, 2026-12-04). 원문 파일·관리자 화면에는 그대로 남는다
+    var HOLE = /□/, okPair = function (p) { return !HOLE.test(p.join('')); };
+    var cleanPairs = function (ps) { var r = (ps || []).filter(okPair); return r.length ? r : null; };
+    var supPairs = sup ? (function () { var o = []; for (var i = 0; i * 2 < sup.front.length; i++) o.push({ i: i, p: sup.front.slice(i * 2, i * 2 + 2) }); return o.filter(function (x) { return okPair(x.p); }); })() : [];
+    var gx = src ? src.guaxiang.join(' ') : supPairs.length ? supPairs[0].p.join(' ') : '';
     // 원문 한 줄마다 바로 아래에 고전체 해석(verses: {h 원문, k 해석}). 해석은 현대어 풀이와 같은 공개 조건(modOk)에서만 보인다
     var VERSE = (deps && deps.TojeongVerse) || root.TojeongVerse || { LINES: {}, SUPP: {} };
     function verseLines() {
       if (src) return src.guaci.slice(0, 3).map(function (p, i) {
         var same = i === 0 && p.join('') === src.guaxiang.join(''), line = (VERSE.LINES[g] || [])[i];
-        return { h: p.join(' '), k: modOk ? (same ? mod.theme : line) || '' : '' };
-      });
+        return okPair(p) ? { h: p.join(' '), k: modOk ? (same ? mod.theme : line) || '' : '' } : null;
+      }).filter(Boolean);
       if (!sup) return [];
-      var out = []; for (var i = 0; i * 2 < sup.front.length; i++) out.push({ h: sup.front.slice(i * 2, i * 2 + 2).join(' '), k: modOk ? (VERSE.SUPP[g] || [])[i] || (i === 0 ? mod.theme : '') || '' : '' });
-      return out;
+      return supPairs.map(function (x) { return { h: x.p.join(' '), k: modOk ? (VERSE.SUPP[g] || [])[x.i] || (x.i === 0 ? mod.theme : '') || '' : '' }; });
     }
     var open = {
       id: 'open', title: PACK.productTitle,
@@ -180,8 +183,8 @@
     var changeBlock = pick(BLOCKS, 'change', ctx);
     var samjaeBlock = ctx.when.samjae ? pick(BLOCKS, 'samjae', ctx) : null;
     var tjTotal = [];
-    if (src) tjTotal.push({ role: 'tojeong', text: '토정비결 원문: ' + src.guaci.slice(0, 3).map(function (p) { return p.join(' '); }).join(' / '), verses: verseLines() });
-    if (sup && !src) tjTotal.push({ role: 'tojeong', text: '토정비결 원문(보충본): ' + sup.front.join(' '), verses: verseLines() });
+    if (src && cleanPairs(src.guaci.slice(0, 3))) tjTotal.push({ role: 'tojeong', text: '토정비결 원문: ' + cleanPairs(src.guaci.slice(0, 3)).map(function (p) { return p.join(' '); }).join(' / '), verses: verseLines() });
+    if (sup && !src && supPairs.length) tjTotal.push({ role: 'tojeong', text: '토정비결 원문(보충본): ' + supPairs.map(function (x) { return x.p.join(' '); }).join(' '), verses: verseLines() });
     // 개요는 첫 문장만 — 나머지는 아래 좋은 점·조심할 점과 내용이 겹친다
     if (modOk && mod.overview && mod.overview[0]) tjTotal.push({ role: 'tojeong', plain: true, text: mod.overview[0] });   // plain = 풀이(존댓말): 옛 글귀 서찰이 아니라 본문 모양
     var tjTone = modOk ? mod.tone : null;
@@ -335,7 +338,7 @@
       // 계절 문장은 음력 달의 한가운데 날이 속한 양력 달로 고른다(음력 10월이 10월 29일에 시작해도 대부분은 11월)
       var midT = (Date.parse(lm.solarStart) + Date.parse(lm.solarEnd)) / 2, solarM = new Date(midT).getUTCMonth() + 1;
       var season = pick(BLOCKS, 'season', withCtx({ solarMonth: solarM }), 's' + solarM);
-      var tjm = TJM ? TJM[lm.lunarMonth] : null, mm = modOk && mod.months ? mod.months[lm.lunarMonth] : null;
+      var tjm = TJM ? cleanPairs(TJM[lm.lunarMonth]) : null, mm = modOk && mod.months ? mod.months[lm.lunarMonth] : null;
       var c = LINK.compare(mm ? mm.tone : null, sm.direction);
       var ps = [];
       if (tjm) ps.push({ role: 'tojeong', text: '토정비결 ' + lm.lunarMonth + '월: ' + tjm.map(function (p) { return p.join(' '); }).join(' / '), verses: [{ h: tjm.map(function (p) { return p.join(' '); }).join('\n'), k: mm ? mm.gist : '' }] });
@@ -352,7 +355,7 @@
     var cmpSaid, nextCnt;   // 월 카드를 만들 때 처음 채운다(함수 선언은 위 months 계산보다 먼저 끌어올려지지만 값 대입은 아님)
     function deepMonth(lm, li) {
       var sm = sj.months[lm.sajuIndex - 1], dmn = deep.months[lm.lunarMonth];
-      var tjm = TJM ? TJM[lm.lunarMonth] : null, mm = MM ? MM[lm.lunarMonth] : null;
+      var tjm = TJM ? cleanPairs(TJM[lm.lunarMonth]) : null, mm = MM ? MM[lm.lunarMonth] : null;
       var c = LINK.compare(mm ? mm.tone : null, sm.direction);
       var ps = [];
       if (tjm) ps.push({ role: 'tojeong', text: '토정비결 ' + lm.lunarMonth + '월 원문: ' + tjm.map(function (p) { return p.join(' '); }).join(' / '), verses: [{ h: tjm.map(function (p) { return p.join(' '); }).join('\n'), k: mm && mm.gist ? mm.gist : '' }] });
@@ -476,7 +479,7 @@
     }
     return {
       version: 'newyear-compose-1', year: Y, mode: mode,
-      tojeong: { gua: g, zhouyi: src ? src.zhouyi : null, guaxiang: src ? src.guaxiang : sup ? sup.front.slice(0, 2) : null, source: src ? 'kyu1077' : sup ? 'nl-supplement' : null, steps: tj.steps, notes: tj.notes, modernStatus: mod ? mod.status : null, modernShown: !!modOk },
+      tojeong: { gua: g, zhouyi: src ? src.zhouyi : null, guaxiang: src ? src.guaxiang : supPairs.length ? supPairs[0].p : null, source: src ? 'kyu1077' : sup ? 'nl-supplement' : null, steps: tj.steps, notes: tj.notes, modernStatus: mod ? mod.status : null, modernShown: !!modOk },
       saju: { natal: sj.natal, year: sj.year, change: sj.change },
       chapters: chapters,
     };
