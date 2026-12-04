@@ -43,13 +43,14 @@
     var push = function (prev, x, kind, label) { if (!prev || !x) return; try { var t = LE.transition(M, ch, prev, x, kind, { prevLayers: V().layersOf(M, ch, prev, kind), curLayers: V().layersOf(M, ch, x, kind) }); if (t) rows.push({ t: t, label: label }); } catch (e) { } };
     // 다음 대운 교체
     var L = ch.daeun.list, di = it.daeun ? L.indexOf(it.daeun) : -1; if (di < 0 && it.daeun) L.forEach(function (d, k) { if (d.startMs === it.daeun.startMs) di = k; });
-    if (di >= 0 && L[di + 1]) push(L[di], L[di + 1], 'daeun', L[di + 1].startYear + '년 대운 교체');
+    if (di >= 0 && L[di + 1]) push(L[di], L[di + 1], 'daeun', L[di + 1].startYear + '년, 10년 운이 바뀔 때');
     // 앞으로 3년 세운 교체
-    for (var y = y0; y < y0 + 3; y++) { try { push(M.seunRange(ch, y, y)[0], M.seunRange(ch, y + 1, y + 1)[0], 'seun', (y + 1) + '년 세운 교체'); } catch (e) { } }
+    for (var y = y0; y < y0 + 3; y++) { try { push(M.seunRange(ch, y, y)[0], M.seunRange(ch, y + 1, y + 1)[0], 'seun', (y + 1) + '년으로 넘어갈 때'); } catch (e) { } }
     if (!rows.length) return '';
     var ORDER = { high: 0, mid: 1, low: 2 };
     rows.sort(function (a, b) { return ORDER[a.t.level] - ORDER[b.t.level]; });
-    var li = rows.map(function (r) { var t = r.t; return '<li><b>' + E(r.label) + '</b> <span class="lv-chip ' + (t.level === 'high' ? 'bad' : '') + '">' + E(t.levelK) + '</span> ' + E(t.text) + (t.level !== 'low' && t.signals.length ? '<br><span class="lv-sm">' + E(t.signals.slice(0, 2).map(function (q) { return q.text; }).join(' ')) + '</span>' : '') + '</li>'; }).join('');
+    var PL = function (x) { return String(x || '').replace(/^\s*[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]\s*→\s*[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]\s*:\s*/, '').replace(/\(용신\)/g, '(필요한 기운)').replace(/\(희신\)/g, '(돕는 기운)').replace(/\((기신|구신)\)/g, '(부담 기운)').replace(/\(한신\)/g, '(중립 기운)').replace(/천간 기운/g, '겉으로 드러나는 기운').replace(/지지 기운/g, '바탕 기운'); };   // 2026-12-04 고객 화면 쉬운 말
+    var li = rows.map(function (r) { var t = r.t; return '<li><b>' + E(r.label) + '</b> <span class="lv-chip ' + (t.level === 'high' ? 'bad' : '') + '">' + E(t.levelK) + '</span> ' + E(PL(t.text)) + (t.level !== 'low' && t.signals.length ? '<br><span class="lv-sm">' + E(PL(t.signals.slice(0, 2).map(function (q) { return q.text; }).join(' '))) + '</span>' : '') + '</li>'; }).join('');
     var hi = ''; try { var h = it.seun ? LE.hierarchy(M, ch, V().layersOf(M, ch, it.seun, 'seun')) : null; if (h) hi = '<p><b>지금 큰 배경과 올해</b> ' + E(h.text) + '</p>'; } catch (e) { }
     var big = rows.filter(function (r) { return r.t.level === 'high'; }).length;
     return box('轉機 · 바뀌는 지점', big ? '앞으로 구조가 바뀌는 전환기 ' + big + '번' : '앞으로 몇 해의 운 교체', '운은 해마다 바뀌지만, 원국과 맞물리는 구조까지 바뀌는 교체는 많지 않아요. 크게 움직일 때는 그런 지점에 맞추는 편이 좋아요.',
@@ -63,7 +64,8 @@
       if (!V() || !(F.luckOverlay || F.luckEnv || F.tenGodRoles)) return '';
       var it = nowItems(); if (!it.wolun) return '';
       var p = V().parts(cur.M, cur.ch, it.wolun, 'wolun', { flags: F, esc: E }), body = '';
-      if (p.ol) body += '<p class="fx-sub"><b>원국 위에 운을 겹치면</b></p>' + p.ol;
+      // 2026-12-04 가독성: 계산 공식 줄(세력 계산·몫 배수)은 지우지 않고 '계산 방식 보기' 접기 안으로
+      if (p.ol) body += '<p class="fx-sub"><b>원국 위에 운을 겹치면</b></p>' + String(p.ol).replace(/<p class="lv-sm">(세력 계산: [^<]*)<\/p>/, '<details class="lb-more"><summary>계산 방식 보기</summary><p class="lv-sm">$1</p></details>');
       if (p.hier) body += '<p class="fx-sub"><b>큰 운과 작은 운의 방향</b></p>' + p.hier;
       var dom = '';
       if (TOPIC[id] && F.tenGodRoles && root.MantraTenGodRoles) {

@@ -135,7 +135,10 @@
     var ufc = U && use.activation && d.ufLens ? (/good/.test(U.k) ? 'good' : U.k === 'mid' ? 'mid' : 'bad') : '', ufs = ufc ? d.ufLens[topic][ufc] : '';
     if (ufs && B.seenLens) { if (B.seenLens['f' + ufs]) ufs = ''; else B.seenLens['f' + ufs] = 1; }   // 활용 유리도 문장은 바뀔 때만
     var con = cc ? ' ' + fill(P.con, { c: cc }) : ''; if (cc) { B.hasCon = true; if (B.seenLens) B.seenLens['c' + cc] = 1; }
-    return '<li><b>' + esc(label + ' ' + r.gz) + '</b>' + (bits.length ? ' <span class="dp-mi">' + esc(bits.join(' · ')) + '</span>' : '') + '<br>' + esc((lens + (cls2 ? ' ' + cls2 : '') + (ufs ? ' ' + ufs : '') + dir + sup + con).trim()) + '</li>';
+    // 2026-12-04 가독성: 지표 나열(발현도·유리도·시기 역량·간지) 대신 시기 이름 + 갈래 칩 하나 + 흐름, 본문 속 '(운 천간 ○○)' 괄호는 뺀다. 지표는 title 로만 남긴다
+    var chip = qx ? d.axes.name[qx.k] : '', sub = use.favor && r.favor ? '흐름 ' + r.favor.n : '';
+    var say = (lens + (cls2 ? ' ' + cls2 : '') + (ufs ? ' ' + ufs : '') + dir + sup + con).replace(/\s?\(운 천간 [^)]{1,4}\)/g, '').trim();
+    return '<li data-gz="' + esc(r.gz || '') + '" title="' + esc(bits.join(' · ')) + '"><b>' + esc(label) + '</b>' + (chip ? ' <span class="wc-chip">' + esc(chip) + '</span>' : '') + (sub ? ' <span class="dp-mi">' + esc(sub) + '</span>' : '') + '<br>' + esc(say) + '</li>';
   }
   function timingBlock(B, topic, use, w) {
     var tl = B.tl, d = DD(); if (!tl || !w) return '';
@@ -370,7 +373,7 @@
     if (cruise.length && T.cruise) lines.push(fill(T.cruise, { list: lim(cruise) }));
     if (low.length) lines.push(fill(T.low, { list: lim(low) }));
     var leg = '선 = 기량, 주특기 발현도(' + EL_K[w.el] + ' · ' + WD().el[w.el].title + ')' + (use.favor ? ' · 아래 띠 = 바람, ' + favName + '(초록 좋음·회색 무난·주황 조심)' : '') + ' · 점 색 = 그 시기에 들어오는 기운의 색 · 선과 띠는 따로 매긴 값이라 더하지 않아요';
-    return sec(fill(g.cap[scope], { t: TOPIC_K[topic] }), esc(fill(T.lead[scope] || T.lead.seun, { s: strong })), svgChart(G, use) + '<p class="dp-mi dp-key">' + esc(leg) + '</p><ul class="dp-ul">' + lines.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>', '');
+    return sec(fill(g.cap[scope], { t: TOPIC_K[topic] }), esc(fill(T.lead[scope] || T.lead.seun, { s: strong })), svgChart(G, use) + '<ul class="dp-mi dp-key wc-key" title="' + esc(leg) + '"><li><b>선</b> 내 주특기(' + esc(EL_K[w.el] + ' · ' + WD().el[w.el].title) + ')가 살아나는 정도</li>' + (use.favor ? '<li><b>아래 띠</b> 그때 운의 바람 — 초록 좋음 · 회색 무난 · 주황 조심</li>' : '') + '<li><b>점 색</b> 그 시기에 들어오는 기운</li></ul><ul class="dp-ul">' + lines.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>', '');
   }
   // ── 바람·기량·결과 블록(view:'axes') — 이 장 위의 흐름 순위(바람)를 그대로 받아, 같은 시기의 기량·결과를 겹친다 ──
   function monthLuck(B, y, m) { var list = (B.M.wolun(B.ch, y - 1) || []).concat(B.M.wolun(B.ch, y) || []), x = list.filter(function (o) { var k = new Date(o.startMs + 9 * 3600e3); return k.getUTCFullYear() === y && k.getUTCMonth() + 1 === m; })[0]; return x ? prim(W().luck(B.M, B.ch, x, 'wolun')) : null; }

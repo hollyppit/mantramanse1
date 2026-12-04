@@ -10,6 +10,7 @@
   'use strict';
   var R = root.ReportV2 = root.ReportV2 || {}, DOC = root.document;
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var yo = function (t) { return String(t || '').replace(/([가-힣])입니다\./g, function (m, c) { return c + ((c.charCodeAt(0) - 0xAC00) % 28 ? '이에요.' : '예요.'); }); };   // 2026-12-04 '~입니다.' → 해요체
   var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
   var EL = ['목', '화', '토', '금', '수'], EL_HJ = ['木', '火', '土', '金', '水'];
   var ROLE_RANK = { '용신': 4, '희신': 3, '한신': 2, '구신': 1, '기신': 0 };
@@ -80,11 +81,12 @@
     var gl = function (r) { var T = LT(); return T && T.gradeLine ? T.gradeLine(key, r.s.k) : ''; };
     var calm = function (r) { return /무난|뚜렷한 쏠림이 없/.test(r.sum) && r.s.k !== 'ok'; };
     var rd = function (r) { var T = LT(); if (!T || !T.readDomain) return null; try { return T.readDomain(M, ch, r.x, lv, key, { score: r.v, name: S.name, grade: r.s.k }); } catch (e) { return null; } };
-    var said = function (r) { var g = gl(r), t = calm(r) || !r.sum ? '' : r.sum; return esc(g) + (g && t ? ' ' : '') + esc(t); };
-    var how = function (r) { var d = rd(r); return d ? '<br><small class="td-how">' + esc(d.hanja + ' ' + d.elName + ' 기운 · ' + d.area + ' 쪽: ' + d.words.join('·')) + ' — ' + esc(d.recommend[0] || '') + '</small>' : ''; };
+    // 2026-12-04 가독성: '~입니다' → 해요체, 실천 줄은 '토 기운 — 할 일' 한 줄, 근거(내부 점수·용신 기준)는 화면에서 빼고 title 로만
+    var said = function (r) { var g = gl(r), t = calm(r) || !r.sum ? '' : yo(r.sum); return esc(g) + (g && t ? ' ' : '') + esc(t); };
+    var how = function (r) { var d = rd(r); return d ? '<br><small class="td-how"><b>' + esc(d.hanja + ' ' + d.elName + ' 기운') + '</b> — ' + esc(yo(d.recommend[0] || d.words.join('·'))) + '</small>' : ''; };
     body += '<p class="td-note">' + (scope === 'month' ? '앞으로 12개월' : '앞으로 10년') + ' 등급: <b>좋음 ' + cnt.good + unit + '</b> · 무난 ' + cnt.ok + unit + ' · <b>조심 ' + cnt.care + unit + '</b> <span class="td-mut">(이 사주의 평소 ' + esc(S.name) + '과 견준 등급)</span></p>';
     body += '<h4 class="td-h">' + esc(S.name) + '이 가장 살아나는 ' + unit + ' TOP 3</h4><ol class="td-ol">' + top.map(function (r) {
-      return '<li><b>' + esc(r.label) + (r.age != null ? ' (' + r.age + '세)' : '') + '</b> ' + chip(r.s) + ' <span class="td-sc">' + r.v + '점</span><br>' + said(r) + how(r) + (r.why ? '<br><small>근거: ' + esc(r.why) + '</small>' : '') + '</li>';
+      return '<li' + (r.why ? ' title="' + esc('근거: ' + r.why) + '"' : '') + '><b>' + esc(r.label) + (r.age != null ? ' (' + r.age + '세)' : '') + '</b> ' + chip(r.s) + ' <span class="td-sc">' + r.v + '점</span><br>' + said(r) + how(r) + '</li>';
     }).join('') + '</ol>' + (top[0].s.k !== 'good' ? '<p class="td-mut">이 기간에는 ' + esc(S.name) + ' 좋음인 ' + (unit === '달' ? '달이' : '해가') + ' 없어, 상대적으로 높은 ' + (unit === '달' ? '달을' : '해를') + ' 골랐어요.</p>' : '');
     body += '<p class="td-note"><b>' + (low.s.k === 'care' ? '가장 조심할 ' : '상대적으로 가장 약한 ') + unit + '</b>: ' + esc(low.label) + ' ' + chip(low.s) + ' <span class="td-sc">' + low.v + '점</span> — ' + said(low) + how(low) + '</p>';
     if (key === 'windfall') {
@@ -108,7 +110,7 @@
   }
   // 직업 = 특기 × 쓰는 방식(/job-weapon.js — 만세력 특기·적성 SECTION 03·커리어 주특기 블록과 같은 판정). 주특기가 없거나 미확정이면 null
   function jwOf(H, n) { var J = root.MantraJobWeapon; if (!J || !H.M || !H.ch) return null; var k = '__jw' + (n || 6); if (H[k] !== undefined) return H[k]; var r = null; try { r = J.judge(H.M, H.ch, { n: n || 6 }); } catch (e) { r = null; } H[k] = r && r.ok && r.jobs.length ? r : null; return H[k]; }
-  function jwLead(jw) { return '타고난 특기 ' + jw.weapon.elK + '(' + jw.weapon.title + ')' + (/[목금]/.test(jw.weapon.elK) ? '을' : '를') + ' ① ' + jw.pick[0].name + (jw.pick[1] ? ' ② ' + jw.pick[1].name : '') + ' 방식으로 쓰는 직업을 골랐어요(만세력 특기·적성 ‘나에게 맞는 직업과 업종’과 같은 계산).' + (jw.leadPlain ? ' ' + jw.leadPlain : '') + jw.pick.filter(function (p) { return p.condPlain; }).map(function (p) { return ' ' + p.name + ': ' + p.condPlain + '.'; }).join(''); }
+  function jwLead(jw) { return '타고난 특기 ' + jw.weapon.elK + '(' + jw.weapon.title + ')' + (/[목금]/.test(jw.weapon.elK) ? '을' : '를') + ' ① ' + jw.pick[0].name + (jw.pick[1] ? ' ② ' + jw.pick[1].name : '') + ' 방식으로 쓰는 직업을 골랐어요.' + (jw.leadPlain ? ' ' + jw.leadPlain : '') + jw.pick.filter(function (p) { return p.condPlain; }).map(function (p) { return ' ' + p.name + ': ' + p.condPlain + '.'; }).join(''); }
   function jwBrief(H) {
     var jw = jwOf(H, 4); if (!jw) return null;
     var body = '<ol class="td-ol">' + jw.jobs.map(function (x) { return '<li><b>' + esc(x.name) + '</b> <span class="td-mut">' + esc(jw.weapon.elK + ' 특기 × ' + x.way.name) + '</span></li>'; }).join('') + '</ol>';
@@ -238,7 +240,7 @@
     var rk; try { rk = WS.rank(H.M, H.ch, spots, base, wishId || 'general', { mode: mode(H) }); } catch (e) { return null; }
     var list = (rk && rk.items) || []; if (!Array.isArray(list) || !list.length) return null;
     var wn = ((WS.WISH || []).filter(function (w) { return w.id === wishId; })[0] || {}).name || '종합';
-    var body = '<ol class="td-ol">' + list.slice(0, 5).map(function (x, n) { return '<li class="td-top"><b>' + (n + 1) + '순위 ' + esc(x.name) + '</b> <span class="td-sc">' + Math.round(x.score) + '점</span> <span class="td-mut">' + esc([x.typeName, x.direction ? x.direction + '쪽' : '', x.distKm != null ? x.distKm + 'km' : '', x.toneLabel].filter(Boolean).join(' · ')) + '</span>' + (x.reasons && x.reasons.length ? '<br><small>' + esc(x.reasons[0]) + '</small>' : '') + (x.source && /^https?:\/\//.test(x.source.url || '') ? '<br><small><a href="' + esc(x.source.url) + '" target="_blank" rel="noopener">출처</a></small>' : '') + '</li>'; }).join('') + '</ol>';
+    var body = '<ol class="td-ol">' + list.slice(0, 5).map(function (x, n) { return '<li class="td-top"><b>' + (n + 1) + '순위 ' + esc(x.name) + '</b> <span class="td-sc">' + Math.round(x.score) + '점</span> <span class="td-mut">' + esc([x.typeName, x.direction ? x.direction + '쪽' : '', x.distKm != null ? x.distKm + 'km' : '', x.toneLabel].filter(Boolean).join(' · ')) + '</span>' + (function () { var rs = (x.reasons || []).filter(function (t) { return !/^방위:|°/.test(t); })[0]; return rs ? '<br><small>' + esc(yo(rs)) + '</small>' : ''; })() + (x.source && /^https?:\/\//.test(x.source.url || '') ? ' <small><a href="' + esc(x.source.url) + '" target="_blank" rel="noopener">출처</a></small>' : '') + '</li>'; }).join('') + '</ol>';   // 2026-12-04 각도·기준점 줄(방위: … 345.3°)은 빼고 쉬운 이유만
     return box('나의 소원성취 명당 TOP 5 · ' + wn, esc(base.name) + ' 기준으로, 관리자가 출처를 확인해 등록한 장소만 ' + who(H) + ' 사주와 소원 분야에 맞춰 점수순으로 골랐어요.', body + '<p class="td-foot">점수는 장소끼리 비교하기 위한 상대값이며 소원의 성취를 보장하지 않습니다.</p>');
   }
 

@@ -216,3 +216,8 @@
 
 /* 장점·단점 짝: 같은 번호끼리 한 성질의 두 얼굴(2026-12-04) */
 .dp-pro ol, .dp-con ol { counter-reset: dpn; } .dp-pro ol li, .dp-con ol li { counter-increment: dpn; position: relative; padding-left: 1.6em; } .dp-pro ol li::before, .dp-con ol li::before { content: counter(dpn); position: absolute; left: 0; top: .1em; width: 1.25em; height: 1.25em; border-radius: 50%; font-size: .72rem; line-height: 1.25em; text-align: center; border: 1px solid currentColor; opacity: .8; }
+
+/* 2026-12-04 주특기 시기 줄 갈래 칩 */
+.wc-chip { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: rgba(213, 185, 127, .16); color: #f2d49a; font-size: .78rem; font-weight: 700; vertical-align: 1px; }
+li > span.dp-mi { display: inline; margin-left: 4px; font-size: .82rem; opacity: .85; }
+.wc-key { list-style: none; padding: 0; margin: 6px 0 10px; font-size: .84rem; } .wc-key li { margin: 2px 0; line-height: 1.55; } .wc-key b { display: inline-block; min-width: 3.6em; color: #f2d49a; font-weight: 700; }

@@ -89,7 +89,7 @@ ok(typeof RF.build === 'function', 'reading-feature build');
   for (let i = 0; i < 6; i++) { const H = mk(1958 + i * 9, 1 + (i * 5) % 12, 2 + (i * 7) % 26, (i * 5) % 24, i % 2 ? 'M' : 'F');
     for (const key of KEYS) for (const scope of ['year', 'month']) { const out = TD.render({ custom: 'td:sub', key, scope }, H, 'x'); if (!out) continue; nAll++;
       const txt = out.replace(/<[^>]+>/g, ' ');
-      ok(/등급:/.test(txt) && / 쪽: /.test(txt), '등급 분포·지표 말 ' + key + ' ' + scope);
+      ok(/등급:/.test(txt) && /기운\s*—/.test(txt) && !/근거: 원국/.test(txt), '등급 분포·지표 말 ' + key + ' ' + scope);
       ok(!BAD.test(out), '깨진 값 ' + key);
       const gl = ['good', 'ok', 'care'].map(g => LT.gradeLine(key, g)); ok(gl.some(t => txt.indexOf(t) >= 0), '등급별 한 줄 ' + key);
       const hasCare = /가장 조심할 (해|달)/.test(txt), weak = /상대적으로 가장 약한 (해|달)/.test(txt); ok(hasCare !== weak, '가장 약한 때 이름 하나 ' + key);
