@@ -138,6 +138,7 @@
     // 2026-12-04 가독성: 지표 나열(발현도·유리도·시기 역량·간지) 대신 시기 이름 + 갈래 칩 하나 + 흐름, 본문 속 '(운 천간 ○○)' 괄호는 뺀다. 지표는 title 로만 남긴다
     var chip = qx ? d.axes.name[qx.k] : '', sub = use.favor && r.favor ? '흐름 ' + r.favor.n : '';
     if (sup) bits.push(sup.trim());   // 천간·지지 용신 역할 문장은 화면에서 빼고 title 로만(2026-12-04)
+    if (con && /[一-鿿]/.test(con)) { bits.push(con.trim()); con = ''; }   // '午午자형' 같은 한자 구조 이름 제약도 title 로만
     var say = (lens + (cls2 ? ' ' + cls2 : '') + (ufs ? ' ' + ufs : '') + dir + con).replace(/\s?\(운 천간 [^)]{1,4}\)/g, '').trim();
     return '<li data-gz="' + esc(r.gz || '') + '" title="' + esc(bits.join(' · ')) + '"><b>' + esc(label) + '</b>' + (chip ? ' <span class="wc-chip">' + esc(chip) + '</span>' : '') + (sub ? ' <span class="dp-mi">' + esc(sub) + '</span>' : '') + '<br>' + esc(say) + '</li>';
   }
