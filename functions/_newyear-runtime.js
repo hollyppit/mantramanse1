@@ -8,6 +8,7 @@ import '../report/newyear/compose.js';
 import '../report/newyear/quality.js';
 import '../report/newyear/texts/tojeong-kyu1077.js';
 import '../report/newyear/texts/tojeong-nl-supplement.js';
+import '../report/newyear/texts/tojeong-kyunghwa-months.js';   // 보충 4괘 달 원문(1975년 간행본) — nl-supplement 뒤
 import '../report/newyear/texts/tojeong-month-deep.js';   // 월별 심화 해설(손 해설 3괘)
 import '../report/newyear/texts/tojeong-verse.js';   // 괘사 원문 줄별 해석(고전체)
 import '../report/newyear/texts/tojeong-modern-1.js';
@@ -17,6 +18,7 @@ import '../report/newyear/texts/tojeong-modern-4.js';
 import '../report/newyear/texts/tojeong-modern-5.js';
 import '../report/newyear/texts/tojeong-modern-6.js';
 import '../report/newyear/texts/tojeong-month-motif.js';   // 손 해설 없는 괘를 핵심어로 채움 — 현대어 풀이 뒤에 불러야 함
+import '../report/newyear/texts/tojeong-month-sup.js';   // 보충 4괘 열두 달 해설(1975년 간행본 원문 풀이) — motif 뒤
 import '../report/newyear/texts/saju-blocks-domain.js';
 import '../report/newyear/texts/saju-blocks-misc.js';
 import '../report/newyear/texts/saju-blocks-month.js';

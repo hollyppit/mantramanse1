@@ -50,7 +50,7 @@ for (const g of PILOT) for (const b of found[g]) {
     assert.ok(m.saju && m.saju.paras.length >= 2, '사주 월운 별도 상자');
     assert.ok(!m.paras.some(p => ['basis', 'situation', 'scene'].includes(p.role)), '본문에 사주 블록이 섞임');
     const next = m.paras.find(p => p.role === 'next'); assert.ok(next, '다음 달 잇는 줄');
-    const nx = ma[k + 1], t0 = MOD[g].months[m.lunarMonth].tone, t1 = nx ? MOD[g].months[nx.lunarMonth].tone : null;
+    const TN = DEEP[g].derived ? DEEP[g].tones : MOD[g].months, nx = ma[k + 1], t0 = TN[m.lunarMonth].tone, t1 = nx ? TN[nx.lunarMonth].tone : null;   // 보충 4괘는 해설의 결(tones)
     if (nx && t0 === 'good' && /caution|burden/.test(t1)) assert.match(next.text, /조심/, `${g} ${m.lunarMonth}월 → 다음 달 조심인데 연결 문장이 안 맞음`);
     if (nx && /caution|burden/.test(t0) && t1 === 'good') assert.match(next.text, /밝아져/, `${g} ${m.lunarMonth}월 → 다음 달 밝음인데 연결 문장이 안 맞음`);
     for (const p of m.paras.concat(m.saju.paras)) { assert.ok(!BAN.test(p.text), `${g} ${m.lunarMonth}월 금지어 ${p.text}`); const q = Q.checkText(p.text, 'situation').filter(x => !/길|존댓말/.test(x)); assert.deepEqual(q, [], `${g} ${m.lunarMonth}월 ${p.role}: ${q.join(',')} — ${p.text}`); }
