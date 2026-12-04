@@ -324,7 +324,7 @@ var MODERN={
       10:{tone:'good',gist:'용이 얕은 물에 있으나 만물이 비로소 나니, 재물이 길 가운데 있어 나가 구하면 얻으리라.'},
       11:{tone:'neutral',gist:'관재가 없으면 구설이 있으나, 집안 형편이 점점 번창하고 한 집이 화기로우리라.'},
       12:{tone:'good',gist:'새가 하늘 밖을 날고 물고기가 큰 바다에 노니니, 재물도 땅도 있어 일마다 형통하리라.'}},
-    refs:'달별 1~12: 京和社 1975 「土亭秘訣 : 原本解說」 41면(각 달 4구, 3월 自楚謀趙의 趙 불확실). 총론: 보충본 front(□聞高閣 생략)·back(稱在得失은 뜻이 불분명해 생략)', status:'draft' },
+    refs:'달별 1~12: 京和社 1975 「土亭秘訣 : 原本解說」 41면(각 달 4구, 책 오식 之·淑·沅·物은 번역 뜻대로 바로잡음). 총론: 보충본 front(□聞高閣 생략)·back(稱在得失은 뜻이 불분명해 생략)', status:'draft' },
 };
 root.TojeongModern=Object.assign(root.TojeongModern||{},MODERN);
 if(typeof module!=='undefined'&&module.exports)module.exports=MODERN;
