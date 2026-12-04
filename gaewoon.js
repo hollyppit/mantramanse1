@@ -131,7 +131,7 @@
       '<div class="gw-tags">' + String(sp[1] || '').split('·').map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>' +
       row('', '명리로 보면', '<p>' + esc(MYEONGRI[g][0]) + '</p>') +
       row('life', '생활에서는', p.body.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('')) +
-      row('', '넘치거나<br>모자랄 때', '<ul>' + lines.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>') +
+      row('', '넘치거나 모자랄 때', '<ul>' + lines.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>') +
       (p.hard ? row('life hard', '운이 막힐 때', '<p>' + esc(p.hard) + '</p>') : '') + '</div>';
   }
   function html(o, opt) {
