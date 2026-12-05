@@ -16,7 +16,7 @@
     return { x: x, gz: gz, season: se, volatile: vol, pct: pct, label: label, title: D.eventTitle(x.stemTG, se, vol, kind), stemRole: roleOf(H, gz, 'stem'), brRole: roleOf(H, gz, 'branch'), cond: x.ev && x.ev.flow && x.ev.flow.condition && x.ev.flow.condition.name, unseong: x.unseong, sinsal: x.sinsal12 };
   }
   function whyOpen(r, unit) { var a = []; if (r.stemRole && /용신|희신/.test(r.stemRole)) a.push('천간이 ' + r.stemRole + ' 자리라 ' + ROLE_PLAIN[r.stemRole]); else if (r.brRole && /용신|희신/.test(r.brRole)) a.push('지지가 ' + r.brRole + ' 자리라 ' + ROLE_PLAIN[r.brRole]);
-    a.push(D.TG_DO[r.x.stemTG] ? '"' + r.x.stemTG + '" 기운이 들어와 ' + D.TG_DO[r.x.stemTG] + ' 때가 됩니다' : ''); return a.filter(Boolean).slice(0, 2).join(' · '); }
+    a.push(D.TG_DO[r.x.stemTG] ? '이 시기는 ' + D.TG_DO[r.x.stemTG] + ' 때가 됩니다' : ''); return a.filter(Boolean).slice(0, 2).join(' · '); }
   function whyGuard(r, unit) { var a = []; if (r.stemRole && /기신|구신/.test(r.stemRole)) a.push('천간이 ' + r.stemRole + ' 자리라 ' + ROLE_PLAIN[r.stemRole]); else if (r.brRole && /기신|구신/.test(r.brRole)) a.push('지지가 ' + r.brRole + ' 자리라 ' + ROLE_PLAIN[r.brRole]);
     if (r.volatile) a.push('원국과 부딪히는 글자(충·형)가 겹쳐 변동·마찰이 커집니다'); if (!a.length) a.push('흐름이 낮아 새 일을 벌이기보다 지키는 편이 낫습니다'); return a.slice(0, 2).join(' · '); }
   // 꺾은선 그래프(SVG): 점마다 라벨. cur = 지금 위치 인덱스
@@ -71,10 +71,10 @@
   // ───────── 세운 ─────────
   S.deep_seun = function (H) {
     var M = H.M, sd = H.sd, Y = sd.nowYear, list = M.seunRange(H.ch, Y, Y + 9), rows = list.map(function (x, i) { var r = row(H, x, x.year + '년 ' + M.gzNameK(x), '해'); var d; try { d = M.evaluateDomainLuck(H.ch, x, 'seun'); } catch (e) { } r.love = d && d.love && d.love.score; r.wealth = d && d.wealth && d.wealth.score; r.year = x.year; return r; });
-    var out = [scene(sec('', cap('세운 지도 · 앞으로 10년, 해마다') + '<p class="lead">세운은 <b>해마다 바뀌는 날씨</b>입니다. 대운이라는 큰 도로 위에서 올해부터 10년을 한 해씩 봅니다. 해마다 "무엇을 하게 될 해인지"를 제목으로 붙였습니다.</p>' + line(rows, rows.map(function (r) { return String(r.year); }), 0))),
+    var out = [scene(sec('', cap('해마다 운 지도 · 앞으로 10년') + '<p class="lead">세운은 <b>해마다 바뀌는 날씨</b>입니다. 대운이라는 큰 도로 위에서 올해부터 10년을 한 해씩 봅니다. 해마다 "무엇을 하게 될 해인지"를 제목으로 붙였습니다.</p>' + line(rows, rows.map(function (r) { return String(r.year); }), 0))),
       scene(sec('', cap('해마다 하게 될 일') + rows.map(function (r, i) { var c = card(r, String(r.year), r.gz.replace(/^\d+년 /, '') + ' · ' + (Y + i - sd.nowYear === 0 ? '올해' : (i) + '년 뒤'), i === 0); return c.replace('<div class="dp-tags">', '<div class="dp-tags">' + (r.love != null ? chip('연애 ' + r.love) : '') + (r.wealth != null ? chip('재물 ' + r.wealth) : '')); }).join(''))),
       scene(sec('', cap('세운으로 보는 기회의 해 · 방어의 해') + cands(rows, function (r) { return r.year + '년 ' + r.gz.replace(/^\d+년 /, ''); }, '해')))];
-    return { title: '세운 지도', sub: '앞으로 10년, 해마다 하게 될 일', scenes: out, rows: rows };
+    return { title: '해마다 운 지도', sub: '앞으로 10년, 해마다 하게 될 일', scenes: out, rows: rows };
   };
 
   // ───────── 월운 ─────────

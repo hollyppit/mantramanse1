@@ -143,20 +143,30 @@
   var TECH = /[\u3400-\u9FFF]|일간|천간|십신|십성|비견|겁재|식신|상관(?!없|이 없)|편재|정재|편관|정관|편인|정인|용신|희신|기신|구신|한신|원국|하늘 글자|땅 글자|대운|세운|월운|격국|지장간|지수[는가]? \d|\d+점\(|괘는 \d|괘예요/;
   var YEARNAME = /[㐀-鿿]{2}(\([가-힣]{2}\))?[년월일]/g;   // 丙午년·癸卯(계묘)월 같은 해·달·날 이름만으로는 근거로 보지 않는다(날짜 줄이 본문에 남아야 '이 무렵'이 이어진다)
   var KEEP = { rows: 1, tips: 1, good: 1, caution: 1, tojeong: 1 };
+  /* 2026-12-05 사용자 요청 2차: "전문적인 명리 용어는 다 쉬운 생활 언어로 바꾸고 명리 근거에만 따로" —
+     한자·지수·점수·괘 번호가 든 문장(HARD)만 근거로 옮기고, 용어만 든 문장은 생활 말(report/plain-terms.js)로 바꿔 본문에 둔다.
+     바꾼 문장의 원래 글(용어 그대로)은 근거 접기에 함께 남긴다. 목록·할 일·좋은 점/조심할 점도 생활 말로. 옛 글귀(verses)는 그대로. */
+  var HARD = /[㐀-鿿]|지수[는가]? \d|\d+점\(|괘는 \d|괘예요/;
+  function PT(t) { return root.MantraPlainTerms ? root.MantraPlainTerms.text(t) : t; }
   function plainFirst(list) {
     var main = [], basis = [];
     (list || []).forEach(function (x) {
       if (!x || x.merged || !x.text && !x.verses) return;
-      if (x.verses || KEEP[x.role]) return main.push(x);
-      var a = [], b = []; String(x.text).split(/(?<=[.!?])\s+/).forEach(function (s) { if (s) (TECH.test(s.replace(YEARNAME, '')) ? b : a).push(s); });
-      if (!b.length) return main.push(x);
-      if (a.length) main.push(Object.assign({}, x, { text: a.join(' ') }));
-      basis.push(Object.assign({}, x, { text: b.join(' '), role: 'basis' }));
+      if (x.verses) return main.push(x);
+      if (KEEP[x.role]) return main.push(x.text ? Object.assign({}, x, { text: PT(x.text) }) : x);
+      var a = [], b = []; String(x.text).split(/(?<=[.!?])\s+/).forEach(function (s) {
+        if (!s) return; var bare = s.replace(YEARNAME, '');
+        if (HARD.test(bare)) return b.push(s);
+        if (TECH.test(bare)) b.push(s);   // 용어 문장: 본문엔 생활 말, 근거엔 원래 글
+        a.push(PT(s));
+      });
+      if (a.length) main.push(Object.assign({}, x, { text: a.join(' '), role: x.role === 'basis' ? 'body' : x.role }));
+      if (b.length) basis.push(Object.assign({}, x, { text: b.join(' '), role: 'basis' }));
     });
     return { main: main, basis: basis };
   }
   function parasRaw(list) { return (list || []).map(p).join(''); }
-  function paras(list) { var sp = plainFirst(list); if (!sp.main.length) return parasRaw(sp.basis);   /* 쉬운 문장이 없는 칸은 접지 않는다(빈 칸 방지) */ return parasRaw(sp.main) + (sp.basis.length ? '<details class="ny-basis"><summary>명리 근거 보기 <span>왜 이렇게 읽었나요?</span></summary>' + parasRaw(sp.basis) + '</details>' : ''); }
+  function paras(list) { var sp = plainFirst(list); if (!sp.main.length) return parasRaw(sp.basis.map(function (x) { return Object.assign({}, x, { text: PT(x.text) }); }));   /* 쉬운 문장이 없는 칸은 접지 않는다(빈 칸 방지) — 용어만 생활 말로 */ return parasRaw(sp.main) + (sp.basis.length ? '<details class="ny-basis"><summary>명리 근거 보기 <span>왜 이렇게 읽었나요?</span></summary>' + parasRaw(sp.basis) + '</details>' : ''); }
   function lockCard(ch) {
     var a = S.data.access, prod = S.data.product || {}, info = PW() && PW().info(), cfg = (info && info.configured) || {};
     var titles = chapters().filter(function (c) { return c.locked; }).map(function (c) { return '<li>' + esc(c.title) + '</li>'; }).join('');
@@ -195,7 +205,7 @@
     root.ReportV2.MusicVideo.open({ topic: 'newyear', birth: S.birth, year: YEAR, headers: headers, onLocked: toLock });
   });
   // 사주 월운 별도 상자(심화 월 카드 시범) — 토정 본문과 섞지 않고 아래 접는 상자로 보여 준다
-  function sajuBox(x) { return x && x.paras && x.paras.length ? '<details class="ny-saju"><summary>' + esc(x.title) + '</summary>' + parasRaw(x.paras) + '</details>' : ''; }
+  function sajuBox(x) { return x && x.paras && x.paras.length ? '<details class="ny-saju"><summary>명리 근거 보기 · ' + esc(String(x.title).replace(/^사주 월운으로 본 이달/, '사주로 본 이달')) + '</summary>' + parasRaw(x.paras) + '</details>' : ''; }
   // 한 해의 흐름(시범): 음력 열두 달 원문 결을 한 줄 띠로
   function toneStrip(tl) { return tl && tl.length ? '<ol class="ny-tones">' + tl.map(function (t) { return '<li class="t-' + esc(t.tone || 'none') + '" title="' + esc(t.theme || '') + '"><b>' + t.m + '월</b><span>' + esc(DIR[t.tone] || '-') + '</span></li>'; }).join('') + '</ol>' : ''; }
   function fd(s) { return String(s || '').replace(/(\d{4})-(\d\d)-(\d\d)/g, function (x, y, mo, d) { return (+y !== YEAR ? y + '년 ' : '') + (+mo) + '월 ' + (+d) + '일'; }); }

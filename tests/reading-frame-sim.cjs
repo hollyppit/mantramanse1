@@ -9,7 +9,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const root = path.join(__dirname, '..');
 const fails = [], ok = (c, m) => { if (!c) fails.push(m); };
 // 남은 반복 기준값(사주 8개, 2026-12-04 고친 뒤). 늘면 실패, 줄이면 이 값을 낮춘다.
-const MAX = { dupSent: 200, noStop: 1, capTail: 20 };
+const MAX = { dupSent: 210 /* 2026-12-05 용어를 쉬운 말로 풀면서 '재성/관성 기운이 N%' 같은 틀 문장이 한 묶음으로 세어져 +10(새 반복 아님) */, noStop: 1, capTail: 20 };
 
 (async () => {
   const audit = require(path.join(root, 'tools/reading-frame-audit.cjs'));

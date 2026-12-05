@@ -171,7 +171,7 @@
     // ① 결혼 기준 시기: 관계를 굳히기 좋은 해·달 (안정·적합도 중심 + 일지와의 합·충)
     var yrs = periodRows(H, 'seun', 'mar').sort(function (a, b) { return b.v - a.v; }).slice(0, 3), mos = periodRows(H, 'wolun', 'mar').sort(function (a, b) { return b.v - a.v; }).slice(0, 2);
     var actM = function (r, i) { return r.v < 55 ? '이 시기에는 결혼 결정을 서두르기보다 대화와 준비(돈·집·가족 이야기)를 차곡차곡 쌓으세요.' : r.rel === '합' ? '서로 마음이 붙는 시기라 결혼 이야기·양가 인사를 꺼내기 좋습니다.' : r.rel === '충' ? '변동이 큰 시기라 결혼 날짜·집 계약 같은 큰 결정은 한 번 더 확인하세요.' : i === 0 ? '진지한 이야기(결혼·집·돈 계획)를 시작하기 가장 좋은 때입니다.' : '큰 결정은 아니어도 미래 계획을 구체적으로 이야기해 보세요.'; };
-    out.push(scene(sec('dp-hero', cap('결혼 지도 · 관계를 굳히는 때와 조심할 점') + '<p class="lead">연애가 "만나고 설레는" 이야기라면 결혼은 <b>안정·적합도·생활 기반</b>의 이야기입니다. 같은 시기도 결혼 기준으로 다시 읽었습니다. 결혼 지수는 안정성과 적합도에 무게를 두고, 세운·월운 지지가 배우자궁(일지 ' + esc(db) + ')과 합이면 올리고 충·형이면 낮춰 계산합니다.</p>')));
+    out.push(scene(sec('dp-hero', cap('결혼 지도 · 관계를 굳히는 때와 조심할 점') + '<p class="lead">연애가 "만나고 설레는" 이야기라면 결혼은 <b>안정·적합도·생활 기반</b>의 이야기입니다. 같은 시기도 결혼 기준으로 다시 읽었습니다. 결혼 지수는 안정성과 잘 맞는 정도에 무게를 두고, 그해·그달 운이 배우자 자리를 끌어당기면 올리고 흔들거나 긁으면 낮춰 계산합니다.</p>')));
     if (yrs.length) out.push(scene(sec('', cap('결혼 이야기를 꺼내기 좋은 해 (세운)') + rankCards(yrs, function (r) { return r.year + '년'; }, P, 'mar', actM) + '<p class="dp-note">결혼 날짜를 맞히는 풀이가 아니라, 관계를 굳히거나 큰 결정을 논의하기에 <b>상대적으로 안정적인 해</b>를 보는 것입니다.</p>')));
     if (mos.length) out.push(scene(sec('', cap('이야기를 나누기 좋은 달 (월운)') + rankCards(mos, function (r) { return r.m + '월'; }, P, 'mar', actM))));
     // ② 드러날 수 있는 위험 요소 — 팩폭 + 예방

@@ -15,12 +15,27 @@ const N = +arg('charts', 12), OUT = path.join(root, arg('out', 'docs/READING_PLA
   Object.assign(G, { window: G, self: G, localStorage: ls, sessionStorage: ls, location: { hostname: 'localhost', search: '?mantraFlags=lifeNarrative,premiumDepth', hash: '', href: 'http://localhost/report/v2/', pathname: '/report/v2/', origin: 'http://localhost' },
     document: { readyState: 'complete', documentElement: el(), body: el(), head: el(), createElement: el, getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], addEventListener: noop, removeEventListener: noop, cookie: '' },
     addEventListener: noop, removeEventListener: noop, matchMedia: () => ({ matches: false, addListener: noop, addEventListener: noop }), requestAnimationFrame: f => setTimeout(f, 0), getComputedStyle: () => ({}), innerWidth: 1200, innerHeight: 800, scrollTo: noop,
-    fetch: () => Promise.reject(new Error('offline')), MANTRA_FLAGS: { lifeNarrative: true, premiumDepth: true, topicDeep: true, luckCycle: true, elementFlow: true } });
+    fetch: () => Promise.reject(new Error('offline')), MANTRA_NO_PLAIN: process.argv.includes('--raw-main'), MANTRA_FLAGS: { lifeNarrative: true, premiumDepth: true, topicDeep: true, luckCycle: true, elementFlow: true } });
   const html = fs.readFileSync(path.join(v2, 'index.html'), 'utf8'), srcs = [...html.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
   const fileOf = s => s.startsWith('/') ? path.join(root, s) : path.join(v2, s), loaded = [], failed = [];
   for (const s of srcs) { const f = fileOf(s); if (!fs.existsSync(f)) { failed.push(s + ' (없음)'); continue; } try { vm.runInThisContext(fs.readFileSync(f, 'utf8'), { filename: f }); loaded.push(s); } catch (e) { failed.push(s + ' — ' + e.message.slice(0, 80)); } }
   const R = G.ReportV2, M = G.Manse;
   if (!R || !R.ReadingText || !M) throw Error('필수 모듈을 싣지 못함: ' + failed.join(' / '));
+  // --deep: 심화 화면(deep*.js SECTIONS — 인연운·재물운·커리어운 심화 등)은 ReadingText 를 거치지 않고 화면에서 plain-terms 가 바꾼다. 바꾸기 전·후 용어 문장 수(2026-12-05)
+  if (process.argv.includes('--deep')) {
+    const P = G.MantraPlainTerms, PRO = new RegExp(P.PRO.source, 'g'), per = {}, left = new Set();
+    const strip = h => h.replace(/<details[\s\S]*?<\/details>/g, ' ').replace(/<(script|style|svg)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, '\n').replace(/&[a-z]+;/g, ' ');
+    for (const [y, mo, d, h, g] of [[1992, 6, 23, 7, 'M'], [1985, 11, 2, 14, 'F'], [1970, 3, 9, 7, 'M'], [2001, 8, 30, 22, 'F'], [1960, 1, 15, 3, 'F'], [1997, 4, 4, 9, 'M'], [1978, 12, 12, 18, 'F'], [1988, 7, 7, 11, 'M']]) {
+      const ch = M.compute({ year: y, month: mo, day: d, hour: h, minute: 0, calendar: 'solar', leap: false, gender: g, city: '서울' }), sd = R.SajuData.build(ch, { now: Date.UTC(2026, 11, 4) });
+      for (const [id, fn] of Object.entries(R.Deep.SECTIONS)) { let o; try { o = fn({ M, ch, sd, now: Date.UTC(2026, 11, 4), name: '민준', assets: {}, videos: {} }); } catch (e) { continue; } if (!o || !o.scenes) continue;
+        const raw = o.scenes.map(s => s.html || '').join(''), after = P.html(raw), X = per[id] = per[id] || { before: 0, after: 0, n: 0 };
+        const cnt = t => strip(t).split(/\n|(?<=[.!?])\s+/).filter(s => s.trim().length > 3 && (PRO.lastIndex = 0, PRO.test(s))).length;
+        X.before += cnt(raw); X.after += cnt(after); X.n += strip(raw).split(/\n|(?<=[.!?])\s+/).filter(s => s.trim().length > 3).length;
+        strip(after).split(/\n|(?<=[.!?])\s+/).forEach(s => { PRO.lastIndex = 0; if (s.trim().length > 3 && PRO.test(s)) left.add('[' + id + '] ' + s.trim().slice(0, 160)); }); }
+    }
+    Object.entries(per).forEach(([k, v]) => console.log(k, '문장', v.n, '용어 문장', v.before, '→', v.after));
+    fs.writeFileSync(OUT + '-deep-left.txt', [...left].join(String.fromCharCode(10))); return;
+  }
   // ── 2. 게시 문안(검수 초안 포함) → 화면 역할
   const { bundles } = await import(url.pathToFileURL(path.join(root, 'editorial/rebuild-20261022/index.mjs')).href);
   const C = await import(url.pathToFileURL(path.join(root, 'editorial/rebuild-20261022/compose.mjs')).href);
@@ -50,6 +65,19 @@ const N = +arg('charts', 12), OUT = path.join(root, arg('out', 'docs/READING_PLA
   if (DUMP) { const dd = path.join(root, DUMP); fs.mkdirSync(dd, { recursive: true }); const charts = [...new Set(shown.map(x => x.chart))].slice(0, 2);
     for (const cht of charts) { const byTopic = {}; shown.filter(x => x.chart === cht).forEach(x => { const t = x.id.split('_')[1]; (byTopic[t] = byTopic[t] || {}); (byTopic[t][x.id] = byTopic[t][x.id] || []).push('[' + x.part + '] ' + x.txt.replace(/\n+/g, ' / ')); });
       Object.entries(byTopic).forEach(([t, chs]) => fs.writeFileSync(path.join(dd, cht + '_' + t + '.txt'), Object.entries(chs).map(([id, ps]) => '### ' + id + ' ' + titleOf(id) + '\n' + ps.join('\n')).join('\n\n'))); } }
+  // ── 3-1. 명리 용어 남은 곳(--terms): 본문 구역(근거 why·basis 제외)에서 용어가 든 문장 수와 많이 나온 용어(2026-12-05)
+  const SPLIT_S = /\n|(?<=[.!?])\s+/;
+  if (process.argv.includes('--raw-main')) { const all = new Set(); for (const x of shown) if (!/^(why|basis|terms)$/.test(x.part)) for (const s of x.txt.split(SPLIT_S)) if (s.trim().length > 1) all.add('[' + x.part + '] ' + s.trim()); fs.writeFileSync(OUT + '-raw-main.txt', [...all].join(String.fromCharCode(10))); console.log('본문 문장', all.size); }
+  if (process.argv.includes('--terms')) {
+    const PRO = require(path.join(root, 'report/plain-terms.js')).PRO, allS = new Set(), BASIS_PART = /^(why|basis|terms)$/, cnt = {}, per = {}, ex = {};
+    for (const x of shown) for (const s of x.txt.split(/\n|(?<=[.!?])\s+/)) { if (s.length < 4) continue; const P = per[x.part] = per[x.part] || { n: 0, t: 0 }; P.n++;
+      const hits = [...s.matchAll(new RegExp(PRO.source, 'g'))].map(m => m[0]); if (!hits.length) continue; P.t++;
+      if (!BASIS_PART.test(x.part)) { allS.add('[' + x.part + '] ' + s.trim()); } if (!BASIS_PART.test(x.part)) hits.forEach(h => { cnt[h] = (cnt[h] || 0) + 1; (ex[h] = ex[h] || []).length < 2 && ex[h].push('[' + x.part + '] ' + s.slice(0, 90)); }); }
+    const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]);
+    fs.writeFileSync(OUT + '-terms.json', JSON.stringify({ per, top, ex }, null, 1)); fs.writeFileSync(OUT + '-terms.txt', [...allS].sort().join(String.fromCharCode(10)));
+    console.log('용어 든 문장(구역별):', Object.entries(per).map(([k, v]) => k + ' ' + v.t + '/' + v.n).join(' · '));
+    console.log('본문 용어 상위:', top.slice(0, 60).map(([k, v]) => k + v).join(' '));
+  }
   // ── 4. 문장 검사
   const TN = G.MantraTermNotesData || {}, TERMS = Object.keys(TN).filter(k => k.length >= 2).sort((a, b) => b.length - a.length);
   const TRE = new RegExp('(?<![가-힣])(' + TERMS.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?!하|해|한|할|합|했|없|적)', 'g');

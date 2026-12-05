@@ -5,6 +5,6 @@ const chapter={id:'timeline_wealth_01',readingParagraphs:[{role:'title',text:'�
 const html=ReportV2.ReadingText.html(chapter,0);
 for(const text of ['명리 근거 보기 · 왜 이렇게 풀이했나요?'/* 2026-12-05 쉬운 풀이 먼저: 근거는 장 끝 접기 */,'명리로 본 근거'/* 2026-11-23 쉬운 말 */,'내 사주 원국'/* 원국 표 제목 변경 */,'갑목과 정재의 조합을 살펴요.','이는 결과를 보장하지 않아요.','출처의 조건과 현재 원국을 함께 확인해요.'])assert(html.includes(text),text);
 assert.equal((html.match(/<summary>풀이 근거/g)||[]).length,0)/* c6c2aec(2026-10-26)부터 근거는 접지 않고 펼쳐 보인다 */;
-assert.equal((html.match(/reading-basis-group/g)||[]).length,2);
+assert.equal((html.match(/reading-basis-group/g)||[]).length,3)/* 2026-12-05 원국표도 명리 근거 접기(reading-basis-group)로 */;
 assert(!html.includes('max-height:'),'expanded evidence must not be clipped by inline heights');
 console.log('PASS: grouped grounds, original wording, natal facts, basis shown expanded');

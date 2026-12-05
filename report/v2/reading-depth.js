@@ -16,18 +16,21 @@ var LEAD_YONG=['나를 채워 주는 기운은 {e} 쪽이에요.','내게 힘을
 var LEAD_LUCK=['지금 지나는 대운은 {g}이 강조되는 구간이에요.','지금의 10년 대운은 {g} 쪽으로 기울어 있어요.','현재 대운에서는 {g}의 기운이 두드러져요.','지금 걷는 대운은 {g}이 중심이 되는 시기예요.','지금 10년의 바람은 {g} 쪽에서 불어와요.','요즘 대운의 주제는 {g}이에요.','지금 들어와 있는 대운은 {g}의 색이 짙어요.','현재 10년 흐름은 {g}을 키워 주는 쪽이에요.'];
 function hashId(id){var n=0;for(var i=0;i<String(id).length;i++)n=(n*31+String(id).charCodeAt(i))>>>0;return n;}
 function lead(list,id,salt,k,v){return list[(hashId(id)+salt)%list.length].replace(k,v);}
+// 2026-12-05 사용자: 용어를 쉽게 풀어 달라 — 머리말은 '관성(책임·자리)' 대신 그 힘이 무엇인지 풀어 쓰고, 원래 문장은 장 끝 '명리 근거 보기'로(plain-terms.js sink)
+var STRONG_P=['내 사주에서 가장 크게 드러나는 힘은 {d}이에요.','타고난 사주에서 가장 먼저 쓰게 되는 힘은 {d}이에요.','내 안에서 제일 먼저 움직이는 힘은 {d}이에요.'],WEAK_P=['반대로 가장 약한 쪽은 {d}이에요.','가장 덜 채워진 쪽은 {d}이에요.','일부러 챙겨야 하는 쪽은 {d}이에요.'],YONG_P=['나를 채워 주는 기운은 {d}이에요.','부족한 곳을 메워 주는 기운은 {d}이에요.','내 흐름을 받쳐 주는 기운은 {d}이에요.'];
+function plainLead(orig,list,id,salt,d){var P=root.MantraPlainTerms;if(!P||root.MANTRA_NO_PLAIN||!d)return orig;P.keep(orig);return typeof list==='string'?list.replace('{d}',d):list[(hashId(id)+salt)%list.length].replace('{d}',d);}
 function pickStrongest(sd){var g=sd.groups||{},best=null;GROUPS.forEach(function(k){if(Number.isFinite(g[k])&&(best===null||g[k]>g[best]))best=k;});return GROUPS.indexOf(sd.dominantGroup)>=0?sd.dominantGroup:best;}
 function pickWeakest(sd){var g=sd.groups||{},best=null;GROUPS.forEach(function(k){if(Number.isFinite(g[k])&&(best===null||g[k]<g[best]))best=k;});return GROUPS.indexOf(sd.weakestGroup)>=0?sd.weakestGroup:best;}
 // 한 장에 붙일 문단: [{key,text}]. 데이터가 없는 값은 건너뛰고, 사주 값이 없으면 빈 배열.
 function paragraphs(c,sd){var id=c&&(c.editorialContractId||c.id),d=R.ReadingDepthData&&R.ReadingDepthData[id];if(!d||!sd)return [];var out=[];
  var top=pickStrongest(sd),weak=pickWeakest(sd),band=sd.strength&&sd.strength.band,yong=sd.usefulElements&&sd.usefulElements.yong,dw=sd.currentDaewoon,tg=dw&&(dw.pull&&dw.pull.group||TG_GROUP[dw.stemTG]),nowY=sd.nowYear;
  var ti=GROUPS.indexOf(top),wi=GROUPS.indexOf(weak),bi=BANDS.indexOf(band),yi=ELS.indexOf(yong),FO=R.FactOnce,first=function(k){return !FO||FO.own(sd,k,id);};
- if(ti>=0&&d.g&&d.g[ti])out.push({key:'strong',text:(first('strong:'+top)?lead(LEAD_STRONG,id,0,'{g}',top+'('+GLOSS[top]+')')+' ':'')+d.g[ti]});
+ if(ti>=0&&d.g&&d.g[ti])out.push({key:'strong',text:(first('strong:'+top)?plainLead(lead(LEAD_STRONG,id,0,'{g}',top+'('+GLOSS[top]+')'),STRONG_P,id,0,root.MantraPlainTerms&&root.MantraPlainTerms.TGD[top])+' ':'')+d.g[ti]});
  // 2026-11-23: 머리말 없이 강점 문단 바로 뒤에 오면 '대신'을 붙여 모순이 아니라 보완으로 읽히게(예: 규칙으로 모으는 힘 ↔ 대신 모으는 감각은 약해요)
- if(wi>=0&&d.w&&d.w[wi]&&weak!==top){var wl=first('weak:'+weak)?lead(LEAD_WEAK,id,1,'{g}',weak+'('+GLOSS[weak]+')')+' ':'',wt=d.w[wi];if(!wl&&out.length&&!/^(?:다만|대신|하지만|그런데|반면|또)/.test(wt))wt='대신 '+wt;out.push({key:'weak',text:wl+wt});}
+ if(wi>=0&&d.w&&d.w[wi]&&weak!==top){var wl=first('weak:'+weak)?plainLead(lead(LEAD_WEAK,id,1,'{g}',weak+'('+GLOSS[weak]+')'),WEAK_P,id,1,root.MantraPlainTerms&&root.MantraPlainTerms.TGD[weak])+' ':'',wt=d.w[wi];if(!wl&&out.length&&!/^(?:다만|대신|하지만|그런데|반면|또)/.test(wt))wt='대신 '+wt;out.push({key:'weak',text:wl+wt});}
  if(bi>=0&&d.b&&d.b[bi])out.push({key:'band',text:first('band:'+band)?BAND_LEADS[band][hashId(id)%BAND_LEADS[band].length]+' '+trimBand(d.b[bi]):d.b[bi]});
- if(yi>=0&&d.y&&d.y[yi])out.push({key:'yong',text:first('yong:'+yong)?lead(LEAD_YONG,id,2,'{e}',yong+'('+EL_GLOSS[yong]+')')+' '+trimYong(d.y[yi]):d.y[yi]});
- if(d.t&&tg&&dw&&(!nowY||(dw.startYear<=nowY&&nowY<=dw.endYear))){var ki=GROUPS.indexOf(tg);if(ki>=0&&d.t[ki])out.push({key:'luck',text:(first('luck:'+tg+':'+dw.ganzhi)?lead(LEAD_LUCK,id,3,'{g}',tg+'('+GLOSS[tg]+')')+' ':'')+d.t[ki]});}
+ if(yi>=0&&d.y&&d.y[yi])out.push({key:'yong',text:first('yong:'+yong)?plainLead(lead(LEAD_YONG,id,2,'{e}',yong+'('+EL_GLOSS[yong]+')'),YONG_P,id,2,root.MantraPlainTerms&&root.MantraPlainTerms.ELP[yong])+' '+trimYong(d.y[yi]):d.y[yi]});
+ if(d.t&&tg&&dw&&(!nowY||(dw.startYear<=nowY&&nowY<=dw.endYear))){var ki=GROUPS.indexOf(tg);if(ki>=0&&d.t[ki])out.push({key:'luck',text:(first('luck:'+tg+':'+dw.ganzhi)&&!(root.MantraPlainTerms&&!root.MANTRA_NO_PLAIN&&/^지금 10년/.test(d.t[ki]))?plainLead(lead(LEAD_LUCK,id,3,'{g}',tg+'('+GLOSS[tg]+')'),'지금 10년은 {d} 시기예요.',id,3,root.MantraPlainTerms&&root.MantraPlainTerms.TG10[tg])+' ':'')+d.t[ki]});}
  // 다른 장에서 이미 보여 준 문장은 뺀다(같은 데이터 문장이 여러 장에 실린 경우).
  if(FO&&FO.uniq)out=out.map(function(p){return {key:p.key,text:FO.uniq(sd,p.text,id)};}).filter(function(p){return p.text;});
  return out;}

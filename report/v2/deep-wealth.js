@@ -140,7 +140,7 @@
     // 4) ③ 보관과 누수
     out.push(scene(sec('', cap('③ 보관과 누수 · 담긴 돈은 잘 남나') + '<ul class="dp-ul">' + storage(p).map(li).join('') + '</ul>')));
     // 5) ④ 재물 인연(용신 관점)
-    if (role) out.push(scene(sec('', cap('④ 재물 인연 · ' + role[0]) + '<p class="lead">' + esc('재성의 오행은 ' + p.el + '(' + EL_HJ[p.el] + ')이고, 이 사주에서 ' + p.role + ' 자리입니다. ' + role[1]) + '</p>')));
+    if (role) out.push(scene(sec('', cap('④ 재물 인연 · ' + role[0]) + '<p class="lead">' + esc('내 사주에서 돈을 뜻하는 기운은 ' + ({ 목: '나무', 화: '불', 토: '흙', 금: '쇠', 수: '물' }[p.el] || p.el) + ' 기운이고, 이 기운이 나에게는 ' + p.role + '이에요. ' + role[1]) + '</p>')));
     // 6) 그릇 사양 그래프
     out.push(scene(sec('', cap('그릇 사양 · 한눈에 보기') + '<p class="dp-lead2">막대가 길수록 그 힘이 커요. 주황색 「새는 정도」만 짧을수록 좋아요. 실제 재산·지출 금액은 아니에요.</p><div class="dp-parts">' +
       g.map(function (x) { return '<div class="dp-part"><div class="dp-ph1"><b>' + esc(x.name) + '</b><small>' + esc(x.sub) + '</small></div>' + bar('', x.v, { text: x.text, color: x.color }) + '<p>' + esc(x.plain) + '</p></div>'; }).join('') + '</div>')));
