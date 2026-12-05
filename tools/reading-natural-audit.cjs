@@ -1,7 +1,7 @@
 // 고객 화면 전체 장 문장 자연스러움·반복 전수 검사(읽기 전용, 2026-12-05):  node tools/reading-natural-audit.cjs [--charts 8] [--out docs/READING_NATURAL_AUDIT]
 // 사용자: "이번에 바꾸면서 전체 장의 문장이 자연스럽게 읽히는지 반복되진 않는지 전수 검토해"
 // 한 사람이 실제로 받는 글자(상세풀이 84장 — 심화 블록 포함, 심화 화면 SECTIONS, 토정 신년운세)를 접기 밖 본문만 모아
-//  1) 반복: 같은 문장이 여러 장에 / 한 장 안에 두 번 / 거의 같은 문장 / 같은 첫머리가 연달아
+//  1) 반복: 같은 문장이 여러 장에 / 한 장 안에 두 번 / 거의 같은 문장 / 한 장 안 비슷한 문장(2-gram 자카드 ≥ --sim 0.45) / 같은 첫머리가 연달아
 //  2) 어색함: 조사 받침 어긋남·같은 낱말 겹침·빈 괄호·남은 undefined·문장 부호·습니다체 섞임·긴 문장·남은 한자
 // 결과: OUT.md(요약·표본) · OUT-dump/사주_*.txt(사람이 처음부터 끝까지 읽는 본문)
 const fs = require('fs'), vm = require('vm'), path = require('path'), url = require('url');
@@ -68,6 +68,38 @@ const N = +arg('charts', 8), OUT = path.resolve(root, arg('out', 'docs/READING_N
   const partBad = (last, p) => { const j = JONG(last); if (j < 0 || !(p in PART)) return false; if (p === '로' || p === '으로') return p === '로' ? (j !== 0 && j !== 8) : (j === 0 || j === 8); return PART[p] === 1 ? j === 0 : j !== 0; };
   const issues = []; const add = (kind, doc, s, extra) => issues.push({ kind, chart: doc.chart, screen: doc.screen, id: doc.id, s, extra });
   const LONG = 110, HANJA = /[一-鿿]/, PROSE = t => t.length >= 15 && /(?:요|다|까|죠|세요)[.!?]?$/.test(t);
+  // 한자 검사에서 일부러 넣은 디자인 이름표는 뺀다(2026-12-06): '命簿 · 점검표'·'動 · 움직일 해'·'2026년 · 準 · …'·'壬申 · 뜻'(한자 1~2자 + ' · ' + 한글),
+  //  목록 번호 一~十, '木 목 …' 오행 표, '토정비결 원문:'·'토정비결 N월:'·'괘의 첫 글귀:' 줄, '미래의 네가命' 도장 글자
+  const hanjaBody = s => /^(?:토정비결 (?:원문(?:\([^)]*\))?|\d{1,2}월)|괘의 첫 글귀)\s*:/.test(s) ? '' : s.replace(/\([^)]*\)/g, '')
+    .replace(/[一-鿿]{1,2} · (?=[가-힣\d])/g, '').replace(/^[一二三四五六七八九十](?=[가-힣])/, '').replace(/[木火土金水] (?=[목화토금수](?:[^가-힣]|$))/g, '').replace(/(?<=[가-힣])命$/, '');
+  const SIM = +arg('sim', 0.45), simPairs = new Map();
+  // 틀 채움(목록·시기표처럼 같은 틀에 칸만 바뀐 줄)은 되풀이로 보지 않는다:
+  //  ① 둘 다 날짜·달·'1년 ·' 머리로 시작하는 표 줄  ② 시제만 다름(…졌어요/…져요)  ③ '한 번 더·또 …이어져요'처럼 다음 시기로 잇는 말만 다름
+  //  ④ 두 말 자리만 맞바꿈  ⑤ 낱말 1~4개만 서로 바뀌고 바뀐 낱말끼리 줄기가 안 겹침(독립심/이해력, 비장/위장)
+  //  단, 앞머리 이름표(＋/－, '분야 (부담 N)')만 다르거나 한쪽이 다른 쪽을 품거나 바뀐 낱말이 같은 줄기(주다가/주다 보면)면 되풀이로 본다
+  const TENSE = t => t.replace(/이었어요/g, '이에요').replace(/였어요/g, '예요').replace(/졌어요/g, '져요').replace(/됐어요/g, '돼요').replace(/했어요/g, '해요').replace(/웠어요/g, '워요').replace(/었어요/g, '어요');
+  const STRUCT = /^(?:한|번|더|또|시기예요\.?|시기가|이어져요\.?|바탕이에요\.?|바탕이|돼요\.?|들어와요\.?|N년이(?:에요\.?)?|깔려(?:요\.?)?|있어요\.?|N[월년]은|달이에요\.?|해예요\.?)$/;
+  const PARTC = /[이가은는을를의에도로와과요]$/;
+  const simTemplate = (a0, b0) => {
+    const HEAD = /^(?:N[.년월]|N월|◯?N년|N\.N월|N년 ·)/; if (HEAD.test(a0) && HEAD.test(b0)) return true;
+    // 앞머리 이름표(＋/－, '사업 · 거래 (부담 N)')를 걷어 낸 몸통끼리 비교한다
+    const body = t => TENSE(t).replace(/^[＋－+\-]\s*/, '').replace(/^[^()]{0,24}\(부담 N\)\s*/, '');
+    if (TENSE(a0) === TENSE(b0)) return true;                                       // 지난 시기/지금 시기 표 줄(…졌어요/…져요)
+    const a = body(a0), b = body(b0); if (a === b) return false;
+    const x = a.split(' '), y = b.split(' '), L = Array.from({ length: x.length + 1 }, () => new Array(y.length + 1).fill(0));
+    for (let i = x.length - 1; i >= 0; i--) for (let j = y.length - 1; j >= 0; j--) L[i][j] = x[i] === y[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+    const dx = [], dy = []; let i = 0, j = 0; while (i < x.length && j < y.length) { if (x[i] === y[j]) { i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) dx.push(i++); else dy.push(j++); } while (i < x.length) dx.push(i++); while (j < y.length) dy.push(j++);
+    if (!dx.length || !dy.length) return false;                                   // 한쪽이 다른 쪽을 품음 → 되풀이
+    const bag = t => [...t.replace(/[^가-힣]|[이가은는을를]/g, '')].sort().join(''); if (bag(a) === bag(b)) return true;   // 두 말 자리만 맞바꾼 줄(토정비결은 밝게, 사주는…)
+    const ex = dx.map(k => x[k]).filter(t => !STRUCT.test(t)), ey = dy.map(k => y[k]).filter(t => !STRUCT.test(t));
+    if (!ex.length && !ey.length) return true;                                      // 시제·'한 번 더 이어져요'만 다름
+    if (!ex.length || !ey.length || ex.length > 4 || ey.length > 4) return false;
+    // 바뀐 낱말끼리 글자를 나누면(주다가/주다 보면, 좋을/좋은) 같은 말을 고쳐 쓴 것, 아니면 칸만 바꾼 틀(독립심/이해력)
+    const stems = l => l.map(t => t.replace(/[^가-힣]/g, '').replace(PARTC, '')).filter(Boolean);
+    const sx = stems(ex), sy = stems(ey), px = new Set(sx.map(t => t.slice(0, 2)));
+    if (sx.some(t => sy.includes(t)) || sy.some(t => t.length >= 2 && px.has(t.slice(0, 2)))) return false;
+    return true;
+  };
   for (const doc of docs) {
     const seen = new Map(), formal = [], polite = [];
     doc.lines.forEach((s, i) => {
@@ -81,10 +113,16 @@ const N = +arg('charts', 8), OUT = path.resolve(root, arg('out', 'docs/READING_N
       const dup2 = s.match(/(?<![가-힣])([가-힣]{2,}) ([가-힣]+ )?\1(?:은|는|이|가|을|를|의|과|와|에|도)?(?![가-힣])/); if (!dup && dup2 && dup2[1].length >= 3) add('가까이 같은 말', doc, s, dup2[0]);
       if (/\(\s*\)|\.\.(?!\.)|,\s*[,.]|\s[,.](?!\d)|undefined|NaN|null|\[object|요요[.!?]?$|다요|해요요|d00대|이에요요|의 의 |을를|는은|가이/.test(s)) add('부호·잔해', doc, s);
       if (s.length > LONG) add('긴 문장', doc, s, s.length + '자');
-      if (HANJA.test(s.replace(/\([^)]*\)/g, ''))) add('한자', doc, s);
+      if (HANJA.test(hanjaBody(s))) add('한자', doc, s);
       if (/(?:습니다|입니다|됩니다|합니다|십시오)[.!?]?$/.test(s)) formal.push(s); else if (/요[.!?]?$/.test(s)) polite.push(s);
     });
     if (formal.length && polite.length) formal.forEach(s => add('말투 섞임', doc, s));
+    // 한 장 안 비슷한 문장(2026-12-06): 서술문 20자 이상 두 문장의 글자 2-gram 자카드 ≥ SIM(숫자·이름 정규화, 완전히 같은 것은 위 '같은 문장'이 맡는다)
+    const cand = []; doc.lines.forEach(s => { if (s.length < 20 || !PROSE(s)) return; const c = core(s); if (c.length < 14) return; const g = new Set(); for (let j = 0; j < c.length - 1; j++) g.add(c.slice(j, j + 2)); cand.push({ s, k: norm(s), g }); });
+    for (let i = 0; i < cand.length; i++) for (let j = i + 1; j < cand.length; j++) { const A = cand[i], B = cand[j]; if (A.k === B.k) continue;
+      const lo = Math.min(A.g.size, B.g.size), hi = Math.max(A.g.size, B.g.size); if (lo / hi < SIM) continue;
+      let inter = 0; for (const x of A.g) if (B.g.has(x)) inter++; const jac = inter / (A.g.size + B.g.size - inter);
+      if (jac >= SIM && !simTemplate(A.k, B.k)) { const key = A.k + ' ‖ ' + B.k; const X = simPairs.get(key) || simPairs.set(key, { a: A.s, b: B.s, jac, n: 0, at: new Set() }).get(key); X.n++; X.at.add(doc.screen + ':' + doc.id); } }
     // 같은 첫머리 연달아 3번
     for (let i = 2; i < doc.lines.length; i++) { const a = core(doc.lines[i]).slice(0, 5); if (a.length === 5 && !/^분기/.test(a) &&a === core(doc.lines[i - 1]).slice(0, 5) && a === core(doc.lines[i - 2]).slice(0, 5)) add('같은 첫머리 연달아', doc, doc.lines[i], a); }
   }
@@ -129,17 +167,19 @@ const N = +arg('charts', 8), OUT = path.resolve(root, arg('out', 'docs/READING_N
   const confKinds = {}; conflicts.forEach(c => { confKinds[c.kind] = (confKinds[c.kind] || 0) + 1; });
   // ── 결과
   const byKind = {}; issues.forEach(x => { const K = byKind[x.kind] = byKind[x.kind] || new Map(); const k = norm(x.s); if (!K.has(k)) K.set(k, Object.assign({ n: 0, at: new Set() }, x)); const e = K.get(k); e.n++; e.at.add(x.screen + ':' + x.id); });
+  const simL = [...simPairs.values()].sort((a, b) => b.jac - a.jac || b.n - a.n);
   const crossL = Object.values(cross).sort((a, b) => b.maxAt - a.maxAt || b.charts - a.charts), nearL = Object.values(near).sort((a, b) => b.charts - a.charts);
   const md = ['# 전체 장 문장 자연스러움·반복 전수 검사', '', `- 사주 ${BIRTHS.length}개 · 화면 ${docs.length}개(상세풀이 ${docs.filter(d => d.screen === '상세풀이').length}, 심화 ${docs.filter(d => d.screen === '심화').length}, 신년운세 ${docs.filter(d => d.screen === '신년운세').length}) · 문장 ${docs.reduce((a, d) => a + d.lines.length, 0)}`,
-    `- 여러 장에 같은 문장(한 사람 기준, 20자 이상) ${crossL.length}종 · 거의 같은 문장 ${nearL.length}종`, ...Object.entries(byKind).map(([k, K]) => `- ${k}: ${K.size}종(${[...K.values()].reduce((a, e) => a + e.n, 0)}회)`), ...Object.entries(confKinds).map(([k, n]) => `- 엇갈림 ${k}: ${n}건`), failed.length ? '- 싣지 못함: ' + failed.join(' / ') : '', '',
+    `- 여러 장에 같은 문장(한 사람 기준, 20자 이상) ${crossL.length}종 · 거의 같은 문장 ${nearL.length}종`, `- 한 장 안 비슷한 문장(2-gram 자카드 ≥ ${SIM}): ${simL.length}쌍(${simL.reduce((a, x) => a + x.n, 0)}회)`, ...Object.entries(byKind).map(([k, K]) => `- ${k}: ${K.size}종(${[...K.values()].reduce((a, e) => a + e.n, 0)}회)`), ...Object.entries(confKinds).map(([k, n]) => `- 엇갈림 ${k}: ${n}건`), failed.length ? '- 싣지 못함: ' + failed.join(' / ') : '', '',
     '## 장끼리 숫자·판정 엇갈림', '', ...conflicts.slice(0, 300).map(c => `- [${c.kind}] ${c.chart} · ${c.key}` + NL + c.ex.map(e => '  - ' + e.slice(0, 200)).join(NL)), '',
     '## 여러 장에 같은 문장', '',...crossL.slice(0, 300).map(x => `- (${x.charts}명 · 최대 ${x.maxAt}곳) ${x.s}  ⟵ ${[...x.at].slice(0, 6).join(', ')}`), '',
     '## 거의 같은 문장', '', ...nearL.slice(0, 200).map(x => `- (${x.charts}명) ` + x.ex.map(e => e.s + ' ⟵ ' + e.at).join('  ‖  ')), '',
+    '## 한 장 안 비슷한 문장', '', ...simL.slice(0, 400).map(x => `- (${x.jac.toFixed(2)} · ${x.n}회 · ${[...x.at].slice(0, 3).join(', ')})` + NL + '  - ' + x.a + NL + '  - ' + x.b), '',
     ...Object.entries(byKind).flatMap(([k, K]) => ['## ' + k, '', ...[...K.values()].sort((a, b) => b.n - a.n).slice(0, 250).map(e => `- (${e.n}회 · ${[...e.at].slice(0, 3).join(', ')})${e.extra ? ' [' + e.extra + ']' : ''} ${e.s}`), ''])];
   fs.mkdirSync(path.dirname(OUT), { recursive: true }); fs.writeFileSync(OUT + '.md', md.join(NL));
   const DD = OUT + '-dump'; fs.mkdirSync(DD, { recursive: true });
   for (const chart of [...new Set(docs.map(d => d.chart))].slice(0, 2)) for (const scr of ['상세풀이', '심화', '신년운세'])
     fs.writeFileSync(path.join(DD, chart + '_' + scr + '.txt'), docs.filter(d => d.chart === chart && d.screen === scr).map(d => '### ' + d.id + ' ' + d.title + NL + d.lines.join(NL)).join(NL + NL));
-  fs.writeFileSync(OUT + '.json', JSON.stringify({ conflicts, cross: crossL.map(x => ({ s: x.s, charts: x.charts, maxAt: x.maxAt, at: [...x.at] })), near: nearL, issues: Object.fromEntries(Object.entries(byKind).map(([k, K]) => [k, [...K.values()].map(e => ({ s: e.s, n: e.n, at: [...e.at], extra: e.extra }))])) }, null, 1));
-  console.log(md.slice(0, 4 + Object.keys(byKind).length + Object.keys(confKinds).length + 1).join(NL));
+  fs.writeFileSync(OUT + '.json', JSON.stringify({ conflicts, cross: crossL.map(x => ({ s: x.s, charts: x.charts, maxAt: x.maxAt, at: [...x.at] })), near: nearL, similar: simL.map(x => ({ a: x.a, b: x.b, jac: +x.jac.toFixed(3), n: x.n, at: [...x.at] })), issues: Object.fromEntries(Object.entries(byKind).map(([k, K]) => [k, [...K.values()].map(e => ({ s: e.s, n: e.n, at: [...e.at], extra: e.extra }))])) }, null, 1));
+  console.log(md.slice(0, 5 + Object.keys(byKind).length + Object.keys(confKinds).length + 1).join(NL));
 })().catch(e => { console.error(e); process.exit(1); });

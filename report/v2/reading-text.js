@@ -377,6 +377,9 @@
  function html(c,ci){REASON_SEEN={};if(c&&c.title)CH_TITLE[c.editorialContractId||c.id]=String(c.title);var PTS=root.MantraPlainTerms;if(PTS)PTS.sink=[];try{return plainDw(htmlInner(c,ci));}finally{REASON_SEEN=null;if(PTS)PTS.sink=null;}}
  function htmlInner(c,ci){var out=organize(c),h=section(c,ci,'head','<h2>'+esc(c.title)+'</h2>','rd-head rd-chead text-reading-head');
   var ln=!out.pending&&!out.creative&&!out.education&&R.LifeNarrative?R.LifeNarrative.forChapter(c):null;if(ln){out.rows=ln.rows.map(function(r){return {role:r.stage==='conflict'?'risk':r.stage==='advice'?'practice':'narr-'+r.stage,label:r.label,text:r.text,narr:true};});out.basis=[];}
+  // 2026-12-06 전생 장(self_36): 게시 문안의 인물(일간 강약 세 갈래 — 길잡이·사공·등불지기)이 장 안 개인 전생 이야기(deep-life.js)와 다른 사람이라,
+  // 본문 행을 같은 주인공·같은 교훈으로 만든 행(Deep.pastRows)으로 바꾸고 강약 인물 설명(근거)도 걷는다. 장면 문단(reality)은 네 장면 블록이 대신한다.
+  if((c.editorialContractId||c.id)==='timeline_self_36'&&!out.pending&&!out.creative&&!out.education&&R.Deep&&R.Deep.pastRows){var pr=R.Deep.pastRows((c.readingFeature&&c.readingFeature.sd)||c.readingVisualData,c.readingVisualData&&c.readingVisualData.name);if(pr){out.rows=pr.map(function(r){return {role:r.role,label:LABELS[r.role],text:r.text};});out.basis=[{text:'이 이야기는 사주의 상징을 모티브로 한 창작이에요. 타고난 바탕 기운으로 무대를, 사주에서 가장 큰 힘으로 주인공의 직업과 성격을 정했고, 시대와 인물은 모두 지어낸 것이에요.',reason:'why'}];}}
   // 나이대(age-fit.js): 20세 미만에게 지금 겪는 어른 장면, 65세 이상에게 취업·승진·첫 연애 장면 문장을 뺀다. 생활 장면 문단이 통째로 비면 지금 나이의 장면으로 바꾼다
   var AF=R.AgeFit,ab=AF&&!out.pending&&!out.creative&&!out.education?AF.band(c.readingVisualData):'';if(ab){out.rows=out.rows.map(function(r){var sc=r.role==='reality'||r.role==='narr-life',t=AF.text(r.text,ab,sc);if(!t&&(r.role==='title'||r.role==='narr-core'))t=r.text;if(!t&&sc)t=AF.fill(ab,c.editorialTopicId||'self',c.title);return Object.assign({},r,{text:t});}).filter(function(r){return r.text;});}
   // 다음 대운까지 남은 해(게시 문안 self_21 의 '3년쯤 뒤면/3년 안에'는 3년 이내를 한데 묶은 말이라, 실제 해로 바꿔 보여 준다 2026-11-23)

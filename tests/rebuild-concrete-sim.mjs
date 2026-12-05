@@ -10,7 +10,8 @@ const { bundles } = await import(pathToFileURL(P + 'index.mjs').href);
 const { applyConsistency } = await import(pathToFileURL(P + 'consistency-20261124.mjs').href);   // 2026-11-24: 사람 검토 정리가 장면 문장 몇 개를 다시 다듬으므로, 기대값도 같은 정리를 거친다
 const { applyLongSplit } = await import(pathToFileURL(P + 'longsplit-20261124.mjs').href);   // 2026-11-24: 긴 문장 나누기도 조립 맨 끝에 붙는다
 const { applyNatural } = await import(pathToFileURL(P + 'natural-20261205.mjs').href);   // 2026-12-05: 자연스러움·반복 정리도 조립 맨 끝에 붙는다
-const after = t => applyNatural(applyLongSplit(applyConsistency([{ x: t }])))[0].x;
+const { applyNatural2 } = await import(pathToFileURL(P + 'natural2-20261206.mjs').href);   // 2026-12-06: 한 문안 안 거의 같은 말 정리도 그 바깥에 붙는다
+const after = t => applyNatural2(applyNatural(applyLongSplit(applyConsistency([{ x: t }]))))[0].x;
 const LIFE = eval(fs.readFileSync('tools/rebuild-audit.mjs', 'utf8').match(/const LIFE = (\/.*\/);/)[1]);
 const E = Object.values(bundles).flat();
 let fields = 0;

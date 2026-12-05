@@ -73,7 +73,7 @@ var H=root.MantraChapterHooks={
  timeline_love_12:'같은 인연도 물을 주면 숲이 되고, 그냥 두면 덤불이 돼요. {님}의 인연이 갈 수 있는 두 갈래 길을 미리 걸어 볼게요.',
  timeline_love_13:'불은 장작을 만나면 따뜻해지고, 기름을 만나면 번져요. {님}을 따뜻하게 하는 사람은 누구일까요?',
  timeline_love_14:'꽃이 피려면 볕 드는 시간이 있어야 해요. {님}의 인연에 볕이 드는 때를 그래프로 볼게요.',
- timeline_love_15:'오래 가는 불은 큰 장작보다 꾸준한 잔가지가 만들어요. {님}의 인연에 넣을 잔가지 습관을 볼게요.'
+ timeline_love_15:'모닥불은 한 번 크게 지필 때보다 자주 들여다볼 때 오래 타요. {님}의 인연에 넣을 잔가지 습관을 볼게요.'
 };
 // 이름 채우기: 이름이 있으면 "OO님", 없으면 "당신". 이름에 이미 "님"이 붙어 있으면 한 번만.
 Object.defineProperty(H,'fill',{enumerable:false,value:function(text,name){var n=String(name==null?'':name).trim().replace(/님$/,'').slice(0,20);return String(text||'').split('{님}').join(n?n+'님':'당신');}});

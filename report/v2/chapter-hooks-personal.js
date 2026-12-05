@@ -38,6 +38,9 @@ function make(id,sd){
  var stem=sd&&sd.dayMaster&&sd.dayMaster.stem,s=STEM[stem];if(!s)return null;
  var name=sd.name&&String(sd.name).trim()?String(sd.name).trim().slice(0,40)+'님':'당신',band=sd.strength&&sd.strength.band,
   data=root.MantraPersonalHookData&&root.MantraPersonalHookData[id],fam=family(id);
+ // 2026-12-06 전생 장: 장 안 전생 이야기(deep-life.js pastHero — 일간 오행 무대 + 가장 큰 힘의 직업)와 같은 주인공을 말한다. 꼬리말(강약)은 다른 인물을 암시해 쓰지 않는다.
+ var pastLine=id==='timeline_self_36'&&root.ReportV2&&root.ReportV2.Deep&&root.ReportV2.Deep.pastHook?root.ReportV2.Deep.pastHook(sd):null;
+ if(pastLine)return {main:s[1]+' 일간인 '+name+', '+pastLine+'.',line:pastLine,tail:'',family:fam,chapter:true};
  if(data&&data.p&&data.p[ORDER.indexOf(stem)]){
   var line=data.p[ORDER.indexOf(stem)],bi=BANDS.indexOf(band),
    chapterFrames=[s[1]+' 일간인 '+name+', '+line+'.',name+'은 '+s[0]+' 같은 '+s[1]+' 일간이에요. '+line+'.',name+'은 '+s[1]+'('+s[0]+') 일간이에요. '+line+'.'];
