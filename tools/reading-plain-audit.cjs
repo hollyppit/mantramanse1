@@ -34,7 +34,17 @@ const N = +arg('charts', 12), OUT = path.join(root, arg('out', 'docs/READING_PLA
         strip(after).split(/\n|(?<=[.!?])\s+/).forEach(s => { PRO.lastIndex = 0; if (s.trim().length > 3 && PRO.test(s)) left.add('[' + id + '] ' + s.trim().slice(0, 160)); }); }
     }
     Object.entries(per).forEach(([k, v]) => console.log(k, '문장', v.n, '용어 문장', v.before, '→', v.after));
-    fs.writeFileSync(OUT + '-deep-left.txt', [...left].join(String.fromCharCode(10))); return;
+    fs.writeFileSync(OUT + '-deep-left.txt', [...left].join(String.fromCharCode(10)));
+    if (process.argv.includes('--deep-dump')) { // 심화 화면이 보여 주는 문장 전부(바뀐 뒤), 숫자·간지는 묶어서
+      const all = new Map();
+      for (const [y, mo, d, h, g] of [[1992, 6, 23, 7, 'M'], [1985, 11, 2, 14, 'F'], [1970, 3, 9, 7, 'M'], [2001, 8, 30, 22, 'F']]) {
+        const ch = M.compute({ year: y, month: mo, day: d, hour: h, minute: 0, calendar: 'solar', leap: false, gender: g, city: '서울' }), sd = R.SajuData.build(ch, { now: Date.UTC(2026, 11, 4) });
+        for (const [id, fn] of Object.entries(R.Deep.SECTIONS)) { let o; try { o = fn({ M, ch, sd, now: Date.UTC(2026, 11, 4), name: '민준', assets: {}, videos: {} }); } catch (e) { continue; } if (!o || !o.scenes) continue;
+          strip(P.html(o.scenes.map(s => s.html || '').join(''))).split(/\n|(?<=[.!?])\s+/).map(s => s.trim()).filter(s => s.length > 3).forEach(s => { const k = id + '\t' + s.replace(/\d+/g, 'N').replace(/[甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥]+/g, 'G'); if (!all.has(k)) all.set(k, s); }); }
+      }
+      fs.writeFileSync(OUT + '-deep-all.txt', [...all.entries()].map(([k, s]) => k.split('\t')[0] + '\t' + s).join(String.fromCharCode(10))); console.log('심화 고유 문장', all.size);
+    }
+    return;
   }
   // ── 2. 게시 문안(검수 초안 포함) → 화면 역할
   const { bundles } = await import(url.pathToFileURL(path.join(root, 'editorial/rebuild-20261022/index.mjs')).href);
