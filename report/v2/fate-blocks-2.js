@@ -7,7 +7,9 @@
   var esc = FB.esc, jo = FB.jo, who = FB.who, EL_HJ = FB.EL_HJ, GRP_MEAN = FB.GRP_MEAN, REM = FB.REM, ACT = FB.ACT;
   var HZ = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
   function feats(sd) { var f = {}, st = sd.dayMaster || {}; if (sd.strength && sd.strength.band) f['b:' + sd.strength.band] = 1; if (sd.dominantGroup) f['t:' + sd.dominantGroup] = 1; if (sd.weakestGroup) f['l:' + sd.weakestGroup] = 1; if (st.el) f['e:' + st.el] = 1; return f; }
-  var KEY_TXT = function (k) { var p = k.split(':'), v = p[1]; return p[0] === 'b' ? (v === '신강' ? '기운이 센 사주(신강)' : v === '신약' ? '기운이 여린 사주(신약)' : '기운이 고른 사주(' + v + ')') : p[0] === 't' ? '가장 큰 기운이 ' + v + '(' + (GRP_MEAN[v] || '') + ')' : p[0] === 'l' ? '가장 작은 기운이 ' + v + '(' + (GRP_MEAN[v] || '') + ')' : '일간이 ' + v + '(' + EL_HJ[v] + ')'; };
+  // 2026-12-05 근거 칩도 문장으로 읽히게: '타고난 내가 쇠'(일간 치환) 대신 '나를 뜻하는 글자가 쇠 기운'
+  var EL_KO = { 목: '나무', 화: '불', 토: '흙', 금: '쇠', 수: '물' };
+  var KEY_TXT = function (k) { var p = k.split(':'), v = p[1]; return p[0] === 'b' ? (v === '신강' ? '기운이 센 사주' : v === '신약' ? '기운이 여린 사주' : '기운이 고른 사주') : p[0] === 't' ? '가장 큰 기운이 ' + (GRP_MEAN[v] || v) : p[0] === 'l' ? '가장 작은 기운이 ' + (GRP_MEAN[v] || v) : '나를 뜻하는 글자가 ' + (EL_KO[v] || v) + ' 기운'; };
   function head(kick, title, lead) { return '<p class="fx-kick">' + esc(kick) + '</p><h3 class="fx-title">' + esc(title) + '</h3>' + (lead ? '<p class="fx-lead">' + esc(lead) + '</p>' : ''); }
 
   /* ── 점검표 ── */
@@ -33,21 +35,27 @@
 
   /* ── 저울(양자택일) ── */
   var VS = {
-    job: { title: '직장형과 사업형 사이, 내 저울', a: '직장형', b: '사업형', A: [['t:관성', 12], ['t:인성', 8], ['b:신약', 10], ['e:토', 4], ['e:금', 4]], B: [['t:비겁', 10], ['t:재성', 10], ['t:식상', 8], ['b:신강', 10], ['e:목', 4], ['e:화', 4]], mix: { a: '조직 안에서 맡은 일을 내 사업처럼 키워 보세요. 사내 신규 프로젝트가 잘 맞아요.', b: '혼자 시작하되 회계·계약은 처음부터 전문가에게 맡기세요.' } },
-    lead: { title: '리더형과 전문가형 사이, 내 저울', a: '리더형', b: '전문가형', A: [['t:비겁', 10], ['t:관성', 10], ['b:신강', 10], ['e:화', 4], ['e:목', 4]], B: [['t:인성', 12], ['t:식상', 8], ['b:신약', 8], ['e:수', 4], ['e:금', 4]], mix: { a: '앞에 서되, 결정 전에 전문가 한 사람의 의견을 꼭 들으세요.', b: '한 분야를 깊게 파고, 작은 팀 하나를 이끄는 경험을 쌓아 보세요.' } },
-    salary: { title: '월급형과 사업형 사이, 내 저울', a: '월급형', b: '사업형', A: [['t:관성', 12], ['t:인성', 8], ['b:신약', 10], ['e:토', 4], ['e:금', 4]], B: [['t:재성', 12], ['t:비겁', 8], ['t:식상', 8], ['b:신강', 10], ['e:화', 4]], mix: { a: '월급을 바탕으로 두고 작은 부업 하나로 사업 감각을 시험해 보세요.', b: '처음 1~2년 버틸 생활비를 따로 떼어 두고 시작하세요.' } },
-    saveSpend: { title: '모으는 사람과 쓰는 사람 사이, 내 저울', a: '모으는 사람', b: '쓰는 사람', A: [['t:인성', 8], ['t:관성', 10], ['b:신약', 8], ['e:토', 6], ['e:금', 5]], B: [['t:식상', 10], ['t:비겁', 10], ['t:재성', 6], ['b:신강', 8], ['e:화', 6], ['e:목', 3]], mix: { a: '모으는 힘은 충분해요. 한 달에 한 번은 나를 위해 정해 둔 만큼 쓰세요.', b: '월급날 먼저 떼어 두는 자동이체 하나로 쓰는 힘에 브레이크를 다세요.' } },
-    invest: { title: '안정 저축형과 공격 투자형 사이, 내 저울', a: '안정 저축형', b: '공격 투자형', A: [['t:인성', 10], ['t:관성', 10], ['b:신약', 10], ['e:토', 5], ['e:금', 4]], B: [['t:재성', 12], ['t:비겁', 8], ['t:식상', 6], ['b:신강', 10], ['e:화', 4], ['e:수', 4]], mix: { a: '저축이 기본이되, 여윳돈의 일부만 정해 두고 경험 삼아 투자해 보세요.', b: '투자 비율 상한선을 먼저 정하고, 손절 기준을 글로 적어 두세요.' } }
+    job: { title: '직장형과 사업형 사이, 내 저울', a: '직장형', b: '사업형', A: [['t:관성', 12], ['t:인성', 8], ['b:신약', 10], ['e:토', 4], ['e:금', 4]], B: [['t:비겁', 10], ['t:재성', 10], ['t:식상', 8], ['b:신강', 10], ['e:목', 4], ['e:화', 4]], mix: { a: '조직 안에서 맡은 일을 내 사업처럼 키워 보세요. 사내 신규 프로젝트가 잘 맞아요.', b: '혼자 시작하되 회계·계약은 처음부터 전문가에게 맡기세요.', c: '두 길 다 무리는 없어요. 지금 자리를 지키며 작은 독립 실험 하나를 곁들여 보세요.' } },
+    lead: { title: '리더형과 전문가형 사이, 내 저울', a: '리더형', b: '전문가형', A: [['t:비겁', 10], ['t:관성', 10], ['b:신강', 10], ['e:화', 4], ['e:목', 4]], B: [['t:인성', 12], ['t:식상', 8], ['b:신약', 8], ['e:수', 4], ['e:금', 4]], mix: { a: '앞에 서되, 결정 전에 전문가 한 사람의 의견을 꼭 들으세요.', b: '한 분야를 깊게 파고, 작은 팀 하나를 이끄는 경험을 쌓아 보세요.', c: '앞장설 일과 깊게 팔 일을 나눠 두고, 상황에 맞게 바꿔 쓰세요.' } },
+    salary: { title: '월급형과 사업형 사이, 내 저울', a: '월급형', b: '사업형', A: [['t:관성', 12], ['t:인성', 8], ['b:신약', 10], ['e:토', 4], ['e:금', 4]], B: [['t:재성', 12], ['t:비겁', 8], ['t:식상', 8], ['b:신강', 10], ['e:화', 4]], mix: { a: '월급을 바탕으로 두고 작은 부업 하나로 사업 감각을 시험해 보세요.', b: '처음 1~2년 버틸 생활비를 따로 떼어 두고 시작하세요.', c: '두 쪽 힘이 비슷해서, 본업을 지키며 작은 판 하나를 따로 시험해 보는 방식이 맞아요.' } },
+    saveSpend: { title: '모으는 사람과 쓰는 사람 사이, 내 저울', a: '모으는 사람', b: '쓰는 사람', A: [['t:인성', 8], ['t:관성', 10], ['b:신약', 8], ['e:토', 6], ['e:금', 5]], B: [['t:식상', 10], ['t:비겁', 10], ['t:재성', 6], ['b:신강', 8], ['e:화', 6], ['e:목', 3]], mix: { a: '모으는 힘은 충분해요. 한 달에 한 번은 나를 위해 정해 둔 만큼 쓰세요.', b: '들어오는 날 먼저 떼어 두는 장치 하나로 쓰는 힘에 브레이크를 다세요.', c: '두 힘이 비슷해서, 정한 날 먼저 떼어 두는 장치 하나만 있으면 돼요.' } },
+    invest: { title: '안정 저축형과 공격 투자형 사이, 내 저울', a: '안정 저축형', b: '공격 투자형', A: [['t:인성', 10], ['t:관성', 10], ['b:신약', 10], ['e:토', 5], ['e:금', 4]], B: [['t:재성', 12], ['t:비겁', 8], ['t:식상', 6], ['b:신강', 10], ['e:화', 4], ['e:수', 4]], mix: { a: '저축이 기본이되, 여윳돈의 일부만 정해 두고 경험 삼아 투자해 보세요.', b: '투자 비율 상한선을 먼저 정하고, 손절 기준을 글로 적어 두세요.', c: '저축과 투자의 비율을 미리 정해 두고, 그 선을 넘지 않게만 지키세요.' } }
   };
-  FB.add('fx:vs', function (H, part) {
-    var v = VS[part.set] || VS.job, f = feats(H.sd), A = v.A.filter(function (x) { return f[x[0]]; }), B = v.B.filter(function (x) { return f[x[0]]; });
+  // 저울 기울기: 같은 장의 다른 문단(premium-depth 내면의 구조)도 이 값으로 문장을 고른다(2026-12-05 — 그림 82:18 인데 본문 '비슷하게 맞서' 같은 엇갈림 방지)
+  function vsLean(sd, set) {
+    var v = VS[set] || VS.job, f = feats(sd || {}), A = v.A.filter(function (x) { return f[x[0]]; }), B = v.B.filter(function (x) { return f[x[0]]; });
     var sa = A.reduce(function (s, x) { return s + x[1]; }, 0), sb = B.reduce(function (s, x) { return s + x[1]; }, 0), pos = Math.max(12, Math.min(88, Math.round(50 + (sb - sa) * 1.4)));
-    var side = pos > 55 ? 'b' : pos < 45 ? 'a' : '', lean = (side ? (side === 'a' ? v.a : v.b) + ' 쪽으로 기울어요' : '두 쪽이 거의 반반이에요') + ' · ' + v.a + ' ' + (100 - pos) + ' : ' + pos + ' ' + v.b;
+    return { v: v, A: A, B: B, pos: pos, side: pos > 55 ? 'b' : pos < 45 ? 'a' : '' };
+  }
+  FB.vsLean = vsLean;
+  FB.add('fx:vs', function (H, part) {
+    var L = vsLean(H.sd, part.set), v = L.v, A = L.A, B = L.B, pos = L.pos;
+    var side = L.side, lean = (side ? (side === 'a' ? v.a : v.b) + ' 쪽으로 기울어요' : '두 쪽이 거의 반반이에요') + ' · ' + v.a + ' ' + (100 - pos) + ' : ' + pos + ' ' + v.b;
     var list = function (arr) { return arr.length ? arr.map(function (x) { return '<li>' + esc(KEY_TXT(x[0])) + '</li>'; }).join('') : '<li>뚜렷한 신호 없음</li>'; };
     return '<section class="dp-embed dp fx">' + head('命簿 · 저울', v.title, who(H) + '의 사주 신호를 양쪽 접시에 올려 봤어요.') +
       '<div class="fx-scale"><div class="fx-scale-l"><b>' + esc(v.a) + '</b><span>' + esc(v.b) + '</span></div><div class="fx-bar"><i style="left:' + pos + '%"></i></div><p class="fx-lean">' + esc(lean) + '</p></div>' +
       '<div class="fx-two"><div class="fx-side fx-best"><p class="fx-sk">' + esc(v.a + ' 쪽 신호') + '</p><ul class="fx-ul">' + list(A) + '</ul></div><div class="fx-side fx-worst"><p class="fx-sk">' + esc(v.b + ' 쪽 신호') + '</p><ul class="fx-ul">' + list(B) + '</ul></div></div>' +
-      '<p class="fx-rx-f">' + esc('섞어 쓰는 법 — ' + (side === 'b' ? v.mix.b : v.mix.a)) + '</p></section>';
+      '<p class="fx-rx-f">' + esc('섞어 쓰는 법 — ' + (side === 'b' ? v.mix.b : side === 'a' ? v.mix.a : (v.mix.c || v.mix.a))) + '</p></section>';
   });
 
   /* ── 인물·재능 카드 ── */
@@ -71,7 +79,7 @@
       ['조심할 말과 행동', 'g', { 목: '아이 계획을 대신 세워 주기', 화: '기분 따라 꾸중하기', 토: '내 방식만 고집하기', 금: '잘못부터 지적하기', 수: '속마음을 말하지 않고 넘기기' }],
       ['스스로 채울 것', 'l', { 비겁: '도와 달라고 말하는 용기', 식상: '마음을 말로 표현하는 연습', 재성: '살림과 돈의 계획', 관성: '나만의 생활 규칙', 인성: '나를 쉬게 하는 시간' }]] },
     spouse: { kick: '命簿 · 짝 대장', title: '나에게 잘 맞는 배우자의 성향', rows: [
-      ['기댈 수 있는 성품', 'y', { 목: '함께 배우고 자라자고 말해 주는 사람', 화: '표현이 풍부하고 나를 웃게 하는 사람', 토: '말보다 행동으로 곁을 지키는 사람', 금: '약속과 선을 분명히 지키는 사람', 수: '내 마음을 먼저 읽어 주는 사람' }],
+      ['기댈 수 있는 성품', 'y', { 목: '함께 배우고 자라자고 말해 주는 사람', 화: '표현이 풍부하고 나를 웃게 하는 사람', 토: '말보다 행동으로 곁을 지키는 사람', 금: '말과 행동이 같아 믿고 기댈 수 있는 사람', 수: '내 마음을 먼저 읽어 주는 사람' }],
       ['채워 주는 부분', 'l', { 비겁: '내 편이 되어 주는 든든함', 식상: '마음을 말로 꺼내게 해 주는 편안함', 재성: '현실을 함께 챙겨 주는 꼼꼼함', 관성: '중심을 잡아 주는 단단함', 인성: '쉬게 해 주는 다정함' }],
       ['피하면 좋은 성향', 'g', { 목: '자기 계획만 밀어붙이는 사람', 화: '감정이 쉽게 폭발하는 사람', 토: '변화를 거부하고 고집만 센 사람', 금: '말이 차갑고 비판이 앞서는 사람', 수: '속을 알 수 없고 자주 숨기는 사람' }],
       ['함께 살 때 나의 모습', 't', { 비겁: '동등한 파트너로 같이 결정하려 해요', 식상: '대화와 이벤트로 분위기를 살려요', 재성: '살림과 돈을 현실적으로 챙겨요', 관성: '책임감 있게 집안의 기준을 세워요', 인성: '상대를 보살피고 품어 줘요' }],
@@ -109,16 +117,18 @@
   /* ── 좋아하는 점 · 불편한 점 ── */
   var LIKE = { 비겁: ['의리 있고 내 편이 되어 줘요', '고집이 세고 지기 싫어해요'], 식상: ['재미있고 솔직해서 분위기가 살아요', '말이 앞서서 상처를 줄 때가 있어요'], 재성: ['현실적으로 도와주고 챙겨 줘요', '계산이 빨라 정이 없어 보일 때가 있어요'], 관성: ['믿음직하고 약속을 지켜요', '원칙을 앞세워 딱딱해 보여요'], 인성: ['이야기를 잘 들어 주고 따뜻해요', '생각이 많아 속을 알기 어려워요'] };
   var LIKE_EL = { 목: ['밝고 성장하려는 기운이 보기 좋아요', '자기 계획대로만 가려 할 때가 있어요'], 화: ['표정과 말에 온기가 있어요', '감정 기복이 겉으로 드러나요'], 토: ['곁에 있으면 편안해요', '변화를 귀찮아해 답답해 보여요'], 금: ['깔끔하고 기준이 분명해요', '말이 차갑게 들릴 때가 있어요'], 수: ['눈치가 빠르고 센스가 있어요', '속마음을 잘 안 보여 줘요'] };
+  // 관계 장(사람들이 보는 나)의 처방은 관계 행동으로(2026-12-05: '안 쓰는 물건 버리기' 같은 개운 행동이 뜬금없음)
+  var LIKE_FIX = { 목: '내 계획을 말하기 전에 상대 계획을 먼저 물어보기', 화: '말하기 전에 한 박자 쉬고 상대 말을 끝까지 듣기', 토: '이번 주에 상대가 원하는 방식 하나를 그대로 따라 해 보기', 금: '지적하기 전에 잘한 점 하나를 먼저 말하기', 수: '속마음을 한 문장이라도 먼저 꺼내 보기' };
   FB.add('fx:likes', function (H) {
     var sd = H.sd, t = LIKE[sd.dominantGroup] || LIKE.비겁, e = LIKE_EL[sd.dayMaster && sd.dayMaster.el] || LIKE_EL.토, el = sd.dayMaster && sd.dayMaster.el;
-    var col = function (good) { return '<div class="fx-side fx-' + (good ? 'best' : 'worst') + '"><p class="fx-sk">' + (good ? '好 · 좋아하는 이유' : '忌 · 불편해하는 이유') + '</p><ul class="fx-ul"><li>' + esc(t[good ? 0 : 1]) + '<small>' + esc('가장 큰 기운 ' + sd.dominantGroup) + '</small></li><li>' + esc(e[good ? 0 : 1]) + '<small>' + esc('일간 ' + el + '(' + EL_HJ[el] + ')') + '</small></li></ul></div>'; };
-    return '<section class="dp-embed dp fx">' + head('命簿 · 거울 앞', '사람들이 보는 나의 두 얼굴', '같은 성질이 어떤 사람에게는 매력으로, 어떤 사람에게는 불편함으로 보여요.') + '<div class="fx-two">' + col(true) + col(false) + '</div><p class="fx-rx-f">' + esc('불편함을 줄이는 한 가지 — ' + (FB.REM[FB.base(H).yong] || FB.REM.토).small) + '</p></section>';
+    var col = function (good) { return '<div class="fx-side fx-' + (good ? 'best' : 'worst') + '"><p class="fx-sk">' + (good ? '好 · 좋아하는 이유' : '忌 · 불편해하는 이유') + '</p><ul class="fx-ul"><li>' + esc(t[good ? 0 : 1]) + '<small>' + esc('가장 큰 기운 ' + sd.dominantGroup) + '</small></li><li>' + esc(e[good ? 0 : 1]) + '<small>' + esc('태어난 날 기운 · ' + (EL_KO[el] || el)) + '</small></li></ul></div>'; };
+    return '<section class="dp-embed dp fx">' + head('命簿 · 거울 앞', '사람들이 보는 나의 두 얼굴', '같은 성질이 어떤 사람에게는 매력으로, 어떤 사람에게는 불편함으로 보여요.') + '<div class="fx-two">' + col(true) + col(false) + '</div><p class="fx-rx-f">' + esc('불편함을 줄이는 한 가지 — ' + (LIKE_FIX[FB.base(H).yong] || LIKE_FIX.토)) + '</p></section>';
   });
 
   /* ── 맞는 업종 · 안 맞는 업종 ── */
   var FIT = { 목: ['교육·강의', '출판·콘텐츠', '디자인·패션', '의료·복지'], 화: ['방송·미디어', '마케팅·홍보', '요식·뷰티', '공연·이벤트'], 토: ['부동산·건설', '공공기관', '금융·보험', '농식품·유통'], 금: ['법률·감사', '제조·기계', 'IT 엔지니어링', '군·경·보안'], 수: ['무역·물류', '연구·분석', '여행·서비스', '상담·심리'] };
   FB.add('fx:fit', function (H) {
-    var b = FB.base(H), col = function (good) { var el = good ? b.yong : b.gi; return '<div class="fx-side fx-' + (good ? 'best' : 'worst') + '"><p class="fx-sk">' + (good ? '合 · 잘 맞는 업종' : '逆 · 힘이 드는 업종') + '</p><h4>' + esc(el + '(' + EL_HJ[el] + ') 기운의 일') + '</h4><ul class="fx-ul">' + (FIT[el] || []).map(function (j) { return '<li>' + esc(j) + '</li>'; }).join('') + '</ul><p class="fx-note">' + esc(good ? '내 사주가 가장 필요로 하는 기운(용신)을 매일 쓰게 되는 일이에요.' : '이미 많거나 부딪히는 기운(기신)을 더 쓰게 되는 일이라 오래 하면 지치기 쉬워요.') + '</p></div>'; };
+    var b = FB.base(H), col = function (good) { var el = good ? b.yong : b.gi; return '<div class="fx-side fx-' + (good ? 'best' : 'worst') + '"><p class="fx-sk">' + (good ? '合 · 잘 맞는 업종' : '逆 · 힘이 드는 업종') + '</p><h4>' + esc(el + '(' + EL_HJ[el] + ') 기운의 일') + '</h4><ul class="fx-ul">' + (FIT[el] || []).map(function (j) { return '<li>' + esc(j) + '</li>'; }).join('') + '</ul><p class="fx-note">' + esc(good ? '내 사주가 가장 필요로 하는 기운을 매일 쓰게 되는 일이에요.' : '이미 많거나 버거운 기운을 더 쓰게 되는 일이라 오래 하면 지치기 쉬워요.') + '</p></div>'; };
     return '<section class="dp-embed dp fx">' + head('命簿 · 업종 대장', '맞는 업종과 힘이 드는 업종', '업종 이름보다 그 일이 어떤 기운을 쓰는지가 중요해요. 힘이 드는 업종이라도 맡는 역할을 바꾸면 덜 지쳐요.') + '<div class="fx-two">' + col(true) + col(false) + '</div></section>';
   });
 
@@ -128,8 +138,10 @@
     var sd = H.sd, dw = sd.daewoon || [], now = sd.nowYear || new Date().getFullYear(), r = ROAD[part.topic] || ROAD.career, b = FB.base(H);
     var cur = sd.currentDaewoon || dw.filter(function (x) { return x.startYear <= now && now <= x.endYear; })[0], next = (cur && dw[dw.indexOf(cur) + 1]) || dw.filter(function (x) { return x.startYear > now; })[0], sh = sd.daewoonShift;
     var first = part.topic === 'wealth' ? '고정 지출을 정리하고 생활비 3개월분을 따로 떼어 두기' : '지금 자리에서 이름을 걸 대표 성과 하나 만들기', second = part.topic === 'wealth' ? ACT[b.yong] + '로 수입 통로를 하나 더 만들기' : jo(ACT[b.yong], '을', '를') + ' 맡는 역할로 넓히기';
-    var steps = [[now + '~' + (now + 2) + '년', r[1][0], first], [(now + 3) + '~' + (now + 6) + '년', r[1][1], second], [(now + 7) + '~' + (now + 10) + '년', r[1][2], next ? next.ganzhi + ' 대운(' + next.startYear + '년~)에 맞춰 판을 다시 짜기' : '지금 흐름을 지키며 쌓은 것을 굳히기']];
-    return '<section class="dp-embed dp fx">' + head('命簿 · 십년 지도', '앞으로 10년, ' + r[0] + '의 로드맵', cur ? '지금은 ' + cur.ganzhi + ' 대운(' + cur.startYear + '~' + cur.endYear + '년)이에요. ' + (sh && sh.phase === 'ending' && sh.to ? sh.date.slice(0, 4) + '년 ' + Number(sh.date.slice(5, 7)) + '월에 ' + sh.to.ganzhi + ' 대운으로 바뀌는 교운기라, 바뀐 뒤의 흐름을 기준으로 ' : '') + '세 구간으로 나눠 할 일을 정했어요.' : '세 구간으로 나눠 할 일을 정했어요.') +
+    // 2026-12-05: 셋째 구간에 이미 지난 10년 운(2027년~)을 적던 것 — 그 구간 안에서 바뀔 때만 해를 적고, 아니면 주제별 고정 문장
+    var third = next && next.startYear >= now + 7 && next.startYear <= now + 10 ? next.startYear + '년에 바뀌는 10년 운에 맞춰 판을 다시 짜기' : part.topic === 'wealth' ? '불린 것을 나눠 담고 지키는 규칙을 다시 세우기' : '쌓은 성과로 자리를 굳히고 다음 10년의 방향을 미리 그려 보기';
+    var steps = [[now + '~' + (now + 2) + '년', r[1][0], first], [(now + 3) + '~' + (now + 6) + '년', r[1][1], second], [(now + 7) + '~' + (now + 10) + '년', r[1][2], third]];
+    return '<section class="dp-embed dp fx">' + head('命簿 · 십년 지도', '앞으로 10년, ' + r[0] + '의 로드맵', cur ? '지금은 ' + cur.startYear + '~' + cur.endYear + '년의 10년 운 안에 있어요. ' + (sh && sh.phase === 'ending' && sh.to ? sh.date.slice(0, 4) + '년 ' + Number(sh.date.slice(5, 7)) + '월에 다음 10년 운으로 바뀌어서, 바뀐 뒤의 흐름을 기준으로 ' : '') + '세 구간으로 나눠 할 일을 정했어요.' : '세 구간으로 나눠 할 일을 정했어요.') +
       '<ol class="fx-road">' + steps.map(function (s, i) { return '<li><span class="fx-road-n">' + HZ[i] + '</span><div><small>' + esc(s[0]) + '</small><b>' + esc(s[1]) + '</b><p>' + esc(s[2]) + '</p></div></li>'; }).join('') + '</ol></section>';
   });
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -20,7 +20,7 @@
   // ── 문안 ──
   var T = {
     head: { career: '언제 무엇을 — 커리어 사건별 타이밍', love: '언제 무엇을 — 인연 사건별 타이밍', wealth: '언제 무엇을 — 재물 사건별 타이밍' },
-    sub: '그해 들어오는 기운이 만드는 계기와, 위 그래프의 흐름 점수를 함께 봤어요. 둘이 겹치는 해가 실제로 움직이기 좋은 해예요.',
+    sub: '그해 들어오는 기운이 만드는 계기와, 위 그래프의 흐름 점수를 함께 봤어요. 둘이 겹치는 해가 실제로 움직이기 좋은 해예요. 계기는 그해 글자 속까지 모두 따져 본 것이라, 위 순위에 적은 이유와 말이 다를 수 있어요.',
     tag: { go: '움직이기 좋은 해', prep: '알아보고 준비할 해', slow: '조건 확인 후 천천히', care: '조심할 해' },
     none: { career: '앞으로 10년 안에 이 일을 끌어당기는 해가 뚜렷하지 않아요. 날을 기다리기보다 준비가 된 때 스스로 정하는 쪽이 맞아요.',
       love: '앞으로 10년 안에 이 일을 끌어당기는 해가 뚜렷하지 않아요. 시기보다 내 생활 반경을 넓히는 쪽이 더 큰 차이를 만들어요.',
@@ -47,7 +47,7 @@
         seniorGo: '배움·모임·작은 일거리처럼 새 활동을 시작해 볼 만한 해예요.', seniorPrep: '큰돈 없이 체험부터 해 보며 맞는 활동을 골라 두세요.' },
     ],
     love: [
-      { id: 'meet', name: '새 인연·만남', sig: function (r) { return r.sp ? '이성·인연의 기운이 들어옴' : r.dohwa ? '사람을 끄는 도화(연살)의 해' : r.dhap ? '배우자 자리와 합' : ''; },
+      { id: 'meet', name: '새 인연·만남', sig: function (r) { return r.sp ? '이성·인연의 기운이 들어옴' : r.dohwa ? '사람을 끄는 매력이 커지는 해' : r.dhap ? '배우자 자리와 합' : ''; },
         go: '소개·모임·새 활동 자리를 일부러 늘려 보세요. 사람이 들어오는 해예요.', prep: '만남의 자리는 생기지만 흐름이 고르지 않아요. 가볍게 만나며 사람을 알아보는 해로 쓰세요.' },
       { id: 'start', name: '연애 시작·관계 정하기', sig: function (r) { return r.dhap && r.sp ? '인연 기운과 배우자 자리의 합이 겹침' : r.dhap ? '배우자 자리와 합' : r.sp && r.fit > 0 ? '인연의 기운이 받쳐 줌' : ''; },
         go: '마음이 있는 사람에게 먼저 다가가거나 관계의 이름을 정하기 좋은 해예요.', prep: '마음이 커져도 서두르기보다 서로의 속도를 확인하며 다져 가세요.' },
@@ -70,12 +70,12 @@
   };
   // 적성 연결 문장
   var FIT = {
-    job: '이 시기에 지원할 곳은 직업 적성에서 앞선 {cats} 쪽이 맞기 쉬워요.',
+    job: '이 시기에 지원할 곳은 {cats} 쪽이 잘 맞기 쉬워요.',
     move: '옮길 곳을 고를 때는 {cats} 쪽과, 일하는 방식({pole})이 맞는지를 함께 보세요.',
     up: '인정받기 쉬운 무기는 {weapon}이에요.',
-    indep: '내 일로 시작한다면 {type} 결을 살린 {subs} 쪽부터 작게 시험해 볼 만해요.',
+    indep: '내 일로 시작한다면 {subs} 쪽부터 작게 시험해 볼 만해요.',
     meet: '만남의 자리는 {subs}처럼 활동이 있는 곳에서 자연스럽게 열리기 쉬워요.',
-    earn: '수입을 넓힌다면 {subs} 쪽이 이 사주의 세부 분야 점수가 높아요.',
+    earn: '부업으로 수입을 넓힌다면 {subs} 같은 분야를 작게 시험해 볼 만해요.',
   };
 
   // ── 계산 ──
@@ -145,10 +145,10 @@
   function css() { return '<style>' + CSS + '</style>'; }   // 장마다 다시 그려지므로 블록에 함께 넣는다
   function html(o) {
     if (!o) return '';
-    var yli = function (x, cls, tag) { return '<li class="is-' + cls + '"><b>' + x.y + '년</b>' + esc(x.gz) + '<small>' + esc(tag + ' · ' + x.why) + '</small></li>'; };
+    var yli = function (x, cls, tag) { return '<li class="is-' + cls + '"><b>' + x.y + '년</b><small>' + esc(tag + ' · ' + x.why) + '</small></li>'; };
     var evs = o.events.map(function (e) {
       var gos = e.years.filter(function (x) { return x.cls === 'go'; }), preps = e.years.filter(function (x) { return x.cls !== 'go'; });
-      var doTxt = !e.years.length ? T.none[o.topic] : (gos.length ? gos.map(function (x) { return x.y + '년'; }).join('·') + ' — ' + e.go : '') + (gos.length && preps.length ? ' ' : '') + (preps.length ? preps.map(function (x) { return x.y + '년'; }).join('·') + ' — ' + (preps.every(function (x) { return x.cls === 'slow'; }) ? '흐름이 무거운 해라 조건을 확인한 뒤 천천히 정하세요.' : e.prep) : '');
+      var doTxt = !e.years.length ? T.none[o.topic] : (gos.length ? gos.map(function (x) { return x.y + '년'; }).join('·') + ' — ' + e.go : '') + (gos.length && preps.length ? ' ' : '') + (preps.length ? preps.map(function (x) { return x.y + '년'; }).join('·') + ' — ' + (preps.every(function (x) { return x.cls === 'slow'; }) ? '계기는 있지만 그해 전체 흐름은 무거운 편이라, 조건을 확인한 뒤 천천히 정하세요.' : e.prep) : '');
       return '<div class="tev-ev"><h4>' + esc(e.name) + '</h4>' + (e.years.length ? '<ul class="tev-ys">' + e.years.map(function (x) { return yli(x, x.cls, T.tag[x.cls]); }).join('') + '</ul>' : '') +
         '<p class="tev-do">' + esc(doTxt) + '</p>' + (o.fit[e.id] ? '<p class="tev-fit">' + esc(o.fit[e.id]) + '</p>' : '') + '</div>';
     }).join('');

@@ -148,12 +148,21 @@
      바꾼 문장의 원래 글(용어 그대로)은 근거 접기에 함께 남긴다. 목록·할 일·좋은 점/조심할 점도 생활 말로. 옛 글귀(verses)는 그대로. */
   var HARD = /[㐀-鿿]|지수[는가]? \d|\d+점\(|괘는 \d|괘예요/;
   function PT(t) { return root.MantraPlainTerms ? root.MantraPlainTerms.text(t) : t; }
+  /* 2026-12-05: 괄호 속 한자만 지운다 — '목(木)성'→'목성', '불(화·火)'→'불(화)', '(丙午)'→''. 괄호 밖 한자는 그대로 */
+  function stripHj(t) {
+    return String(t).replace(/\(([^()]*)\)/g, function (all, inner) {
+      if (!/[㐀-鿿]/.test(inner)) return all;
+      var rest = inner.replace(/[㐀-鿿]+/g, '').replace(/^[\s·,、/]+|[\s·,、/]+$/g, '').replace(/([·,、/])\s*[·,、/]+/g, '$1');
+      return rest ? '(' + rest + ')' : '';
+    }).replace(/[ \t]{2,}/g, ' ').replace(/\s+([.,!?])/g, '$1');
+  }
+  var WHOLE = { symbol: 1 };   // 토정비결 풀이·상징 문장은 한자 하나 때문에 쪼개 근거로 빼지 않는다(괄호 한자만 지우고 본문에 그대로)
   function plainFirst(list) {
     var main = [], basis = [];
     (list || []).forEach(function (x) {
       if (!x || x.merged || !x.text && !x.verses) return;
       if (x.verses) return main.push(x);
-      if (KEEP[x.role]) return main.push(x.text ? Object.assign({}, x, { text: PT(x.text) }) : x);
+      if (KEEP[x.role] || WHOLE[x.role]) return main.push(x.text ? Object.assign({}, x, { text: PT(stripHj(x.text)) }) : x);
       var a = [], b = []; String(x.text).split(/(?<=[.!?])\s+/).forEach(function (s) {
         if (!s) return; var bare = s.replace(YEARNAME, '');
         if (HARD.test(bare)) return b.push(s);
@@ -220,7 +229,7 @@
     var card = !m ? '' : m.locked ? '<div class="ny-month"><h3>' + esc(m.label) + '</h3><p class="when">' + esc(m.solar) + '</p></div>' + lockCard(ch) :
       '<div class="ny-month"><h3>' + esc(m.label) + (m.compare && CMP[m.compare] ? '<span class="ny-cmp ' + m.compare + '">' + CMP[m.compare] + '</span>' : '') + '</h3>' +
       '<p class="when">양력 ' + esc(fd(m.solar)) + ' · 사주 ' + esc(m.sajuMonth) + '월 흐름 ' + esc(DIR[m.direction] || '') + (m.tojeongTone ? ' · 토정 ' + esc(DIR[m.tojeongTone]) : '') + '</p>' +
-      (m.hook ? '<p class="ny-p hook">' + esc(m.hook) + '</p>' : '') + paras(m.paras) + sajuBox(m.saju) + monthNav(ms) + '</div>';
+      (m.hook ? '<p class="ny-p hook">' + esc(PT(stripHj(m.hook))) + '</p>' : '') + paras(m.paras) + sajuBox(m.saju) + monthNav(ms) + '</div>';
     return (ch.note ? '<p class="ny-p note">' + esc(ch.note) + '</p>' : '') + chips + card;
   }
   function panel(ch, slot) { return root.NewyearLook ? root.NewyearLook.panelHtml(ch.id, slot) : ''; }   // 관리자 패널 이미지에서 고른 삽화(없으면 빈 문자열)

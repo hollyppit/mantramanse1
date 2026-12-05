@@ -31,10 +31,30 @@
     var M = H.M, gz = M.gzNameK(x), se = seasonOf(x), vol = volatileOf(x), sc = D.scoreOf(x), pct = D.pct10(sc);
     return { x: x, gz: gz, season: se, volatile: vol, pct: pct, label: label, title: plainTitle(x.stemTG, kind),stemRole: roleOf(H, gz, 'stem'), brRole: roleOf(H, gz, 'branch'), cond: x.ev && x.ev.flow && x.ev.flow.condition && x.ev.flow.condition.name, unseong: x.unseong, sinsal: x.sinsal12 };
   }
-  function whyOpen(r, unit) { var a = []; if (r.stemRole && /용신|희신/.test(r.stemRole)) a.push(ROLE_PLAIN[r.stemRole]); else if (r.brRole && /용신|희신/.test(r.brRole)) a.push('겉으로 크게 드러나진 않아도 바탕에서 ' + ROLE_PLAIN[r.brRole]);
-    a.push(TG10[r.x.stemTG] ? TG10[r.x.stemTG] + ' 때예요' : ''); return a.filter(Boolean).slice(0, 2).join('. ') + '.'; }
-  function whyGuard(r, unit) { var a = []; if (r.stemRole && /기신|구신/.test(r.stemRole)) a.push(ROLE_PLAIN[r.stemRole]); else if (r.brRole && /기신|구신/.test(r.brRole)) a.push('겉으로는 조용해도 바탕에서 ' + ROLE_PLAIN[r.brRole]);
-    if (r.volatile) a.push('타고난 흐름이 크게 흔들려 이사·이직처럼 자리나 계획이 바뀌기 쉬워요'); if (!a.length) a.push('흐름이 낮아 새 일을 벌이기보다 지키는 편이 나아요'); return a.slice(0, 2).join('. ') + '.'; }
+  // 2026-12-05 기회·방어 후보 이유: 10년·해·달 화면이 같은 문장을 되풀이하지 않게 시간 단위마다 말을 다르게 쓴다.
+  // [천간(겉으로 드러남), 지지(바탕에 깔림)] × { 10년, 해, 달 }
+  var WHY_ROLE = {
+    용신: { '10년': ['내게 가장 필요한 기운이 10년 동안 이어져, 쌓아 둔 일이 풀리기 쉬워요', '겉으로 드러나진 않아도 10년 내내 바탕에서 꼭 필요한 기운이 받쳐 줘요'],
+      해: ['내게 가장 필요한 기운이 들어와 일이 잘 풀리기 쉬워요', '겉으로 크게 드러나진 않아도 바탕에서 꼭 필요한 기운이 들어와 일이 풀리기 쉬워요'],
+      달: ['꼭 필요한 기운이 들어와 이 달 일이 한결 가볍게 풀려요', '눈에 띄진 않아도 이 달 바탕에 꼭 필요한 기운이 깔려 있어요'] },
+    희신: { '10년': ['내게 필요한 힘을 받쳐 주는 흐름이 10년 동안 이어져 힘이 붙어요', '겉으로 드러나진 않아도 10년 내내 바탕에서 힘을 보태 주는 흐름이 있어요'],
+      해: ['내게 필요한 힘을 거들어 주는 흐름이 들어와 힘이 붙어요', '겉으로 크게 드러나진 않아도 바탕에서 필요한 힘을 거들어 줘요'],
+      달: ['필요한 힘을 거들어 주는 흐름이 들어와 손이 가볍게 움직여요', '눈에 띄진 않아도 바탕에서 힘을 조금씩 보태 줘요'] },
+    기신: { '10년': ['버거운 기운이 10년 동안 강하게 들어와, 같은 일도 더 무겁게 느껴지기 쉬워요', '겉으로는 조용해도 10년 내내 바탕에 버거운 기운이 깔려 있어요'],
+      해: ['내게 버거운 기운이 강하게 들어와 일이 무겁게 느껴지기 쉬워요', '겉으로는 조용해도 바탕에 버거운 기운이 깔려 일이 무겁게 느껴지기 쉬워요'],
+      달: ['버거운 기운이 강한 달이라 평소 하던 일도 무겁게 느껴질 수 있어요', '겉으론 조용해도 이 달 바탕에 버거운 기운이 깔려 있어요'] },
+    구신: { '10년': ['나를 지치게 하는 쪽에 힘이 실리는 흐름이 10년 동안 이어져, 기운이 서서히 빠지기 쉬워요', '겉으로는 조용해도 10년 내내 바탕에서 힘이 조금씩 새기 쉬워요'],
+      해: ['나를 지치게 하는 쪽에 힘이 실려 기운이 빠지기 쉬워요', '겉으로는 조용해도 바탕에서 힘이 조금씩 빠지기 쉬워요'],
+      달: ['나를 지치게 하는 쪽에 힘이 실리는 달이라 쉽게 피곤해질 수 있어요', '겉으론 조용해도 바탕에서 힘이 새기 쉬운 달이에요'] } };
+  var WHY_TG_END = { '10년': ' 시기예요', 해: ' 해예요', 달: ' 달이에요' };
+  var WHY_VOL = { '10년': '타고난 흐름이 크게 흔들리는 10년이라 이사·이직처럼 자리나 계획이 바뀌기 쉬워요', 해: '타고난 흐름이 크게 흔들려, 이사·이직처럼 자리나 계획이 바뀌기 쉬운 해예요', 달: '타고난 흐름이 흔들려 일정이나 계획이 갑자기 바뀌기 쉬운 달이에요' };
+  var WHY_LOW = { '10년': '흐름이 낮은 10년이라 새 일을 벌이기보다 지키는 편이 나아요', 해: '흐름이 낮은 해라 새 일을 벌이기보다 지키는 편이 나아요', 달: '흐름이 낮은 달이라 새 일보다 하던 일을 마무리하는 편이 나아요' };
+  var SAME_AGAIN = { '10년': ['이 10년에도 앞 순위와 같은 결의 도움 기운이 이어져요', '이 10년에도 앞 순위와 같은 결의 부담 기운이 이어져요'], 해: ['이 해에도 앞 순위와 같은 도움 기운이 한 번 더 들어와요', '이 해에도 앞 순위와 같은 부담 기운이 한 번 더 들어와요'], 달: ['이 달도 앞 순위와 같은 도움 기운을 받아요', '이 달도 앞 순위와 같은 부담 기운이 겹쳐요'] };
+  function roleWhy(r, unit, re) { var R2 = r.stemRole && re.test(r.stemRole) ? [r.stemRole, 0] : r.brRole && re.test(r.brRole) ? [r.brRole, 1] : null; return R2 && WHY_ROLE[R2[0]] ? (WHY_ROLE[R2[0]][unit] || WHY_ROLE[R2[0]].해)[R2[1]] : ''; }
+  function whyOpen(r, unit) { var a = [roleWhy(r, unit, /용신|희신/)];
+    a.push(TG10[r.x.stemTG] ? TG10[r.x.stemTG] + (WHY_TG_END[unit] || ' 때예요') : ''); return a.filter(Boolean).slice(0, 2).join('. ') + '.'; }
+  function whyGuard(r, unit) { var a = [roleWhy(r, unit, /기신|구신/)].filter(Boolean);
+    if (r.volatile) a.push(WHY_VOL[unit] || WHY_VOL.해); if (!a.length) a.push(WHY_LOW[unit] || WHY_LOW.해); return a.slice(0, 2).join('. ') + '.'; }
   // 근거 접기용(명리 용어 그대로)
   function whyTerm(r, good) { var a = [], re = good ? /용신|희신/ : /기신|구신/; if (r.stemRole && re.test(r.stemRole)) a.push('천간이 ' + r.stemRole + ' 자리(' + ROLE_TERM[r.stemRole] + ')'); else if (r.brRole && re.test(r.brRole)) a.push('지지가 ' + r.brRole + ' 자리(' + ROLE_TERM[r.brRole] + ')');
     if (good) a.push('천간 십성 ' + r.x.stemTG); else if (r.volatile) a.push('원국과 충·형이 겹쳐 변동성 큼'); return a.join(' · '); }
@@ -51,7 +71,9 @@
   }
   function cands(rows, nameOf, unit) { // 기회 후보 / 방어 후보
     var open = rows.filter(function (r) { return OPEN[r.season] || r.pct >= 60; }).sort(function (a, b) { return b.pct - a.pct; }).slice(0, 3), guard = rows.filter(function (r) { return r.season === 'defense' || r.volatile || r.pct <= 42; }).sort(function (a, b) { return a.pct - b.pct; }).slice(0, 3);
-    var li = function (r, i, why) { return '<li><span>' + (i + 1) + '순위 · <b>' + esc(nameOf(r)) + '</b> <small>' + esc(SEA[r.season] || '') + '</small></span><em>' + esc(why(r)) + '</em></li>'; };
+    var used = {}, li = function (r, i, why) { var good = why === whyOpen, t = why(r, unit), rw = roleWhy(r, unit, good ? /용신|희신/ : /기신|구신/);
+      if (rw && used[rw]) t = t.replace(rw, (SAME_AGAIN[unit] || SAME_AGAIN.해)[good ? 0 : 1]); if (rw) used[rw] = 1;   // 같은 목록 안에서 같은 이유 문장은 한 번만
+      return '<li><span>' + (i + 1) + '순위 · <b>' + esc(nameOf(r)) + '</b> <small>' + esc(SEA[r.season] || '') + '</small></span><em>' + esc(t) + '</em></li>'; };
     var terms = open.map(function (r) { return '기회 · ' + nameOf(r) + ' (' + r.gz + '): ' + whyTerm(r, true); }).concat(guard.map(function (r) { return '방어 · ' + nameOf(r) + ' (' + r.gz + '): ' + (whyTerm(r, false) || '흐름 점수 낮음') + ' · 흐름 점수 ' + r.pct; }));
     return '<div class="dp-pc"><div class="dp-pro"><h4>기회를 잡을 ' + unit + ' 후보</h4><ul>' + (open.length ? open.map(function (r, i) { return li(r, i, whyOpen); }).join('') : '<li><span>뚜렷한 기회 구간은 없어요 — 꾸준히 쌓는 시기예요</span></li>') + '</ul></div><div class="dp-con"><h4>방어해야 할 ' + unit + ' 후보</h4><ul>' + (guard.length ? guard.map(function (r, i) { return li(r, i, whyGuard); }).join('') : '<li><span>크게 조심할 구간은 없어요</span></li>') + '</ul></div></div>' + basisLines(terms);
   }
@@ -66,22 +88,38 @@
     '지금까지 선택의 결과가 통장·건강·관계에 그대로 찍히는 나이예요. 만회하려는 큰 베팅이 가장 위험해요.',
     '일의 정점이 지나 수입이 줄기 시작하는 때에 건강·자녀·노후 문제가 겹쳐요. 운이 좋아도 체력 관리 없이는 누릴 수 없어요.',
     '돈 버는 힘보다 지키는 힘이 중요해지는 나이예요. 보증·투자·큰 결정은 혼자 하지 마세요.',
-    '운보다 건강과 곁에 남은 사람이 삶의 질을 좌우해요. 무리한 일정과 큰 결정은 가족과 함께 하세요.'];
+    '운보다 건강과 곁에 남은 사람이 삶의 질을 좌우하는 나이예요. 무리한 일정과 큰 결정은 가족과 함께 하세요.',
+    // 2026-12-05 80대·90대 이후 카드가 70대 문장을 그대로 되풀이하지 않게 나이대별로 나눔
+    '하루하루의 컨디션과 곁에 있는 사람이 가장 큰 재산이 되는 나이예요. 병원·돈 문제는 믿을 수 있는 가족과 같이 챙기세요.',
+    '무엇을 더 이루기보다 편안하게 지내는 일이 가장 중요한 나이예요. 몸이 보내는 작은 신호부터 먼저 들어 주세요.'];
   var TG_BLUNT = {
     young: { 비견: '또래와 대등하게 부딪히는 시기라 자존심 싸움이 잦아요. 고집만 세우면 혼자가 돼요.', 겁재: '친구와의 비교·경쟁이 심해 질투와 충동적인 소비·유행에 휩쓸리기 쉬워요.', 식신: '재주는 있는데 편한 쪽으로만 흐르면 노는 데 시간을 다 써요. 하나를 끝까지 해 본 경험이 필요해요.', 상관: '말과 태도가 날카로워 어른·선생님과 마찰이 잦아요. 재능이 있어도 태도 때문에 평가가 깎여요.', 편재: '용돈·사람·유행에 관심이 쏠려 공부가 뒷전이 되기 쉬워요. 집중할 한 가지를 정해야 해요.', 정재: '성실하면 성과가 나오지만 안전한 길만 고르다 도전을 피하기 쉬워요.', 편관: '엄한 환경·압박·경쟁 속에 놓이기 쉬워요. 견디면 단단해지지만 마음이 먼저 다칠 수 있어 어른의 살핌이 필요해요.', 정관: '모범생으로 인정받지만 눈치와 체면 때문에 하고 싶은 말을 속으로 쌓기 쉬워요.', 편인: '생각은 깊은데 시작이 늦고 혼자 있는 시간이 늘어요. 외톨이가 되지 않게 신경 써야 해요.', 정인: '어른의 도움을 받기 좋은 때지만 기대기만 하면 스스로 하는 힘이 자라지 않아요.' },
     adult: { 비견: '내 방식대로 밀고 가는 힘은 있지만 협업이 안 되면 혼자 지치고 비용만 늘어요. 동업·공동 투자는 문서로 정리하세요.', 겁재: '돈과 사람이 크게 드나들고, 방심하면 경쟁·보증·충동 지출로 새어 나가요. 번 만큼 남기는 구조가 먼저예요.', 식신: '일은 편한데 안주하면 남는 게 없어요. 재주를 수입·결과물로 바꾸지 않으면 그냥 좋은 시절로 끝나요.', 상관: '재능은 튀지만 말이 화근이에요. 상사·조직과 맞서면 손해는 본인 몫이니 퇴사·이직은 감정이 식은 뒤에 결정하세요.', 편재: '큰돈과 기회가 보여도 내 것이 되는 건 일부예요. 벌이는 만큼 잃는 속도도 빠르니 투기성 투자는 한도를 정하세요.', 정재: '안정적이지만 안전만 찾다 기회를 놓치기 쉬워요. 모으는 돈과 묶여 버린 돈을 구분하세요.', 편관: '압박과 책임이 몰려오는 때예요. 버티면 단단해지지만 몰아붙이면 몸과 가까운 관계부터 상해요. 쉬는 시간을 일정에 넣으세요.', 정관: '직책·평판은 따라오지만 체면과 규칙 때문에 하고 싶은 걸 못 하기 쉬워요. 인정받는 만큼 책임도 같이 커져요.', 편인: '생각과 공부는 깊어지는데 실행이 늦어요. 방향이 틀리면 돌고 돌아 시간만 가요. 작게라도 먼저 시도하세요.', 정인: '도움받기 좋은 때지만 기대기만 하면 실력이 안 쌓여요. 자격·실력으로 바꿔 놓지 않으면 도움도 지나가요.' },
     later: { 비견: '내 고집을 꺾지 않으면 주변과 멀어지기 쉬워요. 동료·형제와 돈 문제는 분명히 해 두세요.', 겁재: '친구·가족에게 돈이 새기 쉬워요. 빌려주는 돈은 못 받는 돈으로 생각하고 보증은 서지 마세요.', 식신: '여유와 즐거움이 생기지만 건강과 식습관이 느슨해지기 쉬워요. 즐기는 만큼 몸을 챙기세요.', 상관: '말이 앞서 자녀·가까운 사람과 다투기 쉬워요. 맞는 말도 상대가 멀어지면 소용없어요.', 편재: '큰돈을 한 번에 만회하려는 마음이 가장 위험해요. 노후 자금으로는 모험을 하지 마세요.', 정재: '안정적으로 지키는 때지만 지나친 절약이 외로움으로 이어지기 쉬워요. 쓸 때는 쓰세요.', 편관: '몸과 마음에 부담이 오기 쉬운 때예요. 무리한 활동보다 검진과 휴식이 먼저예요.', 정관: '명예와 체면에 매이기 쉬워요. 내려놓는 연습이 오히려 평판을 지켜요.', 편인: '혼자 있는 시간이 길어지고 생각이 비관으로 흐르기 쉬워요. 사람을 만나는 약속을 일부러 만드세요.', 정인: '돌봄을 받기 좋은 때지만 의존이 지나치면 가족이 지쳐요. 할 수 있는 건 직접 하세요.' } };
-  var COND_BLUNT = { 순풍: '흐름은 도와주는 편이니, 이때 안 움직이면 운 탓을 할 수 없어요.', 주의: '다만 나와 잘 안 맞는 기운이 섞여 있어 평소보다 실수의 대가가 커요.', 부담: '나와 잘 안 맞는 기운이 강해 무리하면 대가가 커요. 새로 벌이기보다 지키는 쪽이 나아요.' };
-  function bluntOf(r) { // 대운 한 칸의 솔직한 한마디
-    var mid = r.a1 + 5, b = mid < 13 ? 0 : mid < 23 ? 1 : mid < 33 ? 2 : mid < 43 ? 3 : mid < 53 ? 4 : mid < 63 ? 5 : mid < 73 ? 6 : 7;
+  // 흐름 적합도 한 줄: 같은 판정이 여러 10년에 나오면 나이대에 맞는 문장 여러 벌을 차례로 돌려 쓴다(2026-12-05, 같은 문장 5번 반복 해소)
+  var COND_BLUNT = {
+    순풍: { young: ['흐름이 도와주는 때라, 해 보고 싶은 일을 마음껏 시도해 봐도 좋아요.', '바람이 등 뒤에서 부는 시기라, 작은 도전이 오래 남는 경험이 되기 쉬워요.'],
+      adult: ['흐름이 도와주는 편이니, 이때 안 움직이면 운 탓을 하기 어려워요.', '바람이 등 뒤에서 부는 때라, 미뤄 둔 계획을 꺼내 보기 좋아요.', '흐름이 순한 10년이라, 시작한 일이 비교적 덜 막혀요.', '도와주는 흐름이 있으니, 준비해 둔 것을 실제로 굴려 볼 때예요.'],
+      later: ['흐름이 순한 편이라 마음 편히 지내기 좋은 때예요.', '흐름이 도와주는 때라, 해 보고 싶던 일을 가볍게 시작해 봐도 좋아요.'] },
+    주의: { all: ['곳곳에 나와 안 맞는 기운이 섞여 있어, 평소보다 실수의 대가가 커요.', '좋고 나쁨이 섞인 흐름이라, 속도보다 확인을 먼저 챙기세요.', '나와 안 맞는 기운이 군데군데 끼어 있어, 무리한 약속은 줄이는 게 좋아요.'] },
+    부담: { young: ['나와 잘 안 맞는 기운이 강해 무리하면 대가가 커요. 새로 벌이기보다 지키는 쪽이 나아요.', '버거운 기운이 강하게 들어오는 때라, 판을 넓히기보다 기본기를 지키는 쪽이 나아요.'],
+      adult: ['나와 잘 안 맞는 기운이 강해 무리하면 대가가 커요. 새로 벌이기보다 지키는 쪽이 나아요.', '버거운 기운이 강하게 들어오는 때라, 판을 넓히기보다 가진 것을 지키는 쪽이 나아요.', '힘이 많이 드는 흐름이라, 새 일보다 몸과 살림을 지키는 데 힘을 쓰세요.'],
+      later: ['버거운 기운이 강한 때라, 새로 벌이기보다 지금 가진 것을 지키는 쪽이 나아요.', '힘이 많이 드는 흐름이라, 일을 줄이고 몸을 먼저 챙기세요.', '버거운 기운이 이어지는 때라, 계획은 작게 잡고 쉬는 날을 넉넉히 두세요.'] } };
+  var VOL_BLUNT = ['흔들림이 큰 구간이라 큰 결정은 한 번 더 점검하세요.', '자리나 계획이 크게 바뀌기 쉬운 구간이라, 이사·이직 같은 결정은 여유를 두고 정하세요.', '변동이 큰 구간이에요. 큰 결정일수록 날짜를 한 번 미뤄 보고 정하세요.'];
+  function bluntOf(r, cnt) { // 대운 한 칸의 솔직한 한마디. cnt = 같은 판정이 앞에서 몇 번 나왔는지 세는 칸(문장 돌려쓰기)
+    cnt = cnt || {}; var mid = r.a1 + 5, b = mid < 13 ? 0 : mid < 23 ? 1 : mid < 33 ? 2 : mid < 43 ? 3 : mid < 53 ? 4 : mid < 63 ? 5 : mid < 73 ? 6 : mid < 83 ? 7 : mid < 93 ? 8 : 9;
     var g = b <= 1 ? 'young' : b <= 5 ? 'adult' : 'later', t = (TG_BLUNT[g] || {})[r.x.stemTG] || '';
-    return [AGE_REAL[b], t, COND_BLUNT[r.cond] || '', r.volatile ? '흔들림이 큰 구간이라 큰 결정은 한 번 더 점검하세요.' : ''].filter(Boolean).join(' ');
+    var pool = COND_BLUNT[r.cond] && (COND_BLUNT[r.cond][g] || COND_BLUNT[r.cond].all), k = r.cond + ':' + (COND_BLUNT[r.cond] && COND_BLUNT[r.cond][g] ? g : 'all'), cond = '';
+    if (pool) { cond = pool[(cnt[k] || 0) % pool.length]; cnt[k] = (cnt[k] || 0) + 1; }
+    var vol = ''; if (r.volatile) { vol = VOL_BLUNT[(cnt.vol || 0) % VOL_BLUNT.length]; cnt.vol = (cnt.vol || 0) + 1; }
+    var age = AGE_REAL[b]; if (b >= 7) { var ka = 'age' + b; if (cnt[ka]) age = AGE_REAL[7 + (b - 7 + cnt[ka]) % 3]; cnt[ka] = (cnt[ka] || 0) + 1; } // 아주 늦은 나이 칸이 여러 개면 문장을 돌려 씀
+    return [age, t, cond, vol].filter(Boolean).join(' ');
   }
 
   // ───────── 대운 ─────────
   S.deep_daewoon = function (H) {
-    var M = H.M, sd = H.sd, list = H.ch.daeun.list, cur = -1, rows = list.map(function (x, i) { var r = row(H, x, M.gzNameK(x) + ' 대운', '운'); r.a1 = x.startAge; r.a2 = x.startAge + 9; r.y1 = x.startYear; r.blunt = bluntOf(r); if (sd.currentDaewoon && sd.currentDaewoon.startYear === x.startYear) cur = i; return r; });
-    var dec = function (r) { return r.a1 < 10 ? '유년' : Math.floor((r.a1 + 4) / 10) * 10 + '대'; };
+    var M = H.M, sd = H.sd, list = H.ch.daeun.list, cur = -1, bcnt = {}, rows = list.map(function (x, i) { var r = row(H, x, M.gzNameK(x) + ' 대운', '운'); r.a1 = x.startAge; r.a2 = x.startAge + 9; r.y1 = x.startYear; r.blunt = bluntOf(r, bcnt); if (sd.currentDaewoon && sd.currentDaewoon.startYear === x.startYear) cur = i; return r; });
+    var dec = function (r) { return r.a1 < 10 ? '유년' : r.a1 >= 100 ? '100세' : Math.floor((r.a1 + 4) / 10) * 10 + '대'; };
     var span = function (r) { return r.a1 + '~' + r.a2 + '세'; };
     var out = [scene(sec('', cap('10년 운 지도 · 10년마다 바뀌는 인생의 길') + '<p class="lead">인생에는 <b>10년마다 바뀌는 큰 길</b>이 있어요. ' + esc(who(H)) + '은 지금 <b>' + esc(cur >= 0 ? span(rows[cur]) + '의 10년' : '첫 10년 길이 열리기 전') + '</b>을 지나고 있어요. 나이대마다 "이 시기에 어떤 일을 하게 되는지"를 한눈에 모았어요.</p>' + line(rows, rows.map(function (r) { return r.a1 + '세'; }), cur) +
         basisLines(['대운: 10년 단위로 바뀌는 운. ' + (cur >= 0 ? '지금 대운 ' + rows[cur].gz + ' 대운(' + span(rows[cur]) + ')' : '아직 첫 대운 전'), '그래프 순서: ' + rows.map(function (r) { return r.gz + '(' + r.a1 + '세)'; }).join(' · ')]))),
@@ -122,6 +160,10 @@
     { title: '몸에 불편함이 있다면', text: '운의 시기와 관계없이 의료진에게 상담하세요. 사주로 원인이나 치료 방법을 정하지 않아요.' }
   ];
   function careBand(v) { return v >= 70 ? '높음' : v >= 40 ? '조금 높음' : '낮음'; }
+  function careHi(v) { return v >= 70 ? '높게' : '조금 높게'; } // 2026-12-05 47점을 '높게'라 부르지 않게 띠 이름과 맞춤
+  // 특히 챙길 시기 카드: 카드마다 같은 세 문장이 되풀이되지 않게 차례로 돌려 쓴다
+  var CARE_LOAD = ['몸이 지치기 쉬운 때예요. 일정이 빽빽하다면 쉬는 시간을 꼭 비워 두세요.', '피로가 쌓이기 쉬운 달이에요. 야근이나 연달아 잡힌 약속은 한두 개 덜어 내세요.', '몸이 무거워지기 쉬운 때예요. 잠자는 시간부터 먼저 지켜 주세요.'];
+  var CARE_CAU = ['서두르다 다치기 쉬운 때예요. 운전·이동·작업이 있다면 준비와 확인을 챙기세요.', '마음이 급해지기 쉬운 달이에요. 길을 나서기 전 5분만 여유를 두세요.', '손발이 생각보다 먼저 나가기 쉬운 때예요. 계단·주방·운동할 때 한 번 더 살피세요.'];
   function careDate(ms) { return new Date(ms + 9 * 3600e3).toISOString().slice(0, 10); }
   function careCards(actions) { return actions.map(function (a) { return '<div class="dp-rem"><div class="dp-rem1"><b>' + esc(a.title) + '</b></div><p>' + esc(a.text) + '</p></div>'; }).join(''); }
   function careChart(rows, key, title) {
@@ -150,15 +192,18 @@
     var valid = rows.filter(function (r) { return r.load != null && r.caution != null; });
     var candidates = valid.filter(function (r) { return r.load >= 40 || r.caution >= 40; }).sort(function (a, b) { return Math.max(b.load, b.caution) - Math.max(a.load, a.caution) || a.startMs - b.startMs; }).slice(0, 3).sort(function (a, b) { return a.startMs - b.startMs; });
     var current = rows[0], out = [];
-    var intro = current && current.load != null && current.caution != null ? '지금 시기는 몸이 지치기 쉬운 정도가 「' + careBand(current.load) + '」, 서두르다 다치기 쉬운 정도가 「' + careBand(current.caution) + '」이에요. ' + (current.load >= 40 ? '쉬는 시간과 일정 여유부터 챙기세요.' : '평소 생활 리듬을 지키면 돼요.') + (current.caution >= 40 ? ' 운전·이동·작업이 있다면 한 번 더 확인하세요.' : '') : '지금 시기를 계산할 자료가 부족해요. 아래 일반 안내를 참고하세요.';
+    var curPick = current && candidates.indexOf(current) >= 0;
+    var intro = current && current.load != null && current.caution != null ? '지금 시기는 몸이 지치기 쉬운 정도가 「' + careBand(current.load) + '」, 서두르다 다치기 쉬운 정도가 「' + careBand(current.caution) + '」이에요. ' + (current.load >= 40 && current.caution >= 40 ? '쉬는 시간과 일정 여유를 챙기고, 운전·이동·작업이 있다면 한 번 더 확인하세요.' : current.load >= 40 ? '쉬는 시간과 일정 여유부터 챙기세요.' : current.caution >= 40 ? '몸은 비교적 괜찮지만, 운전·이동·작업이 있다면 한 번 더 확인하세요.' : '평소 생활 리듬을 지키면 돼요.') + (curPick ? ' 이번 달은 아래 「특히 챙길 시기」에도 들어 있어요.' : '') : '지금 시기를 계산할 자료가 부족해요. 아래 일반 안내를 참고하세요.';
     out.push(scene(sec('', cap('건강과 사고 운 · 내 몸과 일상을 챙길 타이밍') + '<p class="lead">' + esc(intro) + '</p><p class="dp-note">' + esc(CARE_NOTE) + '</p>' + (H.ch.hourKnown ? '' : '<p class="dp-note">태어난 시간을 몰라 시간 기둥 없이 계산했어요.</p>'))));
-    out.push(scene(sec('', cap('앞으로 12개월 · 생활 점검 지도') + careChart(rows, 'load', '몸이 지치기 쉬운 정도') + careChart(rows, 'caution', '서두르다 다치기 쉬운 정도') + '<p class="dp-note">여기서 달은 양력 1일이 아니라 계절이 바뀌는 날(절기)부터 세요.</p><details><summary>달마다 숫자로 보기</summary>' + rows.map(function (r) { return '<p>' + esc(r.start + ' ~ ' + (r.end || '다음 절기') + ' · 지치기 ' + (r.load == null ? '-' : r.load) + ' · 다치기 ' + (r.caution == null ? '-' : r.caution) + ' (100이 가장 높음)') + '</p>'; }).join('') + '</details><p class="dp-note">그래프는 사주로 본 참고 신호라서, 실제 몸 상태는 그래프보다 내 느낌과 진료를 먼저 믿으세요.</p>')));
+    out.push(scene(sec('', cap('앞으로 12개월 · 생활 점검 지도') + careChart(rows, 'load', '몸이 지치기 쉬운 정도') + careChart(rows, 'caution', '서두르다 다치기 쉬운 정도') + '<p class="dp-note">그래프의 한 달은 1일이 아니라 계절이 바뀌는 날(절기)부터 다음 절기 전까지예요.</p><details><summary>달마다 숫자로 보기</summary>' + rows.map(function (r) { return '<p>' + esc(r.start + ' ~ ' + (r.end || '다음 절기') + ' · 지치기 ' + (r.load == null ? '-' : r.load) + ' · 다치기 ' + (r.caution == null ? '-' : r.caution) + ' (100이 가장 높음)') + '</p>'; }).join('') + '</details><p class="dp-note">그래프는 사주로 본 참고 신호라서, 실제 몸 상태는 그래프보다 내 느낌과 진료를 먼저 믿으세요.</p>')));
+    var cc = {};
     out.push(scene(sec('', cap('특히 챙길 시기') + (candidates.length ? candidates.map(function (r) {
       var reasons = (r.load >= r.caution ? r.healthReasons : r.cautionReasons).slice(0, 2).map(function (v) { return typeof v === 'string' ? v : v.text || v.reason || ''; }).filter(Boolean);
-      return '<div class="dp-rem"><div class="dp-rem1"><b>' + esc(r.start + ' ~ ' + (r.end || '다음 절기')) + '</b><span>' + esc(careBand(Math.max(r.load, r.caution))) + '</span></div><p>' + esc(r.load >= r.caution ? '몸이 지치기 쉬운 때예요. 일정이 빽빽하다면 쉬는 시간을 꼭 비워 두세요.' : '서두르다 다치기 쉬운 때예요. 운전·이동·작업이 있다면 준비와 확인을 챙기세요.') + '</p><p class="dp-note">' + esc(r.load >= r.caution ? '이 시기 운에서 몸이 무거워지는 신호가 100점 중 ' + r.load + '점으로 높게 나왔어요.' : '이 시기 운에서 마음이 급해지고 흔들리는 신호가 100점 중 ' + r.caution + '점으로 높게 나왔어요.') + '</p></div>'; }).join('') + basisLines(candidates.map(function (r) { var reasons = (r.load >= r.caution ? r.healthReasons : r.cautionReasons).slice(0, 2).map(function (v) { return typeof v === 'string' ? v : v.text || v.reason || ''; }).filter(Boolean); return r.start + ' ~ ' + (r.end || '다음 절기') + ': ' + (reasons.join(' · ') || '계산에서 부담·변동 신호가 높게 나옴'); }).concat(candidates.map(function (r) { return r.chainNote; }).filter(function (t, i, a) { return t && a.indexOf(t) === i; })))
+      var isL = r.load >= r.caution, k = isL ? 'L' : 'C', n = cc[k] = (cc[k] || 0) + 1, v = isL ? r.load : r.caution;
+      return '<div class="dp-rem"><div class="dp-rem1"><b>' + esc(r.start + ' ~ ' + (r.end || '다음 절기')) + '</b><span>' + esc(careBand(v)) + '</span></div><p>' + esc((isL ? CARE_LOAD : CARE_CAU)[(n - 1) % 3]) + '</p><p class="dp-note">' + esc(n === 1 ? (isL ? '이 시기 운에서 몸이 무거워지는 신호가 100점 중 ' : '이 시기 운에서 마음이 급해지는 신호가 100점 중 ') + v + '점으로 평소보다 ' + careHi(v) + ' 나왔어요.' : '여기서도 같은 신호가 100점 중 ' + v + '점으로 ' + careHi(v) + ' 나왔어요.') + '</p></div>'; }).join('') + basisLines(candidates.map(function (r) { var reasons = (r.load >= r.caution ? r.healthReasons : r.cautionReasons).slice(0, 2).map(function (v) { return typeof v === 'string' ? v : v.text || v.reason || ''; }).filter(Boolean); return r.start + ' ~ ' + (r.end || '다음 절기') + ': ' + (reasons.join(' · ') || '계산에서 부담·변동 신호가 높게 나옴'); }).concat(candidates.map(function (r) { return r.chainNote; }).filter(function (t, i, a) { return t && a.indexOf(t) === i; })))
       : '<p class="lead">' + (valid.length ? '앞으로 12개월 중 특히 조심할 시기는 없어요. 평소 안전 습관만 지켜 주세요.' : '계산 자료가 부족해 조심할 시기를 고르지 않았어요.') + '</p>') + (valid.length !== rows.length ? '<p class="dp-note">자료가 없는 달은 빼고 골랐어요.</p>' : ''))));
     out.push(scene(sec('', cap('내 생활에 해당하는 예방 행동') + '<p class="lead">내 생활을 다 알 수는 없어서 상황별로 골라 두었어요. 나에게 맞는 것만 골라 해 보세요.</p>' + careCards(CARE_ACTIONS) + '<p class="dp-note">교통안전 행동의 근거: <a href="https://www.who.int/news-room/fact-sheets/detail/road-traffic-injuries" target="_blank" rel="noopener noreferrer">WHO 교통안전 자료</a>. 사주 계산과 상관없는 일반 안전 안내예요.</p>')));
-    out.push(scene(sec('', cap('개운법으로 이어지는 한 가지 실천') + '<p class="lead">' + esc(current && current.load >= 40 ? '이번 주 일정에 휴식 시간을 하나 먼저 넣어 보세요.' : current && current.caution >= 40 ? '다음 이동이나 작업 전에 확인할 항목 하나를 정해 보세요.' : '이번 주에 지킬 생활 습관 하나를 정해 보세요.') + ' 다음 개운법 챕터에서 내 생활에 맞는 실천으로 이어 가요.</p><p class="dp-note">불편한 증상이나 실제 위험 상황은 그래프보다 먼저 확인하세요.</p>')));
+    out.push(scene(sec('', cap('개운법으로 이어지는 한 가지 실천') + '<p class="lead">' + esc(current && current.load >= 40 ? '이번 주 일정에 휴식 시간을 하나 먼저 넣어 보세요.' : current && current.caution >= 40 ? '다음 이동이나 작업 전에 확인할 항목 하나를 정해 보세요.' : '이번 주에 지킬 생활 습관 하나를 정해 보세요.') + ' 다음 개운법 챕터에서 내 생활에 맞는 실천으로 이어 가요.</p>')));
     return { title: '건강 및 사고수', sub: '내 몸과 일상을 챙길 타이밍', scenes: out, rows: rows };
   };
   // ───────── 개운법: 명리 근거 ─────────
@@ -172,7 +217,7 @@
     var sd = H.sd, u = sd.usefulElements, out = [], ch = H.ch, temp = ch.climate && ch.climate.temp, hum = ch.climate && ch.climate.hum;
     if (!u || u.fallback || !EL[u.yong]) return { title: '개운법의 근거', sub: '생활에서 확인할 보완 방향', scenes: [scene(sec('', cap('생활에서 확인할 보완 방향') + '<p class="lead">지금 계산만으로는 꼭 필요한 기운 하나를 정하기 어려워요. 모자란 기운만 보고 색·방향을 정하기보다, 앞에서 본 장점과 자주 겪는 부담을 기준으로 실천 한 가지를 정하고 결과를 확인해 보세요.</p>' + basisLines(['용신을 하나로 정하기 어려운 사주(판정 보류)라 오행 상징 개운은 싣지 않음. 조후·억부 판정은 만세력 화면 참고.'])))] };
     var need = u ? [u.yong, u.hee].filter(Boolean) : [sd.weakestEl], avoid = u ? ELKEY.filter(function (e) { return /기신/.test(u.roles[e] || ''); }) : [], less = u ? ELKEY.filter(function (e) { return /구신/.test(u.roles[e] || ''); }) : [];
-    var schoolName = { eokbu: '힘의 세기 맞추기', johu: '온도·습도 맞추기', tonggwan: '부딪히는 기운 이어 주기' }[u.school] || '고른 해석 기준';
+    var schoolName = { eokbu: '힘의 세기 맞추기', johu: '온도·습도 맞추기', tonggwan: '서로 누르는 두 기운 사이에 다리 놓기' }[u.school] || '고른 해석 기준';
     var schoolTerm = { eokbu: '억부', johu: '조후', tonggwan: '통관' }[u.school] || '종합';
     var en = function (e) { return (ELN[e] || e) + ' 기운'; };
     // 2026-12-05 쉬운 풀이: 본문에는 쉬운 역할 이름만, 명리 이름(용신·희신…)은 근거 접기로(만세력 상담자 화면은 그대로)
@@ -187,14 +232,14 @@
     var remTerms = ['판정 기준: ' + schoolTerm + ' · 일간 강약 ' + sd.strength.band + ' · 용신 ' + u.yong + '(' + EL_HJ[u.yong] + ')' + (u.hee ? ' · 희신 ' + u.hee + '(' + EL_HJ[u.hee] + ')' : '') + (avoid.length ? ' · 기신 ' + avoid.join('·') : '') + (less.length ? ' · 구신 ' + less.join('·') : ''),
       '조후(한난조습): 온도 ' + (temp == null ? '-' : Math.round(temp * 100) / 100) + ' · 습도 ' + (hum == null ? '-' : Math.round(hum * 100) / 100) + (johu && johu.applicable ? ' · 조후 용신표 ' + ELKEY.map(function (e, i) { return e + ' ' + (johu.roles[i] || '-'); }).join(', ') : ''),
       '오행 비중: 부족 ' + (sd.lackEl || '없음') + ' · 최다 ' + sd.dominantEl, (ch.yong && ch.yong.log || []).join(' ')];
-    out.push(scene(sec('', cap('개운법의 근거 · 무엇이 필요하고 무엇이 부담인지') + '<p class="lead">개운 방향은 <b>내 힘의 세기·사주의 온도·다섯 기운끼리의 관계</b>를 함께 보고 정해요. 어떤 기운이 적다고 해서 그게 꼭 가장 필요한 기운이 되는 건 아니에요. ' + esc(who(H)) + '의 근거는 이래요.</p>' +
+    out.push(scene(sec('', cap('개운법의 근거 · 내게 필요한 것과 부담이 되는 것') + '<p class="lead">개운 방향은 <b>내 힘의 세기·사주의 온도·다섯 기운끼리의 관계</b>를 함께 보고 정해요. 어떤 기운이 적다고 해서 그게 꼭 가장 필요한 기운이 되는 건 아니에요. ' + esc(who(H)) + '의 근거는 이래요.</p>' +
       '<div class="dp-why"><div><small>① 내 힘의 세기</small><b>' + esc(bandEasy[sd.strength.band] || sd.strength.band) + '</b><span>' + esc(sd.strength.band === '신강' ? '내 편 기운이 많아, 힘을 빼 주고 쓸 곳을 만들어 주는 기운이 필요해요' : sd.strength.band === '신약' ? '내 편 기운이 적어, 나를 받쳐 주는 기운이 필요해요' : '힘의 균형이 맞아, 치우침만 다듬으면 돼요') + '</span></div>' +
       '<div><small>② 사주의 온도·습도</small><b>' + (temp > 0.4 ? '더운 편' : temp < -0.4 ? '찬 편' : '고른 편') + '</b><span>' + esc(cl) + '</span></div><div><small>③ 다섯 기운의 많고 적음</small><b>' + esc((sd.lackEl ? en(sd.lackEl) + '이 적은 편' : '크게 모자란 기운 없음') + ' · ' + en(sd.dominantEl) + '이 가장 많음') + '</b><span>비율은 짜임을 보는 참고값이에요. 실제 보완 방향은 힘의 세기와 온도, 기운끼리 돕고 누르는 관계를 함께 보고 정해요.</span></div></div>' +
-      '<p class="lead rd-hl">' + esc(schoolName) + ' 기준으로 채워 줄 기운: <b>' + need.map(en).join(' · ') + '</b>' + (avoid.length ? '<br><span style="font-size:.9em">이 기준에서 부담이 되는 기운: ' + avoid.map(en).join(' · ') + (less.length ? ' (부담을 키우는 기운: ' + less.map(en).join('·') + ')' : '') + '</span>' : '') + '</p><p class="dp-note">' + esc(roleReason) + '</p>' + (clashNote ? '<p class="lead">' + esc(clashNote) + '</p>' : '') + basisLines(remTerms))));
+      '<p class="lead rd-hl">' + esc(sd.usefulElementMethods && sd.usefulElementMethods[u.school] && sd.usefulElementMethods[u.school].yong !== u.yong ? '여러 기준을 종합해 채워 줄 기운' : schoolName + ' 기준으로 채워 줄 기운') + ': <b>' + need.map(en).join(' · ') + '</b>' + (avoid.length ? '<br><span style="font-size:.9em">이 기준에서 부담이 되는 기운: ' + avoid.map(en).join(' · ') + (less.length ? ' (부담을 키우는 기운: ' + less.map(en).join('·') + ')' : '') + '</span>' : '') + '</p><p class="dp-note">' + esc(roleReason) + '</p>' + (clashNote ? '<p class="lead">' + esc(clashNote) + '</p>' : '') + basisLines(remTerms))));
     var advice = sd.usefulElementAdvice, methods = sd.usefulElementMethods || {}, comparison = [];
-    ['eokbu', 'johu', 'tonggwan'].forEach(function (key) { var m = methods[key]; if (!m) return; comparison.push('<p class="dp-note">' + esc(({ eokbu: '힘의 세기로 보면', johu: '온도·습도로 보면', tonggwan: '부딪히는 기운을 이어 주는 쪽으로 보면' }[key]) + ': ' + (m.applicable ? '가장 필요한 기운은 ' + en(m.yong) + (m.hee ? ', 돕는 기운은 ' + en(m.hee) : '') + '이에요' : '이 사주에는 따로 맞출 조건이 없어요')) + '</p>'); });
+    ['eokbu', 'johu', 'tonggwan'].forEach(function (key) { var m = methods[key]; if (!m) return; comparison.push('<p class="dp-note">' + esc(({ eokbu: '힘의 세기로 보면', johu: '온도·습도로 보면', tonggwan: '서로 누르는 두 기운 사이에 다리를 놓는 쪽으로 보면' }[key]) + ': ' + (m.applicable ? '가장 필요한 기운은 ' + en(m.yong) + (m.hee ? ', 돕는 기운은 ' + en(m.hee) : '') + '이에요' : '이 사주에는 따로 맞출 조건이 없어요')) + '</p>'); });
     var adviceTerms = advice ? ['종합 판정: ' + (advice.verdict || '-') + ' · ' + (advice.why || '')].concat(['eokbu', 'johu', 'tonggwan'].map(function (key) { var m = methods[key]; return m ? ({ eokbu: '억부', johu: '조후', tonggwan: '통관' }[key]) + ': ' + (m.applicable ? '용신 ' + m.yong + ' · 희신 ' + m.hee : '해당 없음') : ''; })) : [];
-    if (advice) out.push(scene(sec('', cap('여러 기준을 종합하면') + '<p class="lead">' + esc(advice.verdict === '병행' && !advice.agree ? '힘의 세기를 맞추는 ' + en(advice.eokYong) + '과 온도·습도를 맞추는 ' + en(advice.joYong) + '을 함께 봐요. 한 기준에서 부담인 기운도 다른 기준에서는 도움이 될 수 있어서, 어느 하나를 무조건 줄이라고 하지 않아요.' : '여러 기준을 맞춰 보면 결국 ' + need.map(en).join('과 ') + '을 채우는 쪽으로 정리돼요.') + '</p>' + comparison.join('') + '<p class="dp-note">위 값은 기준마다 따로 계산한 결과예요. 종합 풀이는 타고난 사주 전체와 기준별 근거를 함께 읽어요.</p>' + basisLines(adviceTerms))));
+    if (advice) out.push(scene(sec('', cap('여러 기준을 종합하면') + '<p class="lead">' + esc(advice.verdict === '병행' && !advice.agree ? '힘의 세기를 맞추는 ' + en(advice.eokYong) + '과 온도·습도를 맞추는 ' + en(advice.joYong) + '을 함께 봐요. 한 기준에서 부담인 기운도 다른 기준에서는 도움이 될 수 있어서, 어느 하나를 무조건 줄이라고 하지 않아요.' + (u.hee ? ' 아래 생활 개운법은 두 기준이 함께 돕는 ' + en(u.hee) + '을 길잡이로 삼았어요.' : '') : '기준마다 조금씩 달라도, 결국 ' + need.map(en).join('과 ') + '을 채우는 쪽으로 정리돼요.') + '</p>' + comparison.join('') + '<p class="dp-note">위 값은 기준마다 따로 계산한 결과예요. 종합 풀이는 타고난 사주 전체와 기준별 근거를 함께 읽어요.</p>' + basisLines(adviceTerms))));
     var currentRoot = sd.currentRoots;
     // 2026-12-04 쉬운 말: 엔진 요약(통근·근 유입·억부 같은 용어)은 접어 두고, 화면에는 '타고난 힘 + 지금 운이 받쳐 주는 정도'만
     if (currentRoot) { var rs = currentRoot.natalScore, rc = currentRoot.currentSupport; out.push(scene(sec('', cap('나를 받치는 힘 · 타고난 것과 지금 운') + '<p class="lead">' + esc('타고난 뿌리(나를 받쳐 주는 힘)는 ' + (rs >= 66 ? '단단한' : rs >= 40 ? '보통인' : '약한') + ' 편이고, 지금 운이 ' + (rc >= 66 ? '많이 받쳐 주고 있어요.' : rc >= 40 ? '어느 정도 받쳐 줘요.' : '크게 받쳐 주지는 않아요.')) + '</p>' + bar('타고난 뿌리', rs, { text: rs + '점' }) + bar('지금 운이 받쳐 주는 정도', rc, { text: rc + '점' }) + (currentRoot.stability == null ? '' : bar('지금의 안정감', currentRoot.stability, { text: currentRoot.stability + '점' })) + '<p class="dp-note">100점에 가까울수록 든든해요. 지금 운이 받쳐 줘도 타고난 힘이 바뀌지는 않아요(' + esc(currentRoot.asOfDate) + ' 기준).</p>' + basisLines([[currentRoot.summary].concat(currentRoot.changes.map(function (c) { return c.text; }), [currentRoot.fit.note, '억부 ' + currentRoot.fit.eokbuLabel + ' (' + currentRoot.fit.eokbuFit + ') · 조후 ' + currentRoot.fit.johuLabel + ' (' + currentRoot.fit.johuFit + ')']).filter(Boolean).join(' ')])))); }
@@ -225,7 +270,7 @@
     var sd = H.sd, u = sd.usefulElements, top = placeList(sd);
     var out = [scene(sec('', cap('나에게 맞는 명산대천 · 풍수 명당') + '<p class="lead">' + esc(who(H)) + '에게 ' + esc(u ? '가장 필요한 ' + ELN[u.yong] + ' 기운' + (u.hee ? '과 이를 돕는 ' + ELN[u.hee] + ' 기운' : '') : '모자란 기운') + '을 방위·산세·물길로 풀어 <b>실제로 갈 수 있는 곳</b>을 점수 순으로 골랐어요. 전통적으로 알려진 기운의 해석이니, 여행 겸 기분 전환으로 가볍게 활용해 주세요.</p>' +
         basisLines([u ? '용신 ' + u.yong + '(' + EL_HJ[u.yong] + ')' + (u.hee ? ' · 희신 ' + u.hee + '(' + EL_HJ[u.hee] + ')' : '') + ' 오행의 방위·산세·물길로 고름' : '용신 판정이 없어 가장 약한 오행(' + sd.weakestEl + ') 기준으로 고름', '점수: 용신 92 · 희신 83 · 한신 64 · 구신 50 · 기신 38에서 시작해 순서·부족 오행을 반영']))),
-      scene(sec('', top.map(function (x, i) { return '<div class="dp-place"><div class="dp-rank">' + (i + 1) + '</div><div class="dp-pl1"><b>' + esc(x.p[0]) + '</b><small>' + esc(x.p[1] + ' · ' + x.p[2]) + '</small>' + bar('', x.score, { cls: 'dp-slim', color: D.EL_COLOR[x.el], text: x.score + '점' }) + '<p>' + esc((ROLE_FIT[x.role] || '') + ' ' + ELN[x.el] + ' 기운 — ' + x.p[3]) + '</p></div></div>'; }).join('') + basisLines(top.map(function (x, i) { return (i + 1) + '. ' + x.p[0] + ' — ' + x.el + '(' + EL_HJ[x.el] + ') · 나에게 ' + x.role + ' · ' + x.score + '점'; }))))];
+      scene(sec('', (function () { var seenEl = {}; return top.map(function (x, i) { var first = !seenEl[x.el]; seenEl[x.el] = 1; return '<div class="dp-place"><div class="dp-rank">' + (i + 1) + '</div><div class="dp-pl1"><b>' + esc(x.p[0]) + '</b><small>' + esc(x.p[1] + ' · ' + x.p[2]) + '</small>' + bar('', x.score, { cls: 'dp-slim', color: D.EL_COLOR[x.el], text: x.score + '점' }) + '<p>' + esc((first ? (ROLE_FIT[x.role] || '') + ' ' + ELN[x.el] + ' 기운 — ' : '') + x.p[3]) + '</p></div></div>'; }).join(''); })() + basisLines(top.map(function (x, i) { return (i + 1) + '. ' + x.p[0] + ' — ' + x.el + '(' + EL_HJ[x.el] + ') · 나에게 ' + x.role + ' · ' + x.score + '점'; }))))];
     return { title: '나에게 맞는 명소', sub: '명산대천 · 풍수 명당 · 해돋이 순위', scenes: out };
   };
 

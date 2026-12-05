@@ -95,8 +95,21 @@
       return { x: x, gz: M.gzNameK(x), year: x.year, m: kind === 'wolun' ? mOf(x) : null, term: x.termName, br: br, rel: r, star: hasStar, c: c, v: mode === 'mar' ? marIdx(c, r) : loveIdx(c, d.love.score + (r === '합' ? 6 : 0) + (hasStar ? 4 : 0)), why: reasonsOf(d, 2), warn: c.volatility >= 55 };
     }).filter(Boolean);
   }
+  // 2026-12-05 같은 행동 문장이 한 장 안 카드마다 되풀이되지 않게, 두 번째부터는 다른 문장으로 바꾼다
+  var ACT_ALT = {
+    '만남이 활발한 때는 아니에요. 새 인연보다 나를 가꾸고 기반을 만드는 데 쓰세요.': ['조용한 시기예요. 운동·공부처럼 나를 위한 일정을 먼저 채워 보세요.', '서두르지 않아도 되는 때예요. 지금 곁의 친구·동료와의 관계를 다져 두세요.'],
+    '평소 안 가던 모임에 한 번 더 나가 보세요.': ['아는 사람에게 소개를 한 번 부탁해 보세요.', '관심 있는 취미 모임 하나를 새로 찾아보세요.'],
+    '이미 마음에 둔 사람이 있다면 이 시기에 마음을 표현하기 가장 좋아요.': ['마음에 둔 사람이 있다면 가볍게 먼저 연락해 보세요.', '표현을 미뤄 왔다면 이때 한 번 꺼내 보세요.'],
+    '생활이 크게 바뀌기 쉬운 때라 만남은 많아도 첫인상에 휩쓸리지 말고, 두세 번 확인하며 만나 보세요.': ['주변이 바쁘게 바뀌는 때라, 새 사람은 천천히 알아 가세요.', '들뜨기 쉬운 때라, 첫 만남에서 큰 약속은 하지 마세요.'],
+    '이 시기에는 결혼 결정을 서두르기보다 대화와 준비(돈·집·가족 이야기)를 차곡차곡 쌓으세요.': ['결정보다 준비가 어울리는 때예요. 돈·집 계획을 함께 적어 보세요.', '서로의 생활 습관을 천천히 맞춰 보는 때로 쓰세요.'],
+    '진지한 이야기(결혼·집·돈 계획)를 시작하기 가장 좋은 때예요.': ['결혼·집·돈 계획 중 한 가지를 골라 먼저 이야기해 보세요.', '앞으로의 생활을 함께 그려 보기 좋은 때예요.'],
+    '소개·모임 일정을 앞당겨 잡고, 새 사람을 만나는 자리에 적극적으로 나가세요.': ['미뤄 둔 소개 자리를 이때 잡아 보세요.', '새 사람을 만나는 약속을 한 달에 한 번은 넣어 두세요.'],
+    '큰 결정은 아니어도 미래 계획을 구체적으로 이야기해 보세요.': ['양가 이야기나 사는 곳 같은 현실 계획을 한 가지씩 정해 보세요.', '앞으로 1~2년 계획을 같이 적어 보세요.'],
+    '서로 마음이 붙는 시기라 결혼 이야기·양가 인사를 꺼내기 좋아요.': ['마음이 가까워지는 때라, 미뤄 둔 결혼 이야기를 꺼내 보세요.', '서로 기대기 좋은 때라, 가족 인사 일정을 잡아 보기 좋아요.'],
+    '생활이 크게 바뀌기 쉬운 시기라 결혼 날짜·집 계약 같은 큰 결정은 한 번 더 확인하세요.': ['변동이 큰 때라, 계약서와 날짜는 여유를 두고 정하세요.', '큰 결정은 한 달쯤 두고 다시 확인해 보세요.'] };
+  function actOnce(fn) { var used = {}; return function (r, i) { var t = fn(r, i), alt = ACT_ALT[t]; if (used[t] && alt) { var k = used[t] - 1; t = alt[k % alt.length]; } used[fn(r, i)] = (used[fn(r, i)] || 0) + 1; return t; }; }
   function tagsOf(r, P, mode) {
-    var t = [r.v >= 70 ? '좋은 편' : r.v >= 55 ? '무난' : '준비가 필요']; if (r.star) t.push('인연 기운이 들어옴'); if (r.rel === '합') t.push('마음이 붙는 해'); if (r.rel === '충') t.push('변화가 큰 해'); if (r.rel === '형' || r.rel === '해' || r.rel === '원진') t.push('서운함이 쌓이기 쉬움');   // 2026-12-04 쉬운 말
+    var t = [r.v >= 70 ? '좋은 편' : r.v >= 55 ? '무난' : '준비가 필요']; if (r.star) t.push('인연 기운이 들어옴'); var u = r.m ? '달' : '해'; if (r.rel === '합') t.push('마음이 붙는 ' + u); if (r.rel === '충') t.push('변화가 큰 ' + u); if (r.rel === '형' || r.rel === '해' || r.rel === '원진') t.push('서운함이 쌓이기 쉬움');   // 2026-12-04 쉬운 말
     if (mode === 'mar' && r.c.stability >= 66) t.push('안정도 높음'); if (mode === 'love' && r.c.activity >= 62) t.push('관계 활동 활발'); if (r.warn) t.push('변동 큼'); return t.slice(0, 5);
   }
   // "왜 이때인가요" 본문: 엔진 근거(용어)는 basis 로 보내고, 같은 값을 생활 말로 풀어 쓴다
@@ -145,8 +158,9 @@
     // ④ 연애 기준 시기 — 세운 · 월운
     var yrs = periodRows(H, 'seun', 'love').sort(function (a, b) { return b.v - a.v; }).slice(0, 3), mos = periodRows(H, 'wolun', 'love').sort(function (a, b) { return b.v - a.v; }).slice(0, 3);
     var actL = function (r, i) { return r.v < 55 ? '만남이 활발한 때는 아니에요. 새 인연보다 나를 가꾸고 기반을 만드는 데 쓰세요.' : r.rel === '충' ? '생활이 크게 바뀌기 쉬운 때라 만남은 많아도 첫인상에 휩쓸리지 말고, 두세 번 확인하며 만나 보세요.' : r.rel === '합' ? '이미 마음에 둔 사람이 있다면 이 시기에 마음을 표현하기 가장 좋아요.' : i === 0 ? '소개·모임 일정을 앞당겨 잡고, 새 사람을 만나는 자리에 적극적으로 나가세요.' : '평소 안 가던 모임에 한 번 더 나가 보세요.'; };
-    if (yrs.length) out.push(scene(sec('', cap('만남이 이뤄질 것 같은 해') + '<p class="dp-lead2">연애 기준으로 <b>끌림·관계 활동</b>이 활발한 해예요(결혼 기준이 아니라 "만나고 설레는" 해). 가까운 4년 중 상위 3개를 골랐어요.</p>' + rankCards(yrs, function (r) { return r.year + '년'; }, P, 'love', actL))));
-    if (mos.length) out.push(scene(sec('', cap('만남이 이뤄질 것 같은 달') + '<p class="dp-lead2">앞으로 12개월 중 연애 지수가 높은 달이에요. 이 달에는 일정에 "사람 만나는 날"을 먼저 넣어 두세요.</p>' + rankCards(mos, function (r) { return r.m + '월'; }, P, 'love', function (r, i) { return actL(r, i); }))));
+    var actLv = actOnce(actL); // 해·달 카드가 같은 행동 문장을 겹쳐 쓰지 않게 한 장에서 하나로
+    if (yrs.length) out.push(scene(sec('', cap('만남이 이뤄질 것 같은 해') + '<p class="dp-lead2">연애 기준으로 <b>끌림·관계 활동</b>이 활발한 해예요(결혼 기준이 아니라 "만나고 설레는" 해). 가까운 4년 중 상위 3개를 골랐어요.</p>' + rankCards(yrs, function (r) { return r.year + '년'; }, P, 'love', actLv))));
+    if (mos.length) out.push(scene(sec('', cap('만남이 이뤄질 것 같은 달') + '<p class="dp-lead2">앞으로 12개월 중 연애 지수가 높은 달이에요. 이 달에는 일정에 "사람 만나는 날"을 먼저 넣어 두세요.</p>' + rankCards(mos, function (r) { return r.m + '월'; }, P, 'love', actLv))));
     return { title: '연애 지도', sub: '만날 장소 · 스타일 · 행동 · 만남의 때', scenes: out };
   };
 
@@ -168,7 +182,7 @@
     if (!dc.length && dm.length) a.push({ sev: 60, t: '말하지 않은 서운함이 쌓이는 자리', b: '타고난 사주 안에서 배우자 자리를 은근히 긁는 기운이 있어요. 큰 싸움보다 말하지 않은 서운함이 쌓여 어느 날 한꺼번에 나오는 모양이에요.', ev: ['원국 일지 ' + dm.map(function (c) { return c.name + '(' + c.type + ')'; }).join(', ')], pv: ['서운한 일은 그날 한 문장으로 말하세요', '월 1회 서로의 서운함을 쏟아내는 시간을 정해 두세요'] });
     if (dc.length) a.push({ sev: 88, t: '배우자 자리가 흔들리는 사주', b: '타고난 사주 안에서 배우자 자리를 흔드는 기운이 있어요. 이사·이직·집안일처럼 생활이 바뀔 때 관계도 함께 출렁이기 쉬워서, 평소엔 괜찮다가도 사소한 일이 큰 다툼으로 번질 수 있어요.', ev: ['원국 일지 ' + dc.map(function (c) { return c.name + '(' + c.type + ')'; }).join(', ')], pv: ['싸움이 커질 때 쓰는 "일시 정지" 신호(손 들기·타임아웃)를 미리 합의하세요', '큰 말다툼은 그날 결론 내지 않고 다음 날 다시 이야기하세요'] });
     var T = RISK_TG[tgn]; if (T) a.push({ sev: { 상관: 76, 겁재: 74, 편관: 72, 편인: 70 }[tgn] || 58, t: T[0], b: T[1], ev: ['배우자궁(일지)이 ' + tgn + ' 자리'], pv: T[2] });
-    if (P.pct < 10) a.push({ sev: 66, t: '인연을 시작하고 표현하는 데 소극', b: (P.male ? '아내를' : '남편을') + ' 뜻하는 기운이 사주에 적어서(' + rd(P.pct) + '%) 좋은 사람이 와도 먼저 움직이지 않으면 스쳐 가요. 기대만 높고 행동이 늦으면 시간만 가요.', ev: ['배우자성 ' + P.grp + ' ' + rd(P.pct) + '%'], pv: ['월 1회는 새로운 사람을 만나는 일정을 만드세요', '마음에 들면 "다음에"가 아니라 날짜를 제안하세요'] });
+    if (P.pct < 10) a.push({ sev: 66, t: '인연을 시작하고 표현하는 데 소극적인 면', b: (P.male ? '아내를' : '남편을') + ' 뜻하는 기운이 사주에 적어서(' + rd(P.pct) + '%) 좋은 사람이 와도 먼저 움직이지 않으면 스쳐 가요. 기대만 높고 행동이 늦으면 시간만 가요.', ev: ['배우자성 ' + P.grp + ' ' + rd(P.pct) + '%'], pv: ['연애 중이든 결혼 뒤든, 만날 날짜를 먼저 제안하는 쪽이 되어 보세요', '좋은 마음이 들면 "다음에"로 미루지 말고 그날 표현하세요'] });
     if (P.pct >= 32) a.push({ sev: 64, t: '눈이 높고 비교가 많음', b: (P.male ? '아내를' : '남편을') + ' 뜻하는 기운이 사주에 많아(' + rd(P.pct) + '%) 인연 후보는 많은데, 늘 더 나은 사람이 있을 것 같아 확신이 늦어요. 결혼 뒤에도 비교하는 습관이 남기 쉬워요.', ev: ['배우자성 ' + P.grp + ' ' + rd(P.pct) + '%'], pv: ['꼭 필요한 기준 3가지만 정하고 나머지는 내려놓으세요', 'SNS 속 남의 결혼 생활과 비교하는 시간을 줄이세요'] });
     var B = (tg.비견 || 0) + (tg.겁재 || 0), leak = B * 1.4 + (tg.겁재 || 0) * 1.2;
     if (leak >= 68 && tgn !== '겁재') a.push({ sev: 62, t: '돈이 새는 결혼 생활', b: '친구·형제처럼 나와 나란히 서는 기운이 사주에 많아(' + rd(B) + '%) 결혼 뒤 체면·친구·가족 일로 나가는 돈 때문에 부부가 다투기 쉬워요.', ev: ['비겁·겁재 ' + rd(B) + '%'], pv: ['수입 통장과 생활비 통장을 나누고 자동이체로 저축부터 빼세요', '친구·가족에게 빌려주는 돈의 한도를 부부가 함께 정하세요'] });
@@ -185,6 +199,8 @@
     M.seunRange(H.ch, Y, Y + 4).forEach(function (x) { var r = rel(brOf(M, x), db); if (r && r !== '합') out.push({ when: x.year + '년', gz: x.year + '년 ' + M.gzNameK(x) + ' 세운', rel: r }); });
     return out.slice(0, 4);
   }
+  var REL_PLAIN2 = { 충: '이때도 생활의 자리가 바뀌기 쉬워요.', 형: '이때도 작은 일로 예민해지기 쉬워요.', 해: '이때도 말 못 한 서운함이 쌓이기 쉬워요.', 원진: '이때도 감정이 오르내리기 쉬워요.', 합: '이때도 마음이 가까워지기 쉬워요.' };
+  var TIME_ADVICE2 = { 충: '이사·계약 날짜는 넉넉히 잡으세요.', 형: '짧게라도 매일 안부를 나누세요.', 해: '섭섭한 일은 그날 안에 말하세요.', 원진: '말다툼은 다음 날로 미뤄 보세요.' };
   var TIME_ADVICE = { 충: '결혼·동거·큰 계약 같은 결정은 서두르지 마세요.', 형: '대화 시간을 일부러 늘리세요.', 해: '불만은 작을 때 말하세요.', 원진: '감정이 격할 땐 하루 쉬고 이야기하세요.' };
 
   S.deep_marriage = function (H) {
@@ -193,8 +209,9 @@
     var yrs = periodRows(H, 'seun', 'mar').sort(function (a, b) { return b.v - a.v; }).slice(0, 3), mos = periodRows(H, 'wolun', 'mar').sort(function (a, b) { return b.v - a.v; }).slice(0, 2);
     var actM = function (r, i) { return r.v < 55 ? '이 시기에는 결혼 결정을 서두르기보다 대화와 준비(돈·집·가족 이야기)를 차곡차곡 쌓으세요.' : r.rel === '합' ? '서로 마음이 붙는 시기라 결혼 이야기·양가 인사를 꺼내기 좋아요.' : r.rel === '충' ? '생활이 크게 바뀌기 쉬운 시기라 결혼 날짜·집 계약 같은 큰 결정은 한 번 더 확인하세요.' : i === 0 ? '진지한 이야기(결혼·집·돈 계획)를 시작하기 가장 좋은 때예요.' : '큰 결정은 아니어도 미래 계획을 구체적으로 이야기해 보세요.'; };
     out.push(scene(sec('dp-hero', cap('결혼 지도 · 관계를 굳히는 때와 조심할 점') + '<p class="lead">연애가 "만나고 설레는" 이야기라면 결혼은 <b>안정·잘 맞는 정도·생활 기반</b>의 이야기예요. 같은 시기도 결혼 기준으로 다시 읽었어요. 결혼 지수는 생활이 안정되는 정도와 나와 잘 맞는 정도에 무게를 두고, 그해·그달 들어오는 기운이 배우자 자리를 끌어당기면 올리고 흔들거나 긁으면 낮춰 계산해요.</p>')));
-    if (yrs.length) out.push(scene(sec('', cap('결혼 이야기를 꺼내기 좋은 해') + rankCards(yrs, function (r) { return r.year + '년'; }, P, 'mar', actM) + '<p class="dp-note">결혼 날짜를 맞히는 풀이가 아니라, 관계를 굳히거나 큰 결정을 이야기하기에 <b>상대적으로 안정적인 해</b>를 보는 거예요.</p>')));
-    if (mos.length) out.push(scene(sec('', cap('이야기를 나누기 좋은 달') + rankCards(mos, function (r) { return r.m + '월'; }, P, 'mar', actM))));
+    var actMv = actOnce(actM);
+    if (yrs.length) out.push(scene(sec('', cap('결혼 이야기를 꺼내기 좋은 해') + rankCards(yrs, function (r) { return r.year + '년'; }, P, 'mar', actMv) + '<p class="dp-note">결혼 날짜를 맞히는 풀이가 아니라, 관계를 굳히거나 큰 결정을 이야기하기에 <b>상대적으로 안정적인 해</b>를 보는 거예요.</p>')));
+    if (mos.length) out.push(scene(sec('', cap('이야기를 나누기 좋은 달') + rankCards(mos, function (r) { return r.m + '월'; }, P, 'mar', actMv))));
     // ② 드러날 수 있는 위험 요소 — 팩폭 + 예방
     out.push(scene(sec('', cap('솔직하게, 결혼 생활에서 드러날 수 있는 위험') + '<p class="lead">듣기 불편해도 미리 알면 막을 수 있어요. 아래는 사주에서 읽히는 <b>관계의 약한 고리</b>이고, 결혼의 성패나 이별을 말하는 풀이가 아니에요.</p>')));
     rk.forEach(function (r, i) {
@@ -203,10 +220,10 @@
     });
     // ③ 위험이 커지는 시기
     var rt = riskTimes(H);
-    out.push(scene(sec('', cap('특히 조심할 시기') + (rt.length ? '<p class="dp-lead2">앞으로 몇 해 사이, 그 시기 들어오는 기운이 배우자 자리를 흔들거나 긁는 때를 골랐어요. 실제 사건을 예고하지 않으며, <b>관계에서 평소보다 민감하게 반응하는지 살펴볼 구간</b>으로 참고해 보세요.</p><ul class="dp-ul">' + rt.map(function (t) { return '<li><b>' + esc(t.when) + '</b> — ' + esc(REL_PLAIN[t.rel] + ' ' + TIME_ADVICE[t.rel]) + '</li>'; }).join('') + '</ul>' +
+    out.push(scene(sec('', cap('특히 조심할 시기') + (rt.length ? '<p class="dp-lead2">앞으로 몇 해 사이, 그 시기 들어오는 기운이 배우자 자리를 흔들거나 긁는 때를 골랐어요. 실제 사건을 예고하지 않으며, <b>관계에서 평소보다 민감하게 반응하는지 살펴볼 구간</b>으로 참고해 보세요.</p><ul class="dp-ul">' + (function () { var seenRel = {}; return rt.map(function (t) { var again = seenRel[t.rel]; seenRel[t.rel] = 1; return '<li><b>' + esc(t.when) + '</b> — ' + esc(again ? (REL_PLAIN2[t.rel] || REL_PLAIN[t.rel]) + ' ' + (TIME_ADVICE2[t.rel] || TIME_ADVICE[t.rel] || '') : REL_PLAIN[t.rel] + ' ' + (TIME_ADVICE[t.rel] || '')) + '</li>'; }).join(''); })() + '</ul>' +
       basis(esc('배우자궁 일지 ' + db + ' · ' + rt.map(function (t) { return t.gz + ': 일지와 ' + REL_TXT[t.rel]; }).join(' / '))) : '<p class="lead">앞으로 5년 안에 배우자 자리를 크게 흔들거나 긁는 시기는 보이지 않아요. 큰 변동보다 일상의 대화 부족이 더 큰 변수예요.</p>'))));
     // ④ 예방 처방 요약
-    var pv = rk.slice(0, 3).map(function (r) { return r.pv[0]; });
+    var pv = rk.length ? ['위 예방 가운데 「' + rk[0].t + '」 쪽 한 가지를 골라 이번 주에 먼저 해 보세요'] : []; // 2026-12-05 위 예방 목록을 그대로 다시 쓰지 않게 한 줄로 줄임
     out.push(scene(sec('', cap('오늘부터 하는 예방 처방') + '<ul class="dp-ul">' + pv.map(li).join('') + li('월 1회, 서로에게 "요즘 서운한 것 하나, 고마운 것 하나"를 말하는 날을 정하세요') + '</ul><p class="dp-note">위 내용은 사주의 구조를 쉬운 말로 옮긴 <b>관계 점검표</b>예요. 결혼 여부·기간·이별 같은 일은 말하지 않고, 사람의 노력과 선택이 항상 더 큰 변수예요.</p>')));
     return { title: '결혼 지도', sub: '결혼 기준 시기 · 드러날 위험 · 예방', scenes: out };
   };

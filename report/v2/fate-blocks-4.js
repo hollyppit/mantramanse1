@@ -39,10 +39,11 @@
       career: { go: '새 역할·모임·봉사처럼 활동을 걸어 볼 해', wait: '하던 일을 지키며 건강과 생활을 다지는 게 나은 해', before: '하고 싶은 활동 목록을 정리하고 사람을 만나 두기', on: '새 모임이나 역할을 시작하기', after: '시작한 활동을 생활 리듬에 맞게 다듬기' } }
   };
   function topicFor(H, k) { var base = TOPIC[k] || TOPIC.wealth, AF = R.AgeFit, b = AF ? AF.band(H && H.sd) : '', o = b && TOPIC_AGE[b] && TOPIC_AGE[b][k]; return o ? Object.assign({}, base, o) : base; }
-  var roleTxt = function (r) { return r === '용신' ? '나를 채워 주는 기운' : r === '희신' ? '나를 돕는 기운' : r === '기신' ? '부딪히는 기운' : r === '구신' ? '부담이 되는 기운' : '중간 기운'; };
+  var EL_KO = { 목: '나무', 화: '불', 토: '흙', 금: '쇠', 수: '물' };
+  var roleTxt = function (r) { return r === '용신' ? '나를 채워 주는 기운' : r === '희신' ? '나를 돕는 기운' : r === '기신' ? '버거운 기운' : r === '구신' ? '부담이 되는 기운' : '중간 기운'; };
 
   // 2026-12-04: 천간·지지 대신 한 줄 쉬운 말
-  function yrSay(x) { var g = function (r) { return r === '용신' || r === '희신'; }, b = function (r) { return r === '기신' || r === '구신'; }; return g(x.sr) && g(x.br) ? '앞뒤로 내게 필요한 기운이 들어와요' : (g(x.sr) || g(x.br)) && !(b(x.sr) || b(x.br)) ? '내게 필요한 기운이 반쯤 들어와요' : b(x.sr) && b(x.br) ? '부담 되는 기운이 겹쳐 들어와요' : (b(x.sr) || b(x.br)) && !(g(x.sr) || g(x.br)) ? '부담 되는 기운이 들어와요' : '좋고 부담 되는 기운이 섞여 들어와요'; }
+  function yrSay(x) { var g = function (r) { return r === '용신' || r === '희신'; }, b = function (r) { return r === '기신' || r === '구신'; }; return g(x.sr) && g(x.br) ? '겉과 바탕 모두 내게 필요한 기운이 들어와요' : (g(x.sr) || g(x.br)) && !(b(x.sr) || b(x.br)) ? '내게 필요한 기운이 반쯤 들어와요' : b(x.sr) && b(x.br) ? '부담되는 기운이 겹쳐 들어와요' : (b(x.sr) || b(x.br)) && !(g(x.sr) || g(x.br)) ? '부담되는 기운이 들어와요' : '좋은 기운과 부담되는 기운이 섞여 들어와요'; }
   /* ── 움직일 해 · 기다릴 해 ── */
   FB.add('fx:years', function (H, part) {
     var t = topicFor(H, part.topic), ys = years(H, 10), go = ys.filter(function (x) { return x.s >= 2; }).sort(function (a, b) { return b.s - a.s || a.y - b.y; }).slice(0, 3), wait = ys.filter(function (x) { return x.s <= -2; }).sort(function (a, b) { return a.s - b.s || a.y - b.y; }).slice(0, 3);
@@ -58,9 +59,9 @@
     // 2026-11-23: 재물·커리어·인연은 장 첫 문장·그래프와 같은 순위(ReadingFeature.rank)에서 '가장 좋은 해'를 고른다(올해 제외) — 같은 장 안에서 해가 엇갈리지 않게
     try { var RF = R.ReadingFeature, rk = RF && RF.rank && /^(wealth|career|love)$/.test(part.topic) ? RF.rank(H.M, H.ch, H.now || Date.now(), part.topic, 'year') : null, nowY0 = ys[0] && ys[0].y, pick = rk && rk.filter(function (r) { return r.y > nowY0; })[0]; var full = pick && ys.filter(function (x) { return x.y === pick.y; })[0]; if (full) best = full; } catch (e) { }
     var cells = [[best.y - 1, '準 · 준비하는 해', t.before], [best.y, '行 · 실행하는 해', t.on], [best.y + 1, '守 · 지키는 해', t.after]];
-    return '<section class="dp-embed dp fx">' + head('命簿 · 준비 달력', t.word + ' 기회의 해, 세 해로 준비하기', '앞으로 10년 중 ' + best.y + '년(' + best.gz + ')이 ' + t.word + ' 쪽 바람이 가장 좋아요. 기회는 그해 하루에 오지 않으니, 앞뒤 해까지 묶어 준비해요.') +
+    return '<section class="dp-embed dp fx">' + head('命簿 · 준비 달력', t.word + ' 기회의 해, 세 해로 준비하기', (ys[0] && best.y !== ys[0].y ? '올해를 빼고 보면, ' : '') + '앞으로 10년 중 ' + best.y + '년이 ' + t.word + ' 쪽 바람이 가장 좋아요. 기회는 그해 하루에 오지 않으니, 앞뒤 해까지 묶어 준비해요.') +
       '<ol class="fx-steps">' + cells.map(function (c) { return '<li><small>' + esc(c[0] + '년 · ' + c[1]) + '</small><p>' + esc(c[2]) + '</p></li>'; }).join('') + '</ol>' +
-      '<p class="fx-rx-f">' + esc('근거 — ' + best.y + '년은 천간 ' + best.se + '(' + roleTxt(best.sr) + '), 지지 ' + best.be + '(' + roleTxt(best.br) + ')가 들어오는 해예요.') + '</p></section>';
+      '<p class="fx-rx-f">' + esc('근거 — ' + best.y + '년은 앞 글자에 ' + EL_KO[best.se] + '(' + roleTxt(best.sr) + '), 뒤 글자에 ' + EL_KO[best.be] + '(' + roleTxt(best.br) + ')' + jo(EL_KO[best.be], '이', '가').slice(-1) + ' 들어오는 해예요.' + (/기신|구신/.test(best.sr + best.br) ? ' 주제 흐름은 가장 좋지만 부담되는 기운도 섞여 있어, 실행은 준비를 마친 만큼만 하세요.' : '')) + '</p></section>';
   });
 
   /* ── 교운기 알림 ── */
@@ -78,9 +79,9 @@
     // 2026-11-20: 엔진 대운 흐름 점수(천간·지지·계절·합충을 함께 본 값)로 오르막·내리막을 정한다. 없으면 천간 오행 역할로 대신
     var cf = cur.assessment && typeof cur.assessment.fitScore === 'number' ? cur.assessment.fitScore : null, nf = next.assessment && typeof next.assessment.fitScore === 'number' ? next.assessment.fitScore : null;
     var up = cf != null && nf != null ? nf >= cf : nv >= cv, left = Math.max(0, next.startYear - now), c = CROSS[part.topic] || CROSS.wealth;
-    return '<section class="dp-embed dp fx">' + head('命簿 · 교운기 알림', '다음 대운이 바뀌는 때', '') +
-      '<div class="fx-cross"><div><small>지금</small><b>' + esc(cur.ganzhi) + ' 대운</b><span>' + esc(cur.startYear + '~' + cur.endYear + '년 · ' + ce + '(' + EL_HJ[ce] + ') ' + roleTxt(roles[ce])) + '</span></div><i aria-hidden="true">→</i><div><small>' + esc(next.startYear + '년부터') + '</small><b>' + esc(next.ganzhi) + ' 대운</b><span>' + esc(ne + '(' + EL_HJ[ne] + ') ' + roleTxt(roles[ne])) + '</span></div><p class="fx-left"><strong>' + left + '</strong>년 남음</p></div>' +
-      '<p class="fx-lead">' + esc(up ? (nv < 0 ? '맞바람이 조금 누그러지는 쪽으로 바뀌어요. 지금 버틴 만큼 다음 10년이 수월해져요.' : nv > cv ? '바람이 나아지는 쪽으로 바뀌어요. 지금은 다음 10년을 위해 준비할 때예요.' : '지금과 비슷한 바람이 이어져요. 하던 방식을 지키며 조금씩 넓히세요.') : (cv > 0 && nv >= 0 ? '순풍이 조금 약해지는 쪽으로 바뀌어요. 지금 흐름이 좋을 때 단단히 다져 두세요.' : '바람이 거세지는 쪽으로 바뀌어요. 지금 흐름이 좋을 때 단단히 다져 두세요.')) + '</p>' +
+    return '<section class="dp-embed dp fx">' + head('命簿 · 10년 운이 바뀌는 때', '다음 10년 운이 바뀌는 때', '') +
+      '<div class="fx-cross"><div><small>지금</small><b>' + esc(cur.startYear + '~' + cur.endYear + '년') + '</b><span>' + esc(EL_KO[ce] + ' 기운 · ' + roleTxt(roles[ce])) + '</span></div><i aria-hidden="true">→</i><div><small>' + esc(next.startYear + '년부터') + '</small><b>다음 10년</b><span>' + esc(EL_KO[ne] + ' 기운 · ' + roleTxt(roles[ne])) + '</span></div><p class="fx-left"><strong>' + left + '</strong>년 남음</p></div>' +
+      '<p class="fx-lead">' + esc(up ? (nv < 0 ? '맞바람이 조금 누그러지는 쪽으로 바뀌어요. 지금 버틴 만큼 다음 10년이 수월해져요.' : nv > cv ? '바람이 나아지는 쪽으로 바뀌어요. 지금은 다음 10년을 위해 준비할 때예요.' : '지금과 비슷한 바람이 이어져요. 하던 방식을 지키며 조금씩 넓히세요.') : (nv > 0 ? '다음 10년도 내게 필요한 기운이지만, 흐름은 지금보다 조금 잔잔해져요. 지금 흐름이 좋을 때 기반을 다져 두세요.' : cv > 0 && nv >= 0 ? '순풍이 조금 약해지는 쪽으로 바뀌어요. 지금 흐름이 좋을 때 기반을 다져 두세요.' : '바람이 거세지는 쪽으로 바뀌어요. 지금 버틸 만할 때 미리 준비해 두세요.')) + '</p>' +
       '<ul class="fx-check">' + c[up ? 'up' : 'down'].map(function (x) { return '<li><label><input type="checkbox"><span>' + esc(x) + '</span></label></li>'; }).join('') + '</ul></section>';
   });
 })(typeof window !== 'undefined' ? window : globalThis);

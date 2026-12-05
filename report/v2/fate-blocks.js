@@ -39,37 +39,51 @@
   };
 
   /* ① 최고 vs 최악 */
+  // 2026-12-05: '내 힘·고집 쪽 기운을 나눌 때'처럼 묶음 이름을 끼워 넣던 둘째 문장을 묶음마다 장면 문장으로(두 사람에게 같은 틀이 반복되던 것)
+  var SCN_G = {
+    wealth: { best: { 비겁: '내 몫을 먼저 분명히 정하고 움직일 때 돈이 남아요.', 식상: '재주와 결과물에 값을 매겨 내놓을 때 돈이 남아요.', 재성: '들어오고 나가는 숫자를 직접 챙길 때 돈이 남아요.', 관성: '정해 둔 규칙대로 꾸준히 모을 때 돈이 남아요.', 인성: '충분히 알아보고 하루 묵힌 뒤 움직일 때 돈이 남아요.' },
+      worst: { 비겁: '남들 따라 같이 쓰는 결정을 서두를 때 손해가 커져요.', 식상: '기분 따라 바로 결제할 때 손해가 커져요.', 재성: '큰 기회를 한 번에 잡으려 서두를 때 손해가 커져요.', 관성: '체면이나 의무 때문에 내는 돈이 늘 때 손해가 커져요.', 인성: '남의 말만 믿고 결정을 서두를 때 손해가 커져요.' } },
+    career: { best: { 비겁: '내 이름을 걸고 맡는 역할에서 평가가 올라가요.', 식상: '만들고 보여 주는 역할에서 평가가 올라가요.', 재성: '결과를 숫자로 챙기는 역할에서 평가가 올라가요.', 관성: '기준을 세우고 책임지는 역할에서 평가가 올라가요.', 인성: '배우고 정리해 전하는 역할에서 평가가 올라가요.' },
+      worst: { 비겁: '동료와 몫을 다투는 일이 겹칠 때 지치기 쉬워요.', 식상: '말이 앞서 윗사람과 엇갈리는 일이 겹칠 때 지치기 쉬워요.', 재성: '실적 숫자에 쫓기는 일이 겹칠 때 지치기 쉬워요.', 관성: '지시와 평가가 한꺼번에 몰릴 때 지치기 쉬워요.', 인성: '검토만 길어지고 결정이 안 날 때 지치기 쉬워요.' } },
+    self: { best: { 비겁: '내 뜻대로 밀고 나갈 때 내 장점이 가장 잘 보여요.', 식상: '느낀 것을 말과 결과물로 꺼낼 때 내 장점이 가장 잘 보여요.', 재성: '할 일을 현실적으로 정리해 해낼 때 내 장점이 가장 잘 보여요.', 관성: '맡은 일을 끝까지 책임질 때 내 장점이 가장 잘 보여요.', 인성: '배우고 생각을 정리할 때 내 장점이 가장 잘 보여요.' },
+      worst: { 비겁: '고집끼리 맞서는 일이 겹치면 날카로워져요.', 식상: '할 말을 삼켜야 하는 일이 겹치면 날카로워져요.', 재성: '돈과 결과에 쫓기는 일이 겹치면 날카로워져요.', 관성: '책임과 기대가 한꺼번에 몰리면 날카로워져요.', 인성: '생각만 많고 움직이지 못하는 날이 겹치면 날카로워져요.' } },
+    love: { best: { 비겁: '서로 대등하게 의견을 나눌 때 관계가 단단해져요.', 식상: '마음을 말로 자주 표현할 때 관계가 단단해져요.', 재성: '생활을 함께 현실적으로 챙길 때 관계가 단단해져요.', 관성: '작은 약속을 꾸준히 지킬 때 관계가 단단해져요.', 인성: '서로 쉬게 해 주고 이야기를 들어 줄 때 관계가 단단해져요.' },
+      worst: { 비겁: '누가 옳은지 겨루는 다툼이 반복되면 거리가 생겨요.', 식상: '말이 앞서 상처를 주는 일이 반복되면 거리가 생겨요.', 재성: '돈과 손익을 따지는 다툼이 반복되면 거리가 생겨요.', 관성: '지켜야 할 규칙으로 서로를 잴 때 거리가 생겨요.', 인성: '서운함을 말하지 않고 쌓아 둘 때 거리가 생겨요.' } }
+  };
+  var gLine = function (topic, kind, g) { return g && SCN_G[topic] && SCN_G[topic][kind][g] || ''; };
   var SCN = {
-    wealth: { best: '돈이 모이는 그림', worst: '돈이 새는 그림', bestDo: function (b) { return ACT[b.yong] + '에서 수입이 붙어요. ' + (b.yongG ? grpTxt(b.yongG) + ' 쪽 기운을 쓸 때 돈이 남아요.' : ''); }, worstDo: function (b) { return TRAP[b.gi] + ' 쪽으로 돈이 흘러가요. ' + (b.giG ? grpTxt(b.giG) + ' 쪽 결정을 서두를 때 손해가 커져요.' : ''); } },
-    career: { best: '일이 풀리는 그림', worst: '일이 막히는 그림', bestDo: function (b) { return jo(ACT[b.yong], '을', '를') + ' 맡을 때 실력이 드러나요. ' + (b.yongG ? grpTxt(b.yongG) + ' 쪽 역할에서 평가가 올라가요.' : ''); }, worstDo: function (b) { return TRAP[b.gi] + ' 방식으로 일하면 성과가 흩어져요. ' + (b.giG ? grpTxt(b.giG) + ' 쪽 압박이 겹칠 때 지치기 쉬워요.' : ''); } },
-    self: { best: '내가 가장 빛나는 그림', worst: '내가 가장 무너지는 그림', bestDo: function (b) { return jo(ACT[b.yong], '을', '를') + ' 할 때 표정부터 달라져요. ' + (b.yongG ? grpTxt(b.yongG) + ' 쪽 힘을 쓸 때 내 장점이 가장 잘 보여요.' : ''); }, worstDo: function (b) { return TRAP[b.gi] + ' 모습이 반복될 때 스스로 지쳐 가요. ' + (b.giG ? grpTxt(b.giG) + ' 쪽 압박이 겹치면 날카로워져요.' : ''); } },
-    love: { best: '관계가 깊어지는 그림', worst: '관계가 식는 그림', bestDo: function (b) { return jo(ACT[b.yong], '을', '를') + ' 함께할 때 마음이 가까워져요. ' + (b.yongG ? grpTxt(b.yongG) + ' 쪽 기운을 나눌 때 관계가 단단해져요.' : ''); }, worstDo: function (b) { return TRAP[b.gi] + ' 모습이 관계에서도 드러나요. ' + (b.giG ? grpTxt(b.giG) + ' 쪽 다툼이 반복되면 거리가 생겨요.' : ''); } }
+    wealth: { best: '돈이 모이는 그림', worst: '돈이 새는 그림', bestDo: function (b) { return ACT[b.yong] + '에서 수입이 붙어요. ' + gLine('wealth', 'best', b.yongG); }, worstDo: function (b) { return TRAP[b.gi] + ' 쪽으로 돈이 흘러가요. ' + gLine('wealth', 'worst', b.giG); } },
+    career: { best: '일이 풀리는 그림', worst: '일이 막히는 그림', bestDo: function (b) { return jo(ACT[b.yong], '을', '를') + ' 맡을 때 실력이 드러나요. ' + gLine('career', 'best', b.yongG); }, worstDo: function (b) { return TRAP[b.gi] + ' 방식으로 일하면 성과가 흩어져요. ' + gLine('career', 'worst', b.giG); } },
+    self: { best: '내가 가장 빛나는 그림', worst: '내가 가장 무너지는 그림', bestDo: function (b) { return jo(ACT[b.yong], '을', '를') + ' 할 때 표정부터 달라져요. ' + gLine('self', 'best', b.yongG); }, worstDo: function (b) { return TRAP[b.gi] + ' 모습이 반복될 때 스스로 지쳐 가요. ' + gLine('self', 'worst', b.giG); } },
+    love: { best: '관계가 깊어지는 그림', worst: '관계가 식는 그림', bestDo: function (b) { return jo(ACT[b.yong], '을', '를') + ' 함께할 때 마음이 가까워져요. ' + gLine('love', 'best', b.yongG); }, worstDo: function (b) { return TRAP[b.gi] + ' 모습이 관계에서도 드러나요. ' + gLine('love', 'worst', b.giG); } }
   };
   function scenario(H, part) {
-    var b = base(H), t = SCN[part.topic] || SCN.wealth, cur = b.cur, curTxt = cur ? cur.ganzhi + ' 대운(' + cur.startYear + '~' + cur.endYear + '년)' : '지금 대운';
+    var b = base(H), t = SCN[part.topic] || SCN.wealth, cur = b.cur, curTxt = cur ? '10년 운(' + cur.startYear + '~' + cur.endYear + '년)' : '10년 운';
     var curSide = b.curEl === b.yong || b.curEl === b.hee ? 'best' : b.curEl === b.gi ? 'worst' : '';
     var col = function (kind) {
       var good = kind === 'best', el = good ? b.yong : b.gi;
       return '<div class="fx-side fx-' + kind + (curSide === kind ? ' is-now' : '') + '"><p class="fx-sk">' + (good ? '最上 · 최고' : '最下 · 최악') + '</p><h4>' + esc(good ? t.best : t.worst) + '</h4>' +
-        '<dl><div><dt>갈림길</dt><dd>' + esc(good ? SIGN[el] : WARN[el]) + '</dd></div><div><dt>장면</dt><dd>' + esc(good ? t.bestDo(b) : t.worstDo(b)) + '</dd></div><div><dt>명리 근거</dt><dd>' + esc((good ? '나를 채워 주는 기운(용신)' : '부딪히기 쉬운 기운(기신)') + ' · ' + el + '(' + EL_HJ[el] + ')') + '</dd></div></dl>' +
+        '<dl><div><dt>갈림길</dt><dd>' + esc(good ? SIGN[el] : WARN[el]) + '</dd></div><div><dt>장면</dt><dd>' + esc(good ? t.bestDo(b) : t.worstDo(b)) + '</dd></div><div><dt>명리 근거</dt><dd>' + esc((good ? '나를 채워 주는 기운(용신)' : '나를 지치게 하는 기운(기신)') + ' · ' + el + '(' + EL_HJ[el] + ')') + '</dd></div></dl>' +
         (curSide === kind ? '<p class="fx-now">지금 ' + esc(curTxt) + '은 이쪽 기운이 들어와 있어요.</p>' : '') + '</div>';
     };
     return '<section class="dp-embed dp fx"><p class="fx-kick">命簿 · 두 갈래 길</p><h3 class="fx-title">같은 사주, 두 갈래 결말</h3><p class="fx-lead">' + esc(who(H) + '의 사주에서 결말을 가르는 건 ' + b.yong + '(' + EL_HJ[b.yong] + ') 기운을 쓰느냐, ' + b.gi + '(' + EL_HJ[b.gi] + ') 기운에 끌려가느냐예요.') + '</p><div class="fx-two">' + col('best') + col('worst') + '</div></section>';
   }
 
   /* ② 맞는 사람 · 거리 둘 사람 */
-  var PPL_EL = { 목: '새 일을 벌이고 가르쳐 주기 좋아하는', 화: '밝고 말이 빠르며 분위기를 띄우는', 토: '말수가 적고 약속을 지키는 듬직한', 금: '기준이 분명하고 맺고 끊는 게 확실한', 수: '눈치가 빠르고 정보에 밝은' };
+  // 2026-12-05: 같은 장 순위('기준이 분명한 사람' 1위·'새 기회만 가져오는 사람' 피하기)와 뒤집혀 읽히지 않게 — 목은 함께 자라는 쪽, 금은 날 선 쪽으로
+  var PPL_EL = { 목: '함께 배우고 자라자고 이끌어 주는', 화: '밝고 말이 빠르며 분위기를 띄우는', 토: '말수가 적고 약속을 지키는 듬직한', 금: '원칙을 앞세워 선을 날카롭게 긋는', 수: '눈치가 빠르고 정보에 밝은' };
+  var EL_KO = { 목: '나무', 화: '불', 토: '흙', 금: '쇠', 수: '물' };
   var WITH = {
-    wealth: { good: '돈 이야기를 숫자로 차분하게 나눌 수 있어요.', bad: '큰돈이 걸린 결정을 함께 하면 계산이 엇갈리기 쉬워요.', tip: '동업·보증·투자 권유는 서류와 기한을 먼저 정하세요.' },
+    wealth: { good: '돈 이야기를 숫자로 차분하게 나눌 수 있어요.', bad: '큰돈이 걸린 결정에서 계산이 엇갈리기 쉬워요.', tip: '동업·보증·투자 권유는 서류와 기한을 먼저 정하세요.' },
     career: { good: '같이 일하면 내가 약한 부분을 자연스럽게 채워 줘요.', bad: '한 팀이 되면 일하는 속도와 방식이 자주 부딪혀요.', tip: '역할과 책임을 처음부터 글로 나눠 두세요.' },
-    love: { good: '곁에 있으면 마음이 편해지고 내 모습이 덜 날카로워져요.', bad: '처음엔 끌려도 오래 갈수록 서로 지치기 쉬워요.', tip: '서운한 일은 쌓아 두지 말고 그날 짧게 말하세요.' }
+    love: { good: '곁에 있으면 마음이 편해지고 내 모습이 자연스러워져요.', bad: '처음엔 끌려도 오래 갈수록 서로 지치기 쉬워요.', tip: '만나는 횟수를 줄이고, 중요한 결정은 그 사람 없이 내려 보세요.' }
   };
   function people(H, part) {
     var b = base(H), w = WITH[part.topic] || WITH.wealth;
     var card = function (good) {
       var el = good ? b.yong : b.gi;
       return '<div class="fx-person fx-' + (good ? 'best' : 'worst') + '"><p class="fx-sk">' + (good ? '貴人 · 곁에 둘 사람' : '警 · 거리 둘 사람') + '</p><h4>' + esc(PPL_EL[el] + ' 사람') + '</h4>' +
-        '<dl><div><dt>사주로 보면</dt><dd>' + esc(el + '(' + EL_HJ[el] + ') 기운이 강한 사람 · 일간이 ' + STEMS_OF[el] + '인 사람') + '</dd></div><div><dt>함께하면</dt><dd>' + esc(good ? w.good : w.bad) + '</dd></div><div><dt>왜 그런가</dt><dd>' + esc(good ? '내 사주가 가장 필요로 하는 기운(용신)이라, 그 사람이 곁에 있으면 균형이 맞아요.' : '내 사주에 이미 많거나 부딪히는 기운(기신)이라, 함께 있으면 한쪽으로 더 기울어요.') + '</dd></div>' + (good ? '' : '<div><dt>거리 두는 법</dt><dd>' + esc(w.tip) + '</dd></div>') + '</dl></div>';
+        '<dl><div><dt>사주로 보면</dt><dd>' + esc(EL_KO[el] + ' 기운이 강한 사람 · ' + EL_KO[el] + ' 기운의 날(' + STEMS_OF[el] + ')에 태어난 사람') + '</dd></div><div><dt>함께하면</dt><dd>' + esc(good ? w.good : w.bad) + '</dd></div><div><dt>왜 그런가</dt><dd>' + esc(good ? '내 사주가 가장 필요로 하는 기운을 가진 사람이라, 곁에 있으면 균형이 맞아요.' : '내 사주에 이미 많거나 나를 지치게 하는 기운을 가진 사람이라, 함께 있으면 한쪽으로 더 기울어요.') + '</dd></div>' + (good ? '' : '<div><dt>거리 두는 법</dt><dd>' + esc(w.tip) + '</dd></div>') + '</dl></div>';
     };
     return '<section class="dp-embed dp fx"><p class="fx-kick">命簿 · 인연 대장</p><h3 class="fx-title">곁에 둘 사람과 거리 둘 사람</h3><p class="fx-lead">' + esc('사람의 좋고 나쁨이 아니라, ' + who(H) + '의 사주와 기운이 맞물리는 방식이에요.') + '</p><div class="fx-two">' + card(true) + card(false) + '</div></section>';
   }
@@ -94,9 +108,9 @@
       '너는 ' + jo(ENGINE[b.top] || '너만의 힘', '을', '를') + ' 가장 크게 가지고 태어났어. 힘들 때 결국 너를 일으켜 세운 것도 그 힘이었지.',
       b.low ? '그런데 ' + jo(BRAKE[b.low] || '쉬는 일', '은', '는') + ' 늘 서툴렀어. 그건 약점이 아니라 아직 덜 써 본 근육이야. 조금씩 쓰면 돼.' : '',
       '너를 돕는 기운은 ' + b.yong + '(' + EL_HJ[b.yong] + ')' + (jo(b.yong, '이', '') === b.yong + '이' ? '이야. ' : '야. ') + r.time + '에, ' + r.place.split('·')[0] + ' 같은 곳에서, ' + jo(ACT[b.yong], '을', '를') + ' 해 봐. 생각보다 빨리 숨이 트일 거야.',
-      sh && sh.phase === 'ending' && sh.to ? '지금 너는 ' + cur.ganzhi + ' 대운(' + cur.startYear + '~' + cur.endYear + '년)의 끝자락에 있어. ' + Number(sh.date.slice(0, 4)) + '년 ' + Number(sh.date.slice(5, 7)) + '월부터는 ' + sh.to.ganzhi + ' 대운이 시작돼. 끝내는 10년에서 남길 것 하나, 새 10년에 시작할 것 하나만 정하자.'
-        : sh && sh.phase === 'starting' && sh.from ? '지금 너는 ' + sh.from.ganzhi + ' 대운을 막 지나 ' + cur.ganzhi + ' 대운(' + cur.startYear + '~' + cur.endYear + '년)에 들어섰어. 바뀐 흐름이 몸에 붙는 데 1년쯤 걸리니 서두르지 않아도 돼. 이 10년에 남길 것 하나만 정하자.'
-        : cur ? '지금 너는 ' + cur.ganzhi + ' 대운(' + cur.startYear + '~' + cur.endYear + '년)을 지나고 있어. 서두르지 않아도 돼. 이 10년이 끝날 때 남길 것 하나만 정하자.' : '',
+      sh && sh.phase === 'ending' && sh.to ? '지금 너는 ' + cur.startYear + '~' + cur.endYear + '년의 10년 운 끝자락에 있어. ' + Number(sh.date.slice(0, 4)) + '년 ' + Number(sh.date.slice(5, 7)) + '월부터는 새 10년 운이 시작돼. 끝내는 10년에서 남길 것 하나, 새 10년에 시작할 것 하나만 정하자.'
+        : sh && sh.phase === 'starting' && sh.from ? '지금 너는 앞의 10년 운을 막 지나 ' + cur.startYear + '~' + cur.endYear + '년의 새 10년 운에 들어섰어. 바뀐 흐름이 몸에 붙는 데 1년쯤 걸리니 서두르지 않아도 돼. 이 10년에 남길 것 하나만 정하자.'
+        : cur ? '지금 너는 ' + cur.startYear + '~' + cur.endYear + '년의 10년 운을 지나고 있어. 서두르지 않아도 돼. 이 10년이 끝날 때 남길 것 하나만 정하자.' : '',
       '나는 그 길을 먼저 지나왔어. 돌아보면 그때 정한 그 하나가 제일 고마웠어.'
     ].filter(Boolean);
     return '<section class="dp-embed dp fx"><p class="fx-kick">命簿 · 미래의 내가 보낸 편지</p><div class="fx-letter"><p class="fx-to">' + esc(name + '에게') + '</p>' + paras.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '<p class="fx-from">— 미래의 네가<span class="fx-stamp" aria-hidden="true">命</span></p></div></section>';

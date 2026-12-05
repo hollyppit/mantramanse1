@@ -181,9 +181,11 @@
     var sh = want ? shared(M, ch, now, lens, 'year') : null;
     // 2026-11-26: "무거운 해" 후보에서 이 주제 그래프 상위(10해 중 1~4위)인 해는 뺀다 — 같은 해를 "힘이 실리는 해"와 "조심할 해"로 동시에 말하지 않게
     var worstPool = sh ? scored.filter(function (x) { var i = -1; sh.forEach(function (r, k) { if (r.y === x.y && i < 0) i = k; }); return i < 0 || i >= 4; }) : scored;
-    var worst = worstPool.slice().sort(function (a, b) { return a.fit - b.fit; })[0]; if (sh) { var b5 = sh.filter(function (r) { return r.y < Y + 5; })[0]; if (b5) best = { y: b5.y, gz: b5.gz }; }
-    var out = '앞으로 5년 중 ' + LENS_WORD[lens] + ' 쪽으로 힘이 가장 실리는 해는 ' + best.y + '년(' + best.gz + ')이에요.';
-    if (worst && worst.y !== best.y && worst.fit < -12) out += ' ' + worst.y + '년(' + worst.gz + ')은 흐름이 무거운 해라' + (worst.clash ? ' 부딪히는 글자까지 겹쳐' : '') + ' 큰 결정을 피하는 편이 좋아요.';
+    var worst = worstPool.slice().sort(function (a, b) { return a.fit - b.fit; })[0]; if (sh) { var b5 = sh.filter(function (r) { return r.y < Y + 5; })[0]; if (b5) best = { y: b5.y, gz: b5.gz, v: b5.v }; }
+    // 2026-12-05 간지 이름은 본문에서 빼고, 같은 순위 함수(ReadingFeature.rank)의 점수가 '조심' 구간(45점 아래)이면 '가장 실리는'이 아니라 '그나마 나은'으로 말한다(그래프와 같은 값)
+    var area = lens === 'life' ? '삶 전반에' : LENS_WORD[lens] + ' 쪽으로', low5 = Number.isFinite(best.v) && best.v < 45;
+    var out = low5 ? '앞으로 5년은 ' + LENS_WORD[lens] + ' 쪽 흐름이 전반적으로 무거운 편이라, 그중 ' + best.y + '년이 그나마 덜 막히는 해예요.' : '앞으로 5년 중 ' + area + ' 힘이 가장 실리는 해는 ' + best.y + '년이에요.';
+    if (worst && worst.y !== best.y && worst.fit < -12) out += ' ' + worst.y + '년은 흐름이 무거운 해라' + (worst.clash ? ' 흔드는 글자까지 겹쳐' : '') + ' 큰 결정을 피하는 편이 좋아요.';
     return out;
   }
   // 장 하나에 넣는 '운이 바꾸는 것' 단계: 지금 대운 + 다음 대운(+지난 대운 한 줄) + 앞으로 5년 세운
@@ -201,7 +203,12 @@
   function cardItem(p, label, text) { return { tense: p.tense, label: label, age: ageTxt(p), years: p.year0 + '~' + new Date(p.end).getUTCFullYear() + '년', gz: p.gz, tone: p.tone, text: text }; }
   function pastFirst(t) { return pastOne(sentences(t)[0] || ''); }
   // 같은 성격의 10년이 이어질 때: 장마다 다른 그 장의 문장을 '한 번 더 이어져요'로 바꿔 쓴다(장마다 같은 머리말이 반복되지 않게)
-  function contFirst(t) { var f = sentences(t)[0] || ''; var o = f.replace(/시기예요.$/, '시기가 한 번 더 이어져요.').replace(/10년이에요.$/, '10년이 한 번 더 이어져요.').replace(/때예요.$/, '때가 한 번 더 이어져요.'); return o !== f ? o : '같은 흐름이 이어져요. ' + f; }
+  function contFirst(t, salt) { var f = sentences(t)[0] || ''; var o = f.replace(/시기예요\.$/, '시기가 한 번 더 이어져요.').replace(/10년이에요\.$/, '10년이 한 번 더 이어져요.').replace(/때예요\.$/, '때가 한 번 더 이어져요.'); if (o === f) o = f.replace(/바탕이에요\.$/, '바탕이 한 번 더 이어져요.').replace(/바탕에 깔려 있(?:었)?어요\.$/, '바탕에 한 번 더 깔려요.').replace(/구간이에요\.$/, '구간이 한 번 더 이어져요.');
+    // 2026-12-05 바꿔 쓸 꼴이 없으면 앞 칸 문장을 되풀이하지 않고 한 줄로만
+    // 2026-12-06 같은 사람 리포트 여러 장에 같은 한 줄이 나오지 않게 장마다 돌려 쓴다
+    var CONT = ['앞 10년과 같은 성격의 기운이 한 번 더 이어져요.', '앞 칸의 기운이 이 10년에도 그대로 이어져요.', '흐름의 성격은 앞 10년과 같아서, 그때 다진 것을 이어 가기 좋아요.', '이 10년도 앞 칸과 같은 기운 위에 서 있어요.'];
+    return o !== f ? o : CONT[rotIdx(salt) % CONT.length]; }
+  function rotIdx(s) { var h = 0; s = String(s || ''); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
   function pastAll(t) { return sentences(t).map(pastOne).join(' '); }
   function pastOne(f) {
     return f.replace(/시기예요\.$/, '시기였어요.').replace(/때예요\.$/, '때였어요.').replace(/쉬워요\.$/, '쉬웠어요.').replace(/있어요\.$/, '있었어요.').replace(/늘어나요\.$/, '늘어났어요.').replace(/늘어요\.$/, '늘었어요.').replace(/와요\.$/, '왔어요.').replace(/모아요\.$/, '모았어요.').replace(/여요\.$/, '였어요.').replace(/져요\.$/, '졌어요.').replace(/커져요\.$/, '커졌어요.').replace(/돼요\.$/, '됐어요.').replace(/이에요\.$/, '이었어요.').replace(/([가-힣])예요\.$/, '$1였어요.');
@@ -238,8 +245,8 @@
     // 자녀·결혼 장은 스무 살 안팎의 지나온 칸을 뺀다(그 나이에 '자녀를 돌봤다' 같은 단정이 어색해서)
     var ADULT_CH = { timeline_self_34: 1, timeline_self_29: 1, timeline_love_07: 1, timeline_love_08: 1, timeline_love_09: 1, timeline_love_11: 1 };
     // 같은 성격의 10년이 세 번째로 나오면 장 문장을 또 쓰지 않는다(2026-12-04: '독립심이 강점으로 빛나지만…'이 지나온·지금·다음 칸에 연달아 나왔다)
-    var shown = {}, MORE = ['같은 성격의 10년이 한 번 더 와요. 앞에서 굳힌 방식이 그대로 이어지기 쉬우니, 이때는 바꿀 점 하나만 골라 보세요.', '이 기운이 또 이어져요. 오래 써 온 방식이라 익숙하지만, 그만큼 점검 없이 굴러가기 쉬워요.'];
-    var say = function (p, before, first) { var k = shown[p.group] || 0; shown[p.group] = k + 1; if (k >= 2) return MORE[(k - 2) % MORE.length]; if (k === 1 && before && before.group === p.group) return contFirst(g[p.group]); return first ? first(g[p.group]) : g[p.group]; };
+    var shown = {}, MORE = ['같은 성격의 10년이 한 번 더 와요. 앞에서 굳힌 방식이 그대로 이어지기 쉬우니, 이때는 바꿀 점 하나만 골라 보세요.', '이 기운이 또 이어져요. 오래 써 온 방식이라 익숙하지만, 그만큼 점검 없이 굴러가기 쉬워요.', '비슷한 기운이 세 번째로 이어지는 10년이에요. 익숙한 방식 가운데 이제는 맞지 않는 것 하나를 덜어 내 보세요.', '앞의 흐름이 한 번 더 길게 이어져요. 잘 되던 습관은 살리고, 버릇처럼 해 온 것은 한 번 점검해 보세요.', '익숙한 기운이 다시 한 번 자리를 잡아요. 이번에는 같은 방식을 조금 더 넓은 곳에 써 볼 때예요.', '앞에서 겪은 흐름이 이 10년에도 이어져요. 그때 아쉬웠던 점 하나를 이번에 고쳐 보세요.', '같은 결의 시간이 한 번 더 주어져요. 앞에서 쌓은 것을 정리해 다음 단계로 넘길 준비를 해 두세요.', '흐름의 성격이 크게 바뀌지 않고 이어지는 10년이에요. 새로 시작하기보다 하던 것을 깊게 다지는 쪽이 맞아요.'], rot = (function () { var m = String(chapterId || '').match(/(\d+)$/); return m ? +m[1] : rotIdx(chapterId); })();
+    var say = function (p, before, first) { var k = shown[p.group] || 0; shown[p.group] = k + 1; if (k >= 2) return MORE[(k - 2 + rot) % MORE.length]; if (k === 1 && before && before.group === p.group) return contFirst(g[p.group], chapterId); return first ? first(g[p.group]) : g[p.group]; };
     if (prev && prev.age1 >= 20 && !spec.young && !(ADULT_CH[chapterId] && prev.age0 < 25)) items.push(cardItem(prev, '지나온 10년', say(prev, null, pastFirst)));
     items.push(cardItem(cur, cross ? '지금 · 곧 끝나요' : '지금', say(cur, items.length ? prev : null)));
     if (n1 && n1.age0 < 85 && adultOnly(n1)) items.push(cardItem(n1, cross ? '곧 들어와요' : '다음 10년', say(n1, cur)));
@@ -271,10 +278,11 @@
         // 흐름이 무거운 해(-12 이하, '움직일 때' 장의 기다릴 해 기준)는 기회의 해로 꼽지 않는다(장 사이 엇갈림 방지)
         var big = yl.filter(function (x) { return x.money && x.s > 10 && x.fit > -12; }).sort(function (a, b) { return b.s - a.s; }).slice(0, 3).sort(function (a, b) { return a.y - b.y; });
         var shY = shared(M, ch, now, car ? 'career' : 'wealth', 'year'); if (shY) big = shY.slice(0, 3).map(function (r) { var f0 = yl.filter(function (x) { return x.y === r.y; })[0]; return { y: r.y, gz: r.gz, fit: f0 ? f0.fit : 0 }; }).sort(function (a, b) { return a.y - b.y; });
-        if (car && spec.senior) out.push(big.length ? josa('앞으로 10년 중 새 역할을 맡거나 활동을 넓히기 좋은 해는 ' + big.map(function (x) { return x.y + '년(' + x.gz + ')'; }).join(' · '), '이에요/예요') + '. 이 해에 맞춰 배움이나 모임 자리를 미리 알아 두세요.' : '앞으로 10년 안에는 활동의 판이 크게 바뀌는 해가 뚜렷하지 않아요. 해마다 한 가지씩 꾸준히 이어 가는 쪽이 맞아요.');
-        else if (car) out.push(big.length ? josa('앞으로 10년 중 일에서 한 단계 올라설 기회가 커지는 해는 ' + big.map(function (x) { return x.y + '년(' + x.gz + ')'; }).join(' · '), '이에요/예요') + '. 이 해에 맞춰 자격·이력·포트폴리오를 미리 준비해 두세요.' : '앞으로 10년 안에는 일의 자리가 크게 바뀌는 해가 뚜렷하지 않아요. 한 번의 도약보다 해마다 한 칸씩 쌓는 전략이 맞는 10년이에요.');
-        else out.push(big.length ? josa('앞으로 10년 중 큰돈과 만날 기회가 커지는 해는 ' + big.map(function (x) { return x.y + '년(' + x.gz + ')'; }).join(' · '), '이에요/예요') + '. 이 해에는 거래와 계약을 미루지 마세요.' : '앞으로 10년 안에는 돈의 기운이 크게 몰리는 해가 뚜렷하지 않아요. 큰 한 방보다 꾸준히 쌓는 쪽이 맞는 10년이에요.');
-        var yw = yl.slice().sort(function (a, b) { return a.fit - b.fit; })[0]; if (yw && yw.fit < -15 && !big.some(function (x) { return x.y === yw.y; })) out.push(josa(yw.y + '년(' + yw.gz + ')', '은/는') + (car && spec.senior ? ' 흐름이 가장 무거운 해라, 새 일을 벌이기보다 건강과 생활 리듬을 지키는 데 쓰세요.' : car ? ' 일의 흐름이 가장 무거운 해라, 이직·독립 같은 큰 결정보다 지금 자리를 다지는 데 쓰세요.' : ' 흐름이 가장 무거운 해라, 큰돈이 걸린 결정은 피하는 편이 좋아요.'));
+        if (car && spec.senior) out.push(big.length ? josa('앞으로 10년 중 새 역할을 맡거나 활동을 넓히기 좋은 해는 ' + big.map(function (x) { return x.y + '년'; }).join(' · '), '이에요/예요') + '. 이 해에 맞춰 배움이나 모임 자리를 미리 알아 두세요.' : '앞으로 10년 안에는 활동의 판이 크게 바뀌는 해가 뚜렷하지 않아요. 해마다 한 가지씩 꾸준히 이어 가는 쪽이 맞아요.');
+        else if (car) out.push(big.length ? josa('앞으로 10년 중 일에서 한 단계 올라설 기회가 커지는 해는 ' + big.map(function (x) { return x.y + '년'; }).join(' · '), '이에요/예요') + '. 이 해에 맞춰 자격·이력·포트폴리오를 미리 준비해 두세요.' : '앞으로 10년 안에는 일의 자리가 크게 바뀌는 해가 뚜렷하지 않아요. 한 번의 도약보다 해마다 한 칸씩 쌓는 전략이 맞는 10년이에요.');
+        else if (shY && big.length) out.push('위 순위의 세 해(' + big.map(function (x) { return x.y; }).join('·') + '년)에는 거래와 계약을 미루지 마세요. 큰돈이 움직일 문이 열리는 때예요.');
+        else out.push(big.length ? josa('앞으로 10년 중 큰돈과 만날 기회가 커지는 해는 ' + big.map(function (x) { return x.y + '년'; }).join(' · '), '이에요/예요') + '. 이 해에는 거래와 계약을 미루지 마세요.' : '앞으로 10년 안에는 돈의 기운이 크게 몰리는 해가 뚜렷하지 않아요. 큰 한 방보다 꾸준히 쌓는 쪽이 맞는 10년이에요.');
+        var yw = yl.slice().sort(function (a, b) { return a.fit - b.fit; })[0]; if (yw && yw.fit < -15 && !big.some(function (x) { return x.y === yw.y; })) out.push(josa(yw.y + '년', '은/는') + (car && spec.senior ? ' 흐름이 가장 무거운 해라, 새 일을 벌이기보다 건강과 생활 리듬을 지키는 데 쓰세요.' : car ? ' 일의 흐름이 가장 무거운 해라, 이직·독립 같은 큰 결정보다 지금 자리를 다지는 데 쓰세요.' : ' 흐름이 가장 무거운 해라, 큰돈이 걸린 결정은 피하는 편이 좋아요.'));
       } catch (e) { }
     }
     // 이직·독립(career_08): 앞으로 10년 중 일터 자리(월지)를 흔드는 해·자리 기운이 들어오는 해(이직) / 독립의 기운이 실리는 해, 가장 무거운 해는 버티기
@@ -319,8 +327,10 @@
         var ml = all.slice(mi, mi + 12).map(function (m) { var dd = new Date(m.startMs + 9 * 3600e3), pu = pullOf(M, ch, m); return { t: m.startMs, label: dd.getUTCFullYear() + '년 ' + (dd.getUTCMonth() + 1) + '월', s: m.ev.fitScore + bon(pu.top), fit: m.ev.fitScore }; });
         var top3 = ml.slice().sort(function (a, b) { return b.s - a.s; }).slice(0, 3).sort(function (a, b) { return a.t - b.t; }), mw = ml.slice().sort(function (a, b) { return a.fit - b.fit; })[0];
         var shM = shared(M, ch, now, love ? 'love' : work ? 'career' : 'wealth', 'month'); if (shM) top3 = shM.slice(0, 3).map(function (r) { var t0 = Date.UTC(r.y, r.m - 1, 1); return { t: t0, label: r.y + '년 ' + r.m + '월' }; }).sort(function (a, b) { return a.t - b.t; });
-        out.push('가까운 12개월 중 ' + (love ? '인연이 움직이기 쉬운 달은 ' : work && spec.senior ? '새 활동에 힘이 실리는 달은 ' : work ? '일에 힘이 실리는 달은 ' : '돈의 판단에 힘이 실리는 달은 ') + top3.map(function (x) { return x.label; }).join(' · ') + (love ? '이에요. 인연의 달도 절기로 바뀌어서, 그달 초순(5~8일 무렵)부터 기운이 들어와요.' : work && spec.senior ? '이에요. 활동의 달도 절기로 나뉘어서, 그달 5~8일 무렵부터 기운이 바뀌어요.' : work ? '이에요. 일의 달은 절기 기준이라, 그달 5~8일 무렵부터 힘이 실린다고 보세요.' : '이에요. 달은 절기로 바뀌어서 그달 초순(5~8일 무렵)부터예요.'));
-        if (mw && mw.fit < -12 && !top3.some(function (x) { return x.label === mw.label; })) out.push(josa(mw.label, '은/는') + ' 흐름이 가장 무거운 달이라 ' + (love ? '고백·동거·이별 같은 관계의 큰 결정을 미루세요.' : work && spec.senior ? '새 일·큰 약속·투자 권유 같은 결정을 미루세요.' : work ? '이직·퇴사·큰 제안 수락 같은 결정을 미루세요.' : '큰 지출과 계약을 피하세요.'));
+        // 2026-12-05 같은 장 '힘이 실리는 달 순위'(같은 함수)와 사건표가 이미 같은 달을 보여 주므로, 순위가 있으면 달 목록은 되풀이하지 않고 절기 안내만
+        if (shM) out.push(love ? '인연의 달은 절기로 바뀌어서, 위 순위의 달도 그달 초순(5~8일 무렵)부터 기운이 들어와요.' : work ? '일의 달은 절기 기준이라, 위 순위의 달도 그달 5~8일 무렵부터 힘이 실린다고 보세요.' : '돈의 달도 절기로 바뀌어서, 위 순위의 달은 그달 초순(5~8일 무렵)부터예요.');
+        else out.push('가까운 12개월 중 ' + (love ? '인연이 움직이기 쉬운 달은 ' : work && spec.senior ? '새 활동에 힘이 실리는 달은 ' : work ? '일에 힘이 실리는 달은 ' : '돈의 판단에 힘이 실리는 달은 ') + top3.map(function (x) { return x.label; }).join(' · ') + (love ? '이에요. 인연의 달도 절기로 바뀌어서, 그달 초순(5~8일 무렵)부터 기운이 들어와요.' : work && spec.senior ? '이에요. 활동의 달도 절기로 나뉘어서, 그달 5~8일 무렵부터 기운이 바뀌어요.' : work ? '이에요. 일의 달은 절기 기준이라, 그달 5~8일 무렵부터 힘이 실린다고 보세요.' : '이에요. 달은 절기로 바뀌어서 그달 초순(5~8일 무렵)부터예요.'));
+        if (mw && mw.fit < -12 && !top3.some(function (x) { return x.label === mw.label; })) out.push(josa(mw.label, '은/는') + (shM ? ' 이 주제의 순위와 별개로, 전체 흐름으로는 가장 무거운 달이라 ' : ' 흐름이 가장 무거운 달이라 ') + (love ? '고백·동거·이별 같은 관계의 큰 결정을 미루세요.' : work && spec.senior ? '새 일·큰 약속·투자 권유 같은 결정을 미루세요.' : work ? '이직·퇴사·큰 제안 수락 같은 결정을 미루세요.' : '큰 지출과 계약을 피하세요.'));
       } catch (e) { }
     }
     // 결혼운(love_08): 앞으로 10년 중 배우자 기운이 들어오는 해 + 배우자 자리(일지)와 합을 이루는 해, 일지를 충하는 해는 주의
@@ -340,7 +350,9 @@
     }
     if (spec.spouse) {
       var sg = ch.gender === 'F' ? 3 : 2, comes = ps.filter(function (p) { return p.tense !== 'past' && p.group === sg && p.age0 < 60; }).slice(0, 2);
-      out.push(comes.length ? josa('앞으로 배우자 인연을 뜻하는 기운이 대운으로 들어오는 때는 ' + comes.map(function (p) { return ageTxt(p) + '(' + p.year0 + '년~)'; }).join(', '), '이에요/예요') + '. 이 시기에는 만남의 자리를 일부러 늘리세요.' : '앞으로 남은 대운 중 배우자 인연을 뜻하는 기운이 직접 들어오는 구간은 없어서, 그 기운이 해마다 들어오는 해를 노리는 쪽이 현실적이에요.');
+      // 2026-12-05 지금 지나는 구간은 '앞으로'가 아니라 '지금'으로(이미 시작한 10년을 앞날처럼 말하지 않게)
+      var nowC = comes.filter(function (p) { return p.tense === 'current'; })[0], futC = comes.filter(function (p) { return p.tense !== 'current'; });
+      out.push(nowC ? '지금 지나는 ' + ageTxt(nowC) + ' 10년(' + nowC.year0 + '년~)이 배우자 인연을 뜻하는 기운이 들어와 있는 때예요. ' + (futC.length ? josa('그다음은 ' + futC.map(function (p) { return ageTxt(p) + '(' + p.year0 + '년~)'; }).join(', '), '이에요/예요') + '. ' : '') + '이 기운이 머무는 동안 만남의 자리를 일부러 늘리세요.' : futC.length ? josa('앞으로 배우자 인연을 뜻하는 기운이 대운으로 들어오는 때는 ' + futC.map(function (p) { return ageTxt(p) + '(' + p.year0 + '년~)'; }).join(', '), '이에요/예요') + '. 이 시기에는 만남의 자리를 일부러 늘리세요.' : '앞으로 남은 대운 중 배우자 인연을 뜻하는 기운이 직접 들어오는 구간은 없어서, 그 기운이 해마다 들어오는 해를 노리는 쪽이 현실적이에요.');
       try { var Y = new Date(now).getUTCFullYear(), ys = M.seunRange(ch, Y, Y + 9).filter(function (x) { return pullOf(M, ch, x).top === sg; }).slice(0, 3); if (ys.length) out.push('앞으로 10년 중 그 기운이 들어오는 해: ' + ys.map(function (x) { return x.year + '년'; }).join(' · ') + '.'); } catch (e) { }
     }
     if (spec.seun) {
@@ -359,7 +371,7 @@
     // 오행별 실전 전략(2026-11-20): 재물·커리어 장에만, 리포트 안 렌즈별 한 번 — 만세력 '돈 버는 방식'과 같은 계산(element-strategy.js)
     if (ES && ES.plainNote) try { st.esSaid = st.esSaid || {}; if (!st.esSaid[lens]) { var es = ES.plainNote(M, ch, lens), et = es && dedupe(st, es.text); if (et) { st.esSaid[lens] = 1; base += '\n\n' + et; } } } catch (e) { }
     if (!A || !A.timelineNote) return base;
-    try { st.amhapSaid = st.amhapSaid || new Set(); var n = A.timelineNote(M, ch, { lens: lens, now: now, said: st.amhapSaid }), t = n && dedupe(st, n.text); if (t) return base + '\n\n' + t; } catch (e) { }
+    try { st.amhapSaid = st.amhapSaid || new Set(); var n = A.timelineNote(M, ch, { lens: lens, now: now, said: st.amhapSaid }), t = n && dedupe(st, String(n.text).replace(/\s?\([가-힣]·[子丑寅卯辰巳午未申酉戌亥甲乙丙丁戊己庚辛壬癸]\)/g, '')); if (t) return base + '\n\n' + t; } catch (e) { }   // 2026-12-05 본문엔 글자 이름·한자 없이(근거는 접기)
     return base;
   }
   function luckStage0(M, ch, now, lens, st, chapterId) {

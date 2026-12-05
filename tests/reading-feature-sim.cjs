@@ -80,7 +80,9 @@ births.forEach(b=>{
    const names=[...txt.matchAll(/(?:d순위|먼저 d) ([^ ].*?) (?:어울림|기질|[가-힣 ]*?d+점|[A-Z]|$)/g)];const order=DATA[k].items.map(i=>i.n).filter(n=>txt.includes(n)).sort((x,y)=>txt.indexOf(x)-txt.indexOf(y)).join('>');orders[k].add(order);
    ok(DATA[k].items.every(i=>txt.includes(i.n)),k+' 항목이 모두 보여야 함');ok(!/근거 ·|기본 순서로 놓았어요/.test(txt),k+' 순위 이유는 끝맺은 문장, 빈 안내 없음');
    if(DATA[k].mode==='rank'){const sc=[...txt.matchAll(/(d+)점/g)].map(m=>+m[1]);ok(sc.every((v,i)=>!i||sc[i-1]>=v),k+' 점수 내림차순: '+sc);}});});
- const varied=keys.filter(k=>orders[k].size>1).length;ok(varied>=keys.length*0.9,'사주마다 순서가 달라지는 장 '+varied+'/'+keys.length);
+ // 2026-12-06 단계(steps) 장은 '먼저 1→2→3' 실천 순서라 문안 순서 그대로 둔다 — 순서가 달라지는지는 순위(rank) 장만 본다
+ const rankKeys=keys.filter(k=>DATA[k].mode==='rank'),varied=rankKeys.filter(k=>orders[k].size>1).length;ok(varied>=rankKeys.length*0.9,'사주마다 순서가 달라지는 순위 장 '+varied+'/'+rankKeys.length);
+ keys.filter(k=>DATA[k].mode==='steps').forEach(k=>ok(orders[k].size===1&&[...orders[k]][0]===DATA[k].items.map(i=>i.n).join('>'),k+' 단계 장은 문안 순서 그대로'));
  console.log('순위 블록 '+keys.length+'장 × 10개 사주 = '+blocks+'개, 순서가 달라지는 장 '+varied);
 }
 

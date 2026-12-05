@@ -84,7 +84,7 @@
       var G = pf.G, bi = G[0], sik = G[1], jae = G[2];
       var head = '돈이 새는 길은 세 값을 함께 봐요. ' + gName(D, 'jae') + '이 ' + pc(jae) + ', ' + gName(D, 'bi') + '이 ' + pc(bi) + ', ' + gName(D, 'sik') + '이 ' + pc(sik) + '예요. ';
       var read = bi >= jae * 2 && bi >= 25 ? '같은 편 기운이 돈 기운의 두 배가 넘어, 돈이 사람 사이에서 나뉘는 구조가 뚜렷해요.'
-        : jae >= 30 && pf.help < 42 ? '돈 기운이 나를 돕는 힘(' + pc(pf.help) + ')보다 무거워, 버는 과정의 피로가 지출로 새기 쉬운 구조예요.'
+        : jae >= 30 && pf.help < 42 ? '돈 기운이 나를 돕는 힘(' + pc(pf.help) + ')' + (jae > pf.help ? '보다 무거워' : '과 맞먹어') + ', 버는 과정의 피로가 지출로 새기 쉬운 구조예요.'
           : jae < 10 ? '돈 기운이 적은 편이라, 돈이 저절로 모이기보다 의식해서 붙잡아야 남는 구조예요.'
             : sik >= 10 && jae >= 10 ? '표현 기운에서 돈 기운으로 이어지는 길이 있어, 버는 길은 열려 있고 새는 곳은 주로 관리 쪽에 있어요.'
               : '돈 기운과 나를 돕는 힘이 비교적 고르게 맞서 있어, 새는 곳은 구조보다 습관 쪽에 있어요.';
@@ -122,8 +122,18 @@
       help: pf.help, helpP: pc(pf.help), str: strWord(pf.help, pf.zone), weak: pf.help < 42, strong: pf.help > 58,
       dom: pf.dom, min: pf.min, domName: gName(D, pf.dom), minName: gName(D, pf.min), domP: pc(pf.G[i(pf.dom)]), minP: pc(pf.G[i(pf.min)]),
       yong: pf.yongG, yongEl: pf.yong != null ? EL_PLAIN[pf.yong] : '', yongP: pc(pf.yongPct), yongName: pf.yongG ? D.G[pf.yongG] : '',   // 2026-11-23: '쇠의 성질(내 뜻을 지키는 힘(비겁))'처럼 괄호가 겹치지 않게 이름만
-      dayEl: EL_PLAIN[pf.dayEl], dj: pf.djg, djName: gName(D, pf.djg), has: function (t) { return c.P.has(t); }, t: pf.tensions
+      dayEl: EL_PLAIN[pf.dayEl], dj: pf.djg, djName: gName(D, pf.djg), has: function (t) { return c.P.has(t); }, t: pf.tensions,
+      // 같은 장 命簿 저울(fate-blocks-2 vsLean)과 같은 기울기: 'a' | 'b' | '' — 본문 문장을 그림과 같은 쪽으로 고른다(2026-12-05)
+      vs: function (set) { return vsSide(pf, c.ch, set); }
     };
+  }
+
+  var GK = ['비겁', '식상', '재성', '관성', '인성'], ELK = ['목', '화', '토', '금', '수'];
+  function vsSide(pf, ch, set) {
+    var FB = R.FateBlocks; if (!FB || !FB.vsLean) return null;
+    var z = ch && ch.strength && ch.strength.zone || '', band = /강|왕/.test(z) ? '신강' : /약/.test(z) ? '신약' : '중화';
+    var order = GK.slice().sort(function (a, b) { return Math.round((pf.G[GK.indexOf(b)] || 0) * 10) - Math.round((pf.G[GK.indexOf(a)] || 0) * 10); });
+    try { return FB.vsLean({ strength: { band: band }, dominantGroup: order[0], weakestGroup: order[4], dayMaster: { el: ELK[pf.dayEl] } }, set).side; } catch (e) { return null; }
   }
 
   // ── ② 수식 문단 고르기: 주 규칙이 이미 쓴 조건(same)은 건너뛰고, 약점 1 + 강점 1 을 우선 ──
@@ -190,8 +200,9 @@
     if (key && pf.young && ADULT_RE.test(key)) key = '';
     var bridge = !workOff(id, pf) && D.BRIDGE[id] || '';
     if (bridge && pf.young && ADULT_RE.test(bridge)) bridge = '';
-    var tail = [key, bridge].filter(Boolean).map(dd).filter(Boolean).join(' ');
-    if (tail) rows.push({ stage: 'key', label: '내게 맞는 한 가지', text: tail });
+    // 2026-12-05: 한 가지 문장이 앞 장과 겹쳐 빠지면 이음 문장만 '내게 맞는 한 가지' 이름표 아래 남던 것 — 그때는 이름표를 '이어서 읽기'로
+    var keyT = key ? dd(key) : '', bridgeT = bridge ? dd(bridge) : '', tail = [keyT, bridgeT].filter(Boolean).join(' ');
+    if (tail) rows.push({ stage: 'key', label: keyT ? '내게 맞는 한 가지' : '이어서 읽기', text: tail });
     var evd = res.evidence || { lines: [], terms: [], conds: [] }, extra = [];
     if (mods.length) extra.push('함께 본 조건: ' + mods.map(function (m) { return pf.tensions[m.t].map(function (t) { return c.P.tags[t]; }).join(' · '); }).join(' / ') + '.');
     if (pf.yongG) extra.push('필요한 기운: ' + EL_PLAIN[pf.yong] + '(' + ['목', '화', '토', '금', '수'][pf.yong] + ') — 원국 안에 ' + pc(pf.yongPct) + '.');

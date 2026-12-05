@@ -424,7 +424,7 @@
 
   // 2026-11-27 고객용 쉬운 말: 공용 판정 모듈(만세력은 명리 용어 그대로)이 준 문장을 이 블록에서만 풀어 쓴다
   function plainWp(h) {
-    return h == null ? h : String(h).replace(/십신의 구조·실제 작용/g, '역할(십신)의 짜임과 실제 쓰임').replace(/([子丑寅卯辰巳午未申酉戌亥]{2})충(?=\s|$|[ ,.·—)<])/g, '$1충(두 글자가 부딪힘)');
+    return h == null ? h : String(h).replace(/십신의 구조·실제 작용/g, '역할(십신)의 짜임과 실제 쓰임').replace(/([子丑寅卯辰巳午未申酉戌亥]{2})충(?=\s|$|[ ,.·—)<])/g, '$1충(두 글자가 서로 흔듦)');
   }
   function has(custom) { return /^wp:/.test(String(custom || '')); }
   function render(part, H, id) {

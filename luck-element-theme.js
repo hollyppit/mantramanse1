@@ -70,7 +70,7 @@
     // ③ 합·충
     var group = function (list) { var g = {}; list.forEach(function (r) { var n = r.name || r.type; (g[n] = g[n] || []).push(where(r)); }); return Object.keys(g).map(function (n) { var w = g[n].filter(function (v, i, a) { return a.indexOf(v) === i; }).join('·'); return J(w, '과', '와') + ' ' + n; }); };
     if (hap.length) interact.push('원국 ' + group(hap).join(', ') + ' — 사람·조건이 맞물리기 쉬워요.');
-    if (clash.length) { interact.push('원국 ' + group(clash).join(', ') + ' — 자리·환경이 흔들리기 쉬워요.'); caution.push('부딪히는 글자가 있어 결정·계약·이동은 조건을 한 번 더 확인하고 단계를 나눠 진행하세요.'); }
+    if (clash.length) { interact.push('원국 ' + group(clash).join(', ') + ' — 자리·환경이 흔들리기 쉬워요.'); caution.push('흔드는 글자가 있어 결정·계약·이동은 조건을 한 번 더 확인하고 단계를 나눠 진행하세요.'); }
     // 추천 활동: 상태별로 다르게
     var topActs = T.acts.slice(0, 3);
     if (state === 'use') { recommend.push(T.use + '에 힘을 실어 보세요.'); recommend.push('추천: ' + topActs.join(' · ')); if (hap.length) recommend.push('합이 드는 시기라 협업·제안·계약을 먼저 꺼내 보기 좋아요.'); }
@@ -218,8 +218,8 @@
   });
   // 분야별 끝맺음 주의(그 지표가 예측이 아니라는 점) — 건강·사고수·횡재만
   var DOMAIN_NOTE = { health: '몸 상태는 진단이 아니라 생활 관리 방향으로만 봐 주세요.', accident: '사고를 예측하는 값이 아니라 조심할 쪽을 알려 주는 참고예요.', windfall: '투자·도박의 수익을 뜻하지 않아요. 뜻밖의 돈일수록 확인하고 지키는 쪽이 먼저예요.' };
-  // 원국과 부딪히는 글자가 있을 때 분야별 주의(없으면 기본 문장)
-  var DOMAIN_CLASH = { accident: '부딪히는 글자가 있어 이동·작업·운전은 서두르지 말고 한 번 더 확인하세요.', health: '부딪히는 글자가 있어 몸 관리는 무리하게 바꾸기보다 조금씩 늘려 가세요.', love: '부딪히는 글자가 있어 관계의 중요한 말·약속은 감정이 가라앉은 뒤 한 번 더 확인하세요.', child: '부딪히는 글자가 있어 아이와 부딪칠 때는 바로 정하기보다 한 번 쉬고 이야기하세요.', family: '부딪히는 글자가 있어 집안 일은 한 번에 정하기보다 가족과 단계를 나눠 이야기하세요.', social: '부딪히는 글자가 있어 말이 오해로 번지기 쉬워요. 중요한 말은 글로 한 번 더 확인하세요.' };
+  // 원국을 흔드는 글자가 있을 때 분야별 주의(없으면 기본 문장)
+  var DOMAIN_CLASH = { accident: '흔드는 글자가 있어 이동·작업·운전은 서두르지 말고 한 번 더 확인하세요.', health: '흔드는 글자가 있어 몸 관리는 무리하게 바꾸기보다 조금씩 늘려 가세요.', love: '흔드는 글자가 있어 관계의 중요한 말·약속은 감정이 가라앉은 뒤 한 번 더 확인하세요.', child: '흔드는 글자가 있어 아이와 부딪칠 때는 바로 정하기보다 한 번 쉬고 이야기하세요.', family: '흔드는 글자가 있어 집안 일은 한 번에 정하기보다 가족과 단계를 나눠 이야기하세요.', social: '흔드는 글자가 있어 말이 오해로 번지기 쉬워요. 중요한 말은 글로 한 번 더 확인하세요.' };
   // 지표 점수 등급별 한 줄(좋음|무난|조심) — 그 지표 말로, 사건 예측 없이. 사고수·대인·구설은 높을수록/낮을수록 뜻이 달라 등급 기준(luck-grade.js)을 그대로 따른다
   var GRADE_RAW = {
     love: '사람을 만나고 마음을 나누는 흐름이 평소보다 살아나는 시기예요.|관계 흐름은 평소 수준이에요. 지금 관계를 꾸준히 챙기기 좋아요.|관계에 부담 신호가 겹쳐요. 중요한 말·약속은 서두르지 마세요.',
@@ -259,7 +259,7 @@
     else { recommend.push(D.area + '에서는 ' + E.use + '을 무리 없이 해 볼 만한 시기예요.'); recommend.push('추천: ' + acts.join(' · ')); }
     // 원국에 이미 많은 기운·충돌 주의는 read() 근거를 따르되 분야 말로
     if (base.natal != null && base.natal >= 30 && state !== 'careful') caution.push('원국에 ' + EL_K[e] + ' 기운이 이미 많아 ' + D.area + '에서도 ' + E.words[0] + ' 쪽으로 쏠리기 쉬워요. 속도를 조절하세요.');
-    if (base.interact.some(function (t) { return /흔들리기 쉬워요/.test(t); })) caution.push(DOMAIN_CLASH[key] || ('부딪히는 글자가 있어 ' + D.area + ' 쪽 결정·약속은 조건을 한 번 더 확인하고 단계를 나눠 진행하세요.'));
+    if (base.interact.some(function (t) { return /흔들리기 쉬워요/.test(t); })) caution.push(DOMAIN_CLASH[key] || ('흔드는 글자가 있어 ' + D.area + ' 쪽 결정·약속은 조건을 한 번 더 확인하고 단계를 나눠 진행하세요.'));
     if (DOMAIN_NOTE[key]) caution.push(DOMAIN_NOTE[key]);
     caution = caution.filter(function (t, i, a) { return a.indexOf(t) === i; });
     var basis = base.basis.filter(function (t) { return !/^흐름 점수/.test(t); }).map(function (t) { return /^함께 들어오는 기운/.test(t) && base.second != null ? '함께 들어오는 기운: ' + elN(base.second) + ' (' + D.e[base.second].words.join('·') + ')' : t; });

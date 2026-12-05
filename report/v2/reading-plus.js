@@ -16,6 +16,9 @@ var EL_TIP={목:'배우고 키우는 활동',화:'사람과 어울리고 표현�
 var CONDITION={순풍:' 흐름이 순한 때라 미뤄 둔 일을 꺼내기 좋아요.',주의:' 다만 부담 신호가 있어서 속도를 한 단계 낮추고 확인을 한 번 더 하세요.',부담:' 다만 부담이 큰 때라 새로 벌이기보다 쉬는 시간과 여유를 먼저 확보하세요.'};
 var TIMING_NOTE='시기 풀이는 "이때 이런 걸 챙기면 좋다"는 방향이에요. 일이 꼭 그렇게 일어난다는 뜻은 아니에요.';
 var DISPLAY={연살:'도화살'};
+// 2026-12-05 시기 안내문(TIMING_NOTE)은 리포트에서 처음 한 번만(장마다 반복 금지)
+function noteOnce(sd,id){var FO=R.FactOnce;return !FO||!FO.own||FO.own(sd,'note:timing',id||'x');}
+var BAND_KO={신약:'약한 편',극약:'아주 약한 편',태약:'아주 약한 편',신강:'센 편',태강:'아주 센 편',극왕:'아주 센 편',중화:'고른 편'},EL_KO={목:'나무',화:'불',토:'흙',금:'쇠',수:'물'};
 function topicOf(id){var m=/^timeline_([a-z]+)_([0-9]+)$/.exec(id||'');return m?{topic:m[1],n:Number(m[2])}:null;}
 // ───────── 시그니처: 사주 요소를 성향군으로 묶어 점수를 매긴다(드문 요소일수록 무겁게) ─────────
 function signature(sd){
@@ -51,7 +54,7 @@ function partFor(text){
 // 시그니처 근거 목록: 별·신살·글자 관계·십성 이름을 생활 말로만 보여 준다(2026-11-24). 모르는 이름은 그대로.
 var SRC_PLAIN={현침살:'날카로운 감각',홍염살:'사람을 끄는 매력',괴강살:'센 고집과 추진력',양인살:'밀어붙이는 힘',천을귀인:'어려울 때 돕는 사람',문창귀인:'글과 공부 재주',학당귀인:'배움의 복',금여록:'안정된 살림 복',태극귀인:'깊이 탐구하는 복',천문성:'직관과 탐구',복성귀인:'먹고사는 복',공망:'비어 있는 자리',급각살:'발밑을 조심할 일',백호대살:'갑작스러운 변동',월덕귀인:'부드럽게 풀리는 덕',천복귀인:'타고난 복',탕화살:'열과 불을 조심할 일',천덕귀인:'하늘이 돕는 덕',암록:'숨은 도움',건록:'스스로 버는 힘',낙정관살:'물가를 조심할 일',천주귀인:'먹을 복',천관귀인:'자리 복',고신살:'혼자 서는 기질',조객살:'걱정이 많은 기질',과숙살:'혼자 지내는 기질',상문살:'집안 일로 마음 쓸 일',천의성:'돌보고 고치는 재주',음양차착살:'인연이 엇갈리기 쉬움',십악대패일:'돈이 새기 쉬운 결',효신살:'기대고 싶은 마음',천라지망:'얽매이기 쉬운 자리',금신살:'날 선 결단',고란살:'혼자 견디는 기질',삼기귀인:'남다른 재주',
  장성살:'앞장서는 힘',화개살:'혼자 몰입하는 기질',지살:'움직임이 많은 기질',역마살:'이동이 잦은 기질',연살:'사람을 끄는 매력',도화살:'사람을 끄는 매력',망신살:'체면을 다칠 일',반안살:'안정된 자리 복',겁살:'뺏기기 쉬운 기운',재살:'갇히기 쉬운 기운',천살:'하늘의 시험',월살:'메마른 기운',육해살:'쉽게 지치는 기운',
- 충:'글자끼리 부딪힘',형:'글자끼리 깎임',파:'글자끼리 깨짐',해:'글자끼리 틀어짐',원진:'서로 꺼리는 글자',귀문관:'예민해지는 글자',육합:'서로 맞물린 글자',반합:'절반 묶인 글자',삼합:'셋이 묶인 글자',방합:'같은 계절로 묶인 글자',천간합:'윗글자끼리 묶임',천간충:'윗글자끼리 부딪힘',
+ 충:'글자끼리 흔들림',형:'글자끼리 깎임',파:'글자끼리 깨짐',해:'글자끼리 틀어짐',원진:'서로 꺼리는 글자',귀문관:'예민해지는 글자',육합:'서로 맞물린 글자',반합:'절반 묶인 글자',삼합:'셋이 묶인 글자',방합:'같은 계절로 묶인 글자',천간합:'윗글자끼리 묶임',천간충:'윗글자끼리 흔들림',
  비견:'나란한 동료',겁재:'경쟁하는 동료',식신:'꾸준한 재주',상관:'솔직한 표현',편재:'크게 오가는 돈',정재:'꾸준히 쌓는 돈',편관:'강한 압박',정관:'바른 책임',편인:'혼자 깊이 보기',정인:'따뜻한 도움',비겁:'나와 같은 힘',식상:'표현',재성:'돈과 결과',관성:'책임',인성:'배움과 도움'};
 function srcPlain(t){return SRC_PLAIN[t]||t;}
 function srcList(list){var xs=list.map(srcPlain).filter(function(x,i,a){return a.indexOf(x)===i;});return xs.filter(function(x){return !xs.some(function(y){return y!==x&&y.indexOf(x)>=0;});}).join(' · ');}   /* '바른 책임 · 책임'처럼 겹치는 짧은 이름은 뺀다 */
@@ -62,33 +65,40 @@ function signatureCard(sd){
   s.top.map(function(f){return '<li><strong>'+esc(f.label)+'</strong><span>'+esc(f.core)+'</span>'+(f.sources.length?'<small>근거: '+esc(srcList(f.sources))+'</small>':'')+'</li>';}).join('')+'</ol>'+
   (s.pair?'<p class="plus-pair">'+esc(s.pair)+'</p>':'')+(s.band?'<p>'+esc(s.band)+'</p>':'')+feedback('sig:'+s.top[0].key)+'</div>';
 }
-function summaryCard(sd){
+function summaryCard(sd,id){
  var s=signature(sd),rows=[];if(s)rows.push(['성향',s.top.map(function(f){return f.label;}).join(' · ')]);
- var band=sd.strength&&sd.strength.band;if(band)rows.push(['힘의 균형',band+'. '+(D.BAND[band]||'')]);
- var yong=sd.usefulElements&&sd.usefulElements.yong;if(yong&&EL_TIP[yong])rows.push(['균형을 잡아 주는 기운',yong+'(용신). '+EL_TIP[yong]+'이 생활의 중심을 잡아 줘요.']);
+ var band=sd.strength&&sd.strength.band;if(band)rows.push(['힘의 균형',(BAND_KO[band]||band)+'. '+(D.BAND[band]||'')]);
+ var yong=sd.usefulElements&&sd.usefulElements.yong;if(yong&&EL_TIP[yong])rows.push(['균형을 잡아 주는 기운',(EL_KO[yong]||yong)+' 기운. '+EL_TIP[yong]+'이 생활의 중심을 잡아 줘요.']);
  var se=sd.sewoon;if(se&&se.season&&D.YEAR[se.season])rows.push([(se.year||sd.nowYear||'올해')+'년 흐름',(se.label?se.label+'. ':'')+D.YEAR[se.season]+(CONDITION[se.condition]||'')]);
- var dw=sd.currentDaewoon,dg=dwGroup(dw);if(dw&&(dg||dw.season&&DAEWOON[dw.season]))rows.push(['지금 대운',(dw.ganzhi?dw.ganzhi+' 대운'+(dw.startYear?'('+dw.startYear+'~'+dw.endYear+')':'')+'. ':'')+(dg?DW_GROUP[dg][1]:DAEWOON[dw.season])]);
+ var dw=sd.currentDaewoon,dg=dwGroup(dw);if(dw&&(dg||dw.season&&DAEWOON[dw.season]))rows.push(['지금 10년 운',(dw.startYear?dw.startYear+'~'+dw.endYear+'년. ':'')+(dg?DW_GROUP[dg][1]:DAEWOON[dw.season])]);
  if(!rows.length)return '';
  var hourUnknown=sd.pillars&&!sd.pillars.hour||sd.reviewConditions&&sd.reviewConditions.hourUnknown;
- return '<div class="plus-card plus-summary"><h3>한 장 요약</h3><dl>'+rows.map(function(r){return '<dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd>';}).join('')+'</dl><p class="plus-note">'+esc(TIMING_NOTE)+(hourUnknown?' 출생 시간이 없어 시주(일의 마무리·말년·자녀와 관련된 자리)를 근거로 한 풀이는 정확도가 낮을 수 있어요.':'')+'</p></div>';
+ return '<div class="plus-card plus-summary"><h3>한 장 요약</h3><dl>'+rows.map(function(r){return '<dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd>';}).join('')+'</dl>'+(noteOnce(sd,id)||hourUnknown?'<p class="plus-note">'+esc(noteOnce(sd,id)?TIMING_NOTE:'')+(hourUnknown?' 출생 시간이 없어 시주(일의 마무리·말년·자녀와 관련된 자리)를 근거로 한 풀이는 정확도가 낮을 수 있어요.':'')+'</p>':'')+'</div>';
 }
 function lensCard(sd,topic){
  var s=signature(sd);if(!s)return '';var a=D.F[s.top[0].key].topic[topic],b=D.F[s.top[1].key].topic[topic];if(!a)return '';
  return '<div class="plus-card plus-lens"><h3>내 시그니처로 보는 '+esc(TOPIC_KO[topic]||'')+'</h3><p>'+esc(a)+'</p>'+(b&&b!==a?'<p>'+esc(b)+'</p>':'')+feedback('lens:'+topic)+'</div>';
 }
-function daewoonCard(sd){
+function daewoonCard(sd,id){
  var dw=sd.currentDaewoon,dg=dwGroup(dw);if(!dw||!dg&&(!dw.season||!DAEWOON[dw.season]))return '';
  var list=sd.daewoon||[],idx=-1;for(var i=0;i<list.length;i++)if(list[i]&&list[i].startYear===dw.startYear)idx=i;var nx=idx>=0?list[idx+1]:null,ng=dwGroup(nx);
  var task=dg?(dw.pull.tg&&TG_TASK[dw.pull.tg]||DW_GROUP[dg][2]):dw.stemTG&&TG_TASK[dw.stemTG];
  var lines=[dg?DW_GROUP[dg][1]:DAEWOON[dw.season]];if(task)lines.push(task);
- if(nx&&nx.startYear&&(ng||nx.season&&SEASON_KO[nx.season]))lines.push('다음 10년 운(대운)은 '+nx.startYear+'년부터 '+(nx.ganzhi?nx.ganzhi+' 대운, ':'')+(ng?(ng===dg?'같은 흐름이 한 번 더 이어지는 '+DW_GROUP[ng][0]+'이에요.':DW_GROUP[ng][0]+'으로 넘어가요.'):SEASON_KO[nx.season]+' 흐름으로 이어져요.')+(sd.nowYear&&nx.startYear>sd.nowYear?' 앞으로 '+(nx.startYear-sd.nowYear)+'년 동안 지금의 과제를 정리해 두면 전환이 편해요.':''));
- return '<div class="plus-card plus-daewoon"><h3>이번 대운 10년의 과제</h3><p class="plus-lead">'+esc((dw.ganzhi||'')+' 대운 · '+(dw.startYear||'')+'~'+(dw.endYear||'')+' · '+(dg?DW_GROUP[dg][0]:SEASON_KO[dw.season]||''))+'</p>'+lines.map(function(t){return '<p>'+esc(t)+'</p>';}).join('')+'<p class="plus-note">'+esc(TIMING_NOTE)+'</p>'+feedback('lens:daewoon')+'</div>';
+ if(nx&&nx.startYear&&(ng||nx.season&&SEASON_KO[nx.season]))lines.push('다음 10년 운은 '+nx.startYear+'년부터 '+(ng?(ng===dg?'같은 흐름이 한 번 더 이어지는 '+DW_GROUP[ng][0]+'이에요.':DW_GROUP[ng][0]+'으로 넘어가요.'):SEASON_KO[nx.season]+' 흐름으로 이어져요.')+(sd.nowYear&&nx.startYear>sd.nowYear?' 앞으로 '+(nx.startYear-sd.nowYear)+'년 동안 지금의 과제를 정리해 두면 전환이 편해요.':''));
+ return '<div class="plus-card plus-daewoon"><h3>이번 대운 10년의 과제</h3><p class="plus-lead">'+esc('지금 10년 운 · '+(dw.startYear||'')+'~'+(dw.endYear||'')+' · '+(dg?DW_GROUP[dg][0]:SEASON_KO[dw.season]||''))+'</p>'+lines.map(function(t){return '<p>'+esc(t)+'</p>';}).join('')+(noteOnce(sd,id)?'<p class="plus-note">'+esc(TIMING_NOTE)+'</p>':'')+feedback('lens:daewoon')+'</div>';
 }
-function calendarCard(sd){
- var months=(sd.monthlyLuck||[]).filter(function(m){return m&&m.month&&m.season;});if(!months.length)return '';
- return '<div class="plus-card plus-calendar"><h3>앞으로 12개월 테마 달력</h3><p class="plus-lead">달마다 쓰기 좋은 힘과 집중할 방향이에요. 좋은 달·나쁜 달을 가르는 표가 아니라 그달의 생활 과제를 정리한 표예요.</p><ol>'+
-  months.slice(0,12).map(function(m){return '<li'+(m.isNow?' class="is-now"':'')+'><b>'+esc(m.year+'.'+m.month+'월')+(m.isNow?' (이번 달)':'')+'</b><em>'+esc(m.label||SEASON_KO[m.season]||'')+'</em><span>'+esc((SEASON_MONTH[m.season]||'')+(TG_MONTH[m.stemTG]?' 이달은 '+TG_MONTH[m.stemTG]+'이 잘 쓰여요.':'')+(CONDITION[m.condition]||''))+'</span></li>';}).join('')+
-  '</ol><p class="plus-note">'+esc(TIMING_NOTE)+'</p>'+feedback('lens:calendar')+'</div>';
+// 2026-12-05 같은 문장이 달마다 이어지면 묶는다: 문장이 같은 연속한 달은 한 칸('3~5월'), 조건 문장만 같으면 둘째 달부터 짧게
+var COND_AGAIN={주의:[' 이달도 속도를 한 단계 낮춰 가세요.',' 부담 신호가 이어지니 확인을 한 번 더 하세요.'],부담:[' 이달도 쉬는 시간을 먼저 챙기세요.',' 부담이 이어지니 새로 벌이는 일은 미뤄 두세요.'],순풍:[' 이달도 흐름이 순해요.',' 순한 흐름이 이어져요.']};
+function calendarCard(sd,id){
+ var months=(sd.monthlyLuck||[]).filter(function(m){return m&&m.month&&m.season;}).slice(0,12);if(!months.length)return '';
+ var groups=[],prevCond='',ca=0;months.forEach(function(m){var base=(SEASON_MONTH[m.season]||'')+(TG_MONTH[m.stemTG]?' 이달은 '+TG_MONTH[m.stemTG]+'이 잘 쓰여요.':''),cond=CONDITION[m.condition]||'',g=groups[groups.length-1];
+  if(g&&g.base===base&&g.condKey===m.condition&&!m.isNow&&!g.now){g.last=m;return;}
+  var ct=cond&&m.condition===prevCond&&COND_AGAIN[m.condition]?COND_AGAIN[m.condition][(ca++)%2]:cond;prevCond=m.condition||'';
+  groups.push({first:m,last:m,base:base,condKey:m.condition,text:base+ct,now:!!m.isNow,label:m.label||SEASON_KO[m.season]||''});});
+ var when=function(g){return g.first===g.last?g.first.year+'.'+g.first.month+'월':g.first.year+'.'+g.first.month+'~'+(g.last.year!==g.first.year?g.last.year+'.':'')+g.last.month+'월';};
+ return '<div class="plus-card plus-calendar"><h3>앞으로 12개월 테마 달력</h3><p class="plus-lead">달마다 쓰기 좋은 힘과 집중할 방향이에요. 좋은 달·나쁜 달을 가르는 표가 아니라 그달의 생활 과제를 정리한 표예요. 같은 과제가 이어지는 달은 한 칸으로 묶었어요.</p><ol>'+
+  groups.map(function(g){return '<li'+(g.now?' class="is-now"':'')+'><b>'+esc(when(g))+(g.now?' (이번 달)':'')+'</b><em>'+esc(g.label)+'</em><span>'+esc(g.text)+'</span></li>';}).join('')+
+  '</ol>'+(noteOnce(sd,id)?'<p class="plus-note">'+esc(TIMING_NOTE)+'</p>':'')+feedback('lens:calendar')+'</div>';
 }
 function planItems(sd){
  var s=signature(sd);if(!s)return [];var weeks=[];
@@ -105,9 +115,9 @@ function checklistCard(sd){
 }
 function html(c){
  var id=c&&(c.editorialContractId||c.id),sd=c&&c.readingVisualData,t=topicOf(id);if(!t||!sd||!sd.dayMaster)return '';
- if(id==='timeline_self_01')return signatureCard(sd)+summaryCard(sd);
- if(id==='timeline_self_20')return daewoonCard(sd);
- if(id==='timeline_self_21')return calendarCard(sd);
+ if(id==='timeline_self_01')return signatureCard(sd)+summaryCard(sd,id);
+ if(id==='timeline_self_20')return daewoonCard(sd,id);
+ if(id==='timeline_self_21')return calendarCard(sd,id);
  if(id==='timeline_remedy_07')return checklistCard(sd);
  if(t.n===1&&t.topic!=='self'&&t.topic!=='creative')return lensCard(sd,t.topic);
  return '';

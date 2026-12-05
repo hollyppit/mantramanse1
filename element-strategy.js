@@ -47,7 +47,7 @@
   ];
   var GROUP_N = ['비겁', '식상', '재성', '관성', '인성'];
   var HOW = ['키우고 기획하는 방식으로', '밖으로 알리고 전달하는 방식으로', '꾸준히 운영하고 쌓는 방식으로', '정밀하게 다듬어 전문성으로', '사람과 정보를 잇는 방식으로'];
-  var GROUP_SKILL = ['내 힘과 동료와의 협력', '만들고 표현하는 재능', '돈과 현실을 다루는 감각', '조직과 책임을 맡는 힘', '배움과 지식을 쌓는 힘'];
+  var GROUP_SKILL = ['내 힘과 동료의 도움', '만들고 표현하는 재능', '돈과 현실을 다루는 감각', '조직과 책임을 맡는 힘', '배움과 지식을 쌓는 힘'];
   var mod5 = function (x) { return ((x % 5) + 5) % 5; };
   var elN = function (e) { return EL_K[e] + '(' + EL_H[e] + ')'; };
   // 받침: 끝의 한자 괄호(예: 목(木))는 떼고 앞 한글로 본다. 그 밖의 괄호(예: 화(편재))는 괄호 안 마지막 글자로 본다
@@ -64,7 +64,7 @@
     var yong = byRole(roles, '용신')[0], hee = byRole(roles, '희신'), gi = byRole(roles, '기신'), gu = byRole(roles, '구신');
     var grp = function (e) { return mod5(e - dEl); };
     var core = yong == null ? null : { el: yong, elName: elN(yong), type: ELS[yong].name, group: GROUP_N[grp(yong)],
-      text: ELS[yong].core, combo: J(elN(yong), '은', '는') + ' 일간에게 ' + GROUP_N[grp(yong)] + '에 해당해요. 그래서 ' + J(GROUP_SKILL[grp(yong)], '을', '를') + ' ' + HOW[yong] + ' 쓰는 것이 핵심이에요.',
+      text: ELS[yong].core, combo: J(elN(yong), '은', '는') + ' 나에게 ' + J(GROUP_SKILL[grp(yong)], '을', '를') + ' 주는 기운이에요. 그래서 이 힘을 ' + HOW[yong] + ' 쓰는 것이 핵심이에요.', // 2026-12-06 본문 줄에 십성 이름 대신 뜻(group 필드는 그대로)
       modes: ELS[yong].modes.slice(0, 4) };
     var expand = hee.map(function (e) { return { el: e, elName: elN(e), type: ELS[e].name, group: GROUP_N[grp(e)], text: ELS[e].expand, modes: ELS[e].modes.slice(0, 3) }; });
     var caution = gi.map(function (e) { return { el: e, elName: elN(e), role: '기신', text: ELS[e].caution }; }).concat(gu.map(function (e) { return { el: e, elName: elN(e), role: '구신', text: ELS[e].caution }; }));

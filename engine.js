@@ -3716,7 +3716,7 @@ var MANSE_DATA={"y0":1899,"pastTerms":"-7u4rd4,-7u4ayo,-7u3uhk,-7u3dw7,-7u2x6b,-
     const ax = CAREER_AXIS_KEYS.map(a => ({ a, d: Math.abs(ws[a].value - 50), v: ws[a].value })).sort((x, y) => y.d - x.d).filter(x => x.d >= 12).slice(0, 3);
     if (!ax.length) return { axes: [], text: '특정한 방식에 크게 치우치지 않아 여러 형태의 업무 환경에 비교적 무리 없이 적응하기 쉬운 편입니다.' };
     const ph = ax.map(x => CAREER_ENV_TEXT[x.a][x.v >= 50 ? 0 : 1]);
-    return { axes: ax.map(x => x.a), text: `${ph.join(' ')} 환경에서 강점을 활용하기 쉬운 편입니다.` };
+    return { axes: ax.map(x => x.a), text: `${ph.join(', ')} 환경에서 강점을 활용하기 쉬운 편입니다.` };   // 2026-12-05 꾸밈말을 쉼표로 나눠 주어·술어가 엉키지 않게(문장만)
   }
 
   // 운 연동용(향후): 운 간지가 각 분야의 십성 그룹을 얼마나 건드리는지(0~100). 기본 적성 점수(careerFitScore)는 이 값의 영향을 받지 않는다

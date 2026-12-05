@@ -41,7 +41,7 @@
     ['십신', '열 가지 역할'], ['십성', '열 가지 역할'], ['육친', '주변 사람 관계'],
     ['비견', '나와 닮은 동료'], ['겁재', '경쟁하는 사람'], ['비겁', '동료와 경쟁자'],
     ['식신', '꾸준히 만들어 내는 힘'], ['상관', '거침없이 표현하는 힘'], ['식상', '표현하고 만들어 내는 힘'],
-    ['편재', '크게 굴리는 돈'], ['정재', '꾸준히 모으는 돈'], ['재성', '돈과 결과'],
+    ['편재', '크게 굴리는 힘'], ['정재', '꾸준히 모으는 힘'], ['재성', '돈과 결과'],
     ['편관', '압박과 도전'], ['정관', '규칙과 책임'], ['칠살', '압박과 도전'], ['관살', '압박과 책임'], ['관성', '일과 책임'],
     ['편인', '남다른 직감과 배움'], ['정인', '배움과 도움'], ['인성', '배움과 도움'], ['효신', '남다른 직감'],
     // 용신·판정
@@ -69,7 +69,8 @@
     '대운': /^(동)/, '일진': /^(회)/, '연주': /^(하|회|자|곡)/, '중화': /^(요리|권|민국)/, '도화': /^(지|선)/,
     '세운': /^(?!이|은|을|의|과|에|으로|흐름| 흐름)/, '편인': /^(?!이|은|을|의|과|와|·|,|\)| 기운| 운|운|격|$)/, '연운': /^(?!이|은|을|의|과|에)/ };
   // (앞에 오는 말) 쓰는 편인가요 · 1일주일 등
-  var NOT_BEFORE = { '세운': /[가-힣]$/, '대운': /[가-힣]$/, '월운': /[가-힣]$/, '일주': /[0-9]$/, '일간': /[0-9]$/, '연주': /[가-힣]$/, '귀인': /[가-힣]$/, '상관': /[가-힣]$/, '관대': /[가-힣]$/, '도화': /[가-힣]$/, '편인': /[는운한은던인] $/ };
+  // '병·정인 사람'(천간 병·정 + 인)처럼 천간 이름 나열 뒤의 '정인'·'편인'은 십성이 아니다(2026-12-05)
+  var NOT_BEFORE = { '세운': /[가-힣]$/, '대운': /[가-힣]$/, '월운': /[가-힣]$/, '일주': /[0-9]$/, '일간': /[0-9]$/, '연주': /[가-힣]$/, '귀인': /[가-힣]$/, '상관': /[가-힣]$/, '관대': /[가-힣]$/, '도화': /[가-힣]$/, '편인': /[는운한은던인] $|[갑을병정무기경신임계]·$/, '정인': /[갑을병정무기경신임계]·$/ };
   var PRO_LIST = DICT.map(function (d) { return d[0]; }), ALT = PRO_LIST.join('|');
   var FOLLOW = '(?=[^가-힣]|$|이에요|예요|이라|라는|이나|이든|으로|로|은|는|이|가|을|를|과|와|운|도|만|까지|부터|처럼|보다|에|의|하고|끼리|마다|뿐|들|쪽|만큼|한 |해 |하)';
   var PRO = new RegExp('(?<![가-힣])(' + ALT + ')' + FOLLOW);
@@ -179,6 +180,7 @@
     [new RegExp('^내 사주의 얼굴이 되는 기운은 (' + TG_N + ')(?:이에요|예요)\\.$'), function (m, t) { return '내 사주에서 가장 앞에 드러나는 모습은 ' + TGD[t] + jo(TGD[t], '이에요') + '.'; }],
     [new RegExp('^계절과 뿌리까지 따졌을 때 힘이 가장 작은 쪽은 (' + TG_N + ')(?:이에요|예요)\\.$'), function (m, t) { return '태어난 계절과 뿌리까지 따져 보면, 가장 약한 쪽은 ' + TGD[t] + jo(TGD[t], '이에요') + '.'; }]
   ];
+  var AGAIN_RE = new RegExp('^(앞에서 본 )?(' + STAR_N + '|' + REL_N + ')(?:이|가|은|는|을|를) ' + AGAIN_TAIL + '$'), AGAIN_TG_RE = new RegExp('^(앞에서 본 )?(' + TG_N + ')의 (?:힘|기운)(?:이|가|은|는|을|를) ' + AGAIN_TAIL + '$');
   /* 신년운세 '올해 들어오는 글자와 타고난 사주의 관계' 목록: 줄마다 내 삶의 어느 쪽이 어떻게 움직이는지로 풀어 쓴다 */
   var NY_AREA = { '태어난 해의 기운': '집안·윗사람', '태어난 달의 기운': '일터·부모', '나 자신(태어난 날)의 기운': '나 자신과 배우자', '태어난 시의 기운': '자녀·앞날' };
   var NY_REL = { 충: ' 쪽이 크게 흔들려서, 이동이나 변화가 생기기 쉬워요', 천간충: ' 쪽과 생각이 엇갈려, 방향을 두고 마음이 흔들리기 쉬워요',
@@ -214,13 +216,41 @@
         var s = parts[i], k = s.trim(); if (!k) continue;
         if (d[k]) { api.keep(k); parts[i] = ''; if (parts[i + 1] != null) parts[i + 1] = ''; changed = true; continue; }
         var dm = dmIntro(k); if (dm !== k) { parts[i] = s.replace(k, dm); api.keep(k); changed = true; continue; }
+        // 2026-12-05 '‘X’은 이 주제에서도 영향을 줘요.' 같은 다시 부르기 틀 문장이 매 장 반복 → 뒤 문장 앞에 '‘X’은 '만 붙여 한 문장으로
+        var ag = AGAIN_RE.exec(k) || AGAIN_TG_RE.exec(k), nx = parts[i + 2];
+        if (ag && nx && /^[가-힣]/.test(nx.trim()) && !/^‘/.test(nx.trim())) {
+          var an = ag === null ? '' : (SHORTM[ag[2]] || TGD[ag[2]]);
+          if (an) { api.keep(k); parts[i] = ''; parts[i + 1] = ''; parts[i + 2] = nx.replace(/^(\s*)/, '$1' + (ag[1] || '') + qt(an) + jo(an, '은') + ' '); changed = true; continue; }
+        }
         for (var f = 0; f < FRAMES.length; f++) { var r = FRAMES[f]; if (r[0].test(k)) { parts[i] = s.replace(k, k.replace(r[0], r[1])); api.keep(k); changed = true; break; } }
       }
       if (changed) t = parts.join('').replace(/^\s+/, (t.match(/^\s*/) || [''])[0]).replace(/\s+$/, (t.match(/\s*$/) || [''])[0]);
     }
     // '깊이 파고드는 별이라' · '합해지는 글자라' → '… 기운이라' (별·글자는 명리 그림말이라 고객에게는 낯설다) — 유래 문장을 뺀 뒤에
-    return t.replace(/([가-힣]+) (?:별이라|글자라)(?=,? )/g, '$1 기운이라').replace(/이 별의 /g, '이 기운의 ').replace(/([가-힣]+는) 글자가 있어서/g, '$1 기운이 있어서')
+    // 같은 문장 앞에 이미 '기운'이 있으면 '…쪽이라'로('좋은 기운이 쌓이는 기운이라' 겹침, 2026-12-05)
+    return t.replace(/([가-힣]+) (?:별이라|글자라)(?=,? )/g, function (m, w, off, str) { var st = Math.max(str.lastIndexOf('. ', off), str.lastIndexOf('\n', off)); return w + (/기운/.test(str.slice(st + 1, off)) ? ' 쪽이라' : ' 기운이라'); })
+      .replace(/이 별의 결과 /g, '이 기운과 ').replace(/이 별의 /g, '이 기운의 ').replace(/([가-힣]+는) 글자가 있어서/g, '$1 기운이 있어서')
       .replace(/([가-힣]+?)(?:으로|로|을|를) (?:읽는|말하는) 별이에요\./g, function (m, w) { return w + jo(w, '이') + ' 있다는 뜻이에요.'; });
+  }
+  /* 2026-12-05 전수 검토: 낱말만 바꾼 뒤 남던 어색함을 정리한다(용어가 없어도 적용)
+     · '천간 丁은' '하늘 글자 丁은' → '겉 기운은'(바꾼 말 뒤 간지 한자 빼기) · '천간 토(…)' → '겉 기운 흙(…)'
+     · '…기운(배우자성)도 금이라' → '…기운도 쇠라' · '화 30% · 금 19%' → '불 30% · 쇠 19%' · 기운 셋 이상 겹친 문장의 '불(화) 기운인데' → '불인데' */
+  var EL_RE = '[목화토금수]', HJ = '[\\u4E00-\\u9FFF]';
+  function loose(t) {
+    if (!/[목화토금수]|기운|천간|지지|글자/.test(t)) return t;
+    t = t.replace(/기운\(배우자성\)/g, '기운').replace(/기운\(배우자 기운\)/g, '기운')
+      .replace(new RegExp('(하늘 글자|천간) ' + HJ + '(은|는|이|가|을|를|의)?(?!' + HJ + ')', 'g'), function (m, w, j) { return '겉 기운' + (j ? jo('겉 기운', j) : ''); })
+      .replace(new RegExp('(땅 글자|지지) ' + HJ + '(은|는|이|가|을|를|의)?(?!' + HJ + ')', 'g'), function (m, w, j) { return '바탕 기운' + (j ? jo('바탕 기운', j) : ''); })
+      .replace(new RegExp('(?<![가-힣])(천간|지지) (' + EL_RE + ')(?=\\()', 'g'), function (m, w, e) { return (w === '천간' ? '겉 기운 ' : '바탕 기운 ') + EL[e]; })
+      .replace(new RegExp('(도|은|는|이|가) (' + EL_RE + ')(이라|라|이에요|예요)(?![가-힣])', 'g'), function (m, j0, e, j) { return j0 + ' ' + EL[e] + jo(EL[e], j); })
+      .replace(new RegExp('(?<![가-힣])(' + EL_RE + ') (\\d+%)', 'g'), function (m, e, p) { return EL[e] + ' ' + p; })
+      // 오행 이름 뒤 괄호 다음 조사: '쇠(버거운 기운)가' → '쇠(버거운 기운)가', '나무(…)이' → '나무(…)가'
+      .replace(/(나무|불|흙|쇠|물)(\([^()]{1,24}\))(이|가|은|는|을|를|과|와)(?![가-힣])/g, function (m, e, p, j) { return e + p + jo(e, j); });
+    if ((t.match(/기운/g) || []).length >= 3) t = t.split(/(?<=[.!?])(?=\s)/).map(function (s) {
+      if ((s.match(/기운/g) || []).length < 3) return s;
+      return s.replace(/(나무|불|흙|쇠|물)(?:\([목화토금수木火土金水]\))? 기운(인데|이라|이에요)(?![가-힣])/, function (m, e, j) { return e + (j === '인데' ? '인데' : jo(e, j)); });
+    }).join('');
+    return t;
   }
   function text(t) {
     t = String(t == null ? '' : t); t = frames(t);
@@ -229,6 +259,7 @@
       .replace(/신강재왕/g, '내 힘도 돈 기운도 큰 편').replace(/재다신약/g, '돈 기운이 내 힘보다 큰 편').replace(/신강재약/g, '내 힘에 비해 돈 기운이 적은 편').replace(/신약재약/g, '내 힘도 돈 기운도 작은 편')
       .replace(/배우자성 (?=[목화토금수](?:\([木火土金水]\))? 기운)/g, '배우자를 뜻하는 ').replace(/배우자성(?= 비중| 오행)/g, '배우자 기운').replace(/배우자성/g, '배우자 기운')
       .replace(/배우자 자리 일지 /g, '배우자 자리 ').replace(/인성의 배움과 지원/g, '배움과 지원');
+    t = loose(t);
     if (!TRIG.test(t)) return t;
     // 칩·제목: '비겁 · 내 방식' → '내 방식', '내 에너지의 리듬 · 12운성' → '내 에너지의 리듬'
     //   (십신 묶음 이름 칩 앞머리, 단계·별명 표 이름 꼬리만 — '庚金 · 경금' 같은 읽는 소리는 그대로)
@@ -260,18 +291,19 @@
     });
     // 자리 이름·한살이 단계 괄호: 첫인상 자리(년간) · 간직하는 기운(묘) → 괄호 뺌, 나(일간) → 나
     t = t.replace(PAREN_POS, '').replace(PAREN_UNSEONG, '').replace(/(^|[^가-힣])나\(타고난 나\)/g, '$1나');
-    return t.replace(/타고난 나가/g, '타고난 내가').replace(/최고의 나가/g, '최고의 내가').replace(/힘의 힘/g, '힘').replace(/배우자 자리 +일지 /g, '배우자 자리 ').replace(/배움과 도움의 배움과 /g, '배움과 ').replace(/힘 기운(?=[(이은을의 ])/g, '힘').replace(/ {2,}/g, ' ');
+    return t.replace(/10년 운으로 바뀌는 (10년 운이 바뀌는 때|교운기)/g, '10년 운으로 바뀌는 때').replace(/타고난 나가/g, '타고난 내가').replace(/최고의 나가/g, '최고의 내가').replace(/힘의 힘/g, '힘').replace(/배우자 자리 +일지 /g, '배우자 자리 ').replace(/배움과 도움의 배움과 /g, '배움과 ').replace(/힘 기운(?=[(이은을의 ])/g, '힘').replace(/ {2,}/g, ' ');
   }
   // 칸 하나에 용어만 있는 짧은 표시(원국 칸·그래프 이름·칩)는 짧은 생활 말로
   var SHORT = { 비견: '동료', 겁재: '경쟁', 식신: '재주', 상관: '표현', 편재: '큰돈', 정재: '저축', 편관: '압박', 정관: '규칙', 편인: '직감', 정인: '배움',
     비겁: '나', 식상: '표현', 재성: '돈', 관성: '책임', 인성: '배움', 목: '나무', 화: '불', 토: '흙', 금: '쇠', 수: '물',
     용신: '돕는 기운', 희신: '돕는 기운', 기신: '힘든 기운', 구신: '힘든 기운', 한신: '중간 기운', 일간: '나', '나 · 일간': '나', 신강: '힘 셈', 신약: '힘 약함', 중화: '고름' };
+  var LOOSE_HINT = /배우자성|천간 |지지 |하늘 글자|땅 글자|(?:^|[^가-힣])[목화토금수] \d+%|(?:도|은|는|이|가) [목화토금수](?:이라|라|이에요|예요)(?![가-힣])/;
   function seg(t) { var k = t.trim(); if (SHORT[k]) return t.replace(k, SHORT[k]); return text(t); }
   /* html: 태그 밖 글자만 바꾼다. 근거 칸과 script·style·svg·textarea 안은 그대로. <b>정관</b>이 처럼 태그로 나뉜 조사도 맞춘다. */
   var KEEP_RE = /class="[^"]*(basis|why-fold|ny-basis|plain-keep|mt-natal)[^"]*"|data-plain-keep/;
   var SPLIT = new RegExp('>(' + ALT + ')(</(?:b|strong|em|span|mark|i|a)>)' + JRE.replace(/\?$/, ''), 'g');
   function html(h) {
-    h = String(h == null ? '' : h); var bare = h.replace(/<[^>]*>/g, ' '); if (!TRIG.test(bare) && !FRAME_HINT.test(bare) && !/>\s*[목화토금수]\s*</.test(h)) return h;
+    h = String(h == null ? '' : h); var bare = h.replace(/<[^>]*>/g, ' '); if (!TRIG.test(bare) && !FRAME_HINT.test(bare) && !LOOSE_HINT.test(bare) && !/>\s*[목화토금수]\s*</.test(h)) return h;
     h = h.replace(SPLIT, function (m, w, close, j) { var to = text(w); return to === w ? m : '>' + to + close + jo(to, j); });
     var parts = h.split(/(<[^>]*>)/), out = [], stack = [];
     for (var i = 0; i < parts.length; i++) {
@@ -282,7 +314,11 @@
           if (top) { if (tag === top.tag) { if (m[1]) { if (--top.n === 0) stack.pop(); } else top.n++; } }
           else if (!m[1] && (/^(script|style|svg|textarea)$/.test(tag) || KEEP_RE.test(x))) stack.push({ tag: tag, n: 1 }); }
         out.push(x); continue; }
-      out.push(stack.length ? x : seg(x));
+      var y = stack.length ? x : seg(x); out.push(y);
+      // <b>재성 · 목(木)</b>이에요 → <b>나무</b>예요: 태그 안 글자가 바뀌었으면 닫는 태그 뒤 조사도 받침에 맞춘다(2026-12-05)
+      if (y !== x && /^<\/(?:b|strong|em|span|mark|i|a)>$/.test(parts[i + 1] || '') && /^(이에요|예요|은|는|을|를|과|와|이|가)(?![가-힣])/.test(parts[i + 2] || '')) {
+        var jj = parts[i + 2].match(/^(이에요|예요|은|는|을|를|과|와|이|가)/)[1]; parts[i + 2] = jo(y.replace(/\s+$/, ''), jj) + parts[i + 2].slice(jj.length);
+      }
     }
     return out.join('');
   }

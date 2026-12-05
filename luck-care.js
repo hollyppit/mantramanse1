@@ -15,10 +15,10 @@
   function LG() { return root.MantraLuckGrade || (typeof require === 'function' ? require('./luck-grade.js') : null); }
   var cut = function (t) { return String(t || '').replace(/\s*\([^)]*\)/g, '').replace(/\s+/g, ' ').trim(); };
   var plain = function (t) { return !t || /뚜렷한 쏠림이 없는|대체로 안정적인/.test(t); };
-  // 근거 문장 쉬운 말: '합충형파해 긴장 85 — 업무 안정성 하락 요인' → '부딪히는 글자가 많아 업무 안정성 쪽이 흔들리기 쉬워요'
+  // 근거 문장 쉬운 말: '합충형파해 긴장 85 — 업무 안정성 하락 요인' → '서로 밀고 당기는 글자가 많아 업무 안정성 쪽이 흔들리기 쉬워요'
   function easy(t) {
     t = cut(t); var m;
-    if ((m = /^합충형파해 긴장 \d+(?: 누적)? — (.+?)(?: 하락 요인| 요인)?$/.exec(t))) { var x = m[1]; return '부딪히는 글자가 많아 ' + (/안정성$/.test(x) ? x + ' 쪽이 흔들리기 쉬워요' : /쉬운$/.test(x) ? x.replace(/쉬운$/, '쉬워요') : x + ' 쪽을 조심할 때예요'); }
+    if ((m = /^합충형파해 긴장 \d+(?: 누적)? — (.+?)(?: 하락 요인| 요인)?$/.exec(t))) { var x = m[1]; return '서로 밀고 당기는 글자가 많아 ' + (/안정성$/.test(x) ? x + ' 쪽이 흔들리기 쉬워요' : /쉬운$/.test(x) ? x.replace(/쉬운$/, '쉬워요') : x + ' 쪽을 조심할 때예요'); }
     if ((m = /^변동성 \d+ — (.+)$/.exec(t))) return '변화가 큰 날이라 ' + m[1];
     return t.replace(/ — /, ': ');
   }

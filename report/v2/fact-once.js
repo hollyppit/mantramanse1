@@ -10,6 +10,8 @@ function sig(sd){if(!sd)return '';var dm=sd.dayMaster||{};return [dm.stem||'',sd
 function own(sd,key,chapterId){var s=sig(sd);if(!s||s==='||'||!key||!chapterId)return true;var o=owners[s]||(owners[s]={});
  if(!o[key]){o[key]=chapterId;return true;}return o[key]===chapterId;}
 function reset(){owners={};}
+// 그 사실을 처음 보여 준 장 id(없으면 '')
+function owner(sd,key){var o=owners[sig(sd)];return o&&o[key]||'';}
 // 문장 단위 안전망: 다른 장이 이미 보여 준 문장(14자 이상)을 뺀 글을 돌려준다. 다 빠지면 ''.
 function uniq(sd,text,chapterId){var s=String(text||'');if(!chapterId)return s;
  return s.split(/\n{2,}/).map(function(para){return para.split(/(?<=[.!?])\s+/).filter(function(x){var t=x.trim();if(t.length<14)return true;return own(sd,'s:'+t.replace(/\s+/g,''),chapterId);}).join(' ').trim();}).filter(Boolean).join('\n\n');}
@@ -22,7 +24,10 @@ var INTRO=[
  ['top',/가장 큰 기운(?:이|은)? (?=(?:비겁|식상|재성|관성|인성))/g,''],
  ['luck',/지금(?:의)? 대운에서는 /g,'이 시기에는 '],
  ['luck',/지금(?:의)? (?:대운|10년)(?:은|는) /g,'이 10년은 '],
- ['day',/(?:갑|을|병|정|무|기|경|신|임|계)(?:목|화|토|금|수) 일간이라,? /g,'']
+ ['day',/(?:갑|을|병|정|무|기|경|신|임|계)(?:목|화|토|금|수) 일간이라,? /g,''],
+ // 2026-12-05 순위 이유 머리말('단단한 쇠 같은 기운을 타고나 …', '힘이 여려 …')도 처음 장에만
+ ['stem',/(?:곧은 큰 나무|부드러운 풀|환한 해|따뜻한 촛불|묵직한 산|기름진 밭|단단한 쇠|반짝이는 보석|큰 물|맑은 빗물) 같은 기운을 타고나 /g,''],
+ ['weak',/힘이 여려 /g,'']
 ];
 var nk=function(t){return 's:'+String(t).replace(/<[^>]*>/g,'').replace(/\s+/g,'');};
 function trimIntro(sd,text,chapterId){var s=String(text||'');if(!chapterId||!sd)return s;var done={};
@@ -33,6 +38,8 @@ function trimIntro(sd,text,chapterId){var s=String(text||'');if(!chapterId||!sd)
   r[1].lastIndex=0;s=s.replace(r[1],r[2]);});
  // 이 장의 문장을 기록해 둔다: 뒤 장에서 소개를 걷은 문장이 이 장 문장과 같아지면 위에서 빠진다
  s.replace(/<[^>]*>/g,' ').split(/(?<=[.!?])\s+/).forEach(function(t){t=t.trim();if(t.length>=14)own(sd,nk(t),chapterId);});
+ // 이유 문장이 모두 걷혀 이름표만 남은 칸은 칸째 뺀다(2026-12-05 '이 순위인 이유' 뒤가 빈 칸)
+ s=s.replace(/<p class="dp-mi"><span class="dp-why-k">[^<]*<\/span>\s*<\/p>/g,'');
  return s;}
-R.FactOnce={own:own,uniq:uniq,reset:reset,sig:sig,trimIntro:trimIntro,INTRO:INTRO};
+R.FactOnce={own:own,owner:owner,uniq:uniq,reset:reset,sig:sig,trimIntro:trimIntro,INTRO:INTRO};
 })(typeof window!=='undefined'?window:globalThis);
