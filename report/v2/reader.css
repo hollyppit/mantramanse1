@@ -411,3 +411,9 @@ button.tn:focus-visible{outline:2px solid #D5B97F;outline-offset:2px}
 .u-p{padding-left:10px;border-left:3px solid color-mix(in srgb,var(--u,#888) 70%,transparent)}.u-p .u-chip{margin-right:4px}
 .dp-embed.u-unitbox{border-left:5px solid var(--u)!important}
 .rd-periods .u-line{margin:-4px 0 10px;font-size:13px;opacity:.85}
+
+/* 2026-12-05 쉬운 풀이 먼저: 명리 근거는 장 끝 접기 */
+#chapter details.reading-why-fold>summary,#chapter details.reading-narrative-basis>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px;font-size:15px;font-weight:600;color:var(--gold-l);list-style:none}
+#chapter details.reading-why-fold>summary::-webkit-details-marker{display:none}
+#chapter details.reading-why-fold>summary::before{content:"▸";opacity:.8}#chapter details.reading-why-fold[open]>summary::before{content:"▾"}
+#chapter details.reading-why-fold[open]>summary{margin-bottom:10px}

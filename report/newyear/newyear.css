@@ -227,3 +227,10 @@ a.ny-ico, a.ny-btn { display: inline-flex; align-items: center; justify-content:
 .ny-mnav { display: flex; justify-content: space-between; gap: 10px; margin-top: 18px; }
 .ny-mnav .ny-btn { flex: 1; min-height: 44px; padding: 10px 12px; font-size: .88rem; }
 .ny-nav .ny-btn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* 2026-12-05 명리 근거 접기(쉬운 문구 먼저) */
+.ny-basis { margin: 14px 0 6px; border: 1px solid var(--line); border-radius: 2px; padding: 10px 12px; background: rgba(0, 0, 0, .18); }
+.ny-basis > summary { cursor: pointer; font: .86rem var(--f-serif); color: var(--ink3); list-style-position: inside; min-height: 32px; }
+.ny-basis > summary span { margin-left: 6px; font-size: .78rem; opacity: .75; }
+.ny-basis[open] > summary { margin-bottom: 8px; }
+.ny-basis .ny-p { font-size: .92em; opacity: .92; }

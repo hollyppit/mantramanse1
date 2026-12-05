@@ -138,7 +138,25 @@
     var cls = 'ny-p ' + x.role + (x.plain ? ' plain' : '');   // plain: 토정 칸이지만 옛 글귀가 아닌 풀이
     return '<p class="' + cls + '">' + esc(x.text) + '</p>';
   }
-  function paras(list) { return (list || []).map(p).join(''); }
+  /* 2026-12-05 사용자 요청: "쉬운 문구를 먼저, 명리 근거는 그다음" — 문단을 문장으로 나눠 명리 용어·한자·지수가 든 문장(TECH)과 근거 문단(role basis)은
+     장 칸 끝 '명리 근거 보기' 접기로 옮긴다(근거 문단도 문장마다 보고, 쉬운 연결 문장은 본문에 남긴다). 원문 서찰·목록·할 일·좋은 점/조심할 점·토정 풀이는 그 자리 그대로. 문장 자체는 바꾸지 않는다. */
+  var TECH = /[\u3400-\u9FFF]|일간|천간|십신|십성|비견|겁재|식신|상관(?!없|이 없)|편재|정재|편관|정관|편인|정인|용신|희신|기신|구신|한신|원국|하늘 글자|땅 글자|대운|세운|월운|격국|지장간|지수[는가]? \d|\d+점\(|괘는 \d|괘예요/;
+  var YEARNAME = /[㐀-鿿]{2}(\([가-힣]{2}\))?[년월일]/g;   // 丙午년·癸卯(계묘)월 같은 해·달·날 이름만으로는 근거로 보지 않는다(날짜 줄이 본문에 남아야 '이 무렵'이 이어진다)
+  var KEEP = { rows: 1, tips: 1, good: 1, caution: 1, tojeong: 1 };
+  function plainFirst(list) {
+    var main = [], basis = [];
+    (list || []).forEach(function (x) {
+      if (!x || x.merged || !x.text && !x.verses) return;
+      if (x.verses || KEEP[x.role]) return main.push(x);
+      var a = [], b = []; String(x.text).split(/(?<=[.!?])\s+/).forEach(function (s) { if (s) (TECH.test(s.replace(YEARNAME, '')) ? b : a).push(s); });
+      if (!b.length) return main.push(x);
+      if (a.length) main.push(Object.assign({}, x, { text: a.join(' ') }));
+      basis.push(Object.assign({}, x, { text: b.join(' '), role: 'basis' }));
+    });
+    return { main: main, basis: basis };
+  }
+  function parasRaw(list) { return (list || []).map(p).join(''); }
+  function paras(list) { var sp = plainFirst(list); if (!sp.main.length) return parasRaw(sp.basis);   /* 쉬운 문장이 없는 칸은 접지 않는다(빈 칸 방지) */ return parasRaw(sp.main) + (sp.basis.length ? '<details class="ny-basis"><summary>명리 근거 보기 <span>왜 이렇게 읽었나요?</span></summary>' + parasRaw(sp.basis) + '</details>' : ''); }
   function lockCard(ch) {
     var a = S.data.access, prod = S.data.product || {}, info = PW() && PW().info(), cfg = (info && info.configured) || {};
     var titles = chapters().filter(function (c) { return c.locked; }).map(function (c) { return '<li>' + esc(c.title) + '</li>'; }).join('');
@@ -177,7 +195,7 @@
     root.ReportV2.MusicVideo.open({ topic: 'newyear', birth: S.birth, year: YEAR, headers: headers, onLocked: toLock });
   });
   // 사주 월운 별도 상자(심화 월 카드 시범) — 토정 본문과 섞지 않고 아래 접는 상자로 보여 준다
-  function sajuBox(x) { return x && x.paras && x.paras.length ? '<details class="ny-saju"><summary>' + esc(x.title) + '</summary>' + paras(x.paras) + '</details>' : ''; }
+  function sajuBox(x) { return x && x.paras && x.paras.length ? '<details class="ny-saju"><summary>' + esc(x.title) + '</summary>' + parasRaw(x.paras) + '</details>' : ''; }
   // 한 해의 흐름(시범): 음력 열두 달 원문 결을 한 줄 띠로
   function toneStrip(tl) { return tl && tl.length ? '<ol class="ny-tones">' + tl.map(function (t) { return '<li class="t-' + esc(t.tone || 'none') + '" title="' + esc(t.theme || '') + '"><b>' + t.m + '월</b><span>' + esc(DIR[t.tone] || '-') + '</span></li>'; }).join('') + '</ol>' : ''; }
   function fd(s) { return String(s || '').replace(/(\d{4})-(\d\d)-(\d\d)/g, function (x, y, mo, d) { return (+y !== YEAR ? y + '년 ' : '') + (+mo) + '월 ' + (+d) + '일'; }); }
@@ -263,11 +281,20 @@
     if ($('#v-read').hidden || /input|select|textarea/i.test((e.target || {}).tagName || '')) return;
     if (e.key === 'ArrowRight') go(S.idx + 1); else if (e.key === 'ArrowLeft' && S.idx > 0) go(S.idx - 1);
   });
+  /* 손가락으로 옆으로 밀어 장 넘기기. 2026-12-05 작가 피드백 "읽다가 페이지가 실수로 넘어가져": 예전엔 옆으로 70px만 움직여도
+     넘어갔다(세로로 스크롤하다 비스듬히 밀린 손가락도 포함). 이제는 확실히 옆으로 빠르게 민 경우만 넘긴다 —
+     가로 120px 이상 · 세로 움직임의 3배 넘게 가로 · 0.6초 안 · 한 손가락 · 가로 스크롤 칸·버튼·링크·접기·글자 선택 중이면 무시. */
   var tx = null;
-  $('#ny-stage').addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; }, { passive: true });
+  $('#ny-stage').addEventListener('touchstart', function (e) {
+    tx = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() } : null;
+  }, { passive: true });
+  $('#ny-stage').addEventListener('touchmove', function (e) { if (e.touches.length > 1) tx = null; }, { passive: true });
   $('#ny-stage').addEventListener('touchend', function (e) {
-    if (tx == null) return; var dx = e.changedTouches[0].clientX - tx; tx = null;
-    if (Math.abs(dx) < 70 || e.target.closest('.ny-mchips')) return;
+    if (!tx) return; var c = e.changedTouches[0], dx = c.clientX - tx.x, dy = c.clientY - tx.y, dt = Date.now() - tx.t; tx = null;
+    if (Math.abs(dx) < 120 || Math.abs(dx) < Math.abs(dy) * 3 || dt > 600) return;
+    if (e.target.closest('.ny-mchips,a,button,summary,details[open] table,input,select,textarea')) return;
+    for (var el = e.target; el && el !== this; el = el.parentElement) if (el.scrollWidth > el.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return;
+    var sel = root.getSelection && root.getSelection(); if (sel && String(sel).length) return;
     if (dx < 0) go(S.idx + 1); else if (S.idx > 0) go(S.idx - 1);
   }, { passive: true });
 

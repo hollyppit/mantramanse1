@@ -97,7 +97,7 @@ function render(flag) {
 }
 const off = render(false), on = render(true);
 ok(off.includes('기존 문안 생활 장면') && !off.includes('운이 바꾸는 것'), '스위치 꺼짐인데 화면이 바뀜');
-ok(!on.includes('기존 문안 생활 장면') && on.includes('운이 바꾸는 것') && on.includes('명리 근거 펼쳐보기') && on.includes('reading-hook'), '스위치 켜짐인데 서사가 화면에 안 나옴');
+ok(!on.includes('기존 문안 생활 장면') && on.includes('운이 바꾸는 것') && on.includes('명리 근거 보기') && on.includes('reading-hook'), '스위치 켜짐인데 서사가 화면에 안 나옴');
 // ⑥ 2단계: 규칙 검증·게시본 병합(엔진) — 기본 규칙은 모두 통과, 나쁜 게시본은 버리고 기본 유지, on:false 는 제외
 D.RULES.forEach(r => { const iss = L.validateRule(r); ok(!iss.length, '기본 규칙이 검증을 통과하지 못함 ' + r.id + ': ' + iss.join(' / ')); });
 const merged = L.mergeRules(D.RULES, [{ id: 's03-gwan-pressure', priority: 150 }, { id: 's03-bi-stubborn', core: '무조건 고집이 세요. 신강이라서 그래요. 일부러 틀린 문장이에요.' }, { id: 'w02-steady-saver', on: false }]);
