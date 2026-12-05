@@ -88,7 +88,8 @@
     var ws = cp.workStyle, ax = ['independence', 'stability', 'creation', 'interaction', 'execution', 'horizon'].filter(function (k) { return ws[k]; }).map(function (k) { var a = ws[k]; return '<div class="dp-axis"><span>' + esc(axw(a.left)) + '</span><div class="dp-track"><i style="left:' + clamp(a.value, 4, 96) + '%"></i></div><span>' + esc(axw(a.right)) + '</span></div>'; }).join('');
     out.push(scene(sec('', cap('일하는 방식의 성향') + '<p class="dp-lead2">점이 어느 쪽에 가까운지로 "어떤 환경에서 힘이 나는지"를 봐요. 가운데에 가까우면 양쪽 다 무난한 편이에요.</p>' + ax + (cp.envSummary && cp.envSummary.text ? '<p class="dp-note">' + esc(yo(cp.envSummary.text)) + '</p>' : ''))));
     var seenAv = {}, avoid = cp.byBurden.slice(0, 3), envs = (cp.burdenEnvs || []).slice(0, 2);
-    out.push(scene(sec('', cap('솔직하게, 힘들 수 있는 일') + '<div class="dp-pc"><div class="dp-con" style="grid-column:1/-1"><h4>부담이 큰 직군·환경</h4><ul>' + avoid.map(function (c) { return '<li><span>' + esc(c.name) + ' (부담 ' + c.burden + ')</span><em>' + esc((c.cautions || [])[0] ? jobOnce(plainCareer(c.cautions[0]), seenAv, JOB_CA2) : '기운을 많이 써서 쉽게 지칠 수 있어요') + '</em></li>'; }).join('') + envs.map(function (e) { return '<li><span>' + esc(e.name) + '</span><em>' + esc((e.why || [])[0] ? jobOnce(plainCareer(e.why[0]), seenAv, JOB_CA2) : yo(e.desc)) + '</em></li>'; }).join('') + '</ul></div></div>' +
+    out.push(scene(sec('', cap('솔직하게, 힘들 수 있는 일') + '<div class="dp-pc"><div class="dp-con" style="grid-column:1/-1"><h4>' + (avoid.every(function (c) { return c.burden < 50; }) ? '그나마 부담이 큰 직군·환경 <small>(모두 부담 50 아래라 크게 걱정할 정도는 아니에요)</small>' : '부담이 큰 직군·환경') + '</h4><ul>' + avoid.map(function (c) { var fit = top.some(function (t) { return t.category === c.category; });   // 2026-12-06 추천 5순위 안에 든 직군이면 '맞지 않는 일'이 아니라 '맞지만 과부하'로(장마다 관리·행정이 맞다 ↔ 부담 직군으로 엇갈리던 문제)
+        return '<li><span>' + esc(c.name) + (fit ? ' (잘 맞지만 부담 ' + c.burden + ')' : ' (부담 ' + c.burden + ')') + '</span><em>' + esc((fit ? '잘 맞는 일이지만 맡는 양이 넘치기 쉬워요. ' : '') + ((c.cautions || [])[0] ? jobOnce(plainCareer(c.cautions[0]), seenAv, JOB_CA2) : '기운을 많이 써서 쉽게 지칠 수 있어요')) + '</em></li>'; }).join('') + envs.map(function (e) { return '<li><span>' + esc(e.name) + '</span><em>' + esc((e.why || [])[0] ? jobOnce(plainCareer(e.why[0]), seenAv, JOB_CA2) : yo(e.desc)) + '</em></li>'; }).join('') + '</ul></div></div>' +
       basis(careerWhy(avoid.map(function (c) { return (c.cautions || [])[0]; }).concat(envs.map(function (e) { return (e.why || [])[0]; })), seenWhy)))));
     return { title: '직업 후보 지도', sub: '나에게 맞는 일의 방향 · 부담이 큰 일', scenes: out };
   };
@@ -106,8 +107,11 @@
   var SPOUSE_TG = { 비견: '친구처럼 동등하게 지내는 사람', 겁재: '나와 지지 않고 겨루는 활발한 사람', 식신: '먹고 쉬는 일상을 편안하게 아끼는 사람', 상관: '말이 많고 솔직하게 표현하는 사람', 편재: '넓게 움직이며 일을 크게 벌이는 사람',
     정재: '꼼꼼하게 살림과 돈을 챙기는 사람', 편관: '강단 있고 나를 긴장하게 만드는 사람', 정관: '반듯하고 맡은 일에 책임감 있는 사람', 편인: '자기 세계가 뚜렷하고 생각이 깊은 사람', 정인: '나를 보살피고 품어 주는 사람' };
   function partnerOf(H) {
-    var sd = H.sd, male = sd.gender === 'M', grp = male ? '재성' : '관성', el = sd.groupEl[grp], day = sd.pillars.day, br = day.ko.charAt(1), tg = day.branchTG, face = FACE[br] || FACE.자, g = sd.groups[grp] || 0;
-    return { male: male, grp: grp, el: el, br: br, tg: tg, face: face, share: g, slot: 'spouse:' + br + ':' + (male ? 'F' : 'M') };
+    var sd = H.sd, male = sd.gender === 'M', grp = male ? '재성' : '관성', el = sd.groupEl[grp], day = sd.pillars.day, br = day.ko.charAt(1), tg = day.branchTG, g = sd.groups[grp] || 0, from = 'day';
+    // 2026-12-06 예측 배우자 인상(동물상)은 「맞는 일주」 장의 잘 맞는 사람 1위 인상과 같게 — 같은 장 묶음에서 '배우자는 사슴상'인데 사슴상이 부딪힘 최하점으로 나오던 문제
+    var dayBr = br;
+    try { var top = H.M && H.ch && H.M.compatDayPillars(H.ch); var tb = top && top[0] && String(top[0].ganzhiK || '').charAt(1); if (tb && FACE[tb]) { br = tb; from = 'top'; } } catch (e) {}
+    return { male: male, grp: grp, el: el, br: br, dayBr: dayBr, from: from, tg: tg, face: FACE[br] || FACE.자, share: g, slot: 'spouse:' + br + ':' + (male ? 'F' : 'M') };
   }
   // 2026-12-05 연애 지수 요약(엔진 문장)을 생활 말로, 같은 요약이 여러 해에 나오면 다른 문장으로 돌려 쓴다
   var LOVE_SUM = [
@@ -122,9 +126,9 @@
   var BR_CLASH = { 자: '속마음을 말하지 않고 눈치로만 넘기다가, 나중에 "왜 그때 말 안 했어"로 다투기 쉬워요.', 축: '고집이 맞부딪히면 둘 다 물러서지 않아 냉전이 길어지기 쉬워요.', 인: '누가 이끌지를 두고 자존심 싸움이 되기 쉬워요.', 묘: '작은 말 한마디에 상처받고 오래 마음에 담아 두기 쉬워요.', 진: '상대가 내 일에 간섭한다고 느낄 때 크게 다투기 쉬워요.', 사: '속을 다 보여 주지 않아서, 상대가 벽을 느끼고 서운해하기 쉬워요.', 오: '서로 감정이 앞서 말이 빨라지면, 작은 일도 큰 말다툼이 되기 쉬워요.', 미: '결정을 미루다 서운함이 쌓여, 어느 날 한꺼번에 터지기 쉬워요.', 신: '약속이 자꾸 바뀌면 상대가 믿음을 잃고 실망하기 쉬워요.', 유: '지적이 날카로워지면 상대는 잔소리로 듣고 마음을 닫기 쉬워요.', 술: '의심이 생기면 쉽게 풀리지 않아 같은 이야기를 되풀이하며 다투기 쉬워요.', 해: '편한 대로 미루다 할 일의 경계가 흐려져, 집안일·돈 문제로 다투기 쉬워요.' };
   S.deep_spouse = function (H) {
     var P = partnerOf(H), sd = H.sd, M = H.M, out = [], t = BR_TRAIT[P.br] || BR_TRAIT.자, vibe = VIBE[P.el] || VIBE.토, partner = P.male ? '아내(여자친구)' : '남편(남자친구)';
-    out.push(scene(sec('dp-hero', cap('미래 연인 · 배우자 추정') + '<p class="lead">태어난 날에 깃든 <b>배우자 자리</b>와, 내 사주에서 <b>' + (P.male ? '아내' : '남편') + ' 인연을 뜻하는 기운</b>을 겹쳐 읽은 <b>상징적 추정</b>이에요. 사주만으로 사람의 얼굴이나 직업을 알 수는 없어서, 닮은 인상의 "경향"으로 재미있게 읽어 주세요.</p>' +
+    out.push(scene(sec('dp-hero', cap('미래 연인 · 배우자 추정') + '<p class="lead">태어난 날에 깃든 <b>배우자 자리</b>와, 내 사주에서 <b>' + (P.male ? '아내' : '남편') + ' 인연을 뜻하는 기운</b>을 겹쳐 읽은 <b>상징적 추정</b>이에요.' + (P.from === 'top' ? ' 인상은 「맞는 사람」 순위에서 나와 가장 잘 맞는 날에 태어난 사람의 모습으로 골랐어요.' : '') + ' 사주만으로 사람의 얼굴이나 직업을 알 수는 없어서, 닮은 인상의 "경향"으로 재미있게 읽어 주세요.</p>' +
       fig(H, P.slot, 'spouse', P.face[0], '') + '<h3 class="dp-h">' + esc(P.face[0]) + ' · ' + esc(vibe[0]) + '</h3><p class="lead">' + esc(P.face[1]) + '</p>' +
-      basis('<p class="dp-note">' + esc('배우자 자리: 일지 ' + P.br + (P.tg ? '(' + P.tg + ')' : '') + ' · 배우자별: ' + P.grp + '(' + P.el + (EL_HJ && EL_HJ[P.el] ? EL_HJ[P.el] : '') + ') ' + Math.round(P.share || 0) + '% · 인상은 일지 동물, 분위기·직업·만남 장소는 배우자별 오행으로 골랐어요.') + '</p>'))));
+      basis('<p class="dp-note">' + esc('배우자 자리: 일지 ' + P.dayBr + (P.tg ? '(' + P.tg + ')' : '') + ' · 배우자별: ' + P.grp + '(' + P.el + (EL_HJ && EL_HJ[P.el] ? EL_HJ[P.el] : '') + ') ' + Math.round(P.share || 0) + '% · 인상은 ' + (P.from === 'top' ? '잘 맞는 일주 1위(' + P.br + ')의 동물' : '일지 동물') + ', 분위기·직업·만남 장소는 배우자별 오행으로 골랐어요.') + '</p>'))));
     var jobs = (JOBS_BY_EL[P.el] || JOBS_BY_EL.토).map(function (j, i) { return [j, clamp(46 - i * 9 + (P.share > 20 ? 6 : 0), 8, 60)]; });
     var meets = (MEET[P.el] || MEET.토).map(function (m, i) { return [m, clamp(52 - i * 14, 10, 60)]; });
     var age = P.el === '수' || P.el === '금' ? [['연상', 40], ['동갑', 35], ['연하', 25]] : P.el === '화' || P.el === '목' ? [['연하', 42], ['동갑', 33], ['연상', 25]] : [['동갑', 40], ['연상', 32], ['연하', 28]];
@@ -137,7 +141,7 @@
       basis('<p class="dp-note">' + esc('세운 연애 지수(evaluateDomainLuck): ' + yrs.slice(0, 3).map(function (y) { return y.y + '년 ' + y.gz + ' ' + y.s + '점'; }).join(' · ')) + '</p>'))));
     var dayHits = (sd.clashes || []).filter(function (c) { return (c.members || []).indexOf('day') >= 0; });
     out.push(scene(sec('', cap('솔직하게, 부딪힐 수 있는 부분') + '<div class="dp-pc"><div class="dp-con" style="grid-column:1/-1"><h4>이 사람과 갈등이 생기기 쉬운 점</h4><ul><li><span>' + esc(BR_CLASH[P.br] || soft(t[1]).replace(/[.]$/, '') + '. 이런 면 때문에 섭섭함을 쌓아 두면 한 번에 터지기 쉬워요.') + '</span></li><li><span>' + (dayHits.length ? '배우자 자리를 흔들거나 긁는 기운이 사주 안에 있어서, 이사·이직처럼 생활의 자리가 바뀔 때마다 관계도 같이 출렁이고 긴장이 되풀이되기 쉬워요.' : '배우자 자리를 크게 흔드는 기운은 없지만, 서로 생활 속도가 달라 서운함이 생길 수 있어요.') + '</span></li></ul></div></div><p class="dp-note">내가 먼저 할 일: 서운함을 "그때그때 한 문장"으로 말하는 습관이 이 관계를 오래 가게 해요.</p>' +
-      basis('<p class="dp-note">' + esc('근거 · 일지 ' + P.br + (P.tg ? ' (' + P.tg + ')' : '') + ' · 일지가 걸린 충·형: ' + (dayHits.map(function (c) { return c.name || c.type; }).filter(Boolean).join(' · ') || '없음')) + '</p>'))));
+      basis('<p class="dp-note">' + esc('근거 · 일지 ' + P.dayBr + (P.tg ? ' (' + P.tg + ')' : '') + ' · 일지가 걸린 충·형: ' + (dayHits.map(function (c) { return c.name || c.type; }).filter(Boolean).join(' · ') || '없음')) + '</p>'))));
     return { title: '미래 연인 · 배우자 추정', sub: P.face[0] + ' · ' + vibe[0], scenes: out };
   };
 
@@ -333,7 +337,7 @@
     var dayClash = (sd.clashes || []).some(function (c) { return (c.members || []).indexOf('day') >= 0; }), dayHap = (sd.combinations || []).some(function (c) { return (c.members || []).indexOf('day') >= 0; });
     var score = clamp(Math.round(62 + Math.min(P.share || 0, 30) * 0.6 + (dayHap ? 6 : 0) - (dayClash ? 8 : 0)), 52, 92), wed = WED_TG[tg] || WED_TG.정재;
     var line = SPOUSE_TG[tg] ? '배우자 자리에 앉은 기운으로 보면, ' + jo(SPOUSE_TG[tg], '과', '와') + ' 인연이 닿기 쉬워요.' : '배우자 자리에 앉은 기운으로 인연의 결을 읽었어요.', cardP = dayCardParts(H, line);
-    var spouseWhy = '<p class="dp-note">' + esc('배우자 자리: 일지 ' + P.br + (tg ? '(' + tg + ')' : '') + ' · 배우자별: ' + P.grp + '(' + P.el + (EL_HJ && EL_HJ[P.el] ? EL_HJ[P.el] : '') + ') ' + Math.round(P.share || 0) + '% · 일지 합 ' + (dayHap ? '있음' : '없음') + ' · 일지 충 ' + (dayClash ? '있음' : '없음')) + '</p>';
+    var spouseWhy = '<p class="dp-note">' + esc('배우자 자리: 일지 ' + P.dayBr + (P.from === 'top' ? ' · 인상: 잘 맞는 일주 1위(' + P.br + ')' : '') + (tg ? '(' + tg + ')' : '') + ' · 배우자별: ' + P.grp + '(' + P.el + (EL_HJ && EL_HJ[P.el] ? EL_HJ[P.el] : '') + ') ' + Math.round(P.share || 0) + '% · 일지 합 ' + (dayHap ? '있음' : '없음') + ' · 일지 충 ' + (dayClash ? '있음' : '없음')) + '</p>';
     var story = '미래의 배우자는 ' + vibe[1] + '이에요. 성격은 ' + endS(soft(t[0])) + ' 두 사람의 관계는 ' + wed + '으로 이어지기 쉬워요.'; // 2026-12-05 외모 묘사는 아래 항목에만(같은 문장 두 번 방지)
     var oracle = who(H) + '의 인연은 ' + vibe[0] + '를 가진 사람이에요. ' + '서로 다른 점을 고칠 것이 아니라 배울 것으로 볼 때 오래 가요.';
     var items = [['외모 묘사', P.face[1]], ['키·체형', BODY_EL[P.el]], ['동물상', P.face[0]], ['예상 직업군', (JOBS_BY_EL[P.el] || []).join(' · ')], ['만나기 전 징조', OMEN_EL[P.el]], ['성격 특징', endS(soft(t[0])) + ' 다만 ' + endS(soft(t[1]))], ['취미와 관심사', HOBBY_EL[P.el]], ['받을 법한 선물', GIFT_EL[P.el]], ['만나는 계절과 날씨', SEASON_EL[P.el]]];

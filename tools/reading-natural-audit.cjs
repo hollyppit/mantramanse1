@@ -99,18 +99,47 @@ const N = +arg('charts', 8), OUT = path.resolve(root, arg('out', 'docs/READING_N
     byK.forEach(v => { if (v.at.size >= 2) { const key = norm(v.s); const X = cross[key] = cross[key] || { s: v.s, charts: 0, maxAt: 0, at: new Set() }; X.charts++; X.maxAt = Math.max(X.maxAt, v.at.size); v.at.forEach(a => X.at.add(a)); } });
     byN.forEach(v => { if (v.v.size >= 2) { const vs = [...v.v.values()], key = core(vs[0].s).slice(0, 18); const X = near[key] = near[key] || { ex: vs.slice(0, 3), charts: 0 }; X.charts++; } });
   }
+  // 장끼리 숫자·판정 엇갈림(한 사람 기준, 2026-12-06): 같은 이름의 힘이 다른 %로 / 같은 %에 많음·적음이 함께 / 같은 해가 좋은 해이면서 조심할 해
+  const conflicts = [];
+  const LOWW = /가장 적|적은 편|적어|약한|약해|부족|여린|작은 편/, MIDW = /적당|보통|무난한 편|중간/, HIGHW = /가장 크|가장 많|강한|강해|많은 편|많아|두드러|넉넉|넘치|큰 편/;
+  const GOODY = /좋은 해|좋아요|힘이 실리|볕이|움직이기 좋은|바람이 가장 좋|물때|기회가 열리|순풍/, BADY = /조심|무거운|흩어지기|주의|막히는 해|버티는 해/;
+  for (const chart of [...new Set(docs.map(d => d.chart))]) {
+    const pct = new Map(), word = new Map(), yr = new Map();
+    docs.filter(d => d.chart === chart && d.screen !== '신년운세').forEach(d => d.lines.forEach(s => {
+      const at = d.screen + ':' + d.id, topic = d.screen === '상세풀이' ? d.id.split('_')[1] : d.screen;
+      const ms = [...s.matchAll(/([가-힣]+(?: [가-힣]+){0,2}?)\s*\(?\s*(\d{1,3})\s*%/g)];
+      ms.forEach((m, i) => {
+        if (/[·,]\s*$/.test(s.slice(0, m.index))) return; // 'A·B 66%' 처럼 합친 값
+        const label = m[1].replace(/^(?:당신의|내|나의|가장|그|이)\s+/, '').replace(/(?:이|가|은|는|을|를|의)$/, '').trim();
+        if (label.length < 3 || /^(?:점수|확률|비율|정도|약|모두|전체|올해|내년)$|전체|^힘은/.test(label)) return;
+        // 다른 이름으로 불러도 같은 다섯 힘이면 한 묶음으로 본다('규칙과 책임'='책임을 지는 힘'='약속·책임 기운')
+        const G5 = (!/(?:힘|기운)$/.test(label) || /합쳐|평소의/.test(s) || /돕는|연인|아내|남편|배우자|자녀|평균|점수|결과로 만드는|틀을 깨고|거침없이|정해진 자리에서|어울리고 겨루|꾸준히 모으는|크게 굴리는|자리를 지키는|넓게 굴리는|결과를 만드는|틀을 깨는|세부 성향/.test(s.slice(Math.max(0, m.index - 14), m.index + m[1].length))) ? '' : /책임|규칙|약속|직책/.test(label) ? '책임 쪽 힘' : /돈|재물|결과/.test(label) ? '돈 쪽 힘' : /표현|재주/.test(label) ? '표현 쪽 힘' : /배우|배움|도움|기대/.test(label) ? '배움 쪽 힘' : /뜻을 지키|나를 지키|겨루|경쟁/.test(label) ? '자기 쪽 힘' : '';
+        for (const key of G5 ? [label, '〔' + G5 + '〕'] : [label]) { const P = pct.get(key) || pct.set(key, new Map()).get(key); (P.get(m[2]) || P.set(m[2], []).get(m[2])).push(at + ' ' + s); }
+        const endM = m.index + m[0].length, after = s.slice(endM, Math.min(endM + 18, ms[i + 1] ? ms[i + 1].index : s.length)).split(/[,，]/)[0], before = i === 0 ? s.slice(Math.max(0, m.index - 10), m.index) : '';
+        const pick = t => LOWW.test(t) ? '적음' : HIGHW.test(t) ? '많음' : MIDW.test(t) ? '보통' : '', cls = pick(after) || pick(before);
+        if (cls) { const k = label + ' ' + m[2] + '%'; const W = word.get(k) || word.set(k, new Map()).get(k); (W.get(cls) || W.set(cls, []).get(cls)).push(at + ' ' + s); }
+      });
+      const ys = [...new Set((s.replace(/20\d\d\s*~\s*20\d\d년?|~\s*20\d\d년/g, '').match(/20\d\d년(?:\s*\d{1,2}월)?/g) || []).map(x => x.replace(/\s+/g, '')))];
+      if (ys.length === 1) { const g = GOODY.test(s.replace(/[가-힣]+(?:는|하는) 편이 좋아요|[가-힣]+(?:지 않는|두는|미루는|피하는)[가-힣 ]*좋아요/g, '')), b = BADY.test(s); if (g !== b) { const key = topic + ' ' + ys[0]; const Y = yr.get(key) || yr.set(key, { 좋음: [], 조심: [] }).get(key); Y[g ? '좋음' : '조심'].push(at + ' ' + s); } }
+    }));
+    pct.forEach((P, label) => { if (P.size >= 2) conflicts.push({ kind: '같은 힘 다른 %', chart, key: label, ex: [...P.entries()].map(([v, l]) => v + '% ⟵ ' + l[0]) }); });
+    word.forEach((W, k) => { if (W.size >= 2) conflicts.push({ kind: '같은 % 다른 말', chart, key: k, ex: [...W.entries()].map(([c, l]) => c + ' ⟵ ' + l[0]) }); });
+    yr.forEach((Y, y) => { if (Y.좋음.length && Y.조심.length) conflicts.push({ kind: '같은 해 좋음·조심', chart, key: y, ex: [Y.좋음[0], Y.조심[0]] }); });
+  }
+  const confKinds = {}; conflicts.forEach(c => { confKinds[c.kind] = (confKinds[c.kind] || 0) + 1; });
   // ── 결과
   const byKind = {}; issues.forEach(x => { const K = byKind[x.kind] = byKind[x.kind] || new Map(); const k = norm(x.s); if (!K.has(k)) K.set(k, Object.assign({ n: 0, at: new Set() }, x)); const e = K.get(k); e.n++; e.at.add(x.screen + ':' + x.id); });
   const crossL = Object.values(cross).sort((a, b) => b.maxAt - a.maxAt || b.charts - a.charts), nearL = Object.values(near).sort((a, b) => b.charts - a.charts);
   const md = ['# 전체 장 문장 자연스러움·반복 전수 검사', '', `- 사주 ${BIRTHS.length}개 · 화면 ${docs.length}개(상세풀이 ${docs.filter(d => d.screen === '상세풀이').length}, 심화 ${docs.filter(d => d.screen === '심화').length}, 신년운세 ${docs.filter(d => d.screen === '신년운세').length}) · 문장 ${docs.reduce((a, d) => a + d.lines.length, 0)}`,
-    `- 여러 장에 같은 문장(한 사람 기준, 20자 이상) ${crossL.length}종 · 거의 같은 문장 ${nearL.length}종`, ...Object.entries(byKind).map(([k, K]) => `- ${k}: ${K.size}종(${[...K.values()].reduce((a, e) => a + e.n, 0)}회)`), failed.length ? '- 싣지 못함: ' + failed.join(' / ') : '', '',
-    '## 여러 장에 같은 문장', '', ...crossL.slice(0, 300).map(x => `- (${x.charts}명 · 최대 ${x.maxAt}곳) ${x.s}  ⟵ ${[...x.at].slice(0, 6).join(', ')}`), '',
+    `- 여러 장에 같은 문장(한 사람 기준, 20자 이상) ${crossL.length}종 · 거의 같은 문장 ${nearL.length}종`, ...Object.entries(byKind).map(([k, K]) => `- ${k}: ${K.size}종(${[...K.values()].reduce((a, e) => a + e.n, 0)}회)`), ...Object.entries(confKinds).map(([k, n]) => `- 엇갈림 ${k}: ${n}건`), failed.length ? '- 싣지 못함: ' + failed.join(' / ') : '', '',
+    '## 장끼리 숫자·판정 엇갈림', '', ...conflicts.slice(0, 300).map(c => `- [${c.kind}] ${c.chart} · ${c.key}` + NL + c.ex.map(e => '  - ' + e.slice(0, 200)).join(NL)), '',
+    '## 여러 장에 같은 문장', '',...crossL.slice(0, 300).map(x => `- (${x.charts}명 · 최대 ${x.maxAt}곳) ${x.s}  ⟵ ${[...x.at].slice(0, 6).join(', ')}`), '',
     '## 거의 같은 문장', '', ...nearL.slice(0, 200).map(x => `- (${x.charts}명) ` + x.ex.map(e => e.s + ' ⟵ ' + e.at).join('  ‖  ')), '',
     ...Object.entries(byKind).flatMap(([k, K]) => ['## ' + k, '', ...[...K.values()].sort((a, b) => b.n - a.n).slice(0, 250).map(e => `- (${e.n}회 · ${[...e.at].slice(0, 3).join(', ')})${e.extra ? ' [' + e.extra + ']' : ''} ${e.s}`), ''])];
   fs.mkdirSync(path.dirname(OUT), { recursive: true }); fs.writeFileSync(OUT + '.md', md.join(NL));
   const DD = OUT + '-dump'; fs.mkdirSync(DD, { recursive: true });
   for (const chart of [...new Set(docs.map(d => d.chart))].slice(0, 2)) for (const scr of ['상세풀이', '심화', '신년운세'])
     fs.writeFileSync(path.join(DD, chart + '_' + scr + '.txt'), docs.filter(d => d.chart === chart && d.screen === scr).map(d => '### ' + d.id + ' ' + d.title + NL + d.lines.join(NL)).join(NL + NL));
-  fs.writeFileSync(OUT + '.json', JSON.stringify({ cross: crossL.map(x => ({ s: x.s, charts: x.charts, maxAt: x.maxAt, at: [...x.at] })), near: nearL, issues: Object.fromEntries(Object.entries(byKind).map(([k, K]) => [k, [...K.values()].map(e => ({ s: e.s, n: e.n, at: [...e.at], extra: e.extra }))])) }, null, 1));
-  console.log(md.slice(0, 4 + Object.keys(byKind).length + 1).join(NL));
+  fs.writeFileSync(OUT + '.json', JSON.stringify({ conflicts, cross: crossL.map(x => ({ s: x.s, charts: x.charts, maxAt: x.maxAt, at: [...x.at] })), near: nearL, issues: Object.fromEntries(Object.entries(byKind).map(([k, K]) => [k, [...K.values()].map(e => ({ s: e.s, n: e.n, at: [...e.at], extra: e.extra }))])) }, null, 1));
+  console.log(md.slice(0, 4 + Object.keys(byKind).length + Object.keys(confKinds).length + 1).join(NL));
 })().catch(e => { console.error(e); process.exit(1); });

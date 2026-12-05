@@ -152,12 +152,13 @@ function text(lens,slot,v,opt){var d=D(),t,x;opt=opt||{};var J=function(lead,res
  if(slot==='dwg'){t=d.DWG&&d.DWG[lens]&&d.DWG[lens][v.group+'|'+v.state];return t||'';}
  if(slot==='dwy'){t=d.DWY&&d.DWY[lens]&&d.DWY[lens][v.role];var rl=d.DWY&&d.DWY.ROLE&&d.DWY.ROLE[v.role];return t&&rl?(opt.noIntro?'지금 10년 운에는 '+t:'지금 대운의 천간은 '+v.el+'이고, 내 사주에서 '+v.el+josa(v.el,'은','는')+' '+v.role+'에 해당해요. '+t):'';}   // 2026-12-05 소개 없이 쓸 때도 '언제'를 남긴다('…시기예요'만 남지 않게)
  if(slot==='yf'||slot==='gf'||slot==='hf'){t=d.FALLBACK&&d.FALLBACK[lens]&&d.FALLBACK[lens][v.role+'|'+v.el];var rr=d.FALLBACK&&d.FALLBACK.ROLE&&d.FALLBACK.ROLE[v.role];return t&&rr?J(rr+josa(rr,'은','는')+' '+v.el+'('+EL_GLOSS[v.el]+')'+josa(v.el,'이에요','예요')+'. ',t):'';}
- if(slot==='seg'){t=d.SEG&&d.SEG[lens]&&d.SEG[lens][v.group];return t?J(v.year+'년 세운의 천간은 '+v.group+'('+GLOSS[v.group]+') 기운이에요. ',t):'';}
+ // 2026-12-06 '올해는/내년은'만 남으면 장마다 어느 해인지 헷갈려(love_02 내년 ↔ love_08 올해) 실제 연도를 붙인다
+ if(slot==='seg'){t=d.SEG&&d.SEG[lens]&&d.SEG[lens][v.group];if(t&&opt.noIntro)t=String(t).replace(/^올해는 /,'올해('+v.year+'년)는 ');return t?J(v.year+'년 세운의 천간은 '+v.group+'('+GLOSS[v.group]+') 기운이에요. ',t):'';}
  if(slot==='bandg'){t=d.BANDG&&d.BANDG[lens]&&d.BANDG[lens][v.band+'|'+v.g];var pb=d.BANDG&&d.BANDG.PLAIN&&d.BANDG.PLAIN[v.band];return t&&pb?J(pb+'이고, 가장 큰 기운은 '+v.g+'('+GLOSS[v.g]+')이에요. ',t):'';}
  if(slot==='dwn'){t=d.DWN&&d.DWN[lens]&&d.DWN[lens][v.group];return t?(opt.noIntro?v.year+'년부터는 '+t.replace(/^\d{4}년부터는? /,''):v.year+'년부터는 '+v.group+'('+GLOSS[v.group]+') 기운의 대운으로 바뀌어요. '+t):'';}
  // 2026-12-05 올해와 내년이 같은 기운이면 같은 문장을 두 번 쓰지 않고 '내년에도 이어져요'로
  if(slot==='sen'&&opt.f&&opt.f.seg&&opt.f.seg.group===v.group&&d.SEG&&d.SEG[lens]&&d.SEG[lens][v.group])return v.year+'년에도 올해와 같은 기운이 한 해 더 이어져요. 올해 시작한 일을 서둘러 바꾸기보다 한 해 더 다져 가는 쪽이 맞아요.';
- if(slot==='sen'){t=d.SEN&&d.SEN[lens]&&d.SEN[lens][v.group];return t?J(v.year+'년 세운의 천간은 '+v.group+'('+GLOSS[v.group]+') 기운이에요. ',t):'';}
+ if(slot==='sen'){t=d.SEN&&d.SEN[lens]&&d.SEN[lens][v.group];if(t&&opt.noIntro)t=String(t).replace(/^내년은 /,'내년('+v.year+'년)은 ');return t?J(v.year+'년 세운의 천간은 '+v.group+'('+GLOSS[v.group]+') 기운이에요. ',t):'';}
  if(slot==='dwr_old'){var k3=SEUN_TYPE_KEY[v.type],p3=d.DWR&&d.DWR.POS&&d.DWR.POS[lens]&&d.DWR.POS[lens][v.place],t3=d.DWR&&d.DWR.TYPE&&d.DWR.TYPE[lens]&&d.DWR.TYPE[lens][k3];
   return p3&&t3?J('지금 대운의 지지는 내 '+(v.place==='day'?'일지':'월지')+'와 '+v.type+josa(v.type,'이','가')+' 걸려 있어요. '+p3+' ',t3):'';}
  // 2026-11-23: 운의 관계 문단(올해·지금 대운)도 생활 모습 먼저 — '형은 마찰로 단련하는 관계라, 올해는 …' → '올해는 … 올해 들어온 글자가 내 배우자 자리와 형(마찰로 단련하는 관계)을 이뤄서예요.'

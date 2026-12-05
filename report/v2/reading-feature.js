@@ -14,7 +14,8 @@ var SPEC={
  timeline_self_28:{title:'맞는 일주 · 끌리는 일주 · 부딪히는 일주',parts:[{sec:'deep_ilju',skip:/서로 끌리는 (?:일주|사람) TOP 5/}]},
  timeline_self_29:{title:'미래 배우자 더 자세히',lead:1,parts:[{sec:'dossier_spouse'},{sec:'deep_spouse',skip:/미래 연인 · 배우자 추정/}]},
  timeline_self_36:{title:'전생 이야기 · 네 장면',lead:1,parts:[{sec:'dossier_past'},{sec:'deep_past',skip:/전생 · 이걸 드라마로/}]},
- timeline_self_31:{title:'내 재물 그릇 자세히 보기',lead:1,parts:[{sec:'deep_wealth',match:/MY WEALTH BOWL|② 재물의 성질|④ 재물 인연/}]},
+ // 2026-12-06 그릇 비유는 한 장에 하나만: 핵심 성향 문단이 이미 그릇 비유(계량컵·물레방아…)를 쓰므로 심화의 그릇 그림(돼지 저금통·옹기 독…)은 이 장에 붙이지 않는다(심화 화면에는 그대로)
+ timeline_self_31:{title:'내 재물 그릇 자세히 보기',parts:[{sec:'deep_wealth',match:/② 재물의 성질|④ 재물 인연/}]},
  timeline_self_32:{title:'돈 버는 방식 · 점수표',parts:[{sec:'deep_wealth',match:/나에게 유리한 돈 버는 방식/}]},
  timeline_self_34:{title:'내 자식 자리 자세히 보기',lead:1,parts:[{sec:'deep_children',take:[0,1,2]}]},
  timeline_self_35:{title:'몸과 일상을 챙길 타이밍',parts:[{custom:'healthmap'},{sec:'deep_health',skip:/내 생활에 해당하는 예방 행동/}]},
@@ -89,19 +90,29 @@ function whyPlain(t){return t.replace(/(비겁|식상|재성|관성|인성)\(([^
 function whySentence(t){t=whyPlain(String(t||'').trim().replace(/[.。]$/,''));if(!t)return '';t=t.replace(/(이)?(라서요|이어서요)$/,'이에요').replace(/되어서요$/,'돼요').replace(/서요$/,'요');return t+'.';}
 // 순위 목록에서 같은 이유 문장이 줄마다 되풀이되지 않게, 한 목록 안에서 이미 쓴 문장은 뺀다(2026-12-04)
 function whyLine(list,seen){var x=(list||[]).map(whySentence).filter(function(t){if(!t)return false;if(seen){if(seen[t])return false;seen[t]=1;}return true;});return x.length?'<p class="dp-mi"><span class="dp-why-k">이 순위인 이유</span>'+esc(x.join(' '))+'</p>':'';}
-function featuresOf(sd){var f={},st=sd.dayMaster||{};if(sd.strength&&sd.strength.band)f['b:'+sd.strength.band]=1;if(sd.dominantGroup)f['t:'+sd.dominantGroup]=1;if(sd.weakestGroup)f['l:'+sd.weakestGroup]=1;if(st.el)f['e:'+st.el]=1;if(st.stem)f['e:'+st.stem]=1;if(sd.gender)f['g:'+sd.gender]=1;return f;}
+function featuresOf(sd){var f={},st=sd.dayMaster||{};if(sd.strength&&sd.strength.band)f['b:'+sd.strength.band]=1;if(sd.dominantGroup)f['t:'+sd.dominantGroup]=1;if(sd.weakestGroup)f['l:'+sd.weakestGroup]=1;if(st.el)f['e:'+st.el]=1;if(st.stem)f['e:'+st.stem]=1;if(sd.gender)f['g:'+sd.gender]=1;
+ // 2026-12-06 y:<필요한 오행> · k:<부담 오행> — 「업종 대장」(fate-blocks)과 같은 용신·기신 판정을 읽어, 순위가 맞는/힘든 업종과 엇갈리지 않게
+ // s:<십성군> — 비율이 15% 미만인 작은 기운(가장 작은 하나만 보는 l: 보다 넓게). 예: 관성 11%인데 '평가 압박'이 1순위로 오르지 않게
+ if(sd.groups)Object.keys(sd.groups).forEach(function(g){if((+sd.groups[g]||0)<15)f['s:'+g]=1;});
+ try{var FB=R.FateBlocks;if(FB&&FB.base){var b=FB.base({sd:sd});if(b.yong)f['y:'+b.yong]=1;if(b.gi&&b.gi!==b.yong)f['k:'+b.gi]=1;}}catch(e){}
+ return f;}
 // 2026-12-05 순위 머리말은 순위 종류(label)에 맞게: 조심·반복·마찰 순위에 '나와 잘 맞는데'를 쓰지 않는다
 var KEY_LEAD={'어울림':'점수가 높을수록 나와 잘 맞는데, ','따뜻함':'점수가 높을수록 나를 따뜻하게 해 주는 조건인데, ','가까움':'점수가 높을수록 내게 자연스러운 관계 방식인데, ','값어치':'점수가 높을수록 값을 크게 받을 수 있는 재능인데, ','남는 힘':'점수가 높을수록 곁에 오래 남기 쉬운 조건인데, ','맡기 쉬움':'점수가 높을수록 내가 맡기 쉬운 역할인데, ','기울기 쉬움':'점수가 높을수록 힘들 때 그쪽으로 기울기 쉬운데, ','조심 정도':'점수가 높을수록 더 조심할 곳인데, ','마찰 정도':'점수가 높을수록 마찰이 생기기 쉬운 곳인데, ','부딪힘 정도':'점수가 높을수록 마찰이 생기기 쉬운 곳인데, ','영향':'점수가 높을수록 발목을 크게 잡는 습관인데, ','반복 정도':'점수가 높을수록 되풀이하기 쉬운 실수인데, ','눈에 띄는 정도':'점수가 높을수록 남의 눈에 잘 띄는 면인데, ','드러나는 정도':'점수가 높을수록 사랑할 때 잘 드러나는 모습인데, '};
-function rankBlock(id,H){var D=R.Deep,data=root.MantraFeatureData&&root.MantraFeatureData[id];if(!D||!data||!H.sd)return null;var f=featuresOf(H.sd),steps=data.mode==='steps',rows=data.items.map(function(it,i){var hit=(it.w||[]).filter(function(w){return f[w[0]];}),pts=hit.reduce(function(a,w){return a+w[1];},0);hit.sort(function(a,b){return b[1]-a[1];});return {it:it,i:i,score:Math.max(35,Math.min(96,52+pts)),why:hit.slice(0,2).map(function(w){return w[2];})};}).sort(function(a,b){return steps?a.i-b.i:b.score-a.score||a.i-b.i;});
+// 2026-12-06 같은 돈 버는 방식이 장마다 다른 점수로 보이지 않게(self_30 투자 64점 ↔ self_32 투자 8점): 항목에 m(DeepWealth.modes 키)이 있으면 그 점수를 그대로 쓴다.
+// 50점 아래면 '잘 맞는 이유' 대신 그 방식의 조심할 점을 이유로 보인다.
+function modeScores(sd){try{var W=R.DeepWealth;if(!W||!W.modes||!W.profile)return null;var o={};W.modes(W.profile(sd),sd).forEach(function(m){o[m.key]=m;});return o;}catch(e){return null;}}
+function rankBlock(id,H){var D=R.Deep,data=root.MantraFeatureData&&root.MantraFeatureData[id];if(!D||!data||!H.sd)return null;var f=featuresOf(H.sd),steps=data.mode==='steps',ms=data.items.some(function(it){return it.m;})?modeScores(H.sd):null,rows=data.items.map(function(it,i){var hit=(it.w||[]).filter(function(w){return f[w[0]];}),pts=hit.reduce(function(a,w){return a+w[1];},0)-(it.p||[]).reduce(function(a,q){return a+(f[q[0]]?q[1]:0);},0);hit.sort(function(a,b){return b[1]-a[1];});hit=hit.filter(function(w){return w[1]>0&&w[2];});var mo=ms&&it.m&&ms[it.m];if(mo)return {it:it,i:i,score:mo.v,why:mo.v>=50?hit.slice(0,2).map(function(w){return w[2];}):[],warn:mo.v>=50?'':mo.warn};return {it:it,i:i,score:Math.max(35,Math.min(96,52+pts)),why:hit.slice(0,2).map(function(w){return w[2];})};}).sort(function(a,b){return steps?a.i-b.i:b.score-a.score||a.i-b.i;});
  // 점수 기준 한 줄: 장마다 그 목록의 실제 항목 이름을 넣어(장 사이 같은 문장 반복 금지 — report-repeat-sim) 52점 기본·최고 96점을 알려 준다
  var JO=function(w,a,b){var c=String(w).replace(/[^가-힣]+$/,'');c=c.charCodeAt(c.length-1)-0xAC00;return (c>=0&&c<11172&&c%28)?a:b;};   // 조사 받침 맞춤(2026-12-05 「뒤에서 받치는 참모」이 → 가)
  var tie=steps?[]:rows.filter(function(r){return r.score===52;}).map(function(r){return '「'+r.it.n+'」';}),lab=String(data.label||'어울림'),key=steps||!rows.length?'':(KEY_LEAD[lab]||(/어울림/.test(lab)?KEY_LEAD['어울림']:'점수가 높을수록 '+lab+'이 큰 쪽인데, '))+'「'+rows[0].it.n+'」'+JO(rows[0].it.n,'이','가')+' '+rows[0].score+'점으로 가장 높아요.'+(tie.length>=2?' '+tie.join('·')+JO(rows[tie.length-1]&&tie[tie.length-1],'은','는')+' 비슷한 정도예요.':'');
  var out='<section class="dp-embed dp"><p class="lead">'+esc(data.lead)+'</p>'+(key?'<p class="dp-mi dp-key">'+esc(key)+'</p>':'')+'</section>';   // 2026-11-27 점수 기준 안내
- var seenWhy={};rows.forEach(function(r,n){out+='<section class="dp-embed dp dp-job"><small class="dp-rank">'+(steps?'먼저 '+(n+1):(n+1)+'순위')+'</small><h4>'+esc(r.it.n)+'</h4>'+(steps?'':'<div class="dp-meter"><span>'+esc(data.label||'어울림')+' <b>'+r.score+'점</b></span>'+D.bar('',r.score,{cls:'dp-slim',color:'#D5B97F',text:''})+'</div>')+'<p class="dp-tlb">'+esc(r.it.d)+'</p><p class="dp-pl">해볼 일 · '+esc(r.it.t)+'</p>'+whyLine(r.why,seenWhy)+'</section>';});
+ var seenWhy={};rows.forEach(function(r,n){out+='<section class="dp-embed dp dp-job"><small class="dp-rank">'+(steps?'먼저 '+(n+1):(n+1)+'순위')+'</small><h4>'+esc(r.it.n)+'</h4>'+(steps?'':'<div class="dp-meter"><span>'+esc(data.label||'어울림')+' <b>'+r.score+'점</b></span>'+D.bar('',r.score,{cls:'dp-slim',color:'#D5B97F',text:''})+'</div>')+'<p class="dp-tlb">'+esc(r.it.d)+'</p><p class="dp-pl">해볼 일 · '+esc(r.it.t)+'</p>'+whyLine(r.why,seenWhy)+(r.warn?'<p class="dp-mi"><span class="dp-why-k">힘이 덜 실리는 방식이라 조심할 점</span>'+esc(r.warn)+'</p>':'')+'</section>';});
  return out;}
 /* 말년: 50세 이후 대운을 나이대별로 보여 준다(엔진이 계산한 대운 계절·십성만 읽는다). */
 function lateLuck(H){var D=R.Deep,dw=((H.sd&&H.sd.daewoon)||[]).filter(function(x){return x.startAge>=50&&x.startAge<=75;}).slice(0,4);if(!D||!dw.length)return null;
- return '<section class="dp-embed dp"><div class="cap">'+esc('50대 이후 대운 · 나이대별 흐름')+'</div><p class="dp-lead2">'+esc('말년의 흐름은 한 줄로 정해지지 않고, 10년 단위 대운이 바뀌며 달라져요. 타고난 사주로 계산한 10년 운의 분위기와 그때 들어오는 기운을 나이대별로 풀었어요. 건강·수명을 말하는 표가 아니라 생활의 분위기를 보는 참고예요.')+'</p><ul class="dp-ul">'+dw.map(function(x){return '<li><b>'+esc(D.ageSpan(x.startAge,x.startAge+9))+'</b> — '+esc((D.TG_DO[x.stemTG]||'새 흐름을 맞는')+' 시기')+(D.SEA_MOOD[x.season]?esc(' · 전체 분위기는 '+D.SEA_MOOD[x.season]+' 쪽이에요'):'')+'</li>';}).join('')+'</ul></section>';}
+ return '<section class="dp-embed dp"><div class="cap">'+esc('50대 이후 대운 · 나이대별 흐름')+'</div><p class="dp-lead2">'+esc('말년의 흐름은 한 줄로 정해지지 않고, 10년 단위 대운이 바뀌며 달라져요. 타고난 사주로 계산한 10년 운의 분위기와 그때 들어오는 기운을 나이대별로 풀었어요. 건강·수명을 말하는 표가 아니라 생활의 분위기를 보는 참고예요.')+'</p><ul class="dp-ul">'+dw.map(function(x){return '<li><b>'+esc(D.ageSpan(x.startAge,x.startAge+9))+'</b> — '+esc((D.TG_DO[x.stemTG]||'새 흐름을 맞는')+' 시기예요.')+(D.SEA_MOOD[x.season]?esc(' 그 10년의 바탕 흐름은 '+D.SEA_MOOD[x.season]+' 쪽이라, '+(LATE_HINT[x.season]||'흐름에 맞춰 속도를 고르세요.')):'')+'</li>';}).join('')+'</ul></section>';}
+// 2026-12-06 '터뜨리는 시기 · 조용히 쌓아 두는 쪽'처럼 두 말이 반대로 들리지 않게, 바탕 흐름은 속도·무게를 알려 주는 말로 잇는다
+var LATE_HINT={opportunity:'새로 시작하는 일에 힘이 붙기 좋아요.',expansion:'활동 폭을 넓히기 좋아요.',harvest:'그동안 쌓은 것을 거두기 좋아요.',accumulation:'드러내는 일도 서두르지 않고 차근차근 하는 게 맞아요.',transition:'자리나 역할이 바뀌는 때와 겹치기 쉬워요.',defense:'새로 벌이기보다 지키는 쪽에 무게를 두세요.'};
 /* ───── 타고난 강점 분야 ─────
    원국의 십성 비율(엔진 weights.tgPct = sd.tenGods)에서 가장 큰 두 십성과 월지 십성(사회에서 쓰는 자리)을 읽어, 어떤 분야에서 강점이 드러나기 쉬운지 풀어 준다. 점수를 새로 만들지 않는다. */
 var TALENT={
@@ -134,11 +145,16 @@ function esBlock(H,lens){var ES=root.MantraElementStrategy;if(!ES||!H||!H.M||!H.
   var cw=n.caution[0];if(cw)out+='<p class="dp-mi">'+esc('조심할 돈 버는 방식('+cw.elName+'): '+cw.text)+'</p>';
  }
  return out+'<p class="dp-mi">'+esc('오행의 상징을 현대 경제활동에 옮긴 참고 전략이에요. 특정 직업을 정해 주는 기준은 아니에요.')+'</p></section>';}
+// 2026-12-06 열 가지 세부 성향 값(일간 뺀 분모)이 다섯 묶음 값(예: 책임을 지는 힘 42%)과 다른 숫자로 보여 헷갈리지 않게, 세부라는 것과 그 묶음 값을 함께 밝힌다
+var TG_GRP_OF={비견:'비겁',겁재:'비겁',식신:'식상',상관:'식상',편재:'재성',정재:'재성',편관:'관성',정관:'관성',편인:'인성',정인:'인성'};
+// 화면 값은 deep-wealth 와 같게 묶음 값 안에서 나눈 값(세부 합이 묶음보다 커지지 않게). 순서는 원값 그대로
+function tgShow(sd,k){var tg=sd.tenGods||{},g=TG_GRP_OF[k],gv=+((sd.groups||{})[g]),raw=0;Object.keys(TG_GRP_OF).forEach(function(t){if(TG_GRP_OF[t]===g)raw+=+tg[t]||0;});return isFinite(gv)&&raw>0?(+tg[k]||0)*gv/raw:(+tg[k]||0);}
+function grpNote(top,sd){var g=sd&&sd.groups||{},seen={},a=[];top.forEach(function(r){var k=TG_GRP_OF[r.k];if(!k||seen[k]||!(+g[k]>0))return;seen[k]=1;a.push(WHY_TG[k]+' 묶음 전체로는 '+Math.round(+g[k])+'%');});return a.length?'세부 성향을 묶어서 보면 '+a.join(', ')+'예요(다른 장의 다섯 묶음 비율이 이 값이에요). ':'';}
 function talentBlock(H){var sd=H&&H.sd,tg=sd&&sd.tenGods;if(!tg)return null;
- var rows=TG_KEYS.map(function(k,i){return {k:k,i:i,v:+tg[k]||0};}).filter(function(r){return r.v>0;}).sort(function(a,b){return b.v-a.v||a.i-b.i;});if(!rows.length)return null;
+ var rows=TG_KEYS.map(function(k,i){return {k:k,i:i,v:+tg[k]||0,s:tgShow(sd,k)};}).filter(function(r){return r.v>0;}).sort(function(a,b){return b.v-a.v||a.i-b.i;});if(!rows.length)return null;
  var top=rows.slice(0,2),mon=sd.pillars&&sd.pillars.month&&sd.pillars.month.branchTG,band=sd.strength&&sd.strength.band,nm=R.Deep&&R.Deep.who?R.Deep.who(H):'내';
- var out='<section class="dp-embed dp dp-talents"><div class="cap">'+esc('타고난 강점 · 어떤 분야에서 드러날까')+'</div><p class="lead">'+esc(nm+'의 사주 여덟 글자를 열 가지 성향(십성)으로 나눠 보면, 가장 크게 자리 잡은 성향은 ')+'<b>'+esc(top.map(function(r){return r.k+' '+Math.round(r.v)+'%';}).join(' · '))+'</b>'+esc('예요. 많이 가진 성향일수록 애쓰지 않아도 손에 익어서, 그 성향을 쓰는 분야에서 강점이 먼저 드러나요.')+'</p>';
- top.forEach(function(r,n){var t=TALENT[r.k];out+='<div class="dp-talent"><h4>'+(n+1)+'. '+esc(t[0])+' <small>'+esc(r.k+' '+Math.round(r.v)+'%')+'</small></h4><p>'+esc('타고난 무기는 '+t[1]+'이에요. 이런 분야에서 남보다 빨리 인정받기 쉬워요.')+'</p><div class="dp-tags">'+t.slice(2).map(function(x){return '<span class="dp-chip">'+esc(x)+'</span>';}).join('')+'</div></div>';});
+ var out='<section class="dp-embed dp dp-talents"><div class="cap">'+esc('타고난 강점 · 어떤 분야에서 드러날까')+'</div><p class="lead">'+esc(nm+'의 사주 여덟 글자를 열 가지 세부 성향(십성)으로 잘게 나눠 보면, 가장 크게 자리 잡은 세부 성향은 ')+'<b>'+esc(top.map(function(r){return r.k+' '+Math.round(r.s)+'%';}).join(' · '))+'</b>'+esc('예요. '+grpNote(top,sd)+'많이 가진 성향일수록 애쓰지 않아도 손에 익어서, 그 성향을 쓰는 분야에서 강점이 먼저 드러나요.')+'</p>';
+ top.forEach(function(r,n){var t=TALENT[r.k];out+='<div class="dp-talent"><h4>'+(n+1)+'. '+esc(t[0])+' <small>'+esc('세부 성향 '+r.k+' '+Math.round(r.s)+'%')+'</small></h4><p>'+esc('타고난 무기는 '+t[1]+'이에요. 이런 분야에서 남보다 빨리 인정받기 쉬워요.')+'</p><div class="dp-tags">'+t.slice(2).map(function(x){return '<span class="dp-chip">'+esc(x)+'</span>';}).join('')+'</div></div>';});
  if(mon&&TALENT[mon])out+='<p class="dp-pl">＋ '+esc(top.some(function(r){return r.k===mon;})?'태어난 달(사회에 나가 쓰는 자리)에도 '+ig(mon)+' 있어서, 이 강점이 일터에서 특히 잘 보여요.':'태어난 달(사회에 나가 쓰는 자리)에는 '+ig(mon)+' 있어요. 일터에서는 '+TALENT[mon][1]+'도 함께 쓰게 돼요. '+TALENT[mon].slice(2,4).join(', ')+' 같은 쪽이에요.')+'</p>';
  if(band)out+='<p class="dp-mi">'+esc(band==='신강'?'힘이 센 사주라 이 강점을 혼자 밀고 나가도 잘 버텨요. 다만 내 방식만 고집하지 않도록 함께 일하는 사람의 속도도 챙기세요.':band==='신약'?'힘이 여린 사주라 이 강점은 받쳐 주는 조직·스승·동료가 있을 때 더 크게 드러나요. 혼자 다 하려 하기보다 기댈 곳을 먼저 만드세요.':'힘이 중간인 사주라 이 강점을 혼자서도, 조직 안에서도 쓸 수 있어요. 지금 환경에서 더 자주 쓰이는 쪽을 골라 키우세요.')+'</p>';
  return out+'</section>';}

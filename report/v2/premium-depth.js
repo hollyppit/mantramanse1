@@ -59,8 +59,10 @@
     inHeavy: function (P) { return P.has('g:in:heavy') ? ['g:in:heavy'] : null; }
   };
   function profile(M, ch, P) {
-    var G = ch.weights.groups, dEl = M.stemEl(ch.pillars.day.s), u = ch.unified || {}, dom = 0, min = 0;
-    G.forEach(function (v, i) { if (v > G[dom]) dom = i; if (v < G[min]) min = i; });
+    // 2026-12-06: 화면 비율은 sd.groups 와 같은 값(소수 한 자리)으로 — 원값을 바로 반올림하면 11.46→11%, sd 쪽은 11.5→12% 로 장마다 달라졌다.
+    //   가장 큰·작은 묶음도 sd.dominantGroup·weakestGroup 과 같은 순서(동점이면 앞 묶음이 큰 쪽, 뒤 묶음이 작은 쪽)
+    var G = ch.weights.groups.map(function (v) { return Math.round((+v || 0) * 10) / 10; }), dEl = M.stemEl(ch.pillars.day.s), u = ch.unified || {}, dom = 0, min = 0;
+    G.forEach(function (v, i) { if (v > G[dom]) dom = i; if (v <= G[min]) min = i; });
     var tensions = {}; Object.keys(T).forEach(function (k) { var hit = T[k](P); if (hit) tensions[k] = hit; });
     var yongG = u.yong != null ? GN[mod5(u.yong - dEl)] : null;
     return {
@@ -84,7 +86,8 @@
       var G = pf.G, bi = G[0], sik = G[1], jae = G[2];
       var head = '돈이 새는 길은 세 값을 함께 봐요. ' + gName(D, 'jae') + '이 ' + pc(jae) + ', ' + gName(D, 'bi') + '이 ' + pc(bi) + ', ' + gName(D, 'sik') + '이 ' + pc(sik) + '예요. ';
       var read = bi >= jae * 2 && bi >= 25 ? '같은 편 기운이 돈 기운의 두 배가 넘어, 돈이 사람 사이에서 나뉘는 구조가 뚜렷해요.'
-        : jae >= 30 && pf.help < 42 ? '돈 기운이 나를 돕는 힘(' + pc(pf.help) + ')' + (jae > pf.help ? '보다 무거워' : '과 맞먹어') + ', 버는 과정의 피로가 지출로 새기 쉬운 구조예요.'
+        // 2026-12-06 비교 말은 화면에 보이는 정수로 — 31% 와 33% 에 '보다 무거워'가 붙지 않게, 차이가 크면 '맞먹어'도 쓰지 않는다
+        : jae >= 30 && pf.help < 42 ? '돈 기운이 나를 돕는 힘(' + pc(pf.help) + ')' + (Math.round(jae) > Math.round(pf.help) ? '보다 무거워' : Math.round(pf.help) - Math.round(jae) <= 5 ? '과 맞먹어' : '에 비해 가볍지 않아') + ', 버는 과정의 피로가 지출로 새기 쉬운 구조예요.'
           : jae < 10 ? '돈 기운이 적은 편이라, 돈이 저절로 모이기보다 의식해서 붙잡아야 남는 구조예요.'
             : sik >= 10 && jae >= 10 ? '표현 기운에서 돈 기운으로 이어지는 길이 있어, 버는 길은 열려 있고 새는 곳은 주로 관리 쪽에 있어요.'
               : '돈 기운과 나를 돕는 힘이 비교적 고르게 맞서 있어, 새는 곳은 구조보다 습관 쪽에 있어요.';
@@ -119,6 +122,11 @@
       np: function (g) { return D.G[g] + '(' + pc(pf.G[i(g)]) + ')'; },   // 2026-11-23: 본문 비율 표기에서 명리 용어를 뺀다('돈을 다루는 힘(9%)')   // '나와 같은 편 기운(비겁 34%)' — 뒤 조사는 '기운' 받침 기준(은·이·과·을)
       domNP: D.G[pf.dom] + '(' + pc(pf.G[i(pf.dom)]) + ')', minNP: D.G[pf.min] + '(' + pc(pf.G[i(pf.min)]) + ')',
       tg: function (n) { return tg[n] || 0; }, tgp: function (n) { return pc(tg[n] || 0); },
+      // 2026-12-06 비율에 붙는 말은 공용 기준 하나(saju-data.js groupWord·groupRank): 'low'|'mid'|'high', '가장'은 실제 1등·꼴찌일 때만
+      lvl: function (g) { return lvlOf(pf.G[i(g)]); }, word: function (g) { return LVW[lvlOf(pf.G[i(g)])]; },
+      isMin: function (g) { return rankOf(pf.G, i(g)) === 'bottom'; }, isMax: function (g) { return rankOf(pf.G, i(g)) === 'top'; },
+      // 2026-12-06 돈 버는 방식 순위는 DeepWealth.modes 점수 하나로(재물 심화 '돈 버는 방식' 막대와 같은 값) — 높은 순 [{key,name,v}], 못 읽으면 null
+      modes: function () { var DW = R.DeepWealth, SD = R.SajuData; if (!DW || !DW.modes || !SD || !SD.build) return null; try { var sd = SD.build(c.ch, { now: c.now }); return DW.modes(DW.profile(sd), sd).map(function (m) { return { key: m.key, name: m.name, v: m.v }; }).sort(function (a, b) { return b.v - a.v; }); } catch (e) { return null; } },
       help: pf.help, helpP: pc(pf.help), str: strWord(pf.help, pf.zone), weak: pf.help < 42, strong: pf.help > 58,
       dom: pf.dom, min: pf.min, domName: gName(D, pf.dom), minName: gName(D, pf.min), domP: pc(pf.G[i(pf.dom)]), minP: pc(pf.G[i(pf.min)]),
       yong: pf.yongG, yongEl: pf.yong != null ? EL_PLAIN[pf.yong] : '', yongP: pc(pf.yongPct), yongName: pf.yongG ? D.G[pf.yongG] : '',   // 2026-11-23: '쇠의 성질(내 뜻을 지키는 힘(비겁))'처럼 괄호가 겹치지 않게 이름만
@@ -128,6 +136,10 @@
     };
   }
 
+  var SDX = function () { return R.SajuData && R.SajuData.groupLevel ? R.SajuData : null; };
+  var LVW = { high: '많은 편', mid: '알맞은 편', low: '적은 편' };
+  function lvlOf(v) { var S = SDX(); if (S) return S.groupLevel(v); var n = Math.round(v || 0); return n >= 25 ? 'high' : n >= 12 ? 'mid' : 'low'; }
+  function rankOf(G, k) { var S = SDX(); if (S) return S.groupRank(G, k); var n = function (j) { return Math.round(G[j] || 0); }, me = n(k), o = [0, 1, 2, 3, 4].filter(function (j) { return j !== k; }); return o.every(function (j) { return n(j) < me; }) ? 'top' : o.every(function (j) { return n(j) > me; }) ? 'bottom' : ''; }
   var GK = ['비겁', '식상', '재성', '관성', '인성'], ELK = ['목', '화', '토', '금', '수'];
   function vsSide(pf, ch, set) {
     var FB = R.FateBlocks; if (!FB || !FB.vsLean) return null;

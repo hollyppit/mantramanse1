@@ -21,7 +21,9 @@
   var T = {
     head: { career: '언제 무엇을 — 커리어 사건별 타이밍', love: '언제 무엇을 — 인연 사건별 타이밍', wealth: '언제 무엇을 — 재물 사건별 타이밍' },
     sub: '그해 들어오는 기운이 만드는 계기와, 위 그래프의 흐름 점수를 함께 봤어요. 둘이 겹치는 해가 실제로 움직이기 좋은 해예요. 계기는 그해 글자 속까지 모두 따져 본 것이라, 위 순위에 적은 이유와 말이 다를 수 있어요.',
-    tag: { go: '움직이기 좋은 해', prep: '알아보고 준비할 해', slow: '조건 확인 후 천천히', care: '조심할 해' },
+    tag: { go: '움직이기 좋은 해', mixed: '흐름은 좋고 결정은 천천히', prep: '알아보고 준비할 해', slow: '조건 확인 후 천천히', care: '조심할 해' },
+    mixedAgain: ['여기서도 순위는 높지만 전체 흐름이 무거운 해라, 결정은 서두르지 마세요.', '같은 이유로 기회는 살피되, 정하는 건 한 템포 늦추세요.'],
+    mixed: { career: '일 흐름은 위 순위 상위라 기회는 열려 있지만 그해 전체 흐름은 무거워서, 움직임은 열어 두되 결정은 조건을 확인한 뒤 천천히 하세요.', love: '인연 흐름은 위 순위 상위라 만남은 열려 있지만 그해 전체 흐름은 무거워서, 만남은 열되 결정은 천천히 하세요.', wealth: '재물 흐름은 위 순위 상위라 기회는 열려 있지만 그해 전체 흐름은 무거워서, 판은 열어 두되 큰 결정은 조건을 확인한 뒤 천천히 하세요.' },
     none: { career: '앞으로 10년 안에 이 일을 끌어당기는 해가 뚜렷하지 않아요. 날을 기다리기보다 준비가 된 때 스스로 정하는 쪽이 맞아요.',
       love: '앞으로 10년 안에 이 일을 끌어당기는 해가 뚜렷하지 않아요. 시기보다 내 생활 반경을 넓히는 쪽이 더 큰 차이를 만들어요.',
       wealth: '앞으로 10년 안에 이 일을 끌어당기는 해가 뚜렷하지 않아요. 해를 고르기보다 정해 둔 기준대로 꾸준히 가는 쪽이 맞아요.' },
@@ -52,7 +54,7 @@
       { id: 'start', name: '연애 시작·관계 정하기', sig: function (r) { return r.dhap && r.sp ? '인연 기운과 배우자 자리의 합이 겹침' : r.dhap ? '배우자 자리와 합' : r.sp && r.fit > 0 ? '인연의 기운이 받쳐 줌' : ''; },
         go: '마음이 있는 사람에게 먼저 다가가거나 관계의 이름을 정하기 좋은 해예요.', prep: '마음이 커져도 서두르기보다 서로의 속도를 확인하며 다져 가세요.' },
       { id: 'wed', name: '결혼 이야기', sig: function (r) { return r.sp && r.dhap ? '배우자 기운과 배우자 자리의 합이 겹침' : r.sp ? '배우자 기운이 들어옴' : r.dhap ? '배우자 자리와 합' : ''; },
-        rank: function (r) { return (r.sp ? 2 : 0) + (r.dhap ? 1.5 : 0) + r.fit / 100; }, n: 4,   // life-narrative spec.marriage(love_08)와 같은 식·같은 4개
+        rank: function (r) { return (r.sp ? 2 : 0) + (r.dhap ? 1.5 : 0) + r.fit / 100; }, rankBonus: 1.2, n: 4,   // life-narrative spec.marriage(love_08)와 같은 식(인연 순위 1~3위 +1.2)·같은 4개
         go: '결혼 이야기를 꺼내거나 집안 인사를 진행하기 좋은 해예요. 자세한 흐름은 ‘결혼운은 언제 강해질까?’ 장과 같아요.', prep: '이야기는 오가지만 흐름은 무거운 편이라, 날짜를 정하기보다 준비를 다지는 해로 쓰세요.' },
     ],
     wealth: [
@@ -99,19 +101,27 @@
     if (kid && topic !== 'career') return null;
     var rs = rows(M, ch, now), RF = R.ReadingFeature, rk = null;
     try { rk = RF && RF.rank ? RF.rank(M, ch, now, topic, 'year') : null; } catch (e) { rk = null; }
-    var flowRank = {}; (rk || []).forEach(function (r, i) { flowRank[r.y] = i; });
-    var goodFlow = function (r) { return flowRank[r.y] != null ? flowRank[r.y] < 4 && r.fit > -12 : r.fit >= 10; };
+    var flowRank = {}, flowV = {}; (rk || []).forEach(function (r, i) { flowRank[r.y] = i; flowV[r.y] = r.v; });
+    // 2026-12-06 등급은 그래프와 같은 함수(ReadingText.gradeOf): 순위 상위(1~4위)라도 그래프 등급이 '조심'이면 움직이기 좋은 해로 꼽지 않는다
+    var RT = R.ReadingText, gk = function (y) { var v = flowV[y]; return v == null ? null : RT && RT.gradeOf ? RT.gradeOf(topic, v).k : v >= 65 ? 'good' : v >= 45 ? 'ok' : 'care'; };
+    var topFlow = function (y) { return flowRank[y] != null && flowRank[y] < 4 && gk(y) !== 'care'; };
+    var goodFlow = function (r) { return flowRank[r.y] != null ? topFlow(r.y) && r.fit > -12 : r.fit >= 10; };
+    // 이 주제 흐름은 상위인데 그해 전체 흐름이 무거우면 '좋음'과 '무거움'을 따로 말하지 않고 한 칸(mixed)으로 합친다
+    var clsOf = function (r) { return goodFlow(r) ? 'go' : topFlow(r.y) && r.fit <= -12 ? 'mixed' : r.fit <= -12 ? 'slow' : 'prep'; };
     var events = EV[topic].filter(function (e) { return !(kid && e.kidSkip) && !(senior && e.seniorSkip); }).map(function (e) {
-      var hits = rs.map(function (r) { var w = e.sig(r); return w ? { y: r.y, gz: r.gz, why: w, fit: r.fit, cls: goodFlow(r) ? 'go' : r.fit <= -12 ? 'slow' : 'prep' } : null; }).filter(Boolean);
+      var hits = rs.map(function (r) { var w = e.sig(r); return w ? { y: r.y, gz: r.gz, why: w, fit: r.fit, cls: clsOf(r) } : null; }).filter(Boolean);
+      // 재물 '큰돈·기회'는 계기가 없어도 재물 순위 1·2위(조심 아님)인 해를 함께 올린다(순위 1위 해가 사건표에서 빠지지 않게)
+      if (e.id === 'big' && rk) rk.slice(0, 2).forEach(function (r) { if (topFlow(r.y) && !hits.some(function (h) { return h.y === r.y; })) { var row = rs.filter(function (q) { return q.y === r.y; })[0]; if (row) hits.push({ y: r.y, gz: row.gz, why: '재물 흐름 순위 ' + (flowRank[r.y] + 1) + '위', fit: row.fit, cls: clsOf(row), byRank: true }); } });
       // 움직이기 좋은 해 먼저, 같은 등급이면 흐름 순위·이른 해 순 — 최대 4개를 해 순서로
-      var ord = { go: 0, prep: 1, slow: 2 }, fr = function (y) { return flowRank[y] != null ? flowRank[y] : 99; };
-      var pick = e.rank ? hits.map(function (h) { return { h: h, s: e.rank(rs.filter(function (r) { return r.y === h.y; })[0]) }; }).sort(function (a, b) { return b.s - a.s; }).slice(0, e.n).map(function (x) { return x.h; }).sort(function (a, b) { return a.y - b.y; })
+      var ord = { go: 0, mixed: 1, prep: 2, slow: 3 }, fr = function (y) { return flowRank[y] != null ? flowRank[y] : 99; };
+      var pick = e.rank ? hits.map(function (h) { var row = rs.filter(function (r) { return r.y === h.y; })[0]; return { h: h, s: e.rank(row) + (e.rankBonus ? (fr(h.y) < 3 ? e.rankBonus : 0) : 0) }; }).sort(function (a, b) { return b.s - a.s; }).slice(0, e.n).map(function (x) { return x.h; }).sort(function (a, b) { return a.y - b.y; })
         : hits.slice().sort(function (a, b) { return (ord[a.cls] - ord[b.cls]) || (fr(a.y) - fr(b.y)) || (a.y - b.y); }).slice(0, 4).sort(function (a, b) { return a.y - b.y; });
       var name = kid && e.kidName ? e.kidName : senior && e.seniorName ? e.seniorName : e.name;
       return { id: e.id, name: name, years: pick, go: kid && e.kidGo ? e.kidGo : senior && e.seniorGo ? e.seniorGo : e.go, prep: kid && e.kidPrep ? e.kidPrep : senior && e.seniorPrep ? e.seniorPrep : e.prep };
     });
-    var goY = {}; events.forEach(function (e) { e.years.forEach(function (x) { if (x.cls === 'go') goY[x.y] = 1; }); });
-    var c = CARE[topic], careYears = rs.filter(function (r) { return c.pick(r) && !goY[r.y]; }).sort(function (a, b) { return a.fit - b.fit; }).slice(0, 2).sort(function (a, b) { return a.y - b.y; }).map(function (r) { return { y: r.y, gz: r.gz, why: c.why }; });
+    var goY = {}; events.forEach(function (e) { e.years.forEach(function (x) { if (x.cls === 'go' || x.cls === 'mixed') goY[x.y] = 1; }); });
+    // 조심할 해: 이 주제 순위 상위(1~4위)인 해는 빼고(다른 장의 '움직일 해'와 같은 해를 '조심할 해'로 부르지 않게), 순위가 있으면 그래프 등급이 '좋음'인 해도 뺀다
+    var c = CARE[topic], careYears = rs.filter(function (r) { return c.pick(r) && !goY[r.y] && !(flowRank[r.y] != null && flowRank[r.y] < 4) && gk(r.y) !== 'good'; }).sort(function (a, b) { return a.fit - b.fit; }).slice(0, 2).sort(function (a, b) { return a.y - b.y; }).map(function (r) { return { y: r.y, gz: r.gz, why: c.why }; });
     var months = [];
     try { months = (RF && RF.rank ? RF.rank(M, ch, now, topic, 'month') : []).slice(0, 3).map(function (r) { return { y: r.y, m: r.m, label: r.y + '년 ' + r.m + '월' }; }).sort(function (a, b) { return a.y * 12 + a.m - (b.y * 12 + b.m); }); } catch (e) { months = []; }
     return { version: VERSION, topic: topic, kid: kid, senior: senior, events: events, care: { name: kid && c.kidName ? c.kidName : c.name, years: careYears, text: kid && c.kidText ? c.kidText : senior && c.seniorText ? c.seniorText : c.text }, months: months, fit: fitLines(M, ch, topic, events, kid) };
@@ -140,15 +150,16 @@
   // ── 화면 ──
   var CSS = '.tev-ev{border:1px solid var(--line,rgba(0,0,0,.12));border-radius:12px;padding:10px 12px;margin:8px 0}.tev-ev h4{margin:0 0 6px;font-size:.95rem}' +
     '.tev-ys{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px;padding:0;list-style:none}.tev-ys li{border-radius:10px;padding:5px 9px;font-size:.82rem;line-height:1.4;background:rgba(127,127,127,.12)}' +
-    '.tev-ys li b{margin-right:4px}.tev-ys li small{display:block;opacity:.75}.tev-ys li.is-go{background:rgba(46,160,90,.16)}.tev-ys li.is-slow,.tev-ys li.is-care{background:rgba(220,80,60,.14)}' +
+    '.tev-ys li b{margin-right:4px}.tev-ys li small{display:block;opacity:.75}.tev-ys li.is-go{background:rgba(46,160,90,.16)}.tev-ys li.is-mixed{background:rgba(214,170,60,.18)}.tev-ys li.is-slow,.tev-ys li.is-care{background:rgba(220,80,60,.14)}' +
     '.tev-do{margin:4px 0 0;font-size:.88rem;line-height:1.6}.tev-fit{margin:4px 0 0;font-size:.84rem;opacity:.85}';
   function css() { return '<style>' + CSS + '</style>'; }   // 장마다 다시 그려지므로 블록에 함께 넣는다
   function html(o) {
     if (!o) return '';
     var yli = function (x, cls, tag) { return '<li class="is-' + cls + '"><b>' + x.y + '년</b><small>' + esc(tag + ' · ' + x.why) + '</small></li>'; };
-    var evs = o.events.map(function (e) {
-      var gos = e.years.filter(function (x) { return x.cls === 'go'; }), preps = e.years.filter(function (x) { return x.cls !== 'go'; });
-      var doTxt = !e.years.length ? T.none[o.topic] : (gos.length ? gos.map(function (x) { return x.y + '년'; }).join('·') + ' — ' + e.go : '') + (gos.length && preps.length ? ' ' : '') + (preps.length ? preps.map(function (x) { return x.y + '년'; }).join('·') + ' — ' + (preps.every(function (x) { return x.cls === 'slow'; }) ? '계기는 있지만 그해 전체 흐름은 무거운 편이라, 조건을 확인한 뒤 천천히 정하세요.' : e.prep) : '');
+    var mixN = 0, evs = o.events.map(function (e) {
+      var gos = e.years.filter(function (x) { return x.cls === 'go'; }), mixs = e.years.filter(function (x) { return x.cls === 'mixed'; }), preps = e.years.filter(function (x) { return x.cls !== 'go' && x.cls !== 'mixed'; });
+      var mixTxt = mixs.length ? mixs.map(function (x) { return x.y + '년'; }).join('·') + ' — ' + (mixN++ ? T.mixedAgain[(mixN - 2) % T.mixedAgain.length] : T.mixed[o.topic]) : '';   // 같은 장 안에서 같은 문장이 되풀이되지 않게 두 번째부터 짧게
+      var doTxt = !e.years.length ? T.none[o.topic] : (gos.length ? gos.map(function (x) { return x.y + '년'; }).join('·') + ' — ' + e.go : '') + (gos.length && mixTxt ? ' ' : '') + mixTxt + ((gos.length || mixTxt) && preps.length ? ' ' : '') + (preps.length ? preps.map(function (x) { return x.y + '년'; }).join('·') + ' — ' + (preps.every(function (x) { return x.cls === 'slow'; }) ? '계기는 있지만 그해 전체 흐름은 무거운 편이라, 조건을 확인한 뒤 천천히 정하세요.' : e.prep) : '');
       return '<div class="tev-ev"><h4>' + esc(e.name) + '</h4>' + (e.years.length ? '<ul class="tev-ys">' + e.years.map(function (x) { return yli(x, x.cls, T.tag[x.cls]); }).join('') + '</ul>' : '') +
         '<p class="tev-do">' + esc(doTxt) + '</p>' + (o.fit[e.id] ? '<p class="tev-fit">' + esc(o.fit[e.id]) + '</p>' : '') + '</div>';
     }).join('');

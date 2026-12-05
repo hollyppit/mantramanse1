@@ -75,27 +75,31 @@
   var YONG_LIFE = { 목: ['뻗어 나가고 새로 시작하는 힘', '새로운 것을 배우고, 계획을 세우고, 사람을 키우는 일'], 화: ['드러내고 표현하는 힘', '사람 앞에 나서서 말하고, 내 일을 알리고, 분위기를 띄우는 일'], 토: ['자리를 잡고 중심을 지키는 힘', '루틴과 약속을 꾸준히 지키고, 사람 사이를 이어 주는 일'], 금: ['정리하고 다듬는 힘', '불필요한 일을 끊고, 기준을 세우고, 마무리를 깔끔하게 하는 일'], 수: ['쉬고 생각하며 흐름을 읽는 힘', '충분히 쉬고, 정보를 모으고, 생각을 정리하는 일'] };
   var BAND_LIFE = { 신강: '센 편이에요. 스스로 밀고 가는 힘이 넉넉해요.', 신약: '여린 편이에요. 혼자보다 도움을 받을 때 더 잘 달려요.', 중화: '고른 편이에요. 한쪽으로 크게 쏠리지 않아요.' };
   var ROOT_LIFE = { '매우 강한 통근': '아주 깊어요', '강한 통근': '깊은 편이에요', '통근': '있는 편이에요', '약한 통근': '얕은 편이에요', '매우 약한 통근': '아주 얕아요', '무근': '거의 없이 떠 있는 편이에요' }; // 문장 끝 마침표는 쓰는 곳에서;
-  var PARTS = [['비겁', '엔진 출력', '내가 가진 힘·주관·버티는 힘', '내 고집과 경쟁심이 과열되기 쉬워요', '힘이 약해 큰 오르막에서 쉽게 지치고 남의 속도에 끌려가요'],
+  // 2026-12-06 비유는 하나씩 고정: 엔진=힘의 세기(나를 돕는 힘·강약), 연료=균형을 맞춰 주는 기운, 부품=다섯 기운 묶음.
+  //   같은 편 기운 부품을 '엔진 출력'으로 부르면 바로 아래 '엔진(내 힘의 크기)'과 숫자가 달라 보여서 '운전대 쥔 손'으로, 돈 부품은 '연료통' 대신 '짐칸'으로
+  var PARTS = [['비겁', '운전대 쥔 손', '내가 가진 힘·주관·버티는 힘', '내 고집과 경쟁심이 과열되기 쉬워요', '힘이 약해 큰 오르막에서 쉽게 지치고 남의 속도에 끌려가요'],
     ['식상', '액셀·핸들', '표현·재주·움직임, 차를 몰고 나가는 감각', '말과 행동이 앞서 과속·급핸들이 잦아요', '표현이 서툴러 속도를 못 내고 마음만 답답해요'],
-    ['재성', '트렁크·연료통', '돈·성과·현실 감각, 실어 나르는 것', '욕심이 많아 짐을 너무 싣고 연료를 쏟기 쉬워요', '싣는 짐(수입·성과)이 적어 늘 빠듯하게 느껴요'],
+    ['재성', '트렁크·짐칸', '돈·성과·현실 감각, 실어 나르는 것', '욕심이 많아 짐을 너무 싣고 연료를 쏟기 쉬워요', '싣는 짐(수입·성과)이 적어 늘 빠듯하게 느껴요'],
     ['관성', '브레이크·안전장치', '책임·규칙·통제, 나를 멈추게 하는 힘', '브레이크가 너무 세서 늘 눌려 있고 스트레스가 쌓여요', '브레이크가 약해 제동이 늦고, 규칙이나 조직이 답답하게 느껴져요'],
     ['인성', '내비게이션·정비소', '배움·보호·방향, 길을 알려 주고 고쳐 주는 것', '생각과 점검이 길어 출발이 늦어져요', '길 안내와 정비가 약해 혼자 헤매다 지쳐요']];
   SECTIONS.deep_car = function (H) {
     var sd = H.sd, st = sd.dayMaster.stem, car = CAR[st] || CAR.갑, g = sd.groups, strong = sd.strength.band, el = sd.dayMaster.el, yong = sd.usefulElements && sd.usefulElements.yong;
     var trim={비겁:'내 힘으로 달리는 사양',식상:'재주로 달리는 사양',재성:'짐을 넉넉히 싣는 사양',관성:'안전장치가 단단한 사양',인성:'내비게이션이 좋은 사양'}[sd.dominantGroup] || '고루 갖춘 사양',variant=car[0]+' · '+trim;
-    var out = [], lv = function (v) { return v >= 25 ? '높음' : v >= 12 ? '보통' : '낮음'; };
+    // 2026-12-06 높음·보통·낮음 경계는 공용 기준(saju-data.js groupLevel — 화면 정수로 25%·12%) 하나로
+    var GL = function (v) { var X = R.SajuData; if (X && X.groupLevel) return X.groupLevel(v); var n = Math.round(v || 0); return n >= 25 ? 'high' : n >= 12 ? 'mid' : 'low'; };
+    var out = [], lv = function (v) { return { high: '높음', mid: '보통', low: '낮음' }[GL(v)]; };
     // 2026-12-05 본문은 생활 말, 일간·십성·강약·용신·운 이름은 장면마다 '명리 근거 보기' 접기 하나에
     out.push(scene(sec('dp-hero', cap('MY CAR · 내 사주를 자동차에 비유하면') + fig(H, 'car:' + st, 'car', car[0], '') + '<h3 class="dp-h">' + esc(nz(H) + ' ' + variant + '이에요') + '</h3><p class="lead">' + esc(car[1]) + '</p>' +
       '<p class="dp-note">태어난 날의 기운이 <b>' + esc(STEM_IMG[st] || '') + '</b> 같은 성질이라, 그 성질을 자동차로 옮겨 봤어요. 좋고 나쁨이 아니라 "어떤 차인지"를 알면 운전이 쉬워져요.</p>' +
       basis('일간 <b>' + esc(st + '(' + (sd.dayMaster.hanja || '') + EL_HJ[el] + ')') + '</b> — 태어난 날의 천간을 나 자신으로 보고, 그 오행 성질을 차종에 빗댔어요.'))));
     out.push(scene(sec('',cap('차체와 구동')+'<div class="dp-grid2"><div class="dp-card"><h4>기본 구조</h4><p>'+esc(trim)+'</p><p>같은 차종이라도 어떤 부품이 크고 작은지, 어떤 조건에서 달리는지는 사람마다 달라요.</p></div><div class="dp-card"><h4>힘의 세기와 버티는 바탕</h4><p>'+esc(BAND_LIFE[strong]?'힘의 세기는 '+BAND_LIFE[strong]:'힘의 세기: '+strong+'.')+'<br>'+esc(sd.roots&&ROOT_LIFE[sd.roots.level]?'버티는 바탕은 '+ROOT_LIFE[sd.roots.level]+'.':'버티는 바탕: '+(sd.roots?sd.roots.level:'자료가 부족해요')+'.')+'</p><p>힘의 세기는 나를 받쳐 주는 기운이 얼마나 많은지, 버티는 바탕은 그 힘이 땅에 얼마나 단단히 뿌리내렸는지를 따로 본 거예요. 체력·운전 실력·성공 가능성을 매기는 값은 아니에요.</p></div></div>'+
       basis(esc('일주 '+sd.dayPillar.ko+' · 일간 강약 '+strong+' · 통근 '+(sd.roots?sd.roots.level:'자료 없음'))+' — 힘의 세기(강약)와 뿌리(통근)는 서로 다른 기준이에요. 강약은 나를 돕는 기운의 양, 통근은 지지에 같은 기운의 뿌리가 있는지를 봐요.'))));
-    var pb = PARTS.map(function (p) { var v = g[p[0]] || 0; return '<div class="dp-part"><div class="dp-ph1"><b>' + esc(p[1]) + '</b><small>' + esc(p[2]) + '</small></div>' + bar(lv(v), v * 2, { text: Math.round(v) + '%', color: v >= 25 ? '#D9694F' : v < 12 ? '#6B7A99' : '' }) + (v >= 25 || v < 12 ? '<p>' + esc(v >= 25 ? p[3] : p[4]) + '</p>' : '') + '</div>'; }).join('');   // 보통 항목엔 반복 면책 문장을 붙이지 않는다(2026-11-06)
+    var pb = PARTS.map(function (p) { var v = g[p[0]] || 0; return '<div class="dp-part"><div class="dp-ph1"><b>' + esc(p[1]) + '</b><small>' + esc(p[2]) + '</small></div>' + bar(lv(v), v * 2, { text: Math.round(v) + '%', color: GL(v) === 'high' ? '#D9694F' : GL(v) === 'low' ? '#6B7A99' : '' }) + (GL(v) !== 'mid' ? '<p>' + esc(GL(v) === 'high' ? p[3] : p[4]) + '</p>' : '') + '</div>'; }).join('');   // 보통 항목엔 반복 면책 문장을 붙이지 않는다(2026-11-06)
     out.push(scene(sec('', cap('차량 사양 · 부품별 점검') + '<p class="dp-lead2">같은 차종이라도 부품 상태는 사람마다 달라요. 아래 막대가 길수록 그 부품이 <b>강하게</b> 달려 있다는 뜻이에요.</p><div class="dp-parts">' + pb + '</div>' +
       basis(esc(PARTS.map(function (p) { return p[1] + '=' + p[0] + ' ' + Math.round(g[p[0]] || 0) + '%'; }).join(' · ')) + ' — 십성 다섯 갈래의 비중이에요. 비겁은 나와 같은 기운, 식상은 내가 내보내는 기운, 재성은 내가 다루는 기운, 관성은 나를 다스리는 기운, 인성은 나를 돕는 기운이에요. 25% 이상이면 높음, 12% 미만이면 낮음으로 봐요.'))));
     var eng = strong === '신강' ? '내 편이 되어 주는 힘이 많아 스스로 밀고 가는 차예요. 그래서 중요한 건 그 힘을 어디에 쓸지 정하는 거예요. 체력이나 성공 능력이 크다는 뜻은 아니에요.' : strong === '신약' ? '나를 받쳐 주는 힘보다 밖으로 쓰고 감당할 일이 많은 차예요. 도움받을 곳과 맡을 책임을 먼저 나눠 두면 훨씬 편하게 달려요. 체력이나 의지가 약하다는 뜻은 아니에요.' : '나를 받쳐 주는 힘과 밖으로 쓰는 힘이 크게 쏠리지 않은 차예요. 실제로 감당할 일의 양은 상황과 준비에 따라 달라져요.';
     var YL = yong && YONG_LIFE[yong];
-    out.push(scene(sec('', cap('엔진 · 연료 · 정비') + '<div class="dp-grid2"><div class="dp-card"><h4>엔진 (내 힘의 크기)</h4><p>' + esc(eng) + '</p></div><div class="dp-card"><h4>잘 맞는 연료</h4><p>' + (YL ? '이 차는 <b>' + esc(YL[0]) + '</b>이 채워질 때 균형이 잡혀요. 특정한 색의 옷이나 물건을 더하기보다, ' + esc(YL[1]) + '에 힘을 실어 보세요.' : '어느 한 기운을 콕 집어 채우라고 할 만큼 근거가 뚜렷하지 않아요. 그래서 무엇을 더하거나 빼라는 처방은 하지 않아요.') + '</p></div></div>' +
+    out.push(scene(sec('', cap('엔진 · 연료 · 정비') + '<div class="dp-grid2"><div class="dp-card"><h4>엔진 출력 (내 힘의 크기)</h4><p>' + esc(eng) + '</p></div><div class="dp-card"><h4>잘 맞는 연료</h4><p>' + (YL ? '이 차는 <b>' + esc(YL[0]) + '</b>이 채워질 때 균형이 잡혀요. 특정한 색의 옷이나 물건을 더하기보다, ' + esc(YL[1]) + '에 힘을 실어 보세요.' : '어느 한 기운을 콕 집어 채우라고 할 만큼 근거가 뚜렷하지 않아요. 그래서 무엇을 더하거나 빼라는 처방은 하지 않아요.') + '</p></div></div>' +
       '<div class="dp-pc"><div class="dp-pro"><h4>장점</h4><ul>' + carPros(H, car).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div><div class="dp-con"><h4>단점 · 정비 포인트</h4><ul>' + carCons(H, car).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div></div>' +
       basis(esc('일간 강약 ' + strong + ' · ' + (yong ? '용신 ' + yong + '(' + EL_HJ[yong] + ')' : '용신 미확정') + ' · 원국 충·형 ' + (sd.clashes || []).length + '개') + ' — 엔진은 일간의 강약, 연료는 균형을 맞춰 주는 오행(용신)을 빗댄 거예요.'))));
     var road = sd.currentDaewoon, se = sd.sewoon, mo = sd.monthlyLuck && sd.monthlyLuck[0], day=null;
@@ -129,7 +133,7 @@
   }
   function carCons(H, car) {
     var sd = H.sd, a = [], g = sd.groups; a.push((CAR_PC[sd.dayMaster.stem] || CAR_PC.갑)[1]);
-    if (g.관성 >= 30) a.push('브레이크가 지나치게 세서 늘 눌려 있는 느낌이라, 스트레스가 쌓이기 쉬워요.'); if (g.비겁 >= 30) a.push('엔진 과열(고집·경쟁심) 때문에 주변과 부딪히기 쉬워요.'); if (g.식상 >= 30) a.push('말과 행동이 앞서 실수를 만들 수 있어요.');
+    if (g.관성 >= 30) a.push('브레이크가 지나치게 세서 늘 눌려 있는 느낌이라, 스트레스가 쌓이기 쉬워요.'); if (g.비겁 >= 30) a.push('운전대를 너무 꽉 쥐어(고집·경쟁심) 주변과 부딪히기 쉬워요.'); if (g.식상 >= 30) a.push('말과 행동이 앞서 실수를 만들 수 있어요.');
     if (g.재성 < 10) a.push('트렁크가 작아 돈과 성과를 쌓아 두기 어려워요. 따로 모으는 습관이 필요해요.'); if (g.인성 < 10) a.push('내비게이션이 약해 혼자 결정하다 길을 헤맬 수 있어요.');
     if ((sd.clashes || []).length >= 3) a.push('타고난 글자끼리 서로 흔드는 자리가 ' + sd.clashes.length + '곳이라, 차체가 덜컹이듯 상황이 자주 바뀌고 마음도 잘 흔들려요.');
     // 신약일 때의 '도움·책임 나누기'는 바로 위 엔진 칸과 장점에서 이미 말해서 단점 목록에서는 뺀다(2026-12-05)

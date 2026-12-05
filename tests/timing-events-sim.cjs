@@ -31,9 +31,9 @@ for (let i = 0; i < N; i++) {
     o.events.forEach(e => {
       e.years.forEach(x => {
         assert.ok(x.y >= 2026 && x.y <= 2035 && x.why, '해 범위·이유');
-        const r = byY[x.y], def = TE.EV[topic].find(d => d.id === e.id); assert.equal(def.sig(r), x.why, '계기 = 엔진 값');
+        const r = byY[x.y], def = TE.EV[topic].find(d => d.id === e.id); if (x.byRank) assert.ok(topic === 'wealth' && e.id === 'big' && fr[x.y] < 2, '순위로 더한 해 = 재물 순위 1·2위'); else assert.equal(def.sig(r), x.why, '계기 = 엔진 값');
         if (x.cls === 'go') assert.ok(fr[x.y] < 4 && r.fit > -12, '움직이기 좋은 해 = 그래프 상위 4·흐름 무겁지 않음');
-        else if (x.cls === 'slow') assert.ok(r.fit <= -12); else assert.ok(!(fr[x.y] < 4 && r.fit > -12));
+        else if (x.cls === 'slow') assert.ok(r.fit <= -12); else if (x.cls === 'mixed') assert.ok(fr[x.y] < 4 && r.fit <= -12, '흐름 상위·전체 무거움 = 한 칸'); else assert.ok(!(fr[x.y] < 4 && r.fit > -12 && globalThis.ReportV2.ReadingText.gradeOf(topic, rk[fr[x.y]].v).k !== 'care'));
       });
       const k = topic + ':' + e.id; cnt.has[k] = (cnt.has[k] || 0) + (e.years.length ? 1 : 0); cnt.go[k] = (cnt.go[k] || 0) + (e.years.some(x => x.cls === 'go') ? 1 : 0);
       cnt.yrs[k] = cnt.yrs[k] || {}; cnt.yrs[k][e.years.map(x => x.y).join(',')] = 1; if (o.fit[e.id]) cnt.fit[k] = (cnt.fit[k] || 0) + 1;

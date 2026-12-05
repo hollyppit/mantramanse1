@@ -28,9 +28,10 @@ births.forEach(b=>{
    ok(!/undefined|NaN|\[object|null/.test(txt),tag+' '+id+' 에 undefined/NaN');
    ok(txt.length>50,tag+' '+id+' 너무 짧음');
    ok(!/class="scene rv dp/.test(all),tag+' '+id+' 바깥 scene 래퍼 남음');
-   if(withImg&&/self_(26|27|29|31|34)$/.test(id)&&!(/self_34$/.test(id)&&b[3]==null))ok(/<img /.test(all),tag+' '+id+' 이미지 자산이 있는데 <img> 없음');
+   // 2026-12-06 self_31 은 핵심 성향 문단의 그릇 비유와 겹치지 않게 심화 그릇 그림(대표 이미지)을 붙이지 않는다
+   if(withImg&&/self_(26|27|29|34)$/.test(id)&&!(/self_34$/.test(id)&&b[3]==null))ok(/<img /.test(all),tag+' '+id+' 이미지 자산이 있는데 <img> 없음');
    if(!withImg)ok(!/<img /.test(all),tag+' '+id+' 자산이 없는데 <img>');
-   if(/self_(29|31|34|36)$/.test(id))ok(o.lead&&o.rest,tag+' '+id+' 대표 이미지(lead)와 본문(rest)이 나뉘어야 함');
+   if(/self_(29|34|36)$/.test(id))ok(o.lead&&o.rest,tag+' '+id+' 대표 이미지(lead)와 본문(rest)이 나뉘어야 함');
    else ok(!o.lead&&o.rest,tag+' '+id+' lead 가 없어야 함');
   });
  });
@@ -70,7 +71,8 @@ births.forEach(b=>{
 }
 // 순위·순서 블록(MantraFeatureData): 형식·점수·근거, 그리고 사주마다 순서가 달라지는지
 {
- const DATA=globalThis.MantraFeatureData,keys=Object.keys(DATA),KEY=/^(b:(신강|신약|중화)|t:(비겁|식상|재성|관성|인성)|l:(비겁|식상|재성|관성|인성)|e:(목|화|토|금|수|[갑을병정무기경신임계])|g:[MF])$/;
+ const DATA=globalThis.MantraFeatureData,keys=Object.keys(DATA),KEY=/^(b:(신강|신약|중화)|t:(비겁|식상|재성|관성|인성)|l:(비겁|식상|재성|관성|인성)|e:(목|화|토|금|수|[갑을병정무기경신임계])|g:[MF]|y:(목|화|토|금|수)|k:(목|화|토|금|수)|s:(비겁|식상|재성|관성|인성))$/;   // 2026-12-06 y:필요한 오행 · k:부담 오행 · s:15% 미만 십성군. 깎는 점수는 w 가 아니라 p 에
+  keys.forEach(k=>(DATA[k].items||[]).forEach(it=>(it.p||[]).forEach(p=>{ok(KEY.test(p[0]),k+' 감점 특징키 '+p[0]);ok(p[1]>0&&p[1]<=15,k+' 감점');})));
  ok(keys.length===32,'순위 문안 장 수 32: '+keys.length);
  keys.forEach(k=>{const d=DATA[k];ok(d.title&&d.lead&&(d.mode==='rank'||d.mode==='steps'),k+' 제목·머리글·모드');ok(d.items.length>=4&&d.items.length<=5,k+' 항목 수 '+d.items.length);
   d.items.forEach(it=>{ok(it.n&&it.d&&it.t,k+' 항목 필드');ok(/(요|다).$/.test(it.d)&&/(요|다).$/.test(it.t),k+' 끝맺음: '+it.n);(it.w||[]).forEach(w=>{ok(KEY.test(w[0]),k+' 특징키 '+w[0]);ok(w[1]>0&&w[1]<=15,k+' 가산점');ok(/(서요|지만|서)$/.test(w[2]),k+' 근거 끝맺음: '+w[2]);});});});

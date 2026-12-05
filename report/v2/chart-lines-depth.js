@@ -106,8 +106,13 @@ function depthParts(kind,name,sd){
  var nm=name==='연살'?'도화살':name;   /* 2026-11-24: 한 장에 별이 여럿이면 '이 별은 …' 문장이 똑같이 반복돼 이름을 넣는다 */
  if(kind==='star'||kind==='s12'){var p=where(kind,name,sd||{});if(p)place=nm+josa(nm,'은','는')+' 내 사주의 '+PLACE[p]+'에 있어요. '+row[IDX[p]];}
  else if(kind==='rel'){var ms=relMembers(name,sd||{});place=ms.length?nm+josa(nm,'은','는')+' 내 사주의 '+ms.map(function(m){return PLACE[m];}).join('와 ')+'를 잇고 있어요. '+row[1]:row[1];}
- else if(kind==='tg'){var v=Number(((sd||{}).tenGods||{})[name]);if(isFinite(v)&&v>0)place='내 사주에서 이 힘은 전체의 약 '+Math.round(v)+'%예요.';}
+ else if(kind==='tg'){var v=tgShow(name,sd);if(isFinite(v)&&v>0)place='내 사주에서 이 힘은 전체의 약 '+Math.round(v)+'%예요.'+notTop(name,sd);}
  return {def:row[0],place:place};}
+// 2026-12-06 '…힘이 두드러져요' 뒤에 붙는 비율이 사주에서 가장 큰 힘이 아니면 그렇다고 밝힌다(24%를 두드러진다면서 같은 장에 42% 힘이 따로 나오던 엇갈림)
+var TG_GRP={비견:'비겁',겁재:'비겁',식신:'식상',상관:'식상',편재:'재성',정재:'재성',편관:'관성',정관:'관성',편인:'인성',정인:'인성'};
+// 세부 성향 비율은 묶음 값 안에서 나눈 값으로 보인다(deep-wealth·타고난 강점 블록과 같은 숫자)
+function tgShow(name,sd){var tg=(sd||{}).tenGods||{},g=TG_GRP[name],gv=Number(((sd||{}).groups||{})[g]),raw=0;Object.keys(TG_GRP).forEach(function(t){if(TG_GRP[t]===g)raw+=Number(tg[t])||0;});var v=Number(tg[name]);return isFinite(gv)&&raw>0&&isFinite(v)?v*gv/raw:v;}
+function notTop(name,sd){var tg=(sd||{}).tenGods||{},gr=(sd||{}).groups||{},v=tgShow(name,sd)||0,mx=0;Object.keys(tg).forEach(function(k){var x=tgShow(k,sd)||0;if(x>mx)mx=x;});Object.keys(gr).forEach(function(k){var x=Number(gr[k])||0;if(k!==TG_GRP[name]&&x>mx)mx=x;});return mx>v+3?' 가장 큰 힘은 아니지만 여러 힘 가운데 눈에 띄는 편이에요.':'';}
 function depth(kind,name,sd){
  var row=(D[kind]||{})[name];if(!row)return '';
  var out=[row[0]],n=name==='연살'?'도화살':name;
@@ -119,8 +124,8 @@ function depth(kind,name,sd){
   if(ms.length)out.push('내 사주에서는 '+ms.map(function(m){return AREA[m];}).join(' 영역과 ')+' 영역 사이에 걸려 있어요. '+row[1]);
   else out.push(row[1]);
  }else if(kind==='tg'){
-  var v=Number(((sd||{}).tenGods||{})[name]);
-  if(isFinite(v)&&v>0)out.push('내 사주에서는 이 힘이 전체의 약 '+Math.round(v)+'%를 차지해요.');
+  var v=tgShow(name,sd);
+  if(isFinite(v)&&v>0)out.push('내 사주에서는 이 힘이 전체의 약 '+Math.round(v)+'%를 차지해요.'+notTop(name,sd));
  }
  return out.join(' ');
 }

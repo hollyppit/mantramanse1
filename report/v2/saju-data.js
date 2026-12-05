@@ -226,6 +226,21 @@
     });
   }
 
+  // 2026-12-06 기운 묶음(십성군) % 를 화면에 쓸 때의 한 기준 — 모든 장이 같은 값·같은 반올림·같은 말을 쓰게 한다.
+  //   값: sd.groups(엔진 weights.groups 를 소수 한 자리로) → 정수 반올림. 원값(ch.weights.groups)을 받아도 같은 정수가 나온다.
+  //   말: 25% 이상 '많은 편', 12% 이상 '알맞은 편', 그 아래 '적은 편'(자동차 부품 막대와 같은 경계).
+  //   '가장 큰/가장 작은'은 정수로 따져 혼자 1등·꼴찌일 때만.
+  function groupPct(v) { return Math.round(round1(+v || 0)); }
+  function groupLevel(v) { var n = groupPct(v); return n >= 25 ? 'high' : n >= 12 ? 'mid' : 'low'; }
+  var LEVEL_WORD = { high: '많은 편', mid: '알맞은 편', low: '적은 편' };
+  function groupWord(v) { return LEVEL_WORD[groupLevel(v)]; }
+  // groups: {비겁:..} 또는 [5개] · key: 이름 또는 번호 → 'top' | 'bottom' | ''
+  function groupRank(groups, key) {
+    var keys = Array.isArray(groups) ? [0, 1, 2, 3, 4] : GROUPS, n = function (k) { return groupPct(groups[k]); }, me = n(key);
+    var hi = keys.every(function (k) { return k === key || n(k) < me; }), lo = keys.every(function (k) { return k === key || n(k) > me; });
+    return hi ? 'top' : lo ? 'bottom' : '';
+  }
+
   root.ReportV2 = root.ReportV2 || {};
-  root.ReportV2.SajuData = { build: build, annualPeriods: annualPeriods, seasonOf: seasonOf, SEASONS: SEASONS, GROUPS: GROUPS, ELK: ELK };
+  root.ReportV2.SajuData = { build: build, annualPeriods: annualPeriods, seasonOf: seasonOf, SEASONS: SEASONS, GROUPS: GROUPS, ELK: ELK, groupPct: groupPct, groupLevel: groupLevel, groupWord: groupWord, groupRank: groupRank };
 })(typeof window !== 'undefined' ? window : globalThis);

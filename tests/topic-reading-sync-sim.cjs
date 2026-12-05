@@ -24,7 +24,8 @@ for (let i = 0; i < N; i++) {
   const yrs = R.FateBlocks.render({ custom: 'fx:years', topic: 'wealth' }, { sd, M, ch }, 'timeline_wealth_06');
   if (yrs) yrsN++;
   if (yrs) { sd.annualLuck.forEach(a => assert.ok(yrs.includes(a.ganzhi), 'fx:years 가 엔진 세운 간지를 씀 ' + a.ganzhi));
-    sd.annualLuck.forEach(a => { const cls = a.fit >= 18 ? 'is-good' : a.fit <= -12 ? 'is-bad' : 'is-mid'; assert.ok(new RegExp('class="' + cls + '"><b>' + a.year + '<').test(yrs), a.year + ' 칸 색 = 흐름 점수'); }); }
+    // 2026-12-06 재물·커리어·인연은 칸 색이 같은 장 그래프·순위 등급(ReadingText.gradeOf)을 따른다 — 엔진 흐름 점수 색 검사는 순위가 없을 때만
+    if (!/그래프·순위와 같은 값/.test(yrs)) sd.annualLuck.forEach(a => { const cls = a.fit >= 18 ? 'is-good' : a.fit <= -12 ? 'is-bad' : 'is-mid'; assert.ok(new RegExp('class="' + cls + '"><b>' + a.year + '<').test(yrs), a.year + ' 칸 색 = 흐름 점수'); }); }
   // ③ 재물 장 뿌리: 지장간에만 재성 오행이 있어도 통근
   const jaeEl = sd.groupEl && sd.groupEl.재성, inHidden = ['year', 'month', 'day', 'hour'].some(k => sd.pillars[k] && (sd.pillars[k].hidden || []).some(h => STEM_EL[h.stem] === jaeEl));
   const mainOnly = ['year', 'month', 'day', 'hour'].some(k => sd.pillars[k] && STEM_EL[(sd.pillars[k].hidden || []).slice(-1)[0]?.stem] === jaeEl);

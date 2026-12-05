@@ -71,7 +71,11 @@
     var vs = (VAULT[el] || []).filter(function (b) { return br.indexOf(b) >= 0; }), open = vs.filter(function (b) { return br.indexOf(CLASH[b]) >= 0; });
     var n = function (k) { return tg[k] || 0; };
     var B0 = n('비견') + n('겁재'), leak = Math.max(4, Math.min(100, B0 * 1.4 + n('겁재') * 1.2)), roles = sd.usefulElements && sd.usefulElements.roles;
-    return { leak: leak, C: n('정재') + n('편재'), B: B0, O: n('식신') + n('상관'), K: n('편관') + n('정관'), I: n('편인') + n('정인'), pj: n('정재'), pp: n('편재'), gj: n('겁재'), bg: n('비견'), sin: n('식신'), sang: n('상관'), jg: n('정관'), pg: n('편관'),
+    // 2026-12-06 화면에 보이는 비율(d)은 다섯 묶음 값(sd.groups) 안에서 나눈 값으로: 세부 값(tgPct)은 일간을 뺀 분모라
+    // '크게 굴리는 돈 13% + 꾸준히 버는 돈 22%'가 '돈을 다루는 힘 31%'보다 커지던 문제. 점수 계산은 원값(p.*) 그대로.
+    var G = sd.groups || {}, GM = { B: ['비겁', '비견', '겁재'], O: ['식상', '식신', '상관'], C: ['재성', '정재', '편재'], K: ['관성', '정관', '편관'], I: ['인성', '정인', '편인'] }, FLD = { 비견: 'bg', 겁재: 'gj', 식신: 'sin', 상관: 'sang', 정재: 'pj', 편재: 'pp', 정관: 'jg', 편관: 'pg' }, d = { earth: (sd.fiveElements || {}).토 || 0 };
+    Object.keys(GM).forEach(function (k) { var g = GM[k], raw = n(g[1]) + n(g[2]), gv = +G[g[0]], f = isFinite(gv) && gv >= 0 && raw > 0 ? gv / raw : 1; d[k] = isFinite(gv) && gv >= 0 ? gv : raw; [g[1], g[2]].forEach(function (t) { if (FLD[t]) d[FLD[t]] = n(t) * f; }); });
+    return { d: d, leak: leak, C: n('정재') + n('편재'), B: B0, O: n('식신') + n('상관'), K: n('편관') + n('정관'), I: n('편인') + n('정인'), pj: n('정재'), pp: n('편재'), gj: n('겁재'), bg: n('비견'), sin: n('식신'), sang: n('상관'), jg: n('정관'), pg: n('편관'),
       band: sd.strength && sd.strength.band, el: el, role: (roles && el && roles[el]) || '', rooted: rootedIn(sd, el, br), vault: vs, open: open, clashN: (sd.clashes || []).length, earth: (sd.fiveElements || {}).토 || 0 };
   }
   // 재성의 뿌리(통근): 엔진 지장간(sd.pillars[k].hidden — 일반 지장간 기준) 안에 재성 오행이 있는지. 옛 데이터(hidden 없음)면 지지 본기로 대신 본다(2026-11-20)
@@ -95,13 +99,13 @@
     var a = [];
     if (p.vault.length) a.push(p.open.length ? '사주에 돈을 묶어 두는 자리는 있는데, 그 자리를 흔드는 글자도 함께 있어요. 모아 둔 돈이 한꺼번에 크게 움직이는 해(큰 지출·변동)가 올 수 있으니, 비상금을 미리 따로 떼어 두세요.' : '사주에 돈을 묶어 두는 자리가 있어요. 쓰기보다 쌓아 두는 쪽이라, 한번 모은 돈은 뚜껑을 덮어 두듯 잘 지켜요.');
     else a.push('돈이 저절로 쌓이는 자리는 따로 없어요. 그래서 손대지 않는 통장을 하나 정해 두는 것처럼, 저절로 모이게 하는 장치가 도움이 돼요.');
-    a.push(p.leak >= 68 ? '사람들과 어울리고 겨루는 기운이 ' + rd(p.B) + '%로 많은 편이에요. 사람·경쟁·체면 때문에 돈이 새기 쉬우니, 새는 틈부터 막는 게 1순위예요.' : p.leak >= 45 ? '사람들과 어울리고 겨루는 기운이 ' + rd(p.B) + '%라 가끔 새는 곳이 있어요. 빌려주는 돈·모임 비용에 한도를 정해 두세요.' : '사람들과 어울리고 겨루는 기운이 ' + rd(p.B) + '%로 적어서, 사람·경쟁 때문에 새는 돈은 많지 않아요. 돈이 잘 안 남는다면 새는 길은 고정비나 해야 할 의무 지출 쪽에 있을 수 있어요.');
+    a.push(p.leak >= 68 ? '사람들과 어울리고 겨루는 기운이 ' + rd(p.d.B) + '%로 많은 편이에요. 사람·경쟁·체면 때문에 돈이 새기 쉬우니, 새는 틈부터 막는 게 1순위예요.' : p.leak >= 45 ? '사람들과 어울리고 겨루는 기운이 ' + rd(p.d.B) + '%라 가끔 새는 곳이 있어요. 빌려주는 돈·모임 비용에 한도를 정해 두세요.' : '사람들과 어울리고 겨루는 기운이 ' + rd(p.d.B) + '%라, 사람·경쟁 때문에 새는 돈은 많지 않은 편이에요. 돈이 잘 안 남는다면 새는 길은 고정비나 해야 할 의무 지출 쪽에 있을 수 있어요.');
     return a;
   }
   function storageWhy(p) {
     var v = p.vault.map(function (b) { return HJ[b]; }).join('·');
     return (p.vault.length ? '재성의 창고(재고) ' + v + ' 있음' + (p.open.length ? ' — 충으로 창고가 열림(개고), 모아 둔 돈이 크게 움직이는 해 대비' : ' — 쌓아 두는 성향') : '재성의 창고(재고) 없음') +
-      ' · 비겁 ' + rd(p.B) + '%(겁재 ' + rd(p.gj) + '%)' + (p.leak >= 68 ? ' — 겁재탈재(劫財奪財) 경향' : '');
+      ' · 비겁 ' + rd(p.d.B) + '%(겁재 ' + rd(p.d.gj) + '%)' + (p.leak >= 68 ? ' — 겁재탈재(劫財奪財) 경향' : '');
   }
   // 그릇 사양 (0~100)
   function gauges(p) {
@@ -123,12 +127,12 @@
   function modes(p, sd) {
     var f = function (v) { return Math.round(clamp(v, 8, 96)); }, st = p.band === '신강' ? 1 : p.band === '신약' ? -1 : 0.4, ra = /용신|희신/.test(p.role) ? 6 : /기신|구신/.test(p.role) ? -8 : 0;
     return [
-      { key: 'job', name: '직장 월급', sub: '정한 날 꼬박꼬박 받는 돈', v: f(20 + p.jg * 1.6 + p.pj * 1.2 + p.I * 0.5 + p.K * 0.3 - p.pp * 0.6 - p.sang * 0.6), why: pcts([['정해진 자리에서 책임을 다하는 힘', p.jg], ['꾸준히 모으는 힘', p.pj], ['배우고 도움받는 힘', p.I]]) + '이 받쳐 주면 조직에서 받는 월급과 직책으로 차곡차곡 쌓여요.', warn: '정해진 틀이 답답하게 느껴지면 월급 생활을 오래 버티기 어려워요.', term: '정관 ' + rd(p.jg) + '% · 정재 ' + rd(p.pj) + '% · 인성 ' + rd(p.I) + '%' },
-      { key: 'biz', name: '사업·자영업', sub: '내 이름으로 판을 벌여 버는 돈', v: f(15 + p.pp * 1.5 + p.O * 0.9 + st * 14 + p.B * 0.3 - p.jg * 0.5 + ra), why: '크게 벌이는 힘(' + rd(p.pp) + '%)과 재주를 꺼내는 힘(' + rd(p.O) + '%)에 ' + (p.band === '신강' ? '센 편인 내 힘' : p.band === '신약' ? '여린 편인 내 힘' : '보통인 내 힘') + '이 맞물려야, 판을 벌여도 버틸 수 있어요.', warn: '수입이 들쭉날쭉해도 버틸 현금이 먼저 있어야 해요.', term: '편재 ' + rd(p.pp) + '% · 식상 ' + rd(p.O) + '% · 일간 힘 ' + (p.band || '중화') },
-      { key: 'skill', name: '전문 기술·프리랜서', sub: '재주·지식을 직접 팔아 버는 돈', v: f(15 + p.sin * 1.4 + p.sang * 1.2 + p.I * 0.6 + (p.O >= 20 ? 10 : 0)), why: pcts([['좋아하는 일을 결과로 만드는 힘', p.sin], ['틀을 깨고 표현하는 힘', p.sang], ['배우는 힘', p.I]]) + '이 재능과 전문성을 받쳐 줘요.', warn: '내가 일해야 돈이 되는 방식이라 몸과 시간이 곧 밑천이에요.', term: '식신 ' + rd(p.sin) + '% · 상관 ' + rd(p.sang) + '% · 인성 ' + rd(p.I) + '%' },
-      { key: 'invest', name: '투자·재테크', sub: '돈이 돈을 벌게 하는 방식', v: f(12 + p.pp * 1.3 + p.O * 0.4 + st * 11 - p.B * 0.8 - (p.open.length ? 10 : 0) - (p.clashN >= 3 ? 8 : 0) + ra), why: '기회를 보는 감각(' + rd(p.pp) + '%)에 견줘, 사람·경쟁으로 새는 힘(' + rd(p.B) + '%)과 사주 안의 흔들림이 얼마나 되는지를 함께 봤어요.', warn: p.leak >= 45 ? '새는 곳이 있는 편이라, 큰 판 투자보다 한도를 정한 작은 투자가 맞아요.' : '한 번에 크게 걸기보다, 잃어도 괜찮은 만큼만 나눠서 해 보세요.', term: '편재 ' + rd(p.pp) + '% · 비겁 ' + rd(p.B) + '% · 충 ' + p.clashN + '개' + (p.open.length ? ' · 재고 개고' : '') },
-      { key: 'asset', name: '부동산·실물 자산', sub: '시간이 불려 주는 돈', v: f(15 + (p.vault.length ? 25 : 0) + p.pj * 1.2 + p.earth * 0.3 + p.I * 0.4 - (p.open.length ? 8 : 0)), why: (p.vault.length ? '돈을 묶어 두는 자리가 있고, ' : '') + '꾸준히 모으는 힘(' + rd(p.pj) + '%)과 붙잡아 두는 흙 기운(' + rd(p.earth) + '%)이 오래 들고 가는 자산과 잘 어울려요.', warn: '묶이는 돈이 커서, 현금이 막히지 않게 여유 자금부터 챙기세요.', term: (p.vault.length ? '재고(창고) 있음 · ' : '') + '정재 ' + rd(p.pj) + '% · 토(土) ' + rd(p.earth) + '%' },
-      { key: 'sales', name: '영업·중개·유통', sub: '사람 사이에서 수수료·성과로 버는 돈', v: f(15 + p.pp * 1.2 + p.B * 0.6 + p.O * 0.8), why: pcts([['넓게 움직이는 힘', p.pp], ['사람과 어울리는 힘', p.B], ['말과 표현의 힘', p.O]]) + '이 맞물릴 때 강해요.', warn: '사람에게 쓰는 돈과 감정 소모가 크니, 성과 기준을 분명히 해 두세요.', term: '편재 ' + rd(p.pp) + '% · 비겁 ' + rd(p.B) + '% · 식상 ' + rd(p.O) + '%' }];
+      { key: 'job', name: '직장 월급', sub: '정한 날 꼬박꼬박 받는 돈', v: f(20 + p.jg * 1.6 + p.pj * 1.2 + p.I * 0.5 + p.K * 0.3 - p.pp * 0.6 - p.sang * 0.6), why: pcts([['자리를 지키는 책임 기운', p.d.jg], ['꾸준히 모으는 돈 기운', p.d.pj], ['배우고 도움받는 힘', p.d.I]]) + '이 받쳐 주면 조직에서 받는 월급과 직책으로 차곡차곡 쌓여요.', warn: '정해진 틀이 답답하게 느껴지면 월급 생활을 오래 버티기 어려워요.', term: '정관 ' + rd(p.d.jg) + '% · 정재 ' + rd(p.d.pj) + '% · 인성 ' + rd(p.d.I) + '%' },
+      { key: 'biz', name: '사업·자영업', sub: '내 이름으로 판을 벌여 버는 돈', v: f(15 + p.pp * 1.5 + p.O * 0.9 + st * 14 + p.B * 0.3 - p.jg * 0.5 + ra), why: '크게 벌이는 힘(' + rd(p.d.pp) + '%)과 재주를 꺼내는 힘(' + rd(p.d.O) + '%)에 ' + (p.band === '신강' ? '센 편인 내 힘' : p.band === '신약' ? '여린 편인 내 힘' : '보통인 내 힘') + '이 맞물려야, 판을 벌여도 버틸 수 있어요.', warn: '수입이 들쭉날쭉해도 버틸 현금이 먼저 있어야 해요.', term: '편재 ' + rd(p.d.pp) + '% · 식상 ' + rd(p.d.O) + '% · 일간 힘 ' + (p.band || '중화') },
+      { key: 'skill', name: '전문 기술·프리랜서', sub: '재주·지식을 직접 팔아 버는 돈', v: f(15 + p.sin * 1.4 + p.sang * 1.2 + p.I * 0.6 + (p.O >= 20 ? 10 : 0)), why: pcts([['결과를 만드는 표현 기운', p.d.sin], ['틀을 깨는 표현 기운', p.d.sang], ['배우는 힘', p.d.I]]) + '이 재능과 전문성을 받쳐 줘요.', warn: '내가 일해야 돈이 되는 방식이라 몸과 시간이 곧 밑천이에요.', term: '식신 ' + rd(p.d.sin) + '% · 상관 ' + rd(p.d.sang) + '% · 인성 ' + rd(p.d.I) + '%' },
+      { key: 'invest', name: '투자·재테크', sub: '돈이 돈을 벌게 하는 방식', v: f(12 + p.pp * 1.3 + p.O * 0.4 + st * 11 - p.B * 0.8 - (p.open.length ? 10 : 0) - (p.clashN >= 3 ? 8 : 0) + ra), why: '기회를 보는 감각(' + rd(p.d.pp) + '%)에 견줘, 사람·경쟁으로 새는 힘(' + rd(p.d.B) + '%)과 사주 안의 흔들림이 얼마나 되는지를 함께 봤어요.', warn: p.leak >= 45 ? '새는 곳이 있는 편이라, 큰 판 투자보다 한도를 정한 작은 투자가 맞아요.' : '한 번에 크게 걸기보다, 잃어도 괜찮은 만큼만 나눠서 해 보세요.', term: '편재 ' + rd(p.d.pp) + '% · 비겁 ' + rd(p.d.B) + '% · 충 ' + p.clashN + '개' + (p.open.length ? ' · 재고 개고' : '') },
+      { key: 'asset', name: '부동산·실물 자산', sub: '시간이 불려 주는 돈', v: f(15 + (p.vault.length ? 25 : 0) + p.pj * 1.2 + p.earth * 0.3 + p.I * 0.4 - (p.open.length ? 8 : 0)), why: (p.vault.length ? '돈을 묶어 두는 자리가 있고, ' : '') + '꾸준히 모으는 힘(' + rd(p.d.pj) + '%)과 붙잡아 두는 흙 기운(' + rd(p.d.earth) + '%)이 오래 들고 가는 자산과 잘 어울려요.', warn: '묶이는 돈이 커서, 현금이 막히지 않게 여유 자금부터 챙기세요.', term: (p.vault.length ? '재고(창고) 있음 · ' : '') + '정재 ' + rd(p.d.pj) + '% · 토(土) ' + rd(p.d.earth) + '%' },
+      { key: 'sales', name: '영업·중개·유통', sub: '사람 사이에서 수수료·성과로 버는 돈', v: f(15 + p.pp * 1.2 + p.B * 0.6 + p.O * 0.8), why: pcts([['넓게 굴리는 돈 기운', p.d.pp], ['사람과 어울리는 힘', p.d.B], ['말과 표현의 힘', p.d.O]]) + '이 맞물릴 때 강해요.', warn: '사람에게 쓰는 돈과 감정 소모가 크니, 성과 기준을 분명히 해 두세요.', term: '편재 ' + rd(p.d.pp) + '% · 비겁 ' + rd(p.d.B) + '% · 식상 ' + rd(p.d.O) + '%' }];
   }
   var band = function (v) { return v >= 70 ? '잘 맞음' : v >= 50 ? '무난' : '조심'; };
   var stemOf = function (sd) { return String(sd.dayMaster.stem || '').charAt(0); };
@@ -148,11 +152,11 @@
       basis(esc('그릇의 힘: ' + P.name + ' · 재물의 성질: ' + RT.name + (p.role ? ' · 재성의 역할: ' + p.role : ''))))));
     // 2) ① 그릇의 힘
     out.push(scene(sec('', cap('① 그릇의 힘 · ' + P.short) + '<p class="lead">' + esc(P.head) + '</p>' + P.body.map(function (t) { return '<p class="lead">' + esc(t) + '</p>'; }).join('') +
-      basis('<p>' + esc(P.why) + '</p><div class="dp-card" style="margin-top:12px"><ul class="dp-ul">' + li('일간의 힘 · ' + (p.band || '중화') + (sd.strength && sd.strength.zone ? ' (' + sd.strength.zone + ')' : '')) + li('재성(돈의 기운) ' + rd(p.C) + '% — 정재 ' + rd(p.pj) + '% · 편재 ' + rd(p.pp) + '%') + li(p.C >= 26 ? '재성이 많은 편(재왕)' : p.C < 14 ? '재성이 적은 편(재약)' : '재성이 보통') + '</ul></div>'))));
+      basis('<p>' + esc(P.why) + '</p><div class="dp-card" style="margin-top:12px"><ul class="dp-ul">' + li('일간의 힘 · ' + (p.band || '중화') + (sd.strength && sd.strength.zone ? ' (' + sd.strength.zone + ')' : '')) + li('재성(돈의 기운) ' + rd(p.d.C) + '% — 정재 ' + rd(p.d.pj) + '% · 편재 ' + rd(p.d.pp) + '%') + li(p.C >= 26 ? '재성이 많은 편(재왕)' : p.C < 14 ? '재성이 적은 편(재약)' : '재성이 보통') + '</ul></div>'))));
     // 3) ② 재물의 성질
-    out.push(scene(sec('', cap('② 재물의 성질 · ' + RT.label) + '<p class="lead">' + esc(RT.body) + '</p><div class="dp-tags">' + chip('꾸준히 버는 돈 ' + rd(p.pj) + '%') + chip('크게 굴리는 돈 ' + rd(p.pp) + '%') + (rt === 'sik' ? chip('재주·표현 ' + rd(p.O) + '%') : '') + (rt === 'gwan' ? chip('일과 책임 ' + rd(p.K) + '%') : '') + (rt === 'ins' ? chip('배움과 준비 ' + rd(p.I) + '%') : '') + '</div>' +
-      (rt !== 'fixed' && rt !== 'flow' && pw !== 'none' ? '<p class="dp-note">재주나 일로 버는 돈 말고, 바탕에 깔린 돈의 결은 <b>' + (fl === 'flow' ? '크게 오가며 굴리는 쪽' : '꾸준히 모아 쌓는 쪽') + '</b>이에요.</p>' : '') +
-      basis(esc(RT.name + ' — ' + RT.why + ' 정재 ' + rd(p.pj) + '% · 편재 ' + rd(p.pp) + '%' + (rt === 'sik' ? ' · 식상 ' + rd(p.O) + '%' : '') + (rt === 'gwan' ? ' · 관성 ' + rd(p.K) + '%' : '') + (rt === 'ins' ? ' · 인성 ' + rd(p.I) + '%' : '') + (rt !== 'fixed' && rt !== 'flow' && pw !== 'none' ? ' · 기본 결: ' + (fl === 'flow' ? '편재형(유동·큰판)' : '정재형(고정·저축)') : ''))))));
+    out.push(scene(sec('', cap('② 재물의 성질 · ' + RT.label) + '<p class="lead">' + esc(RT.body) + '</p><div class="dp-tags">' + chip('꾸준히 버는 돈 ' + rd(p.d.pj) + '%') + chip('크게 굴리는 돈 ' + rd(p.d.pp) + '%') + (rt === 'sik' ? chip('재주·표현 ' + rd(p.d.O) + '%') : '') + (rt === 'gwan' ? chip('일과 책임 ' + rd(p.d.K) + '%') : '') + (rt === 'ins' ? chip('배움과 준비 ' + rd(p.d.I) + '%') : '') + '</div>' +
+      // 2026-12-06 돈 버는 결은 한 장에 하나만 — '재주가 바로 돈' 옆에 '기본 결은 꾸준히 모아 쌓는 쪽'을 본문에 또 쓰지 않는다(근거 접기에만)
+      basis(esc(RT.name + ' — ' + RT.why + ' 정재 ' + rd(p.d.pj) + '% · 편재 ' + rd(p.d.pp) + '%' + (rt === 'sik' ? ' · 식상 ' + rd(p.d.O) + '%' : '') + (rt === 'gwan' ? ' · 관성 ' + rd(p.d.K) + '%' : '') + (rt === 'ins' ? ' · 인성 ' + rd(p.d.I) + '%' : '') + (rt !== 'fixed' && rt !== 'flow' && pw !== 'none' ? ' · 기본 결: ' + (fl === 'flow' ? '편재형(유동·큰판)' : '정재형(고정·저축)') : ''))))));
     // 4) ③ 보관과 누수
     out.push(scene(sec('', cap('③ 보관과 누수 · 담긴 돈은 잘 남나') + '<ul class="dp-ul">' + storage(p).map(li).join('') + '</ul>' + basis(esc(storageWhy(p))))));
     // 5) ④ 재물 인연(용신 관점)
@@ -168,7 +172,7 @@
     out.push(scene(sec('', cap('나에게 유리한 돈 버는 방식') + '<p class="dp-lead2">같은 돈도 버는 모양이 달라요. 내 사주에 어떤 힘이 많고 적은지, 내 힘이 ' + bandWord + '인지, 돈을 모아 두는 자리가 있는지, 흔들리는 글자가 있는지, 돈과의 궁합까지 겹쳐 6가지 방식이 얼마나 <b>어울리는지</b> 점수로 옮겼어요. 70점 이상은 잘 맞음, 50점 아래는 힘이 덜 실리는 쪽이에요. 수익을 맞히는 점수가 아니라 "나한테 편한 방식"의 순서예요.</p><div class="dp-bars">' +
       ms.map(function (m, i) { return bar((i === 0 ? '★ ' : '') + m.name, m.v, { text: m.v + '점 · ' + band(m.v), color: m.v >= 70 ? '#5FBF9A' : m.v >= 50 ? '#D5B97F' : '#FF9A3C' }); }).join('') + '</div>')));
     var top = ms.slice(0, 2), low = ms[ms.length - 1];
-    out.push(scene(sec('', cap('이렇게 벌면 편해요') + '<div class="dp-pc"><div class="dp-pro" style="grid-column:1/-1"><h4>추천 조합</h4><ul>' + top.map(function (m, i) { return '<li><span>' + (i === 0 ? '주력 · ' : '보조 · ') + esc(m.name) + ' <small>(' + esc(m.sub) + ')</small></span><em>' + esc(m.why) + ' ' + esc(m.warn) + '</em></li>'; }).join('') + '</ul></div></div>' +
+    out.push(scene(sec('', cap('이렇게 벌면 편해요') + '<div class="dp-pc"><div class="dp-pro" style="grid-column:1/-1"><h4>추천 조합 · 버는 형태로 고르면</h4><ul>' + top.map(function (m, i) { return '<li><span>' + (i === 0 ? '주력 · ' : '보조 · ') + esc(m.name) + ' <small>(' + esc(m.sub) + ')</small></span><em>' + esc(m.why) + ' ' + esc(m.warn) + '</em></li>'; }).join('') + '</ul></div></div>' +
       '<div class="dp-pc"><div class="dp-con" style="grid-column:1/-1"><h4>무리하지 말 것</h4><ul><li><span>' + esc(low.name) + ' <small>(' + esc(low.v + '점') + ')</small></span><em>' + esc('나한테는 가장 힘이 덜 실리는 방식이에요. ' + low.warn) + '</em></li></ul></div></div>' +
       '<p class="dp-note">타고난 사주(그릇)는 바뀌지 않는 바탕이고, 10년 운·한 해 운은 그때의 조건이에요. 돈 기운이 들어오는 때는 재물을 점검해 볼 때라는 뜻이지 돈이 는다는 예고는 아니에요. 버는 선택은 가격·납기·회수일(돈 받는 날)을, 지키는 선택은 고정비·부채·비상 지출을 따로 적어 견줘 보세요. 운의 흐름은 뒤의 표에서 볼 수 있어요.</p>' +
       basis(esc(top.concat([low]).map(function (m) { return m.name + ': ' + m.term; }).join(' / '))))));

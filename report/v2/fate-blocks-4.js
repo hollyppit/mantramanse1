@@ -45,11 +45,23 @@
   // 2026-12-04: 천간·지지 대신 한 줄 쉬운 말
   function yrSay(x) { var g = function (r) { return r === '용신' || r === '희신'; }, b = function (r) { return r === '기신' || r === '구신'; }; return g(x.sr) && g(x.br) ? '겉과 바탕 모두 내게 필요한 기운이 들어와요' : (g(x.sr) || g(x.br)) && !(b(x.sr) || b(x.br)) ? '내게 필요한 기운이 반쯤 들어와요' : b(x.sr) && b(x.br) ? '부담되는 기운이 겹쳐 들어와요' : (b(x.sr) || b(x.br)) && !(g(x.sr) || g(x.br)) ? '부담되는 기운이 들어와요' : '좋은 기운과 부담되는 기운이 섞여 들어와요'; }
   /* ── 움직일 해 · 기다릴 해 ── */
+  // 2026-12-06 재물·커리어·인연은 같은 장 그래프·순위와 같은 값(ReadingFeature.rank)·같은 등급(ReadingText.gradeOf)으로 나눈다:
+  //  움직일 해 = 순위 상위 세 해 가운데 '조심'이 아닌 해, 기다릴 해 = '조심' 등급인 해(낮은 순). 같은 해가 다른 장에서 '조심할 해'로 불리지 않게(timing-events 도 같은 순위 상위는 조심에서 뺀다)
+  function rankYears(H, topic, ys) {
+    var RF = R.ReadingFeature, RT = R.ReadingText; if (!RF || !RF.rank || !/^(wealth|career|love)$/.test(topic) || !H.M || !H.ch) return null;
+    var rk = null; try { rk = RF.rank(H.M, H.ch, H.now || Date.now(), topic, 'year'); } catch (e) { rk = null; } if (!rk || !rk.length) return null;
+    var gk = function (v) { return RT && RT.gradeOf ? RT.gradeOf(topic, v).k : v >= 65 ? 'good' : v >= 45 ? 'ok' : 'care'; }, byY = {}; ys.forEach(function (x) { byY[x.y] = x; });
+    var rows = rk.map(function (r, i) { return Object.assign({}, byY[r.y] || { y: r.y, gz: r.gz || '' }, { v: r.v, pos: i, g: gk(r.v) }); });
+    return { go: rows.slice(0, 3).filter(function (x) { return x.g !== 'care'; }), wait: rows.filter(function (x) { return x.g === 'care' && x.pos >= 3; }).sort(function (a, b) { return a.v - b.v || a.y - b.y; }).slice(0, 3), all: rows };
+  }
+  var GN = { good: '좋음', ok: '무난', care: '조심' }, GT = { good: 'good', ok: 'mid', care: 'bad' };
   FB.add('fx:years', function (H, part) {
     var t = topicFor(H, part.topic), ys = years(H, 10), go = ys.filter(function (x) { return x.s >= 2; }).sort(function (a, b) { return b.s - a.s || a.y - b.y; }).slice(0, 3), wait = ys.filter(function (x) { return x.s <= -2; }).sort(function (a, b) { return a.s - b.s || a.y - b.y; }).slice(0, 3);
-    var chip = '<div class="fx-yr">' + ys.map(function (x) { return '<span class="is-' + tone(x.s, x) + '"><b>' + x.y + '</b><small>' + esc(x.gz) + '</small></span>'; }).join('') + '</div>';
-    var list = function (arr, good) { return arr.length ? arr.map(function (x) { return '<li><b>' + x.y + '년</b><small>' + esc(yrSay(x)) + '</small></li>'; }).join('') : '<li>' + (good ? '앞으로 10년 안에 뚜렷한 순풍 해는 없어요. 해마다 조금씩 쌓는 쪽이 맞아요.' : '앞으로 10년 안에 크게 막히는 해는 없어요.') + '</li>'; };
-    return '<section class="dp-embed dp fx">' + head('命簿 · 해마다의 바람', '앞으로 10년, 움직일 해와 기다릴 해', '그해 들어오는 기운이 내게 필요한 기운인지 따져서 나눴어요. 밝은 칸은 밀어 주는 해, 붉은 칸은 버텨야 하는 해예요.') + chip +
+    var rkY = rankYears(H, part.topic, ys), rmap = {}; if (rkY) { go = rkY.go; wait = rkY.wait; rkY.all.forEach(function (x) { rmap[x.y] = x; }); }
+    var chip = '<div class="fx-yr">' + ys.map(function (x) { var r = rmap[x.y]; return '<span title="' + esc(x.y + '년 · ' + x.gz) + '" class="is-' + (r ? GT[r.g] : tone(x.s, x)) + '"><b>' + x.y + '</b><small>' + esc(r ? r.v + '점' : x.gz) + '</small></span>'; }).join('') + '</div>';
+    var say = function (x) { return x.v != null ? t.word + ' 흐름 ' + x.v + '점 · ' + GN[x.g] + (x.pos != null ? ' · 순위 ' + (x.pos + 1) + '위' : '') : yrSay(x); };
+    var list = function (arr, good) { return arr.length ? arr.map(function (x) { return '<li><b>' + x.y + '년</b><small>' + esc(say(x)) + '</small></li>'; }).join('') : '<li>' + (good ? '앞으로 10년 안에 뚜렷한 순풍 해는 없어요. 해마다 조금씩 쌓는 쪽이 맞아요.' : '앞으로 10년 안에 크게 막히는 해는 없어요.') + '</li>'; };
+    return '<section class="dp-embed dp fx">' + head('命簿 · 해마다의 바람', '앞으로 10년, 움직일 해와 기다릴 해', rkY ? '해마다의 ' + t.word + ' 흐름 점수(그래프·순위와 같은 값)로 나눴어요. 순위 상위 세 해가 움직일 해, 조심 등급인 해가 기다릴 해예요.' : '그해 들어오는 기운이 내게 필요한 기운인지 따져서 나눴어요. 밝은 칸은 밀어 주는 해, 붉은 칸은 버텨야 하는 해예요.') + chip +
       '<div class="fx-two"><div class="fx-side fx-best"><p class="fx-sk">動 · 움직일 해</p><p class="fx-note">' + esc(t.go) + '</p><ul class="fx-ul">' + list(go, true) + '</ul></div><div class="fx-side fx-worst"><p class="fx-sk">靜 · 기다릴 해</p><p class="fx-note">' + esc(t.wait) + '</p><ul class="fx-ul">' + list(wait, false) + '</ul></div></div></section>';
   });
 
@@ -57,11 +69,21 @@
   FB.add('fx:actcal', function (H, part) {
     var t = topicFor(H, part.topic), ys = years(H, 10), best = ys.slice(1).sort(function (a, b) { return b.s - a.s || a.y - b.y; })[0] || ys[0];
     // 2026-11-23: 재물·커리어·인연은 장 첫 문장·그래프와 같은 순위(ReadingFeature.rank)에서 '가장 좋은 해'를 고른다(올해 제외) — 같은 장 안에서 해가 엇갈리지 않게
-    try { var RF = R.ReadingFeature, rk = RF && RF.rank && /^(wealth|career|love)$/.test(part.topic) ? RF.rank(H.M, H.ch, H.now || Date.now(), part.topic, 'year') : null, nowY0 = ys[0] && ys[0].y, pick = rk && rk.filter(function (r) { return r.y > nowY0; })[0]; var full = pick && ys.filter(function (x) { return x.y === pick.y; })[0]; if (full) best = full; } catch (e) { }
+    var rk = null, pick = null, nowY0 = ys[0] && ys[0].y;
+    try { var RF = R.ReadingFeature; rk = RF && RF.rank && /^(wealth|career|love)$/.test(part.topic) ? RF.rank(H.M, H.ch, H.now || Date.now(), part.topic, 'year') : null; pick = rk && rk.filter(function (r) { return r.y > nowY0; })[0]; var full = pick && ys.filter(function (x) { return x.y === pick.y; })[0]; if (full) best = full; } catch (e) { }
     var cells = [[best.y - 1, '準 · 준비하는 해', t.before], [best.y, '行 · 실행하는 해', t.on], [best.y + 1, '守 · 지키는 해', t.after]];
-    return '<section class="dp-embed dp fx">' + head('命簿 · 준비 달력', t.word + ' 기회의 해, 세 해로 준비하기', (ys[0] && best.y !== ys[0].y ? '올해를 빼고 보면, ' : '') + '앞으로 10년 중 ' + best.y + '년이 ' + t.word + ' 쪽 바람이 가장 좋아요. 기회는 그해 하루에 오지 않으니, 앞뒤 해까지 묶어 준비해요.') +
+    // 2026-12-06 순위 1위가 올해면 그 사실을 먼저 밝히고(1위 2026 ↔ '2027년이 가장 좋아요' 엇갈림), 근거 줄은 순위 점수를 먼저, 기운은 좋은 쪽·섞임을 갈라 말한다
+    var top1 = rk && rk[0], nowTop = top1 && top1.y === nowY0 && pick;
+    var lead = (nowTop ? '앞으로 10년 중 ' + t.word + ' 흐름은 올해(' + nowY0 + '년)가 가장 좋고, 올해를 빼면 ' + best.y + '년이 그다음이에요.' : (ys[0] && best.y !== ys[0].y && !pick ? '올해를 빼고 보면, ' : '') + '앞으로 10년 중 ' + best.y + '년이 ' + t.word + ' 쪽 바람이 가장 좋아요.') + ' 기회는 그해 하루에 오지 않으니, 앞뒤 해까지 묶어 준비해요.';
+    var gd = function (r) { return r === '용신' || r === '희신'; }, bd = function (r) { return r === '기신' || r === '구신'; };
+    var elTxt = gd(best.sr) && gd(best.br) ? '앞 글자 ' + EL_KO[best.se] + ', 뒤 글자 ' + EL_KO[best.be] + ' 모두 나를 돕는 기운이에요.'
+      : gd(best.sr) || gd(best.br) ? (gd(best.sr) ? '앞 글자 ' + EL_KO[best.se] : '뒤 글자 ' + EL_KO[best.be]) + jo(gd(best.sr) ? EL_KO[best.se] : EL_KO[best.be], '이', '가').slice(-1) + ' 나를 돕는 기운이에요.' + (bd(best.sr) || bd(best.br) ? ' 다만 부담되는 기운도 섞여 있어, ' + t.word + ' 쪽 실행은 준비를 마친 만큼만 하세요.' : '')
+      : bd(best.sr) || bd(best.br) ? '그해 기운에는 부담되는 쪽도 섞여 있어, ' + t.word + ' 쪽 실행은 준비를 마친 만큼만 하세요.' : '';
+    var basisTxt = pick ? '근거 — ' + best.y + '년은 ' + t.word + ' 흐름 점수가 ' + pick.v + '점으로, ' + (nowTop ? '올해 다음으로' : '앞으로 10년 중 가장') + ' 높은 해예요. ' + elTxt
+      : '근거 — ' + best.y + '년은 앞 글자에 ' + EL_KO[best.se] + '(' + roleTxt(best.sr) + '), 뒤 글자에 ' + EL_KO[best.be] + '(' + roleTxt(best.br) + ')' + jo(EL_KO[best.be], '이', '가').slice(-1) + ' 들어오는 해예요.';
+    return '<section class="dp-embed dp fx">' + head('命簿 · 준비 달력', t.word + ' 기회의 해, 세 해로 준비하기', lead) +
       '<ol class="fx-steps">' + cells.map(function (c) { return '<li><small>' + esc(c[0] + '년 · ' + c[1]) + '</small><p>' + esc(c[2]) + '</p></li>'; }).join('') + '</ol>' +
-      '<p class="fx-rx-f">' + esc('근거 — ' + best.y + '년은 앞 글자에 ' + EL_KO[best.se] + '(' + roleTxt(best.sr) + '), 뒤 글자에 ' + EL_KO[best.be] + '(' + roleTxt(best.br) + ')' + jo(EL_KO[best.be], '이', '가').slice(-1) + ' 들어오는 해예요.' + (/기신|구신/.test(best.sr + best.br) ? ' 주제 흐름은 가장 좋지만 부담되는 기운도 섞여 있어, 실행은 준비를 마친 만큼만 하세요.' : '')) + '</p></section>';
+      '<p class="fx-rx-f">' + esc(basisTxt.trim()) + '</p></section>';
   });
 
   /* ── 교운기 알림 ── */
@@ -71,6 +93,7 @@
     career: { up: ['바뀌기 전에 이력과 사람을 정리해 두세요.', '바뀐 뒤에는 새 역할을 적극적으로 맡아 보세요.'], down: ['바뀌기 전에 자리를 단단히 굳혀 두세요.', '바뀐 뒤 1~2년은 큰 이동보다 실력 쌓기가 먼저예요.'] },
     love: { up: ['바뀌기 전에 생활을 가다듬고 만남의 자리를 넓혀 두세요.', '바뀐 뒤에는 관계를 한 단계 올리는 대화를 꺼내 보세요.'], down: ['바뀌기 전에 서운한 일은 미리 풀어 두세요.', '바뀐 뒤 1~2년은 큰 약속보다 관계를 다지는 데 힘을 쓰세요.'] }
   };
+  var t1 = function (k) { return ({ wealth: '재물', career: '일', love: '인연' })[k] || '삶'; };
   FB.add('fx:cross', function (H, part) {
     var sd = H.sd, dw = sd.daewoon || [], now = sd.nowYear || new Date().getFullYear(), roles = (sd.usefulElements && sd.usefulElements.roles) || {};
     var cur = sd.currentDaewoon || dw.filter(function (x) { return x.startYear <= now && now <= x.endYear; })[0], next = (cur && dw[dw.indexOf(cur) + 1]) || dw.filter(function (x) { return x.startYear > now; })[0];
@@ -79,9 +102,18 @@
     // 2026-11-20: 엔진 대운 흐름 점수(천간·지지·계절·합충을 함께 본 값)로 오르막·내리막을 정한다. 없으면 천간 오행 역할로 대신
     var cf = cur.assessment && typeof cur.assessment.fitScore === 'number' ? cur.assessment.fitScore : null, nf = next.assessment && typeof next.assessment.fitScore === 'number' ? next.assessment.fitScore : null;
     var up = cf != null && nf != null ? nf >= cf : nv >= cv, left = Math.max(0, next.startYear - now), c = CROSS[part.topic] || CROSS.wealth;
+    // 2026-12-06 같은 장 10년 그래프의 등급(ReadingText.dwTier — 주제 점수)을 비교해 문장을 고른다: 다음 10년이 '좋음'인데 '순풍이 약해져요'라고 하지 않게
+    var RT = R.ReadingText, RK = { good: 2, ok: 1, care: 0 }, ct = null, nt = null, lead = null;
+    try { if (RT && RT.dwTier) { ct = RT.dwTier(sd, part.topic, cur.ganzhi, cur.startYear); nt = RT.dwTier(sd, part.topic, next.ganzhi, next.startYear); } } catch (e) { ct = nt = null; }
+    if (ct && nt) {
+      var d = RK[nt.k] - RK[ct.k]; up = d >= 0;
+      lead = d > 0 ? (nt.k === 'good' ? '바람이 나아지는 쪽으로 바뀌어요. 다음 10년은 ' + t1(part.topic) + ' 흐름이 좋음 구간이라, 지금은 그때를 위해 준비할 때예요.' : '맞바람이 누그러지는 쪽으로 바뀌어요. 지금 버틴 만큼 다음 10년이 수월해져요.')
+        : d < 0 ? (nt.k === 'ok' ? '흐름이 지금보다 조금 잔잔해지는 쪽으로 바뀌어요. 지금 흐름이 좋을 때 기반을 다져 두세요.' : '바람이 거세지는 쪽으로 바뀌어요. 지금 버틸 만할 때 미리 준비해 두세요.')
+        : nt.k === 'good' ? '지금처럼 좋은 흐름이 다음 10년에도 이어져요. 하던 방식을 지키며 조금씩 넓히세요.' : nt.k === 'care' ? '무거운 흐름이 다음 10년에도 이어져요. 판을 넓히기보다 지킬 것을 먼저 정해 두세요.' : '지금과 비슷한 바람이 이어져요. 하던 방식을 지키며 조금씩 넓히세요.';
+    }
     return '<section class="dp-embed dp fx">' + head('命簿 · 10년 운이 바뀌는 때', '다음 10년 운이 바뀌는 때', '') +
-      '<div class="fx-cross"><div><small>지금</small><b>' + esc(cur.startYear + '~' + cur.endYear + '년') + '</b><span>' + esc(EL_KO[ce] + ' 기운 · ' + roleTxt(roles[ce])) + '</span></div><i aria-hidden="true">→</i><div><small>' + esc(next.startYear + '년부터') + '</small><b>다음 10년</b><span>' + esc(EL_KO[ne] + ' 기운 · ' + roleTxt(roles[ne])) + '</span></div><p class="fx-left"><strong>' + left + '</strong>년 남음</p></div>' +
-      '<p class="fx-lead">' + esc(up ? (nv < 0 ? '맞바람이 조금 누그러지는 쪽으로 바뀌어요. 지금 버틴 만큼 다음 10년이 수월해져요.' : nv > cv ? '바람이 나아지는 쪽으로 바뀌어요. 지금은 다음 10년을 위해 준비할 때예요.' : '지금과 비슷한 바람이 이어져요. 하던 방식을 지키며 조금씩 넓히세요.') : (nv > 0 ? '다음 10년도 내게 필요한 기운이지만, 흐름은 지금보다 조금 잔잔해져요. 지금 흐름이 좋을 때 기반을 다져 두세요.' : cv > 0 && nv >= 0 ? '순풍이 조금 약해지는 쪽으로 바뀌어요. 지금 흐름이 좋을 때 기반을 다져 두세요.' : '바람이 거세지는 쪽으로 바뀌어요. 지금 버틸 만할 때 미리 준비해 두세요.')) + '</p>' +
+      '<div class="fx-cross"><div><small>지금</small><b>' + esc(cur.startYear + '~' + cur.endYear + '년') + '</b><span>' + esc(EL_KO[ce] + ' 기운 · ' + (ct ? t1(part.topic) + ' 흐름 ' + ct.n : roleTxt(roles[ce]))) + '</span></div><i aria-hidden="true">→</i><div><small>' + esc(next.startYear + '년부터') + '</small><b>다음 10년</b><span>' + esc(EL_KO[ne] + ' 기운 · ' + (nt ? t1(part.topic) + ' 흐름 ' + nt.n : roleTxt(roles[ne]))) + '</span></div><p class="fx-left"><strong>' + left + '</strong>년 남음</p></div>' +
+      '<p class="fx-lead">' + esc(lead ? lead : up ? (nv < 0 ? '맞바람이 조금 누그러지는 쪽으로 바뀌어요. 지금 버틴 만큼 다음 10년이 수월해져요.' : nv > cv ? '바람이 나아지는 쪽으로 바뀌어요. 지금은 다음 10년을 위해 준비할 때예요.' : '지금과 비슷한 바람이 이어져요. 하던 방식을 지키며 조금씩 넓히세요.') : (nv > 0 ? '다음 10년도 내게 필요한 기운이지만, 흐름은 지금보다 조금 잔잔해져요. 지금 흐름이 좋을 때 기반을 다져 두세요.' : cv > 0 && nv >= 0 ? '순풍이 조금 약해지는 쪽으로 바뀌어요. 지금 흐름이 좋을 때 기반을 다져 두세요.' : '바람이 거세지는 쪽으로 바뀌어요. 지금 버틸 만할 때 미리 준비해 두세요.')) + '</p>' +
       '<ul class="fx-check">' + c[up ? 'up' : 'down'].map(function (x) { return '<li><label><input type="checkbox"><span>' + esc(x) + '</span></label></li>'; }).join('') + '</ul></section>';
   });
 })(typeof window !== 'undefined' ? window : globalThis);

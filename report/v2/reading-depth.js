@@ -36,7 +36,29 @@ function paragraphs(c,sd){var id=c&&(c.editorialContractId||c.id),d=R.ReadingDep
  if(FO&&FO.uniq)out=out.map(function(p){return {key:p.key,text:FO.uniq(sd,p.text,id)};}).filter(function(p){return p.text;});
  // 2026-12-05 같은 처방(달력·자동이체·거절 문구·하루 보류…)이 장마다 말만 바꿔 되풀이되지 않게: 같은 처방 낱말이 든 문장은 리포트에서 두 장까지만
  if(FO&&FO.own)out=out.map(function(p){var t=String(p.text).split(/(?<=[.!?])\s+/).filter(function(s){var kw=DUP_KW.filter(function(k){return k[1].test(s);})[0];if(!kw)return true;return FO.own(sd,'dkw:'+kw[0]+':1',id)||FO.own(sd,'dkw:'+kw[0]+':2',id);}).join(' ').replace(/^(?:대신|다만|한편|그래서|그러면) (?=[^.]{0,6}(?:하세요|해요))/,'').trim();return {key:p.key,text:t};}).filter(function(p){return p.text;});
+ // 2026-12-06 저울(命簿 fx:vs)이 있는 장은 저울 기울기 하나로 단정 문장을 고른다 — 저울 47:53(반반)인데 '리더형이에요'·'전문가형이 더 편해요'가 함께 나오던 것.
+ //   저울이 한쪽이면 반대쪽 단정 문장을, 반반이면 양쪽 단정 문장을 모두 뺀다(뒤따르는 조언 문장은 남긴다).
+ var LN=LEAN[id],FB=R.FateBlocks;if(LN&&FB&&FB.vsLean){var side=null;try{side=FB.vsLean(sd,LN.set).side;}catch(e){}if(side!=null){var drop=function(s){return (side!=='a'&&LN.a.test(s))||(side!=='b'&&LN.b.test(s));};out=out.map(function(p){return {key:p.key,text:String(p.text).split(/(?<=[.!?])\s+/).filter(function(s){return !drop(s);}).join(' ').replace(/^(?:다만|한편|대신) (?=[^.]{0,6}(?:하세요|해요))/,'').trim()};}).filter(function(p){return p.text;});}}
+ // 2026-12-06 업종 이름은 「업종 대장」·업종 순위와 같은 용신·기신 기준으로: 부담 기운(기신) 업종을 '맞아요'라 하거나 필요한 기운(용신) 업종을 '맞지 않아요'라 하는 문장은 뺀다
+ if(IND_CH[id]&&FB&&FB.base){var bb=null;try{bb=FB.base({sd:sd});}catch(e){}if(bb&&bb.yong){var clash=function(s){var pos=IND_POS.test(s)&&!IND_NEG.test(s),neg=IND_NEG.test(s);return (pos&&bb.gi&&IND_EL[bb.gi].test(s))||(neg&&IND_EL[bb.yong].test(s));};out=out.map(function(p){return {key:p.key,text:String(p.text).split(/(?<=[.!?])\s+/).filter(function(s){return !clash(s);}).join(' ').trim()};}).filter(function(p){return p.text;});}}
+ // 2026-12-06 돈 버는 방식은 DeepWealth.modes 점수(같은 장 '돈 버는 방식' 순위) 하나로: 50점 아래 방식을 '맞아요'라고 쓰는 문장은 뺀다(투자 8점인데 '투자처럼 … 길이 맞아요')
+ if(MODE_CH[id]){var ms=modeScores(sd);if(ms){out=out.map(function(p){return {key:p.key,text:String(p.text).split(/(?<=[.!?])\s+/).filter(function(s){if(!MODE_POS.test(s)||IND_NEG.test(s))return true;return !Object.keys(MODE_KW).some(function(k){return ms[k]!=null&&ms[k]<50&&MODE_KW[k].test(s);});}).join(' ').trim()};}).filter(function(p){return p.text;});}}
  return out;}
+var MODE_CH={timeline_wealth_02:1,timeline_wealth_04:1,timeline_self_30:1};
+var MODE_KW={invest:/투자/,biz:/1인 사업|자영업|사업형|사업처럼/,skill:/프리랜서|컨설팅/,sales:/판매|영업|중개/,job:/월급/,asset:/부동산|실물 자산/};
+var MODE_POS=/맞아요|맞고|어울려|열려요|수입이 돼요/;
+function modeScores(sd){var DW=R.DeepWealth;if(!DW||!DW.modes||!DW.profile)return null;try{var o={};DW.modes(DW.profile(sd),sd).forEach(function(m){o[m.key]=m.v;});return o;}catch(e){return null;}}
+// 업종 낱말 → 오행(fate-blocks-2 FIT「업종 대장」과 같은 묶음). 여러 오행에 걸치는 말(의료·유통·서비스·금융·관리)은 넣지 않는다
+var IND_EL={목:/교육|강의|출판|콘텐츠|디자인|패션|복지/,화:/방송|미디어|마케팅|홍보|요식|외식|뷰티|공연|이벤트/,토:/부동산|건설|공공|보험|농식품/,금:/법률|법무|감사|제조|기계|엔지니어링|군·경|보안|(?:^|[ ,·])법(?=[ ,·]|률|무)/,수:/무역|물류|연구|분석|여행|상담|심리/};
+var IND_CH={timeline_career_01:1,timeline_career_02:1,timeline_career_05:1,timeline_career_06:1,timeline_self_26:1};
+var IND_POS=/맞아요|맞고|어울려|힘이 나|빛나|살아나|기회가 보여|실력이 잘 나와/,IND_NEG=/맞지 않|힘이 드|힘든|지치|부담/;
+// 저울 장 id → 저울 세트, a쪽 단정(A), b쪽 단정(B) 문장 — 단정이 아닌 조언·가능성 문장은 넣지 않는다
+var LEAN={
+ timeline_career_04:{set:'lead',a:/리더형이에요|리더 기질이 강해|리더 역할이 맞아요|리더 역할에서 보람|리더 자리를 감당하는 힘이 있어요/,b:/전문가형이 더 편해요|전문가 역할이 맞아요|전문가형 리더예요|곁에서 돕는 역할이 편해요/},
+ timeline_career_03:{set:'job',a:/직장인으로 신뢰를 쌓는 힘이 커요|안정된 직장에서 오래 쌓는 힘이 강해요|조직 안의 전문가형이 잘 어울려요/,b:/독립적인 일에 마음이 끌려요|사업가로도 잘 버티는 힘이 있어요/},
+ timeline_wealth_04:{set:'salary',a:/월급형이 안정적이에요/,b:/사업에 맞아요\.|독립성이 강한 편이에요/},
+ timeline_wealth_05:{set:'saveSpend',a:/모으는 쪽에 강점이 있어요|계산하며 쌓아 가는 힘이 커요|마음먹으면 확실히 모아요/,b:/쓰는 쪽에 마음이 기울기 쉬워요|눈앞의 필요에 쓰기 쉬워요/},
+ timeline_wealth_08:{set:'invest',a:/큰 변동을 견디기 힘들어요/,b:/변동을 견디는 체력이 있어요/}};
 var DUP_KW=[['cal',/달력|기념일/],['auto',/자동이체|자동 이체/],['ledger',/가계부/],['refuse',/거절 문구|거절하는 말/],['hold',/하룻밤|하루를 두|하루 묵|24시간/],['alarm',/알람/],['check',/체크리스트/]];
 function html(c,esc){var sd=c&&c.readingVisualData,ps=paragraphs(c,sd),AF=R.AgeFit,ab=AF?AF.band(sd):'';if(ab)ps=ps.map(function(p){return {key:p.key,text:AF.text(p.text,ab)};}).filter(function(p){return p.text;});if(!ps.length)return '';
  return '<div class="reading-depth"><h3>내 사주로 더 깊게 보면</h3>'+ps.map(function(p){return '<p class="lead" data-reading-role="depth" data-depth-key="'+p.key+'">'+esc(p.text)+'</p>';}).join('')+'</div>';}
