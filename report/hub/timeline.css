@@ -500,3 +500,7 @@ html.theme-mist #hub #tq .tq-body > ol.tq-glance, #hub #tq .tq-body > ol.tq-glan
 #hub #tq .tq-bfold > .tq-box > h4:first-child{ display: none; }
 #hub #tq .tq-bfold, #hub #tq details.tq-readhow{ border-top: 1px solid var(--line); margin: 0; }
 #hub #tq details.tq-more > summary{ min-height: 44px; }
+/* 2026-12-05 쉬운 말 먼저, 명리 용어는 작은 회색 글씨(간단 보기) */
+#hub #tq .tq-tech{ font-size: .74em; font-weight: 400; color: #8E8A84 !important; opacity: 1; margin-left: 5px; letter-spacing: 0; }
+#hub .tq-tgw{ list-style: none; margin: 8px 0 4px; padding: 0; display: grid; gap: 5px; font-size: .86rem; line-height: 1.5; } #hub .tq-tgw b{ display: inline-block; min-width: 2.8em; color: var(--ink); }
+#hub .tq-car-free{ margin: 12px 0 14px; }

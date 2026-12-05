@@ -37,6 +37,15 @@ let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
     const c2 = TGx.nowChain(M2, ch1, now1); ok(/좋음|무난|조심/.test(c2.line + c2.items.map(x => x.now).join(' ')), '옵션 없으면 예전 그대로(등급 표시)'); }
   ok(js.includes("LIFE_AFTER = SIMPLE ? '' : lf"), '간단 보기에서 인생 전체 한 줄로 보기 없음(2026-12-04 사용자 결정)');
 
+  // 2026-12-05 사용자 요청: 자동차로 쉽게 보기는 '오늘 무료로 보기' 안에 펼쳐 두고(흐름 영역에서는 뺌), 간단 보기는 쉬운 뜻 먼저·용어는 작게
+  { const free = js.slice(js.indexOf('function freeHtml()'), js.indexOf('function mineHtml()')), flow = js.slice(js.indexOf('function flowHtml()'), js.indexOf('function nowHtml()'));
+    ok(free.includes('(SIMPLE ? carPlainHtml() : carHtml()'), '자동차 카드가 오늘 무료로 보기 안에');
+    ok(!/carHtml\(\)|carPlainHtml\(\)/.test(flow), '인생의 큰 물줄기에는 자동차 카드 없음');
+    ok(/<details class="tq-car tq-car-free" open>/.test(js) && js.includes(`'<details class="tq-car" open>'`), '자동차 카드 기본 펼침');
+    const car = js.slice(js.indexOf('function carPlainHtml()'), js.indexOf('// 인생 전체(태어난 해부터 90년)'));
+    ['타고난 나', '10년 운', '올해 운', '이번 달 운', '오늘 운'].forEach(w => ok(car.includes(`'${w}'`), '자동차 카드 쉬운 이름 ' + w));
+    ok(!/gradeOf|sigFlow|좋음|조심/.test(car), '자동차 카드에 등급 없음');
+    ok(/var TG_L = \{ 비견:/.test(js) && /var TGW = function \(it\) \{ var t = TGN\(it\); return SIMPLE && TG_W\[t\]/.test(js), '간단 보기에서만 십신 → 쉬운 말'); }
   const css = rd('report/hub/timeline-occult.css');
   const rules = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@keyframes[^{]+\{(?:[^{}]*\{[^}]*\})*\s*\}/g, '').replace(/@media[^{]+\{/g, '').split('}').map(x => x.split('{')[0].trim()).filter(Boolean);
   const top = sel => { const out = []; let d = 0, cur = ''; for (const ch of sel) { if (ch === '(') d++; if (ch === ')') d--; if (ch === ',' && !d) { out.push(cur); cur = ''; } else cur += ch; } out.push(cur); return out; };   // :is(a, b) 안의 쉼표는 나누지 않음
