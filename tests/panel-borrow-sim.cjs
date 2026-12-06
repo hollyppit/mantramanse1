@@ -24,3 +24,5 @@ assert.ok(borrowed>0&&empty<=30,'빈 장 '+empty);console.log('PASS panel-borrow
   const ch2 = M.compute({ year: 1988, month: 6, day: 15, hour: 10, minute: 0, calendar: 'solar', leap: false, gender: 'F', city: '서울' }), sd2 = R.SajuData.build(ch2, { now: Date.UTC(2026, 11, 7) });
   const pl = RM.planReport(pool, chapters.filter(c => c.id.startsWith('timeline_love_')), sd2, 3); assert.ok(Object.values(pl).flat().length && Object.values(pl).flat().every(m => m.planned === true));
   assert.ok(!RM.pick(pool, chapters[0], sd2, 3).some(m => m.planned), '배정표 밖 고르기는 planned 아님'); }
+// 배정표에 아직 없는 장(늦게 붙는 기운 흐름 장)은 배정표가 다른 장에 준 그림을 빼고 고른다
+assert.match(fs.readFileSync(path.join(root, 'report/v2/viewer.js'), 'utf8'), /R\.SealReader\.media\(panelPool\(\),c,S\.sd,planUsed\|\|undefined\)/);
