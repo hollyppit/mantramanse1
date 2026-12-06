@@ -93,7 +93,8 @@ export async function siteGate(request, env) {
     return new Response(page(next, true), { status: 401, headers: { ...HDR, 'content-type': 'text/html; charset=utf-8' } });
   }
 
-  if (same(getCookie(request, COOKIE), token)) return null;
+  // 2026-12-06: 이미 입장한 브라우저가 입장 주소(/__gate)를 열면 없는 페이지(404) 대신 만세력 첫 화면으로 보낸다
+  if (same(getCookie(request, COOKIE), token)) return url.pathname === LOGIN_PATH && (request.method === 'GET' || request.method === 'HEAD') ? new Response(null, { status: 302, headers: { ...HDR, location: '/' } }) : null;
 
   // 무빙툰 공개 모드에서 쿠키 없이 만세력 첫 화면으로 온 방문자는 통합 첫 화면(/gate/)으로 보낸다(관리자는 /__gate 로 들어오면 그대로 잠금 화면).
   // 되돌리기: 환경변수 GATEWAY_OFF=1 이면 예전처럼 /report/ 로 보낸다(코드 배포 없이 다음 요청부터).
