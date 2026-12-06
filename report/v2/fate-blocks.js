@@ -96,7 +96,7 @@
     return '<section class="dp-embed dp fx"><p class="fx-kick">命簿 · 처방전</p><h3 class="fx-title">' + esc(topic) + '</h3><div class="fx-rx"><div class="fx-rx-h"><span>처방 받는 사람</span><b>' + esc(who(H)) + '</b><span>처방 근거</span><b>' + esc('나를 채워 주는 기운 ' + b.yong + '(' + EL_HJ[b.yong] + ')' + (b.hee ? ' · 돕는 기운 ' + b.hee + '(' + EL_HJ[b.hee] + ')' : '')) + '</b></div>' +
       '<ol class="fx-steps">' + cells.map(function (c) { return '<li><small>' + esc(c[0]) + '</small><p>' + esc(c[1]) + '</p></li>'; }).join('') + '</ol>' +
       '<dl class="fx-rx-m"><div><dt>곁에 둘 색</dt><dd>' + esc(r.color) + '</dd></div><div><dt>좋은 방향</dt><dd>' + esc(r.dir) + '</dd></div><div><dt>좋은 때</dt><dd>' + esc(r.time) + '</dd></div><div><dt>기운이 차는 곳</dt><dd>' + esc(r.place) + '</dd></div></dl>' +
-      '<p class="fx-rx-f">' + esc(b.gi + '(' + EL_HJ[b.gi] + ') 기운이 강해지는 ' + (REM[b.gi] ? REM[b.gi].time : '') + '에는 큰 결정을 미루세요.') + '</p><span class="fx-stamp" aria-hidden="true">處方</span></div></section>';
+      '<p class="fx-rx-f">' + esc(b.gi + '(' + EL_HJ[b.gi] + ') 기운이 강해지는 ' + (REM[b.gi] ? REM[b.gi].time : '') + '에는 큰 결정을 미루세요.') + '</p><span class="fx-stamp" aria-hidden="true">처방</span></div></section>';
   }
 
   /* ④ 미래의 내가 보내는 편지 — 사주 값(가장 큰 십성군·약한 십성군·용신·지금 대운)을 미래의 내가 돌아보며 말해 주는 형식 */

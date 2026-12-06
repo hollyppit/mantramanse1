@@ -61,7 +61,8 @@
     P.sbP = (root.supabase ? Promise.resolve() : script(SB_SDK)).then(function () {
       if (P.sb) return P.sb;
       P.sb = root.supabase.createClient(k.supabaseUrl, k.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' } });
-      P.sb.auth.onAuthStateChange(function (_e, session) { var t = session && session.access_token || ''; if (t !== P.token) { P.token = t; refresh(); } askNotify(t); });
+      // 로그인이 새로 생기면(결제 뒤 로그인이 풀려 401 로 남겨 둔 결제 포함) 남은 결제를 다시 확인한다(2026-12-07)
+      P.sb.auth.onAuthStateChange(function (_e, session) { var t = session && session.access_token || ''; if (t !== P.token) { var was = P.token; P.token = t; refresh(); if (t && !was && P.loginAsked) recheckPending(); } askNotify(t); });
       return P.sb;
     }).catch(function (e) { P.sbP = null; throw e; });
     return P.sbP;
@@ -69,7 +70,7 @@
   // 로그인한 회원에게 카카오톡 알림 번호를 한 번 묻는다(notify-ask.js, 2026-12-03). 관리자 보기에서는 묻지 않는다
   function askNotify(t) { if (t && !adminPw() && root.MtNotifyAsk) setTimeout(function () { root.MtNotifyAsk.maybe(t); }, 1200); }
   function fetchOnce() {
-    return fetch('/api/commerce/access', { method: 'POST', headers: Object.assign({ 'content-type': 'application/json' }, headers()), body: JSON.stringify({ sd: safeSd(P.sd), birth: P.token ? (function () { try { var v = P.resume && P.resume(); return v && v.inp || null; } catch (e) { return null; } })() : null, label: P.token ? (function () { try { var v = P.resume && P.resume(); return v && v.name || null; } catch (e) { return null; } })() : null }) })
+    return fetch('/api/commerce/access', { method: 'POST', headers: Object.assign({ 'content-type': 'application/json' }, headers()), body: JSON.stringify({ sd: safeSd(P.sd) }) })
       .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
   }
   // 잠금 정보가 한 번 실패하면 예전에는 끝까지 비어 있어(아무것도 잠그지 않음) 서버가 잠근 장이 '불러오는 중'에 멈췄다. 두 번 더 묻는다
@@ -85,11 +86,23 @@
   }
   // 서버에는 기둥·성별만 보낸다(이름·생일 원문 제외)
   function safeSd(sd) { if (!sd || !sd.pillars) return null; var p = sd.pillars, h = function (k) { return p[k] ? { hanja: p[k].hanja } : null; }; return { pillars: { year: h('year'), month: h('month'), day: h('day'), hour: h('hour') }, gender: sd.gender }; }
+  // 2026-12-07 사용자 "구매를 했으면 그 계정 안에서 열 수 있어야": 이 사주로 산 주제가 있을 때만(잠금 정보로 확인한 뒤) 출생 입력을 계정에 한 번 저장.
+  //   산 적 없는 사주의 생일 원문은 서버로 보내지 않는다. 서버(access.js)도 산 사주인지 다시 보고, 이미 저장본이 있으면 덮어쓰지 않는다
+  function keepOwned(d) {
+    try {
+      if (!d || !d.member || !P.token || !d.sajuKey || !d.worlds) return;
+      if (!Object.keys(d.worlds).some(function (w) { return d.worlds[w].paid && d.worlds[w].owned; })) return;
+      var mark = 'mt_keep_' + String(d.sajuKey).slice(3, 11); if (sessionStorage.getItem(mark)) return;
+      var v = P.resume && P.resume(); if (!v || !v.inp) return; sessionStorage.setItem(mark, '1');
+      fetch('/api/commerce/access', { method: 'POST', headers: Object.assign({ 'content-type': 'application/json' }, headers()), body: JSON.stringify({ sd: safeSd(P.sd), birth: v.inp, label: v.name || null }) }).catch(function () { });
+    } catch (e) { }
+  }
   function refresh() {
     var seq = P.seq = (P.seq || 0) + 1;
     P.loading = fetchInfo().then(function (d) {
       if (seq !== P.seq) return P.loading;   // 더 최근 요청이 있다: 이 답은 버리고 최근 답을 기다린다(2026-11-24)
       P.info = d;
+      keepOwned(d);
       releaseLocks(d);
       if (d && d.configured && d.configured.login && !P.sb) sbClient().then(function (sb) { return sb.auth.getSession(); }).then(function (r) { var t = r && r.data && r.data.session && r.data.session.access_token || ''; if (t && t !== P.token) { P.token = t; refresh(); } }).catch(function () { });
       if (P.onChange) P.onChange(d);
@@ -123,7 +136,7 @@
   function show(c, opts) {
     opts = opts || {}; close();
     var lk = lockOf(c); if (!lk) return false;
-    P.current = c;
+    P.current = c; P.lastOpts = opts;   // 로그인이 풀렸을 때 같은 창을 로그인 버튼으로 다시 그린다
     var d = P.info || {}, worldName = (opts.worldName || '').trim() || '이 주제';
     var products = (d.products || []).filter(function (p) { return p.worlds && p.worlds.indexOf(lk.world) >= 0; });
     var logged = !!(d.member), canPay = d.configured && d.configured.pay, canLogin = d.configured && d.configured.login;
@@ -149,18 +162,22 @@
     if (mismatch) body = '<p class="pw-note">구매 내역을 서버에서 확인하지 못해 이 장을 열지 못했습니다. 로그인이 풀렸거나, 구매한 사주·계정과 지금 보는 사주·계정이 다를 수 있어요.</p><div class="pw-login"><button type="button" class="pw-btn pw-buy" data-pw-recheck>다시 확인하기</button></div><p class="pw-fine"><a href="/report/my/" target="_blank" rel="noopener">내 구매 내역</a></p>';
     else if (!P.info) body = '<p class="pw-note">구매 정보를 불러오지 못했습니다. 잠시 후 다시 확인해 주세요.</p><div class="pw-login"><button type="button" class="pw-btn pw-buy" data-pw-recheck>다시 확인하기</button></div>';
     else if (!products.length || !canPay) body = '<p class="pw-note">지금은 결제를 준비하고 있습니다. 조금만 기다려 주세요.</p>';
+    else if (!logged && d.authUnavailable) body = list(false) + '<p class="pw-note">로그인 확인이 잠시 늦어지고 있어요. 잠시 후 다시 확인해 주세요.</p><div class="pw-login"><button type="button" class="pw-btn pw-buy" data-pw-recheck>다시 확인하기</button></div>' + fine;   // 로그인 서버 일시 장애(2026-12-07): 로그인 버튼 대신 다시 확인
     else if (!logged) body = list(false) + '<p class="pw-note">구매하려면 먼저 로그인해 주세요. 구매한 내용은 계정에 저장되어 다른 기기에서도 다시 볼 수 있어요.</p>' +
       (canLogin ? '<div class="pw-login">' + loginBtn('kakao') + loginBtn('google') + (d.configured.naver ? loginBtn('naver') : '<button type="button" class="pw-btn" disabled title="준비 중">네이버(준비 중)</button>') + '</div>' +
         (lastLogin() ? '<p class="pw-fine">구매한 계정과 <b>같은 방법</b>으로 로그인해야 구매한 주제가 열려요. 이 기기에서는 지난번에 <b>' + LN[lastLogin()] + '</b>로 로그인했어요.</p>' : '') : '<p class="pw-note">로그인을 준비하고 있습니다.</p>') + fine;
     else body = list(true) + (d.keys && d.keys.portone && d.keys.portone.testChannel ? '<p class="pw-hint">🧪 ' + (d.admin ? '관리자 시험 결제' : '결제 시험 운영 중') + ': <b>' + esc(d.keys.portone.testChannel) + ' 테스트 채널</b>로 결제돼요. 실제로 청구되지 않고 매입 전에 자동 취소돼요.</p>' : '') + fine +
       '<p class="pw-save">구매한 사주의 출생 정보(생년월일·시각·성별)는 내 계정에 저장돼 <b>마이페이지·다른 기기에서도 바로 열려요</b> <small>(구매 내역에서 언제든 삭제)</small></p>' +
-      '<p class="pw-buyer">' + (LN[lastLogin()] ? '<b>' + LN[lastLogin()] + ' 계정</b>' : '<b>지금 로그인한 계정</b>') + '(' + esc(d.member.email || '') + ')으로 구매됩니다.</p><div id="pw-hint"></div>' +
+      // 2026-12-07: 이 기기의 '지난번 로그인 방법'이 아니라 서버가 확인한 지금 계정의 로그인 방법을 보여 준다. 이메일이 없으면 괄호를 빼고
+      '<p class="pw-buyer">' + (LN[d.member.provider] ? '<b>' + LN[d.member.provider] + ' 계정</b>' : '<b>지금 로그인한 계정</b>') + (d.member.email ? '(' + esc(d.member.email) + ')' : '') + '으로 구매됩니다.</p><div id="pw-hint"></div>' +
       '<p class="pw-fine"><a href="/report/my/" target="_blank" rel="noopener">내 구매 내역</a> · <button type="button" class="pw-link" data-pw-logout>로그아웃</button></p>';
     var el = document.createElement('div'); el.id = 'pw-sheet'; el.className = 'pw-sheet'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', '구매 안내');
     el.innerHTML = '<div class="pw-card"><button type="button" class="pw-x" data-pw-close aria-label="닫기">×</button><p class="pw-k">🔒 잠긴 장</p><h3>' + esc(worldName) + '의 다음 이야기는 구매 후 이어집니다</h3><p class="pw-sub">첫 장은 무료로 볼 수 있어요. 지금 고른 장: ' + esc(c.title || '') + '</p>' + body + '</div>';
     el.addEventListener('click', function (e) {
       if (e.target === el || e.target.closest('[data-pw-close]')) { close(); if (opts.onClose) opts.onClose(); return; }
       var lg = e.target.closest('[data-pw-login]'); if (lg) { login(lg.dataset.pwLogin); return; }
+      // 결제는 됐는데 확인이 끝나지 않은 버튼: 다시 사지 않고 그 주문만 다시 확인한다(두 번 결제 막기, 2026-12-07)
+      var cf = e.target.closest('[data-pw-confirm]'); if (cf) { cf.disabled = true; cf.textContent = '확인 중…'; confirmPortone(cf.getAttribute('data-pw-confirm')).then(function (x) { if (!(x && x.ok && x.j && x.j.ok) && cf.isConnected) { cf.disabled = false; cf.textContent = '결제 다시 확인하기'; } }, function () { if (cf.isConnected) { cf.disabled = false; cf.textContent = '결제 다시 확인하기'; } toast('결제 확인 중 연결이 끊겼습니다. 새로고침하면 다시 확인합니다.'); }); return; }
       var by = e.target.closest('[data-pw-buy]'); if (by) { buy(by.dataset.pwBuy, opts.who, by); return; }
       if (e.target.closest('[data-pw-logout]')) { logout(); return; }
       // 다시 확인: 서버가 잠근 표시를 풀고 다시 요청한다. 여전히 잠겨 있으면 서버 답에 따라 이 창이 다시 뜬다
@@ -196,7 +213,29 @@
     sbClient().then(function (sb) { return sb.auth.signInWithOAuth({ provider: provider, options: { redirectTo: root.location.href } }); })
       .catch(function () { dropResume(); alert('로그인을 시작하지 못했습니다. 잠시 후 다시 시도해 주세요.'); });
   }
-  function logout() { sbClient().then(function (sb) { return sb.auth.signOut(); }).then(function () { P.token = ''; close(); refresh(); }).catch(function () { }); }
+  // 로그아웃: 서버 요청이 실패해도(연결 끊김 등) 이 기기의 로그인은 지운다. 예전에는 실패를 조용히 넘겨 로그인 상태로 남았다(2026-12-07)
+  function clearLocalSession() { try { for (var i = root.localStorage.length - 1; i >= 0; i--) { var k = root.localStorage.key(i); if (/^sb-.+-auth-token(-code-verifier)?$/.test(k)) root.localStorage.removeItem(k); } } catch (e) { } }
+  function logout() {
+    var done = function () { P.token = ''; close(); refresh(); };
+    sbClient().then(function (sb) { return sb.auth.signOut(); }).then(function (r) { if (r && r.error) throw r.error; done(); })
+      .catch(function () { clearLocalSession(); done(); toast('서버에 로그아웃을 알리지 못했지만 이 기기의 로그인은 지웠어요.'); });
+  }
+  // 로그인 안내 창(결제는 접수됐는데 로그인이 풀린 경우 등): 로그인 버튼만 있는 작은 창. 같은 페이지에서 한 번만 띄운다
+  function loginSheet(note) {
+    if (P.loginAsked) return; P.loginAsked = true;
+    var d = P.info || {}, canLogin = d.configured && d.configured.login;
+    if (!canLogin || !document.body) { toast(note); return; }
+    close();
+    var el = document.createElement('div'); el.id = 'pw-sheet'; el.className = 'pw-sheet'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', '로그인 안내');
+    el.innerHTML = '<div class="pw-card"><button type="button" class="pw-x" data-pw-close aria-label="닫기">×</button><p class="pw-k">로그인</p><h3>' + esc(note) + '</h3>' +
+      '<div class="pw-login">' + loginBtn('kakao') + loginBtn('google') + (d.configured.naver ? loginBtn('naver') : '') + '</div>' +
+      '<p class="pw-fine">다시 결제하지 마세요. 로그인하면 이 결제를 다시 확인해 바로 열어 드려요. 계속 안 되면 <a href="/report/my/" target="_blank" rel="noopener">내 구매 내역</a>에서 확인하거나 문의해 주세요.</p></div>';
+    el.addEventListener('click', function (e) {
+      if (e.target === el || e.target.closest('[data-pw-close]')) { close(); return; }
+      var lg = e.target.closest('[data-pw-login]'); if (lg) login(lg.dataset.pwLogin);
+    });
+    document.body.appendChild(el);
+  }
 
   // ── 결제 방법 고르기 + 구매자 정보(서버 /api/commerce/access 의 keys.portone.channels).
   //    채널이 둘 이상이면(예: 이니시스 '신용·체크카드' / KPN '카드·간편결제') 손님이 고른다. 마지막 선택은 이 브라우저(mt_pay_channel)에 기억.
@@ -260,6 +299,7 @@
   }
 
   function buy(productId, who, btn) {
+    var label = btn ? btn.textContent : '';
     if (btn) { btn.disabled = true; btn.textContent = '결제 준비 중…'; }
     var d = P.info; track('purchase_start', { product: productId });
     var pay = null;
@@ -276,10 +316,21 @@
           return pay.requestPayment({ method: 'CARD', amount: { currency: 'KRW', value: o.amount }, orderId: o.orderId, orderName: o.orderName, successUrl: ok, failUrl: no, card: { flowMode: 'DEFAULT' } });
         });
       })
+      // PC 결제창이 끝난 뒤(확인 결과 x): 성공이 아니면 '결제 준비 중…'에 멈추지 않게 버튼을 되살린다(2026-12-07).
+      //   확인이 끝나지 않은 결제(처리 중·서버 오류·로그인 풀림·연결 끊김)는 다시 사지 않게 '결제 다시 확인하기' 버튼으로 바꾼다
+      .then(function (x) {
+        if (!btn || !x || (x.ok && x.j && x.j.ok) || !btn.isConnected) return x;
+        btn.disabled = false;
+        if (x.unsettled && x.oid) { btn.removeAttribute('data-pw-buy'); btn.setAttribute('data-pw-confirm', x.oid); btn.textContent = '결제 다시 확인하기'; }
+        else btn.textContent = label || '다시 시도';
+        return x;
+      })
       .catch(function (e) {
         dropResume();   // 결제창을 닫았거나 실패: 페이지를 떠나지 않았으므로 저장한 이어 읽기 값을 지운다
         if (btn) { btn.disabled = false; btn.textContent = '다시 시도'; }
-        var m = { 'already-owned': '이미 구매한 상품입니다.', 'login-required': '로그인이 풀렸습니다. 다시 로그인해 주세요.', 'not-configured': '결제를 준비하고 있습니다.' }[e && e.message];
+        // 로그인이 풀렸다(서버 401): 토큰을 지우고 잠금 정보를 다시 받아 같은 창을 로그인 버튼으로 다시 그린다(2026-12-07)
+        if (e && e.message === 'login-required') { P.token = ''; toast('로그인이 풀렸습니다. 다시 로그인해 주세요.'); refresh().then(function () { if (P.current) show(P.current, P.lastOpts); }); return; }
+        var m = { 'already-owned': '이미 구매한 상품입니다.', 'not-configured': '결제를 준비하고 있습니다.', 'auth-unavailable': '로그인 확인이 잠시 늦어지고 있어요. 잠시 후 다시 시도해 주세요.' }[e && e.message];
         if (e && (e.code === 'USER_CANCEL' || e.message === 'user-cancel')) return;
         // 포트원 SDK 가 결제창을 열기 전에 거절하면(잘못된 값 등) 그 이유를 그대로 보여 준다: 문의받을 때 원인을 바로 알 수 있게
         var why = e && (e.portone || (e.code && e.message)) ? '결제가 완료되지 않았습니다: ' + e.message : '';
@@ -304,7 +355,7 @@
       dropResume();   // 여기까지 오면 PC 결제창: 페이지를 떠나지 않았다
       if (res.code != null) { var e = new Error(/취소/.test(res.message || '') ? 'user-cancel' : (res.message || res.code)); e.portone = true; throw e; }
       // 결제창은 끝났고 돈은 나갔을 수 있다: 확인 요청이 끊겨도 '결제를 시작하지 못했습니다'로 다시 사게 하지 않고, 다음에 다시 확인한다
-      return confirmPortone(o.orderId).catch(function () { pendingPay(o.orderId); toast('결제 확인 중 연결이 끊겼습니다. 새로고침하면 다시 확인합니다.'); });
+      return confirmPortone(o.orderId).catch(function () { pendingPay(o.orderId); toast('결제 확인 중 연결이 끊겼습니다. 새로고침하면 다시 확인합니다.'); return { ok: false, unsettled: true, oid: o.orderId, j: {} }; });
     });
   }
   // 확인이 끝나지 않은 결제(처리 중·서버 오류·연결 끊김): 이 탭에 주문번호를 남겨 다음에 열 때 다시 확인한다
@@ -320,12 +371,43 @@
         return finishPurchase(x, paymentId);
       });
   }
-  function finishPurchase(x, oid) {
-    var unsettled = !(x.ok && x.j.ok) && (x.status === 202 || x.status >= 500);   // 아직 답이 정해지지 않음: 다음에 다시 확인
-    pendingPay(unsettled ? oid : null);
-    if (x.ok && x.j.ok) { track('purchase_done', { order: oid }); toast('구매가 완료되었습니다. 이어서 읽어 보세요.'); }
-    else toast(x.j.error === 'grant-failed' ? '결제는 되었지만 열람 권한 기록이 늦어지고 있습니다. 새로고침하면 다시 확인하고, 계속 안 되면 문의해 주세요(주문번호 ' + oid + ').' : unsettled ? '결제를 확인하고 있습니다. 잠시 후 새로고침하면 다시 확인합니다.' : '결제를 확인하지 못했습니다: ' + (x.j.message || x.j.error || ''));
-    return refresh().then(function () { if (x.ok && x.j.ok) { close(); if (P.onPurchased) { try { P.onPurchased(); } catch (e) { } } } }).then(function () { return x; });
+  // 서버 확인 실패 코드 → 손님이 읽을 말(2026-12-07: 예전에는 'payment-failed' 같은 코드를 그대로 보여 줬다)
+  var CONFIRM_ERR = {
+    'payment-failed': '결제가 승인되지 않았어요. 카드사·결제 수단을 확인한 뒤 다시 시도해 주세요.',
+    'payment-not-found': '결제 기록을 아직 찾지 못했어요. 잠시 후 다시 확인해 주세요.',
+    'amount-mismatch': '결제 금액이 주문과 달라 결제를 자동 취소했어요. 다시 시도해 주세요.',
+    'unknown-order': '지금 로그인한 계정의 주문이 아니에요. 결제할 때 쓴 계정으로 로그인했는지 확인해 주세요.',
+    'order-failed': '이미 실패했거나 시간이 지나 정리된 주문이에요. 다시 구매해 주세요.',
+    'order-canceled': '이미 환불(취소)된 주문이에요.',
+    'order-partial_canceled': '일부 환불된 주문이에요. 문의해 주세요.',
+    'bad-payload': '결제 정보가 올바르지 않아요. 다시 시도해 주세요.',
+    'not-configured': '결제를 준비하고 있어요. 잠시 후 다시 시도해 주세요.',
+    'login-required': '로그인이 풀렸어요. 결제할 때 쓴 계정으로 다시 로그인해 주세요.',
+  };
+  function finishPurchase(x, oid, opts) {
+    opts = opts || {};
+    var ok = !!(x.ok && x.j && x.j.ok), j = x.j || {};
+    // 로그인이 풀린 채 결제창에서 돌아옴(401): 결제는 접수됐을 수 있다 → 실패로 지우지 않고 남겨 두고, 로그인하면 다시 확인한다(2026-12-07).
+    //   토스는 주소의 결제 값으로 다시 승인하므로(opts.keepUrl) 주문번호를 따로 남기지 않는다
+    var needLogin = !ok && x.status === 401;
+    var unsettled = !ok && (x.status === 202 || x.status >= 500 || needLogin);   // 아직 답이 정해지지 않음: 다음에 다시 확인
+    pendingPay(unsettled && !opts.keepUrl ? oid : null);
+    x.unsettled = unsettled; x.oid = oid;
+    var ref = oid ? ' (주문번호 ' + oid + ')' : '';
+    if (ok) { track('purchase_done', { order: oid }); toast('구매가 완료되었습니다. 이어서 읽어 보세요.'); }
+    else if (needLogin) loginSheet('결제는 접수됐어요. 구매한 계정으로 로그인하면 바로 열려요');
+    else toast(j.error === 'grant-failed' ? '결제는 되었지만 열람 권한 기록이 늦어지고 있습니다. 새로고침하면 다시 확인하고, 계속 안 되면 문의해 주세요' + ref + '.'
+      : unsettled ? '결제를 확인하고 있습니다. 잠시 후 새로고침하면 다시 확인합니다.' + ref
+      : '결제를 확인하지 못했어요. ' + (CONFIRM_ERR[j.error] || (j.message && !/^[a-z0-9_-]+$/i.test(j.message) ? String(j.message).slice(0, 120) : '잠시 후 다시 시도하거나 문의해 주세요.')) + ref);
+    return refresh().then(function () { if (ok) { close(); if (P.onPurchased) { try { P.onPurchased(); } catch (e) { } } } }).then(function () { return x; });
+  }
+  // 남은 결제(mt_pay_pending) 다시 확인: 보통 열기·로그인 직후 공용. 동시에 두 번 묻지 않는다
+  function recheckPending() {
+    if (P.pendP) return P.pendP;
+    var pend = ''; try { pend = root.sessionStorage.getItem(PENDING_KEY) || ''; } catch (e) { }
+    if (!pend) return Promise.resolve(null);
+    P.pendP = confirmPortone(pend).catch(function () { return null; }).then(function (x) { P.pendP = null; return x; });
+    return P.pendP;
   }
 
   // 결제창에서 돌아왔을 때: 성공이면 서버 승인 → 잠금 정보 다시 받기. 주소의 결제 값은 바로 지운다.
@@ -337,7 +419,7 @@
     var getToken = function () { return (P.loading || Promise.resolve()).then(function () { return P.token ? null : sbClient().then(function (sb) { return sb.auth.getSession(); }).then(function (r) { P.token = r && r.data && r.data.session && r.data.session.access_token || ''; }).catch(function () { }); }); };
     if (!st) {   // 결제 값이 없는 보통 열기: 지난번에 확인이 끝나지 않은 결제가 있으면 다시 확인한다(2026-11-24)
       var pend = ''; try { pend = root.sessionStorage.getItem(PENDING_KEY) || ''; } catch (e) { }
-      return pend ? getToken().then(function () { return confirmPortone(pend); }).catch(function () { }) : Promise.resolve(null);
+      return pend ? getToken().then(recheckPending).catch(function () { }) : Promise.resolve(null);
     }
     if (st === 'portone') {   // 포트원 모바일 복귀: ?pay=portone&paymentId=…(&code=…&message=… 이면 실패·취소)
       var pid = u.searchParams.get('paymentId'), code = u.searchParams.get('code');
@@ -350,7 +432,8 @@
       .then(function () { return fetch('/api/commerce/confirm', { method: 'POST', headers: Object.assign({ 'content-type': 'application/json' }, headers()), body: JSON.stringify({ paymentKey: pk, orderId: oid, amount: +amt }) }); })
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, status: r.status, j: j }; }); })
       // 구매가 끝나면 열려 있던 잠금 창을 닫고, 사려던 장으로 이어 간다(viewer 가 onPurchased 를 넘긴다)
-      .then(function (x) { clearUrl(); return finishPurchase(x, oid); }).catch(function () { toast('결제 확인 중 연결이 끊겼습니다. 새로고침하면 다시 확인합니다.'); });
+      // 로그인이 풀린 채 돌아왔으면(401) 주소의 결제 값을 남겨 둔다: 로그인하고 이 주소로 돌아오면 다시 승인한다(2026-12-07)
+      .then(function (x) { if (x.status !== 401) clearUrl(); return finishPurchase(x, oid, { keepUrl: x.status === 401 }); }).catch(function () { toast('결제 확인 중 연결이 끊겼습니다. 새로고침하면 다시 확인합니다.'); });
   }
   // 네이버 로그인에서 돌아온 페이지: 서버가 잠깐 맡아 둔 세션을 받아 Supabase 로그인 상태로 만든다(쿠키 열쇠, 한 번만)
   // 서버 로그인(네이버·구글)에서 돌아온 페이지: 서버가 잠깐 맡아 둔 세션을 받아 Supabase 로그인 상태로 만든다(쿠키 열쇠, 한 번만)

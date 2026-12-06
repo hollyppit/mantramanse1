@@ -146,15 +146,23 @@
   }
   // 네이버·구글(서버 로그인)에서 돌아왔으면 서버가 맡아 둔 세션을 받아 로그인 상태로 만든다
   function naverReturn() { return serverReturn('naver').then(function () { return serverReturn('google'); }); }
-  function load(token) {
+  // failMsg: 목록을 다시 받지 못했을 때 보여 줄 말(환불 뒤 다시 받기 실패 등, 2026-12-07)
+  function load(token, failMsg) {
     TOKEN = token;
     return fetch('/api/commerce/mine', { method: 'POST', headers: { 'content-type': 'application/json', 'x-member-token': token }, body: '{}' })
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, status: r.status, j: j }; }); })
       .then(function (x) {
         if (x.status === 401) return loginView();
-        if (!x.ok) return fail('구매 내역을 불러오지 못했습니다. 잠시 후 다시 열어 주세요.');
+        if (!x.ok) return fail(failMsg || (x.j && x.j.error === 'auth-unavailable' ? '로그인 확인이 잠시 늦어지고 있어요. 잠시 후 새로고침해 주세요.' : '구매 내역을 불러오지 못했습니다. 잠시 후 다시 열어 주세요.'));
         render(x.j);
       });
+  }
+  // 로그아웃: 서버 요청이 실패해도 이 기기의 로그인 키는 지운다(실패를 조용히 넘기면 로그인 상태로 남았다, 2026-12-07)
+  function clearLocalSession() { try { for (var i = localStorage.length - 1; i >= 0; i--) { var k = localStorage.key(i); if (/^sb-.+-auth-token(-code-verifier)?$/.test(k)) localStorage.removeItem(k); } } catch (e) { } }
+  function logout() {
+    return sb.auth.signOut().then(function (r) { if (r && r.error) throw r.error; })
+      .catch(function () { clearLocalSession(); FLASH = '서버에 로그아웃을 알리지 못했지만 이 기기의 로그인은 지웠어요.'; })
+      .then(function () { loginView(); if (FLASH) { app.insertAdjacentHTML('afterbegin', '<p class="flash" role="status">' + esc(FLASH) + '</p>'); FLASH = ''; } });
   }
 
   function render(d) {
@@ -173,9 +181,10 @@
     if (saved.length) {
       h += '<h2>구매한 사주</h2><div class="owned">' + saved.map(function (s, i) {
         var b = s.birth || {}, when = b.year ? b.year + '년 ' + b.month + '월 ' + b.day + '일' + (b.calendar === 'lunar' ? '(음력)' : '') + (Number.isInteger(b.hour) ? ' ' + b.hour + '시' : ' · 시각 모름') : '';
-        return '<div class="row"><b>' + esc(s.label || '이름 없는 사주') + '</b><span class="muted">' + esc(when) + (b.gender ? ' · ' + (b.gender === 'F' ? '여' : '남') : '') + '</span><div class="chips">' + (s.worlds || []).map(function (w) { return '<span class="chip">' + esc(nm(w)) + '</span>'; }).join('') + '</div>' +
+        // 2026-12-07: 이용 기간이 끝났거나 환불한 사주도 보여 준다(저장 삭제만 가능). 서버가 expired: true 로 알린다
+        return '<div class="row"><b>' + esc(s.label || '이름 없는 사주') + '</b><span class="muted">' + esc(when) + (b.gender ? ' · ' + (b.gender === 'F' ? '여' : '남') : '') + '</span><div class="chips">' + (s.expired ? '<span class="chip">이용 기간이 끝난 사주</span>' : (s.worlds || []).filter(function (w) { return w !== 'cp10'; }).map(function (w) { return '<span class="chip">' + esc(nm(w)) + '</span>'; }).join('')) + '</div>' +
           '<div class="acts">' + ((s.worlds || []).filter(function (w) { return /^tj\d{4}$/.test(w); }).map(function (w) { return '<button type="button" class="btn main" data-newyear="' + i + '" data-year="' + w.slice(2) + '">' + w.slice(2) + ' 신년운세 보기</button>'; }).join('')) + ((s.worlds || []).some(function (w) { return !/^tj\d{4}$/.test(w); }) ? '<button type="button" class="btn main" data-open="' + i + '">이 사주로 바로 읽기</button>' : '') + '<button type="button" class="btn" data-forget="' + i + '">저장 삭제</button></div></div>';
-      }).join('') + '</div><p class="muted">다른 기기에서도 이 버튼으로 출생 정보를 다시 입력하지 않고 바로 열 수 있어요. 저장을 지워도 구매한 주제는 그대로이며, 무빙툰에서 출생 정보를 입력하면 열립니다.</p>';
+      }).join('') + '</div><p class="muted">구매한 사주의 출생 정보는 계정에 자동으로 저장돼, 다른 기기에서도 이 버튼으로 다시 입력하지 않고 바로 열 수 있어요. 저장을 지워도 구매한 주제는 그대로이며, 무빙툰에서 출생 정보를 입력하면 열립니다. 이용 기간이 끝난 사주도 여기서 저장을 지울 수 있어요.</p>';
     }
     h += '<h2>' + (saved.length ? '열려 있는 주제(주문별)' : '지금 열려 있는 주제') + '</h2>';
     h += sajus.length ? '<div class="owned">' + sajus.map(function (who) { return '<div class="row"><b>' + esc(who) + '</b><div class="chips">' + Object.keys(bySaju[who]).map(function (w) { return '<span class="chip">' + esc(nm(w)) + '</span>'; }).join('') + '</div></div>'; }).join('') + '</div>' +
@@ -211,20 +220,27 @@
         })
         .catch(function () { wdGo.disabled = false; wdMsg.textContent = '연결이 끊겼습니다. 잠시 후 다시 시도해 주세요.'; });
     };
-    app.querySelector('#logout').onclick = function () { sb.auth.signOut().then(function () { loginView(); }); };
+    app.querySelector('#logout').onclick = function () { this.disabled = true; logout(); };
     loadLogins();
     app.querySelectorAll('[data-refund]').forEach(function (b) {
       b.onclick = function () {
         if (!confirm('이 주문을 전액 환불할까요? 환불하면 이 주문으로 열린 주제는 다시 잠깁니다. 되돌릴 수 없습니다.')) return;
-        b.disabled = true; b.textContent = '환불 처리 중…';
+        b.disabled = true; b.textContent = '환불 처리 중…'; var refunded = false;
         fetch('/api/commerce/mine', { method: 'POST', headers: { 'content-type': 'application/json', 'x-member-token': TOKEN }, body: JSON.stringify({ action: 'refund', orderId: b.dataset.refund }) })
           .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
           .then(function (x) {
-            if (x.ok && x.j.ok) { FLASH = '환불했어요. 카드사·결제 수단에 따라 3~7영업일 안에 취소가 반영됩니다.'; return load(TOKEN); }
+            // 환불은 끝났는데 목록 다시 받기가 실패해도 '연결이 끊겼습니다'·바로 환불 버튼을 되살리지 않는다(2026-12-07)
+            if (x.ok && x.j.ok) {
+              var DONE = '환불은 완료됐어요. 새로고침해 확인해 주세요.';
+              b.textContent = '환불 완료'; refunded = true;
+              FLASH = '환불했어요. 카드사·결제 수단에 따라 3~7영업일 안에 취소가 반영됩니다.';
+              return load(TOKEN, DONE).catch(function () { FLASH = ''; fail(DONE); });
+            }
             b.disabled = false; b.textContent = '바로 환불';
-            alert(x.j.reason === 'viewed' ? '이미 유료 장을 열어 바로 환불할 수 없습니다. 문제가 있으면 문의해 주세요.' : x.j.reason === 'over-7-days' ? '구매 후 7일이 지나 바로 환불할 수 없습니다. 문제가 있으면 문의해 주세요.' : '환불하지 못했습니다. 잠시 후 다시 시도하거나 ' + (B.phone || '') + '로 알려 주세요.');
+            var po = orders.filter(function (o) { return o.order_id === b.dataset.refund; })[0];
+            alert(x.j.reason === 'viewed' ? (po && isPass(po) ? '이미 이용권 횟수를 사용해 바로 환불할 수 없습니다. 문제가 있으면 문의해 주세요.' : '이미 유료 장을 열어 바로 환불할 수 없습니다. 문제가 있으면 문의해 주세요.') : x.j.reason === 'over-7-days' ? '구매 후 7일이 지나 바로 환불할 수 없습니다. 문제가 있으면 문의해 주세요.' : '환불하지 못했습니다. 잠시 후 다시 시도하거나 ' + (B.phone || '') + '로 알려 주세요.');
             if (x.j.reason) return load(TOKEN);
-          }).catch(function () { b.disabled = false; b.textContent = '바로 환불'; alert('연결이 끊겼습니다. 잠시 후 다시 시도해 주세요.'); });
+          }).catch(function () { if (refunded) return; b.disabled = false; b.textContent = '바로 환불'; alert('연결이 끊겼습니다. 잠시 후 다시 시도해 주세요.'); });
       };
     });
     // 영수증: 팝업 차단을 피하려고 누르는 순간 새 창을 먼저 열고, 서버가 결제사에서 받은 주소로 보낸다

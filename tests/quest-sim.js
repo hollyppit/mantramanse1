@@ -128,7 +128,7 @@ ok(O.merge(O.DEFAULTS, { sections: [{ id: 'final', type: 'final', cta: { show: t
   ok(!/\bconfirm\(|\balert\(|\bprompt\(/.test(qj), '브라우저 기본 확인창 없음(윤달 등은 자체 대화 상자)');
   ok(!/운명의 서고/.test(qj + tj + read('quest-data.js') + read('timeline.css') + read('quest.css')), "'운명의 서고' 명칭 미사용");
   ok(/oldBegin/.test(qj) && /quest\.enabled === false/.test(qj), '스토리를 끄면 예전 슬라이드 툰으로 복귀');
-  ok(/q\.classic \|\| q\.next/.test(ob), '빠른 진입(#/input?next=…)은 일반 입력으로 연결(스토리와 구분)');
+  ok(/if \(q\.classic\) return oldInput/.test(ob) && /'#\/begin' \+ \(qs/.test(ob) && /H\.Saju\.afterInput\(q\.next\)/.test(ob) && !/Ob\.track\('saju_input_complete'/.test(ob), '빠른 진입(#/input?next=…)도 새 입력 폼(#/begin)으로, next 는 입력 뒤 갈 곳(2026-12-07) · 허브 전용 이벤트는 서버로 보내지 않음');
   ok(/H\.route\('welcome'/.test(ob) && /researchSec/.test(ob) && /myeongriSec/.test(ob) && /serviceSec/.test(ob) && /finalSec/.test(ob), '기존 온보딩 섹션 코드 보존');
   ok(/H\.replace\('#\/timeline\?aw=1'/.test(saju), '일주 각성 → 운명의 타임라인 연결');   // 3abfadb(2026-11-12) 홈 통합 뒤 각성은 늘 #/timeline?aw=1 로
   ok(/#\/timeline/.test(ob) && /FATE TIMELINE/.test(ob) && /renderHome/.test(ob) && /<h2 class="hh-h">무료 콘텐츠/.test(ob) && /종합 무빙툰 리포트/.test(ob) && /tarot_start/.test(ob), '홈: 타임라인 진입 카드 추가 + 기존 홈 카드(무료 콘텐츠·타로·리포트) 유지');

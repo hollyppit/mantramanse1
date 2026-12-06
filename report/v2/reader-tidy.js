@@ -65,7 +65,7 @@
     doc.addEventListener('click', function (e) { act(e.target); });
     doc.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target && (e.target.matches('.dp-tl.tt-tog') || e.target.matches('.seal-role-label.tt-btn'))) { e.preventDefault(); act(e.target); } });
     var pending = false;
-    new MutationObserver(function () { if (pending) return; pending = true; (root.requestAnimationFrame || setTimeout)(function () { pending = false; scan(doc); }); }).observe(doc.body, { childList: true, subtree: true });
+    new MutationObserver(function () { if (pending) return; pending = true; (root.requestAnimationFrame || setTimeout)(function () { pending = false; scan(doc); }); }).observe(doc.getElementById('chapter') || doc.body, { childList: true, subtree: true }); // 2026-12-07: 본문(#chapter)만 지켜본다(없으면 body)
   }
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', init); else init();
 })(typeof window !== 'undefined' ? window : globalThis);

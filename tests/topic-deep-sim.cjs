@@ -73,7 +73,16 @@ Object.keys(nullCount).forEach(k => ok(false, `그려지지 않은 블록 ${k} $
   // 2026-12-07 만세력 궁합 탭 목록과 분리: 만세력에 저장한 상대는 풀이에 보이지 않는다
   store['mantra-manse-v1-partners'] = JSON.stringify([{ name: '만세력사람', gender: 'F', calendar: 'solar', year: 1984, month: 3, day: 2, hour: 10, minute: 0, rel: 'lover' }]);
   o = TD.render({ custom: 'td:compatRank', rel: 'lover' }, H, 'timeline_love_13'); ok(!/만세력사람/.test(o) && /data-td-cpf/.test(o) && !/만세력 ‘궁합’/.test(o), '만세력 궁합 목록을 읽지 않음');
-  delete store['mantra-manse-v1-partners']; }
+  delete store['mantra-manse-v1-partners'];
+  // 2026-12-07 인연운 궁합 장(love-compat)의 옛 목록은 한 번 합쳐 옮기고(중복 없이), 칩마다 × 지우기, 분·윤달 입력, 상대 성별 기본은 내 반대
+  store['mantra-report-v1-partners'] = JSON.stringify([{ name: '서연', gender: 'F', calendar: 'solar', leap: false, year: 1984, month: 3, day: 2, hour: 10, minute: 0, hourUnknown: false, city: '서울', lon: 126.98, rel: 'lover' }]);
+  store['mt_love_compat_partners'] = JSON.stringify([{ name: '서연', gender: 'F', calendar: 'solar', leap: false, year: 1984, month: 3, day: 2, hour: 10, minute: 0, hourUnknown: false, city: '서울', lon: 126.98, rel: 'lover' }, { name: '옛사람', gender: 'F', calendar: 'solar', leap: false, year: 1990, month: 5, day: 5, hour: 12, minute: 0, hourUnknown: true, city: '서울', lon: 126.98, rel: 'lover' }]);
+  o = TD.render({ custom: 'td:compatRank', rel: 'lover' }, H, 'timeline_love_13');
+  const merged = JSON.parse(store['mantra-report-v1-partners']);
+  ok(merged.length === 2 && merged[1].name === '옛사람' && !('mt_love_compat_partners' in store) && /옛사람/.test(o), '옛 궁합 목록 합치기(중복 없이 한 번)');
+  ok(/data-td-cpdel="timeline_love_13:1"/.test(o) && /name="minute"/.test(o) && /data-td-leap/.test(o), '칩 지우기·분·윤달 칸');
+  ok(/<select name="gender"><option value="F" selected>/.test(o), '남자 사용자의 상대 성별 기본은 여');
+  delete store['mantra-report-v1-partners']; }
 // 6-2 2026-12-07 "여기는 명리적 근거랑 같이 보여줘야지": 명당·방향 순위 카드마다 명리 근거 접기, 쉬운 공통 문장에는 억부·조후 문장을 넣지 않음
 { const H = mk(1992, 5, 13, 0, 'M');
   for (const [blk, n] of [[{ custom: 'td:wish', wish: 'wealth' }, 3], [{ custom: 'td:dirs', kind: 'biz' }, 8]]) {

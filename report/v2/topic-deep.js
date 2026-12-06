@@ -193,42 +193,74 @@
 
   /* ③ 궁합: 2026-12-07 사용자 요청 "만세력 궁합 탭과 이 사이트가 연결되면 안 돼, 서로 다른 공간" → 이 풀이 전용 목록(mantra-report-v1-partners)만 읽고 쓴다. 만세력 목록(mantra-manse-v1-partners)은 읽지도 쓰지도 않는다. */
   var PR_KEY = 'mantra-report-v1-partners', REL_NAME = { lover: '연인·부부', work: '직장·동업', friend: '친구', family: '가족' };
-  function partners() { try { var l = JSON.parse(root.localStorage.getItem(PR_KEY) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
-  function savePartner(rec) { var key = function (x) { return [x.name, x.year, x.month, x.day, x.hour, x.minute, x.gender, x.calendar].join('|'); }; var l = [rec].concat(partners().filter(function (x) { return key(x) !== key(rec); })).slice(0, 8); try { root.localStorage.setItem(PR_KEY, JSON.stringify(l)); } catch (e) { } }
+  // 2026-12-07 인연운 '그 사람과 나의 궁합'(love-compat.js)도 같은 목록을 쓴다. 그쪽 옛 목록(mt_love_compat_partners)은 처음 한 번 합쳐 옮긴다.
+  var PR_OLD = 'mt_love_compat_partners', PR_CAP = 8;
+  var prKey = function (x) { return [x.name, x.year, x.month, x.day, x.hourUnknown ? '-' : x.hour, x.minute, x.gender, x.calendar].join('|'); };   // love-compat keyOf 와 같은 열쇠
+  var prParse = function (s) { try { var l = JSON.parse(s || '[]'); return Array.isArray(l) ? l.filter(function (x) { return x && typeof x === 'object'; }) : []; } catch (e) { return []; } };
+  function prWrite(l) { try { root.localStorage.setItem(PR_KEY, JSON.stringify(l)); } catch (e) { } }
+  function partners() {
+    var LS; try { LS = root.localStorage; } catch (e) { } if (!LS) return [];
+    var l = prParse(LS.getItem(PR_KEY)), old = null; try { old = LS.getItem(PR_OLD); } catch (e) { }
+    if (old != null) {
+      var seen = {}; l.forEach(function (x) { seen[prKey(x)] = 1; });
+      prParse(old).forEach(function (x) { if (!seen[prKey(x)]) { seen[prKey(x)] = 1; l.push(x); } });
+      l = l.slice(0, PR_CAP); prWrite(l); try { LS.removeItem(PR_OLD); } catch (e) { }
+    }
+    return l;
+  }
+  // 같은 이름(또는 같은 사람)을 다시 넣으면 덮어쓴다. 새 사람인데 8명이 차 있으면 저장하지 않고 '가득 참'을 돌려준다
+  function savePartner(rec) {
+    var l = partners(), same = function (x) { return prKey(x) === prKey(rec) || (rec.name && x.name === rec.name); };
+    var rest = l.filter(function (x) { return !same(x); });
+    if (rest.length === l.length && l.length >= PR_CAP) return 'full';
+    prWrite([rec].concat(rest).slice(0, PR_CAP)); return 'ok';
+  }
+  function delPartner(i) { var l = partners(); if (i >= 0 && i < l.length) { l.splice(i, 1); prWrite(l); } }
+  // 저장한 사람 칩: 누르면 그 사람 궁합, ×는 목록에서 지우기
+  function cpChips(id, list, idx) {
+    return '<div class="td-cpt">' + list.map(function (x, i) { return '<span class="td-chipx"><button type="button" class="td-btn' + (i === idx ? ' on' : '') + '" data-td-cp="' + esc(id) + ':' + i + '">' + esc(x.name || '상대 ' + (i + 1)) + '</button><button type="button" class="td-x" data-td-cpdel="' + esc(id) + ':' + i + '" aria-label="' + esc(x.name || '상대 ' + (i + 1)) + ' 지우기">×</button></span>'; }).join('') + '</div>';
+  }
+  function leapMonthOf(y) { var M = root.Manse; if (!M || !M.lunarLeapMonth || !(y > 0)) return 0; try { return M.lunarLeapMonth(y) || 0; } catch (e) { return 0; } }
+  // 윤달 칸: 음력이고 그 해 그 달에 윤달이 있을 때만 보인다(만세력·허브와 같은 규칙)
+  function syncLeap(f) {
+    var w = f.querySelector('[data-td-leap]'); if (!w) return;
+    var cal = (f.elements.calendar || {}).value, y = +(f.elements.year || {}).value, m = +(f.elements.month || {}).value, lm = cal === 'lunar' ? leapMonthOf(y) : 0, ask = lm > 0 && m === lm;
+    w.hidden = !ask; if (!ask && f.elements.leap) f.elements.leap.checked = false;
+  }
   function partnerChart(M, me, p) {
     var i = me.input || {};
     return M.compute({ year: +p.year, month: +p.month, day: +p.day, hour: p.hourUnknown ? null : +p.hour, minute: +p.minute || 0, calendar: p.calendar || 'solar', leap: !!p.leap, gender: p.gender, lon: p.lon != null ? +p.lon : 126.98, timeMode: i.timeMode, jasi: i.jasi, sinsalBase: i.sinsalBase, model: i.model, school: i.school, combinationMode: i.combinationMode, climatePalaceMode: i.climatePalaceMode });
   }
   function evalPair(H, p, rel) { var PC = root.PairCompat; if (!PC || !H.M || !H.ch) return null; try { return PC.evaluate(H.M, H.ch, partnerChart(H.M, H.ch, p), rel || p.rel || 'lover', { a: H.name || '나', b: p.name || '상대' }); } catch (e) { return null; } }
   var cpSel = {};
-  function compatForm(id, rel) {
-    var g = (cpSel.gender || 'F');
-    return '<form class="td-cpf" data-td-cpf="' + esc(id) + '" data-rel="' + esc(rel) + '"><p class="td-mut">상대의 생년월일을 넣으면 바로 계산해요. 입력한 정보는 이 기기에만 저장되고, 이 풀이에서만 쓰여요.</p>' +
-      '<div class="td-cpr"><input name="name" placeholder="이름(선택)" maxlength="20"><select name="gender"><option value="F"' + (g === 'F' ? ' selected' : '') + '>여</option><option value="M"' + (g === 'M' ? ' selected' : '') + '>남</option></select><select name="calendar"><option value="solar">양력</option><option value="lunar">음력</option></select></div>' +
-      '<div class="td-cpr"><input name="year" inputmode="numeric" placeholder="년(예: 1993)" required><input name="month" inputmode="numeric" placeholder="월" required><input name="day" inputmode="numeric" placeholder="일" required><input name="hour" inputmode="numeric" placeholder="시(모르면 비움)"></div>' +
+  function compatForm(id, rel, H) {
+    var myG = H && H.ch && ((H.ch.input && H.ch.input.gender) || H.ch.gender), g = cpSel.gender || (myG === 'F' ? 'M' : 'F');   // 처음엔 내 성별의 반대
+    return '<form class="td-cpf" data-td-cpf="' + esc(id) + '" data-rel="' + esc(rel) + '"><p class="td-mut">상대의 생년월일을 넣으면 바로 계산해요. 입력한 정보는 이 기기에만 저장되고, 이 풀이에서만 쓰여요. 같은 이름으로 다시 넣으면 새 정보로 바뀌어요.</p>' +
+      '<div class="td-cpr"><input name="name" placeholder="이름(선택)" maxlength="20"><select name="gender"><option value="F"' + (g === 'F' ? ' selected' : '') + '>여</option><option value="M"' + (g === 'M' ? ' selected' : '') + '>남</option></select><select name="calendar"><option value="solar">양력</option><option value="lunar">음력</option></select><label class="td-leap" data-td-leap hidden><input type="checkbox" name="leap"> 윤달</label></div>' +
+      '<div class="td-cpr"><input name="year" inputmode="numeric" placeholder="년(예: 1993)" required><input name="month" inputmode="numeric" placeholder="월" required><input name="day" inputmode="numeric" placeholder="일" required><input name="hour" inputmode="numeric" placeholder="시(모르면 비움)"><input name="minute" inputmode="numeric" placeholder="분"></div>' +
       '<button type="submit" class="td-btn">궁합 보기</button><p class="td-err" hidden></p></form>';
   }
   function compat(H, rel, id) {
     if (!root.PairCompat) return null;
     var list = partners(), relN = REL_NAME[rel] || '연인·부부';
-    if (!list.length) return box(relN + ' 궁합 보기', '아직 저장된 상대가 없어요. 상대 정보를 넣으면 ' + who(H) + '과의 궁합 점수와 항목별 이유를 바로 보여 드려요.', compatForm(id, rel));
+    if (!list.length) return box(relN + ' 궁합 보기', '아직 저장된 상대가 없어요. 상대 정보를 넣으면 ' + who(H) + '과의 궁합 점수와 항목별 이유를 바로 보여 드려요.', compatForm(id, rel, H));
     var idx = Math.min(cpSel[id] || 0, list.length - 1), p = list[idx], r = evalPair(H, p, rel);
-    var tabs = list.length > 1 ? '<div class="td-cpt">' + list.map(function (x, i) { return '<button type="button" class="td-btn' + (i === idx ? ' on' : '') + '" data-td-cp="' + esc(id) + ':' + i + '">' + esc(x.name || '상대 ' + (i + 1)) + '</button>'; }).join('') + '</div>' : '';
-    if (!r) return box(relN + ' 궁합', '', tabs + '<p class="td-mut">이 상대의 궁합을 계산하지 못했어요. 생년월일을 확인해 주세요.</p>' + compatForm(id, rel));
+    var tabs = cpChips(id, list, idx);
+    if (!r) return box(relN + ' 궁합', '', tabs + '<p class="td-mut">이 상대의 궁합을 계산하지 못했어요. 생년월일을 확인해 주세요.</p>' + compatForm(id, rel, H));
     var g = r.grade || {}, items = (r.parts || []).slice(0, 8), rels = (r.relations || []).filter(function (x) { return x.txt && x.txt[1]; }).sort(function (a, b) { return (b.str || 0) - (a.str || 0); }).slice(0, 4);
     var body = tabs + '<div class="td-cph"><b class="td-cps">' + Math.round(r.score) + '</b><span>점 · ' + esc(g.name || '') + '</span></div>' +
       (r.best && r.worst ? '<p class="lead">가장 잘 맞는 곳은 <b>' + esc(r.best.label) + '</b>(' + Math.round(r.best.score) + '점), 가장 신경 쓸 곳은 <b>' + esc(r.worst.label) + '</b>(' + Math.round(r.worst.score) + '점)이에요.</p>' : '') +
       '<div class="dp-bars">' + items.map(function (it) { return bar(it.label || '', it.score, { text: Math.round(it.score) + '점' }); }).join('') + '</div>' +
       (rels.length ? '<h4 class="td-h">두 사주가 만나는 자리</h4><ul class="dp-ul">' + rels.map(function (x) { return '<li><b>' + esc(x.name) + ' · ' + esc(x.txt[1]) + '</b> — ' + esc(x.txt[2] || '') + (x.txt[3] ? '<br><small>이렇게: ' + esc(x.txt[3]) + '</small>' : '') + '</li>'; }).join('') + '</ul>' : '') +
       (r.stems && r.stems.aSeesB ? '<p class="td-note">' + who(H) + '에게 상대는 <b>' + esc(r.stems.aSeesB) + '</b>, 상대에게 ' + who(H) + '은 <b>' + esc(r.stems.bSeesA) + '</b>의 사람이에요.</p>' : '') +
-      '<details class="td-more"><summary>다른 상대 추가하기</summary>' + compatForm(id, rel) + '</details>';
+      '<details class="td-more"><summary>다른 상대 추가하기</summary>' + compatForm(id, rel, H) + '</details>';
     return box(who(H) + ' × ' + (p.name || '상대') + ' · ' + relN + ' 궁합', '', body + '<p class="td-foot">궁합 점수는 명리 모델의 참고 지표이며 관계의 결과를 정하지 않습니다.</p>');
   }
   function compatRank(H, rel, id) {
     var list = partners(); if (!root.PairCompat) return null;
     if (list.length < 2) return compat(H, rel, id);
     var rows = list.map(function (p, i) { var r = evalPair(H, p, rel); return r ? { p: p, i: i, v: Math.round(r.score), g: r.grade || {} } : null; }).filter(Boolean).sort(function (a, b) { return b.v - a.v; });
-    var body = rcards(rows.map(function (x) { return { name: x.p.name || '상대 ' + (x.i + 1), score: x.v, scoreLab: '궁합', tags: [(x.g.name || x.g.label) ? { t: x.g.name || x.g.label, tone: x.v >= 65 ? 'good' : x.v < 45 ? 'bad' : '' } : ''] }; })) + '<details class="td-more"><summary>다른 상대 추가하기</summary>' + compatForm(id, rel) + '</details>';
+    var body = cpChips(id, list, -1) + rcards(rows.map(function (x) { return { name: x.p.name || '상대 ' + (x.i + 1), score: x.v, scoreLab: '궁합', tags: [(x.g.name || x.g.label) ? { t: x.g.name || x.g.label, tone: x.v >= 65 ? 'good' : x.v < 45 ? 'bad' : '' } : ''] }; })) + '<details class="td-more"><summary>다른 상대 추가하기</summary>' + compatForm(id, rel, H) + '</details>';
     return box('저장한 사람들과의 ' + (REL_NAME[rel] || '') + ' 궁합 순위', '여기서 저장한 ' + rows.length + '명을 같은 기준으로 비교했어요.', body);
   }
 
@@ -380,18 +412,28 @@
   }
   if (DOC) {
     DOC.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-td-cp]'); if (!b) return; var a = b.getAttribute('data-td-cp').split(':'); cpSel[a[0]] = +a[1]; rerender(a[0]); });
+    DOC.addEventListener('click', function (e) {   // 저장한 사람 지우기(×)
+      var b = e.target.closest && e.target.closest('[data-td-cpdel]'); if (!b) return; e.preventDefault();
+      var a = b.getAttribute('data-td-cpdel').split(':'), i = +a[1]; delPartner(i);
+      if ((cpSel[a[0]] || 0) >= i && cpSel[a[0]] > 0) cpSel[a[0]]--; rerender(a[0]);
+    });
+    var leapSync = function (e) { var f = e.target.closest && e.target.closest('[data-td-cpf]'); if (f) syncLeap(f); };
+    DOC.addEventListener('input', leapSync); DOC.addEventListener('change', leapSync);
     DOC.addEventListener('submit', function (e) {
       var f = e.target.closest && e.target.closest('[data-td-cpf]'); if (!f) return; e.preventDefault();
       var id = f.getAttribute('data-td-cpf'), rel = f.getAttribute('data-rel') || 'lover', v = function (n) { return String((f.elements[n] || {}).value || '').trim(); }, err = f.querySelector('.td-err');
       var num = function (s, a, b) { var x = Number(s); return s !== '' && Number.isInteger(x) && x >= a && x <= b ? x : NaN; };
-      var y = num(v('year'), 1900, 2099), m = num(v('month'), 1, 12), d = num(v('day'), 1, 31), hh = v('hour') === '' ? null : num(v('hour'), 0, 23);
-      if (isNaN(y) || isNaN(m) || isNaN(d) || (hh !== null && isNaN(hh))) { if (err) { err.hidden = false; err.textContent = '년(1900~2099)·월·일을 숫자로, 시는 0~23으로 넣어 주세요.'; } return; }
-      var rec = { name: v('name').slice(0, 20), gender: v('gender') === 'M' ? 'M' : 'F', calendar: v('calendar') === 'lunar' ? 'lunar' : 'solar', leap: false, year: y, month: m, day: d, hour: hh === null ? 12 : hh, minute: 0, hourUnknown: hh === null, city: '서울', lon: 126.98, rel: rel };
+      var maxY = new Date().getFullYear(), y = num(v('year'), 1900, maxY), m = num(v('month'), 1, 12), d = num(v('day'), 1, 31), hh = v('hour') === '' ? null : num(v('hour'), 0, 23), mm = hh === null || v('minute') === '' ? 0 : num(v('minute'), 0, 59);
+      if (isNaN(y) || isNaN(m) || isNaN(d) || (hh !== null && isNaN(hh)) || isNaN(mm)) { if (err) { err.hidden = false; err.textContent = '년(1900~' + maxY + ')·월·일을 숫자로, 시는 0~23·분은 0~59로 넣어 주세요.'; } return; }
+      var cal = v('calendar') === 'lunar' ? 'lunar' : 'solar', lm = cal === 'lunar' ? leapMonthOf(y) : 0, leap = lm > 0 && m === lm && !!(f.elements.leap && f.elements.leap.checked);
+      if (cal === 'solar' && d > new Date(Date.UTC(y, m, 0)).getUTCDate()) { if (err) { err.hidden = false; err.textContent = '없는 날짜예요. 생년월일을 다시 확인해 주세요.'; } return; }
+      var rec = { name: v('name').slice(0, 20), gender: v('gender') === 'M' ? 'M' : 'F', calendar: cal, leap: leap, year: y, month: m, day: d, hour: hh === null ? 12 : hh, minute: hh === null ? 0 : mm, hourUnknown: hh === null, city: '서울', lon: 126.98, rel: rel };
       var H = last[id]; if (H && !evalPair(H, rec, rel)) { if (err) { err.hidden = false; err.textContent = '이 날짜로는 계산할 수 없어요. 날짜를 확인해 주세요.'; } return; }
-      cpSel.gender = rec.gender; savePartner(rec); cpSel[id] = 0; rerender(id);
+      if (savePartner(rec) === 'full') { if (err) { err.hidden = false; err.textContent = '저장할 수 있는 사람은 ' + PR_CAP + '명까지예요. 위 목록에서 × 로 한 명을 지운 뒤 다시 넣어 주세요.'; } return; }
+      cpSel.gender = rec.gender; cpSel[id] = 0; rerender(id);
     });
     var st = DOC.createElement('style');
-    st.textContent = '.dp-bar.td-star .dp-bl{color:#5cc98f;font-weight:800}.dp-bar.td-star>b{color:#5cc98f}.td-top{list-style:none;padding:0;margin:8px 0 12px}.td-top li::before{content:none!important}.td-topc{margin:0 0 10px;padding:12px 14px;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(255,255,255,.025)}.td-topc.is-top{border-color:rgba(92,201,143,.6);background:rgba(92,201,143,.07)}.td-toph{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-bottom:4px}.td-rk{display:inline-block;padding:0 8px;border-radius:99px;background:rgba(255,255,255,.1);font-size:.78rem}.td-topc.is-top .td-rk{background:#5cc98f;color:#0b1a12}.td-topc.is-top .td-when{color:#5cc98f;font-size:1.06rem}.td-say{margin:4px 0;line-height:1.7}.td-do{margin:6px 0 0;padding:7px 10px;border-radius:9px;background:rgba(143,224,191,.07);font-size:.88rem;line-height:1.65}.td-do b{color:#8FE0BF}.td-warnbox{margin:10px 0;padding:12px 14px;border-left:3px solid #ea6b5f;border-radius:10px;background:rgba(234,107,95,.08)}.td-warnbox .td-wh{margin:0 0 4px}.td-warnbox .td-wh>b{color:#ea6b5f;font-weight:800}.td-warnbox .td-wh~.td-wh{margin-top:10px}.td-elleg{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin:6px 0 8px;font-size:.78rem}.td-elleg span{display:inline-flex;align-items:center;gap:4px}.td-elleg i{width:10px;height:10px;border-radius:3px;display:inline-block}.td-elleg small{flex-basis:100%;font-size:.72rem;opacity:.75}.td-blk .td-h{margin:14px 0 6px;font-size:.95rem}.td-ol{margin:6px 0 0;padding-left:1.1em}.td-ol li{margin:8px 0;line-height:1.6}.td-ol li.td-top b{color:#D5B97F}.td-chip{display:inline-block;font-size:.7rem;color:#fff;border-radius:999px;padding:1px 8px;vertical-align:1px}.td-sc{font-size:.8rem;opacity:.8}.td-mut{opacity:.7;font-size:.82rem}.td-note{margin:10px 0 0;font-size:.88rem;line-height:1.6}.td-warn{color:#E79A88}.td-foot{margin:10px 0 0;font-size:.74rem;opacity:.6;line-height:1.5}.td-axes{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}.td-axis{border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px 10px}.td-axis small{display:block;opacity:.7}.td-axis b{display:block;margin:2px 0}.td-cph{display:flex;align-items:baseline;gap:6px;margin:6px 0}.td-cps{font-size:2.2rem;color:#D5B97F}.td-cpt{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.td-btn{display:inline-block;border:1px solid rgba(213,185,127,.6);background:transparent;color:inherit;border-radius:999px;padding:5px 12px;font:inherit;font-size:.85rem;cursor:pointer;text-decoration:none}.td-btn.on{background:#D5B97F;color:#1b1b1b}.td-cpf{margin-top:8px}.td-cpr{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.td-cpr input,.td-cpr select{flex:1 1 70px;min-width:0;padding:7px 9px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:.88rem}.td-err{color:#E79A88;font-size:.82rem}.td-fix{color:#8FD3A8;font-weight:600}.td-axis p{margin:4px 0;font-size:.86rem;line-height:1.55}.td-more{margin-top:10px}.td-more summary{cursor:pointer;font-size:.85rem;opacity:.85}' +
+    st.textContent = '.dp-bar.td-star .dp-bl{color:#5cc98f;font-weight:800}.dp-bar.td-star>b{color:#5cc98f}.td-top{list-style:none;padding:0;margin:8px 0 12px}.td-top li::before{content:none!important}.td-topc{margin:0 0 10px;padding:12px 14px;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(255,255,255,.025)}.td-topc.is-top{border-color:rgba(92,201,143,.6);background:rgba(92,201,143,.07)}.td-toph{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-bottom:4px}.td-rk{display:inline-block;padding:0 8px;border-radius:99px;background:rgba(255,255,255,.1);font-size:.78rem}.td-topc.is-top .td-rk{background:#5cc98f;color:#0b1a12}.td-topc.is-top .td-when{color:#5cc98f;font-size:1.06rem}.td-say{margin:4px 0;line-height:1.7}.td-do{margin:6px 0 0;padding:7px 10px;border-radius:9px;background:rgba(143,224,191,.07);font-size:.88rem;line-height:1.65}.td-do b{color:#8FE0BF}.td-warnbox{margin:10px 0;padding:12px 14px;border-left:3px solid #ea6b5f;border-radius:10px;background:rgba(234,107,95,.08)}.td-warnbox .td-wh{margin:0 0 4px}.td-warnbox .td-wh>b{color:#ea6b5f;font-weight:800}.td-warnbox .td-wh~.td-wh{margin-top:10px}.td-elleg{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin:6px 0 8px;font-size:.78rem}.td-elleg span{display:inline-flex;align-items:center;gap:4px}.td-elleg i{width:10px;height:10px;border-radius:3px;display:inline-block}.td-elleg small{flex-basis:100%;font-size:.72rem;opacity:.75}.td-blk .td-h{margin:14px 0 6px;font-size:.95rem}.td-ol{margin:6px 0 0;padding-left:1.1em}.td-ol li{margin:8px 0;line-height:1.6}.td-ol li.td-top b{color:#D5B97F}.td-chip{display:inline-block;font-size:.7rem;color:#fff;border-radius:999px;padding:1px 8px;vertical-align:1px}.td-sc{font-size:.8rem;opacity:.8}.td-mut{opacity:.7;font-size:.82rem}.td-note{margin:10px 0 0;font-size:.88rem;line-height:1.6}.td-warn{color:#E79A88}.td-foot{margin:10px 0 0;font-size:.74rem;opacity:.6;line-height:1.5}.td-axes{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}.td-axis{border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px 10px}.td-axis small{display:block;opacity:.7}.td-axis b{display:block;margin:2px 0}.td-cph{display:flex;align-items:baseline;gap:6px;margin:6px 0}.td-cps{font-size:2.2rem;color:#D5B97F}.td-cpt{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.td-btn{display:inline-block;border:1px solid rgba(213,185,127,.6);background:transparent;color:inherit;border-radius:999px;padding:5px 12px;font:inherit;font-size:.85rem;cursor:pointer;text-decoration:none}.td-btn.on{background:#D5B97F;color:#1b1b1b}.td-cpf{margin-top:8px}.td-cpr{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.td-cpr input,.td-cpr select{flex:1 1 70px;min-width:0;padding:7px 9px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:.88rem}.td-err{color:#E79A88;font-size:.82rem}.td-fix{color:#8FD3A8;font-weight:600}.td-axis p{margin:4px 0;font-size:.86rem;line-height:1.55}.td-more{margin-top:10px}.td-more summary{cursor:pointer;font-size:.85rem;opacity:.85}.td-chipx{display:inline-flex;align-items:center;gap:2px}.td-x{border:0;background:transparent;color:inherit;opacity:.6;font:inherit;font-size:1rem;cursor:pointer;padding:2px 6px;min-width:28px;min-height:28px}.td-x:hover{opacity:1}.td-leap{display:inline-flex;align-items:center;gap:4px;font-size:.85rem}.td-leap[hidden]{display:none}' +
       '.td-rc{list-style:none;margin:8px 0 10px;padding:0}.td-rc>li::before{content:none!important}.td-rci{margin:0 0 10px;padding:12px 14px;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(255,255,255,.025)}.td-rci.is-top{border-color:rgba(92,201,143,.6);background:rgba(92,201,143,.07)}.td-rci.is-warn{border-color:rgba(234,107,95,.55);background:rgba(234,107,95,.06)}.td-rch{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.td-rcb{display:inline-block;padding:1px 9px;border-radius:99px;background:rgba(255,255,255,.1);font-size:.78rem}.td-rci.is-top .td-rcb{background:#5cc98f;color:#0b1a12}.td-rci.is-warn .td-rcb{background:#ea6b5f;color:#1a0f0d}.td-rcn{font-size:1.04rem}.td-rci.is-top .td-rcn{color:#5cc98f;font-size:1.1rem}.td-rcs{margin-left:auto;font-size:.8rem;opacity:.85}.td-rci.is-top .td-rcs b{color:#5cc98f}.td-rct{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 2px}.td-rct span{padding:1px 8px;border-radius:99px;font-size:.76rem;background:rgba(255,255,255,.07);opacity:.9}.td-rct span.is-good{background:rgba(92,201,143,.18);color:#7fe0ab}.td-rct span.is-bad{background:rgba(234,107,95,.18);color:#ff8f84}.td-rcp{margin:6px 0 0;font-size:.92rem;line-height:1.65}.td-rcm{margin:4px 0 0;font-size:.82rem;opacity:.75;line-height:1.55}.dp-bar.td-g-good>b{color:#5cc98f;font-weight:800}.dp-bar.td-g-care>b{color:#ea6b5f;font-weight:800}.td-rci.is-warn2{border-color:rgba(234,107,95,.35)}.td-rci.is-warn2 .td-rcb{background:#ea6b5f;color:#1a0f0d}.td-rcp b{color:#ff8f84}.td-h-warn{color:#ff8f84}.td-axl{font-size:1.05rem;color:#7fe0ab;margin:2px 0 6px!important}.td-axe{margin:6px 0 0;font-size:.86rem;line-height:1.55}.td-axe span{display:inline-block;margin-right:6px;padding:0 8px;border-radius:99px;background:rgba(255,255,255,.08);font-size:.74rem}';
     DOC.head.appendChild(st);
   }

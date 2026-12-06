@@ -18,7 +18,7 @@
   var tlP = null;
   function loadTl() {
     if (root.ReportV2 && root.ReportV2.Timeline) return Promise.resolve();
-    if (!tlP) tlP = Promise.all(V2.map(function (n) { return new Promise(function (ok, no) { var s = DOC.createElement('script'); s.src = '/report/v2/' + n + '.js?v=20261124-sec'; s.async = false; s.onload = ok; s.onerror = function () { no(new Error('load ' + n)); }; DOC.head.appendChild(s); }); })).catch(function (e) { tlP = null; throw e; });
+    if (!tlP) tlP = Promise.all(V2.map(function (n) { return new Promise(function (ok, no) { var s = DOC.createElement('script'); s.src = '/report/v2/' + n + '.js?v=20261207-fx'; s.async = false; s.onload = ok; s.onerror = function () { no(new Error('load ' + n)); }; DOC.head.appendChild(s); }); })).catch(function (e) { tlP = null; throw e; });
     return tlP;
   }
 
@@ -76,7 +76,7 @@
   var graphP = null;
   function loadGraph() {
     if (graphP) return graphP;
-    graphP = Promise.all([root.MantraTLGraph ? Promise.resolve() : H.load('/report/hub/timeline-graph.js?v=20261204-carnog').catch(function () { }), flagsJson(), root.MantraNatal ? Promise.resolve() : H.load('/report/natal-table.js?v=20261124-plain').catch(function () { }),
+    graphP = Promise.all([root.MantraTLGraph ? Promise.resolve() : H.load('/report/hub/timeline-graph.js?v=20261204-carnog').catch(function () { }), flagsJson(), root.MantraNatal ? Promise.resolve() : H.load('/report/natal-table.js?v=20261207-fx').catch(function () { }),
       // 2026-11-23: /report/ 화면(story.js 가 허브를 끼워 넣음)은 hub/index.html 의 십신 문안·신호 색 모듈을 싣지 않아 시기 카드 제목·설명이 비었다 → 없으면 여기서 싣는다
       root.MantraTenGodLuck ? Promise.resolve() : H.load('/ten-god-luck.js?v=20261120-tg').catch(function () { }), root.MantraSamjae ? Promise.resolve() : H.load('/samjae-copy.js?v=20261124-sj').catch(function () { }), root.MantraSignalColors ? Promise.resolve() : H.load('/signal-colors.js?v=20261118-sw2').catch(function () { })]).then(function (r) {
       var F = root.MANTRA_FLAGS || {}, f = r[1] || {}, lc = F.luckCycle === true || f.luckCycle === true, ef = F.elementFlow === true || f.elementFlow === true;
@@ -599,7 +599,7 @@
         : '<div class="tq-chips">' + real.map(function (it) { return '<button type="button" class="tq-chip ' + KEYC(it) + (st.d === it.idx ? ' sel' : '') + '" data-d="' + it.idx + '"><b>' + it.startAge + '~' + it.endAge + '세</b><span>' + esc(it.ganzhi) + ' · ' + esc(TGN(it)) + '</span></button>'; }).join('') + '</div>';
       var sel = real.filter(function (x) { return x.idx === st.d; })[0], body = '';
       if (sel) {
-        body = detail(sel, SIMPLE ? sel.startYear + '~' + sel.endYear + '년 (만 ' + sel.startAge + '~' + sel.endAge + '세)의 10년 운 · ' + sel.ganzhi + ' 대운' : '대운 ' + sel.ganzhi + ' · ' + sel.startYear + '~' + sel.endYear + '년 (' + sel.startAge + '~' + sel.endAge + '세)', 'daeun');
+        body = detail(sel, SIMPLE ? sel.startYear + '~' + sel.endYear + '년 (만 ' + sel.startAge + '~' + sel.endAge + '세)의 10년 운 · ' + sel.ganzhi + ' 대운' : '대운 ' + sel.ganzhi + ' · ' + sel.startYear + '~' + sel.endYear + '년 (만 ' + sel.startAge + '~' + sel.endAge + '세)', 'daeun');
         if (G.seun) {
           var ys = years(sel.startYear);
           body += unitWrap('seun', (SIMPLE ? '<h4 class="tq-h4">이 10년 안의 해</h4><p class="tq-sub">해를 누르면 위 ‘지금 나의 운’에서 그해와 달마다의 운이 열려요.</p>' : '<h4 class="tq-h4">' + esc(sel.ganzhi) + ' 대운 10년 안의 해</h4><p class="tq-sub">해를 누르면 아래 “지금과 앞으로”에서 그 해의 세운과 월운이 열립니다.</p>') + barChart(ys, { label: sel.ganzhi + ' 대운 안의 해별 흐름', cls: 'seun', attr: function (it) { return 'data-y="' + it.year + '"'; }, sel: function (it) { return st.y === it.year; }, now: function (it) { return !!it.isNow; }, name: function (it) { return it.year + '년 ' + it.ganzhi + ' 세운'; }, top: function (it) { return String(it.year).slice(2) + '년'; }, sub: function (it) { return it.age + '세'; }, sj: function (it) { return sjAt(it.year); } }) + (ys.some(function (it) { return sjAt(it.year); }) ? sjLegend() : ""), { d: sel });
@@ -613,7 +613,7 @@
     function nowHtml() {
       var yi = yearItem(st.y), ms = months(st.y), isThis = st.y === nowY;
       var yr = '<div class="tq-yrnav"><button type="button" data-yy="-1" aria-label="이전 해"' + (st.y <= 1000 ? ' disabled' : '') + '>‹</button><h3>' + st.y + '년' + (isThis ? ' <small>올해</small>' : '') + '</h3><button type="button" data-yy="1" aria-label="다음 해"' + (st.y >= 2098 ? ' disabled' : '') + '>›</button></div>';
-      var seun = yi ? detail(yi, SIMPLE ? yi.year + '년' + (yi.age != null ? ' (' + yi.age + '세)' : '') + '의 1년 운 · ' + yi.ganzhi + '년 세운' : '세운 ' + yi.ganzhi + ' · ' + yi.year + '년' + (yi.age != null ? ' (' + yi.age + '세)' : ''), 'seun') : '';
+      var seun = yi ? detail(yi, SIMPLE ? yi.year + '년' + (yi.age != null ? ' (만 ' + yi.age + '세)' : '') + '의 1년 운 · ' + yi.ganzhi + '년 세운' : '세운 ' + yi.ganzhi + ' · ' + yi.year + '년' + (yi.age != null ? ' (만 ' + yi.age + '세)' : ''), 'seun') : '';
       var mon = G.wolun ? '<h4 class="tq-h4">' + st.y + '년 월별 흐름 (절기 기준)</h4>' + barChart(ms, { label: st.y + '년 월별 흐름', cls: 'wolun', attr: function (it) { return 'data-m="' + it.month + '"'; }, sel: function (it) { return st.m === it.month; }, now: function (it) { return !!it.isNow; }, name: function (it) { return st.y + '년 ' + it.month + '월 ' + it.ganzhi + ' 월운'; }, top: function (it) { return it.month + '월'; }, sub: function (it) { return it.ganzhi; } }) : '';
       var cm = st.m != null ? ms.filter(function (x) { return x.month === st.m; })[0] : null, monthCard = cm ? detail(cm, SIMPLE ? st.y + '년 ' + cm.month + '월의 한 달 운 · ' + cm.ganzhi + '월 월운' : '월운 ' + cm.ganzhi + ' · ' + st.y + '년 ' + cm.month + '월 (' + cm.term + ' 이후)', 'wolun') : '';
       var dy = dOf(st.y);
@@ -710,14 +710,14 @@
         }
         return;   // 링크 이동은 그대로(넘기기에 실패하면 신년운세 화면에서 입력)
       }
-      if ((b = t.closest('[data-guide-x]'))) { try { localStorage.setItem(GUIDE_KEY, '1'); } catch (er) { } guideSeen = true; var gd = $('#tqGuide', root0); if (gd) gd.remove(); Ob.track('timeline_guide_close', {}); return; }
+      if ((b = t.closest('[data-guide-x]'))) { try { localStorage.setItem(GUIDE_KEY, '1'); } catch (er) { } guideSeen = true; var gd = $('#tqGuide', root0); if (gd) gd.remove(); H.track('timeline_guide_close', {}); return; }
       if ((b = t.closest('[data-topic-slide]'))) {
         var track = $('.tq-topics', root0), first = track && $('.tq-topic', track);
         if (first) track.scrollBy({ left: (+b.getAttribute('data-topic-slide')) * (first.getBoundingClientRect().width + 16), behavior: H.reduce ? 'auto' : 'smooth' });
         return;
       }
       if ((b = t.closest('[data-d]'))) { st.d = +b.getAttribute('data-d'); st.ev = null; redraw('flow'); return; }
-      if ((b = t.closest('[data-metric]'))) { st.metric = b.getAttribute('data-metric'); st.ev = null; try { sessionStorage.setItem('mt_tl_metric', st.metric); } catch (e) { } Ob.track('timeline_metric_select', { m: st.metric }); redraw('flow'); redraw('now'); return; }
+      if ((b = t.closest('[data-metric]'))) { st.metric = b.getAttribute('data-metric'); st.ev = null; try { sessionStorage.setItem('mt_tl_metric', st.metric); } catch (e) { } H.track('timeline_metric_select', { m: st.metric }); redraw('flow'); redraw('now'); return; }
       if ((b = t.closest('[data-y]'))) { st.y = +b.getAttribute('data-y'); st.m = null; st.ev = null; Ob.track('timeline_year_select', {}); redraw('flow'); if ($('#tqb-now', root0)) { redraw('now'); var s3 = $('#tq-now', root0); if (s3) s3.scrollIntoView({ behavior: H.reduce ? 'auto' : 'smooth', block: 'start' }); } return; }
       if ((b = t.closest('[data-yy]'))) { st.y = Math.max(1000, Math.min(2098, st.y + (+b.getAttribute('data-yy')))); st.m = null; st.ev = null; var dd = dOf(st.y); if (dd) st.d = dd.idx; redraw('now'); redraw('flow'); return; }
       if ((b = t.closest('[data-m]'))) { var mm = +b.getAttribute('data-m'); st.m = st.m === mm ? null : mm; st.ev = null; redraw('now'); return; }
@@ -725,7 +725,7 @@
       if ((b = t.closest('.tip'))) { e.preventDefault(); var open = b.classList.contains('open'); $$('.tip.open', root0).forEach(function (x) { x.classList.remove('open'); }); if (!open) b.classList.add('open'); return; }
       if ((b = t.closest('[data-z]')) && b.tagName === 'A') { e.preventDefault(); var sec = $('#tq-' + b.getAttribute('data-z'), root0); if (sec) sec.scrollIntoView({ behavior: H.reduce ? 'auto' : 'smooth', block: 'start' }); }
     });
-    root0.addEventListener('toggle', function (e) { if (e.target && e.target.matches && e.target.matches('[data-pro]')) { try { sessionStorage.setItem('mt_tl_pro', e.target.open ? '1' : '0'); } catch (er) { } if (e.target.open) Ob.track('timeline_pro_open', {}); } }, true);   // 명리 자세히 보기 펼침 기억(탭 세션)
+    root0.addEventListener('toggle', function (e) { if (e.target && e.target.matches && e.target.matches('[data-pro]')) { try { sessionStorage.setItem('mt_tl_pro', e.target.open ? '1' : '0'); } catch (er) { } if (e.target.open) H.track('timeline_pro_open', {}); } }, true);   // 명리 자세히 보기 펼침 기억(탭 세션)
     // 현재 보고 있는 영역을 상단 바로가기에 표시
     var io = null;
     if ('IntersectionObserver' in root) { io = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { var nv = $('#tqNav', root0); $$('#tqNav a', root0).forEach(function (a) { var on = a.getAttribute('data-z') === x.target.getAttribute('data-z'); a.classList.toggle('on', on); if (on && nv && nv.scrollWidth > nv.clientWidth + 4) { try { nv.scrollTo({ left: Math.max(0, a.offsetLeft - 8), behavior: 'smooth' }); } catch (_) { nv.scrollLeft = Math.max(0, a.offsetLeft - 8); } } }); } }); }, { rootMargin: '-35% 0px -55% 0px' }); $$('.tq-sec', root0).forEach(function (s) { io.observe(s); }); }

@@ -43,6 +43,8 @@
     if (next === 'my') return P.awakened() ? '#/timeline' : '#/awaken';
     return '#/awaken';
   }
+  // 새 입력 폼(hub-onboard.js #/begin?next=…)이 입력을 마친 뒤 갈 곳: 아는 next 만 받고, 모르면 null(기본 흐름)
+  Saju.afterInput = function (next) { return NEXT_NAME[next] ? after(next) : null; };
   H.route('input', function (q, ctx) {
     var next = NEXT_NAME[q.next] ? q.next : 'my', has = P.has(), s = P.get() || {}, y = new Date().getFullYear();
     H.engine().catch(function () { }); // 미리 불러 둔다
@@ -72,7 +74,7 @@
       if (!f.gender.value) { fail('성별을 선택해 주세요.', f.querySelector('[name=gender]')); return; }
       if (!f.unknown.checked && !/^\d\d:\d\d$/.test(f.time.value)) { fail('태어난 시간을 입력하거나 ‘시간을 몰라요’를 선택해 주세요.', f.time); return; }
       var t = f.time.value, hasT = !f.unknown.checked && /^\d\d:\d\d$/.test(t), city = CITIES.filter(function (c) { return String(c[1]) === f.city.value; })[0];
-      var saved = { oldSolar: s.oldSolar === 'greg' ? 'greg' : undefined, name: String(f.name.value || '').trim().slice(0, 20), gender: f.gender.value, calendar: f.calendar.value, leap: f.calendar.value === 'lunar' && f.leap.checked, year: +f.year.value, month: +f.month.value, day: +f.day.value, hour: hasT ? +t.slice(0, 2) : 12, minute: hasT ? +t.slice(3) : 0, hourUnknown: !hasT, city: city ? city[0] : '서울', lon: +f.city.value, timeMode: 'lmt', jasi: 'jeong', sinsalBase: 'year', model: 'season', school: 'auto', combinationMode:f.combinationMode.value, climatePalaceMode:f.climatePalaceMode.value };
+      var saved = { oldSolar: s.oldSolar === 'greg' ? 'greg' : undefined, name: String(f.name.value || '').trim().slice(0, 20), gender: f.gender.value, calendar: f.calendar.value, leap: f.calendar.value === 'lunar' && f.leap.checked, year: +f.year.value, month: +f.month.value, day: +f.day.value, hour: hasT ? +t.slice(0, 2) : 12, minute: hasT ? +t.slice(3) : 0, hourUnknown: !hasT, city: city ? city[0] : '서울', lon: +f.city.value, tz: undefined, country: 'KR', timeMode: 'lmt', jasi: 'jeong', sinsalBase: 'year', model: 'season', school: 'auto', combinationMode:f.combinationMode.value, climatePalaceMode:f.climatePalaceMode.value };
       busy = true; submit.disabled = true; submit.textContent = '분석 준비 중…'; f.setAttribute('aria-busy', 'true');
       H.engine().then(function (M) {
         if (!H.alive(ctx)) return;
@@ -110,7 +112,7 @@
   // 일진 칸 오행 색(2026-11-25, /luck-element-theme.js — 만세력 일진 달력·운세 그래프와 같은 기준). 길흉이 아니며, 등급(조심·추천)은 칸 아래 글자·밑줄로 보조
   // 2026-11-30 사용자 결정: 무료 일진 캘린더는 '어떤 운이 들어오는지'(간지·오행·십신)만. 점수 막대·좋음/조심·좋은 날/조심할 날·운 지수는 유료 상세풀이에서만.
   // 택일(목적을 고른 경우)은 그 목적의 날짜 고르기 기능이라 그대로 둔다.
-  var NOG = true;
+  var NOG = true; Saju.NOG = NOG;
   var ELD = ['#46C27E', '#F2604F', '#EDBB3A', '#C9CED9', '#6A8FEA'], ELL =['#16A34A', '#DC2626', '#CA8A04', '#94A3B8', '#2F55B8'];
   function dayEl(x) { var T = root.MantraLuckTheme; if (!T || !x) return null; try { var m = T.mainEl(root.Manse, x); return m ? m.el : null; } catch (e) { return null; } }
   function elCol(e) { return (document.documentElement.classList.contains('theme-mist') ? ELL : ELD)[e]; }
@@ -174,7 +176,7 @@
           var a=x.date || [x.y,x.m,x.d], k=key(a[0],a[1],a[2]), detail;
           if(election) detail=x.reasons.filter(function (r) { return tone==='good'?r.pts>0:r.pts<0; }).slice(0,2).map(function (r) { return r.text; }).join(' · ');
           else detail=tone==='good'?(x.stemTG||'')+' · '+assess(x).grade.n:(x.ev.flow.overlays.defense.active?'부담 점검 · ':'')+(x.ev.flow.overlays.volatility.active?'변화 · ':'')+(x.stemTG?x.stemTG+' · ':'')+assess(x).grade.n;
-          return '<button type="button" class="mc-pick" data-date="'+k+'"><b>'+a[1]+'/'+a[2]+' · '+(election?'택일 '+x.score:'흐름 '+score(x))+'</b><span>'+esc(detail)+'</span></button>';
+          return '<button type="button" class="mc-pick" data-date="'+k+'"><b>'+a[1]+'/'+a[2]+(NOG?'':' · '+(election?'택일 '+x.score:'흐름 '+score(x)))+'</b><span>'+esc(detail)+'</span></button>';
         }).join('') : '<p class="mc-empty">'+(tone==='good'?'이 조건에 해당하는 날짜가 없습니다.':'이 조건에서 뚜렷하게 조심할 날짜는 없습니다.')+'</p>')+'</section>';
       }
       var h = '<section class="fortune-panel"><p class="kick">FORTUNE CALENDAR</p><h1 class="h1">'+(NOG ? '월운 · 일진 캘린더' : '월운 그래프 · 일진 캘린더')+'</h1><p class="sub">'+(NOG ? '달마다·날마다 어떤 운이 들어오는지 보고, 내 일정에 맞는 날을 골라보세요.' : '달의 흐름을 보고, 내 일정에 맞는 날을 골라보세요.')+'</p><div class="mc-nav"><button type="button" data-year="-1" aria-label="이전 연도">‹</button><h2>'+y+'년 '+(NOG ? '달마다 들어오는 운' : '월운 그래프')+'</h2><button type="button" data-year="1" aria-label="다음 연도">›</button></div><div class="mc-chart'+(NOG ? ' mc-cells' : '')+'">';
@@ -195,16 +197,20 @@
       for(var i=0;i<new Date(Date.UTC(y,m-1,1)).getUTCDay();i++) h += '<span></span>';
       days.forEach(function (x,idx) { var dd=idx+1, f=x.ev.flow, k=key(y,m,dd), pick=lookup[k], cautious=assess(x).cautious || !!(pick && pick.score < 48), recommended=!cautious && hasDate(purpose?top:tailwind,k), son=x.lunar && [9,10,19,20,29,30].indexOf(x.lunar.d)>=0;
         var de = dayEl(x);
-        if (NOG && !pick) { h += '<button type="button" class="mc-day '+(de != null ? 'elm' : 'mg-ok')+(dd===d?' selected':'')+(k===key(today.y,today.mo,today.d)?' is-today':'')+'"'+(de != null ? ' style="--flow:'+elCol(de)+'"' : '')+' data-date="'+k+'" aria-pressed="'+(dd===d)+'" aria-label="'+m+'월 '+dd+'일 '+esc(M.gzNameK(x))+(de != null ? ', '+root.MantraLuckTheme.EL_K[de]+' 기운' : '')+', '+esc(x.stemTG||'')+(son?', 손 없는 날':'')+'"><b>'+dd+(de != null ? '<i class="mc-el">'+root.MantraLuckTheme.EL_H[de]+'</i>' : '')+'</b><small>'+esc(M.gzNameK(x))+'</small><span class="mc-metric"><span class="flow-tg-'+(TGK[x.stemTG] || 'bg')+'">'+esc(x.stemTG||'')+'</span></span>'+(son?'<i class="mc-son" title="손 없는 날 · 음력 '+x.lunar.d+'일" aria-label="손 없는 날">손</i>':'')+'</button>'; return; }
+        // 무료(NOG): 점수·등급 없이 간지·오행·십신만. 택일 목적을 고르면 그 목적의 '추천'·'피함' 표시만 더한다(숫자 없음)
+        var tk = NOG && pick ? (hasDate(top,k) ? '추천' : pick.score < 48 ? '피함' : '') : '';
+        if (NOG) { h += '<button type="button" class="mc-day '+(de != null ? 'elm' : 'mg-ok')+(tk==='추천'?' favorable':tk==='피함'?' caution':'')+(dd===d?' selected':'')+(k===key(today.y,today.mo,today.d)?' is-today':'')+'"'+(de != null ? ' style="--flow:'+elCol(de)+'"' : '')+' data-date="'+k+'" aria-pressed="'+(dd===d)+'" aria-label="'+m+'월 '+dd+'일 '+esc(M.gzNameK(x))+(de != null ? ', '+root.MantraLuckTheme.EL_K[de]+' 기운' : '')+', '+esc(x.stemTG||'')+(tk?', '+esc(M.TAEK_PURPOSE[purpose].label)+' 택일 '+tk:'')+(son?', 손 없는 날':'')+'"><b>'+dd+(de != null ? '<i class="mc-el">'+root.MantraLuckTheme.EL_H[de]+'</i>' : '')+'</b><small>'+esc(M.gzNameK(x))+'</small><span class="mc-metric"><span class="flow-tg-'+(TGK[x.stemTG] || 'bg')+'">'+esc(x.stemTG||'')+'</span></span>'+(tk?'<em>'+tk+'</em>':'')+(son?'<i class="mc-son" title="손 없는 날 · 음력 '+x.lunar.d+'일" aria-label="손 없는 날">손</i>':'')+'</button>'; return; }
         h += '<button type="button" class="mc-day '+(de != null ? 'elm' : 'mg-'+assess(x).grade.k)+(recommended?' favorable':'')+(cautious?' caution':'')+(dd===d?' selected':'')+(k===key(today.y,today.mo,today.d)?' is-today':'')+'"'+(de != null ? ' style="--flow:'+elCol(de)+'"' : '')+' data-date="'+k+'" aria-pressed="'+(dd===d)+'" aria-label="'+m+'월 '+dd+'일 '+esc(M.gzNameK(x))+(de != null ? ', '+root.MantraLuckTheme.EL_K[de]+' 기운' : '')+', '+esc(x.stemTG||'')+', 흐름 '+score(x)+', '+esc(assess(x).grade.n)+(cautious&&!assess(x).cautious?', 조심':'')+(son?', 손 없는 날':'')+'"><b>'+dd+(de != null ? '<i class="mc-el">'+root.MantraLuckTheme.EL_H[de]+'</i>' : '')+'</b><small>'+esc(M.gzNameK(x))+'</small><span class="mc-metric"><strong>'+(pick?pick.score:score(x))+'</strong><span class="flow-tg-'+(TGK[x.stemTG] || 'bg')+'">'+(pick?'택일':esc(x.stemTG||''))+'</span></span><em>'+(recommended?'추천':cautious?'조심':f.overlays.defense.active?'부담 점검':f.overlays.volatility.active?'변화':esc(assess(x).grade.n))+'</em>'+(son?'<i class="mc-son" title="손 없는 날 · 음력 '+x.lunar.d+'일" aria-label="손 없는 날">손</i>':'')+'</button>';
       });
-      if (NOG && !purpose) h += '</div><details class="mc-how"><summary>날짜 칸 보는 법</summary><p class="dsub">칸 배경색·숫자 옆 한자: 그날 일진에 두드러지는 오행(木 초록 · 火 빨강 · 土 노랑 · 金 회색 · 水 파랑, 길흉 아님)<br>칸 안 글자: 그날의 간지와 천간의 십신 · <span class="mc-key son">손</span> 손 없는 날(음력 9·10·19·20·29·30일) · 점: 오늘 · 테두리: 선택한 날<br>날짜를 누르면 아래에 그날 들어오는 운과 행동 안내가 함께 바뀌어요.</p></details>';
+      if (NOG) h += '</div><details class="mc-how"><summary>날짜 칸 보는 법</summary><p class="dsub">'+(purpose ? '<span class="mc-key good">추천</span> 고른 목적에 맞는 날 · <span class="mc-key caution">피함</span> 고른 목적이라면 피하면 좋은 날<br>' : '')+'칸 배경색·숫자 옆 한자: 그날 일진에 두드러지는 오행(木 초록 · 火 빨강 · 土 노랑 · 金 회색 · 水 파랑, 길흉 아님)<br>칸 안 글자: 그날의 간지와 천간의 십신 · <span class="mc-key son">손</span> 손 없는 날(음력 9·10·19·20·29·30일) · 점: 오늘 · 테두리: 선택한 날<br>날짜를 누르면 아래에 그날 들어오는 운과 행동 안내가 함께 바뀌어요.</p></details>';
       else h += '</div><p class="dsub"><span class="mc-key good">추천</span> 움직이기 좋은 날 · <span class="mc-key caution">조심</span> 확인이 필요한 날<br><span class="mc-key son">손</span> 손 없는 날(음력 9·10·19·20·29·30일) · 점: 오늘<br>칸 배경색·숫자 옆 한자: 그날 일진에 두드러지는 오행(木 초록 · 火 빨강 · 土 노랑 · 金 회색 · 水 파랑, 길흉 아님)<br>칸 아래 글자·주황 밑줄: 조심 등급(흐름 점수 −12 이하) · 초록 밑줄: 추천 / 칸 안 글자: 그날 천간의 십신 / 테두리: 선택한 날<br>날짜를 누르면 아래 운 지수와 행동 안내가 함께 바뀝니다.</p>';
       if(purpose) {
         h += '<p class="dsub">'+searchY+'년 '+searchM+'월 '+(searchY===today.y && searchM===today.mo?today.d:1)+'일부터 '+range+'일간 · '+esc(M.TAEK_PURPOSE[purpose].label)+'</p>';
         h += '<div class="mc-lists">'+dateList(top,'추천 날짜','good',true)+dateList(avoid,'피하면 좋은 날','caution',true)+'</div>';
-        var selected=lookup[key(y,m,d)]; if(selected) h += '<p>선택한 날의 '+esc(M.TAEK_PURPOSE[purpose].label)+' 택일 적합도: '+selected.score+' · '+esc(selected.grade)+'</p>';
-        h += '<p class="dsub">택일은 목적별 적합도를 따로 계산합니다. 운 흐름 지수와 다른 점수이며 성공 확률이 아닙니다.</p>';
+        var selected=lookup[key(y,m,d)];
+        if (NOG) { var stk = selected ? (hasDate(top,key(y,m,d)) ? '추천 날짜' : selected.score < 48 ? '피하면 좋은 날' : '') : ''; if (stk) h += '<p>선택한 날은 '+esc(M.TAEK_PURPOSE[purpose].label)+' 택일 '+stk+'이에요.</p>'; h += '<p class="dsub">택일 추천·피함은 고른 목적에 맞는지 따로 따져 본 결과예요. 성공을 보장하지 않는 참고용이에요.</p>'; }
+        else { if(selected) h += '<p>선택한 날의 '+esc(M.TAEK_PURPOSE[purpose].label)+' 택일 적합도: '+selected.score+' · '+esc(selected.grade)+'</p>';
+        h += '<p class="dsub">택일은 목적별 적합도를 따로 계산합니다. 운 흐름 지수와 다른 점수이며 성공 확률이 아닙니다.</p>'; }
       }
       else if (!NOG) h += '<div class="mc-lists">'+dateList(tailwind,'좋은 날','good',false)+dateList(risk,'조심할 날','caution',false)+'</div>';
       C.mlv = mlv; return h+'</section>';   /* 그 달 월운 자세히는 그날 운·행동 처방 아래에(today 화면이 붙인다) */
@@ -212,7 +218,7 @@
     C.bind = function (el) {
       H.$$('[data-date]',el).forEach(function (b) { b.onclick=function () { var a=b.dataset.date.split('-').map(Number); y=a[0];m=a[1];d=a[2];picked=null;C.refresh(); }; });
       H.$$('[data-month]',el).forEach(function (b) { b.onclick=function () { var a=b.dataset.month.split('-').map(Number); if(a[0]>2098)return;y=a[0];m=a[1];searchY=y;searchM=m;d=1;picked=b.dataset.month;C.pickScroll=true;C.refresh(); }; });
-      H.$$('[data-nav],[data-year]',el).forEach(function (b) { b.onclick=function () { var dt=new Date(Date.UTC(y+(+b.dataset.year||0),m-1+(+b.dataset.nav||0),1));if(dt.getUTCFullYear()<1901||dt.getUTCFullYear()>2098)return;y=dt.getUTCFullYear();m=dt.getUTCMonth()+1;searchY=y;searchM=m;d=1;picked=null;C.refresh(); }; });
+      H.$$('[data-nav],[data-year]',el).forEach(function (b) { b.onclick=function () { var dt=new Date(Date.UTC(y+(+b.dataset.year||0),m-1+(+b.dataset.nav||0),1));if(dt.getUTCFullYear()<(M.MIN_Y||1000)||dt.getUTCFullYear()>2098)return;y=dt.getUTCFullYear();m=dt.getUTCMonth()+1;searchY=y;searchM=m;d=1;picked=null;C.refresh(); }; });
       $('#mc-today',el).onclick=function () { picked=null;y=today.y;m=today.mo;searchY=y;searchM=m;d=today.d;C.refresh(); };
       $('#mc-purpose',el).onchange=function () { purpose=this.value;C.refresh(); };
       if(purpose) { $('#mc-range',el).onchange=function () { range=+this.value;C.refresh(); };$('#mc-weekday',el).onchange=function () { weekday=this.value;C.refresh(); }; }
@@ -349,7 +355,7 @@
         '<div class="sw">' + (S.strength ? '<div><small>나의 강점</small>' + esc(S.strength) + '</div>' : '') + (jc ? '<div><small>주의할 성향</small>' + esc(jc.trait.split(', ').slice(-1)[0] || '') + '</div>' : '') + (S.tip ? '<div><small>이렇게 다뤄 보세요</small>' + esc(S.tip) + '</div>' : '') + '</div></div>';
       var el = H.view(
         '<section class="myhead"><p class="kick">MY 運命</p><h1 class="who">' + (nm ? esc(nm) + '님의 운명' : '나의 운명') + '</h1><div class="ilju"><b>' + esc(M.gzName(day)) + '</b><span>' + esc(M.gzNameK(day)) + '일주</span></div></section>' +
-        '<a class="todaycard" href="#/today" data-track="fortune_content_click" data-p="today_card"><div class="ring" style="--p:' + t.score + '"><b>' + t.score + '</b></div><div><p class="lb">오늘의 흐름 · ' + esc(t.tg || '') + '</p><h3>' + esc(t.gradeDay || t.cond + '의 날') + '</h3><p>' + esc(t.line) + '</p></div></a>' +
+        '<a class="todaycard" href="#/today" data-track="fortune_content_click" data-p="today_card">' + (NOG ? '<div class="ring" style="--p:0"><b>' + esc(t.gz) + '</b></div><div><p class="lb">오늘의 흐름 · ' + esc(t.tg || '') + '</p><h3>' + esc(t.tg ? t.tg + ' 기운이 들어오는 날' : t.gz + '일') + '</h3>' : '<div class="ring" style="--p:' + t.score + '"><b>' + t.score + '</b></div><div><p class="lb">오늘의 흐름 · ' + esc(t.tg || '') + '</p><h3>' + esc(t.gradeDay || t.cond + '의 날') + '</h3>') + '<p>' + esc(t.line) + '</p></div></a>' +
         '<section class="grp"><h2>오늘의 나</h2><div class="tiles">' +
         tile('월운 · 일진 캘린더', '흐름을 보고 날짜 고르기', '#/today', 'today') + tile('재물운', '오늘의 돈 흐름', '#/today?f=money', 'today_money') + tile('일·사업운', '오늘의 일 흐름', '#/today?f=work', 'today_work') + tile('연애운', '오늘의 인연 흐름', '#/today?f=love', 'today_love') + tile('컨디션', '몸과 마음의 균형', '#/today?f=health', 'today_health') + tile('오늘의 행동 가이드', '오늘 하면 좋은 일', '#/today?f=action', 'today_action') + '</div></section>' +
         '<section class="grp"><h2>나라는 사람</h2><div class="tiles">' +

@@ -69,5 +69,5 @@ for (const c of ['.ny-card.is-good', '.ny-card.is-warn', '.ny-qc.is-good', '.ny-
   assert.ok(css.includes(c), 'CSS ' + c);
 assert.ok(/#5cc98f/.test(css) && /#ea6b5f/.test(css), '초록·빨강 색');
 const html = fs.readFileSync(path.join(__dirname, '../report/newyear/index.html'), 'utf8');
-assert.match(html, /newyear-app\.js\?v=20261206-card/); assert.match(html, /newyear\.css\?v=20261206-card/);
+assert.match(html, /newyear-app\.js\?v=20261207-fx/); assert.match(html, /newyear\.css\?v=20261206-card/);
 console.log('newyear-cards-sim ok: 분기 ' + nQ + '·이달 ' + nFour + '·시기 ' + nPeak + '·지침 ' + nAct + '·토정 분야 ' + nTj + ', 화면 카드 함수·색 규칙');

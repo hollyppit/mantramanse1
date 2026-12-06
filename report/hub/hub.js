@@ -37,27 +37,37 @@
   /* ── 저장된 사주 정보 ──────────────────────────────────────────
      만세력 앱·랜딩과 같은 키(mantra-manse-v1)와 같은 모양으로 이 기기(localStorage)에만 저장한다. 한 번 입력하면 모든 콘텐츠에서 다시 쓴다. */
   var STORE = 'mantra-manse-v1';
+  // 저장이 막힌 브라우저(사생활 보호 모드·저장 거부): 계산한 정보를 이 탭 메모리에만 들고 있어(mem) 이번 방문 동안 다음 화면이 열린다. 새로고침하면 사라진다.
+  var mem = null, memAwk = '';
+  var okP = function (s) { return s && s.year && s.month && s.day && (s.gender === 'M' || s.gender === 'F') ? s : null; };
   var P = H.profile = {
-    get: function () { try { var s = JSON.parse(localStorage.getItem(STORE) || 'null'); return s && s.year && s.month && s.day && (s.gender === 'M' || s.gender === 'F') ? s : null; } catch (e) { return null; } },
+    get: function () { if (okP(mem)) return mem; try { return okP(JSON.parse(localStorage.getItem(STORE) || 'null')); } catch (e) { return null; } },
     has: function () { return !!P.get(); },
-    save: function (saved) { try { var old = {}; try { old = JSON.parse(localStorage.getItem(STORE) || 'null') || {}; } catch (e) {} if (typeof old !== 'object' || Array.isArray(old)) old = {}; localStorage.setItem(STORE, JSON.stringify(Object.assign({}, old, saved))); return true; } catch (e) { return false; } },
+    save: function (saved) {
+      var old = {}; try { old = JSON.parse(localStorage.getItem(STORE) || 'null') || {}; } catch (e) { old = mem || {}; } if (typeof old !== 'object' || Array.isArray(old)) old = {};
+      var next = Object.assign({}, old, saved);
+      // 출생정보를 새로 저장할 때는 출생지 시간대·나라를 그 입력 값으로 덮어쓴다(해외 → 국내로 고쳐 저장해도 예전 tz 가 남지 않게)
+      if (saved && saved.year) { if (saved.tz) next.tz = saved.tz; else delete next.tz; next.country = saved.country || (saved.tz ? 'OT' : 'KR'); }
+      try { localStorage.setItem(STORE, JSON.stringify(next)); mem = null; return true; } catch (e) { mem = JSON.parse(JSON.stringify(next)); return false; }
+    },
+    forget: function () { mem = null; memAwk = ''; },
     // 저장 형태 → 엔진 입력(만세력 앱 run() 과 같은 변환)
     toInput: function (s) { s = s || P.get(); if (!s) return null; return { year: +s.year, month: +s.month, day: +s.day, hour: s.hourUnknown || s.hour == null || s.hour === '' ? null : +s.hour, minute: +s.minute || 0, calendar: s.calendar || 'solar', leap: !!s.leap, gender: s.gender, lon: +s.lon || 126.98, tz: typeof s.tz === 'string' && s.tz ? s.tz : undefined, timeMode: s.timeMode || 'lmt', jasi: s.jasi || 'jeong', sinsalBase: s.sinsalBase || 'year', model: s.model || 'season', school: s.schoolPicked && s.school ? s.school : 'auto', combinationMode:s.combinationMode||'auto', climatePalaceMode:s.climatePalaceMode||'auto', oldSolar: s.oldSolar === 'greg' ? 'greg' : undefined }; },
     name: function () { var s = P.get(); return s && s.name ? String(s.name).slice(0, 20) : ''; },
     sig: function () { var s = P.get(); return s ? [s.name || '', s.year, s.month, s.day, s.hour, s.minute, !!s.hourUnknown, s.gender, s.calendar, !!s.leap, s.lon, s.timeMode, s.jasi, s.sinsalBase, s.model, s.school, s.combinationMode||'auto', s.climatePalaceMode||'auto'].join('|') + (s.tz ? '|' + s.tz : '') : ''; },
-    awakened: function () { try { return localStorage.getItem('mt_hub_awk') === P.sig(); } catch (e) { return false; } },
-    markAwakened: function () { try { localStorage.setItem('mt_hub_awk', P.sig()); } catch (e) { } },
+    awakened: function () { var sg = P.sig(); if (memAwk && memAwk === sg) return true; try { return localStorage.getItem('mt_hub_awk') === sg; } catch (e) { return false; } },
+    markAwakened: function () { memAwk = P.sig(); try { localStorage.setItem('mt_hub_awk', memAwk); } catch (e) { } },
   };
 
   /* ── 지연 로딩 ─────────────────────────────────────────────── */
-  var loaded = {};
+  var loaded = {}, FX = '?v=20261207-fx';   // 지연 로딩 파일 캐시 꼬리표(운영 JS 4시간 브라우저 캐시) — 엔진·소개 문구가 바뀌면 올린다
   H.load = function (src) {
     return loaded[src] || (loaded[src] = new Promise(function (ok, no) { var s = DOC.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { delete loaded[src]; no(new Error('load ' + src)); }; DOC.head.appendChild(s); }));
   };
   // 사주 엔진 + 일간·일주 소개 문구(순수 데이터 파일). 둘 다 기존 파일을 그대로 쓴다.
   // 엔진 다음에 일주 적합도 2판(compat-day.js — 스위치가 꺼져 있으면 기존 계산 그대로)을 함께 불러온다
-  H.engine = function () { if (root.Manse && root.MantraDayCompat) return Promise.resolve(root.Manse); return (root.Manse ? Promise.resolve() : H.load('/engine.js')).then(function () { return root.MantraDayCompat ? null : H.load('/compat-day.js').catch(function () { }); }).then(function () { return root.Manse; }); };
-  H.sajuKit = function () { return H.engine().then(function () { return root.ReportV2 && root.ReportV2.IntroText ? 1 : H.load('/report/v2/intro-text.js'); }).then(function () { return { M: root.Manse, T: root.ReportV2.IntroText }; }); };
+  H.engine = function () { if (root.Manse && root.MantraDayCompat) return Promise.resolve(root.Manse); return (root.Manse ? Promise.resolve() : H.load('/engine.js' + FX)).then(function () { return root.MantraDayCompat ? null : H.load('/compat-day.js' + FX).catch(function () { }); }).then(function () { return root.Manse; }); };
+  H.sajuKit = function () { return H.engine().then(function () { return root.ReportV2 && root.ReportV2.IntroText ? 1 : H.load('/report/v2/intro-text.js' + FX); }).then(function () { return { M: root.Manse, T: root.ReportV2.IntroText }; }); };
   var chartCache = { sig: '', ch: null };
   H.chart = function () { // 저장된 정보로 계산한 사주(같은 정보면 재사용)
     var s = P.get(); if (!s) return Promise.reject(new Error('no profile'));

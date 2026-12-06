@@ -28,9 +28,14 @@
     if (!lunar) return new Date(Date.UTC(y, m, 0)).getUTCDate();
     try { root.Manse.lunarToSolar(y, m, 30, form.leap.checked); return 30; } catch (e) { return 29; }
   }
+  // 윤달은 그 해에 그 달의 윤달이 실제로 있을 때만 묻는다(만세력·허브와 같은 규칙, Manse.lunarLeapMonth)
+  function leapAsk() {
+    if (form.calendar.value !== 'lunar') return false;
+    try { var lm = root.Manse && root.Manse.lunarLeapMonth ? root.Manse.lunarLeapMonth(+form.year.value) || 0 : 0; return lm > 0 && +form.month.value === lm; } catch (e) { return false; }
+  }
   function syncForm() {
-    var lunar = form.calendar.value === 'lunar';
-    form.leap.parentNode.classList.toggle('off', !lunar); if (!lunar) form.leap.checked = false;
+    var ask = leapAsk();
+    form.leap.parentNode.classList.toggle('off', !ask); form.leap.disabled = !ask; if (!ask) form.leap.checked = false;
     fillSelect(form.day, 1, daysIn(), '일');
     form.time.disabled = form.unknown.checked;
   }
@@ -54,6 +59,7 @@
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var b = readForm(), err = $('#ny-form-err');
+    if (!b.gender) { err.textContent = '성별을 골라 주세요. 사주 풀이(대운 방향)에 필요해요.'; err.hidden = false; return; }
     try { if (b.calendar === 'lunar') root.Manse.lunarToSolar(b.year, b.month, b.day, !!b.leap); } catch (x) { err.textContent = x.message; err.hidden = false; return; }
     err.hidden = true; S.remember = form.remember.checked; start(b, 0);
   });
@@ -256,7 +262,9 @@
     else if (a.reason === 'login') {
       var ls = ['kakao', 'naver', 'google'].filter(function (k) { return k === 'naver' ? cfg.naver : cfg.login; });
       body = '<div class="price">' + won(prod.price) + '</div><p>구매하려면 먼저 로그인해 주세요. 로그인한 뒤 이 화면으로 돌아와요.</p>' +
-        '<div class="ny-actions" style="justify-content:center">' + ls.map(function (k) { return '<button type="button" class="ny-btn' + (k === 'kakao' ? '' : ' ghost') + '" data-login="' + k + '">' + { kakao: '카카오', naver: '네이버', google: '구글' }[k] + '로 시작하기</button>'; }).join('') + '</div>';
+        '<div class="ny-actions" style="justify-content:center">' + ls.map(function (k) { return '<button type="button" class="ny-btn' + (k === 'kakao' ? '' : ' ghost') + '" data-login="' + k + '">' + { kakao: '카카오', naver: '네이버', google: '구글' }[k] + '로 시작하기</button>'; }).join('') +
+        // 로그인 설정을 못 받아 버튼이 하나도 없으면 빈 칸 대신 다시 확인 버튼(2026-12-07)
+        (ls.length ? '' : '<p>로그인 정보를 불러오지 못했어요.</p><button type="button" class="ny-btn" data-reload="1">다시 시도</button>') + '</div>';
     } else if (a.reason === 'purchase') {
       body = '<div class="price">' + won(prod.price) + '</div><p>' + esc(prod.name) + ' — 이 사주로 2027년 안에 몇 번이든 다시 볼 수 있어요. 결제 후 7일 안, 유료 장을 열기 전이면 바로 환불할 수 있어요.</p>' +
         '<button type="button" class="ny-btn" data-buy="1">구매하고 전체 보기</button>' +
@@ -436,7 +444,7 @@
     var t = e.target.closest('[data-go],[data-m],[data-login],[data-buy],[data-reload]'); if (!t) return;
     if (t.dataset.go) return go(+t.dataset.go);
     if (t.dataset.m) { S.month = +t.dataset.m; return render(); }
-    if (t.dataset.reload) return load();
+    if (t.dataset.reload) { if (PW() && !PW().info()) S.pwReady = Promise.resolve(PW().refresh()).catch(function () { }); return load(); }   // 구매 창 정보를 못 받았으면 다시 받은 뒤 불러온다
     // 로그인·결제로 페이지를 떠났다 돌아오면 같은 사주·같은 장으로 이어지게
     ssSet(HANDOFF, { birth: S.birth, year: YEAR, idx: S.idx, remember: S.remember });
     if (t.dataset.login) return PW() && PW().login(t.dataset.login);
@@ -468,7 +476,7 @@
     if (root.NewyearLook) root.NewyearLook.boot(YEAR);   // 관리자 화면 꾸미기: 배경 이미지·진입 프롤로그(같은 탭 한 번)
     try { var v2 = JSON.parse(root.sessionStorage.getItem('mt_v2_input') || 'null'); if (v2 && v2.__ny) root.sessionStorage.removeItem('mt_v2_input'); } catch (e) { }   // 구매 창이 남긴 무빙툰용 값은 지운다
     var h = ssTake(HANDOFF), saved = lsGet(LS_KEY), tab = ssGet(RESUME);
-    if (h && h.birth) { S.remember = h.remember !== false; writeForm(h.birth); return start(h.birth, h.idx || 0); }
+    if (h && h.birth) { S.remember = h.remember !== false; form.remember.checked = S.remember; writeForm(h.birth); return start(h.birth, h.idx || 0); }
     // 이어 읽기: 이 탭에서 읽던 것 → 이 기기에 남긴 것. 같은 사주면 둘 중 더 최근인 이 탭 값을 쓴다
     var r = tab && tab.birth ? tab : saved && saved.birth ? saved : null;
     if (r) { S.remember = !!(saved && saved.birth); form.remember.checked = S.remember; writeForm(r.birth); start(r.birth, r.idx || 0); S.month = r.month || 0; S.restoreY = r.y || 0; return; }

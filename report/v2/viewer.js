@@ -12,6 +12,7 @@
   var SEA_ICON = { opportunity: '◆', expansion: '▲', harvest: '●', accumulation: '■', transition: '◇', defense: '▽' }; // 색만으로 상태를 구분하지 않도록 글자·기호를 함께 쓴다
   var STAGES = ['타고난 명(命)을 읽고 있습니다', '기질과 힘의 방향을 가늠하고 있습니다', '10년마다 달라지는 운의 길을 이어 붙이고 있습니다', '움직일 때와 준비할 때를 가리고 있습니다', '한 편의 運路로 구성하고 있습니다'];
   var PREVIEW = /[?&]preview=1(&|$)/.test(location.search);
+  var ADMIN_VIEW = PREVIEW || (function () { try { return !!sessionStorage.getItem('mt_pw'); } catch (e) { return false; } })(); // 오류 코드·요청 번호 접기는 관리자에게만
   var elog = function (kind, where) { try { if (R.ErrLog) R.ErrLog.report(kind, { where: where }); } catch (e) { } }; // 잡아서 넘어가는 오류를 기록만 한다(메시지는 보내지 않음)
   var MAPQ = !PREVIEW && /[?&]map=[^&]+/.test(location.search); // ?map=생년월일,시각,성별 — 프롤로그를 건너뛰고 곧바로 세계 지도(확인용)
   var HUB = !PREVIEW && /[?&]from=hub(&|$)/.test(location.search); // /report/hub/ 에서 넘어온 경우: 일간·일주 영상·프롤로그는 허브가 이미 보여 줬으므로 건너뛰고 바로 인생 지도로 간다
@@ -78,7 +79,7 @@
     function show() { tx.style.opacity = 0; setTimeout(function () { tx.textContent = STAGES[Math.min(i, STAGES.length - 1)]; tx.style.opacity = 1; i++; }, 250); }
     show(); tick = setInterval(show, 1100);
     var sd; try { sd = R.SajuData.build(ch, { now: Date.now() }); } catch (e) { elog('caught', 'sd.build'); clearInterval(tick); view('input'); $('#msg').textContent = '계산 결과를 정리하지 못했습니다.'; return; }
-    S.sd = sd; S.birth = birthOf(ch); if (R.AgeFit) R.AgeFit.set(sd); if (R.EngineBlocks) R.EngineBlocks.set(window.Manse, ch); if (R.LuckLayerBlocks) R.LuckLayerBlocks.set(window.Manse, ch); if (R.IchingCard) R.IchingCard.init(); if (R.DeepAsk) R.DeepAsk.init(); var t0 = Date.now();
+    S.sd = sd; S.birth = birthOf(ch); if (R.AgeFit) R.AgeFit.set(sd); if (R.EngineBlocks) R.EngineBlocks.set(window.Manse, ch); if (R.LuckLayerBlocks) R.LuckLayerBlocks.set(window.Manse, ch); if (R.DeepAsk) R.DeepAsk.init(); var t0 = Date.now();
     // 유료 잠금(paywall.js): 잠금 정보는 늦게 와도 된다. 오기 전에는 아무것도 잠그지 않고, 도착하면 세계 화면의 자물쇠만 다시 그린다
     if (R.Paywall && !PREVIEW) R.Paywall.init(sd, { chapters: function () { return (S.rep && S.rep.chapters) || []; }, onChange: function () { if (S.view === 'home' && S.rep && S.xp) showHome(S.xpWorld || undefined); },
       // 결제창·로그인으로 떠나기 직전 저장할 이어 읽기 값(handoff 가 돌아온 페이지에서 한 번 쓴다)
@@ -359,7 +360,7 @@
       }
       if (!WORLD || PREVIEW || S.deepWorld) { land(); return; } S.deepWorld = 1;
       var g = R.Explore.worldsModel(S.rep.chapters, S.xpWorlds, S.ended, S.idx).filter(function (x) { return x.world.id === WORLD; })[0];
-      if (g) worldPrologue(g.world.id, function () { worldIntro(g, function () { enterWorld(g.world.id); land(g.world.id); }); }); else land();
+      if (g) worldPrologue(g.world.id, function () { worldIntro(g, function () { enterWorld(g.world.id); land(g.world.id); }); }); else { toast('찾을 수 없는 주제예요. 처음 화면으로 이동할게요.'); land(); } // 2026-12-07: 잘못된 ?world= 는 말없이 넘기지 않는다
     });
   }
   /* ── 챕터 탭 줄: 지금 읽는 챕터가 속한 세계의 챕터를 가로로 늘어놓는다. 읽는 중·세계 도구 화면 어디서든 바로 이동. ── */
@@ -396,6 +397,8 @@
   function ensureStrip() {
     if (document.getElementById('wstrip')) return; var n = document.createElement('nav'); n.id = 'wstrip'; n.setAttribute('aria-label', '챕터 이동'); n.hidden = true; document.body.appendChild(n);
     var steps = document.createElement('nav'); steps.id = 'wsteps'; steps.setAttribute('aria-label', '이전 다음 챕터'); steps.hidden = true; document.body.appendChild(steps);
+    // 2026-12-07 모바일: 위에 붙은 머리(바·탭 줄·이전/다음)가 150px 넘게 화면을 가려서, 아래로 읽을 때는 이전/다음 줄을 접고 위로 올리면 다시 보인다. 키보드로 들어오면 늘 보인다.
+    (function () { var lastY = window.scrollY || 0, mq = window.matchMedia ? window.matchMedia('(max-width:560px)') : null; window.addEventListener('scroll', function () { var y = window.scrollY || 0, d = y - lastY; if (Math.abs(d) < 8) return; lastY = y; var tuck = !!(mq && mq.matches) && d > 0 && y > 120 && !steps.contains(document.activeElement); steps.classList.toggle('ws-tuck', tuck); }, { passive: true }); steps.addEventListener('focusin', function () { steps.classList.remove('ws-tuck'); }); })();
     steps.addEventListener('click', function (e) {
       var b = e.target.closest('[data-step]'); if (!b || b.disabled) return;
       var i = +b.dataset.step; pinTo(i); gotoChapter(i, false, !!(S.mv && S.mv.state() === 'PLAYING')); renderStrip();
@@ -627,7 +630,7 @@
   });
   $('#v-home').addEventListener('change', function (e) { if (e.target.id === 'xAuto' && S.xp) { S.xp.auto = e.target.checked; xpSave(); } });
   var loveCompatP=null;
-  function loveCompatScript(){if(R.LoveCompat)return Promise.resolve();return loveCompatP||(loveCompatP=new Promise(function(ok){var s=document.createElement('script');s.src='love-compat.js?v=20261207-nm';s.onload=ok;s.onerror=ok;setTimeout(ok,4000);document.head.appendChild(s);}));}
+  function loveCompatScript(){if(R.LoveCompat)return Promise.resolve();return loveCompatP||(loveCompatP=new Promise(function(ok){var s=document.createElement('script');s.src='love-compat.js?v=20261207-fx';s.onload=ok;s.onerror=ok;setTimeout(ok,4000);document.head.appendChild(s);}));}
   async function beginReader() {
     if(!PREVIEW && R.Editorial && !S.editorialLoaded){
       S.editorialLoaded=true;
@@ -683,7 +686,7 @@
       if(article && c.readingDeferred){
         var head=article.querySelector('[data-reading-notice]');
         if(!head){head=document.createElement('p');head.setAttribute('data-reading-notice','');head.setAttribute('role','status');var title=article.querySelector('h2');if(title)title.insertAdjacentElement('afterend',head);}
-        if(head)head.textContent=c.readingNotice;
+        if(head)head.textContent=String(c.readingNotice||'').replace(/ \(오류: [^)]*\)$/,'');
       }
       planPanels(S.rep);
       var wasPending=article && article.querySelector('[data-reading-notice]');
@@ -845,7 +848,7 @@
     if (t === 'cinema') return cinemaHtml(c, s);
     if (t === 'chapterIntro') {
       var act = S.rep.acts.filter(function (a) { return a.id === c.act; })[0] || {};
-      if(c.readingDeferred && !s.readingSupplementary)return '<section class="scene rd-head rd-chead reading-pending" '+id+' aria-busy="'+(!c.readingWarning)+'"><h2>'+esc(c.title)+'</h2><p role="status" data-reading-notice>'+esc(String(c.readingNotice || '').replace(/ \(오류: [^)]*\)$/, ''))+'</p>'+(c.readingFailure?'<details class="reading-error-detail"><summary>오류 상세 정보</summary><p>'+esc(c.readingFailure.code)+(c.readingFailure.requestId?' · 요청 '+esc(c.readingFailure.requestId):'')+'</p></details>':'')+(c.readingWarning?'<button type="button" class="chipbtn" data-reading-retry>이 장 다시 불러오기</button>':'')+'</section>';
+      if(c.readingDeferred && !s.readingSupplementary)return '<section class="scene rd-head rd-chead reading-pending" '+id+' aria-busy="'+(!c.readingWarning)+'"><h2>'+esc(c.title)+'</h2><p role="status" data-reading-notice>'+esc(String(c.readingNotice || '').replace(/ \(오류: [^)]*\)$/, ''))+'</p>'+(c.readingFailure&&ADMIN_VIEW?'<details class="reading-error-detail"><summary>오류 상세 정보</summary><p>'+esc(c.readingFailure.code)+(c.readingFailure.requestId?' · 요청 '+esc(c.readingFailure.requestId):'')+'</p></details>':'')+(c.readingWarning&&!c.readingPermanent?'<button type="button" class="chipbtn" data-reading-retry>이 장 다시 불러오기</button>':'')+'</section>';
       if (c.chapterHook) { var hook=c.chapterHook; return '<section class="scene rd-head rd-chead" '+id+'><div class="rd-rule" aria-hidden="true"></div><div class="no" data-hook-hanja> '+esc(hook.hanja)+'</div><h2>'+esc(c.title)+'</h2><p class="hl">'+esc(c.hookName || S.name || '귀인')+'님, '+lines(hook.text)+'</p><p class="intro">'+lines(hook.explanation)+'</p><div class="rd-rule" aria-hidden="true"></div></section>'; }
       if (s.compact) return '<section class="scene rv rd-mini" ' + id + '><div class="no" data-cno="' + esc(c.id) + '">' + esc(act.roman || '') + ' · ' + String(c.no).padStart(2, '0') + '</div><h2>' + esc(c.title) + '</h2>' + (c.introText || s.subtitle ? '<p class="sub">' + esc(c.introText || s.subtitle) + '</p>' : '') + '</section>'; // 종합 풀이 안에서 순서대로 이어지는 작은 제목(서두 없이 바로 본론)
       return '<section class="scene rd-head rd-chead" ' + id + '><div class="rd-rule" aria-hidden="true"></div><div class="no" data-tx="intro.no" data-cno="' + esc(c.id) + '">' + esc(act.roman || '') + ' · ' + String(c.no).padStart(2, '0') + '</div><h2 data-tx="intro.title">' + esc(c.title) + '</h2><p class="hl" data-tx="intro.headline">' + lines(c.headline) + '</p>' + (c.introText || s.subtitle ? '<p class="intro" data-tx="intro.note">' + esc(c.introText || s.subtitle) + '</p>' : '') + '<div class="rd-rule" aria-hidden="true"></div></section>';
@@ -964,7 +967,7 @@
   }
   function sealIdentity(){return {input:S.ch&&S.ch.input,birth:S.sd.birth,gender:S.sd.gender,pillars:S.sd.pillars,adjustments:S.sd.elementAdjustments};}
   function sealIndexes(c){var wid=c&&S.wmap&&S.wmap.idx[S.rep.chapters.indexOf(c)]||S.readerWorld;return wid&&S.wmap?S.wmap.by[wid]||[]:S.rep.chapters.map(function(c,i){return i;});}
-  function sealNavigate(id){var index=S.rep.chapters.findIndex(function(c){return c.id===id;});if(index<0)return;var c=S.rep.chapters[index];if(c.readingWarning&&R.FullReading)R.FullReading.retry(c.id);gotoChapter(index,false,false);}
+  function sealNavigate(id){var index=S.rep.chapters.findIndex(function(c){return c.id===id;});if(index<0)return;var c=S.rep.chapters[index];if(c.readingWarning&&!c.readingPermanent&&R.FullReading)R.FullReading.retry(c.id);gotoChapter(index,false,false);}
   window.addEventListener('popstate',function(){if(!R.SealReader||!S.rep||!S.wmap)return;var wid=new URL(location.href).searchParams.get('world');if(!wid){showHome();return;}var indexes=S.wmap.by[wid]||[];if(!indexes.length)return;var remembered=S.sealTopicLast&&S.sealTopicLast[wid];enterFromHome(indexes.indexOf(remembered)>=0?remembered:indexes[0],{history:false});});
   function mountSealBook(){if(!R.SealReader)return;var all=S.rep.chapters,rows=all.filter(function(c,i){return !S.readerWorld||S.wmap.idx[i]===S.readerWorld;}),topics=['self','wealth','career','love'].map(function(id){var pool=all.filter(function(c){return R.SealTopics&&R.SealTopics.topicOf(c)===id;}),info=pool.length&&R.SealTopics.describe(pool[0]);return info?{id:id,title:info.title,total:pool.length}:null;}).filter(Boolean),first=rows[0],info=first&&R.SealTopics?R.SealTopics.describe(first):null;if(!S.readerWorld&&topics.length>1)info={id:'all',title:'나의 운명 이야기',label:'네 가지 주제',intro:'종합·재물·커리어·인연의 봉인을 편한 순서로 읽어 보세요.',accent:'#d5b97f'};
     R.SealReader.mountBook($('#chapter'),{identity:sealIdentity(),chapters:rows,topic:info,topics:topics,currentId:all[S.idx]&&all[S.idx].id,onNavigate:sealNavigate,onTopic:function(id){var pool=all.filter(function(c){return R.SealTopics.topicOf(c)===id;}),resume=pool.slice().sort(function(a,b){return R.SealReader.progress(b,{identity:sealIdentity()}).lastVisitedAt-R.SealReader.progress(a,{identity:sealIdentity()}).lastVisitedAt;}).find(function(c){var p=R.SealReader.progress(c,{identity:sealIdentity()});return p.opened&&!p.read;})||pool[0];if(resume)enterFromHome(all.indexOf(resume));},onReadAll:function(ids,report){return R.FullReading&&R.FullReading.requestMany?R.FullReading.requestMany(ids,{onProgress:report}):null;},onLayout:function(){if(S.mv){S.mv.pause();S.mv.measure();}}});
@@ -1109,7 +1112,7 @@
     var raw = sg('mt_v2_input');
     if (!raw) { try {
       var navigation = performance.getEntriesByType('navigation')[0], restored = sg('mt_v2_restore');
-      if (navigation && navigation.type === 'reload' && restored && JSON.parse(restored).scope === location.search) raw = restored;
+      if (navigation && (navigation.type === 'reload' || navigation.type === 'back_forward') && restored && JSON.parse(restored).scope === location.search) raw = restored;
     } catch (e) { } }
     var isAdmin = false; try { isAdmin = !!sessionStorage.getItem('mt_pw'); } catch (e) { }
     if (!raw && !PREVIEW && !isAdmin && !/[?&](preview|qa|map|mantraFlags|explore|flow|pay|paymentKey|paymentId|orderId|txId|code)=/.test(location.search)) { location.replace('/report/#/timeline'); return; }   // 2026-12-04: 넘겨받은 입력 없이 직접 열면 옛 생년월일시 입력 화면 대신 운명의 타임라인

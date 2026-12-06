@@ -45,7 +45,7 @@
   }
   function who(C) { return C.nm ? C.nm + '님' : '당신'; }
   function age(x) { var a = Math.floor(x.startAge); return a + '~' + (a + 10) + '세'; }   // 전성기 장(reading-peak.js)과 같은 나이 표기
-  function span(x) { return x.startYear + '~' + (x.endYear || x.startYear + 9) + '년'; }
+  function span(x) { return x.startYear + '~' + (x.startYear + 10) + '년'; }   // 2026-12-07 1장·순위 그래프 '(2045~2055년)'와 같은 표기
   // 대운 가운데 어떤 오행 묶음이 들어오는지(천간·지지 오행)
   function luckEls(M, x) { return [M.stemEl(x.s), M.BR_EL[x.b]]; }
   function brings(C, x, g) { return luckEls(C.M, x).indexOf(C.elOf(g)) >= 0; }

@@ -75,7 +75,6 @@ store.set('mt_iching_last_w1', '{깨진 JSON'); delete Card2._state.w1; assert.m
 const fs = require('fs'), v = fs.readFileSync(require('path').join(__dirname, '../report/v2/viewer.js'), 'utf8'), idx = fs.readFileSync(require('path').join(__dirname, '../report/v2/index.html'), 'utf8');
 assert.ok(v.includes('R.DeepAsk.offered(S.readerWorld)') && v.includes('R.DeepAsk.anchorFor(S.wmap.by[S.readerWorld])'), '세계 읽기 끝에서만 마지막 질문 카드를 넣는다');
 assert.ok(v.includes('R.IchingCard.handleClick(e.target, dkOpt)') && v.includes('R.DeepAsk.handleClick(e.target, dkOpt)') && v.includes("closest('.rd-deep'); if (w) w.dataset.completed = '1';"), '이어 읽기는 카드를 끝난 것으로 표시하고 같은 자리에서 다시 재생한다');
-assert.ok(v.includes('R.IchingCard.init()'));
-['iching-card.css', '/report/iching/hexagrams.js', '/report/iching/engine.js', 'iching-card.js'].forEach(f => assert.ok(idx.includes(f), f + ' 가 report/v2/index.html 에 없습니다'));
-assert.ok(idx.indexOf('iching-card.js') < idx.indexOf('viewer.js'), '카드 모듈은 뷰어보다 먼저 로드');
+assert.ok(!v.includes('R.IchingCard.init()'), '2026-12-07 주역 제거: 상태 요청(/api/iching) 없음');
+['/report/iching/hexagrams.js', '/report/iching/engine.js', 'iching-card.js'].forEach(f => assert.ok(!idx.includes(f), f + ' 는 주역 제거 뒤 report/v2/index.html 에서 빠져야 합니다'));
 console.log('PASS: 개방 여부별 노출, 절반 지점 삽입, 자동 진행 멈춤 표식·건너뛰기, 동의 고지, 이스케이프, 결과·AI 렌더와 폴백, 던지는 중·실패·복원, 읽기 문서 연결');

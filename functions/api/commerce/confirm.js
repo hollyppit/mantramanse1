@@ -5,7 +5,7 @@
 import { json } from '../../_lib.js';
 import { mailPurchase, mailAdmin, safeHttps } from '../../_mail.js';
 import { noticePaid } from '../../_notice.js';
-import { memberOf, sbRest, tossCall, supabaseReady, tossReady, portoneReady, grantOrder, settlePortone } from '../../_commerce.js';
+import { memberCheck, sbRest, tossCall, supabaseReady, tossReady, portoneReady, grantOrder, settlePortone } from '../../_commerce.js';
 
 const enc = encodeURIComponent;
 export async function onRequestPost({ request, env }) {
@@ -13,7 +13,8 @@ export async function onRequestPost({ request, env }) {
   let b; try { b = await request.json(); } catch { return json({ error: 'bad-payload' }, 400); }
   const isPortone = b && typeof b.paymentId === 'string';
   if (isPortone ? !portoneReady(env) : !tossReady(env)) return json({ error: 'not-configured' }, 503);
-  const member = await memberOf(request, env); if (!member) return json({ error: 'login-required' }, 401);
+  // 로그인 서버가 답하지 않으면 401(로그인 필요) 대신 503: 화면은 결제를 '확인 중'으로 남겨 다시 확인한다(2026-12-07)
+  const mc = await memberCheck(request, env), member = mc.member; if (!member) return mc.unavailable ? json({ error: 'auth-unavailable' }, 503) : json({ error: 'login-required' }, 401);
   const orderId = String(isPortone ? b.paymentId : b.orderId || '').slice(0, 64);
   if (!/^mt\w{6,62}$/.test(orderId)) return json({ error: 'bad-payload' }, 400);
   let order;

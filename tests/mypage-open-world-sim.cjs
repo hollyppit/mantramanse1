@@ -19,6 +19,6 @@ assert.match(fs.readFileSync(path.join(root, 'report/v2/deep-ask.js'), 'utf8'), 
 // 6) 사용자 '구매를 했으면 그 계정 안에서 열 수 있어야': 구매하면 출생 입력을 늘 계정에 저장(체크 칸 없음), 이미 산 사주는 로그인해 열면 채운다
 const pw = fs.readFileSync(path.join(root, 'report/v2/paywall.js'), 'utf8'), ac = fs.readFileSync(path.join(root, 'functions/api/commerce/access.js'), 'utf8');
 assert.ok(!pw.includes('id="pw-save"'), '저장 체크 칸 없음'); assert.ok(pw.includes("label: who || null, birth: (function () { try { var v = P.resume && P.resume(); return v && v.inp || null;"), '주문에 출생 입력 늘');
-assert.ok(pw.includes('birth: P.token ?'), '잠금 정보 요청에 로그인 때만 출생 입력'); assert.ok(ac.includes('member && key && owned.length ? cleanBirth(') && ac.includes('resolution=ignore-duplicates'), '산 사주만·저장본 덮어쓰지 않음');
+assert.ok(pw.includes('function keepOwned(d)') && pw.includes("body: JSON.stringify({ sd: safeSd(P.sd) }) })"), '산 사주일 때만 출생 입력 보냄'); assert.ok(ac.includes('member && key && owned.length ? cleanBirth(') && ac.includes('resolution=ignore-duplicates'), '산 사주만·저장본 덮어쓰지 않음');
 assert.ok(fs.readFileSync(path.join(root, 'report/legal/privacy.html'), 'utf8').includes('<td>구매한 사주 저장</td>'), '방침 문구');
 console.log('mypage-open-world-sim ok: 구매 시 계정 저장·구매 주제 바로 열기 버튼·주제 바로 이동·주역 탭 제거');

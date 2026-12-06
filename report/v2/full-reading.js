@@ -128,7 +128,10 @@
         requestId:data && /^[a-f0-9-]{36}$/.test(data.requestId || '')?data.requestId:null,
         module:'full-reading',chapter:c.id || c.base || ''};
       var messages={'rate-limited':'풀이 요청 횟수 한도에 도달했습니다. 한도가 갱신된 뒤 이 장을 다시 생성해 주세요.','cost-limit':'설정된 요청당 비용 상한 때문에 생성을 중단했습니다. 관리자 설정을 확인해 주세요.','server-timeout':'풀이 생성·검수 응답 시간이 초과됐습니다. 이 장을 다시 생성해 주세요.','ai-unavailable':'AI 생성·검수 서비스를 완료하지 못했습니다. 잠시 후 다시 생성해 주세요.','insufficient-evidence':'이 장에 연결할 수 있는 풀이 근거가 부족합니다. 근거를 확인한 뒤 다시 생성해 주세요.','no-ai':'풀이 생성 서비스가 설정되지 않았습니다. 관리자에서 AI 연결을 확인해 주세요.'};
-      c.readingNotice='검수된 풀이를 불러오지 못했습니다. 잠시 후 이 장 다시 불러오기를 눌러 주세요.';
+      // 2026-12-07: 다시 불러와도 결과가 같은 실패(근거 부족·잘못된 요청·엔진 모드 등)는 다시 불러오기를 권하지 않고 '준비 중'으로 안내한다. 일시적 실패(시간 초과·통신·AI 일시 장애·한도)만 다시 시도.
+      var TRANSIENT=['server-timeout','server-communication-failed','server-response-invalid','ai-unavailable','rate-limited','storage-unavailable','composition-failed'];
+      c.readingPermanent=TRANSIENT.indexOf(c.readingWarning)<0;
+      c.readingNotice=c.readingPermanent?'이 장은 준비 중이에요. 다른 장을 먼저 읽어 주세요.':'풀이를 불러오지 못했어요. 잠시 후 ‘이 장 다시 불러오기’를 눌러 주세요.';
       c.readingNotice+=' (오류: '+c.readingWarning+(c.readingFailure.requestId?' / 요청 '+c.readingFailure.requestId:'')+')';
       c.readingDeferred=true;c.interpretationAnalysis=null;c.readingProvider=null;c.chapterHook=null;
       c.chapterQuality={ok:false,issues:[],semanticReviewStatus:'not-accepted'};
@@ -179,7 +182,7 @@
           })})});
         }
         if (r.ok && d && d.ok && (d.provider==='reviewed-library' || uniqueAcross(d.result, acceptedTexts, item.c.id,item.c)) && apply(job, d.result)) {
-          item.c.readingDeferred=false;item.c.readingNotice='';item.c.readingFailure=null;item.c.readingWarning=null;
+          item.c.readingDeferred=false;item.c.readingNotice='';item.c.readingFailure=null;item.c.readingWarning=null;item.c.readingPermanent=false;
           item.c.readingProvider=d.provider;item.c.readingAdviceKeys=d.adviceKeys||[];item.c.readingPendingRoles=d.pending||[];item.c.readingNotice=d.scopeNotice||(d.pending&&d.pending.length?'검수된 근거를 조합한 풀이입니다. 일부 항목은 문장을 보완하고 있습니다.':'');item.c.chapterHook=d.hook || null;item.c.chapterQuality=d.chapterQuality || null;item.c.hookName=name || '귀인';
           item.c.interpretationAnalysis=d.interpretation || null;
           item.c.writingQuality=d.writingQuality || null;
@@ -248,7 +251,7 @@
       if(!Array.isArray(ids) || ids.some(function(id){return !jobs.some(function(x){return x.c.id===id;});}))return false;
       var result=await session.requestMany(ids).done;return !session.cancelled && !result.cancelled && !result.failed;
     };
-    session.retry=function(id){var item=jobs.find(function(x){return x.c.id===id;});if(!item || !item.c.readingWarning)return;status.failed=Math.max(0,status.failed-1);unavailable=null;item.started=false;item.settled=false;item.c.readingWarning=null;item.c.readingFailure=null;item.c.readingNotice='검수된 문안을 다시 불러오고 있습니다.';if(onReady)onReady(item.c,item.job,{paragraphs:[]});warm=[];selected=item;item.visibleRequested=true;pump();};
+    session.retry=function(id){var item=jobs.find(function(x){return x.c.id===id;});if(!item || !item.c.readingWarning || item.c.readingPermanent)return;status.failed=Math.max(0,status.failed-1);unavailable=null;item.started=false;item.settled=false;item.c.readingWarning=null;item.c.readingFailure=null;item.c.readingNotice='검수된 문안을 다시 불러오고 있습니다.';if(onReady)onReady(item.c,item.job,{paragraphs:[]});warm=[];selected=item;item.visibleRequested=true;pump();};
     // 구매·로그인 뒤: 서버가 잠갔던 장을 다시 받을 수 있게 되돌린다(새로 고침 없이 이어 읽기). 지금 보는 장은 바로 다시 요청한다
     session.unlock=function(ids,currentId){var want=Array.isArray(ids)?ids:null,again=[];jobs.forEach(function(item){if(want && want.indexOf(item.c.id)<0)return;if(item===runningItem){item.recheck=true;return;}if(!(item.c.readingLocked || want && item.settled && item.c.readingDeferred && !item.c.readingWarning))return;item.c.readingLocked=null;item.started=false;item.settled=false;item.c.readingNotice='검수된 문안을 불러오고 있습니다. 잠시만 기다려 주세요.';status.skipped=Math.max(0,(status.skipped||0)-1);again.push(item.c.id);});var cur=currentId&&jobs.find(function(x){return x.c.id===currentId&&!x.started;});if(cur){warm=[];selected=cur;cur.visibleRequested=true;pump();}return again;};
     session.prioritize=function(id){var item=jobs.find(function(x){return x.c.id===id;});if(!item)return;warm=[];selected=item.started?null:item;if(item===runningItem)item.visibleRequested=true;else if(item.started)neighbours(item);pump();};

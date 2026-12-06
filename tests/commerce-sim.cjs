@@ -258,7 +258,13 @@ const imp = p => import(url.pathToFileURL(path.join(__dirname, '..', p)).href);
   const pv = mm.orders.find(x => x.order_id === PV);
   ok(pv && pv.viewed_at === null && mm.sajus.length === 1 && mm.sajus[0].birth.year === 1992 && mm.sajus[0].worlds.includes('w2') && !JSON.stringify(mm).includes(k1), '내 구매 내역: 미열람·구매한 사주(식별값 없이)');
   // 유료 장을 열면 첫 열람 시각이 남고, 두 번째부터는 바뀌지 않음
+  // 2026-12-07: 겹치는 주문(앞서 복구된 mtoldpaid1 등 + 새 묶음 PV)이 있으면 가장 먼저 받은 권한 하나만 열람으로 적는다(아직 안 쓴 묶음 환불이 막히지 않게)
   ok((await gate({ tok: 'tok-a' })).ok, '구매한 유료 장 열림');
+  const olderW2 = db.ent.filter(e => e.user_id === UA && e.saju_key === k1 && e.world === 'w2' && !e.revoked_at && e.order_id !== PV), pvW2 = () => db.ent.find(e => e.order_id === PV && e.world === 'w2').first_viewed_at;
+  ok(olderW2.length >= 1 && !!olderW2[0].first_viewed_at && olderW2.slice(1).every(e => !e.first_viewed_at) && !pvW2(), '겹친 주문: 가장 오래된 권한 하나만 열람 기록');
+  ok((await gate({ tok: 'tok-a' })).ok && olderW2.slice(1).every(e => !e.first_viewed_at) && !pvW2(), '이미 연 주제를 다시 열어도 다른 주문은 그대로');
+  olderW2.forEach(e => { e.revoked_at = new Date().toISOString(); });   // 이후 검사는 PV 하나만 남긴다(앞 주문 환불)
+  ok((await gate({ tok: 'tok-a' })).ok, '남은 권한(PV)으로 열림');
   const firstView = db.ent.find(e => e.order_id === PV && e.world === 'w2').first_viewed_at;
   ok(!!firstView && !db.ent.find(e => e.order_id === PV && e.world === 'w7').first_viewed_at, '연 주제(w2)에만 첫 열람 기록');
   mm = await (await mineMod.onRequestPost({ request: req('/api/commerce/mine', { tok: 'tok-a', body: {} }), env: penv })).json();

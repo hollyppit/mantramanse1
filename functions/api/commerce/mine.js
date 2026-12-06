@@ -5,13 +5,14 @@
 // sajus: 구매한 사주의 출생 입력(회원 본인이 구매할 때 입력한 값) — '이 사주로 바로 읽기'에 쓴다. 본인 토큰으로만 받는다.
 // 주문마다 viewed_at(첫 유료 장 열람 시각)을 붙인다: 환불정책 '7일 이내·미열람' 판단.
 import { json } from '../../_lib.js';
-import { memberOf, sbRest, supabaseReady, worldAccess, viewedByOrder, cancelOrder, refundCheck, portoneCall, portoneReady, PORTONE_PREFIX, accessUntil, accessSince } from '../../_commerce.js';
+import { memberCheck, sbRest, supabaseReady, worldAccess, viewedByOrder, cancelOrder, refundCheck, portoneCall, portoneReady, PORTONE_PREFIX, accessUntil, accessSince } from '../../_commerce.js';
 import { safeHttps } from '../../_mail.js';
 
 const SHOWN = ['paid', 'canceled', 'partial_canceled'];
 export async function onRequestPost({ request, env }) {
   if (!supabaseReady(env)) return json({ error: 'not-configured' }, 503);
-  const member = await memberOf(request, env); if (!member) return json({ error: 'login-required' }, 401);
+  // 로그인 서버 시간 초과·5xx 는 503 'auth-unavailable'(화면이 로그아웃시키지 않고 다시 시도를 보여 준다). 진짜 401 만 로그인 필요(2026-12-07)
+  const mc = await memberCheck(request, env), member = mc.member; if (!member) return mc.unavailable ? json({ error: 'auth-unavailable' }, 503) : json({ error: 'login-required' }, 401);
   let body = {}; try { body = await request.json(); } catch { body = {}; }
   // 바로 환불: 본인 주문 · 결제 완료 · 7일 이내 · 유료 장 미열람이면 결제사로 즉시 전액 취소(환불정책 1항)
   if (body && body.action === 'refund') {
@@ -58,7 +59,8 @@ export async function onRequestPost({ request, env }) {
   } catch { return json({ error: 'commerce-unavailable' }, 503); }
   const fresh = Date.now() - 30 * 60000;
   // 고객 화면에 필요한 칸만 골라 담는다(조회식이 바뀌어도 사주 식별값·회원 id 가 새지 않게)
-  const pick = o => ({ order_id: o.order_id, product_name: o.product_name, saju_label: o.saju_label, worlds: o.worlds, amount: o.amount, status: o.status, method: o.method, created_at: o.created_at, paid_at: o.paid_at, canceled_at: o.canceled_at, receipt: String(o.payment_key || '').startsWith(PORTONE_PREFIX), access_until: o.status === 'paid' && o.paid_at ? accessUntil(o.paid_at) : null });   // access_until: 이용 기간 끝(결제일부터 12개월, 이용약관 제6조)   // receipt: 영수증 버튼 표시(결제 키 자체는 내려 보내지 않는다). viewed_at 은 아래에서 붙인다
+  // ref: 사주 식별값의 앞 8자리(저장한 사주의 ref 와 같은 값) — 마이페이지가 이름표가 아니라 이 값으로 주문과 저장한 사주를 짝짓는다(2026-12-07). 이용권(사주 없음)은 null
+  const pick = o => ({ order_id: o.order_id, product_name: o.product_name, saju_label: o.saju_label, ref: /^sj_[0-9a-f]{8}/.test(String(o.saju_key || '')) ? o.saju_key.slice(3, 11) : null, worlds: o.worlds, amount: o.amount, status: o.status, method: o.method, created_at: o.created_at, paid_at: o.paid_at, canceled_at: o.canceled_at, receipt: String(o.payment_key || '').startsWith(PORTONE_PREFIX), access_until: o.status === 'paid' && o.paid_at ? accessUntil(o.paid_at) : null });   // access_until: 이용 기간 끝(결제일부터 12개월, 이용약관 제6조)   // receipt: 영수증 버튼 표시(결제 키 자체는 내려 보내지 않는다). viewed_at 은 아래에서 붙인다
   const orders = (rows || []).filter(o => SHOWN.includes(o.status) || (o.status === 'pending' && Date.parse(o.created_at) > fresh)).slice(0, 50).map(pick);
   // 주문별 첫 유료 장 열람 시각(환불 가능 여부 판단)
   let viewed = {}; try { viewed = await viewedByOrder(env, orders.map(o => o.order_id)); } catch { viewed = {}; }
@@ -71,7 +73,8 @@ export async function onRequestPost({ request, env }) {
       sbRest(env, `commerce_entitlements?select=saju_key,world&user_id=eq.${encodeURIComponent(member.id)}&revoked_at=is.null&granted_at=gt.${encodeURIComponent(accessSince())}`),
     ]);
     const worldsBy = {}; for (const e of ents || []) (worldsBy[e.saju_key] = worldsBy[e.saju_key] || new Set()).add(e.world);
-    sajus = (saved || []).filter(s => worldsBy[s.saju_key] && s.birth).map(s => ({ ref: s.saju_key.slice(3, 11), label: s.label || null, birth: s.birth, worlds: [...worldsBy[s.saju_key]].sort() }));
+    // 2026-12-07: 이용 기간이 끝났거나 환불한 사주도 저장본은 보여 준다(그래야 '저장 삭제'로 지울 수 있다). 그런 사주는 expired: true · worlds: []
+    sajus = (saved || []).filter(s => s && typeof s.saju_key === 'string').map(s => ({ ref: s.saju_key.slice(3, 11), label: s.label || null, birth: s.birth || null, worlds: worldsBy[s.saju_key] ? [...worldsBy[s.saju_key]].sort() : [], expired: !worldsBy[s.saju_key] }));
   } catch { sajus = []; }
   let names = {}; try { const a = await worldAccess(env); for (const [id, w] of Object.entries(a)) if (w.name) names[id] = w.name; } catch { names = {}; }
   return json({ member: { email: member.email, provider: member.provider }, orders, sajus, worldNames: names }, 200);

@@ -758,7 +758,7 @@
     var second = P.need == null ? A.season + '.' : (P.needAbsent ? '오른쪽 멀리서 다가오는 ' : '오른쪽에서 들어오는 ') + NEED_SAY[P.need] + (ga(NEED_SAY[P.need]) ? '이' : '가') + (P.isYong ? ' 이 사주에 가장 필요한 기운이에요' : ' 이 사주에 도움이 되는 기운이에요') + (P.needAbsent ? ' — 원국에 없어 살면서 밖에서 채워 가요.' : '.');
     var main = P.sc.main, keys = ['가운데 ' + main.obj.short + ' = 나'];
     if (P.need != null) keys.push('오른쪽 ' + NEED_WORD[P.need] + ' = ' + (P.isYong ? '가장 필요한 기운' : '도움 되는 기운'));
-    if (P.items.some(function (x) { return !x.main; })) keys.push('주변 물상 = 사주의 다른 글자');
+    if (P.items.some(function (x) { return !x.main; })) keys.push('주변 그림 = 사주의 다른 글자');
     var rk = {}; P.sc.rels.slice(0, 4).forEach(function (r) { if (!sameClash(P, r)) rk[r.t] = 1; });
     if (rk.bond) keys.push('빛이 오가는 이음선 = 서로 끌어당김' + (plain ? '' : '(합)')); if (rk.clash) keys.push('붉은 불꽃 = 서로 부딪힘' + (plain ? '' : '(충)')); if (rk.strain) keys.push('자주색 점선 = 긴장' + (plain ? '' : '(형)'));
     if (P.absent.length) keys.push('아래 점선 동그라미 = 사주에 없는 기운');

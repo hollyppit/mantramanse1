@@ -2,7 +2,7 @@
    · 인연운 심화(세계 w3)를 구매해 보유한 기간(받은 날부터 12개월)에는 언제든 상대 정보를 넣어 궁합을 본다.
    · 계산은 서버(/api/love-compat, functions/_love-compat.js)가 만세력 궁합 탭과 같은 엔진으로 한다:
      compat-pair.js(PairCompat.evaluate) · compat-day.js(일주 적합도) · amhap.js(MantraAmhap.compat, 숨은 인연 — 암합).
-     잠금(구매·12개월 만료)과 하루 10회 제한은 서버가 검사하고, 이 화면은 남은 횟수를 보여 준다.
+     잠금(구매·12개월 만료)과 횟수(평생 기본 3회 + 10회 이용권)는 서버가 검사하고, 이 화면은 남은 횟수를 보여 준다.
    · 화면 구성은 만세력 index.html prResult()(점수 → 한눈에 정리 → 서로에게 주는 것 → 두 사람의 간지 관계 → 숨은 인연 암합 → 근거)를 따른다.
    · 자리: 인연운 심화의 마지막 장(placeLast — explore.js·관리자 타임라인 구성이 세계 끝에 고정). 관리자에서 노출·제목을 바꿀 수 있다.
    · 상대 생년월일은 이 기기(localStorage)에만 최근 8명 저장한다. 서버는 저장하지 않는다. */
@@ -11,13 +11,15 @@
   var R = root.ReportV2 = root.ReportV2 || {};
   var VERSION = 'love-compat-20261120-1';
   var ID = 'timeline_love_compat', TITLE = '그 사람과 나의 궁합', TOPIC = 'love';
-  var API = '/api/love-compat', LIST_KEY = 'mt_love_compat_partners', DEV = 'mt_dev_id';
+  // 2026-12-07 최근 본 사람 목록은 상세풀이 궁합 블록(topic-deep.js)과 같은 풀이 전용 목록을 쓴다. 옛 목록(mt_love_compat_partners)은 처음 한 번 합쳐 옮긴다.
+  //   만세력 궁합 탭 목록(만세력 전용 저장 공간)은 읽지도 쓰지도 않는다.
+  var API = '/api/love-compat', LIST_KEY = 'mantra-report-v1-partners', OLD_LIST_KEY = 'mt_love_compat_partners', DEV = 'mt_dev_id';
   var CITIES = [['서울', 126.98], ['부산', 129.08], ['대구', 128.60], ['인천', 126.70], ['광주', 126.85], ['대전', 127.38], ['울산', 129.31], ['세종', 127.29], ['수원', 127.03], ['고양', 126.83], ['성남', 127.14], ['용인', 127.18], ['청주', 127.49], ['천안', 127.15], ['전주', 127.15], ['목포', 126.39], ['여수', 127.66], ['포항', 129.36], ['경주', 129.22], ['안동', 128.73], ['창원', 128.68], ['진주', 128.11], ['춘천', 127.73], ['강릉', 128.90], ['제주', 126.53]];
   var REL = { lover: '연인·부부', work: '직장·동업', friend: '친구', family: '가족' };
   var ERR = { 'quota-out': '궁합 보기 횟수를 모두 썼어요. 아래 이용권으로 10회를 더 볼 수 있어요.', 'daily-limit': '오늘 궁합 보기를 모두 썼어요. 내일(한국 시간 자정) 다시 열려요.', 'ip-limit': '이 네트워크에서 오늘 볼 수 있는 궁합을 모두 썼어요. 내일 다시 열려요.', unavailable: '지금은 궁합을 볼 수 없어요. 잠시 후 다시 시도해 주세요.', 'commerce-unavailable': '구매 정보를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.' };
 
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var store = { get: function (k) { try { return root.localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { root.localStorage.setItem(k, v); } catch (e) { } } };
+  var store = { get: function (k) { try { return root.localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { root.localStorage.setItem(k, v); } catch (e) { } }, del: function (k) { try { root.localStorage.removeItem(k); } catch (e) { } } };
   function josa(w, pair) { var M = root.Manse; if (M && M.josa) return M.josa(w, pair); var t = String(w), c = t.charCodeAt(t.length - 1), p = pair.split('/'); return t + (c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? p[0] : p[1]); }
   function device() {
     var v = store.get(DEV); if (v && /^[a-z0-9]{16,40}$/.test(v)) return v;
@@ -77,12 +79,38 @@
 
   // ───────── 입력 ─────────
   function defaults() { return { rel: 'lover', name: '', gender: S.gender === 'M' ? 'F' : 'M', calendar: 'solar', leap: false, year: 1990, month: 1, day: 1, hour: 12, minute: 0, hourUnknown: false, city: '서울', lon: 126.98 }; }
-  function loadList() { try { var l = JSON.parse(store.get(LIST_KEY) || '[]'); return Array.isArray(l) ? l.slice(0, 8) : []; } catch (e) { return []; } }
+  var parseList = function (s) { try { var l = JSON.parse(s || '[]'); return Array.isArray(l) ? l.filter(function (x) { return x && typeof x === 'object'; }) : []; } catch (e) { return []; } };
+  function loadList() {
+    var l = parseList(store.get(LIST_KEY)), old = store.get(OLD_LIST_KEY);
+    if (old != null) {   // 옛 목록을 한 번만 합친다(같은 사람은 하나만)
+      var seen = {}; l.forEach(function (x) { seen[keyOf(x)] = 1; });
+      parseList(old).forEach(function (x) { if (!seen[keyOf(x)]) { seen[keyOf(x)] = 1; l.push(x); } });
+      l = l.slice(0, 8); store.set(LIST_KEY, JSON.stringify(l)); store.del(OLD_LIST_KEY);
+    }
+    return l.slice(0, 8);
+  }
+  // 생년월일 확인: 양력은 달력에 있는 날, 음력은 만세력 엔진이 바꿀 수 있는 날만. 윤달은 그 해 그 달에 윤달이 있을 때만 묻는다
+  var MIN_YEAR = 1900;
+  function leapMonthOf(i) { var M = root.Manse; if (!M || !M.lunarLeapMonth || i.calendar !== 'lunar') return 0; try { return M.lunarLeapMonth(+i.year) || 0; } catch (e) { return 0; } }
+  function leapAsk(i) { var lm = leapMonthOf(i); return lm > 0 && +i.month === lm; }
+  function daysIn(i) {
+    if (i.calendar !== 'lunar') return new Date(Date.UTC(+i.year, +i.month, 0)).getUTCDate();
+    var M = root.Manse; if (!M || !M.lunarToSolar) return 30;
+    try { M.lunarToSolar(+i.year, +i.month, 30, leapAsk(i) && !!i.leap); return 30; } catch (e) { return 29; }
+  }
+  function validDate(i) {
+    var y = new Date().getFullYear();
+    if (!(+i.year >= MIN_YEAR && +i.year <= y && +i.month >= 1 && +i.month <= 12 && +i.day >= 1)) return false;
+    if (i.calendar !== 'lunar') return +i.day <= daysIn(i);
+    var M = root.Manse; if (!M || !M.lunarToSolar) return +i.day <= 30;
+    try { M.lunarToSolar(+i.year, +i.month, +i.day, leapAsk(i) && !!i.leap); return true; } catch (e) { return false; }
+  }
+  var BAD_DATE = '없는 날짜예요. 생년월일을 다시 확인해 주세요.';
   function saveList(l) { store.set(LIST_KEY, JSON.stringify(l.slice(0, 8))); }
   var keyOf = function (x) { return [x.name, x.year, x.month, x.day, x.hourUnknown ? '-' : x.hour, x.minute, x.gender, x.calendar].join('|'); };
   function quotaLine() {
     var q = S.status && S.status.quota;
-    if (!q) return '<p class="lc-q" data-lc-quota>오늘 남은 횟수를 확인하는 중…</p>';
+    if (!q) return '<p class="lc-q" data-lc-quota>남은 횟수를 확인하는 중…</p>';
     if (q.unlimited) return '<p class="lc-q" data-lc-quota>관리자 보기 — 횟수 제한 없이 볼 수 있어요.</p>';
     // 2026-12-06 기본 3회(평생) + 궁합 이용권(1장 10회, 12개월). 남은 횟수가 없으면 이용권 사기 상자
     var base = q.base || 3, ps = q.passes || 0;
@@ -106,11 +134,13 @@
   }
   function lockHtml() {
     var r = S.locked;
-    return '<div class="lc-lock"><p><b>인연운 심화를 보유한 동안 열리는 장이에요.</b></p><p>' + (r === 'login' ? '구매한 계정으로 로그인하면 바로 볼 수 있어요.' : r === 'unavailable' ? ERR['commerce-unavailable'] : '인연운 심화를 구매하면 이용 기간(12개월) 동안 언제든 상대를 바꿔 가며 하루 10번까지 궁합을 볼 수 있어요.') + '</p>' +
+    return '<div class="lc-lock"><p><b>인연운 심화를 보유한 동안 열리는 장이에요.</b></p><p>' + (r === 'login' ? '구매한 계정으로 로그인하면 바로 볼 수 있어요.' : r === 'unavailable' ? ERR['commerce-unavailable'] : '인연운 심화를 구매하면 이용 기간(12개월) 동안 상대를 바꿔 가며 궁합을 볼 수 있어요. 기본 3회가 들어 있고, 더 보고 싶으면 10회 이용권(1,900원)을 사면 돼요.') + '</p>' +
       (r !== 'unavailable' && R.Paywall ? '<button type="button" class="btn lc-btn" data-lc="buy">' + (r === 'login' ? '로그인하기' : '구매하고 열기') + '</button>' : '') + '</div>';
   }
   function formHtml() {
-    var i = S.inp || (S.inp = defaults()), y = new Date().getFullYear(), minY = (root.Manse && root.Manse.MIN_Y) || 1900;
+    var i = S.inp || (S.inp = defaults()), y = new Date().getFullYear(), minY = MIN_YEAR;
+    if (!leapAsk(i)) i.leap = false;
+    var dim = daysIn(i); if (+i.day > dim) i.day = dim;   // 달을 바꾸면 그 달의 날 수로 다시 채운다
     var sel = function (name, a, b, v, suf) { var h = '<select data-f="' + name + '" aria-label="' + suf + '">'; for (var k = a; k <= b; k++) h += '<option value="' + k + '"' + (+v === k ? ' selected' : '') + '>' + k + suf + '</option>'; return h + '</select>'; };
     var seg = function (name, opts, v) { return '<div class="lc-seg" role="group">' + opts.map(function (o) { return '<button type="button" data-lc-set="' + name + ':' + o[0] + '" aria-pressed="' + (v === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>'; };
     var recent = S.list.length ? '<div class="lc-recent"><span>최근 본 사람</span>' + S.list.map(function (x, k) { return '<span class="lc-chip"><button type="button" data-lc-pick="' + k + '">' + esc(x.name || (x.year + '.' + x.month + '.' + x.day)) + '</button><button type="button" class="lc-x" data-lc-del="' + k + '" aria-label="지우기">×</button></span>'; }).join('') + '</div>' : '';
@@ -118,8 +148,8 @@
     return '<form class="lc-form" data-lc-form novalidate>' + recent +
       '<div class="lc-f"><span>어떤 사이인가요?</span>' + seg('rel', Object.keys(REL).map(function (k) { return [k, REL[k]]; }), REL[i.rel] ? i.rel : 'lover') + '</div>' +
       '<label class="lc-f lc-wide"><span>상대 이름 (선택)</span><input data-f="name" maxlength="12" value="' + esc(i.name) + '" placeholder="이름 또는 별명"></label>' +
-      '<div class="lc-row"><div class="lc-f"><span>성별</span>' + seg('gender', [['M', '남'], ['F', '여']], i.gender) + '</div><div class="lc-f"><span>달력</span>' + seg('calendar', [['solar', '양력'], ['lunar', '음력']], i.calendar) + '</div>' + (i.calendar === 'lunar' ? '<label class="lc-ck"><input type="checkbox" data-f="leap"' + (i.leap ? ' checked' : '') + '> 윤달</label>' : '') + '</div>' +
-      '<div class="lc-row"><div class="lc-f"><span>생년월일</span><div class="lc-sel">' + sel('year', minY, y, i.year, '년') + sel('month', 1, 12, i.month, '월') + sel('day', 1, 31, i.day, '일') + '</div></div></div>' +
+      '<div class="lc-row"><div class="lc-f"><span>성별</span>' + seg('gender', [['M', '남'], ['F', '여']], i.gender) + '</div><div class="lc-f"><span>달력</span>' + seg('calendar', [['solar', '양력'], ['lunar', '음력']], i.calendar) + '</div>' + (leapAsk(i) ? '<label class="lc-ck"><input type="checkbox" data-f="leap"' + (i.leap ? ' checked' : '') + '> 윤달(' + esc(i.year) + '년 윤' + esc(i.month) + '월)</label>' : '') + '</div>' +
+      '<div class="lc-row"><div class="lc-f"><span>생년월일</span><div class="lc-sel">' + sel('year', minY, y, i.year, '년') + sel('month', 1, 12, i.month, '월') + sel('day', 1, dim, i.day, '일') + '</div></div></div>' +
       '<div class="lc-row"><div class="lc-f"><span>태어난 시각</span><div class="lc-sel">' + sel('hour', 0, 23, i.hour, '시') + sel('minute', 0, 59, i.minute, '분') + '</div></div><label class="lc-ck"><input type="checkbox" data-f="hourUnknown"' + (i.hourUnknown ? ' checked' : '') + '> 시간 모름</label></div>' +
       '<div class="lc-row"><label class="lc-f"><span>출생지</span><select data-f="city">' + CITIES.map(function (c) { return '<option value="' + c[0] + '"' + (c[0] === i.city ? ' selected' : '') + '>' + c[0] + '</option>'; }).join('') + '</select></label></div>' +
       '<p class="lc-note">시간 계산 기준(진태양시·자시 등)은 내 사주와 같은 설정을 씁니다. 시간을 모르면 시주 없이 비교합니다. 상대 정보는 이 기기에만 저장돼요.</p>' +
@@ -130,13 +160,13 @@
     var i = S.inp || (S.inp = defaults()), g = function (k) { return form.querySelector('[data-f="' + k + '"]'); };
     if (g('name')) i.name = g('name').value.trim().slice(0, 12);
     ['year', 'month', 'day', 'hour', 'minute'].forEach(function (k) { if (g(k)) i[k] = +g(k).value; });
-    i.hourUnknown = !!(g('hourUnknown') && g('hourUnknown').checked); i.leap = i.calendar === 'lunar' && !!(g('leap') && g('leap').checked);
+    i.hourUnknown = !!(g('hourUnknown') && g('hourUnknown').checked); i.leap = leapAsk(i) && !!(g('leap') && g('leap').checked);
     if (g('city')) { i.city = g('city').value; var c = CITIES.filter(function (x) { return x[0] === i.city; })[0]; i.lon = c ? c[1] : 126.98; }
   }
   // 여러 명 보기에서 '새 사람 입력': 서버를 부르지 않고(횟수 차감 없음) 최근 본 사람에 저장한 뒤 고른 목록에 넣는다
   function addToGroup() {
-    var i = S.inp, y = new Date().getFullYear();
-    if (!(i.year >= ((root.Manse && root.Manse.MIN_Y) || 1900) && i.year <= y && i.month >= 1 && i.month <= 12 && i.day >= 1 && i.day <= 31)) { S.err = ERR['bad-date'] || '생년월일을 확인해 주세요.'; paint(); return; }
+    var i = S.inp;
+    if (!validDate(i)) { S.err = BAD_DATE; paint(); return; }
     var rec = Object.assign({}, i); S.list = [rec].concat(S.list.filter(function (x) { return keyOf(x) !== keyOf(rec); })).slice(0, 8); saveList(S.list);
     if (GS.sel.indexOf(keyOf(rec)) < 0) GS.sel.push(keyOf(rec));
     GS.adding = false; GS.err = ''; S.err = ''; S.mode = 'group'; gSave(); paint(); scrollTop();
@@ -202,12 +232,12 @@
         (fam && on && !me ? '<select data-lc-grole="' + esc(key) + '" aria-label="' + esc(name) + ' 역할">' + ROLE_OPTS.map(function (o) { return '<option value="' + o[0] + '"' + ((GS.roles[key] || '') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' : '') + '</div>';
     };
     var seg = '<div class="lc-seg" role="group" aria-label="관계">' + Object.keys(REL).map(function (k) { return '<button type="button" data-lc-gset="' + k + '" aria-pressed="' + (GS.rel === k) + '">' + REL[k] + '</button>'; }).join('') + '</div>';
-    return '<div class="lc-intro"><p>가족·직장·친구처럼 <b>3~6명</b>이 함께 있을 때 누가 누구와 잘 맞물리고, 누가 무리를 이어 주는지, 언제 함께 움직이면 좋은지 보여 드려요. 한 번 보면 오늘 남은 횟수가 <b>1회</b>만 줄어요.</p>' + quotaLine() + '</div>' +
+    return '<div class="lc-intro"><p>가족·직장·친구처럼 <b>3~6명</b>이 함께 있을 때 누가 누구와 잘 맞물리고, 누가 무리를 이어 주는지, 언제 함께 움직이면 좋은지 보여 드려요. 한 번 보면 남은 횟수가 <b>1회</b>만 줄어요.</p>' + quotaLine() + '</div>' +
       '<div class="lc-form"><div class="lc-f"><span>어떤 사이인가요?</span>' + seg + '</div>' +
       '<div>' + row('me', S.name || '나', '내 사주', GS.me, true) + S.list.map(function (x) { var k = keyOf(x); return row(k, x.name || (x.year + '년생'), x.year + '.' + x.month + '.' + x.day + ' · ' + (x.gender === 'M' ? '남' : '여'), GS.sel.indexOf(k) >= 0, false); }).join('') + '</div>' +
       (S.list.length ? '' : '<p class="lc-muted">아직 저장된 사람이 없어요. 아래 ‘새 사람 입력’으로 함께 볼 사람을 넣어 주세요.</p>') +
       '<div class="lc-go"><button type="button" class="btn lc-btn" data-lc="gadd">+ 새 사람 입력</button><span class="lc-muted">최근 본 사람은 8명까지 저장돼요' + (fam ? ' · 가족이면 부모·자녀 같은 역할을 고를 수 있어요(표시용)' : '') + '</span></div>' +
-      '<div class="lc-go"><button type="button" class="btn lc-btn lc-primary" data-lc="ggo"' + (GS.busy || out || bad ? ' disabled' : '') + '>' + (GS.busy ? '여러 사주를 맞대어 보는 중…' : '여러 명 궁합 보기') + '</button><span class="' + (bad ? 'lc-err' : 'lc-muted') + '">' + n + '명 골랐어요 · 3~6명</span>' + (GS.err || out ? '<span class="lc-err" role="alert">' + esc(GS.err || ERR['daily-limit']) + '</span>' : '') + '</div></div>' +
+      '<div class="lc-go"><button type="button" class="btn lc-btn lc-primary" data-lc="ggo"' + (GS.busy || out || bad ? ' disabled' : '') + '>' + (GS.busy ? '여러 사주를 맞대어 보는 중…' : '여러 명 궁합 보기') + '</button><span class="' + (bad ? 'lc-err' : 'lc-muted') + '">' + n + '명 골랐어요 · 3~6명</span>' + (GS.err || out ? '<span class="lc-err" role="alert">' + esc(GS.err || ERR['quota-out']) + '</span>' : '') + '</div>' + (out ? passBox() : '') + '</div>' +
       (GS.res ? '<p><button type="button" class="btn lc-btn" data-lc="gback">지난 결과 다시 보기</button></p>' : '');
   }
   function groupHtml() {
@@ -220,7 +250,9 @@
   function submit() {
     if (GS.adding) { addToGroup(); return; }
     if (S.busy) return;
-    var i = S.inp; S.err = ''; S.busy = true; paint();
+    var i = S.inp;
+    if (!validDate(i)) { S.err = BAD_DATE; paint(); return; }
+    S.err = ''; S.busy = true; paint();
     post({ a: 'run', partner: i, partnerName: i.name }).then(function (d) {
       S.busy = false;
       if (d && d.quota && S.status) S.status.quota = d.quota;
@@ -409,7 +441,7 @@
       if (t.hasAttribute('data-lc-gme')) { GS.me = !!t.checked; GS.err = ''; gSave(); paint(); return; }
       if (t.hasAttribute('data-lc-gsel')) { var k = t.getAttribute('data-lc-gsel'); GS.sel = GS.sel.filter(function (x) { return x !== k; }); if (t.checked) GS.sel.push(k); GS.err = ''; gSave(); paint(); return; }
       if (t.hasAttribute('data-lc-grole')) { GS.roles[t.getAttribute('data-lc-grole')] = t.value; gSave(); return; }
-      var f = t.closest('[data-lc-form]'); if (f) readForm(f);
+      var f = t.closest('[data-lc-form]'); if (f) { readForm(f); var fk = t.getAttribute('data-f'); if (fk === 'year' || fk === 'month' || fk === 'leap') { S.err = ''; paint(); } }   // 해·달·윤달이 바뀌면 날 수와 윤달 칸을 다시 그린다
     }, true);
   }
   function onClick(e) {

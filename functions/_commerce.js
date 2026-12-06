@@ -72,19 +72,22 @@ export async function sbRest(env, path, init = {}) {
 export const NAVER_INTERNAL_EMAIL = /^naver-([0-9a-f]{32})@users\.mantrafortune\.com$/;
 export const isNaverUser = u => !!u && ((u.app_metadata && u.app_metadata.provider === 'naver') || NAVER_INTERNAL_EMAIL.test(String(u.email || '')));
 // 회원 토큰 확인: Supabase 가 발급한 로그인 토큰을 Supabase 에 물어 사용자 id 를 받는다(서명 검증을 직접 하지 않는다).
-export async function memberOf(request, env) {
+export async function memberOf(request, env) { return (await memberCheck(request, env)).member; }
+// 2026-12-07: 로그인 서버(Supabase) 시간 초과·5xx 를 '로그인 안 됨'과 구분한다(그때 401 을 주면 화면이 회원을 로그아웃시킨다).
+//   반환 { member, unavailable }: unavailable=true 면 토큰은 있었지만 확인하지 못함 → 호출한 쪽이 503 'auth-unavailable'
+export async function memberCheck(request, env) {
   const tok = (request.headers.get('x-member-token') || '').trim();
-  if (!tok || tok.length > 4096 || !supabaseReady(env)) return null;
+  if (!tok || tok.length > 4096 || !supabaseReady(env)) return { member: null, unavailable: false };
   try {
     const r = await fetch(base(env) + '/auth/v1/user', { headers: { apikey: env.SUPABASE_ANON_KEY || env.SUPABASE_SERVICE_KEY, authorization: 'Bearer ' + tok }, signal: AbortSignal.timeout(8000) });
-    if (!r.ok) return null;
+    if (!r.ok) return { member: null, unavailable: r.status >= 500 || r.status === 429 };
     const u = await r.json();
-    if (!u || typeof u.id !== 'string') return null;
+    if (!u || typeof u.id !== 'string') return { member: null, unavailable: false };
     // 네이버 회원은 내부용 주소 대신 네이버가 준 이메일을 보여 준다(functions/_naver-login.js).
     // 2026-11-28 보안: user_metadata 는 회원이 스스로 고칠 수 있다(PUT /auth/v1/user) → 네이버 여부는 isNaverUser(서버만 쓰는 app_metadata·내부 주소)로만 판정
     const um = u.user_metadata || {}, naver = isNaverUser(u);
-    return { id: u.id, email: (naver ? um.email || um.name || '네이버 회원' : u.email) || '', provider: naver ? 'naver' : (u.app_metadata && u.app_metadata.provider) || '' };
-  } catch { return null; }
+    return { member: { id: u.id, email: (naver ? um.email || um.name || '네이버 회원' : u.email) || '', provider: naver ? 'naver' : (u.app_metadata && u.app_metadata.provider) || '' }, unavailable: false };
+  } catch { return { member: null, unavailable: true }; }
 }
 
 // ── 세계 유료 여부 · 무료 장
@@ -185,11 +188,16 @@ export async function grantOrder(env, order, by) {
   }
 }
 
-// ── 유료 장 열람 기록: 회원 × 사주 × 세계의 구매 권한 중 아직 열람 시각이 없는 것에만 첫 열람 시각을 적는다
+// ── 유료 장 열람 기록: 회원 × 사주 × 세계의 유효한(회수 안 됨·12개월 안) 구매 권한 중 가장 먼저 받은 것 하나에만 첫 열람 시각을 적는다
 //    (기억해 두고 건너뛰지 않는다: 같은 사주·주제를 취소 뒤 다시 사면 새 구매 권한에도 적어야 한다)
-export async function markViewed(env, userId, key, world) {
+//    2026-12-07: 겹치는 주문(예: 재물운 단품 + 전체 묶음)을 한꺼번에 '열람'으로 적으면 아직 안 쓴 묶음까지 환불이 막혔다 → 가장 오래된 권한 하나만
+export async function markViewed(env, userId, key, world, now = Date.now()) {
   try {
-    await sbRest(env, `commerce_entitlements?user_id=eq.${encodeURIComponent(userId)}&saju_key=eq.${encodeURIComponent(key)}&world=eq.${encodeURIComponent(world)}&revoked_at=is.null&first_viewed_at=is.null`, { method: 'PATCH', headers: { prefer: 'return=minimal' }, body: JSON.stringify({ first_viewed_at: new Date().toISOString() }) });
+    const q = `commerce_entitlements?user_id=eq.${encodeURIComponent(userId)}&saju_key=eq.${encodeURIComponent(key)}&world=eq.${encodeURIComponent(world)}&revoked_at=is.null`;
+    const rows = (await sbRest(env, `${q}&select=order_id,first_viewed_at,granted_at&granted_at=gt.${encodeURIComponent(accessSince(now))}&order=granted_at.asc`)) || [];
+    if (rows.some(r => r && r.first_viewed_at)) return;   // 이미 이 주제를 연 권한이 있다: 다른 주문은 건드리지 않는다
+    const first = rows.filter(r => r && /^mt\w{6,62}$/.test(String(r.order_id || ''))).sort((a, z) => String(a.granted_at || '').localeCompare(String(z.granted_at || '')))[0];
+    await sbRest(env, `${q}&first_viewed_at=is.null${first ? '&order_id=eq.' + encodeURIComponent(first.order_id) : ''}`, { method: 'PATCH', headers: { prefer: 'return=minimal' }, body: JSON.stringify({ first_viewed_at: new Date(now).toISOString() }) });
   } catch { }
 }
 // 궁합 이용권 사용 표시: 지금 횟수를 쓴 그 이용권(주문) 하나만 '사용함'으로 적는다

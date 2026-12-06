@@ -414,7 +414,7 @@ body.tq-wide #hub #screen{ overflow: clip; max-width: 980px; padding-left: clamp
 #hub .tq-gl-w{ margin: 0; font-size: .82rem; opacity: .8; }
 #hub .tq-gl-h{ margin: 3px 0 0; font-size: 1.02rem; font-weight: 700; line-height: 1.55; word-break: keep-all; }
 #hub .tq-gl-d{ margin: 4px 0 0; font-size: .86rem; opacity: .85; word-break: keep-all; }
-#hub .tq-gl-go{ align-self: center; font-size: 1.4rem; line-height: 1; padding: 4px 8px; text-decoration: none; color: var(--u); opacity: .8; }
+#hub .tq-gl-go{ align-self: center; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; margin: -6px -6px -6px 0; font-size: 1.4rem; line-height: 1; padding: 4px 8px; text-decoration: none; color: var(--u); opacity: .8; border-radius: 10px; }   /* 누르기 쉬운 크기(44px) */
 #hub .tq-g{ display: inline-block; padding: 0 8px; border-radius: 999px; font-size: .78rem; font-weight: 800; color: #fff; background: #8a8f9c; vertical-align: 1px; }
 #hub .tq-g-good{ background: #2f9e5b; } #hub .tq-g-care{ background: #d2693f; } #hub .tq-g-ok{ background: #7f8696; }
 #hub .tq-unit-line{ margin: 6px 0 4px; padding: 8px 12px; border-radius: 10px; background: color-mix(in srgb, var(--u) 12%, transparent); font-size: .92rem; line-height: 1.7; word-break: keep-all; }

@@ -276,7 +276,7 @@
         if (dt) { var box = dt.closest('.rc'), pane = $('.rc-detail', box), open = pane.hidden; pane.hidden = !open; dt.setAttribute('aria-expanded', String(open)); dt.textContent = open ? '자세히 보기 닫기' : '연구 자세히 보기'; if (open) Ob.track('research_detail_open', { case: dt.getAttribute('data-detail') }); return; }
         var source = e.target.closest && e.target.closest('[data-ob-ev]'); if(source) Ob.track(source.dataset.obEv,{case:source.dataset.case});
         var go = e.target.closest && e.target.closest('[data-go]'); // 나의 운 확인하기(섹션 어디서나)
-        if (go) { var sid = go.getAttribute('data-go'); Ob.track('landing_cta_click', { case: 's-' + sid }); Ob.track('onboarding_cta_click', { case: caseId() }); if (PREVIEW) return; lset(SEEN, 1); var so = secs.filter(function (x) { return x.id === sid; })[0]; if (so && so.cta && /^#\//.test(so.cta.to || '')) { H.go(so.cta.to); return; } if (so && so.cta && so.cta.to === 'quick') { H.go('#/input?next=my'); return; } /* CTA 연결 경로: 기본은 인터랙티브 스토리 */ H.go(q.replay && P.has() ? '#/begin?edit=1' : '#/begin'); return; }
+        if (go) { var sid = go.getAttribute('data-go'); Ob.track('landing_cta_click', { case: 's-' + sid }); Ob.track('onboarding_cta_click', { case: caseId() }); if (PREVIEW) return; lset(SEEN, 1); var so = secs.filter(function (x) { return x.id === sid; })[0]; if (so && so.cta && /^#\//.test(so.cta.to || '')) { H.go(so.cta.to); return; } if (so && so.cta && so.cta.to === 'quick') { H.go('#/begin?next=my'); return; } /* CTA 연결 경로: 기본은 인터랙티브 스토리 */ H.go(q.replay && P.has() ? '#/begin?edit=1' : '#/begin'); return; }
         var b = e.target.closest && e.target.closest('[data-other]'); if (!b) return; // 다른 연구/인물 이야기 보기(예전 후킹)
         var type = b.getAttribute('data-other'), n = chooseCase(type, true), sec = b.closest('.cn-sec'); if (!n || !sec) return;
         cur[type] = n; Ob.track('onboarding_other_case', { case: n.id });
@@ -316,7 +316,7 @@
       // ── 12간지 시(時)로 고르기(2026-12-07): 시(時)마다 실제 시계 시각을 보여 준다.
       //   사주 계산은 시계 시각을 경도(기본 평균태양시)·서머타임으로 보정한 뒤 2시간씩 나누므로, 그날·그 지역의 보정 폭(brShift, 분)을
       //   계산 엔진에 정오 시각으로 물어 시(時)의 시계 범위를 거꾸로 구한다. 고르면 그 범위의 가운데 시각이 입력된다.
-      var timeBy = 'clock', brShift = null, BR = [['자', '子', '쥐'], ['축', '丑', '소'], ['인', '寅', '범'], ['묘', '卯', '토끼'], ['진', '辰', '용'], ['사', '巳', '뱀'], ['오', '午', '말'], ['미', '未', '양'], ['신', '申', '원숭이'], ['유', '酉', '닭'], ['술', '戌', '개'], ['해', '亥', '돼지']];
+      var timeBy = 'clock', brShift = null, brPick = null, busy = false, BR =[['자', '子', '쥐'], ['축', '丑', '소'], ['인', '寅', '범'], ['묘', '卯', '토끼'], ['진', '辰', '용'], ['사', '巳', '뱀'], ['오', '午', '말'], ['미', '未', '양'], ['신', '申', '원숭이'], ['유', '酉', '닭'], ['술', '戌', '개'], ['해', '亥', '돼지']];
       var hm = function (m) { m = ((m % 1440) + 1440) % 1440; return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + m % 60).slice(-2); };
       function brShiftOf(M) {   // 시계 → 계산 시각 차이(분). 날짜가 없거나 계산이 안 되면 null(서울 평균태양시 -32분으로 보여 줌)
         try {
@@ -338,6 +338,8 @@
       function brAt(h, m) { if (h === '' || h == null) return null; var cm = +h * 60 + (+m || 0); return brSegs().filter(function (g) { return cm >= g.s && cm < g.e; })[0] || null; }
       var brName = function (g) { return BR[g.b][0] + '시(' + BR[g.b][1] + '時)' + (g.part ? ' · ' + g.part : ''); };
       var brRange = function (g) { return hm(g.s) + '~' + hm(g.e - 1); };
+      // 그 달의 날 수(일 선택 칸): 음력은 30일까지(작은달 29일은 검증이 알려 줌), 1582년 이전 양력은 율리우스력 윤년(4년마다), 연·월을 안 골랐으면 31
+      var daysIn = function () { var y = +d.year, m = +d.month; if (d.calendar === 'lunar') return 30; if (!(y > 0) || !(m > 0)) return 31; if (m !== 2) return [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; return (y <= 1582 && d.oldSolar !== 'greg') ? (y % 4 === 0 ? 29 : 28) : ((y % 4 === 0 && y % 100 !== 0) || y % 400 === 0 ? 29 : 28); };
       var opt = function (a, b, sel, suf, ph, desc) { var h = '<option value="">' + ph + '</option>', i; if (desc) for (i = b; i >= a; i--) h += '<option value="' + i + '"' + (String(sel) === String(i) ? ' selected' : '') + '>' + i + suf + '</option>'; else for (i = a; i <= b; i++) h += '<option value="' + i + '"' + (String(sel) === String(i) ? ' selected' : '') + '>' + i + suf + '</option>'; return h; };
 
       function fieldHtml(s) {
@@ -345,8 +347,8 @@
         if (s.field === 'date') {
           var y = new Date().getFullYear();
           return '<div class="f seg" role="radiogroup" aria-label="달력"><span>달력</span><label><input type="radio" name="cal" value="solar"' + (d.calendar === 'solar' ? ' checked' : '') + '><i>양력</i></label><label><input type="radio" name="cal" value="lunar"' + (d.calendar === 'lunar' ? ' checked' : '') + '><i>음력</i></label></div>' +
-            '<div class="f row3"><span>생년월일</span><select id="fY" aria-label="년">' + opt(1000, y, d.year, '년', '년', true) + '</select><select id="fM" aria-label="월">' + opt(1, 12, d.month, '월', '월') + '</select><select id="fD" aria-label="일">' + opt(1, 31, d.day, '일', '일') + '</select></div>' +
-            '<label class="f" id="fOsW"' + (+d.year && +d.year <= 1582 ? '' : ' hidden') + '><span>1582년 이전 양력</span><select id="fOs"><option value="julian"' + (d.oldSolar !== 'greg' ? ' selected' : '') + '>율리우스력 (천문연·서양 기록)</option><option value="greg"' + (d.oldSolar === 'greg' ? ' selected' : '') + '>한국식 (기념일 날짜)</option></select></label>' +   // 2026-11-29 옛 양력 기준
+            '<div class="f row3"><span>생년월일</span><select id="fY" aria-label="년">' + opt(1000, y, d.year, '년', '년', true) + '</select><select id="fM" aria-label="월">' + opt(1, 12, d.month, '월', '월') + '</select><select id="fD" aria-label="일">' + opt(1, daysIn(), d.day,'일', '일') + '</select></div>' +
+            '<label class="f" id="fOsW"' + (d.calendar !== 'lunar' && +d.year && +d.year <= 1582 ? '' : ' hidden') + '><span>1582년 이전 양력</span><select id="fOs"><option value="julian"' + (d.oldSolar !== 'greg' ? ' selected' : '') + '>율리우스력 (천문연·서양 기록)</option><option value="greg"' + (d.oldSolar === 'greg' ? ' selected' : '') + '>한국식 (기념일 날짜)</option></select></label>' +   // 2026-11-29 옛 양력 기준
             '<label class="chk ob-leap" id="fLeapW"' + (leapAsk(d) ? '' : ' hidden') + '><input type="checkbox" id="fLeap"' + (d.leap ? ' checked' : '') + '><i id="fLeapT">' + esc(leapText(d)) + '</i></label>' +
             '<label class="f"><span>빠른 입력 (예: 19900315)</span><input type="text" id="fQuick" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="숫자 8자리"></label>';
         }
@@ -391,7 +393,7 @@
       }
       /* 2026-11-16 복구: 한 장짜리 입력 폼(compact) 앞에 남·여 안내자 선택. 11-02 이후 입력이 퀘스트를 건너뛰면서 사라졌던 단계.
          관리자 퀘스트 단계 'guide'(문구·켜기/끄기)와 안내자 이름·소개·이미지를 그대로 쓴다. 출생정보 수정(재방문)에서는 건너뛴다. 고른 안내자는 입력 배경 영상·타임라인 말투에 쓰인다. */
-      var guidePicked=false;
+      var guidePicked=!q.edit&&!!lget('mt_guide');   // 이미 고른 안내자가 있으면(새로고침·재입력) 다시 묻지 않는다 — 출생정보 수정(?edit=1)에서는 바꿀 수 있게 보여 준다
       function guideStep(){var Q=root.Quest,qc=CFG.quest;if(!Q||!qc||qc.enabled===false||!qc.guides||!qc.guides.male||!qc.guides.female)return null;/* 2026-11-16: 출생정보 수정(재방문, ?edit=1)에서도 보여 준다(지금 안내자 표시, 바꿀 수 있음) — 타임라인에서 입력으로 가는 길이 대부분 수정 화면이라 */var st=(qc.steps||[]).filter(function(x){return x.id==='guide';})[0];return st&&st.enabled!==false?st:null;}
       function renderGuide(st){
         var Q=root.Quest,qc=CFG.quest,mob=(root.innerWidth||1024)<768;
@@ -411,8 +413,10 @@
         ['click','change','input'].forEach(function(ev){el.addEventListener(ev,function(){setTimeout(pv,0);});});
         var quick=el.querySelector('#fQuick');if(quick)quick.closest('label').hidden=true;
         ['name','gender','date','time','place'].forEach(function(f){bind(el,{field:f,lines:[]},false);});O.bindAdjustments(el,d,save);pv();
-        function submitCompact(){msg('');H.engine().then(function(M){var r=O.validateDate(M,d),t=O.validateTime(d);if(!d.gender)return msg('성별을 선택해 주세요.');if(!r.ok)return msg(r.msg);if(!t.ok)return msg(t.msg);calc();}).catch(function(){msg('계산 엔진을 불러오지 못했습니다. 다시 시도해 주세요.');});}
-        $('#obOk',el).onclick=submitCompact;el.querySelectorAll('input').forEach(function(i){i.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();submitCompact();}};});save();
+        // busy: 계산 중 Enter·버튼을 다시 눌러도 두 번 제출되지 않게(실패하면 calc 가 풀어 준다)
+        function submitCompact(){if(busy)return;busy=true;msg('');H.engine().then(function(M){var r=O.validateDate(M,d),t=O.validateTime(d),bad=!d.gender?'성별을 선택해 주세요.':!r.ok?r.msg:!t.ok?t.msg:'';if(bad){busy=false;return msg(bad);}calc();}).catch(function(){busy=false;msg('계산 엔진을 불러오지 못했습니다. 다시 시도해 주세요.');});}
+        // Enter 로 제출: 이름·지역 검색 칸은 제외(지역 검색은 결과가 하나면 그 지역을 고른다 — bind 의 place 처리)
+        $('#obOk',el).onclick=submitCompact;el.querySelectorAll('input').forEach(function(i){if(/^(fPS|fWS|fName)$/.test(i.id)){if(i.id==='fName')i.onkeydown=function(e){if(e.key==='Enter')e.preventDefault();};return;}i.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();submitCompact();}};});save();
       }
       function render() {
         if(q.compact){var gs=!guidePicked&&guideStep();return gs?renderGuide(gs):renderCompact();}
@@ -435,7 +439,8 @@
         if (f === 'date') {
           var chk = function () { // 입력 즉시 안내
             var ask = leapAsk(d); if (!ask && leapMonth(d) !== null) d.leap = false; var lc = $('#fLeap', el); if (lc) lc.checked = !!d.leap;
-            var osW = $('#fOsW', el); if (osW) osW.hidden = !(+d.year && +d.year <= 1582);
+            var osW = $('#fOsW', el); if (osW) osW.hidden = !(d.calendar !== 'lunar' && +d.year && +d.year <= 1582);   // 옛 양력 기준은 양력일 때만
+            var dsel = $('#fD', el), lim = daysIn(); if (dsel && dsel.options.length - 1 !== lim) { if (+d.day > lim) d.day = String(lim); dsel.innerHTML = opt(1, lim, d.day, '일', '일'); }   // 일 칸을 그 달 날 수에 맞춘다
             save(); var leapW = $('#fLeapW', el); if (leapW) { leapW.hidden = !ask; var lt = $('#fLeapT', el); if (lt) lt.textContent = leapText(d); }
             if (d.year && d.month && d.day) { var M = root.Manse; var r = O.validateDate(M, d); msg(r.ok ? '' : (M || d.calendar !== 'lunar' ? r.msg : '')); }
             else msg('');
@@ -455,15 +460,24 @@
             var cur = d.hourUnknown ? null : brAt(d.hour, d.minute), segs = brSegs();
             box.innerHTML = segs.map(function (g, i) { var on = cur && cur.b === g.b && cur.s === g.s; return '<button type="button" class="ob-br-b' + (on ? ' on' : '') + '" data-br="' + i + '" role="radio" aria-checked="' + !!on + '"' + (d.hourUnknown ? ' disabled' : '') + ' aria-label="' + esc(brName(g) + ' ' + BR[g.b][2] + ', 실제 시각 ' + brRange(g)) + '"><b>' + BR[g.b][1] + '</b><span>' + BR[g.b][0] + '시' + (g.part ? '<em>' + g.part + '</em>' : '') + '</span><small>' + brRange(g) + '</small></button>'; }).join('') +
               '<p class="ob-br-note">시각은 <b>실제 시계</b> 기준이에요. 태어난 곳의 경도' + (brShift == null ? '(생년월일을 고르면 그날 기준으로 다시 맞춰요)' : '와 그날 서머타임') + '을 반영했고, 고르면 그 시(時)의 가운데 시각으로 계산해요. 정확한 시각을 알면 \'시각으로\'를 쓰세요.</p>';
-            box.querySelectorAll('[data-br]').forEach(function (b) { b.onclick = function () { var g = segs[+b.getAttribute('data-br')], mid = Math.floor((g.s + g.e) / 2); d.hour = String(Math.floor(mid / 60)); d.minute = String(mid % 60); var hs = $('#fH', el), mn = $('#fMin', el); if (hs) hs.value = d.hour; if (mn) mn.value = d.minute; save(); brPaint(); }; });
+            box.querySelectorAll('[data-br]').forEach(function (b) { b.onclick = function () { var g = segs[+b.getAttribute('data-br')], mid = Math.floor((g.s + g.e) / 2); brPick = { b: g.b, part: g.part || '' }; d.hour =String(Math.floor(mid / 60)); d.minute = String(mid % 60); var hs = $('#fH', el), mn = $('#fMin', el); if (hs) hs.value = d.hour; if (mn) mn.value = d.minute; save(); brPaint(); }; });
             now.innerHTML = cur ? '<b>' + esc(brName(cur)) + '</b> · ' + BR[cur.b][2] + '의 시간 · 실제 시각 <b>' + brRange(cur) + '</b>' + (timeBy === 'branch' ? ' · 계산 시각 ' + hm(+d.hour * 60 + (+d.minute || 0)) : '') : '';
             now.hidden = !cur;
           };
-          var brRefresh = function () { H.engine().then(function (M) { brShift = brShiftOf(M); brPaint(); }).catch(function () { brPaint(); }); };
+          // 12간지 시로 이미 골랐다면(brPick) 날짜·출생지가 바뀌어 범위가 움직여도 같은 시(時)의 새 가운데 시각으로 다시 맞춘다
+          var brRecenter = function () {
+            if (timeBy !== 'branch' || !brPick || d.hourUnknown) return;
+            var ss = brSegs(), g = ss.filter(function (x) { return x.b === brPick.b && (x.part || '') === brPick.part; })[0] || ss.filter(function (x) { return x.b === brPick.b; })[0]; if (!g) return;
+            var mid = Math.floor((g.s + g.e) / 2); d.hour = String(Math.floor(mid / 60)); d.minute = String(mid % 60);
+            var hs = $('#fH', el), mn = $('#fMin', el); if (hs) hs.value = d.hour; if (mn) mn.value = d.minute; save();
+          };
+          var brRefresh = function () { H.engine().then(function (M) { brShift = brShiftOf(M); brRecenter(); brPaint(); }).catch(function () { brPaint(); }); };
           $$('input[name=tby]', el).forEach(function (r) { r.onchange = function () { timeBy = this.value === 'branch' ? 'branch' : 'clock'; $('#fClock', el).hidden = timeBy === 'branch'; $('#fBranch', el).hidden = timeBy !== 'branch'; brPaint(); }; });
-          $('#fH', el).onchange = function () { d.hour = this.value; save(); brPaint(); }; $('#fMin', el).oninput = function () { d.minute = this.value; save(); brPaint(); };
+          $('#fH', el).onchange = function () { d.hour = this.value; brPick = null; save(); brPaint(); }; $('#fMin', el).oninput = function () { d.minute = this.value; brPick = null; save(); brPaint(); };
           $('#fUnk', el).onchange = function () { d.hourUnknown = this.checked; $$('input[name=tby]', el).forEach(function (r) { r.disabled = d.hourUnknown; }); sync(); brPaint(); };
           el.addEventListener('change', function (e) { var t = e.target; if (t && (/^(fY|fM|fD|fLeap|fOs)$/.test(t.id) || t.name === 'cal' || t.name === 'cty' || /place|city|adj|tm|jasi/i.test(t.id + ' ' + t.name))) brRefresh(); });
+          // 출생지 칩(국내 data-p · 해외 data-w)은 버튼이라 change 가 없다 → 누르면 시(時) 범위를 다시 구한다(칩 자체의 onclick 이 먼저 d 를 바꾼다)
+          el.addEventListener('click', function (e) { var c = e.target && e.target.closest && e.target.closest('[data-p],[data-w]'); if (c && (c.closest('#fPL') || c.closest('#fWL'))) brRefresh(); });
           brRefresh();
         }
         if (f === 'place') {
@@ -472,6 +486,8 @@
           pickP(); $('#fPS', el).oninput = function () { pl.innerHTML = placeChips(this.value); pickP(); };
           var wl = $('#fWL', el), pickW = function () { $$('button', wl).forEach(function (b) { b.onclick = function () { d.wplace = b.dataset.w; $$('button', wl).forEach(function (x) { var on = x === b; x.className = on ? 'on' : ''; x.setAttribute('aria-selected', on); }); msg(''); save(); }; }); };
           pickW(); $('#fWS', el).oninput = function () { wl.innerHTML = worldChips(this.value); pickW(); };
+          // 지역 검색 칸에서 Enter: 제출하지 않고, 검색 결과가 딱 하나면 그 지역을 고른다
+          [['#fPS', pl], ['#fWS', wl]].forEach(function (x) { var inp = $(x[0], el); if (inp) inp.addEventListener('keydown', function (e) { if (e.key !== 'Enter') return; e.preventDefault(); var bs = $$('button', x[1]); if (bs.length === 1) bs[0].click(); }); });
         }
         if (f === 'gender') $$('[data-g]', el).forEach(function (b) { b.onclick = function () { d.gender = b.dataset.g; $$('[data-g]', el).forEach(function (x) { var on = x === b; x.className = on ? 'on' : ''; x.setAttribute('aria-checked', on); }); msg(''); save(); }; });
         if (f === 'confirm') $$('[data-jump]', el).forEach(function (b) { b.onclick = function () { var i = scenes.map(function (x) { return x.field; }).indexOf(b.dataset.jump); if (i >= 0) { step = i; render(); } }; });
@@ -496,19 +512,23 @@
         step++; render();
       }
       function calc() {
-        var btn = $('#obOk'); if (btn) { btn.disabled = true; btn.textContent = '천기를 펼치는 중…'; }
+        var btn = $('#obOk'); if (btn && btn.disabled) return;   // 계산 중 다시 누름(Enter 포함) 무시
+        var label = btn ? btn.textContent : '';   // 실패하면 원래 버튼 글자('내 사주 보기' 등)로 되돌린다
+        var undo = function () { busy = false; if (btn) { btn.disabled = false; btn.textContent = label; } };
+        busy = true; if (btn) { btn.disabled = true; btn.textContent = '천기를 펼치는 중…'; }
         var place = O.placeOf(d);
-        if (d.country === 'OT' && !place) { msg('해외 출생지를 골라 주세요. ' + O.PLACE_NOTE); var mo = $('details.obx-more'); if (mo) mo.open = true; if (btn) { btn.disabled = false; btn.textContent = q.edit ? '수정한 정보로 보기' : '내 사주 보기'; } return; }
+        if (d.country === 'OT' && !place) { msg('해외 출생지를 골라 주세요. ' + O.PLACE_NOTE); var mo = $('details.obx-more'); if (mo) mo.open = true; undo(); return; }
         var saved = O.toProfile(d, place);
         H.engine().then(function (M) {
-          var ch; try { ch = M.compute(P.toInput(saved)); } catch (err) { Ob.track('calculation_failure', { reason: 'compute' }); msg((err && err.message) || '입력을 확인해 주세요.'); if (btn) { btn.disabled = false; btn.textContent = '나의 사주 확인하기'; } return; }
-          if (!ch || !ch.pillars || !ch.pillars.day) { Ob.track('calculation_failure', { reason: 'empty' }); msg('계산 결과를 만들지 못했습니다. 입력을 확인해 주세요.'); if (btn) { btn.disabled = false; btn.textContent = '나의 사주 확인하기'; } return; }
-          if (!P.save(saved)) H.toast('이 브라우저에서는 정보를 저장할 수 없어 이번만 사용합니다.');
+          var ch; try { ch = M.compute(P.toInput(saved)); } catch (err) { Ob.track('calculation_failure', { reason: 'compute' }); msg((err && err.message) || '입력을 확인해 주세요.'); undo(); return; }
+          if (!ch || !ch.pillars || !ch.pillars.day) { Ob.track('calculation_failure', { reason: 'empty' }); msg('계산 결과를 만들지 못했습니다. 입력을 확인해 주세요.'); undo(); return; }
+          if (!P.save(saved)) H.toast('이 브라우저에서는 정보를 저장할 수 없어 이번만 사용합니다.');   // 저장이 막혀도 hub.js P 가 메모리에 들고 있어 이번 방문 동안 다음 화면이 열린다
           H.afterInput(); lset(DRAFT, null);
           Ob.track('birth_input_complete', { hour_known: saved.hourUnknown ? 0 : 1, calendar: saved.calendar });
-          Ob.track('calculation_success', {}); Ob.track('saju_input_complete', { next: 'onboarding', hour_known: saved.hourUnknown ? 0 : 1 });
-          H.replace(root.Quest.completionRoute(CFG, !!q.edit));
-        }).catch(function () { Ob.track('calculation_failure', { reason: 'engine' }); msg('분석 엔진을 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.'); if (btn) { btn.disabled = false; btn.textContent = '나의 사주 확인하기'; } });
+          Ob.track('calculation_success', {}); H.track('saju_input_complete', { next: q.next || 'onboarding', hour_known: saved.hourUnknown ? 0 : 1 });   // 허브 전용 이벤트 — 서버(/api/onboarding)는 받지 않는다(400)
+          var nx = q.next && H.Saju && H.Saju.afterInput ? H.Saju.afterInput(q.next) : null;   // #/input?next=… 로 들어왔으면 입력 뒤 그 콘텐츠로
+          H.replace(nx || root.Quest.completionRoute(CFG, !!q.edit));
+        }).catch(function () { Ob.track('calculation_failure', { reason: 'engine' }); msg('분석 엔진을 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.'); undo(); });
       }
       render();
       if(!q.compact) swipe(document.getElementById('obFs') || $('#screen'), function () { }, function () { if (step > 0) { step--; render(); } }); // 오른쪽으로 쓸면 이전 (입력 중 실수로 넘어가지 않게 다음은 버튼으로만)
@@ -563,7 +583,7 @@
       if (!H.alive(ctx)) return;
       var M = o.kit.M, T = o.kit.T, ch = o.ch, t = H.Saju.todayData(ch), day = ch.pillars.day, ju = M.gzNameK(day), now = Date.now();
       var cur = null; try { (ch.daeun.list || []).forEach(function (x) { if (x.startMs <= now) cur = x; }); } catch (e) { }
-      var jc = T.ijuCard(ju, nm, ch.gender), flow = String(t.phase || '').replace(/기$/, '운');
+      var jc = T.ijuCard(ju, nm, ch.gender), flow = String(t.phase || '').replace(/기$/, '운'), nog = !(H.Saju && H.Saju.NOG === false);   // 무료 화면 좋고나쁨 숨김(hub-saju.js NOG)
       var daeunTxt = cur ? esc(M.gzNameK(cur)) + ' 대운 <small>(' + cur.startYear + '년~)</small>' : '대운 시작 전';
       var tip = function (w) { var d = O.TERMS[w]; return d ? '<span class="tip" tabindex="0" role="button" aria-label="' + esc(w + ': ' + d) + '" data-tip="' + esc(d) + '">' + esc(w) + '</span>' : esc(w); };
       var trait = (jc && jc.trait) || '', flowSub = t.flowLabel && String(t.flowLabel).indexOf(String(t.phase || '').replace(/기$/, '')) < 0 ? t.flowLabel : ''; // 같은 말이 겹치면(축적운 · 축적) 한 번만
@@ -581,7 +601,8 @@
         // 3. 일주
         '<a class="cc feat" href="#/awaken?replay=1&to=home" data-ob-ev="ilju_video_play free_content_click" data-case="s-home-ilju" data-track="fortune_content_click" data-p="ilju"><small>ILJU · 무료</small><h3>나의 일주 확인하기</h3><p>' + esc(ju) + '일주 · 타고난 기질과 강점, 주의할 점을 영상으로 만납니다.</p><span class="go">일주 보기 →</span></a>' +
         // 4. 오늘의 운세
-        '<a class="cc today" href="#/today" data-ob-ev="calendar_open free_content_click" data-case="s-home-today" data-track="fortune_content_click" data-p="today_card"><div class="ring" style="--p:' + t.score + '"><b>' + t.score + '</b></div><div><small>TODAY · 오늘의 일진</small><h3>' + esc(t.gradeDay || t.cond + '의 날') + '</h3><p>' + esc(t.line || '') + '</p></div></a>' +
+        // 무료 화면(NOG): 점수 고리·좋음/조심 대신 오늘의 간지와 십신만
+        '<a class="cc today" href="#/today" data-ob-ev="calendar_open free_content_click" data-case="s-home-today" data-track="fortune_content_click" data-p="today_card">' + (nog ? '<div class="ring" style="--p:0"><b>' + esc(t.gz) + '</b></div><div><small>TODAY · 오늘의 일진</small><h3>' + esc(t.tg ? t.tg + ' 기운이 들어오는 날' : t.gz + '일') + '</h3>' : '<div class="ring" style="--p:' + t.score + '"><b>' + t.score + '</b></div><div><small>TODAY · 오늘의 일진</small><h3>' + esc(t.gradeDay || t.cond + '의 날') + '</h3>') + '<p>' + esc(t.line || '') + '</p></div></a>' +
         // 5. 무료 타로 (+ 일진 캘린더)
         '<a class="cc" href="#/tarot" data-ob-ev="tarot_start free_content_click" data-case="s-home-tarot" data-track="fortune_content_click" data-p="tarot"><small>TAROT CARD · 무료 이벤트 중</small><h3>타로 카드</h3><p>마음속 질문 하나, 카드 한 장으로 가볍게 확인합니다.</p><span class="go">카드 뽑기 →</span></a>' +
         '<a class="cc" href="#/today" data-ob-ev="calendar_open free_content_click" data-case="s-home-calendar" data-track="fortune_content_click" data-p="calendar"><small>CALENDAR · 무료</small><h3>일진 캘린더</h3><p>월운 그래프와 날짜별 일진, 내 일정에 맞는 날 고르기.</p><span class="go">캘린더 열기 →</span></a>' +
@@ -593,7 +614,7 @@
         '<section class="hh-sum" aria-label="나의 명식 요약"><h2>나의 명식 요약</h2><div class="gr">' +
         '<div><small>' + tip('일간') + ' · ' + tip('일주') + '</small><b>' + esc(M.STEM_K[day.s]) + '일간 · ' + esc(ju) + '일주</b></div>' +
         '<div><small>현재 ' + tip('대운') + '</small><b>' + daeunTxt + '</b></div>' +
-        '<div><small>오늘의 ' + tip('일진') + '</small><b>' + esc(t.gz) + '日 <small>' + esc(t.grade || t.cond) + '</small></b></div>' +
+        '<div><small>오늘의 ' + tip('일진') + '</small><b>' + esc(t.gz) + '日 <small>' + esc(nog ? t.tg || '' : t.grade || t.cond) + '</small></b></div>' +
         '<div><small>현재 운의 흐름</small><b>' + esc(flow) + (t.flowLabel ? ' <small>' + esc(t.flowLabel) + '</small>' : '') + '</b></div></div>' +
         '<p class="hh-line">' + (nm ? esc(nm) + '님, ' : '') + esc(t.line || '') + (jc ? '<br><span>' + esc(jc.trait) + '</span>' : '') + '</p></section>' +
         '<details class="hh-more"><summary>내 정보 · 더 보기</summary><div class="hh-acts">' +
@@ -608,11 +629,19 @@
     }).catch(function () { if (!H.alive(ctx)) return; H.view('<p class="pend">홈을 불러오지 못했습니다.<br><br><button type="button" class="btn ghost" id="rt">다시 시도</button><br><br><a class="btn ghost sm" href="#/welcome?replay=1">온보딩 다시 보기</a></p>'); $('#rt').onclick = function () { H.render(); }; });
   }
   // 내 정보(#/me)는 마이페이지 화면(hub-me.js)이 맡는다(2026-11-13)
-  Ob.clear = function () { try { localStorage.removeItem('mantra-manse-v1'); localStorage.removeItem('mt_hub_awk'); localStorage.removeItem('mt_daily_v1'); localStorage.removeItem(DRAFT); localStorage.removeItem(SEEN); localStorage.removeItem('mt_quest_draft'); localStorage.removeItem('mt_guide'); } catch (e) { } H.afterInput(); };
+  Ob.clear = function () { try { localStorage.removeItem('mantra-manse-v1'); localStorage.removeItem('mt_hub_awk'); localStorage.removeItem('mt_daily_v1'); localStorage.removeItem(DRAFT); localStorage.removeItem(SEEN); localStorage.removeItem('mt_quest_draft'); localStorage.removeItem('mt_guide'); } catch (e) { } if (P.forget) P.forget(); H.afterInput(); };
 
   // 기존 입력 화면(#/input)은 온보딩 슬라이드 툰으로 대체한다. 옛 폼이 필요하면 #/input?classic=1
   var oldInput = H.routes.input;
-  H.route('input', function (q, ctx) { if (q.classic || q.next) return oldInput(q, ctx); H.replace('#/begin' + (q.edit ? '?edit=1' : '')); }); // 빠른 진입("바로 사주 분석하기" 등 next 지정)은 일반 입력 화면 — 인터랙티브 스토리는 "나의 운 확인하기"(#/begin)로만 들어간다
+  // 2026-12-07: 빠른 진입(#/input?next=…)도 새 입력 폼(#/begin — 해외 출생지·12간지 시·윤달 판정)으로 보낸다. next 는 입력을 마친 뒤 갈 곳으로 넘긴다.
+  //   이미 저장된 정보가 있으면 입력 없이 바로 그 콘텐츠로. 옛 폼은 #/input?classic=1 로만 열린다.
+  H.route('input', function (q, ctx) {
+    if (q.classic) return oldInput(q, ctx);
+    var nx = q.next && H.Saju && H.Saju.afterInput ? H.Saju.afterInput(q.next) : null;
+    if (nx && P.has() && !q.edit) return H.replace(nx);
+    var qs = [q.edit ? 'edit=1' : '', nx ? 'next=' + encodeURIComponent(q.next) : ''].filter(Boolean).join('&');
+    H.replace('#/begin' + (qs ? '?' + qs : ''));
+  });
 
   // data-ob-ev: 클릭 측정(서버 집계 포함). 사례 id 는 data-case
   document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('[data-ob-ev]'); if (a) a.getAttribute('data-ob-ev').split(/\s+/).filter(Boolean).forEach(function (ev) { Ob.track(ev, { case: a.getAttribute('data-case') || '' }); }); });

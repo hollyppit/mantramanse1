@@ -11370,6 +11370,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     const out = [], seen = {};
     cards.forEach(c => {
       if (c.querySelector('.err') && !c.querySelector('h2')) return;
+      if (k === 'pair' && (c.matches('form') || c.querySelector('#pair-form, [id^="pf-"], [data-gsel]'))) return;   // 궁합 탭 상대 입력칸·여러 명 고르기 칸(결과 아님)은 PDF 섹션으로 내지 않는다
       if (c.querySelector('.sp-nav') && !c.querySelector('h2')) return;   // 공간·명당 갈래 단추 줄
       if (c.classList.contains('al-bar') && k !== 'luck') return;   // 눈여겨볼 신호 줄은 탭마다 같으므로 운세 흐름에만
       const t = xpTitle(c);
@@ -11473,7 +11474,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       if (a === 'go' || a === 'mail' || a === 'kakao') {
         if (!pick.size) return;
         const mailTo = a === 'mail' ? (XP.mailTo || '') : '';
-        const telTo = a === 'kakao' ? String(XP.telTo || '').replace(/[^0-9]/g, '') : '';
+        const telTo = a === 'kakao' ? String(XP.telTo || '').replace(/[^0-9]/g, '').replace(/^0?820?(?=1[016789])/, '0') : '';   // +82 10-… · 82 10… · +82 010… → 010…
         if (a === 'mail') {
           if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mailTo)) { alert('받는 메일 주소를 확인해 주세요.'); return; }
           if (!confirm(mailTo + ' 주소로 만세력 PDF를 보낼까요?')) return;
@@ -11596,7 +11597,11 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       calendar: i.calendar, leap: leapAsk(i) && !!i.leap, gender: i.gender, lon: +i.lon, tz: birthTz(i), timeMode: me.timeMode, jasi: me.jasi,
       sinsalBase: me.sinsalBase, model: me.model, school: me.school, combinationMode: me.combinationMode, climatePalaceMode: me.climatePalaceMode, oldSolar: me.oldSolar,
     }); };
-  const prKey = x => [x.name, x.year, x.month, x.day, x.hour, x.minute, x.gender, x.calendar].join('|');
+  // 시간 모름이면 시·분 자리는 '-' (예전에 넣었던 시각이 열쇠에 남아 같은 사람이 둘로 저장되지 않게, 2026-12-07)
+  const prKey = x => [x.name, x.year, x.month, x.day, x.hourUnknown ? '-' : x.hour, x.hourUnknown ? '-' : x.minute, x.gender, x.calendar].join('|');
+  // 상대 12간지 시(時) 칸: 시간 계산 기준(진태양시·자시·옛 양력)은 내 사주 설정을 그대로 쓴다(prChartOf 와 같음)
+  const prBrInp = i => Object.assign({}, i, { timeMode: S.inp.timeMode, jasi: S.inp.jasi, oldSolar: S.inp.oldSolar });
+  function prBrSync() { const sel = document.getElementById('pf-br'); if (!sel) return; prRead(); sel.innerHTML = brOptions(prBrInp(PR.inp)); }
   function prCompute() {
     PR.ch = prChartOf(PR.inp);
     prEval();
@@ -11644,6 +11649,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
         <label class="field"><span>일</span><input id="pf-d" type="number" inputmode="numeric" min="1" max="31" value="${esc(i.day)}"></label>
         <label class="field"><span>시</span><input id="pf-h" type="number" inputmode="numeric" min="0" max="23" value="${esc(i.hour)}" ${i.hourUnknown ? 'disabled' : ''}></label>
         <label class="field"><span>분</span><input id="pf-mi" type="number" inputmode="numeric" min="0" max="59" value="${esc(i.minute)}" ${i.hourUnknown ? 'disabled' : ''}></label>
+        <label class="field f-brw"><span>12간지 시(時)</span><select id="pf-br" ${i.hourUnknown ? 'disabled' : ''} title="시(時)를 고르면 그 시의 가운데 시각이 시·분에 들어가요">${brOptions(prBrInp(i))}</select></label>
         <label class="check"><input type="checkbox" id="pf-hu" ${i.hourUnknown ? 'checked' : ''}> 시간 모름</label>
       </div>
       <div class="frow"><label class="field"><span>출생지</span>${citySelect('pf-city', i.city, false)}</label>${citySearch('pf-city-q')}<p class="note" style="flex-basis:100%;margin:0">${PLACE_NOTE}</p></div>
@@ -12254,8 +12260,20 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
   document.addEventListener('click', ev => { const b = ev.target && ev.target.closest && ev.target.closest('[data-al-off]'); if (!b) return; try { localStorage.setItem('mt_alert_off_manse', AL_CACHE.day || ''); } catch (e) { } const el = document.querySelector('.al-bar'); if (el) el.remove(); });
   { const st = document.createElement('style'); st.textContent = '.sw-g{color:var(--good);font-weight:700}.sw-b{color:var(--bad);font-weight:700}'; document.head.appendChild(st); }
   { const st = document.createElement('style'); st.textContent = '.al-bar{border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:color-mix(in srgb,var(--accent) 6%,var(--surface));padding:14px 16px}.al-h{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}.al-h b{font-size:1rem}.al-h .small{flex:1 1 auto}.al-x{font-size:.74rem;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);cursor:pointer}.al{margin:8px 0 0;padding:8px 12px;border-radius:12px;border-left:4px solid var(--line);background:var(--surface)}.al.good{border-left-color:#1FA85A}.al.bad{border-left-color:#E2553F}.al p{margin:2px 0;line-height:1.55}.al-t{display:inline-block;font-size:.72rem;font-weight:700;padding:1px 8px;border-radius:999px;margin-right:6px}.al.good .al-t{background:#1FA85A1f;color:#178a4a}.al.bad .al-t{background:#E2553F1f;color:#c24431}.al-do{color:var(--ink-2)}.al-why{font-size:.76rem;color:var(--ink-3)}.al-f{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between;margin-top:8px}'; document.head.appendChild(st); }
+  // 저장된 탭이 지금 꺼져 있으면(스위치·자미두수 없음 등) 메뉴에 고른 탭이 없는 채로 원국이 그려진다 → 원국 탭으로 표시하고,
+  // 처음 저장된 탭은 기억해 두었다가 스위치가 늦게 켜지면(설정 받아온 뒤) 그 탭으로 되돌린다(2026-12-07)
+  function tabFix() {
+    const keys = tabList().map(t => t[0]);
+    if (S.tabWant && keys.includes(S.tabWant)) { S.tab = S.tabWant; S.tabWant = null; return; }
+    if (keys.includes(S.tab)) return;
+    if (S.tab === 'fs' && keys.includes('space')) { S.tab = 'space'; return; }
+    if (S.tab === 'space' && keys.includes('fs')) { S.tab = 'fs'; return; }
+    if (S.tab !== 'rel' && !S.tabWant) S.tabWant = S.tab;
+    S.tab = 'wonguk';
+  }
   function render() {
     let body = '';
+    tabFix();
     // 관상·풍수·타로는 사주 계산 없이도 볼 수 있다 (풍수의 용신 연결만 사주가 있을 때)
     if (S.tab === 'face') body = renderFace();
     else if (S.tab === 'fs') body = spOn() ? renderSpace('fs') : renderFs();
@@ -12513,7 +12531,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     const tkb = t.closest('[data-tk]');
     if (tkb) { const [k, v] = tkb.dataset.tk.split(':'); const T = tkState(); T[k] = k === 'days' ? +v : v; render(); return; }
     const tb = t.closest('[data-tab]');
-    if (tb) { if (S.editing) readForm(); S.more = false; S.tab = tb.dataset.tab; try { localStorage.setItem(STORE + '-tab', S.tab); } catch (e) { } render(); scrollToContentTop(); return; }
+    if (tb) { if (S.editing) readForm(); S.more = false; S.tabWant = null; S.tab = tb.dataset.tab; try { localStorage.setItem(STORE + '-tab', S.tab); } catch (e) { } render(); scrollToContentTop(); return; }
     const op = t.closest('[data-opt]');
     if (op) {
       const [sys, k, v] = op.dataset.opt.split(':');
@@ -12542,7 +12560,11 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     const id = ev.target.id;
     if (id === 'f-hu' || id === 'f-city' || id === 'f-y') { readForm(); render(); }
     if (id === 'f-br' && ev.target.value !== '') { const mid = +ev.target.value, h = document.getElementById('f-h'), mi = document.getElementById('f-mi'); if (h) h.value = Math.floor(mid / 60); if (mi) mi.value = mid % 60; brSync(); }   // 12간지 시 → 가운데 시각
-    if (id === 'f-h' || id === 'f-mi' || id === 'f-d' || id === 'f-m' || id === 'f-leap' || id === 'f-os') brSync();
+    // 시간 기준·자시·경도가 바뀌어도 시(時)의 시계 범위가 달라진다(출생지 f-city·검색 f-city-q·연도 f-y 는 폼을 다시 그려 새로 계산)
+    if (id === 'f-h' || id === 'f-mi' || id === 'f-d' || id === 'f-m' || id === 'f-leap' || id === 'f-os' || id === 'f-tm' || id === 'f-js' || id === 'f-lon') brSync();
+    if (id === 'pf-h' || id === 'pf-mi' || id === 'pf-d' || id === 'pf-m' || id === 'pf-y' || id === 'pf-leap' || id === 'pf-city') prBrSync();
+    if (id === 'pf-hu') { prRead(); render(); }   // 상대 시간 모름: 시·분·12간지 칸 잠그기
+    if (id === 'pf-br' && ev.target.value !== '') { const mid = +ev.target.value, h = document.getElementById('pf-h'), mi = document.getElementById('pf-mi'); if (h) h.value = Math.floor(mid / 60); if (mi) mi.value = mid % 60; prBrSync(); }   // 상대 12간지 시 → 가운데 시각
     if (id === 'oh-p4') { try { localStorage.setItem('mantra-oh-p4', ev.target.checked ? '1' : '0'); } catch (e) { } render(); return; }   // 궁성 4단계 보기(표시 전용)
     if (id === 'oh-comb' || id === 'oh-cp') { if (S.editing) readForm(); S.inp[id === 'oh-comb' ? 'combinationMode' : 'climatePalaceMode'] = ev.target.checked ? 'auto' : 'off'; run(); save(); render(); return; }   // 오행 비율 보정 바로 켜고 끄기
     if (id === 'f-m' || id === 'pf-y' || id === 'pf-m') { const me = id === 'f-m', i = me ? S.inp : PR.inp, had = !!document.getElementById(me ? 'f-leap' : 'pf-leap'); if (me) readForm(); else prRead(); if (leapAsk(i) !== had) render(); }

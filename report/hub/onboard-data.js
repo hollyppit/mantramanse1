@@ -338,8 +338,8 @@
   function validateTime(d) {
     if (d.hourUnknown) return { ok: true };
     var h = d.hour, mi = d.minute; if (h === '' || h == null || isNaN(+h)) return { ok: false, msg: '시를 선택하거나 "시각을 몰라요"를 눌러 주세요.' };
-    if (+h < 0 || +h > 23) return { ok: false, msg: '시는 0~23 사이로 입력해 주세요.' };
-    if (mi !== '' && mi != null && (+mi < 0 || +mi > 59)) return { ok: false, msg: '분은 0~59 사이로 입력해 주세요.' };
+    if (!Number.isInteger(+h) || +h < 0 || +h > 23) return { ok: false, msg: '시는 0~23 사이로 입력해 주세요.' };
+    if (mi !== '' && mi != null && (String(mi).trim() === '' || !Number.isInteger(+mi) || +mi < 0 || +mi > 59)) return { ok: false, msg: '분은 0~59 사이의 정수로 입력해 주세요.' };   // 소수(30.5분)·글자는 받지 않는다
     return { ok: true };
   }
   // 입력 초안 → 허브 저장 형태(Hub.profile.save 가 받는 모양). 시각을 모르면 임의 시각을 만들지 않고 hourUnknown 으로 표시한다.

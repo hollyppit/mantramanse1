@@ -20,11 +20,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="viewer.css">
 <link rel="stylesheet" href="cinema.css">
-<link rel="stylesheet" href="reader.css?v=20261206-gr2">
+<link rel="stylesheet" href="reader.css?v=20261207-fx">
 <link rel="stylesheet" href="life.css">
 <link rel="stylesheet" href="deep.css?v=20261206-rank3">
 <link rel="stylesheet" href="reading-feature.css?v=20261206-gr9">
-<link rel="stylesheet" href="explore.css?v=20261120-mob">
+<link rel="stylesheet" href="explore.css?v=20261207-fx">
 <link rel="stylesheet" href="iching-card.css?v=20261109"><link rel="stylesheet" href="deep-ask.css?v=20261109">
 <link rel="stylesheet" href="/report/occult-theme.css">
 <link rel="stylesheet" href="seal-reader.css?v=20261110-peak"><link rel="stylesheet" href="/report/natal-table.css?v=20261116-natal2"><link rel="stylesheet" href="seal-topics.css">
@@ -32,7 +32,7 @@
 <!-- 2026-12-04: 넘겨받은 입력 없이 직접 열면(관리자·미리보기·확인용·결제 복귀 주소 제외) 옛 입력 화면 대신 운명의 타임라인으로 보낸다(viewer.js handoff 와 같은 규칙).
      2026-12-03: 타임라인·내 구매 내역 등에서 넘어올 때(넘겨받은 입력이 있음) 스크립트를 싣는 동안 옛 생년월일시 입력 화면 대신 불러오는 화면을 보인다.
      viewer.js view() 가 처음 화면을 바꿀 때 이 표시를 지우고, 넘겨받기가 실패하면 입력 화면으로 돌아간다 -->
-<script>try{var h=sessionStorage.getItem('mt_v2_input'),r=sessionStorage.getItem('mt_v2_restore'),n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];if(h||(r&&n&&n.type==='reload'&&JSON.parse(r).scope===location.search))document.documentElement.classList.add('v2-handoff');else if(!sessionStorage.getItem('mt_pw')&&!/[?&](preview|qa|map|mantraFlags|explore|flow|pay|paymentKey|paymentId|orderId|txId|code)=/.test(location.search))location.replace('/report/#/timeline');}catch(e){}</script>
+<script>try{var h=sessionStorage.getItem('mt_v2_input'),r=sessionStorage.getItem('mt_v2_restore'),n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];if(h||(r&&n&&(n.type==='reload'||n.type==='back_forward')&&JSON.parse(r).scope===location.search))document.documentElement.classList.add('v2-handoff');else if(!sessionStorage.getItem('mt_pw')&&!/[?&](preview|qa|map|mantraFlags|explore|flow|pay|paymentKey|paymentId|orderId|txId|code)=/.test(location.search))location.replace('/report/#/timeline');}catch(e){}</script>
 <style>html.v2-handoff #v-input{display:none!important}html.v2-handoff #v-load[hidden]{display:block!important}</style>
 </head>
 <body>
@@ -154,7 +154,7 @@
 <script src="deep-wealth.js?v=20261206-gr"></script>
 <script src="deep-love.js?v=20261206-gr9"></script>
 <script src="reading-answer.js"></script>
-<script src="/report/iching/hexagrams.js"></script><script src="/report/iching/engine.js"></script><script src="iching-card.js?v=20261110-peak"></script><script src="/shared-core.js"></script><script src="deep-ask.js?v=20261207-nm"></script>
+<script src="/shared-core.js"></script><script src="deep-ask.js?v=20261207-nm"></script>
 <script src="reading-flow.js?v=20261206-nat"></script>
 <script src="polite-text.js"></script><script src="plain-copy.js"></script>
 <script src="reading-media.js?v=20261204-pfit"></script>
@@ -184,17 +184,17 @@
 <script src="reading-insight.js?v=20261206-agree"></script>
 <script src="reading-feature-data-1.js?v=20261206-inc"></script>
 <script src="reading-feature-data-2.js?v=20261206-jw3c"></script>
-<script src="reading-feature.js?v=20261207-nm"></script><script src="scene-blocks.js?v=20261203-sc"></script><script src="topic-deep.js?v=20261207-nm"></script><script src="fate-blocks.js?v=20261206-nat"></script><script src="fate-blocks-2.js?v=20261207-nm"></script><script src="fate-blocks-3.js?v=20261206-agree"></script><script src="fate-blocks-4.js?v=20261206-agree"></script>
-<script src="life-narrative-data.js?v=20261206-agree"></script><script src="life-narrative-data-self.js?v=20261124-cons"></script><script src="life-narrative-data-self2.js?v=20261206-nat"></script><script src="life-narrative-data-wealth.js?v=20261126-contra"></script><script src="life-narrative-data-wealth2.js?v=20261206-nat"></script><script src="life-narrative-data-love.js?v=20261109-ln8"></script><script src="life-narrative-data-love2.js?v=20261124-cons"></script><script src="life-narrative-data-career.js?v=20261206-agree"></script><script src="life-narrative-data-career2.js?v=20261206-nat"></script><script src="life-narrative-data-self3.js?v=20261115-car"></script><script src="life-narrative-data-wealth3.js?v=20261115-w02"></script><script src="life-narrative-data-extra.js?v=20261206-nat"></script><script src="premium-depth-data.js?v=20261206-agree"></script><script src="premium-depth-data-self.js?v=20261206-pair"></script><script src="premium-depth-data-wealth.js?v=20261206-adv"></script><script src="premium-depth-data-career.js?v=20261206-pair"></script><script src="premium-depth-data-love.js?v=20261206-agree"></script><script src="premium-depth-scenes.js?v=20261124-cons"></script><script src="premium-depth.js?v=20261207-nm"></script><script src="life-narrative.js?v=20261207-c5"></script>
-<script src="/report/natal-table.js?v=20261127-plain"></script><script src="/report/plain-terms.js?v=20261206-nat"></script><script src="reading-text.js?v=20261207-nm"></script>
+<script src="reading-feature.js?v=20261207-fx"></script><script src="scene-blocks.js?v=20261203-sc"></script><script src="topic-deep.js?v=20261207-fx"></script><script src="fate-blocks.js?v=20261207-fx"></script><script src="fate-blocks-2.js?v=20261207-nm"></script><script src="fate-blocks-3.js?v=20261206-agree"></script><script src="fate-blocks-4.js?v=20261206-agree"></script>
+<script src="life-narrative-data.js?v=20261206-agree"></script><script src="life-narrative-data-self.js?v=20261124-cons"></script><script src="life-narrative-data-self2.js?v=20261206-nat"></script><script src="life-narrative-data-wealth.js?v=20261126-contra"></script><script src="life-narrative-data-wealth2.js?v=20261206-nat"></script><script src="life-narrative-data-love.js?v=20261109-ln8"></script><script src="life-narrative-data-love2.js?v=20261124-cons"></script><script src="life-narrative-data-career.js?v=20261206-agree"></script><script src="life-narrative-data-career2.js?v=20261206-nat"></script><script src="life-narrative-data-self3.js?v=20261115-car"></script><script src="life-narrative-data-wealth3.js?v=20261115-w02"></script><script src="life-narrative-data-extra.js?v=20261206-nat"></script><script src="premium-depth-data.js?v=20261206-agree"></script><script src="premium-depth-data-self.js?v=20261206-pair"></script><script src="premium-depth-data-wealth.js?v=20261206-adv"></script><script src="premium-depth-data-career.js?v=20261206-pair"></script><script src="premium-depth-data-love.js?v=20261206-agree"></script><script src="premium-depth-scenes.js?v=20261124-cons"></script><script src="premium-depth.js?v=20261207-nm"></script><script src="life-narrative.js?v=20261207-fx"></script>
+<script src="/report/natal-table.js?v=20261127-plain"></script><script src="/report/plain-terms.js?v=20261207-fx"></script><script src="reading-text.js?v=20261207-fx"></script>
 <script src="seal-topics.js?v=20261207-nm"></script><script src="seal-reader.js?v=20261206-flow"></script><script src="/report/hanja-read.js?v=20261205-hj"></script>
 <script src="chapter-policy.js"></script>
-<script src="reading-catalog.js?v=20261026-timing"></script><script src="reading-peak.js?v=20261207-nm"></script><script src="/gyeok-structure.js?v=20261206-nat"></script><script src="flow-chapters.js?v=20261207-nm"></script><script src="/health-body.js?v=20261115-hc"></script><script src="/accident-hint.js?v=20261115-hc"></script><script src="health-chapters.js?v=20261207-nm"></script><script src="/aptitude-data.js?v=20261126-ac"></script><script src="/aptitude.js?v=20261126-ac"></script><script src="aptitude-chapters-data.js?v=20261206-nat"></script><script src="aptitude-chapters.js?v=20261207-nm"></script><script src="timing-events.js?v=20261207-nm"></script><script src="/gaewoon.js?v=20261206-nat"></script><script src="/weapon-data.js?v=20261129-jt"></script><script src="/weapon.js?v=20261129-jt"></script><script src="weapon-chapters-data.js?v=20261207-nm"></script><script src="weapon-chapters.js?v=20261207-nm"></script>
+<script src="reading-catalog.js?v=20261026-timing"></script><script src="reading-peak.js?v=20261207-nm"></script><script src="/gyeok-structure.js?v=20261206-nat"></script><script src="flow-chapters.js?v=20261207-fx"></script><script src="/health-body.js?v=20261115-hc"></script><script src="/accident-hint.js?v=20261115-hc"></script><script src="health-chapters.js?v=20261207-fx"></script><script src="/aptitude-data.js?v=20261126-ac"></script><script src="/aptitude.js?v=20261126-ac"></script><script src="aptitude-chapters-data.js?v=20261206-nat"></script><script src="aptitude-chapters.js?v=20261207-nm"></script><script src="timing-events.js?v=20261207-nm"></script><script src="/gaewoon.js?v=20261206-nat"></script><script src="/weapon-data.js?v=20261129-jt"></script><script src="/weapon.js?v=20261129-jt"></script><script src="weapon-chapters-data.js?v=20261207-nm"></script><script src="weapon-chapters.js?v=20261207-nm"></script>
 <script src="reality-context.js"></script>
 <script src="notify-ask.js?v=20261203-nask"></script>
 <script src="bundle-saving.js?v=20261203-price"></script>
-<script src="paywall.js?v=20261207-sv"></script>
-<script src="full-reading.js?v=20261124-pay2"></script>
+<script src="paywall.js?v=20261207-fx"></script>
+<script src="full-reading.js?v=20261207-fx"></script>
 <script src="life-doc.js"></script>
 <script src="luck6.js"></script>
 <script src="timeline.js"></script>
@@ -208,10 +208,10 @@
 <script src="music-video-lyrics.js?v=20261121c-mv"></script>
 <script src="music-video.js?v=20261203a-mv"></script>
 <script src="past-story.js"></script>
-<script src="explore.js?v=20261110-pay1"></script>
+<script src="explore.js?v=20261207-fx"></script>
 <script src="reader.js?v=20261204-noauto"></script>
 <script src="cinema-render.js"></script>
-<script src="viewer.js?v=20261207-nm"></script><script src="reader-tidy.js?v=20261201-tidy"></script>
+<script src="viewer.js?v=20261207-fx"></script><script src="reader-tidy.js?v=20261207-fx"></script>
 <script src="../guide-control.js"></script>
 <script>
 // 재방문자는 공용 인트로를 생략한다 (첫 방문에만 /api/intro 영상 재생). 인트로 영상은 관리자 "입장 인트로" 탭에서 설정.

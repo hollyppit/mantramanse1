@@ -6,7 +6,7 @@
 import { json, isAdmin } from '../../_lib.js';
 import { naverReady } from '../../_naver-login.js';
 import { googleReady } from '../../_google-login.js';
-import { sajuKey, memberOf, worldAccess, freeChapters, ownedWorlds, loadProducts, productWorlds, payReady, payProvider, buyerFields, cleanBirth, sbRest } from '../../_commerce.js';
+import { sajuKey, memberCheck, worldAccess, freeChapters, ownedWorlds, loadProducts, productWorlds, payReady, payProvider, buyerFields, cleanBirth, sbRest } from '../../_commerce.js';
 import { touchLater } from '../../_activity.js';
 
 // 결제창 키(공개 값만). 채널이 둘 이상이면 손님이 결제 방법을 고를 수 있게 channels 를 여러 개 준다:
@@ -32,7 +32,8 @@ export async function onRequestPost(ctx) {
   const { request, env } = ctx;
   let body; try { body = await request.json(); } catch { return json({ error: 'bad-payload' }, 400); }
   const admin = isAdmin(request, env), viewAsFree = admin && (request.headers.get('x-view-as') || '') === 'free';
-  const [access, free, products, member, key] = await Promise.all([worldAccess(env), freeChapters(env), loadProducts(env), memberOf(request, env), sajuKey(body && body.sd)]);
+  const [access, free, products, mc, key] = await Promise.all([worldAccess(env), freeChapters(env), loadProducts(env), memberCheck(request, env), sajuKey(body && body.sd)]);
+  const member = mc.member;   // mc.unavailable: 토큰은 왔는데 로그인 서버가 답하지 않음(아래 authUnavailable 로 알린다, 2026-12-07)
   if (member) { const tl = touchLater(ctx, env, member.id, 'report'); if (tl) await tl; }   // 이용 기록(날짜·영역만, 7단계 지표). 실패해도 화면은 그대로
   let owned = [];
   if (member && key) { try { owned = await ownedWorlds(env, member.id, key); } catch { owned = []; } }
@@ -65,6 +66,6 @@ export async function onRequestPost(ctx) {
     configured: { login: !!(env.SUPABASE_URL && env.SUPABASE_ANON_KEY), naver: naverReady(env), googleServer: googleReady(env), pay: payReady(env) },
     keys: { supabaseUrl: env.SUPABASE_URL || '', supabaseAnonKey: env.SUPABASE_ANON_KEY || '', provider: payProvider(env), tossClientKey: payProvider(env) === 'toss' ? env.TOSS_CLIENT_KEY : '', portone: payProvider(env) === 'portone' ? portoneKeys(env, testPay) : null },
     member: member ? { id: member.id, email: member.email, provider: member.provider } : null,
-    sajuKey: key, worlds, products: forSale, annual, passes, admin: admin ? { viewAsFree } : null,
+    sajuKey: key, worlds, products: forSale, annual, passes, admin: admin ? { viewAsFree } : null, authUnavailable: !!mc.unavailable,
   });
 }

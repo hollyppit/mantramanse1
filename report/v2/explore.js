@@ -21,7 +21,7 @@
 
   /* ── 세계 기본 정의. match: 챕터 base/id 를 검사하는 정규식 문자열(첫 번째로 맞는 세계). chapters: 관리자가 직접 연결한 챕터 ID(우선). ── */
   var DEFAULT_WORLDS = [
-    { id: 'w1', order: 1, bgImage:'/report/hub/quest/archive.webp', name: '종합풀이', line: '나의 사주 전체를 한 번에', desc: '타고난 기질과 인생 흐름, 강점과 약점, 일, 인연, 재물, 건강, 전생, 개운법까지 20개 챕터로 읽습니다.', color: '#1B2347', accent: '#8FA6E8', icon: '命',
+    { id: 'w1', order: 1, bgImage:'/report/hub/quest/archive.webp', name: '종합풀이', line: '나의 사주 전체를 한 번에', desc: '타고난 기질과 인생 흐름, 강점과 약점, 일, 인연, 재물, 건강, 전생, 개운법까지 차례로 읽습니다.', color: '#1B2347', accent: '#8FA6E8', icon: '命',
       match: ['^c-char', '^c0[1-5]$', '^life_(self_who|tengods|stars)$', '^deep_(car|proscons|stages)$', '^life_ik_SELF'] },
     { id: 'w2', order: 2, bgImage:'/report/hub/quest/office.webp', name: '재물운 심화', line: '돈 그릇 · 맞는 사람 · 타이밍 · 개운법', desc: '돈을 버는 성향, 수입과 지출, 재물 관리와 시기별 재물 흐름을 읽습니다.', color: '#3A2C0E', accent: '#E3B341', icon: '財',
       match: ['^c08$', '^life_(money_nature|money_timing)$', '^deep_wealth$', '^life_ik_MONEY'] },

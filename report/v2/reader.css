@@ -230,11 +230,12 @@ li mark.wn b { color: #FFB066; } li mark.ac b { color: #6FDDA8; }
 #chapter .text-reading-media .reading-panel-no-poster video{height:clamp(220px,45svh,420px)}
 #chapter .text-reading-section.s-end{padding-block:12px!important}
 body #wstrip button{max-width:none;text-overflow:clip}
+/* 2026-12-07: 오른쪽 위 고정 '‹ 운명의 타임라인'/'‹ 홈' 버튼이 장 번호·제목을 덮지 않게, 버튼이 보이는 동안 모든 너비에서 오른쪽 여백을 둔다 */
+body:has(#hubBack:not([hidden])) #barBtn{padding-right:164px}
 @media(max-width:560px){
  #chapter .text-reading-basis{padding:12px 14px}
  #chapter .text-reading-basis :is(p,li){font-size:15px;line-height:1.9}
  #chapter .text-reading-basis h3{font-size:15px}
- body:has(#hubBack[href="/report/"]) #barBtn{padding-right:84px}
  #wsteps{gap:6px;padding-inline:8px;box-sizing:border-box}
  #wsteps button{min-width:0;flex-shrink:1;white-space:normal;line-height:1.4}
  #chapter .reading-chart-parts .reading-chart-row{grid-template-columns:minmax(0,1.6fr) minmax(28px,1fr) 44px}
