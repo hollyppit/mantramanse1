@@ -235,7 +235,10 @@
     orders.forEach(function (o) { if (o.status !== 'paid') return; var who = o.saju_label || '이름 없는 사주'; bySaju[who] = bySaju[who] || {}; (o.worlds || []).forEach(function (w) { bySaju[who][w] = 1; }); });
     var whos = Object.keys(bySaju);
     h += '<section class="me-card"><h2>이용 중인 주제</h2>' + (whos.length
-      ? '<div class="me-list">' + whos.map(function (w) { return '<div class="me-row"><div><b>' + esc(w) + '</b><div class="me-chips">' + Object.keys(bySaju[w]).map(function (x) { return '<span>' + esc(nm(x)) + '</span>'; }).join('') + '</div></div></div>'; }).join('') + '</div><p class="me-note">구매한 주제는 같은 계정으로 로그인하고 <b>그 사주</b>로 열면 잠금 없이 보입니다.</p>'
+      ? '<div class="me-list">' + whos.map(function (w) {
+        /* 2026-12-07 사용자 요청 "구매한 주제는 마이페이지에서 바로 열 수 있게": 계정에 저장된 그 사주(출생 입력)가 있으면 주제 칩이 바로 열기 버튼 */
+        var j = -1; saved.forEach(function (x, k) { if (j < 0 && (x.label || '이름 없는 사주') === w) j = k; });
+        return '<div class="me-row"><div><b>' + esc(w) + '</b><div class="me-chips">' + Object.keys(bySaju[w]).map(function (x) { var ok = j >= 0 && (!saved[j].worlds || saved[j].worlds.indexOf(x) >= 0); return ok ? '<button type="button" class="me-chip-go" data-open="' + j + '" data-world="' + esc(x) + '" data-track="mypage_click" data-p="open_world">' + esc(nm(x)) + ' 바로 열기 ›</button>' : '<span>' + esc(nm(x)) + '</span>'; }).join('') + '</div></div></div>'; }).join('') + '</div><p class="me-note">주제를 누르면 그 사주로 바로 열려요. 버튼이 없는 주제는 같은 계정으로 로그인하고 <b>그 사주</b>로 열면 잠금 없이 보입니다.</p>'
       : '<p class="me-muted">아직 구매한 주제가 없습니다. 각 주제의 첫 장은 무료로 읽어 볼 수 있어요.</p><div class="me-acts"><a class="btn ghost sm" href="#/timeline?z=themes" data-track="mypage_click" data-p="themes">주제별 풀이 둘러보기</a></div>') + '</section>';
     // 계정에 저장한 사주: 출생정보 입력 없이 바로 읽기
     if (saved.length) h += '<section class="me-card"><h2>계정에 저장한 사주</h2><div class="me-list">' + saved.map(function (x, i) {
@@ -341,7 +344,7 @@
         var mine = scr.querySelector('.me') && el.__mine, x = mine && mine.sajus && mine.sajus[+b.getAttribute('data-open')]; if (!x || !x.birth) return;
         // 무빙툰 화면이 시작할 때 읽는 이어 읽기 값(report/v2/viewer.js handoff) — /report/my/ 의 '이 사주로 바로 읽기'와 같다
         try { sessionStorage.setItem('mt_v2_input', JSON.stringify({ inp: x.birth, name: x.label || '', interest: '', resumeChapter: null })); } catch (er) { H.toast('이 브라우저에서는 바로 열 수 없어요.'); return; }
-        root.location.href = '/report/v2/?from=my'; return;
+        var wd = b.getAttribute('data-world'); root.location.href = '/report/v2/?from=my' + (wd && /^[\w-]{1,30}$/.test(wd) ? '&world=' + encodeURIComponent(wd) : ''); return;
       }
       var a = b.getAttribute('data-me');
       if (a === 'del') { if (root.confirm('저장된 출생정보를 이 기기에서 삭제할까요? 되돌릴 수 없습니다. (로그인 계정과 구매한 주제는 그대로 남습니다.)')) { if (H.Onboard && H.Onboard.clear) H.Onboard.clear(); H.toast('삭제했습니다.'); H.replace('#/welcome'); } return; }

@@ -349,7 +349,7 @@
     // 관리자가 저장한 세계 정의(이름·색·연결 챕터·순서·활성화)가 있으면 기본값 위에 덮어 쓴다. 실패하면 기본 6개 세계 그대로.
     var ctl = window.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ctl) ctl.abort(); }, 4000);
     fetch('/api/worlds', { signal: ctl && ctl.signal }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-      clearTimeout(tm); if (d && d.worlds && d.worlds.length) { if(S.view==='reader'){S.pendingWorlds=d.worlds;return;} S.xpWorlds = R.Explore.mergeWorlds(d.worlds); S.rep.chapters = R.Explore.applyTopics(S.topicSource, S.xpWorlds); buildWmap(); var home = S.view === 'home', currentWorld = S.xpWorld; S.readerWorld = null; openDoc(0, { autoStart: false }); if (home) showHome(currentWorld); else renderStrip(); }
+      clearTimeout(tm); if (d && d.worlds && d.worlds.length) { if(S.view==='reader'){S.pendingWorlds=d.worlds;return;} S.xpWorlds = R.Explore.mergeWorlds(d.worlds); S.rep.chapters = R.Explore.applyTopics(S.topicSource, S.xpWorlds); buildWmap(); var home = S.view === 'home', currentWorld = S.xpWorld; S.readerWorld = null; if (R.FactOnce && R.FactOnce.setScope) R.FactOnce.setScope(''); openDoc(0, { autoStart: false }); if (home) showHome(currentWorld); else renderStrip(); }
     }).catch(function () { clearTimeout(tm); }).then(function () {
       // 허브 운명의 타임라인 주제 타일에서 넘어온 경우(?world=w2): 그 세계를 바로 연다(세계 지도의 카드를 누른 것과 같다). 한 번만.
       if (S.guideResume && !PREVIEW) {
@@ -614,7 +614,7 @@
 
     if(R.FullReading&&R.FullReading.cancelMany)R.FullReading.cancelMany();
     if(R.FullReading && S.rep.chapters[idx])R.FullReading.prioritize(S.rep.chapters[idx].id);
-    S.readerWorld = (S.wmap && S.wmap.idx[idx]) || null;
+    S.readerWorld = (S.wmap && S.wmap.idx[idx]) || null; if (R.FactOnce && R.FactOnce.setScope) R.FactOnce.setScope(S.readerWorld);
     S.view = 'reader'; view('reader'); pinTo(idx); renderStrip(); openDoc(idx, { autoStart: S.xp ? S.xp.auto : true }); renderStrip(); T('explore_chapter_picked', { index: idx });
   }
   $('#v-home').addEventListener('click', function (e) {
@@ -627,7 +627,7 @@
   });
   $('#v-home').addEventListener('change', function (e) { if (e.target.id === 'xAuto' && S.xp) { S.xp.auto = e.target.checked; xpSave(); } });
   var loveCompatP=null;
-  function loveCompatScript(){if(R.LoveCompat)return Promise.resolve();return loveCompatP||(loveCompatP=new Promise(function(ok){var s=document.createElement('script');s.src='love-compat.js?v=20261206-pass';s.onload=ok;s.onerror=ok;setTimeout(ok,4000);document.head.appendChild(s);}));}
+  function loveCompatScript(){if(R.LoveCompat)return Promise.resolve();return loveCompatP||(loveCompatP=new Promise(function(ok){var s=document.createElement('script');s.src='love-compat.js?v=20261207-nm';s.onload=ok;s.onerror=ok;setTimeout(ok,4000);document.head.appendChild(s);}));}
   async function beginReader() {
     if(!PREVIEW && R.Editorial && !S.editorialLoaded){
       S.editorialLoaded=true;
@@ -855,7 +855,7 @@
     if (t === 'verdictBlock') return '<section class="scene rv s-verdict" ' + id + '><div class="cap">' + esc(s.headline) + '</div>' + (s.sub ? '<p class="lead" style="font-size:1.05rem">' + esc(s.sub) + '</p>' : '') + '<p style="color:var(--ink2)">' + lines(s.body) + '</p></section>';
     if (t === 'verdictEvidence') return '<section class="scene rv s-verdict" ' + id + '><div class="cap">' + esc(s.headline) + '</div><p class="lead">' + lines(s.body) + '</p>' + (R.ReadingAnswer ? R.ReadingAnswer.card('self') : '') + '</section>';
     if (t === 'verdictAdvice') return '<section class="scene rv s-verdict" ' + id + '><div class="cap">' + esc(s.headline) + '</div><p class="lead" style="font-size:1.05rem">' + lines(s.body) + '</p><div class="cards"><div class="card">' + list(((s.bullets || [])[0] || {}).items || []) + '</div></div></section>';
-    if (t === 'chart') { var ch = R.Charts.html(s.chart, S.sd, { chapter: s.chartBase }); return ch ? '<section class="scene rv" ' + id + '><div class="cap">만세력이 읽은 값</div>' + ch + '<p class="faint">이 값이 이어지는 풀이의 근거입니다.</p></section>' : ''; }
+    if (t === 'chart') { var ch = R.Charts.html(s.chart, S.sd, { chapter: s.chartBase }); return ch ? '<section class="scene rv" ' + id + '><div class="cap">내 사주에서 읽은 값</div>' + ch + '<p class="faint">이 값이 이어지는 풀이의 근거입니다.</p></section>' : ''; }
     if (t === 'topics') return '<section class="scene rv" ' + id + '><div class="cap">더 알아보기</div><div class="tps">' + (s.cards || []).map(function (k) {
       return '<article class="tp"><small>' + (k.hanja ? '<i class="hj" aria-hidden="true">' + esc(k.hanja) + '</i> ' : '') + esc(k.title) + '</small><h3>' + esc(k.headline) + '</h3><p>' + esc(k.summary) + '</p></article>'; }).join('') + '</div></section>';
     if (t === 'terms') return '<section class="scene rv" ' + id + '><div class="cap">쉬운 용어 풀이</div><div class="tms">' + (s.terms || []).map(function (k) {
@@ -954,7 +954,10 @@
     });
   }
   // 패널 그림은 리포트 전체에서 한 번씩만(2026-11-24): 장마다 따로 고르면 같은 장면 그림이 수십 장에 반복됐다. 패널 목록·장 목록이 바뀌면 다시 배정한다.
-  function mediaPlan(){if(!R.ReadingMedia||!R.ReadingMedia.planReport||!S.rep||!S.sd)return null;var pool=panelPool(),chs=S.rep.chapters||[],key=pool.length+'|'+pool.map(function(m){return m.id;}).join(',')+'|'+chs.map(function(c){return c.id;}).join(',')+'|'+(S.sealPresentations||[]).length;if(S.mediaPlanKey===key&&S.mediaPlanMap)return S.mediaPlanMap;if(S.mediaFixedFor!==S.sd){S.mediaFixed={};S.mediaFixedFor=S.sd;}S.mediaPlanMap=R.ReadingMedia.planReport(pool,chs,S.sd,3,function(c,used){var keep=c.sealPresentation;c.sealPresentation=(S.sealPresentations||[]).find(function(m){return m.chapterId===(c.editorialContractId||c.id);})||null;var r=R.SealReader?R.SealReader.media(pool,c,S.sd,used):R.ReadingMedia.pick(pool,c,S.sd,3,used);c.sealPresentation=keep;return r;},S.mediaFixed);S.mediaPlanKey=key;return S.mediaPlanMap;}
+  // 그림 배정 범위(2026-12-07): 지금 읽는 책(주제 세계)의 장만. 리포트 전체(최대 64장)로 나누면 사람마다 27종뿐인 그림이
+  // 다른 주제 책의 장에 먼저 돌아가 종합풀이의 '미래 배우자'·'재물 그릇' 같은 장이 빈다. 같은 책 안에서는 여전히 한 번만 쓴다
+  function readerChapters(){var all=S.rep&&S.rep.chapters||[],ix=S.readerWorld&&S.wmap&&S.wmap.by&&S.wmap.by[S.readerWorld];return ix&&ix.length?ix.map(function(i){return all[i];}).filter(Boolean):all;}
+  function mediaPlan(){if(!R.ReadingMedia||!R.ReadingMedia.planReport||!S.rep||!S.sd)return null;var pool=panelPool(),chs=readerChapters(),key=pool.length+'|'+pool.map(function(m){return m.id;}).join(',')+'|'+chs.map(function(c){return c.id;}).join(',')+'|'+(S.sealPresentations||[]).length;if(S.mediaPlanKey===key&&S.mediaPlanMap)return S.mediaPlanMap;if(S.mediaFixedFor!==S.sd){S.mediaFixed={};S.mediaFixedFor=S.sd;}S.mediaPlanMap=R.ReadingMedia.planReport(pool,chs,S.sd,3,function(c,used){var keep=c.sealPresentation;c.sealPresentation=(S.sealPresentations||[]).find(function(m){return m.chapterId===(c.editorialContractId||c.id);})||null;var r=R.SealReader?R.SealReader.media(pool,c,S.sd,used):R.ReadingMedia.pick(pool,c,S.sd,3,used);c.sealPresentation=keep;return r;},S.mediaFixed);S.mediaPlanKey=key;return S.mediaPlanMap;}
   function prepareSeal(c){
     c.sealPresentation=(S.sealPresentations||[]).find(function(m){return m.chapterId===(c.editorialContractId||c.id);})||null;
     var mp=mediaPlan();if(mp&&mp[c.id]){if(S.mediaFixedFor!==S.sd){S.mediaFixed={};S.mediaFixedFor=S.sd;}S.mediaFixed[c.id]=mp[c.id];}c.readingMedia=mp&&mp[c.id]?mp[c.id]:R.SealReader?R.SealReader.media(panelPool(),c,S.sd):R.ReadingMedia?R.ReadingMedia.pick(panelPool(),c,S.sd,3):[];c.readingMediaAudit=R.ReadingMedia&&R.ReadingMedia.explain?R.ReadingMedia.explain(panelPool(),c,S.sd,c.readingMedia):[];

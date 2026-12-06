@@ -7,11 +7,14 @@
 // 사람 구분은 일간·강약·올해만으로 한다(모듈마다 넘기는 사주 객체의 모양이 조금씩 달라도 같은 사람이면 같은 기록을 쓰게).
 var owners={};
 function sig(sd){if(!sd)return '';var dm=sd.dayMaster||{};return [dm.stem||'',sd.strength&&sd.strength.band||'',sd.nowYear||''].join('|');}
-function own(sd,key,chapterId){var s=sig(sd);if(!s||s==='||'||!key||!chapterId)return true;var o=owners[s]||(owners[s]={});
+// 기록 범위(2026-12-07): 읽는 책(주제 세계)마다 따로 센다. 종합풀이를 읽는 동안 다른 주제 책의 장이 먼저 그림·사실을 가져가 이 책에서 빠지지 않게. 빈 값이면 리포트 전체
+var scope='';function setScope(x){scope=String(x||'');}
+function who(sd){var s=sig(sd);return !s||s==='||'?'':scope?s+'#'+scope:s;}
+function own(sd,key,chapterId){var s=who(sd);if(!s||!key||!chapterId)return true;var o=owners[s]||(owners[s]={});
  if(!o[key]){o[key]=chapterId;return true;}return o[key]===chapterId;}
 function reset(){owners={};}
 // 그 사실을 처음 보여 준 장 id(없으면 '')
-function owner(sd,key){var o=owners[sig(sd)];return o&&o[key]||'';}
+function owner(sd,key){var o=owners[who(sd)];return o&&o[key]||'';}
 // 문장 단위 안전망: 다른 장이 이미 보여 준 문장(14자 이상)을 뺀 글을 돌려준다. 다 빠지면 ''.
 function uniq(sd,text,chapterId){var s=String(text||'');if(!chapterId)return s;
  return s.split(/\n{2,}/).map(function(para){return para.split(/(?<=[.!?])\s+/).filter(function(x){var t=x.trim();if(t.length<14)return true;return own(sd,'s:'+t.replace(/\s+/g,''),chapterId);}).join(' ').trim();}).filter(Boolean).join('\n\n');}
@@ -41,5 +44,5 @@ function trimIntro(sd,text,chapterId){var s=String(text||'');if(!chapterId||!sd)
  // 이유 문장이 모두 걷혀 이름표만 남은 칸은 칸째 뺀다(2026-12-05 '이 순위인 이유' 뒤가 빈 칸)
  s=s.replace(/<p class="dp-mi"><span class="dp-why-k">[^<]*<\/span>\s*<\/p>/g,'');
  return s;}
-R.FactOnce={own:own,owner:owner,uniq:uniq,reset:reset,sig:sig,trimIntro:trimIntro,INTRO:INTRO};
+R.FactOnce={own:own,owner:owner,uniq:uniq,reset:reset,sig:sig,setScope:setScope,trimIntro:trimIntro,INTRO:INTRO};
 })(typeof window!=='undefined'?window:globalThis);

@@ -225,7 +225,7 @@
   var ELKEY = ['목', '화', '토', '금', '수'];
   S.deep_remedy = function (H) {
     var sd = H.sd, u = sd.usefulElements, out = [], ch = H.ch, temp = ch.climate && ch.climate.temp, hum = ch.climate && ch.climate.hum;
-    if (!u || u.fallback || !EL[u.yong]) return { title: '개운법의 근거', sub: '생활에서 확인할 보완 방향', scenes: [scene(sec('', cap('생활에서 확인할 보완 방향') + '<p class="lead">지금 계산만으로는 꼭 필요한 기운 하나를 정하기 어려워요. 모자란 기운만 보고 색·방향을 정하기보다, 앞에서 본 장점과 자주 겪는 부담을 기준으로 실천 한 가지를 정하고 결과를 확인해 보세요.</p>' + basisLines(['용신을 하나로 정하기 어려운 사주(판정 보류)라 오행 상징 개운은 싣지 않음. 조후·억부 판정은 만세력 화면 참고.'])))] };
+    if (!u || u.fallback || !EL[u.yong]) return { title: '개운법의 근거', sub: '생활에서 확인할 보완 방향', scenes: [scene(sec('', cap('생활에서 확인할 보완 방향') + '<p class="lead">지금 계산만으로는 꼭 필요한 기운 하나를 정하기 어려워요. 모자란 기운만 보고 색·방향을 정하기보다, 앞에서 본 장점과 자주 겪는 부담을 기준으로 실천 한 가지를 정하고 결과를 확인해 보세요.</p>' + basisLines(['용신을 하나로 정하기 어려운 사주(판정 보류)라 오행 상징 개운은 싣지 않음.'])))] };
     var need = u ? [u.yong, u.hee].filter(Boolean) : [sd.weakestEl], avoid = u ? ELKEY.filter(function (e) { return /기신/.test(u.roles[e] || ''); }) : [], less = u ? ELKEY.filter(function (e) { return /구신/.test(u.roles[e] || ''); }) : [];
     var schoolName = { eokbu: '힘의 세기 맞추기', johu: '온도·습도 맞추기', tonggwan: '서로 누르는 두 기운 사이에 다리 놓기' }[u.school] || '고른 해석 기준';
     var schoolTerm = { eokbu: '억부', johu: '조후', tonggwan: '통관' }[u.school] || '종합';

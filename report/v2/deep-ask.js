@@ -29,7 +29,7 @@
   function quota() { return STATUS ? { left: STATUS.left, limit: STATUS.limit } : { left: 0, limit: 0 }; }
   function setQuota(q) { if (STATUS && q && q.limit) { STATUS.left = q.left; STATUS.limit = q.limit; } }
   function tarotOn() { return !!(STATUS && STATUS.tarot && STATUS.tarot.enabled && root.MantraCore && root.MantraCore.Tarot); }
-  function ichingOn(wid) { return !!(R.IchingCard && R.IchingCard.offered(wid)); }
+  function ichingOn(wid) { return false; }   /* 2026-12-07 사용자 요청 "주역 점괘 기능이 아예 빼버리자 일단" — 마지막 질문 카드에서 주역 탭 끔(iching-card.js 는 보존) */
   function offered(wid) { return !!WORLD[wid] && (tarotOn() || ichingOn(wid)); }
   // 세계의 장 목록에서 카드를 붙일 장: 마지막 장 뒤
   function anchorFor(idxs) { return idxs && idxs.length ? idxs[idxs.length - 1] : -1; }

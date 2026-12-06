@@ -134,7 +134,7 @@
       '</div>' +
       '<details class="more"><summary>더 많은 운세 콘텐츠</summary>' +
       '<a href="#/my" data-track="fortune_content_click" data-p="my_home">MY 운명 홈 <small>내 사주 콘텐츠 모아보기</small></a>' +
-      '<a href="/index.html" data-track="fortune_content_click" data-p="manse_app">만세력 원국 보기 <small>합충·신살·대운 전체</small></a>' +
+      /* 2026-12-07 만세력 링크 뺌(고객은 만세력을 모름) */
       '<a href="#/go?to=life" data-track="fortune_content_click" data-p="life">내 인생의 흐름 <small>인생 지도</small></a></details>');
     if (has) H.sajuKit().then(function () { return H.chart(); }).then(function (ch) { if (!H.alive(ctx)) return; var t = H.Saju && H.Saju.todayData(ch); if (t) { H.$('#tbar b', el).textContent = t.score; H.$('#tbarT', el).textContent = t.flowLabel + ' · ' + t.line; H.$('#tbarW', el).textContent = '왜 ' + t.score + '점일까요? →'; } }).catch(function () { var b = H.$('#tbar', el); if (b) b.hidden = true; });
     H.track('hub_view', { profile: has ? 1 : 0 }, true); H.track('free_home_view', { profile: has ? 1 : 0 }, true);

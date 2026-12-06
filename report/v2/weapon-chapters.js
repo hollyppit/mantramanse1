@@ -105,12 +105,21 @@
     var U = a.useFav, res = U ? (b === 'sharp' && (U.k === 'adj' || U.k === 'bad') ? 'heavy' : b !== 'sharp' && /good/.test(U.k) ? 'light' : '') : '';
     return { k: k, blade: b, wind: windK, res: res, resN: U ? U.n : '' };
   }
+  /* 2026-12-07 커리어 전수 검토 ③: 04장(발휘기)·08장(돌파기)이 같은 해를 다르게 부르던 문제 — 일 주제의 해·달 바람은 모두 '일 흐름 지수'(Deep.scoreOf → ReadingText.tierOf) 한 가지로 */
+  function careerFav(B, r, topic) {
+    if (topic !== 'career' || !r || r.startAge != null) return r;
+    var src = r.src; try { if (!src && r.year != null) src = (B.M.seunRange(B.ch, r.year, r.year) || [])[0]; else if (!src && r.startMs != null) { var yy = new Date(r.startMs + 9 * 3600e3).getUTCFullYear(); src = [yy - 1, yy].reduce(function (a, y) { return a.concat(B.M.wolun(B.ch, y) || []); }, []).filter(function (x) { return x.startMs === r.startMs; })[0]; } } catch (e) { src = null; }
+    if (!src || !R.Deep || !R.Deep.scoreOf || !R.ReadingText || !R.ReadingText.tierOf) return r;
+    var v = null; try { v = R.Deep.pct10(R.Deep.scoreOf(src)); } catch (e) { v = null; } if (!Number.isFinite(v)) return r;
+    var t = R.ReadingText.tierOf(v), c = {}; for (var k in r) c[k] = r[k]; c.favor = { k: t.k, n: t.n, v: v }; return c;
+  }
   function pickWeapons(B, use) { var w = B.A.weapons.slice(); var out = []; if (use.first && w[0]) out.push(w[0]); if (use.second && w[1]) out.push(w[1]); return out; }
   function wTitle(w) { return EL_K[w.el] + '(' + EL_H[w.el] + ') — ' + WD().el[w.el].title; }
   function curIdx(list, now) { var c = -1; (list || []).forEach(function (r, i) { if (r && r.startMs <= now) c = i; }); return c; }
   // 시기 한 줄: [시기] 활성도 · 유리도 — 주제 렌즈 문장 · 활용 방향 · 지원/제약
   function periodLine(B, r, label, topic, use, w) {
     if (!r || !r.best) return '';
+    r = careerFav(B, r, topic);   /* 2026-12-07 커리어 ③: 해·달 바람은 그래프·08장과 같은 일 흐름 지수 */
     var a = r.best, wd = WD(), d = DD(), bits = [];
     if (use.activation) bits.push('주특기 발현도 ' + a.levelK);
     var U = a.useFav; if (use.activation && U) bits.push('활용 유리도 ' + U.n);   // 5판: 강해진 주특기를 쓰는 게 명식 전체에 득인가(발현도·흐름 등급과 따로)
@@ -362,7 +371,13 @@
     var G = graphRows(B, scope); if (!G || G.rows.filter(function (r) { return r && r.best; }).length < 3) return null;
     // 띠(유리도): 재물·인연·커리어는 그 주제의 기존 지수 등급(이 장 위 시기 그래프와 같은 엔진 지수), 없으면 전체 흐름 등급. 활성도와 합치지 않는다
     var LGm = root.MantraLuckGrade, lvl = scope === 'wolun' ? 'wolun' : 'seun', dk = { wealth: 'wealth', love: 'love', career: 'career' }[topic], favName = '그 시기 전체 흐름 등급';
-    if (dk && scope !== 'daeun' && LGm && LGm.metric && B.M.evaluateDomainLuck) {
+    /* 2026-12-07 커리어 전수 검토 ②: 일은 이 장 위 그래프·순위가 쓰는 '일 흐름 지수'(Deep.scoreOf → tierOf)로 띠를 칠한다 — 직업 지수(evaluateDomainLuck)와 등급이 엇갈리던 문제 */
+    var DPk = R.Deep, TTk = R.ReadingText;
+    if (dk === 'career' && scope !== 'daeun' && DPk && DPk.pct10 && DPk.scoreOf && TTk && TTk.tierOf) {
+      var usedC = 0; G.rows = G.rows.map(function (r) { if (!r || !r.src) return r; var v = null; try { v = DPk.pct10(DPk.scoreOf(r.src)); } catch (e) { v = null; } if (!Number.isFinite(v)) return r; usedC++; var t = TTk.tierOf(v), c = {}; for (var k in r) c[k] = r[k]; c.favor = { k: t.k, n: t.n, v: v }; return c; });
+      if (usedC) { favName = '일 흐름 지수 등급(이 장 위 그래프와 같은 점수)'; dk = 'done'; }
+    }
+    if (dk && dk !== 'done' && scope !== 'daeun' && LGm && LGm.metric && B.M.evaluateDomainLuck) {
       var used = 0; G.rows = G.rows.map(function (r) { if (!r || !r.src) return r; var dd = null; try { dd = B.M.evaluateDomainLuck(B.ch, r.src, lvl); } catch (e) { dd = null; } var o = dd && dd[dk]; if (!o || !Number.isFinite(o.score)) return r; used++; var gg = LGm.metric(dk, o.score), c = {}; for (var k in r) c[k] = r[k]; c.favor = { k: gg.k, n: gg.n }; return c; });
       if (used) favName = { wealth: '재물 지수 등급', love: '인연 지수 등급', career: '직업 지수 등급' }[dk] + '(이 장 위 시기 그래프와 같은 점수)';
     }
@@ -463,7 +478,7 @@
   function loadDeps() {
     // 직업 판정(/job-weapon.js)은 직업 DB(/wealth-career-data.js·/wealth-career-jobs.js)가 필요 — 없는 것만 불러온다
     var DOC = root.document; if (!DOC) return Promise.resolve();
-    var need = [[!WD(), '/weapon-data.js?v=20261129-jt'], [!W(), '/weapon.js?v=20261129-jt'], [!root.MantraWealthCareerData, '/wealth-career-data.js'], [!(root.MantraWealthCareerData && root.MantraWealthCareerData.JOBS && root.MantraWealthCareerData.JOBS.length), '/wealth-career-jobs.js'], [!(root.MantraWealthCareerData && root.MantraWealthCareerData.ROLES), '/wealth-career-roles.js?v=20261206'], [!root.MantraJobWeapon, '/job-weapon.js?v=20261206-gk3']].filter(function (x) { return x[0]; }).map(function (x) { return x[1]; });
+    var need = [[!WD(), '/weapon-data.js?v=20261129-jt'], [!W(), '/weapon.js?v=20261129-jt'], [!root.MantraWealthCareerData, '/wealth-career-data.js'], [!(root.MantraWealthCareerData && root.MantraWealthCareerData.JOBS && root.MantraWealthCareerData.JOBS.length), '/wealth-career-jobs.js'], [!(root.MantraWealthCareerData && root.MantraWealthCareerData.ROLES), '/wealth-career-roles.js?v=20261206'], [!root.MantraJobWeapon, '/job-weapon.js?v=20261207-nm']].filter(function (x) { return x[0]; }).map(function (x) { return x[1]; });
     if (!need.length) return Promise.resolve();
     return need.reduce(function (p, src) { return p.then(function () { return new Promise(function (ok) { var s = DOC.createElement('script'); s.src = src; s.async = false; s.onload = ok; s.onerror = ok; DOC.head.appendChild(s); }); }); }, Promise.resolve());
   }

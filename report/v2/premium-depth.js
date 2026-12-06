@@ -145,7 +145,7 @@
     var FB = R.FateBlocks; if (!FB || !FB.vsLean) return null;
     var z = ch && ch.strength && ch.strength.zone || '', band = /강|왕/.test(z) ? '신강' : /약/.test(z) ? '신약' : '중화';
     var order = GK.slice().sort(function (a, b) { return Math.round((pf.G[GK.indexOf(b)] || 0) * 10) - Math.round((pf.G[GK.indexOf(a)] || 0) * 10); });
-    try { return FB.vsLean({ strength: { band: band }, dominantGroup: order[0], weakestGroup: order[4], dayMaster: { el: ELK[pf.dayEl] } }, set).side; } catch (e) { return null; }
+    try { return FB.vsLean({ strength: { band: band }, dominantGroup: order[0], weakestGroup: order[4], dayMaster: { el: ELK[pf.dayEl] } }, set, ch).side; } catch (e) { return null; }
   }
 
   // ── ② 수식 문단 고르기: 주 규칙이 이미 쓴 조건(same)은 건너뛰고, 약점 1 + 강점 1 을 우선 ──

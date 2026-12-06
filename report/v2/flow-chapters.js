@@ -62,11 +62,16 @@
   }
   // 다음에 그 묶음(g)이 들어오는 대운 하나
   function nextWith(C, g) { return ahead(C).filter(function (r) { return !r.cur && brings(C, r.x, g); })[0] || null; }
+  // 앞으로 12년 안에 그해 운(세운)이 그 묶음(g) 오행을 천간·지지로 실어 오는 해, 가까운 순으로 최대 k개
+  function yearsWith(C, g, from, k) { var out = []; try { (C.M.seunRange(C.ch, from, from + 11) || []).forEach(function (y) { if (out.length < k && luckEls(C.M, y).indexOf(C.elOf(g)) >= 0) out.push(y); }); } catch (e) { } return out; }
   function curWith(C, g) { return C.flows.filter(function (r) { return r.cur && brings(C, r.x, g); })[0] || null; }
   function whenLine(C, g, what, label) {
     // 같은 기운의 시기가 여러 장에 나와도 문장이 같아지지 않게, 문장마다 이 장의 주제(what)를 넣는다
     var c = curWith(C, g), n = nextWith(C, g), L = label || C.gl(g), w = String(what).replace(/[이가]$/, '').replace(/ 쪽 [^ ]+$/, '');   // '돈·성과 쪽 결과' → '돈·성과' (뒤에 ' 쪽을'을 또 붙이므로 '쪽 … 쪽' 겹침 방지)
-    if (c) return '지금 대운(' + span(c.x) + ')이 바로 ' + J.을(L) + ' 실어 오는 때라, ' + what + ' 몸으로 느끼기 쉬운 시기예요.' + (n ? ' ' + w + ' 쪽에 이 기운이 다시 들어오는 때는 ' + J.예요(span(n.x) + '(' + age(n.x) + ')') + '.' : '');
+    // 2026-12-07 사용자 요청 "사용자 기준으로 너무 멀게 느껴지잖아. 대운보다 세운으로": 가까운 해(세운)를 먼저, 대운은 15년 안에 올 때만 덧붙인다
+    var ys = yearsWith(C, g, C.nowY, 3).filter(function (y) { return !c || y.year <= (c.x.endYear || c.x.startYear + 9); }), yt = ys.length ? ys.map(function (y) { return y.year === C.nowY ? '올해 ' + y.year + '년(' + C.M.gzName(y) + ')' : y.year + '년(' + C.M.gzName(y) + ')'; }).join(' · ') : '', near = n && n.x.startYear - C.nowY <= 15;
+    if (c) return '지금 대운(' + span(c.x) + ')이 바로 ' + J.을(L) + ' 실어 오는 때라, ' + what + ' 몸으로 느끼기 쉬운 시기예요.' + (yt ? ' 그중에서도 그해 운으로 이 기운이 한 번 더 겹치는 ' + J.은(yt) + ' 특히 힘이 실려요.' : '');
+    if (yt) return w + ' 쪽이 한결 수월해지는 가까운 해는 ' + J.이(L) + ' 그해 운으로 들어오는 ' + J.예요(yt) + '.' + (near ? ' 10년 단위로는 ' + span(n.x) + '(' + age(n.x) + ')에 이 기운이 길게 들어와요.' : '');
     if (n) return w + ' 쪽이 한결 수월해지는 다음 시기는 ' + J.이(L) + ' 운에서 들어오는 ' + J.예요(span(n.x) + '(' + age(n.x) + ', ' + C.M.gzName(n.x) + ' 대운)') + '.';
     return J.은(w + ' 쪽을 받쳐 줄 ' + L) + ' 앞으로 이어질 대운에서 크게 들어오는 때가 드물어서, ' + w + ' 쪽은 운을 기다리기보다 생활 습관과 곁의 사람으로 채우는 편이 현실적이에요.';
   }
@@ -139,7 +144,7 @@
       why: join(['오행 비율(월령 가중): ' + C.pct.map(function (v, e) { return EK[e] + ' ' + Math.round(v) + '%'; }).join(' · ') + '. 일간 ' + EK[C.dEl] + '(' + EH[C.dEl] + ') 기준으로 다섯 기운을 비겁·식상·재성·관성·인성으로 바꿔 읽었어요.',
         '원국 흐름 판정: ' + nf.verdict + ' — ' + nf.items.map(function (x) { return x.text; }).join(' / '),
         nf.chips.length ? '사주 패턴: ' + nf.chips.map(function (c) { return c.name + '(' + c.basis + ')'; }).join(' / ') : '',
-        '대운별 오행 흐름은 만세력 운세 흐름 탭의 \'오행 흐름\' 판정과 같은 계산(elementFlow)이에요. 운세 점수와는 따로 보는 참고값이에요.']),
+        '대운별 오행 흐름은 운세 점수와는 따로 보는 참고값이에요.']),
     };
     return chapter(IDS.selfFlow, core, { name: C.nm, flowVerdict: nf.verdict, flowTop: top }, M, ch);
   }
@@ -206,7 +211,7 @@
   function careerFlow(M, ch, name) {
     var C = ctx(M, ch, name), me = who(C), s = C.G[1], w = C.G[2], o = C.G[3], i = C.G[4], b = C.G[0], on = function (v) { return v >= 8; }, pats = (root.MantraTenGodRoles && root.MantraTenGodRoles.agreePatterns ? root.MantraTenGodRoles.agreePatterns(root.Manse, ch) : (ch.patterns && ch.patterns.list || [])).map(function (x) { return x.name; });   /* 십성 작용 판정과 맞춤 */
     var type, title, scene;
-    if (on(o) && on(i)) { type = 'org'; title = me + '은 맡은 책임이 배움을 거쳐 실력이 되는 흐름이에요.'; scene = '일·책임(' + C.ep(3) + ')이 배움·도움(' + C.ep(4) + ')을 거쳐 나에게 들어오는 관인상생(官印相生) 흐름이 있어요. 조직·제도·자격처럼 틀이 있는 곳에서 책임을 맡을수록 그 경험이 실력과 경력으로 쌓이기 쉬워요.'; }
+    if (on(o) && on(i)) { type = 'org'; title = me + '은 맡은 책임이 배움을 거쳐 실력이 되는 흐름이에요.'; scene = '일·책임(' + C.ep(3) + ')이 배움·도움(' + C.ep(4) + ')을 거쳐 나에게 들어오는 흐름이 있어요. 조직·제도·자격처럼 틀이 있는 곳에서 책임을 맡을수록 그 경험이 실력과 경력으로 쌓이기 쉬워요.'; }
     else if (on(s) && on(w) && s + w >= o + i) { type = 'make'; title = me + '은 내 손으로 만든 것이 일의 결과가 되는 흐름이에요.'; scene = '재능·표현(' + C.ep(1) + ')이 돈·성과(' + C.ep(2) + ')로 이어지는 흐름이 일의 중심이에요. 정해진 자리보다 내가 만든 결과물로 평가받는 방식(전문직·프리랜서·사업·성과제)에서 힘이 잘 붙어요.'; }
     else if (on(o) && !on(i)) { type = 'press'; title = me + '은 책임을 맡는 힘은 큰데, 그 압박을 받아 줄 쿠션이 숙제예요.'; scene = '일·책임(' + C.ep(3) + ')은 큰데 그 압박을 실력으로 바꿔 줄 배움·도움(' + C.ep(4) + ')이 옅어요. 맡은 일을 해내는 힘은 있지만 혼자 버티다 지치기 쉬운 구조예요.'; }
     else if (on(s) && !on(o)) { type = 'free'; title = me + '은 틀 안보다 내 방식으로 일할 때 살아나는 흐름이에요.'; scene = '재능·표현(' + C.ep(1) + ')은 뚜렷한데 일·책임(' + C.ep(3) + ')이 옅어요. 남이 정한 틀보다 내가 방식을 정할 수 있는 일에서 집중력이 잘 나와요.'; }

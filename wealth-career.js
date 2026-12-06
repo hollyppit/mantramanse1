@@ -438,7 +438,7 @@
 
     // S2
     res.s2 = { intro: pickPhrases('S2', 'all', 'intro', facts, 1, vars), note: pickPhrases('S2', 'all', 'note', facts, 1, vars),
-      axes: axes.map(function (a) { var cx = a.id + '.' + a.verdict; return { id: a.id, name: a.name, verdict: a.verdict, label: a.label, lean: a.lean, leanLabel: a.leanLabel, basis: a.basis, strength: pickPhrases('S2', cx, 'strength', facts, 1, vars), burden: pickPhrases('S2', cx, 'burden', facts, 1, vars), example: pickPhrases('S2', cx, 'example', facts, 1, vars) }; }),
+      axes: axes.map(function (a) { var cx = a.id + '.' + a.verdict; return { id: a.id, v: a._v, name: a.name, verdict: a.verdict, label: a.label, lean: a.lean, leanLabel: a.leanLabel, basis: a.basis, strength: pickPhrases('S2', cx, 'strength', facts, 1, vars), burden: pickPhrases('S2', cx, 'burden', facts, 1, vars), example: pickPhrases('S2', cx, 'example', facts, 1, vars) }; }),
       cohere: pickPhrases('S2', 'cohere', 'note', facts, 3, vars) };
 
     // S3

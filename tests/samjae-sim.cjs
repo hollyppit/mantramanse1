@@ -82,7 +82,7 @@ console.log('7. 상세풀이 삼재 장(timeline_self_h6) 상세 풀이');
     const nowSj = M.getSamjae(ch.pillars.year.b, Y); ok(!nowSj.active || r.title.includes('삼재 3년 중'), 'h6 올해 삼재면 제목에 몇 번째 해 ' + i);
   }
   ok(/samjae-copy\.js\?v=/.test(fs.readFileSync(path.join(root, 'report/v2/health-chapters.js'), 'utf8')), 'h6 공용 문안 불러오기');
-  ok(/health-chapters\.js\?v=20261124-sj/.test(fs.readFileSync(path.join(root, 'report/v2/index.html'), 'utf8')), '상세풀이 캐시 꼬리표');
+  ok(/health-chapters\.js\?v=\d{8}-[\w-]+/.test(fs.readFileSync(path.join(root, 'report/v2/index.html'), 'utf8')), '상세풀이 캐시 꼬리표');
 }
 
 console.log(fail ? `\n✗ ${fail}/${n} 실패` : `\n✓ 삼재 검증 ${n}항목 통과`);

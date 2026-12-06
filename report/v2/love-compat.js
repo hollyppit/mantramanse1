@@ -302,7 +302,7 @@
   }
   function dayCard(res) {
     var d = res.day; if (!d) return '';
-    return '<div class="lc-card"><h3>상대 일주 적합도</h3><p class="lc-sub">내 원국 기준으로 60일주를 줄 세웠을 때 상대 일주(' + esc(res.gz.b) + ')의 자리 · 만세력 궁합 일주와 같은 계산</p>' +
+    return '<div class="lc-card"><h3>상대 일주 적합도</h3><p class="lc-sub">내 원국 기준으로 60일주를 줄 세웠을 때 상대 일주(' + esc(res.gz.b) + ')의 자리</p>' +
       '<p><b>' + d.of + '개 일주 중 ' + d.rank + '번째</b>로 내 사주와 잘 맞는 일주예요 (적합도 <b>' + d.score + '점</b>' + (d.type ? ' · ' + esc(d.type) : '') + ').</p>' + ul(d.reasons.concat(d.cautions), '') +
       '<p class="lc-note">상대의 전체 원국이 아니라 일간·일지만 내 원국과 비교한 지표라, 위 궁합 점수와는 다를 수 있어요.</p></div>';
   }
@@ -381,7 +381,7 @@
     if (groupOn() && S.mode === 'group' && !GS.adding) return modeSeg() + groupHtml();
     if (GS.adding) return '<div class="lc-intro"><p><b>여러 명 궁합에 넣을 사람</b>을 입력해 주세요. 저장만 하고 횟수는 쓰지 않아요.</p></div>' + formHtml();
     if (S.res && !S.editing) return modeSeg() + ncPair() + resultHtml();
-    return modeSeg() + '<div class="lc-intro"><p>상대의 생년월일을 넣으면 만세력 궁합과 같은 기준으로 <b>점수·한눈에 정리·서로에게 주는 것·간지 관계·숨은 인연(암합)</b>까지 바로 보여 드려요. 인연운 심화를 보유한 동안 상대를 바꿔 가며 볼 수 있어요.</p>' + quotaLine() + '</div>' + formHtml() + (S.res ? '<p><button type="button" class="btn lc-btn" data-lc="back">지난 결과 다시 보기</button></p>' : '');
+    return modeSeg() + '<div class="lc-intro"><p>상대의 생년월일을 넣으면 <b>점수·한눈에 정리·서로에게 주는 것·간지 관계·숨은 인연(암합)</b>까지 바로 보여 드려요. 인연운 심화를 보유한 동안 상대를 바꿔 가며 볼 수 있어요.</p>' + quotaLine() + '</div>' + formHtml() + (S.res ? '<p><button type="button" class="btn lc-btn" data-lc="back">지난 결과 다시 보기</button></p>' : '');
   }
   function paint() {
     if (!root.document) return;

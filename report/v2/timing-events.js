@@ -122,6 +122,8 @@
     var goY = {}; events.forEach(function (e) { e.years.forEach(function (x) { if (x.cls === 'go' || x.cls === 'mixed') goY[x.y] = 1; }); });
     // 조심할 해: 이 주제 순위 상위(1~4위)인 해는 빼고(다른 장의 '움직일 해'와 같은 해를 '조심할 해'로 부르지 않게), 순위가 있으면 그래프 등급이 '좋음'인 해도 뺀다
     var c = CARE[topic], careYears = rs.filter(function (r) { return c.pick(r) && !goY[r.y] && !(flowRank[r.y] != null && flowRank[r.y] < 4) && gk(r.y) !== 'good'; }).sort(function (a, b) { return a.fit - b.fit; }).slice(0, 2).sort(function (a, b) { return a.y - b.y; }).map(function (r) { return { y: r.y, gz: r.gz, why: c.why }; });
+    /* 2026-12-07 커리어 ④: 일은 08·12장 '가장 무거운 해'와 같은 계산 — 일 흐름 순위 5위 밖 '조심' 해를 순위 낮은 순으로, '가장'은 맨 아래 한 해에만 */
+    if (topic === 'career' && rk && rk.length) { var cy = rk.slice().reverse().filter(function (r) { return flowRank[r.y] >= 4 && gk(r.y) === 'care' && !goY[r.y]; }).slice(0, 2).map(function (r, i) { var row = rs.filter(function (q) { return q.y === r.y; })[0]; return row ? { y: r.y, gz: row.gz, why: i ? '흐름이 무거운 해' : c.why } : null; }).filter(Boolean); careYears = cy.sort(function (a, b) { return a.y - b.y; }); }
     var months = [];
     try { months = (RF && RF.rank ? RF.rank(M, ch, now, topic, 'month') : []).slice(0, 3).map(function (r) { return { y: r.y, m: r.m, label: r.y + '년 ' + r.m + '월' + (r.d ? ' ' + r.d + '일부터' : '') }; }).sort(function (a, b) { return a.y * 12 + a.m - (b.y * 12 + b.m); }); } catch (e) { months = []; }
     return { version: VERSION, topic: topic, kid: kid, senior: senior, events: events, care: { name: kid && c.kidName ? c.kidName : c.name, years: careYears, text: kid && c.kidText ? c.kidText : senior && c.seniorText ? c.seniorText : c.text }, months: months, fit: fitLines(M, ch, topic, events, kid) };
@@ -134,12 +136,17 @@
     var subsBy = function (ids, n) { if (!r || !r.ok) return []; var all = []; Object.keys(r.details).forEach(function (f) { r.details[f].subs.forEach(function (s) { if (s.ok && ids.indexOf(s.id) >= 0) all.push(s); }); }); return all.sort(function (a, b) { return (b.score - a.score) || (a.id < b.id ? -1 : 1); }).slice(0, n); };
     var top1 = r && r.ok ? r.talents.filter(function (t) { return t.ok; }).sort(function (a, b) { return (b.score - a.score) || (a.id < b.id ? -1 : 1); })[0] : null;
     var cats = P && P.top && P.top.length ? (P.top[1] ? josa(P.top[0].name, '과', '와') + ' ' + P.top[1].name : P.top[0].name) : '';
+    // 2026-12-07 커리어 판정 단일 출처: 지원할 곳·옮길 곳·내 일로 시작할 곳은 직업 추천(/job-weapon.js) TOP 직업으로(01장과 같은 판정)
+    var JW = root.MantraJobWeapon, JF = null; try { JF = JW && JW.careerFrame ? JW.careerFrame(M, ch) : null; } catch (e) { JF = null; }
+    if (JF && JF.top.length >= 2) cats = josa(JF.top[0], '과', '와') + ' ' + JF.top[1];
+    var indJobs = JF ? JF.r.jobs.filter(function (x) { return x.job && x.job.env && x.job.env.org !== 'org'; }).map(function (x) { return x.name; }).slice(0, 2) : [];
     var pole = ''; try { if (P && P.workStyle) { var ks = M.CAREER_AXIS_KEYS || Object.keys(P.workStyle), best = null; ks.forEach(function (k) { var x = P.workStyle[k]; if (!x) return; var lean = Math.abs(x.value - 50); if (!best || lean > best.lean) best = { lean: lean, name: x.value >= 50 ? x.left : x.right }; }); pole = best ? best.name : ''; } } catch (e) { pole = ''; }
     events.forEach(function (e) {
       if (e.id === 'job' && cats && !kid) out.job = FIT.job.replace('{cats}', cats);
       if (e.id === 'job' && kid && cats) out.job = '진로를 고를 때는 직업 적성에서 앞선 ' + cats + ' 쪽을 먼저 체험해 보세요.';
       if (e.id === 'move' && cats && pole) out.move = FIT.move.replace('{cats}', cats).replace('{pole}', pole);
       if (e.id === 'up' && top1 && AD && AD.WORK && AD.WORK[top1.id]) out.up = FIT.up.replace('{weapon}', AD.WORK[top1.id].weapon);
+      if (e.id === 'indep' && indJobs.length) { out.indep = FIT.indep.replace('{subs}', indJobs[1] ? josa(indJobs[0], '과', '와') + ' ' + indJobs[1] : indJobs[0]); return; }
       if (e.id === 'indep' && top1 && top1.types && AD && AD.SIDE) { var ty = top1.types.list.filter(function (x) { return x.id === top1.types.top; })[0], ss = subsBy(Object.keys(AD.SIDE), 2); if (ty && ss.length) out.indep = FIT.indep.replace('{type}', ty.name).replace('{subs}', (ss[1] ? josa(ss[0].name, '과', '와') + ' ' + ss[1].name : ss[0].name)); }
       if (e.id === 'meet' && AD && AD.MEET_IDS) { var ms = subsBy(AD.MEET_IDS, 2); if (ms.length) out.meet = FIT.meet.replace('{subs}', (ms[1] ? josa(ms[0].name, '과', '와') + ' ' + ms[1].name : ms[0].name)); }
       if (e.id === 'earn' && AD && AD.MONEY) { var es = subsBy(Object.keys(AD.MONEY), 2); if (es.length) out.earn = FIT.earn.replace('{subs}', (es[1] ? josa(es[0].name, '과', '와') + ' ' + es[1].name : es[0].name)); }

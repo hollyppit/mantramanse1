@@ -245,7 +245,7 @@
       try {
         var keys = kind === 'ilun' ? ['career'] : ['career', 'business'], seen = {}, acts = [], cau = [];
         keys.forEach(function (k) { var o = S.luck(M, ch, x, kind, k); if (!o) return; o.actions.forEach(function (t) { if (!seen[t]) { seen[t] = 1; acts.push(t); } }); o.cautions.forEach(function (t) { if (!seen[t]) { seen[t] = 1; cau.push(t); } }); });
-        if (acts.length) out += '<div class="lv-sec2"><p class="lv-sm"><b>일·돈 시기 전략</b> <span>오행별 실전 전략 · 만세력과 같은 계산</span></p><ul class="lv-ul">' + acts.map(function (t) { return '<li>' + E(t) + '</li>'; }).join('') + cau.slice(0, 1).map(function (t) { return '<li class="lv-cau">' + E(t) + '</li>'; }).join('') + '</ul></div>';
+        if (acts.length) out += '<div class="lv-sec2"><p class="lv-sm"><b>일·돈 시기 전략</b> <span>오행별 실전 전략</span></p><ul class="lv-ul">' + acts.map(function (t) { return '<li>' + E(t) + '</li>'; }).join('') + cau.slice(0, 1).map(function (t) { return '<li class="lv-cau">' + E(t) + '</li>'; }).join('') + '</ul></div>';
       } catch (e) { }
     }
     return out;

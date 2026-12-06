@@ -187,7 +187,7 @@
       bridge: '현대 연구가 출생 시기와 환경의 관계를 탐구한다면, 동양에서는 오래전부터 시간과 계절의 흐름으로 인간을 이해하려 했습니다.', cta: { show: false, text: '' } },
     { id: 'myeongri', type: 'myeongri', enabled: true, effect: 'rise', kicker: '동양은 이렇게 보았습니다', title: '수천 년 동안 이어져 온 시간의 해석.', sub: '동양 명리학은 사람이 태어난 연·월·일·시를 천간과 지지로 표현하고, 음양오행의 관계를 통해 개인의 특성과 운의 흐름을 해석하는 전통 체계입니다.',
       notice: '', bridge: '', topics: false, cta: { show: false, text: '' } },
-    { id: 'service', type: 'service', enabled: true, effect: 'rise', kicker: '만트라 만세력', title: '운세를 읽는 시대에서,\n나의 운을 경험하는 시대로.', sub: '복잡한 사주팔자를 나만의 동양 판타지 무빙툰으로 만나보세요.', notice: '', bridge: '', cta: { show: false, text: '' } },
+    { id: 'service', type: 'service', enabled: true, effect: 'rise', kicker: '만트라 포춘', title: '운세를 읽는 시대에서,\n나의 운을 경험하는 시대로.', sub: '복잡한 사주팔자를 나만의 동양 판타지 무빙툰으로 만나보세요.', notice: '', bridge: '', cta: { show: false, text: '' } },
     { id: 'story', type: 'story', enabled: false, effect: 'fade', kicker: '', title: '', sub: '', notice: '', bridge: '', cta: { show: false, text: '' } },
     { id: 'final', type: 'final', enabled: true, effect: 'fade', kicker: '', title: '이제, {귀인}의 운을 펼쳐볼 차례입니다.', sub: '{귀인}이 태어난 순간을 알려주십시오. 그 시간에 담긴 사주팔자를 펼쳐 보이겠습니다.', notice: '', bridge: '', cta: { show: true, text: '나의 운 확인하기', to: 'story' } },
   ];

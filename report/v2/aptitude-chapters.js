@@ -102,7 +102,7 @@
         '특기 5영역: ' + C.r.talents.map(function (t) { return t.name + ' ' + (t.levelK || '근거 부족'); }).join(' · ') + '.',
         typeOf(t1) ? t1.name + ' 결 순서: ' + t1.types.list.filter(function (x) { return x.ok; }).sort(function (a, b) { return a.rank - b.rank; }).map(function (x) { return x.name + '(' + x.basis.map(function (b) { return b.label; }).slice(0, 2).join(', ') + ')'; }).join(' > ') + '.' : '',
         '적성 6분야: ' + C.r.fields.map(function (x) { return x.name + ' ' + (x.levelK || '근거 부족'); }).join(' · ') + '.',
-        '만세력 특기·적성 탭과 같은 계산이에요. ' + DD().NOTE,
+        DD().NOTE,
       ]),
     };
     return chapter(IDS.self, core, { name: C.nm, talent: t1.id, type: t1.types ? t1.types.top : null, field: f1.id });
@@ -152,7 +152,7 @@
         top.length ? '직업 강점이 잘 쓰이는 분야(100점에 가까울수록 잘 맞음): ' + top.map(function (c) { return c.name + ' ' + c.score; }).join(' · ') + '.' : '',
         jw && jw.ok ? (jw.mode === 'gyeok' && jw.gyeok && jw.gyeok.path !== 'fallback' ? '쓰는 방식 순서(태어난 달의 판 → 받쳐 주는 기운 → 득이 되는 기운 순): ' : '쓰는 방식 순서(내 사주에 득이 되는 기운 순): ') + jw.ways.map(function (x) { return x.name + '(' + x.role + ')'; }).join(' · ') + '.' : '',
         ps.length ? '일하는 방식(양쪽 합 100%): ' + ps.slice(0, 3).map(function (p) { return p.name + ' ' + p.v + '%'; }).join(' · ') + '.' : '',
-        '특기는 만세력 특기·적성 탭, 강점 분야는 커리어 장들과 같은 계산이에요. ' + D.NOTE,
+        '특기와 강점 분야는 커리어 장들과 같은 계산이에요. ' + D.NOTE,
       ]),
     };
     return chapter(IDS.work, core, { name: C.nm, talents: ts.map(function (t) { return t.id; }), types: ts.map(function (t) { return t.types ? t.types.top : null; }), cats: top.map(function (c) { return c.category; }) });
@@ -182,7 +182,7 @@
       strength: join(rc.map(function (x) {
         return x.sub.name + '(' + x.field.name + ' · ' + x.sub.recK + ') — ' + x.sub.ex.join('·') + '. ' + x.sub.why;
       })),
-      risk: join(C.kid ? ['시험·과제가 몰리는 시기처럼 같은 일이 반복될 때 쉽게 지칠 수 있어요. 그럴수록 위 활동을 짧게라도 끼워 넣어 리듬을 바꿔 주세요.'] : burden.length ? ['특히 ' + burden.map(function (e) { return e.name; }).join('·') + ' 같은 환경이 겹치는 시기에는 지치기 쉬운 편이에요.'].concat(burden.map(function (e) { return D.REST_ENV[e.env] || ''; })) : []),
+      risk: join(C.kid ? ['시험·과제가 몰리는 시기처럼 같은 일이 반복될 때 쉽게 지칠 수 있어요. 그럴수록 위 활동을 짧게라도 끼워 넣어 리듬을 바꿔 주세요.'] : burden.length ? ['특히 ' + burden.map(function (e) { return String(e.name).replace(/ ?환경$/, ''); }).join('·') + ' 같은 환경이 겹치는 시기에는 지치기 쉬운 편이에요.'].concat(burden.map(function (e) { return D.REST_ENV[e.env] || ''; })) : []),
       reinforce: join(C.kid ? [ranked.length ? ranked.map(function (x) { return x.sub.name; }).join('·') + ' 쪽은 나중에 진로로도 이어질 수 있는 활동이에요. ' + D.SIDE_KID : ''] :
         ranked.map(function (x) { var s = D.SIDE[x.sub.id]; return x.sub.name + '(' + x.sub.recK + ') — ' + s.path + ' ' + s.step; }).concat(ranked.length ? [D.SIDE_NOTE + ' 처음 드는 비용·반복 수입 같은 돈의 구조는 재물운 심화 ‘이렇게 벌면 편해요’ 장에서 따로 짚어요.'] : [])),
       practice: join([routine].concat(['short_long', 'in_out'].map(function (k) { var a = C.r.sport.axes.filter(function (x) { return x.id === k; })[0]; return a && a.ok && a.side !== 'bal' ? D.REST_AXIS[k][a.side] : ''; }))),
@@ -307,7 +307,7 @@
     var li = function (a) { return '<ul>' + a.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>'; };
     var common = p.common.length ? J.은('두 사람') + ' ' + p.common.map(function (c) { return c.name; }).join(', ') + ' 쪽에 함께 끌리기 쉬워요. 둘 다 ‘드러남’ 이상인 분야만 골랐어요.'
       : '두 사람이 끌리는 분야가 서로 달라요. 각자 좋아하는 활동에 상대를 한 번씩 초대해 보는 방식이 잘 맞아요.';
-    return '<div class="lc-card lc-apt"><h3>두 사람이 함께 하면 좋은 활동</h3><p class="lc-sub">만세력 특기·적성과 같은 계산으로 두 사람을 나란히 봤어요</p>' +
+    return '<div class="lc-card lc-apt"><h3>두 사람이 함께 하면 좋은 활동</h3><p class="lc-sub">같은 특기·적성 계산으로 두 사람을 나란히 봤어요</p>' +
       '<p class="lc-lead">' + esc(common) + '</p>' +
       (p.acts.length ? '<div class="lc-k">함께 해 볼 활동</div>' + li(p.acts.map(function (x) { return x.name + ' · ' + x.field + ' — ' + x.ex.slice(0, 2).join(', '); })) : '') +
       (p.express ? '<div class="lc-k">마음을 전하는 방식</div><p>' + esc(p.express.same ? '두 사람 모두 ' + J.예요(p.express.a.how) + '. 표현 방식이 같아서 서로의 마음을 알아보기 쉬워요.' : J.은(na) + ' ' + p.express.a.how + ', ' + J.은(nb) + ' ' + J.예요(p.express.b.how) + '. 방식이 달라도 둘 다 마음을 전하는 중이라는 걸 알아 두면 서운함이 줄어요.') + '</p>' : '') +

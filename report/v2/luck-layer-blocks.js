@@ -84,7 +84,7 @@
       var span = function (a, b, f) { return a != null && b != null ? '(' + f(a) + '~' + f(b - 864e5) + ')' : ''; };
       return box('重疊 · 지금 겹친 운', '지금 겹쳐 있는 운: ' + [gz(it.daeun) && '10년 운 ' + gz(it.daeun) + (it.daeun.startAge != null ? '(' + it.daeun.startAge + '세~)' : ''), gz(it.seun) && '올해 운 ' + gz(it.seun) + span(it.seunStart, it.seunEnd, ymd), '이번 달 운 ' + gz(it.wolun) + span(it.wolun.startMs, it.wolunEnd, md)].filter(Boolean).join(' → '),
         '타고난 오행 위에 10년 운, 올해 운, 이번 달 운이 차례로 쌓여 지금의 기운이 돼요. 사주의 해와 달은 달력 1일이 아니라 절기(입춘·입동 같은 날)에 바뀌어서, 기간을 날짜로 함께 적었어요.', body,
-        '만세력 운세 흐름의 오행 겹쳐 보기와 같은 계산이에요. 설명용이라 흐름 점수·그래프는 바뀌지 않아요.', E);
+        '설명용이라 흐름 점수·그래프는 바뀌지 않아요.', E);
     };
   }
 
@@ -128,7 +128,7 @@
     var a; try { a = TG.analyze(cur.M, cur.ch); } catch (e) { return ''; }
     if (!a || !a.summary || !a.summary.length) return '';
     return box('十星 · 다섯 가지 힘', '강점과 약점을 만드는 다섯 가지 힘', '비겁·식상·재성·관성·인성 중 어느 힘이 크고, 그 힘이 이 사주에서 실제로 도움으로 쓰이는지 부담이 되는지를 함께 봐요.',
-      '<ul class="fx-ul">' + a.summary.map(function (t) { return '<li>' + E(t) + '</li>'; }).join('') + '</ul>', '만세력 오행·강약 탭의 십성 작용 분석과 같은 판정이에요.', E);
+      '<ul class="fx-ul">' + a.summary.map(function (t) { return '<li>' + E(t) + '</li>'; }).join('') + '</ul>', '', E);
   }
 
   var MAP = { timeline_self_24: turns, timeline_self_25: natalTg };   // timeline_self_20 시대 흐름 상자는 2026-11-20 뺌(시대 흐름은 만세력 운세 흐름 카드에만)
@@ -152,7 +152,7 @@
     Promise.resolve(getFlags).catch(function () { return null; }).then(function (d) {
       d = d || {}; NAMES.forEach(function (k) { F[k] = lf[k] === true || d[k] === true; });
       if (!NAMES.some(function (k) { return F[k]; })) return;
-      var V_ = '?v=20261206-plain', need = [].concat(F.luckOverlay ? ['/luck-overlay.js'] : [], F.tenGodRoles || F.luckEnv ? ['/ten-god-roles.js'] : [], F.luckEnv ? ['/luck-env.js'] : [], ['/luck-layers-view.js']);
+      var V_ = '?v=20261207-nm', need = [].concat(F.luckOverlay ? ['/luck-overlay.js'] : [], F.tenGodRoles || F.luckEnv ? ['/ten-god-roles.js'] : [], F.luckEnv ? ['/luck-env.js'] : [], ['/luck-layers-view.js']);
       return need.reduce(function (p, u) { return p.then(function () { if (DOC.querySelector('script[src^="' + u + '"]')) return; return load(u + V_); }); }, Promise.resolve())   /* 다른 모듈(topic-deep)이 같은 파일을 먼저 넣었으면 건너뛴다 — 차례마다 다시 확인 */.then(function () {
         if (root.MantraLuckView && !DOC.getElementById('lv-css')) { var st = DOC.createElement('style'); st.id = 'lv-css'; st.textContent = root.MantraLuckView.CSS + '.lb-blk .lv-ol{padding-left:0}.lb-blk details.lb-more{margin:8px 0}.lb-blk details.lb-more>summary{cursor:pointer;font-size:.86rem;opacity:.8}'; DOC.head.appendChild(st); }
         ready = !!root.MantraLuckView; rev++;

@@ -81,8 +81,9 @@ const assert = require('assert/strict'), path = require('path'), { pathToFileURL
   let h = DK.html('w2'); assert.match(h, /class="rd-answer rd-deep"/); assert.match(h, /data-completed="0"/); assert.match(h, /마지막 질문 하나/); assert.ok(!/data-dk-tab/.test(h), '주역이 닫혀 있으면 탭 없이 타로만');
   assert.match(h, /카드 세 장 뽑기/); assert.match(h, /data-dk-skip/); assert.match(h, /class="vd rd-answer-choices"/);
   globalThis.Iching = {}; IC._setStatus({ open: true, categories: ['wealth'], ai: { enabled: true } });
-  h = DK.html('w2'); assert.match(h, /data-dk-tab="tarot"/); assert.match(h, /data-dk-tab="iching"/); assert.match(h, /data-ic-panel="w2"/); assert.match(h, /data-dk-pane="iching" hidden/);
-  DK._setStatus({ tarot: { enabled: false }, iching: { ai: true }, left: 2, limit: 2 }); h = DK.html('w2'); assert.ok(!/data-dk-tarot/.test(h) && /data-ic-panel/.test(h), '타로가 꺼져 있으면 주역만');
+  // 2026-12-07 주역 점괘를 뺐다: 주역이 열려 있어도 마지막 질문 카드에 주역 탭·판이 없다
+  h = DK.html('w2'); assert.ok(!/data-dk-tab/.test(h) && !/data-ic-panel/.test(h) && !/data-dk-pane="iching"/.test(h), '주역 탭 없음');
+  DK._setStatus({ tarot: { enabled: false }, iching: { ai: true }, left: 2, limit: 2 }); h = DK.html('w2'); assert.ok(!h || (!/data-dk-tarot/.test(h) && !/data-ic-panel/.test(h)), '타로가 꺼져 있으면 마지막 질문 카드가 없다');
   // 결과: 기본 풀이 + 깊이 읽기 버튼(남은 횟수), 0회면 안내
   DK._setStatus({ tarot: { enabled: true }, iching: { ai: true }, left: 1, limit: 2 });
   DK._state.w7 = { phase: 'result', picks, q: '"><img src=x>', ai: null };

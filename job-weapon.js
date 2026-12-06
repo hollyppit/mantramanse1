@@ -237,7 +237,32 @@
     var costly = ways.filter(function (x) { return x.costly; });
     return { ok: true, version: VERSION, mode: 'legacy', weapon: { el: w1.el, elK: EL_K[w1.el], elH: EL_H[w1.el], group: w1.group, groupName: GN[w1.group], title: G.MantraWeaponData && G.MantraWeaponData.el ? G.MantraWeaponData.el[w1.el].title : '' }, weapon2: w2 ? { el: w2.el, elK: EL_K[w2.el], groupName: GN[w2.group] } : null, status: A.status, ways: ways, pick: pick, costly: costly, jobs: out };
   }
-  var api = { VERSION: VERSION, MODE: MODE, WAYS: WAYS, waysOfJob: waysOfJob, tagJobs: tagJobs, rankWays: rankWays, frameOf: frameOf, judge: judge, judgeLegacy: judgeLegacy };
+  // ── 커리어 판정 단일 출처(2026-12-07 "커리어운 심화 풀이 일관성 전수검토" → 1~6 수정) ──
+  //   직업 TOP(이 모듈)과 업종·분야 순위, 合·逆, '지원할 곳'이 서로 다른 계산으로 엇갈리던 것을 막는다.
+  //   다른 블록은 이 판정의 '쓰는 방식'(판·상신 = 맞는 방식, 득이 안 되는 방식 = 부담 방식)을 따라 업종·분야 이름을 보정한다.
+  var WAY_KW = { teach: /교육|강의|학원|상담|콘텐츠|출판|코치|강사|기획|방송|통번역|전하/, make: /IT|디자인|창작|제조|공방|수리|기술|연구|의료|한방|미용|패션|개발|엔지니어|생산/, sell: /영업|유통|무역|물류|음식|카페|소매|편의점|숙박|금융|보험|부동산|마케팅|서비스|여행|거래|사업|판매|운영/, duty: /공공|관리|법률|감사|행정|군·|경찰|보안|복지|사무|회계|공무/, self: /자영업|프리랜서|스포츠|체육|1인|창업/ };
+  function waysOfName(name) { name = String(name || ''); return Object.keys(WAY_KW).filter(function (k) { return WAY_KW[k].test(name); }); }
+  var FCACHE = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
+  function careerFrame(M, ch) {
+    if (!M || !ch) return null; var hit = FCACHE && FCACHE.get(ch); if (hit) return hit;
+    var r = null; try { r = judge(M, ch, { n: 10 }); } catch (e) { r = null; }
+    if (!r || !r.ok || !r.pick || !r.pick.length) return null;
+    var pick = r.pick.map(function (p) { return p.id; }), rest = (r.ways || []).filter(function (w) { return pick.indexOf(w.id) < 0; }).sort(function (a, b) { return a.r - b.r; });
+    var bad = rest[0] && rest[0].r < 0 ? rest[0] : null;
+    var D = G.MantraWealthCareerData, top = (r.jobs || []).map(function (x) { return x.name; }), badJobs = [];
+    if (bad && D && D.JOBS) badJobs = tagJobs(D.JOBS.filter(function (j) { return j.on !== false; })).filter(function (j) { var w = j._ways || {}, k = Object.keys(w).sort(function (a, b) { return w[b] - w[a]; })[0]; return k === bad.id && !(w[pick[0]] >= 0.5) && !(w[pick[1]] >= 0.5) && top.indexOf(j.name) < 0; }).map(function (j) { return j.name; });
+    var out = { r: r, pick: pick, pickWays: r.pick, bad: bad, top: top, badJobs: badJobs, name: function (id) { return (WAY_BY[id] || {}).name || ''; } };
+    if (FCACHE) FCACHE.set(ch, out); return out;
+  }
+  // 업종·분야 이름 하나가 이 판정과 맞는지: 판 방식 +15 · 상신 방식 +8 · 부담 방식만 해당 −12. lock: 판 방식이면 '덜 맞음' 쪽에 두지 않는다
+  function nameFit(M, ch, name) {
+    var F = careerFrame(M, ch); if (!F) return null; var ws = waysOfName(name); if (!ws.length) return { adj: 0, ways: ws };
+    if (ws.indexOf(F.pick[0]) >= 0) return { adj: 15, way: F.pick[0], wayName: F.name(F.pick[0]), lock: 'good', ways: ws };
+    if (F.pick[1] && ws.indexOf(F.pick[1]) >= 0) return { adj: 8, way: F.pick[1], wayName: F.name(F.pick[1]), lock: 'ok', ways: ws };
+    if (F.bad && ws.every(function (w) { return w === F.bad.id; })) return { adj: -12, way: F.bad.id, wayName: F.bad.name, lock: 'bad', ways: ws };
+    return { adj: 0, ways: ws };
+  }
+  var api = { VERSION: VERSION, MODE: MODE, WAYS: WAYS, waysOfJob: waysOfJob, tagJobs: tagJobs, rankWays: rankWays, frameOf: frameOf, judge: judge, judgeLegacy: judgeLegacy, careerFrame: careerFrame, nameFit: nameFit, waysOfName: waysOfName };
   G.MantraJobWeapon = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

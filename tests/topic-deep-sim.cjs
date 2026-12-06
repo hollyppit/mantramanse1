@@ -47,7 +47,8 @@ for (let i = 0; i < N; i++) {
     ok(/class="dp-embed dp td-blk"/.test(out), '블록 틀 없음 ' + k);
   });
 }
-// house 는 집 정보가 없으면 안내 카드를 낸다(null 아님). wish 는 장소가 있으니 항상 그려져야 한다. 다른 블록도 null 이면 안 된다.
+// house 는 집 정보가 없으면 그리지 않는다(2026-12-07: 만세력 입력 안내 없앰). wish 는 장소가 있으니 항상 그려져야 한다. 다른 블록도 null 이면 안 된다.
+delete nullCount['td:house'];
 Object.keys(nullCount).forEach(k => ok(false, `그려지지 않은 블록 ${k} ${nullCount[k]}/${N}`));
 
 // 5 그래프 지표: 막대 색이 등급 함수와 같고, TOP3·가장 조심할 해가 있다
@@ -60,21 +61,39 @@ Object.keys(nullCount).forEach(k => ok(false, `그려지지 않은 블록 ${k} $
 // 6 궁합: 상대 없음 → 입력 폼 / 1명 → 점수 / 2명 → 순위
 { const H = mk(1992, 6, 23, 1, 'M');
   let o = TD.render({ custom: 'td:compat', rel: 'lover' }, H, 'timeline_love_05'); ok(/data-td-cpf/.test(o) && !/td-cps/.test(o), '상대 없음: 입력 폼');
-  store['mantra-manse-v1-partners'] = JSON.stringify([{ name: '서연', gender: 'F', calendar: 'solar', leap: false, year: 1984, month: 3, day: 2, hour: 10, minute: 0, hourUnknown: false, city: '서울', lon: 126.98, rel: 'lover' }]);
+  store['mantra-report-v1-partners'] = JSON.stringify([{ name: '서연', gender: 'F', calendar: 'solar', leap: false, year: 1984, month: 3, day: 2, hour: 10, minute: 0, hourUnknown: false, city: '서울', lon: 126.98, rel: 'lover' }]);
   o = TD.render({ custom: 'td:compat', rel: 'lover' }, H, 'timeline_love_05');
   const B = M.compute({ year: 1984, month: 3, day: 2, hour: 10, minute: 0, calendar: 'solar', leap: false, gender: 'F', lon: 126.98, timeMode: H.ch.input.timeMode, jasi: H.ch.input.jasi, sinsalBase: H.ch.input.sinsalBase, model: H.ch.input.model, school: H.ch.input.school, combinationMode: H.ch.input.combinationMode, climatePalaceMode: H.ch.input.climatePalaceMode });
   const sc = Math.round(globalThis.PairCompat.evaluate(M, H.ch, B, 'lover', {}).score);
   ok(new RegExp('td-cps">' + sc + '<').test(o), '궁합 점수가 PairCompat 과 같음 ' + sc);
   ok(/두 사주가 만나는 자리/.test(o) && /서연/.test(o), '궁합: 관계·이름');
-  const list = JSON.parse(store['mantra-manse-v1-partners']); list.push({ name: '민지', gender: 'F', calendar: 'solar', leap: false, year: 1995, month: 9, day: 14, hour: 12, minute: 0, hourUnknown: true, city: '서울', lon: 126.98, rel: 'lover' }); store['mantra-manse-v1-partners'] = JSON.stringify(list);
+  const list = JSON.parse(store['mantra-report-v1-partners']); list.push({ name: '민지', gender: 'F', calendar: 'solar', leap: false, year: 1995, month: 9, day: 14, hour: 12, minute: 0, hourUnknown: true, city: '서울', lon: 126.98, rel: 'lover' }); store['mantra-report-v1-partners'] = JSON.stringify(list);
   o = TD.render({ custom: 'td:compatRank', rel: 'lover' }, H, 'timeline_love_13'); ok(/>1위</.test(o) && />2위</.test(o), '궁합 순위 2명');
+  delete store['mantra-report-v1-partners'];
+  // 2026-12-07 만세력 궁합 탭 목록과 분리: 만세력에 저장한 상대는 풀이에 보이지 않는다
+  store['mantra-manse-v1-partners'] = JSON.stringify([{ name: '만세력사람', gender: 'F', calendar: 'solar', year: 1984, month: 3, day: 2, hour: 10, minute: 0, rel: 'lover' }]);
+  o = TD.render({ custom: 'td:compatRank', rel: 'lover' }, H, 'timeline_love_13'); ok(!/만세력사람/.test(o) && /data-td-cpf/.test(o) && !/만세력 ‘궁합’/.test(o), '만세력 궁합 목록을 읽지 않음');
   delete store['mantra-manse-v1-partners']; }
+// 6-2 2026-12-07 "여기는 명리적 근거랑 같이 보여줘야지": 명당·방향 순위 카드마다 명리 근거 접기, 쉬운 공통 문장에는 억부·조후 문장을 넣지 않음
+{ const H = mk(1992, 5, 13, 0, 'M');
+  for (const [blk, n] of [[{ custom: 'td:wish', wish: 'wealth' }, 3], [{ custom: 'td:dirs', kind: 'biz' }, 8]]) {
+    const o = TD.render(blk, H, 'timeline_wealth_15'); if (process.env.TD_SHOW) console.log(o);
+    const folds = o.match(/<details class="reading-why-fold td-basis"><summary>명리 근거 보기<\/summary>/g) || [];
+    ok(folds.length === n, blk.custom + ' 카드마다 명리 근거 ' + folds.length + '/' + n);
+    ok(/억부: (용신|희신|한신|구신|기신|해당 없음)/.test(o) && /조후: /.test(o) && /월령: /.test(o) && /일간 기준 십성: /.test(o) && /원국 비율: /.test(o), blk.custom + ' 근거 항목(십성·억부·조후·월령·비율)');
+    if (blk.kind === 'biz') ok(/팔택: /.test(o), '사업장 방향: 팔택 근거');
+    else { ok(/맞는 정도 \d+점 = 방위/.test(o), '명당: 점수 구성'); const note = (o.match(/<p class="td-note"><b>[^<]*곳에 공통으로<\/b>[^<]*<\/p>/) || [''])[0];
+      const cards = o.split('<li class="td-rci').slice(1); ok(cards.length === n && cards.every(c => /<p class="td-rcp">[^<]{8,}<\/p>/.test(c)), '명당: 카드마다 이유 문장(나왔다 안 나왔다 하지 않음) ' + cards.filter(c => /td-rcp/.test(c)).length + '/' + cards.length);
+      ok(!/위와 같은 이유로/.test(o), '명당: "위와 같은 이유" 대신 그 장소 이유'); ok(!/억부|조후/.test(note), '쉬운 공통 문장에 억부·조후 없음: ' + note); }
+  } }
 // 7 우리 집: 저장된 향이 있으면 현공 판정
 { const H = mk(1992, 6, 23, 1, 'M');
-  let o = TD.render({ custom: 'td:house' }, H, 'timeline_remedy_04'); ok(/만세력에서 집 정보 넣기/.test(o), '집 정보 없음: 안내');
+  let o = TD.render({ custom: 'td:house' }, H, 'timeline_remedy_04'); ok(o == null, '집 정보 없음: 블록 숨김(만세력 입력 안내 없음)');
+  // 2026-12-07 만세력에 저장한 집 정보는 읽지 않는다(서로 다른 공간)
   store['mantra-space-v1'] = JSON.stringify({ home: [{ name: '우리 집', facing: 180, built: 2005, form: {}, hazards: [] }] });
-  o = TD.render({ custom: 'td:house' }, H, 'timeline_remedy_04'); ok(/운 건물/.test(o) && /향 /.test(o), '집 정보 있음: 현공 판정');
-  delete store['mantra-space-v1']; }
+  o = TD.render({ custom: 'td:house' }, H, 'timeline_remedy_04'); ok(o == null, '만세력 집 정보는 읽지 않음');
+  delete store['mantra-space-v1'];
+  o = TD.render({ custom: 'td:house' }, Object.assign({}, H, { space: { home: [{ name: '우리 집', facing: 180, built: 2005, form: {}, hazards: [] }] } }), 'timeline_remedy_04'); ok(/운 건물/.test(o) && /향 /.test(o) && !/만세력/.test(o), '풀이에 넘긴 집 정보로 현공 판정'); }
 // 8 직업 TOP 10 = 직업 = 특기 × 쓰는 방식(job-weapon.js) 순서(2026-11-28, 주특기 미확정이면 wealth-career 순서)
 { const H = mk(1992, 6, 23, 1, 'M'), wc = globalThis.MantraWealthCareer.build(M, H.ch, {}), jw = globalThis.MantraJobWeapon.judge(M, H.ch, { n: 10 }), o = TD.render({ custom: 'td:jobs', n: 10 }, H, 'timeline_career_01');
   const names = (jw && jw.ok && jw.jobs.length ? jw.jobs : wc.s3.jobs).slice(0, 3).map(j => j.name); ok(names.every((n, i) => o.indexOf((i + 1) + '위</small><h4>' + n) >= 0), '직업 순위가 엔진 순서와 같음 ' + names.join(',')); ok(/나에게 맞는 갈래/.test(o), '직업 카드에 직무 갈래(2026-12-06 3판)'); }

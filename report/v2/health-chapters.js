@@ -71,7 +71,7 @@
       risk: join([hi.length ? PART[hi[0]].organ + ' 쪽은 바쁠 때 무리가 한꺼번에 몰리기 쉬워요. 피로가 쌓이는 주간에는 그쪽 신호를 먼저 확인하세요.' : lo.length ? PART[lo[0]].organ + ' 쪽은 평소 힘이 적어, 무리한 다음에 회복이 더디게 느껴질 수 있어요.' : '', MED]),
       reinforce: C.yong != null ? '이 사주의 균형을 잡아 주는 기운은 ' + J.라(el(C.yong)) + ', 그 기운과 맞닿은 생활 습관이 몸의 균형에도 도움이 된다고 봐요. ' + HABIT[C.yong] : HABIT[top != null ? top : 2],
       practice: top != null ? HABIT[top].split('. ')[0].replace(/\.$/, '') + '. 이번 주에 세 번만 해 보고 몸의 반응을 적어 보세요.' : '이번 주에 수면 시간과 식사 시간을 한 번씩 적어 보고, 가장 들쭉날쭉한 쪽 하나를 고르게 맞춰 보세요.',
-      why: join(['오행 비율(월령 가중): ' + C.pct.map(function (v, e) { return EK[e] + ' ' + pc(v); }).join(' · ') + '. 32% 이상은 과해지기 쉬운 쪽, 8% 이하는 약해지기 쉬운 쪽으로 봤어요.', '원국 온도 ' + C.cl.temp.toFixed(2) + ' · 습도 ' + C.cl.hum.toFixed(2) + '(±0.6·±0.8 이상이면 조열·한랭·습·건조로 함께 봤어요).', '오행과 장부의 대응은 전통 명리의 일반 대응이며, 만세력 건강 지도(health-body.js)와 같은 기준이에요.']),
+      why: join(['오행 비율(월령 가중): ' + C.pct.map(function (v, e) { return EK[e] + ' ' + pc(v); }).join(' · ') + '. 32% 이상은 과해지기 쉬운 쪽, 8% 이하는 약해지기 쉬운 쪽으로 봤어요.', '원국 온도 ' + C.cl.temp.toFixed(2) + ' · 습도 ' + C.cl.hum.toFixed(2) + '(±0.6·±0.8 이상이면 조열·한랭·습·건조로 함께 봤어요).', '오행과 장부의 대응은 전통 명리의 일반 대응이에요.']),
     };
     return chapter('timeline_self_h1', core, { name: C.nm, healthTop: top });
   }
@@ -91,7 +91,7 @@
       risk: join([band === 'strong' ? '\'아직 괜찮다\'는 느낌이 가장 큰 함정이에요. 쉬어야 할 신호(잠이 얕아짐, 입맛 변화)를 일부러 확인하세요.' : band === 'weak' ? '남의 부탁과 일정을 다 받아 주면, 몸보다 마음이 먼저 지쳐요.' : '불규칙한 잠과 식사가 이어지면 작은 피로가 쌓여 길게 갈 수 있어요.', NOTE.timeline_self_h2]),
       reinforce: cst && PH_TXT[PHASE[cst]] ? '지금 10년 대운(' + C.M.gzName(du) + ')의 12운성은 ' + J.로(cst) + ', ' + PH_TXT[PHASE[cst]] + '. 원국의 리듬과 지금 대운의 리듬이 ' + (PHASE[cst] === PHASE[dst] ? '같은 쪽이라 익숙한 방식으로 쉬면 돼요.' : '달라, 예전과 같은 방식으로 쉬어도 회복이 덜 될 수 있어요. 쉬는 방법을 한 번 바꿔 보세요.') : '',
       practice: band === 'weak' ? '이번 주 일정표에 \'아무것도 안 하는 2시간\'을 먼저 적어 넣고 지켜 보세요.' : band === 'strong' ? '하루 일이 끝나면 오늘 몸 상태를 1~5점으로 적어 보고, 3점 이하가 이틀 이어지면 다음 날 일정을 줄이세요.' : '일어나는 시간과 자는 시간을 일주일만 같게 맞춰 보세요.',
-      why: join([help != null ? '나를 돕는 힘 ' + pc(help) + '(42% 미만 여림, 58% 초과 셈).' : '', dst ? '일지 12운성 ' + dst + (cst ? ' · 지금 대운 12운성 ' + cst : '') + '. 12운성은 기운의 생명주기 단계를 뜻하며 좋고 나쁨을 정하지 않아요.' : '', '강약과 12운성은 만세력 원국 탭·운세 흐름 탭과 같은 계산이에요.']),
+      why: join([help != null ? '나를 돕는 힘 ' + pc(help) + '(42% 미만 여림, 58% 초과 셈).' : '', dst ? '일지 12운성 ' + dst + (cst ? ' · 지금 대운 12운성 ' + cst : '') + '. 12운성은 기운의 생명주기 단계를 뜻하며 좋고 나쁨을 정하지 않아요.' : '', '']),
     };
     return chapter('timeline_self_h2', core, { name: C.nm });
   }
@@ -138,7 +138,7 @@
       risk: join([low.length ? mlist(low) + '에는 야근·과음·무리한 일정을 줄이고 잠을 먼저 챙기세요.' : '', NOTE.timeline_self_h4]),
       reinforce: top ? '올해는 ' + top.organ + ' 쪽에 맞는 습관을 하나 정해 한 해 동안 지켜 보세요. ' + YEAR_HABIT[top.el] : '올해는 특정 장부로 크게 쏠리는 신호가 뚜렷하지 않아요. ' + (C.yong != null ? '사주의 균형을 잡아 주는 ' + el(C.yong) + ' 쪽 습관을 한 해 동안 지켜 보세요. ' + YEAR_HABIT[C.yong] : '잠과 식사 시간을 고정하는 것만으로 충분해요.'),
       practice: low.length ? '달력에서 ' + low[0].m + '월에 \'몸 챙기는 주\'를 표시해 두고, 그 주에는 약속을 하나 덜 잡아 보세요.' : '이번 달에 몸 상태를 매주 한 번 적어 보세요.',
-      why: join([hs != null ? C.nowY + '년 건강 균형 지수 ' + Math.round(hs) + '(높을수록 여유) — 만세력 운세 흐름 탭의 건강 지수와 같은 계산이에요.' : '', mm.length ? '월별 지수: ' + mm.map(function (r) { return r.m + '월 ' + Math.round(r.s); }).join(' · ') + '.' : '', top ? '장부 쏠림은 만세력 건강 지도(health-body.js)의 1순위 항목이에요.' : '']),
+      why: join([hs != null ? C.nowY + '년 건강 균형 지수 ' + Math.round(hs) + '(높을수록 여유).' : '', mm.length ? '월별 지수: ' + mm.map(function (r) { return r.m + '월 ' + Math.round(r.s); }).join(' · ') + '.' : '', top ? '장부 쏠림 1순위 항목이에요.' : '']),
     };
     return chapter('timeline_self_h4', core, { name: C.nm });
   }
@@ -211,7 +211,7 @@
         '삼재는 전통 민속의 참고일 뿐, 10년 주의 지수 계산에는 들어가지 않아요.', NOTE.timeline_self_h6])),
       reinforce: '주의 지수가 높은 해에는 큰 이동·무리한 운동·위험한 작업을 한꺼번에 몰지 말고, 하나씩 나눠 잡으세요.' + (sjYears.length ? ' 삼재 3년은 큰일을 미루는 시기가 아니라 확인을 한 번 더 붙이는 시기예요. 계약서 다시 읽기, 정기 검진, 운전 전 컨디션 확인처럼 방어 습관 하나를 정해 3년 동안 이어 가면 충분해요.' : ''),
       practice: '달력의 ' + top[0].y + '년 첫 페이지에 \'안전 점검의 해\'라고 적어 두고, 그해 시작에 보험·차량·집 안 안전을 한 번 점검해 보세요.' + (sjYears.length ? ' ' + (sjYears[0].sj.stage === '들삼재' ? '삼재가 시작되는 ' + sjYears[0].y + '년' : '삼재가 이어지는 ' + sjYears[0].y + '년') + ' 입춘 무렵에는 보험 보장·차량 정비·중요 서류의 만기를 한 번에 확인해 두세요.' : ''),
-      why: join(['연도별 주의 지수: ' + rows0.map(function (r) { return r.y + '년 ' + Math.round(r.s) + '점' + (r.sj ? '(' + r.sj.stage + ')' : ''); }).join(' · ') + ' — 만세력 운세 흐름 탭의 사고수 지수와 같은 계산이에요(높을수록 조심).',
+      why: join(['연도별 주의 지수: ' + rows0.map(function (r) { return r.y + '년 ' + Math.round(r.s) + '점' + (r.sj ? '(' + r.sj.stage + ')' : ''); }).join(' · ') + ' (높을수록 조심).',
         '삼재는 띠(년지 ' + brNow + ') 기준 전통 민속 계산(getSamjae, 입춘 기준 연지)이에요.' + (cyc ? ' ' + cyc.group + ' → 삼재 년지 ' + cyc.years.map(function (q) { return q.br; }).join('·') + '.' : '') + ' 그해 달별 지수는 월운 사고수 지수와 같은 계산이에요.']),
     };
     return chapter('timeline_self_h6', core, { name: C.nm });

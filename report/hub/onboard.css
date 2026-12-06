@@ -394,7 +394,9 @@ body.obc-on #hub .ob-compact .ob-kick,body.obc-on #hub .ob-compact h1,body.obc-o
 #hub .ob-compact .obx{display:grid;gap:12px}
 #hub .obx .obx-sec{position:relative;padding:16px 16px 14px;border-radius:20px;border:1px solid rgba(214,62,40,.16);background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.012) 60%);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 10px 30px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 #hub .obx .obx-h{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-family:var(--f-sans);font-size:.92rem;font-weight:600;letter-spacing:.02em;color:#E9E4D8}
-#hub .obx .obx-h b{display:inline-grid;place-items:center;min-width:30px;height:22px;padding:0 6px;border-radius:999px;font:700 .68rem/1 var(--f-sans);letter-spacing:.08em;color:#FFF4EE;background:linear-gradient(135deg,#E8553B,#B3261A)}
+/* 번호 배지(2026-12-07): 오른쪽을 가리키는 깃발 — 먹선 테두리 + 붉은 칠(손으로 그린 듯 살짝 어긋난 꼭짓점) */
+#hub .obx .obx-h b{position:relative;isolation:isolate;display:inline-grid;place-items:center;min-width:46px;height:28px;padding:0 15px 0 8px;font:900 .76rem/1 var(--f-sans);letter-spacing:.06em;color:#140806;background:#0b0b0b;clip-path:polygon(1% 4%,70% 0,100% 52%,72% 100%,0 96%);filter:drop-shadow(0 1px 0 rgba(255,255,255,.08))}
+#hub .obx .obx-h b::before{content:"";position:absolute;inset:2.5px 3.5px 2.5px 2.5px;z-index:-1;background:#C40000;clip-path:polygon(2% 3%,69% 2%,99% 51%,71% 98%,1% 97%)}
 #hub .obx .f{margin:0 0 10px !important}#hub .obx .obx-sec>.f:last-child,#hub .obx .obx-sec>.chk:last-child{margin-bottom:0 !important}
 #hub .obx .row3>span:first-child,#hub .obx .row2>span:first-child,#hub .obx .seg>span:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* 성별: 큰 카드 + 女·男 글자 */
@@ -443,3 +445,24 @@ body.obc-on #hub .ob-compact .ob-kick,body.obc-on #hub .ob-compact h1,body.obc-o
 #hub .ob-compact .obx-go.ghost{background:rgba(214,62,40,.1);color:#FFB4A2;border:1px solid rgba(214,62,40,.45);box-shadow:none}
 @media (max-width:420px){#hub .obx .obx-sec{padding:14px 12px 12px;border-radius:18px}#hub .obx .row3{grid-template-columns:1.35fr 1fr 1fr;gap:6px}#hub .obx select,#hub .obx input[type=number]{font-size:16px;padding-left:11px !important;padding-right:24px !important;background-position:right 9px center}#hub .obx input[type=number]{padding-right:30px !important}#hub .obx .ob-gender button::before{font-size:2.4rem;right:6px;bottom:-8px}}
 @media (prefers-reduced-motion:reduce){#hub .obx *,#hub .ob-compact .obx-go{transition:none}}
+
+/* 12간지 시(時)로 고르기(2026-12-07): 4칸 판, 한자·이름·실제 시계 범위. 고른 칸은 양력/음력 선택과 같은 붉은색 */
+#hub .ob-form .ob-tby{margin-bottom:10px}
+#hub .ob-br{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:2px 0 8px}
+#hub .ob-br[hidden]{display:none}
+#hub .ob-br-b{display:grid;justify-items:center;gap:2px;padding:9px 4px 8px;border-radius:12px;border:1px solid rgba(236,231,219,.1);background:rgba(8,10,17,.6);color:#CFC9BC;cursor:pointer;font-family:var(--f-sans);transition:background .2s,border-color .2s}
+#hub .ob-br-b b{font:600 1.25rem/1 var(--f-serif,serif);color:#E9E4D8}
+#hub .ob-br-b span{font-size:.8rem;font-weight:700;line-height:1.2;text-align:center}
+#hub .ob-br-b span em{display:block;font-style:normal;font-size:.66rem;font-weight:600;color:#9F9A8E}
+#hub .ob-br-b small{font-size:.72rem;color:#9F9A8E;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+#hub .ob-br-b:hover{border-color:rgba(232,85,59,.5)}
+#hub .ob-br-b.on{background:linear-gradient(135deg,#E8553B,#B3261A);border-color:transparent;box-shadow:0 4px 14px rgba(214,62,40,.25)}
+#hub .ob-br-b.on b,#hub .ob-br-b.on span,#hub .ob-br-b.on span em,#hub .ob-br-b.on small{color:#FFF4EE}
+#hub .ob-br-b:disabled{opacity:.4;cursor:not-allowed}
+#hub .ob-br-b:focus-visible{outline:2px solid #E8553B;outline-offset:2px}
+#hub .ob-br-note{grid-column:1/-1;margin:4px 2px 0;font-size:.74rem;line-height:1.55;color:#9F9A8E}
+#hub .ob-br-note b{color:#CFC9BC}
+#hub .ob-br-now{margin:2px 2px 8px;font-size:.82rem;line-height:1.5;color:#CFC9BC}
+#hub .ob-br-now b{color:#FF8F84}
+@media (max-width:420px){#hub .ob-br{grid-template-columns:repeat(3,1fr)}}
+#hub .ob-form #fClock[hidden],#hub .obx #fClock[hidden],#hub .ob-br-now[hidden]{display:none !important}

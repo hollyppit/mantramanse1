@@ -295,15 +295,15 @@
         var big = yl.filter(function (x) { return x.money && x.s > 10 && x.fit > -12; }).sort(function (a, b) { return b.s - a.s; }).slice(0, 3).sort(function (a, b) { return a.y - b.y; });
         // 2026-12-06 순위 상위 세 해 가운데 그래프 등급이 '조심'인 해는 기회의 해로 꼽지 않는다(그래프 등급과 같은 함수)
         var yk = car ? 'career' : 'wealth', shY = shared(M, ch, now, yk, 'year'); if (shY) big = shY.slice(0, 3).filter(function (r) { return gradeK(yk, r.v) !== 'care'; }).map(function (r) { var f0 = yl.filter(function (x) { return x.y === r.y; })[0]; return { y: r.y, gz: r.gz, fit: f0 ? f0.fit : 0 }; }).sort(function (a, b) { return a.y - b.y; });
-        if (car && spec.senior) out.push(big.length ? josa('앞으로 10년 중 새 역할을 맡거나 활동을 넓히기 좋은 해는 ' + big.map(function (x) { return x.y + '년'; }).join(' · '), '이에요/예요') + '. 이 해에 맞춰 배움이나 모임 자리를 미리 알아 두세요.' : '앞으로 10년 안에는 활동의 판이 크게 바뀌는 해가 뚜렷하지 않아요. 해마다 한 가지씩 꾸준히 이어 가는 쪽이 맞아요.');
-        else if (car) out.push(big.length ? josa('앞으로 10년 중 일에서 한 단계 올라설 기회가 커지는 해는 ' + big.map(function (x) { return x.y + '년'; }).join(' · '), '이에요/예요') + '. 이 해에 맞춰 자격·이력·포트폴리오를 미리 준비해 두세요.' : '앞으로 10년 안에는 일의 자리가 크게 바뀌는 해가 뚜렷하지 않아요. 한 번의 도약보다 해마다 한 칸씩 쌓는 전략이 맞는 10년이에요.');
+        if (car && spec.senior) out.push(big.length ? josa('일 흐름 순위로 보면 앞으로 10년 중 새 역할을 맡거나 활동을 넓히기 좋은 해는 ' + big.map(function (x) { return x.y + '년'; }).join(' · '), '이에요/예요') + '. 이 해에 맞춰 배움이나 모임 자리를 미리 알아 두세요.' : '앞으로 10년 안에는 활동의 판이 크게 바뀌는 해가 뚜렷하지 않아요. 해마다 한 가지씩 꾸준히 이어 가는 쪽이 맞아요.');
+        else if (car) out.push(big.length ? josa('일 흐름 순위로 보면 앞으로 10년 중 일에서 한 단계 올라설 기회가 커지는 해는 ' + big.map(function (x) { return x.y + '년'; }).join(' · '), '이에요/예요') + '. 이 해에 맞춰 자격·이력·포트폴리오를 미리 준비해 두세요.' : '앞으로 10년 안에는 일의 자리가 크게 바뀌는 해가 뚜렷하지 않아요. 한 번의 도약보다 해마다 한 칸씩 쌓는 전략이 맞는 10년이에요.');
         else if (shY && big.length) out.push('위 순위의 ' + (big.length === 3 ? '세 해' : big.length === 2 ? '두 해' : '1위 해') + '(' + big.map(function (x) { return x.y; }).join('·') + '년)에는 거래와 계약을 미루지 마세요. 큰돈이 움직일 문이 열리는 때예요.');
         else out.push(big.length ? josa('앞으로 10년 중 큰돈과 만날 기회가 커지는 해는 ' + big.map(function (x) { return x.y + '년'; }).join(' · '), '이에요/예요') + '. 이 해에는 거래와 계약을 미루지 마세요.' : '앞으로 10년 안에는 돈의 기운이 크게 몰리는 해가 뚜렷하지 않아요. 큰 한 방보다 꾸준히 쌓는 쪽이 맞는 10년이에요.');
         // 가장 무거운 해: 순위가 있으면 같은 순위의 가장 낮은 해(등급 '조심', 상위 4위 밖), 없으면 전체 흐름 점수
         var yw = null;
         if (shY) { var ywr = shY.slice().reverse().filter(function (r) { return rankPos(shY, r.y) >= 4 && gradeK(yk, r.v) === 'care'; })[0]; if (ywr) yw = { y: ywr.y, fit: -99 }; }
         else yw = yl.slice().sort(function (a, b) { return a.fit - b.fit; })[0];
-        if (yw && yw.fit < -15 && !big.some(function (x) { return x.y === yw.y; })) out.push(josa(yw.y + '년', '은/는') + (car && spec.senior ? ' 흐름이 가장 무거운 해라, 새 일을 벌이기보다 건강과 생활 리듬을 지키는 데 쓰세요.' : car ? ' 일의 흐름이 가장 무거운 해라, 이직·독립 같은 큰 결정보다 지금 자리를 다지는 데 쓰세요.' : ' 재물 흐름이 가장 낮은 해라, 큰돈이 걸린 결정은 피하는 편이 좋아요.'));
+        if (yw && yw.fit < -15 && !big.some(function (x) { return x.y === yw.y; })) out.push((shY ? '일 흐름 순위로 보면 ' : '') + josa(yw.y + '년', '은/는') + (car && spec.senior ? ' 흐름이 가장 무거운 해라, 새 일을 벌이기보다 건강과 생활 리듬을 지키는 데 쓰세요.' : car ? ' 일의 흐름이 가장 무거운 해라, 이직·독립 같은 큰 결정보다 지금 자리를 다지는 데 쓰세요.' : ' 재물 흐름이 가장 낮은 해라, 큰돈이 걸린 결정은 피하는 편이 좋아요.'));
       } catch (e) { }
     }
     // 이직·독립(career_08): 앞으로 10년 중 일터 자리(월지)를 흔드는 해·자리 기운이 들어오는 해(이직) / 독립의 기운이 실리는 해, 가장 무거운 해는 버티기
@@ -316,7 +316,7 @@
         });
         var mv2 = vrows.filter(function (x) { return x.why; }).sort(function (a, b) { return b.s - a.s; }).slice(0, 3).sort(function (a, b) { return a.y - b.y; });
         if (spec.senior) out.push(mv2.length ? yearList('앞으로 10년 중 일의 형태가 바뀌기 쉬운 해는 ', mv2) : '앞으로 10년 안에는 하던 일을 크게 흔드는 해가 뚜렷하지 않아요. 일을 줄이거나 넘기는 때는 스스로 정한 기준으로 고르세요.');
-        else out.push(mv2.length ? yearList('앞으로 10년 중 이직·자리 이동이 움직이기 쉬운 해는 ', mv2) : '앞으로 10년 안에는 일터를 크게 흔드는 해가 뚜렷하지 않아요. 떠밀려 옮길 일이 적은 만큼, 옮길지는 스스로 정한 기준으로 판단하세요.');
+        else out.push(mv2.length ? yearList('앞으로 10년 중 일터 자리에 움직임이 생기기 쉬운 해(좋고 나쁨과 별개로 자리 신호가 강한 해)는 ', mv2) : '앞으로 10년 안에는 일터를 크게 흔드는 해가 뚜렷하지 않아요. 떠밀려 옮길 일이 적은 만큼, 옮길지는 스스로 정한 기준으로 판단하세요.');
         var shCar = shared(M, ch, now, 'career', 'year'), lowCar = function (y) { if (!shCar) return false; for (var q = 0; q < shCar.length; q++) if (shCar[q].y === y) return q >= 7; return false; };   // 커리어 그래프 하위(8~10위) 해는 "시험해 보기 좋은 해"에서 뺀다(2026-11-26)
         // 2026-12-06 같은 해를 '좋은 해'와 '가장 무거운 해'로 세 번 부르지 않게: 무거운 해 문장은 한 번만, 일 흐름 순위 상위(1~4위)인 해는 '순위는 높지만 전체 흐름은 무거운 해'로 합친다
         var topCar = function (y) { var k = rankPos(shCar, y); return k >= 0 && k < 4; };
@@ -325,7 +325,7 @@
         if (hvRest.length) out.push((hvTop.length ? '' : '다만 ') + josa(hvRest.join('·'), '은/는') + ' 전체 흐름이 무거운 해라, 움직일 일이 생겨도 조건을 확인한 뒤 천천히 정하세요.');
         var ind = vrows.filter(function (x) { return x.indep && !lowCar(x.y) &&!mv2.some(function (m) { return m.y === x.y; }); }).sort(function (a, b) { return b.fit - a.fit; }).slice(0, 2).sort(function (a, b) { return a.y - b.y; });
         if (ind.length) out.push((spec.senior ? '새 활동을 시험해 보기 좋은 해는 ' : '독립이나 내 일을 시험해 보기 좋은 해는 ') + ind.map(function (x) { return x.y + '년'; }).join('·') + (spec.senior ? '이에요. 큰돈 없이 작게 먼저 해 보세요.' : '이에요. 회사를 다니며 작게 먼저 해 보세요.'));
-        var vw = vrows.slice().sort(function (a, b) { return a.fit - b.fit; })[0]; if (vw && vw.fit < -15 && !topCar(vw.y) && !mv2.some(function (m) { return m.y === vw.y; })) out.push(josa(vw.y + '년', '은/는') + (spec.senior ? ' 흐름이 가장 무거운 해라, 이 해에는 일을 늘리거나 목돈을 넣는 결정을 피하세요.' : ' 흐름이 가장 무거운 해라, 이 해의 이직이나 퇴사는 다음 자리를 확정한 뒤에만 하세요.'));
+        /* 2026-12-07 커리어 ④: 가장 무거운 해는 12장과 같은 함수 — 일 흐름 순위 5위 밖 '조심' 해 중 가장 낮은 해(없으면 전체 흐름) */ var vw = null; if (shCar) { var vwr = shCar.slice().reverse().filter(function (r) { return rankPos(shCar, r.y) >= 4 && gradeK('career', r.v) === 'care'; })[0]; if (vwr) vw = { y: vwr.y, fit: -99 }; } else vw = vrows.slice().sort(function (a, b) { return a.fit - b.fit; })[0]; if (vw && vw.fit < -15 && !topCar(vw.y) && !mv2.some(function (m) { return m.y === vw.y; })) out.push((shCar ? '일 흐름 순위로 보면 ' : '') + josa(vw.y + '년', '은/는') + (spec.senior ? ' 흐름이 가장 무거운 해라, 이 해에는 일을 늘리거나 목돈을 넣는 결정을 피하세요.' : ' 흐름이 가장 무거운 해라, 이 해의 이직이나 퇴사는 다음 자리를 확정한 뒤에만 하세요.'));
       } catch (e) { }
     }
     if (spec.decades) {
@@ -503,7 +503,7 @@
     try {
       var G = ch.weights.groups, GK5 = ['비겁', '식상', '재성', '관성', '인성'], ELK = ['목', '화', '토', '금', '수'], z = ch.strength && ch.strength.zone || '', band = /강|왕/.test(z) ? '신강' : /약/.test(z) ? '신약' : '중화';
       var order = GK5.slice().sort(function (a, b) { return Math.round((G[GK5.indexOf(b)] || 0) * 10) - Math.round((G[GK5.indexOf(a)] || 0) * 10); });
-      var L = FB.vsLean({ strength: { band: band }, dominantGroup: order[0], weakestGroup: order[4], dayMaster: { el: ELK[root.Manse ? root.Manse.stemEl(ch.pillars.day.s) : 0] } }, set);
+      var L = FB.vsLean({ strength: { band: band }, dominantGroup: order[0], weakestGroup: order[4], dayMaster: { el: ELK[root.Manse ? root.Manse.stemEl(ch.pillars.day.s) : 0] } }, set, ch);
       LEAN_HEDGE = '저울로는 ' + josa(L.v.a, '과/와') + ' ' + josa(L.v.b, '이/가') + ' 거의 반반이라, 그중 조금 더 가까운 쪽으로 읽으면 이래요.';
       LEAN_HEDGE2 = '저울로는 ' + josa(L.v.a, '과/와') + ' ' + josa(L.v.b, '이/가') + ' 거의 반반이라 두 모습이 함께 보여요. 그중 한쪽 모습을 먼저 짚으면 이래요.';
       LEAN_HEDGE3 = L.side ? '저울로는 ' + josa(L.side === 'a' ? L.v.a : L.v.b, '이/가') + ' 조금 더 크지만, 다른 쪽 모습도 함께 있어서 그 부분을 짚으면 이래요.' : '';

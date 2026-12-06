@@ -42,20 +42,32 @@
     invest: { title: '안정 저축형과 공격 투자형 사이, 내 저울', a: '안정 저축형', b: '공격 투자형', A: [['t:인성', 10], ['t:관성', 10], ['b:신약', 10], ['e:토', 5], ['e:금', 4]], B: [['t:재성', 12], ['t:비겁', 8], ['t:식상', 6], ['b:신강', 10], ['e:화', 4], ['e:수', 4]], mix: { a: '저축이 기본이되, 여윳돈의 일부만 정해 두고 경험 삼아 투자해 보세요.', b: '투자 비율 상한선을 먼저 정하고, 손절 기준을 글로 적어 두세요.', c: '저축과 투자의 비율을 미리 정해 두고, 그 선을 넘지 않게만 지키세요.' } }
   };
   // 저울 기울기: 같은 장의 다른 문단(premium-depth 내면의 구조)도 이 값으로 문장을 고른다(2026-12-05 — 그림 82:18 인데 본문 '비슷하게 맞서' 같은 엇갈림 방지)
-  function vsLean(sd, set) {
+  /* 2026-12-07 커리어 전수 검토 ⑤: 직장형↔사업형·월급형↔사업형 저울은 같은 장 '업무 환경(조직 중심/독립 중심)'과 같은 값(wealth-career envAxes org, 없으면 엔진 workStyle.independence)으로 기울인다
+     — 저울 '사업형 64'인데 업무 환경 '뚜렷하게 조직 중심'이던 엇갈림 방지. 신호 칸(A·B)은 그대로 보여 준다 */
+  var ORG_C = typeof WeakMap === 'function' ? new WeakMap() : null;
+  function orgOf(ch) {
+    if (!ch || typeof ch !== 'object') return null; if (ORG_C && ORG_C.has(ch)) return ORG_C.get(ch);
+    var M = root.Manse, W = root.MantraWealthCareer, o = null;
+    try { if (W && W.build && M) { var ax = (W.build(M, ch).s2 || {}).axes || []; ax.forEach(function (a) { if (a.id === 'org' && Number.isFinite(a.v)) o = { v: a.v, verdict: a.verdict }; }); } } catch (e) { o = null; }
+    if (!o) try { var ws = M && M.careerProfile ? M.careerProfile(ch).workStyle : null; if (ws && ws.independence && Number.isFinite(ws.independence.value)) { var vv = 100 - ws.independence.value; o = { v: vv, verdict: vv >= 62 ? 'org' : vv <= 38 ? 'ind' : 'mix' }; } } catch (e) { o = null; }
+    if (ORG_C && o) ORG_C.set(ch, o); return o;
+  }
+  function vsLean(sd, set, ch) {
     var v = VS[set] || VS.job, f = feats(sd || {}), A = v.A.filter(function (x) { return f[x[0]]; }), B = v.B.filter(function (x) { return f[x[0]]; });
     var sa = A.reduce(function (s, x) { return s + x[1]; }, 0), sb = B.reduce(function (s, x) { return s + x[1]; }, 0), pos = Math.max(12, Math.min(88, Math.round(50 + (sb - sa) * 1.4)));
-    return { v: v, A: A, B: B, pos: pos, side: pos > 55 ? 'b' : pos < 45 ? 'a' : '' };
+    var og = (set === 'job' || set === 'salary') ? orgOf(ch || (sd && sd.__ch)) : null;
+    if (og) { pos = Math.max(12, Math.min(88, Math.round(100 - og.v))); if (og.verdict === 'mix') pos = Math.max(46, Math.min(54, pos)); else if (og.verdict === 'org') pos = Math.min(pos, 40); else if (og.verdict === 'ind') pos = Math.max(pos, 60); }
+    return { v: v, A: A, B: B, pos: pos, side: pos > 55 ? 'b' : pos < 45 ? 'a' : '', org: og };
   }
   FB.vsLean = vsLean;
   FB.add('fx:vs', function (H, part) {
-    var L = vsLean(H.sd, part.set), v = L.v, A = L.A, B = L.B, pos = L.pos;
+    var L = vsLean(H.sd, part.set, H.ch), v = L.v, A = L.A, B = L.B, pos = L.pos;
     var side = L.side, lean = (side ? (side === 'a' ? v.a : v.b) + ' 쪽으로 기울어요' : '두 쪽이 거의 반반이에요') + ' · ' + v.a + ' ' + (100 - pos) + ' : ' + pos + ' ' + v.b;
     var list = function (arr) { return arr.length ? arr.map(function (x) { return '<li>' + esc(KEY_TXT(x[0])) + '</li>'; }).join('') : '<li>뚜렷한 신호 없음</li>'; };
     return '<section class="dp-embed dp fx">' + head('命簿 · 저울', v.title, who(H) + '의 사주 신호를 양쪽 접시에 올려 봤어요.') +
       '<div class="fx-scale"><div class="fx-scale-l"><b>' + esc(v.a) + '</b><span>' + esc(v.b) + '</span></div><div class="fx-bar"><i style="left:' + pos + '%"></i></div><p class="fx-lean">' + esc(lean) + '</p></div>' +
       '<div class="fx-two"><div class="fx-side fx-best"><p class="fx-sk">' + esc(v.a + ' 쪽 신호') + '</p><ul class="fx-ul">' + list(A) + '</ul></div><div class="fx-side fx-worst"><p class="fx-sk">' + esc(v.b + ' 쪽 신호') + '</p><ul class="fx-ul">' + list(B) + '</ul></div></div>' +
-      '<p class="fx-rx-f">' + esc('섞어 쓰는 법 — ' + (side === 'b' ? v.mix.b : side === 'a' ? v.mix.a : (v.mix.c || v.mix.a))) + '</p></section>';
+      (L.org ? '<p class="fx-sk">' + esc('기울기는 조직 쪽 기운과 독립 쪽 기운의 크기로 매겼어요. 위 신호 칸은 참고로 보여 드려요.') + '</p>' : '') + '<p class="fx-rx-f">' + esc('섞어 쓰는 법 — ' + (side === 'b' ? v.mix.b : side === 'a' ? v.mix.a : (v.mix.c || v.mix.a))) + '</p></section>';
   });
 
   /* ── 인물·재능 카드 ── */
@@ -128,6 +140,13 @@
   /* ── 맞는 업종 · 안 맞는 업종 ── */
   var FIT = { 목: ['교육·강의', '출판·콘텐츠', '디자인·패션', '의료·복지'], 화: ['방송·미디어', '마케팅·홍보', '요식·뷰티', '공연·이벤트'], 토: ['부동산·건설', '공공기관', '금융·보험', '농식품·유통'], 금: ['법률·감사', '제조·기계', 'IT 엔지니어링', '군·경·보안'], 수: ['무역·물류', '연구·분석', '여행·서비스', '상담·심리'] };
   FB.add('fx:fit', function (H) {
+    // 2026-12-07 커리어 판정 단일 출처: 직업 추천(/job-weapon.js)의 판·상신 방식이 合, 득이 안 되는 방식이 逆(01장 직업 TOP·업종 순위와 같은 판정)
+    var JW = root.MantraJobWeapon, F = JW && JW.careerFrame && H.M && H.ch ? JW.careerFrame(H.M, H.ch) : null;
+    if (F && F.top.length >= 2) {
+      var wn = F.pickWays.map(function (p) { return p.name; }), badN = F.bad ? F.bad.name : '', bj = F.badJobs.slice(0, 4);
+      var side = function (good) { var list = good ? F.top.slice(0, 4) : bj; return '<div class="fx-side fx-' + (good ? 'best' : 'worst') + '"><p class="fx-sk">' + (good ? '合 · 잘 맞는 일' : '逆 · 힘이 드는 일') + '</p><h4>' + esc(good ? '‘' + wn.join('’·‘') + '’ 쪽 일' : '‘' + badN + '’ 쪽 일') + '</h4><ul class="fx-ul">' + list.map(function (j) { return '<li>' + esc(j) + '</li>'; }).join('') + '</ul><p class="fx-note">' + esc(good ? '내 사주에서 일하는 방식의 중심이 되는 쪽이라 오래 해도 힘이 붙는 일이에요.' : '이 사주에 득이 되지 않는 방식을 매일 쓰게 되는 일이라, 하더라도 역할을 바꾸거나 나눠 맡을 때 덜 지쳐요.') + '</p></div>'; };
+      return '<section class="dp-embed dp fx">' + head('命簿 · 업종 대장', '맞는 일과 힘이 드는 일', '일의 이름보다 그 일을 어떤 방식으로 하느냐가 중요해요. ‘나에게 맞는 직업 TOP’과 같은 판정이에요.') + '<div class="fx-two">' + side(true) + (F.bad && bj.length ? side(false) : '') + '</div></section>';
+    }
     var b = FB.base(H), col = function (good) { var el = good ? b.yong : b.gi; return '<div class="fx-side fx-' + (good ? 'best' : 'worst') + '"><p class="fx-sk">' + (good ? '合 · 잘 맞는 업종' : '逆 · 힘이 드는 업종') + '</p><h4>' + esc(el + '(' + EL_HJ[el] + ') 기운의 일') + '</h4><ul class="fx-ul">' + (FIT[el] || []).map(function (j) { return '<li>' + esc(j) + '</li>'; }).join('') + '</ul><p class="fx-note">' + esc(good ? '내 사주가 가장 필요로 하는 기운을 매일 쓰게 되는 일이에요.' : '이미 많거나 버거운 기운을 더 쓰게 되는 일이라 오래 하면 지치기 쉬워요.') + '</p></div>'; };
     return '<section class="dp-embed dp fx">' + head('命簿 · 업종 대장', '맞는 업종과 힘이 드는 업종', '업종 이름보다 그 일이 어떤 기운을 쓰는지가 중요해요. 힘이 드는 업종이라도 맡는 역할을 바꾸면 덜 지쳐요.') + '<div class="fx-two">' + col(true) + col(false) + '</div></section>';
   });

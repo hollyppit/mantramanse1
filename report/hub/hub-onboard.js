@@ -313,6 +313,32 @@
       var save = function () { lset(DRAFT, { v: 1, step: step, d: d }); };
       function summary() { return '<dl class="ob-sum">' + [['이름', d.name ? esc(d.name) : '입력 안 함', 'name'], ['생년월일', dateText(), 'date'], ['태어난 시각', d.hourUnknown || d.hour === '' ? '모름' : d.hour + '시 ' + (+d.minute || 0) + '분', 'time'], ['태어난 곳', esc(O.placeLabel(d)), 'place'], ['성별', d.gender === 'M' ? '남' : d.gender === 'F' ? '여' : '-', 'gender']].map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd><button type="button" class="lnk" data-jump="' + r[2] + '">수정</button></div>'; }).join('') + '</dl>'; }
       function dateText() { return d.year ? d.year + '년 ' + d.month + '월 ' + d.day + '일 · ' + (d.calendar === 'lunar' ? '음력' + (d.leap ? ' 윤달' : '') : '양력') : '-'; }
+      // ── 12간지 시(時)로 고르기(2026-12-07): 시(時)마다 실제 시계 시각을 보여 준다.
+      //   사주 계산은 시계 시각을 경도(기본 평균태양시)·서머타임으로 보정한 뒤 2시간씩 나누므로, 그날·그 지역의 보정 폭(brShift, 분)을
+      //   계산 엔진에 정오 시각으로 물어 시(時)의 시계 범위를 거꾸로 구한다. 고르면 그 범위의 가운데 시각이 입력된다.
+      var timeBy = 'clock', brShift = null, BR = [['자', '子', '쥐'], ['축', '丑', '소'], ['인', '寅', '범'], ['묘', '卯', '토끼'], ['진', '辰', '용'], ['사', '巳', '뱀'], ['오', '午', '말'], ['미', '未', '양'], ['신', '申', '원숭이'], ['유', '酉', '닭'], ['술', '戌', '개'], ['해', '亥', '돼지']];
+      var hm = function (m) { m = ((m % 1440) + 1440) % 1440; return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + m % 60).slice(-2); };
+      function brShiftOf(M) {   // 시계 → 계산 시각 차이(분). 날짜가 없거나 계산이 안 되면 null(서울 평균태양시 -32분으로 보여 줌)
+        try {
+          if (!M || !d.year || !d.month || !d.day) return null;
+          var p = O.toProfile(Object.assign({}, d, { hour: 12, minute: 0, hourUnknown: false }), O.placeOf(d)), ch = M.compute(P.toInput(p));
+          var t = new Date(ch.localSolarMs), s = t.getUTCHours() * 60 + t.getUTCMinutes() - 720;
+          return s > 720 ? s - 1440 : s < -720 ? s + 1440 : s;
+        } catch (e) { return null; }
+      }
+      function brSegs() {   // 그날 시계 0:00~23:59 안의 시(時) 구간. 자시는 자정 앞(밤)·뒤(새벽)로 나뉜다
+        var sh = brShift == null ? -32 : brShift, out = [];
+        for (var b = 0; b < 12; b++) {
+          var st = ((b * 120 - 60 - sh) % 1440 + 1440) % 1440, en = st + 120;
+          if (en <= 1440) out.push({ b: b, s: st, e: en });
+          else if (b === 0) { out.push({ b: 0, s: 0, e: en - 1440, part: '자정 뒤' }); out.push({ b: 0, s: st, e: 1440, part: '자정 앞' }); }
+          else out.push({ b: b, s: st, e: 1440 });
+        }
+        return out.sort(function (a, z) { return a.s - z.s; });
+      }
+      function brAt(h, m) { if (h === '' || h == null) return null; var cm = +h * 60 + (+m || 0); return brSegs().filter(function (g) { return cm >= g.s && cm < g.e; })[0] || null; }
+      var brName = function (g) { return BR[g.b][0] + '시(' + BR[g.b][1] + '時)' + (g.part ? ' · ' + g.part : ''); };
+      var brRange = function (g) { return hm(g.s) + '~' + hm(g.e - 1); };
       var opt = function (a, b, sel, suf, ph, desc) { var h = '<option value="">' + ph + '</option>', i; if (desc) for (i = b; i >= a; i--) h += '<option value="' + i + '"' + (String(sel) === String(i) ? ' selected' : '') + '>' + i + suf + '</option>'; else for (i = a; i <= b; i++) h += '<option value="' + i + '"' + (String(sel) === String(i) ? ' selected' : '') + '>' + i + suf + '</option>'; return h; };
 
       function fieldHtml(s) {
@@ -325,8 +351,11 @@
             '<label class="chk ob-leap" id="fLeapW"' + (leapAsk(d) ? '' : ' hidden') + '><input type="checkbox" id="fLeap"' + (d.leap ? ' checked' : '') + '><i id="fLeapT">' + esc(leapText(d)) + '</i></label>' +
             '<label class="f"><span>빠른 입력 (예: 19900315)</span><input type="text" id="fQuick" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="숫자 8자리"></label>';
         }
-        if (s.field === 'time') return '<div class="f row2"><span>태어난 시각</span><select id="fH" aria-label="시"' + (d.hourUnknown ? ' disabled' : '') + '>' + opt(0, 23, d.hour, '시', '시') + '</select><span class="ob-min"><input type="number" id="fMin" min="0" max="59" inputmode="numeric" placeholder="분" aria-label="분" value="' + esc(d.minute) + '"' + (d.hourUnknown ? ' disabled' : '') + '><em aria-hidden="true">분</em></span></div>' +
-          '<label class="chk"><input type="checkbox" id="fUnk"' + (d.hourUnknown ? ' checked' : '') + '><i>시각을 몰라요</i></label>';
+        if (s.field === 'time') { var tb = timeBy === 'branch'; return '<div class="f seg ob-tby" role="radiogroup" aria-label="시각 입력 방식"><span>입력 방식</span><label><input type="radio" name="tby" value="clock"' + (tb ? '' : ' checked') + (d.hourUnknown ? ' disabled' : '') + '><i>시각으로</i></label><label><input type="radio" name="tby" value="branch"' + (tb ? ' checked' : '') + (d.hourUnknown ? ' disabled' : '') + '><i>12간지 시(時)로</i></label></div>' +
+          '<div class="f row2" id="fClock"' + (tb ? ' hidden' : '') + '><span>태어난 시각</span><select id="fH" aria-label="시"' + (d.hourUnknown ? ' disabled' : '') + '>' + opt(0, 23, d.hour, '시', '시') + '</select><span class="ob-min"><input type="number" id="fMin" min="0" max="59" inputmode="numeric" placeholder="분" aria-label="분" value="' + esc(d.minute) + '"' + (d.hourUnknown ? ' disabled' : '') + '><em aria-hidden="true">분</em></span></div>' +
+          '<div class="ob-br" id="fBranch" role="radiogroup" aria-label="12간지 시"' + (tb ? '' : ' hidden') + '></div>' +
+          '<p class="ob-br-now" id="fBrNow" aria-live="polite"></p>' +
+          '<label class="chk"><input type="checkbox" id="fUnk"' + (d.hourUnknown ? ' checked' : '') + '><i>시각을 몰라요</i></label>'; }
         if (s.field === 'place') return '<div class="f seg" role="radiogroup" aria-label="출생 국가"><span>국가</span><label><input type="radio" name="cty" value="KR"' + (d.country === 'KR' ? ' checked' : '') + '><i>대한민국</i></label><label><input type="radio" name="cty" value="OT"' + (d.country === 'KR' ? '' : ' checked') + '><i>해외·기타</i></label></div>' +
           '<div id="fPlaceKR"' + (d.country === 'KR' ? '' : ' hidden') + '><label class="f"><span>지역 검색</span><input type="text" id="fPS" autocomplete="off" placeholder="예: 부산"></label><div class="ob-places" id="fPL" role="listbox" aria-label="지역">' + placeChips('') + '</div></div>' +
           '<div id="fPlaceOT"' + (d.country === 'KR' ? ' hidden' : '') + '><label class="f"><span>도시·나라 검색</span><input type="text" id="fWS" autocomplete="off" placeholder="예: 뉴욕, 도쿄, 미국"></label><div class="ob-places ob-world" id="fWL" role="listbox" aria-label="해외 도시">' + worldChips('') + '</div><p class="note">' + esc(O.WORLD_NOTE) + '</p></div>' +
@@ -379,7 +408,7 @@
         var el=paint('<div class="ob-compact"><p class="ob-kick">MANTRA · 운명의 기록</p>'+head+'<div id="obForm" class="ob-form obx">'+sec('01','성별',fieldHtml({field:'gender'}))+sec('02','생년월일',fieldHtml({field:'date'}))+sec('03','태어난 시각',fieldHtml({field:'time'}))+'<details class="obx-more" open><summary>이름 · 출생지역 · 추가 설정</summary>'+fieldHtml({field:'name'})+fieldHtml({field:'place'})+O.adjustmentFields(d)+'</details></div><p class="obx-pv" id="obxPv" aria-live="polite"></p><p id="obMsg" class="msg err" role="alert"></p><button id="obBack" hidden></button><button type="button" class="btn obx-go'+(editing?' ghost':'')+'" id="obOk">'+(editing?'수정한 정보로 보기':'내 사주 보기')+'</button><p class="note ob-priv">출생정보는 이 기기에만 저장돼요. 기본 출생지역은 서울이며, 추가 설정에서 변경할 수 있어요.</p></div>','ob-compact-page');
         compactVideo();
         // 입력 요약 줄: 고른 값이 바로 한 줄로 보인다(남 · 1992년 6월 23일 양력 · 01:45)
-        var pv=function(){var p=el.querySelector('#obxPv');if(!p)return;var g=d.gender==='M'?'남':d.gender==='F'?'여':'',dt=d.year&&d.month&&d.day?d.year+'년 '+d.month+'월 '+d.day+'일 '+(d.calendar==='lunar'?'음력'+(d.leap?'(윤달)':''):'양력'):'',tm=d.hourUnknown?'시각 모름':d.hour!==''&&d.hour!=null?('0'+d.hour).slice(-2)+':'+('0'+(+d.minute||0)).slice(-2):'';var parts=[g,dt,tm].filter(Boolean);p.innerHTML=parts.length?'<span>입력한 정보</span>'+parts.map(function(x){return '<b>'+esc(x)+'</b>';}).join('<i>·</i>'):'';p.hidden=!parts.length;};
+        var pv=function(){var p=el.querySelector('#obxPv');if(!p)return;var g=d.gender==='M'?'남':d.gender==='F'?'여':'',dt=d.year&&d.month&&d.day?d.year+'년 '+d.month+'월 '+d.day+'일 '+(d.calendar==='lunar'?'음력'+(d.leap?'(윤달)':''):'양력'):'',tm=d.hourUnknown?'시각 모름':d.hour!==''&&d.hour!=null?('0'+d.hour).slice(-2)+':'+('0'+(+d.minute||0)).slice(-2)+(function(){var g=brAt(d.hour,d.minute);return g?' '+BR[g.b][0]+'시':'';})():'';var parts=[g,dt,tm].filter(Boolean);p.innerHTML=parts.length?'<span>입력한 정보</span>'+parts.map(function(x){return '<b>'+esc(x)+'</b>';}).join('<i>·</i>'):'';p.hidden=!parts.length;};
         ['click','change','input'].forEach(function(ev){el.addEventListener(ev,function(){setTimeout(pv,0);});});
         var quick=el.querySelector('#fQuick');if(quick)quick.closest('label').hidden=true;
         ['name','gender','date','time','place'].forEach(function(f){bind(el,{field:f,lines:[]},false);});O.bindAdjustments(el,d,save);pv();
@@ -421,8 +450,22 @@
         }
         if (f === 'time') {
           var sync = function () { $('#fH', el).disabled = $('#fMin', el).disabled = d.hourUnknown; var b = $('#obBub'); var ls = (d.hourUnknown && s.unknownLines && s.unknownLines.length ? s.unknownLines : s.lines).map(function (t) { return F(t, d.name); }); if (b) b.innerHTML = ls.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join(''); save(); };
-          $('#fH', el).onchange = function () { d.hour = this.value; save(); }; $('#fMin', el).oninput = function () { d.minute = this.value; save(); };
-          $('#fUnk', el).onchange = function () { d.hourUnknown = this.checked; sync(); };
+          // 12간지 시: 버튼 판·지금 고른 시각이 어느 시(時)인지 한 줄. 날짜·지역·보정 설정이 바뀌면 다시 그린다
+          var brPaint = function () {
+            var box = $('#fBranch', el), now = $('#fBrNow', el); if (!box || !now) return;
+            var cur = d.hourUnknown ? null : brAt(d.hour, d.minute), segs = brSegs();
+            box.innerHTML = segs.map(function (g, i) { var on = cur && cur.b === g.b && cur.s === g.s; return '<button type="button" class="ob-br-b' + (on ? ' on' : '') + '" data-br="' + i + '" role="radio" aria-checked="' + !!on + '"' + (d.hourUnknown ? ' disabled' : '') + ' aria-label="' + esc(brName(g) + ' ' + BR[g.b][2] + ', 실제 시각 ' + brRange(g)) + '"><b>' + BR[g.b][1] + '</b><span>' + BR[g.b][0] + '시' + (g.part ? '<em>' + g.part + '</em>' : '') + '</span><small>' + brRange(g) + '</small></button>'; }).join('') +
+              '<p class="ob-br-note">시각은 <b>실제 시계</b> 기준이에요. 태어난 곳의 경도' + (brShift == null ? '(생년월일을 고르면 그날 기준으로 다시 맞춰요)' : '와 그날 서머타임') + '을 반영했고, 고르면 그 시(時)의 가운데 시각으로 계산해요. 정확한 시각을 알면 \'시각으로\'를 쓰세요.</p>';
+            box.querySelectorAll('[data-br]').forEach(function (b) { b.onclick = function () { var g = segs[+b.getAttribute('data-br')], mid = Math.floor((g.s + g.e) / 2); d.hour = String(Math.floor(mid / 60)); d.minute = String(mid % 60); var hs = $('#fH', el), mn = $('#fMin', el); if (hs) hs.value = d.hour; if (mn) mn.value = d.minute; save(); brPaint(); }; });
+            now.innerHTML = cur ? '<b>' + esc(brName(cur)) + '</b> · ' + BR[cur.b][2] + '의 시간 · 실제 시각 <b>' + brRange(cur) + '</b>' + (timeBy === 'branch' ? ' · 계산 시각 ' + hm(+d.hour * 60 + (+d.minute || 0)) : '') : '';
+            now.hidden = !cur;
+          };
+          var brRefresh = function () { H.engine().then(function (M) { brShift = brShiftOf(M); brPaint(); }).catch(function () { brPaint(); }); };
+          $$('input[name=tby]', el).forEach(function (r) { r.onchange = function () { timeBy = this.value === 'branch' ? 'branch' : 'clock'; $('#fClock', el).hidden = timeBy === 'branch'; $('#fBranch', el).hidden = timeBy !== 'branch'; brPaint(); }; });
+          $('#fH', el).onchange = function () { d.hour = this.value; save(); brPaint(); }; $('#fMin', el).oninput = function () { d.minute = this.value; save(); brPaint(); };
+          $('#fUnk', el).onchange = function () { d.hourUnknown = this.checked; $$('input[name=tby]', el).forEach(function (r) { r.disabled = d.hourUnknown; }); sync(); brPaint(); };
+          el.addEventListener('change', function (e) { var t = e.target; if (t && (/^(fY|fM|fD|fLeap|fOs)$/.test(t.id) || t.name === 'cal' || t.name === 'cty' || /place|city|adj|tm|jasi/i.test(t.id + ' ' + t.name))) brRefresh(); });
+          brRefresh();
         }
         if (f === 'place') {
           $$('input[name=cty]', el).forEach(function (r) { r.onchange = function () { d.country = this.value === 'KR' ? 'KR' : 'OT'; $('#fPlaceKR', el).hidden = d.country !== 'KR'; $('#fPlaceOT', el).hidden = d.country === 'KR'; save(); }; });

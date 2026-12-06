@@ -73,5 +73,17 @@ for (const [file, pat, msg] of [
   ['report/v2/seal-topics.js', /_\(flow\|gyeok\)\$\/\.test\(chapter\)/, '봉인 목차 설명에 새 장 범위가 없음']]) ok(pat.test(read(file)), msg);
 ok(!/fitScore|ownFit|LUCK_CFG|integrateYongsin/.test(read('report/v2/flow-chapters.js').replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, '')), '흐름 장 모듈이 점수 산식을 읽거나 씀');
 
+// 2026-12-07 "사용자 기준으로 너무 멀게 느껴지잖아. 대운보다 세운으로": 시기 문장은 가까운 해(세운)를 먼저, 그 해의 간지가 정말 그 기운을 싣는다
+{ const nowY = new Date().getFullYear(); let near = 0, far = 0, tot = 0;
+  for (const [y, mo, d, h, g] of [[1992, 5, 13, 0, 'M'], [1990, 4, 20, 9, 'M'], [1985, 11, 2, 14, 'F'], [1970, 3, 9, 7, 'M'], [2001, 8, 30, 22, 'F'], [1960, 1, 15, 3, 'F'], [1996, 2, 8, 18, 'M'], [1979, 10, 1, 6, 'F']]) {
+    const ch = M.compute({ year: y, month: mo, day: d, hour: h, minute: 0, gender: g, calendar: 'solar' }), all = F.buildAll(M, ch, '');
+    IDS.forEach(id => { const t = String(all[id].readingCore.reinforce || ''); if (!/수월해지는|실어 오는 때/.test(t)) return; tot++;
+      const m = t.match(/가까운 해는 [^.]*?들어오는 ([^.]+?)(?:이에요|예요)\./); if (m) { near++; (m[1].match(/(\d{4})년/g) || []).forEach(s => { const Y = +s.slice(0, 4); ok(Y >= nowY && Y <= nowY + 11, '가까운 해가 12년 밖 ' + Y); }); }
+      if (/다음 시기는 [^.]*대운\)/.test(t)) far++;
+      ok(!/\d{2}~\d{2}세\)에 이 기운이 길게/.test(t) || /가까운 해는/.test(t), '대운 덧붙임은 세운 다음에만'); });
+  }
+  ok(tot > 0 && near >= far * 3, `시기 문장이 세운 위주가 아님: 세운 ${near} · 먼 대운 ${far} / ${tot}`);
+}
+
 if (fails.length) { console.log('실패 ' + fails.length + '건\n - ' + [...new Set(fails)].slice(0, 25).join('\n - ')); process.exit(1); }
 console.log(`모두 통과 · 사주 ${n}개(시주 미상 ${noHour}) · 장 5개×7칸 · 첫 문장 종류 ${IDS.map(id => titles[id].size).join('/')} · 끼워 넣는 자리 · 점수 불변 · 연결`);
