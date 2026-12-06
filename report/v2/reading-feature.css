@@ -27,3 +27,31 @@
 .hb-item p{margin:6px 0 0;line-height:1.7}
 .hb-k{display:inline-block;min-width:34px;margin-right:8px;padding:1px 8px;border-radius:99px;font-size:.74rem;font-weight:700;text-align:center}
 .hb-body{background:rgba(111,174,127,.18);color:#9fd6ae}.hb-acc{background:rgba(234,107,95,.18);color:#f19a90}.hb-fraud{background:rgba(230,184,102,.18);color:#efcf8e}
+
+/* 순위 블록 읽기 쉽게(2026-12-06 reading-feature.js rankBlock): 한눈 순위판 + 짧은 카드(무엇 → 왜 → 해볼 일) */
+.rk-board{list-style:none;margin:14px 0 0;padding:10px 12px;border:1px solid rgba(213,185,127,.28);border-radius:14px;background:rgba(255,255,255,.03)}
+.rk-row{display:grid;grid-template-columns:1.6em minmax(0,11em) 1fr 3.2em;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed rgba(213,185,127,.14)}
+.rk-row:last-child{border-bottom:0}
+.rk-n{font-family:var(--f-serif,serif);font-size:1.05rem;color:var(--gold,#D5B97F);text-align:center}
+.rk-name{font-size:.9rem;color:var(--ink2,#d9d4c7);line-height:1.4}
+.rk-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.rk-bar i{display:block;height:100%;border-radius:99px;background:rgba(213,185,127,.55)}
+.rk-s{font-size:.92rem;color:var(--ink2,#d9d4c7);text-align:right;font-weight:600}.rk-s small{font-size:.7rem;font-weight:400;margin-left:1px;opacity:.75}
+.rk-row.is-top .rk-name{color:#F6F1E4;font-weight:700}.rk-row.is-top .rk-bar i{background:#E3C27E}.rk-row.is-top .rk-s{color:var(--gold-l,#F0DFB2)}
+@media(max-width:560px){.rk-row{grid-template-columns:1.4em 1fr 2.8em;row-gap:4px}.rk-bar{grid-column:2/4;grid-row:2}}
+.dp-embed.rk-card{margin:0 0 14px;padding:14px 16px;border:1px solid rgba(213,185,127,.2);border-radius:14px;background:rgba(255,255,255,.025)}
+.dp-embed.rk-card.is-top{border-color:rgba(227,194,126,.55);background:rgba(227,194,126,.06)}
+.rk-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-bottom:6px}
+.rk-head h4{margin:0;font-size:1.04rem;color:#F6F1E4}
+.rk-card .dp-rank.rk-badge{display:inline-block;font-family:inherit;font-size:.74rem;font-weight:700;line-height:1.5;padding:1px 9px;border-radius:99px;background:rgba(213,185,127,.16);color:var(--gold-l,#F0DFB2);text-align:center}
+.rk-card.is-top .rk-badge{background:#E3C27E;color:#1A1308}
+.rk-score{margin-left:auto;font-size:.78rem;color:var(--ink3,#9a9aa8)}.rk-score b{color:var(--gold-l,#F0DFB2)}
+.rk-d{margin:0 0 8px;font-size:.92rem;line-height:1.7;color:var(--ink2,#d9d4c7)}
+.rk-card .dp-mi,.rk-card .rk-do{margin:8px 0 0;font-size:.9rem;line-height:1.7}
+.rk-card .dp-why-k,.rk-k{display:block;margin:0 0 2px;padding:0;border:0;border-radius:0;font-size:.74rem;font-weight:700;letter-spacing:.02em}
+.rk-card .dp-why-k{color:#ffc48a}.rk-k{color:#8FE0BF}
+.rk-card .rk-do{padding:8px 10px;border-radius:10px;background:rgba(143,224,191,.07)}
+.rk-more{margin:4px 0 0}
+.rk-more>summary{cursor:pointer;padding:10px 0;color:var(--gold,#D5B97F);font-size:.88rem;list-style:none}
+.rk-more>summary::before{content:'＋ '}.rk-more[open]>summary::before{content:'－ '}
+.rk-more>summary::-webkit-details-marker{display:none}
