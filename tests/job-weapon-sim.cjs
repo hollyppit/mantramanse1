@@ -8,7 +8,7 @@
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert/strict');
 const root = path.join(__dirname, '..'), L = f => vm.runInThisContext(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f });
 L('engine.js'); globalThis.window = globalThis;
-['luck-grade', 'ten-god-roles', 'gyeok-structure', 'wealth-career-data', 'wealth-career-data-2', 'wealth-career-data-3', 'wealth-career-jobs', 'wealth-career', 'weapon-data', 'weapon', 'job-weapon'].forEach(f => L(f + '.js'));
+['luck-grade', 'ten-god-roles', 'gyeok-structure', 'wealth-career-data', 'wealth-career-data-2', 'wealth-career-data-3', 'wealth-career-jobs', 'wealth-career-roles', 'wealth-career', 'weapon-data', 'weapon', 'job-weapon'].forEach(f => L(f + '.js'));
 const M = globalThis.Manse, JW = globalThis.MantraJobWeapon, D = globalThis.MantraWealthCareerData;
 let fails = 0; const T = (n, f) => { try { f(); } catch (e) { fails++; console.log('✗', n, '—', e.message.split('\n')[0]); } };
 const UF = { '용신': 2, '희신': 1, '한신': 0, '구신': -1, '기신': -2 };
@@ -37,6 +37,18 @@ const GOF = { 비견: 0, 겁재: 0, 식신: 1, 상관: 1, 편재: 2, 정재: 2, 
   T('G9 신약 강약 보완', () => { if (F.path !== 'gyeok' || !(ch.strength.help < 42) || r.pick[1].basis !== 'sang') return; const lv = gk.lvl, has = g => Object.keys(lv).some(t => GOF[t] === g && lv[t] >= 2); if ([1, 2, 3].includes(r.pick[0].g) && [1, 2, 3].includes(r.pick[1].g)) assert.ok(!(has(4) && r.ways.find(w => w.g === 4).r > r.pick[1].r) && !(has(0) && r.ways.find(w => w.g === 0).r > r.pick[1].r), '신약인데 더 나은 인성·비겁 상신이 있음'); });
   T('G5 근거 문장', () => { assert.ok(r.lead && r.leadPlain, '문장 없음'); if (F.path !== 'jong') { assert.ok(r.lead.includes(BRK[ch.pillars.month.b]), r.lead); assert.ok(r.leadPlain.includes(BRK[ch.pillars.month.b]), r.leadPlain); } assert.ok(!/(상신|격|기신|구신|용신)/.test(r.leadPlain), r.leadPlain); if (inp.hour === null) assert.ok(/잠정/.test(r.lead)); });
 });
+// 3판(2026-12-06): 판 → 오래 가는 방식(용신) → 특기(색깔) + 개인 업무 성향, 직무 갈래
+const g3 = { lists: new Set(), n: 0 };
+dev.forEach(inp => { const ch = M.compute(inp), r = JW.judge(M, ch); if (!r || !r.ok || !r.jobs.length) return; g3.n++;
+  g3.lists.add(r.jobs.map(x => x.id + ':' + (x.role && x.role.id)).join(','));
+  T('G10 1위는 부담 방식 아님', () => { if (r.ways.some(w => w.r >= 0) && r.mode === 'gyeok' && r.gyeok && r.gyeok.path !== 'fallback') assert.ok(r.jobs[0].way.r >= 0, r.jobs[0].name + ' ' + r.jobs[0].way.role); });
+  T('G11 직무 갈래', () => r.jobs.forEach(x => { const rs = D.ROLES[x.id]; assert.ok(rs && x.role && rs.some(q => q.id === x.role.id), x.name); if (x.avoidRole) assert.notEqual(x.avoidRole.id, x.role.id); }));
+  T('G12 부담 직업 안내', () => r.jobs.forEach(x => { if (x.costly) assert.ok(/오래 가요/.test(x.costNote), x.name); }));
+  T('G13 특기 부담 안내', () => { const role = String((ch.unified.roles || {})[r.weapon.el] || '').replace(/^조건부 /, ''); if (r.mode === 'gyeok' && r.gyeok && r.gyeok.path !== 'fallback') assert.equal(!!r.weaponNote, role === '기신' || role === '구신'); });
+});
+T('G14 사람마다 다른 목록', () => assert.ok(g3.lists.size >= g3.n * 0.75, g3.lists.size + '/' + g3.n));
+T('G15 직무 DB', () => { const ids = D.JOBS.map(j => j.id); assert.deepEqual(Object.keys(D.ROLES).sort(), ids.slice().sort()); Object.values(D.ROLES).flat().forEach(q => { assert.ok(/요\.$/.test(q.d), q.d); assert.ok(!/(비겁|식상|재성|관성|인성|용신|기신|오행|부딪)/.test(q.n + q.d), q.d); }); });
+console.log(JSON.stringify({ v3lists: g3.lists.size, n: g3.n }));
 T('G6 판 방식 1순위', () => assert.ok(g2.frame1 / g2.ok >= 0.65, g2.frame1 + '/' + g2.ok));
 console.log(JSON.stringify(g2));
 T('8 판정 비율·다양성', () => { assert.ok(st.ok >= 290, 'ok ' + st.ok); assert.ok(st.used.size >= 50, '쓰인 직업 ' + st.used.size); assert.ok(Object.keys(st.first).length >= 25, '1위 종류 ' + Object.keys(st.first).length); });

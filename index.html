@@ -1228,6 +1228,7 @@ table.dt td.gz, table.dt td.num { white-space: nowrap; }
 <script src="wealth-career-data-2.js"></script>
 <script src="wealth-career-data-3.js"></script>
 <script src="wealth-career-jobs.js"></script>
+<script src="wealth-career-roles.js?v=20261206"></script>
 <script src="wealth-career.js"></script>
 <script src="element-strategy.js"></script>
 <script src="region-gu-data.js"></script>
@@ -1263,7 +1264,7 @@ table.dt td.gz, table.dt td.num { white-space: nowrap; }
 <script src="aptitude-view.js"></script>
 <script src="weapon-data.js?v=20261129-jt"></script>
 <script src="weapon.js?v=20261129-jt"></script>
-<script src="job-weapon.js?v=20261203-gk2"></script>
+<script src="job-weapon.js?v=20261206-gk3"></script>
 <script src="weapon-view.js?v=20261129-jt"></script>
 <script src="report/v2/saju-data.js?v=20261128-pk"></script><script src="report/v2/reading-peak.js?v=20261129-jt"></script><!-- 2026-11-28 전성기 순위: 유료 전성기 장과 같은 계산 -->
 <script src="psych-data.js?v=20261125-p6"></script>
@@ -6674,14 +6675,15 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     const BASIS = { frame: '월령 격', sang: '상신', yong: '용신 순' };   // 2026-12-02 직업 판정 2판(월령 격국 중심)
     const wayTag = (x, n) => `<span class="wc-rk" style="display:inline-grid;margin-right:4px">${n}</span><b>${esc(x.name)}</b> <span class="small muted">${esc((BASIS[x.basis] ? BASIS[x.basis] + ' · ' : '') + x.tg + ' · ' + x.role)}</span>`;
     const conds = jw.pick.filter(x => x.cond);
-    const head = `<div class="wc-hero"><span class="wc-no">직업 = 특기 × 쓰는 방식</span><h3>${esc(w.elH + ' ' + w.title)} <span class="small muted">${esc(w.elK + ' · ' + w.groupName)}</span></h3>` +
+    const head = `<div class="wc-hero"><span class="wc-no">${jw.version && /gyeok3/.test(jw.version) ? '직업 = 일의 판(격) → 오래 가는 방식(용신) → 특기(색깔) × 내 업무 성향' : '직업 = 특기 × 쓰는 방식'}</span><h3>${esc(w.elH + ' ' + w.title)} <span class="small muted">${esc(w.elK + ' · ' + w.groupName)}</span></h3>` +
       `<p class="small" style="margin:6px 0 2px"><b>이 특기를 쓰기 좋은 방식</b></p><p style="margin:0">${jw.pick.map((x, i) => wayTag(x, i + 1)).join(' &nbsp; ')}</p>` +
+      (jw.weaponNote ? `<p class="small" style="margin:6px 0 0"><b>특기 쓰는 법</b> ${esc(jw.weaponNote)}</p>` : '') +
       (jw.costly.length ? `<p class="small muted" style="margin:6px 0 0">특기는 통하지만 대가가 큰 방식: ${esc(jw.costly.map(x => x.name + '(' + x.tg + ' · ' + x.role + ')').join(', '))}</p>` : '') +
       (conds.length ? conds.map(x => `<p class="small" style="margin:6px 0 0"><b>${esc(x.name)}</b> 조건 — ${esc(x.cond)}</p>`).join('') : '') +
       (jw.lead ? `<p class="small" style="margin:8px 0 0"><b>판정 근거</b> ${esc(jw.lead)}</p>` : '') +
-      `<p class="small muted" style="margin:6px 0 0">${jw.mode === 'gyeok' ? '방식 순서 = 월령 격(일의 판) → 상신(받쳐 주는 십성) → 나머지는 통합 용신 역할 순. 파격(구원 없음)·월겁격에 쓸 십성이 없으면 용신 순으로 골라요' : '방식 순서 = 그 십성 오행의 통합 용신 역할(용신·희신 먼저) → 같으면 업무 방식 축(독립·조직·창작·관리 등)에 가까운 쪽'}</p></div>`;
-    const job = x => { const j = x.job, o = old[j.id] || old[j.name]; return `<details class="wc-job"><summary><span class="wc-rk">${x.rank}</span><span class="wc-jn"><b>${esc(j.name)}</b><span class="small muted">${esc(w.elH + ' 특기 × ' + x.way.name + '(' + x.way.tg + ')')}</span></span><span class="chip">${esc(BAR[j.barrier] || '')}</span></summary><div class="wc-jb">
-      <div class="wc-kv"><b>추천 이유</b><p>${esc(x.why)}이에요. 이 직업에 쓰이는 기운 중 ${esc(w.elK)} 비중 ${Math.round(x.mat * 100)}%, ${esc(x.way.name)} 성격이 뚜렷해요.</p>${o && o.link ? `<p class="small muted">${esc(o.link.text)}</p>` : ''}</div>
+      `<p class="small muted" style="margin:6px 0 0">${jw.mode === 'gyeok' ? '방식 순서 = 월령 격(일의 판) → 상신(받쳐 주는 십성) → 나머지는 통합 용신 역할 순. 파격(구원 없음)·월겁격에 쓸 십성이 없으면 용신 순으로 골라요. 직업 점수 = 판·상신 방식(기신·구신이면 35%만) + 그 직업 방식들의 용신 역할(오래 가는 정도) + 활동 분야 적합도(업무 성향·억부·조후) + 업무 환경 일치 + 특기 재료(색깔). 직업마다 맞는 직무 갈래를 따로 골라요' : '방식 순서 = 그 십성 오행의 통합 용신 역할(용신·희신 먼저) → 같으면 업무 방식 축(독립·조직·창작·관리 등)에 가까운 쪽'}</p></div>`;
+    const job = x => { const j = x.job, o = old[j.id] || old[j.name]; return `<details class="wc-job"><summary><span class="wc-rk">${x.rank}</span><span class="wc-jn"><b>${esc(j.name)}</b><span class="small muted">${esc((x.role ? '그중 ' + x.role.n + ' · ' : '') + x.way.name + '(' + x.way.tg + ' · ' + x.way.role + ')' + (x.mat > 0 ? ' · ' + w.elH + ' 특기' : ''))}</span></span>${x.costly ? '<span class="chip" style="background:#fdecea;color:#a3442a">오래 하면 소모 큼</span>' : ''}<span class="chip">${esc(BAR[j.barrier] || '')}</span></summary><div class="wc-jb">
+      ${x.role ? `<div class="wc-kv"><b>이 사람에게 맞는 직무</b><p><b>${esc(x.role.n)}</b> — ${esc(x.role.d)}</p>${x.avoidRole ? `<p class="small muted">피하면 좋은 갈래: ${esc(x.avoidRole.n)} — ${esc(x.avoidRole.d)}</p>` : ''}</div>` : ''}<div class="wc-kv"><b>추천 이유</b><p>${esc(x.why)}이에요. ${x.mat > 0 ? `이 직업에 쓰이는 기운 중 ${esc(w.elK)} 비중 ${Math.round(x.mat * 100)}%, ` : `${esc(w.elK)} 특기는 이 일에서 곁들이는 색깔이고, `}${esc(x.way.name)} 성격이 뚜렷해요.</p>${x.sus != null && x.pers != null ? `<p class="small">오래 가는 정도(용신 역할) ${Math.round(x.sus * 100)} · 활동 분야 적합도 ${x.pers}${x.envHit && x.envHit.length ? ' · 내 업무 성향과 맞는 점: ' + esc(x.envHit.join(', ')) : ''}</p>` : ''}${x.costNote ? `<p class="small" style="color:#a3442a">${esc(x.costNote)}</p>` : ''}${o && o.link ? `<p class="small muted">${esc(o.link.text)}</p>` : ''}</div>
       <div class="wc-kv"><b>핵심 역량·업무 방식</b><p>${esc(j.how)}</p></div><div class="wc-kv"><b>수익 창출 방식</b><p>${esc(j.income)}</p></div>
       <div class="wc-kv"><b>주의할 점</b><p>${esc(j.caution)}</p></div>
       <div class="wc-kv"><b>진입 조건과 경로</b><p class="small">${esc(BAR[j.barrier] || '')}</p>${j.path ? `<p class="small">${esc(j.path)}</p>` : ''}</div>
