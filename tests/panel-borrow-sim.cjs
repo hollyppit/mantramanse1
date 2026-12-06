@@ -16,3 +16,7 @@ assert.ok(borrowed>0&&empty<=30,'빈 장 '+empty);console.log('PASS panel-borrow
   bk.forEach(c => { fixed[c.id] = c.id === 'timeline_wealth_03' ? [] : first[c.id]; });
   const again = RM.planReport(pool, bk, sd, 3, null, fixed);
   assert.ok(again.timeline_wealth_03.length, '빈 고정 장 다시 배정'); assert.deepEqual(again.timeline_wealth_02.map(RM.identity), first.timeline_wealth_02.map(RM.identity), '그림 있는 고정 장 유지'); }
+// 배정이 다시 짜여 그림이 다른 장으로 옮겨 가면 새 장이 '한 번만' 기록을 넘겨받는다(먼저 그린 장 기록 때문에 그림이 빠지지 않게)
+{ vm.runInThisContext(fs.readFileSync(path.join(root, 'report/v2/fact-once.js'), 'utf8')); const FO = R.FactOnce, s0 = { dayMaster: { stem: '경' }, strength: { band: 'mid' }, nowYear: 2026 };
+  FO.reset(); assert.equal(FO.own(s0, 'img:/p.webp', 'A'), true); assert.equal(FO.take(s0, 'img:/p.webp', 'B'), true); assert.equal(FO.own(s0, 'img:/p.webp', 'A'), false, '옮긴 뒤 옛 장은 안 보임'); FO.reset();
+  assert.match(fs.readFileSync(path.join(root, 'report/v2/reading-text.js'), 'utf8'), /\(R\.FactOnce\.take\|\|R\.FactOnce\.own\)\(c\.readingFeature\.sd,'img:'\+media\.poster/); }

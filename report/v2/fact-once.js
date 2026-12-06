@@ -12,6 +12,8 @@ var scope='';function setScope(x){scope=String(x||'');}
 function who(sd){var s=sig(sd);return !s||s==='||'?'':scope?s+'#'+scope:s;}
 function own(sd,key,chapterId){var s=who(sd);if(!s||!key||!chapterId)return true;var o=owners[s]||(owners[s]={});
  if(!o[key]){o[key]=chapterId;return true;}return o[key]===chapterId;}
+// 패널 그림(2026-12-07): 그림 배정표가 이미 리포트 안 반복을 막으므로, 배정이 다시 짜여 그림이 다른 장으로 옮겨 가면 새 장이 기록을 넘겨받는다(먼저 그린 장 기록 때문에 새 장에서 그림이 빠지던 것)
+function take(sd,key,chapterId){var s=who(sd);if(!s||!key||!chapterId)return true;(owners[s]||(owners[s]={}))[key]=chapterId;return true;}
 function reset(){owners={};}
 // 그 사실을 처음 보여 준 장 id(없으면 '')
 function owner(sd,key){var o=owners[who(sd)];return o&&o[key]||'';}
@@ -44,5 +46,5 @@ function trimIntro(sd,text,chapterId){var s=String(text||'');if(!chapterId||!sd)
  // 이유 문장이 모두 걷혀 이름표만 남은 칸은 칸째 뺀다(2026-12-05 '이 순위인 이유' 뒤가 빈 칸)
  s=s.replace(/<p class="dp-mi"><span class="dp-why-k">[^<]*<\/span>\s*<\/p>/g,'');
  return s;}
-R.FactOnce={own:own,owner:owner,uniq:uniq,reset:reset,sig:sig,setScope:setScope,trimIntro:trimIntro,INTRO:INTRO};
+R.FactOnce={own:own,take:take,owner:owner,uniq:uniq,reset:reset,sig:sig,setScope:setScope,trimIntro:trimIntro,INTRO:INTRO};
 })(typeof window!=='undefined'?window:globalThis);
