@@ -19,4 +19,8 @@ assert.ok(borrowed>0&&empty<=30,'빈 장 '+empty);console.log('PASS panel-borrow
 // 배정이 다시 짜여 그림이 다른 장으로 옮겨 가면 새 장이 '한 번만' 기록을 넘겨받는다(먼저 그린 장 기록 때문에 그림이 빠지지 않게)
 { vm.runInThisContext(fs.readFileSync(path.join(root, 'report/v2/fact-once.js'), 'utf8')); const FO = R.FactOnce, s0 = { dayMaster: { stem: '경' }, strength: { band: 'mid' }, nowYear: 2026 };
   FO.reset(); assert.equal(FO.own(s0, 'img:/p.webp', 'A'), true); assert.equal(FO.take(s0, 'img:/p.webp', 'B'), true); assert.equal(FO.own(s0, 'img:/p.webp', 'A'), false, '옮긴 뒤 옛 장은 안 보임'); FO.reset();
-  assert.match(fs.readFileSync(path.join(root, 'report/v2/reading-text.js'), 'utf8'), /\(R\.FactOnce\.take\|\|R\.FactOnce\.own\)\(c\.readingFeature\.sd,'img:'\+media\.poster/); }
+  assert.match(fs.readFileSync(path.join(root, 'report/v2/reading-text.js'), 'utf8'), /\(media\.planned&&R\.FactOnce\.take\|\|R\.FactOnce\.own\)\(c\.readingFeature\.sd,'img:'\+media\.poster/);
+  // 배정표 그림만 planned 표시(배정표 밖 장 그림은 먼저 그린 장 우선 — 같은 그림이 여러 장에 깔리지 않게)
+  const ch2 = M.compute({ year: 1988, month: 6, day: 15, hour: 10, minute: 0, calendar: 'solar', leap: false, gender: 'F', city: '서울' }), sd2 = R.SajuData.build(ch2, { now: Date.UTC(2026, 11, 7) });
+  const pl = RM.planReport(pool, chapters.filter(c => c.id.startsWith('timeline_love_')), sd2, 3); assert.ok(Object.values(pl).flat().length && Object.values(pl).flat().every(m => m.planned === true));
+  assert.ok(!RM.pick(pool, chapters[0], sd2, 3).some(m => m.planned), '배정표 밖 고르기는 planned 아님'); }

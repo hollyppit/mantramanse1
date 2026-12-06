@@ -79,6 +79,8 @@ function planReport(list,chapters,sd,count,choose,fixed){var used=new Set(),resu
  var usedBg=new Set(),all=(chapters||[]).filter(function(c){return c&&c.id&&result[c.id];});
  all.forEach(function(c){if(done[c.id])result[c.id].forEach(function(m){if(m.background&&m.background.poster)usedBg.add(m.background.poster);});});
  all.forEach(function(c){if(done[c.id])return;result[c.id]=result[c.id].map(function(m){var b=m.background;if(b&&b.poster&&!usedBg.has(b.poster)){usedBg.add(b.poster);return m;}var alt=background(list,c,sd,m.phase,usedBg,m);if(alt&&alt.poster)usedBg.add(alt.poster);return Object.assign({},m,{background:alt||null});});});
+ // 배정표에서 온 그림 표시(planned): 화면은 이 그림만 '한 번만' 기록을 넘겨받는다(배정표 밖 장의 그림은 먼저 그린 장 우선 그대로)
+ order.forEach(function(c){result[c.id]=result[c.id].map(function(m){return m.planned?m:Object.assign({},m,{planned:true});});});
  order.forEach(function(c){var ph=['daily','conflict','practice'];result[c.id].sort(function(a,b){return ph.indexOf(a.phase)-ph.indexOf(b.phase);});});
  return result;}
 function plan(list,chapters,sd,count){var result={};(chapters||[]).slice().sort(function(a,b){return String(a.id).localeCompare(String(b.id));}).forEach(function(c){result[c.id]=pick(list,c,sd,count);});return result;}
