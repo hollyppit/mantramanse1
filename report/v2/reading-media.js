@@ -60,8 +60,8 @@ function pick(list,c,sd,count,exclude,any){var items=pool(list),by={};items.forE
 function identity(m){return m&&(m.poster||m.video)||'';}
 function planReport(list,chapters,sd,count,choose,fixed){var used=new Set(),result={},order=(chapters||[]).filter(function(c,k,a){return c&&c.id&&a.findIndex(function(x){return x&&x.id===c.id;})===k;}),want=count||3;
  order.forEach(function(c){result[c.id]=[];});
- // 이미 화면에 그린 장의 그림(fixed)은 그대로 두고 먼저 '쓴 그림'으로 친다: 목록이 늦게 도착해 다시 배정해도 같은 그림이 다른 장에 또 나오지 않게(2026-11-24)
- var done={};Object.keys(fixed||{}).forEach(function(id){if(!result[id])return;done[id]=1;result[id]=(fixed[id]||[]).filter(function(m){var k=identity(m);if(!k||used.has(k))return false;used.add(k);return true;});});
+ // 이미 화면에 그린 장의 그림(fixed)은 그대로 두고(그림 없이 그린 장은 다시 배정 — 2026-12-07 책을 바꿔도 빈 장이 계속 비던 것) 먼저 '쓴 그림'으로 친다: 목록이 늦게 도착해 다시 배정해도 같은 그림이 다른 장에 또 나오지 않게(2026-11-24)
+ var done={};Object.keys(fixed||{}).forEach(function(id){if(!result[id]||!(fixed[id]||[]).length)return;done[id]=1;result[id]=(fixed[id]||[]).filter(function(m){var k=identity(m);if(!k||used.has(k))return false;used.add(k);return true;});});
  order=order.filter(function(c){return !done[c.id];});
  // 주제 안에서 그림이 앞쪽 장에 몰리지 않게 방문 순서를 펼친다(0, 끝, 가운데, 1/4 …). 주제끼리는 번갈아 돈다
  var groups={},tops=[];order.forEach(function(c){var t=topicOf(c);if(!groups[t]){groups[t]=[];tops.push(t);}groups[t].push(c);});

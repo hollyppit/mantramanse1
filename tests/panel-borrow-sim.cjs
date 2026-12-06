@@ -10,3 +10,9 @@ let tot=0,empty=0,borrowed=0;
 for(const [y,mo,d,h,g] of [[1988,6,15,10,'F'],[1992,5,13,0,'M'],[1985,11,2,14,'F'],[1970,3,9,7,'M'],[2001,8,30,22,'F'],[1960,1,15,3,'F']]){const ch=M.compute({year:y,month:mo,day:d,hour:h,minute:0,calendar:'solar',leap:false,gender:g,city:'서울'}),sd=R.SajuData.build(ch,{now:Date.UTC(2026,11,7)});
  for(const t of['self','wealth','career','love']){const bk=chapters.filter(c=>c.id.startsWith('timeline_'+t+'_'));const r=RM.planReport(pool,bk,sd,3);const seen=new Set();bk.forEach(c=>{tot++;const list=r[c.id]||[],n=list.length;if(!n){empty++;assert.ok(/^timeline_(self_(02|03|36|peak)|wealth_01)$/.test(c.id),'그림 없는 장 '+c.id);}const b=list.filter(m=>m.borrowed);borrowed+=b.length;if(b.length){assert.equal(n,1,'빌린 그림은 빈 장에 한 장만 '+c.id);assert.ok(b[0].fit<=1,'빌린 그림은 잘 맞을 때만 '+c.id);assert.notEqual(b[0].borrowed,(({목:'wood',화:'fire',토:'earth',금:'metal',수:'water'})[sd.dayMaster.el]||sd.dayMaster.el));}list.forEach(m=>{const k=RM.identity(m);assert.ok(!seen.has(k),'책 안 반복 '+k);seen.add(k);});});}}
 assert.ok(borrowed>0&&empty<=30,'빈 장 '+empty);console.log('PASS panel-borrow-sim: 책 단위 '+tot+'장 중 그림 없는 장 '+empty+'(설계상 비운 장만), 이웃 오행 빌린 그림 '+borrowed+'장, 반복 0');
+// 그림 없이 먼저 그린 장(fixed 빈 배열)은 다시 배정된다 — 그림 있는 고정 장은 그대로
+{ const ch = M.compute({ year: 1988, month: 6, day: 15, hour: 10, minute: 0, calendar: 'solar', leap: false, gender: 'F', city: '서울' }), sd = R.SajuData.build(ch, { now: Date.UTC(2026, 11, 7) });
+  const bk = chapters.filter(c => c.id.startsWith('timeline_wealth_')), first = RM.planReport(pool, bk, sd, 3), fixed = {};
+  bk.forEach(c => { fixed[c.id] = c.id === 'timeline_wealth_03' ? [] : first[c.id]; });
+  const again = RM.planReport(pool, bk, sd, 3, null, fixed);
+  assert.ok(again.timeline_wealth_03.length, '빈 고정 장 다시 배정'); assert.deepEqual(again.timeline_wealth_02.map(RM.identity), first.timeline_wealth_02.map(RM.identity), '그림 있는 고정 장 유지'); }
