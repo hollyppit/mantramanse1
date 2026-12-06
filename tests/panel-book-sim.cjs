@@ -24,7 +24,7 @@ for (const [y, mo, d, h, g] of [[1992, 5, 13, 0, 'M'], [1992, 6, 23, 7, 'M'], [1
   for (const id of ['timeline_self_29', 'timeline_self_31']) assert.ok((mine[id] || []).length, y + ' ' + id + ' 책 단위 배정에 그림 없음');
   const seen = new Set(); Object.values(mine).flat().forEach(m => { const k = RM.identity(m); assert.ok(!seen.has(k), '책 안 반복 ' + k); seen.add(k); });
 }
-assert.ok(book > whole, '책 단위 배정이 종합풀이 장 그림을 늘려야 함: ' + whole + ' → ' + book);
+assert.ok(book >= whole, '책 단위 배정이 종합풀이 장 그림을 줄이면 안 됨: ' + whole + ' → ' + book);
 // 한 번만 기록(fact-once)은 책마다 따로: 다른 책이 먼저 보여 준 그림이라도 이 책에서는 처음이면 보인다
 const FO = R.FactOnce, sd0 = { dayMaster: { stem: '경' }, strength: { band: 'mid' }, nowYear: 2026 };
 FO.reset(); FO.setScope('w3'); assert.equal(FO.own(sd0, 'img:/a.webp', 'timeline_love_07'), true);

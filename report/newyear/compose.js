@@ -173,6 +173,8 @@
     var totalCore = pick(BLOCKS, 'total', ctx);
     // 관계 블록의 {relWithPlain} = 그 관계를 만드는 원국 기둥의 쉬운 이름
     var PILLAR_PLAIN = { 연주: '태어난 해의 기운', 월주: '태어난 달의 기운', 일주: '나 자신(태어난 날)의 기운', 시주: '태어난 시의 기운' };
+    // 2026-12-07 전수 검토: 올해 글자가 원국과 합·충 등을 하나도 만들지 않고 삼재도 아니면 '기회와 위기' 절이 비었다 — 그 자체를 풀어 준다
+    var QUIET_YEAR = { hook: '올해는 큰 파도보다 내가 정한 속도로 가는 해예요.', situation: '올해 들어오는 글자가 타고난 사주와 세게 부딪히거나 묶이는 자리가 없어서, 바깥 일에 휘둘리기보다 내 선택이 결과를 더 많이 정해요.', scene: '갑자기 판이 뒤집히는 일은 드물지만, 미뤄 둔 일도 누가 대신 밀어 주지 않아 연말까지 그대로 남아 있을 수 있어요.', advice: '기회는 밖에서 오기보다 내가 만드는 쪽이니, 올해 꼭 끝낼 일 두세 가지를 봄이 오기 전에 정해 두세요.' };
     var relBlock = null;
     if (relTypes.length) {
       relBlock = pick(BLOCKS, 'relation', withCtx({ rel: relTypes }), 'rel');
@@ -200,7 +202,7 @@
         { id: 'tojeong', title: '토정비결이 말하는 올해', paras: dedupe(tjTotal.concat(modOk && mod.good && mod.good.length ? [{ role: 'good', text: endDot(mod.good).join(' ') }] : []).concat(modOk && mod.caution && mod.caution.length ? [{ role: 'caution', text: endDot(mod.caution).join(' ') }] : [])) },
       ]).concat(deep ? [halves()] : []).concat([
         { id: 'compare', title: '두 풀이가 만나는 지점', compare: cmp, paras: dedupe(bridge ? paras(cmp.tojeong && cmp.saju ? '토정비결 괘는 올해를 「' + DIR_KO[cmp.tojeong] + '」 쪽으로, 사주 흐름은 「' + DIR_KO[cmp.saju] + '」 쪽으로 봐요.' : null, bridge) : [{ role: 'note', text: '토정비결 괘의 길흉 풀이를 검수하는 중이라, 두 풀이의 방향 비교는 검수 뒤에 보여 드려요.' }]) },
-        { id: 'opportunity', title: '기회와 위기', paras: dedupe(relBlock ? paras('올해 들어오는 글자와 타고난 사주의 관계\n· ' + sj.year.relations.map(function (r) { return r.with.map(function (w) { return PILLAR_PLAIN[w] || w; }).join('·') + '과 ' + (REL_PLAIN[r.type] || r.type) + '(' + r.type + ')'; }).join('\n· '), relBlock) : []).concat(samjaeBlock ? dedupe(paras('띠로 보는 삼재: ' + sj.year.samjae.group + ' — 올해는 ' + sj.year.samjae.stage + '예요.', samjaeBlock)) : []) },
+        { id: 'opportunity', title: '기회와 위기', paras: dedupe(relTypes.length ? paras('올해 들어오는 글자와 타고난 사주의 관계\n· ' + sj.year.relations.map(function (r) { return r.with.map(function (w) { return PILLAR_PLAIN[w] || w; }).join('·') + '과 ' + (REL_PLAIN[r.type] || r.type) + '(' + r.type + ')'; }).join('\n· '), relBlock) : []).concat(samjaeBlock ? dedupe(paras('띠로 보는 삼재: ' + sj.year.samjae.group + ' — 올해는 ' + sj.year.samjae.stage + '예요.', samjaeBlock)) : []).concat(!relTypes.length && !samjaeBlock ? paras('올해 들어오는 글자와 타고난 사주의 관계\n· 크게 부딪히거나 묶이는 자리 없음', QUIET_YEAR) : []) },
         { id: 'change', title: '작년과 달라지는 점', paras: dedupe(paras(basisChange, changeBlock)) },
       ]),
     };

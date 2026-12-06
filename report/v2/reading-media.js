@@ -71,6 +71,10 @@ function planReport(list,chapters,sd,count,choose,fixed){var used=new Set(),resu
  // 바퀴 안에서는 잘 맞는 짝부터(장 전용 → FIT 1순위 → 2순위 …): 먼저 방문한 장이 다른 장에 더 잘 맞는 그림을 가져가지 않게(2026-12-04). 두 번째 그림부터는 1·2순위로 잘 맞을 때만 붙인다
  function fitOf(x){return x.fit==null?3:x.fit;}
  for(var round=0;round<want;round++)[-1,0,1,2,3].forEach(function(lv){if(round>0&&lv>1)return;visit.forEach(function(c){var have=result[c.id];if(have.length!==round)return;var phases=have.map(function(m){return m.phase;}),cand=(choose?choose(c,used):pick(list,c,sd,want,used))||[];var m=cand.filter(function(x){var k=identity(x);return k&&!used.has(k)&&phases.indexOf(x.phase)<0&&fitOf(x)<=lv;})[0];if(!m)return;used.add(identity(m));have.push(m);});});
+ // 2026-12-07 전수 검토: 내 오행 그림(사람당 27종)이 모자라 그림 없이 남은 장은, 같은 주제·같은 성별의 이웃 오행 그림(색감만 다름)을 한 장 빌린다.
+ //   순서: 나를 낳는 오행 → 내가 낳는 오행 → 나머지. FIT 1·2순위로 잘 맞을 때만, 리포트 안 반복 없이. FIT 가 빈 장·전성기 장은 그대로 비운다
+ var dm=sd&&sd.dayMaster&&sd.dayMaster.el,me=({목:'wood',화:'fire',토:'earth',금:'metal',수:'water'})[dm]||dm,RING=['wood','fire','earth','metal','water'],at=RING.indexOf(me);
+ if(at>=0)visit.forEach(function(c){var fit=FIT[c.editorialContractId||c.id];if(result[c.id].length||!fit||!fit.length||c.id==='timeline_self_peak')return;var alts=[RING[(at+4)%5],RING[(at+1)%5],RING[(at+2)%5],RING[(at+3)%5]];for(var i=0;i<alts.length;i++){var sdAlt=Object.assign({},sd,{dayMaster:Object.assign({},sd.dayMaster,{el:alts[i]})}),m=(pickFit(list,c,sdAlt,1,used,fit,false)||[]).filter(function(x){var k=identity(x);return k&&!used.has(k)&&fitOf(x)<=1;})[0];if(m){used.add(identity(m));result[c.id].push(Object.assign({},m,{borrowed:alts[i]}));return;}}});
  // 옅은 배경 그림도 리포트에서 한 번만: 같은 주제 장마다 같은 배경이 깔리지 않게, 이미 쓴 배경이면 다른 맞는 배경, 없으면 배경 없이
  var usedBg=new Set(),all=(chapters||[]).filter(function(c){return c&&c.id&&result[c.id];});
  all.forEach(function(c){if(done[c.id])result[c.id].forEach(function(m){if(m.background&&m.background.poster)usedBg.add(m.background.poster);});});
