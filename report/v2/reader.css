@@ -417,3 +417,9 @@ button.tn:focus-visible{outline:2px solid #D5B97F;outline-offset:2px}
 #chapter details.reading-why-fold>summary::-webkit-details-marker{display:none}
 #chapter details.reading-why-fold>summary::before{content:"▸";opacity:.8}#chapter details.reading-why-fold[open]>summary::before{content:"▾"}
 #chapter details.reading-why-fold[open]>summary{margin-bottom:10px}
+
+/* 2026-12-06 운 단위 상자 안의 상자 */
+.u-nest{margin:10px 0 12px}.u-nb{border:2px solid color-mix(in srgb,var(--u) 70%,transparent);border-radius:12px;padding:10px 12px 12px;background:color-mix(in srgb,var(--u) 6%,transparent);opacity:.75}.u-nb.on{opacity:1;background:color-mix(in srgb,var(--u) 14%,transparent)}
+.u-nb .u-nb{margin-top:8px}.u-nh{margin:0;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.u-nh b{color:var(--u);font-size:15px;font-weight:800}.u-nh small{font-size:12px;opacity:.8}.u-ns{margin:2px 0 0;font-size:12.5px;line-height:1.55;opacity:.9;word-break:keep-all}
+/* 2026-12-06 등급 칩: 좋음 초록·조심 빨강(막대 색은 오행 그대로) */
+.reading-timing-rank .t-good .rt-tag em{color:#0b1a12!important;background:#5cc98f!important;border-color:#5cc98f!important;font-weight:800}.reading-timing-rank .t-care .rt-tag em,.reading-timing-rank .t-bad .rt-tag em{color:#fff!important;background:#ea6b5f!important;border-color:#ea6b5f!important;font-weight:800}

@@ -217,12 +217,13 @@
     // ② 드러날 수 있는 위험 요소 — 팩폭 + 예방
     out.push(scene(sec('', cap('솔직하게, 결혼 생활에서 드러날 수 있는 위험') + '<p class="lead">듣기 불편해도 미리 알면 막을 수 있어요. 아래는 사주에서 읽히는 <b>관계의 약한 고리</b>이고, 결혼의 성패나 이별을 말하는 풀이가 아니에요.</p>')));
     rk.forEach(function (r, i) {
-      out.push(scene(sec('', '<div class="dp-tl dn"><div class="dp-tl1"><b>' + (i + 1) + '</b><small>위험 요소</small></div><div class="dp-tl2"><div class="dp-tlt">' + esc(r.t) + '</div><p class="dp-mi">팩폭 · ' + esc(r.b) + '</p>' +
-        '<h4 class="dp-sh">이렇게 예방하세요</h4><ul class="dp-ul">' + r.pv.map(li).join('') + '</ul>' + basis(esc('근거 · ' + r.ev.join(' · '))) + '</div></div>')));
+      out.push(scene(sec('', '<div class="dp-tl dn dp-risk"><div class="dp-tl1"><b>' + (i + 1) + '</b><small>위험 요소</small></div><div class="dp-tl2"><div class="dp-tlt">' + esc(r.t) + '</div><p class="dp-mi"><span class="dp-risk-k">생기기 쉬운 일</span>' + esc(r.b) + '</p>' +
+        '<div class="dp-risk-pv"><h4 class="dp-sh">이렇게 예방하세요</h4><ul class="dp-ul">' + r.pv.map(li).join('') + '</ul></div>' + basis(esc('근거 · ' + r.ev.join(' · '))) + '</div></div>')));
     });
     // ③ 위험이 커지는 시기
     var rt = riskTimes(H);
-    out.push(scene(sec('', cap('특히 조심할 시기') + (rt.length ? '<p class="dp-lead2">앞으로 몇 해 사이, 그 시기 들어오는 기운이 배우자 자리를 흔들거나 긁는 때를 골랐어요. 실제 사건을 예고하지 않으며, <b>관계에서 평소보다 민감하게 반응하는지 살펴볼 구간</b>으로 참고해 보세요.</p><ul class="dp-ul">' + (function () { var seenRel = {}; return rt.map(function (t) { var again = seenRel[t.rel]; seenRel[t.rel] = 1; return '<li><b>' + esc(t.when) + '</b> — ' + esc(again ? (REL_PLAIN2[t.rel] || REL_PLAIN[t.rel]) + ' ' + (TIME_ADVICE2[t.rel] || TIME_ADVICE[t.rel] || '') : REL_PLAIN[t.rel] + ' ' + (TIME_ADVICE[t.rel] || '')) + '</li>'; }).join(''); })() + '</ul>' +
+    out.push(scene(sec('', cap('특히 조심할 시기') + (rt.length ? '<p class="dp-lead2">앞으로 몇 해 사이, 그 시기 들어오는 기운이 배우자 자리를 흔들거나 긁는 때를 골랐어요. 실제 사건을 예고하지 않으며, <b>관계에서 평소보다 민감하게 반응하는지 살펴볼 구간</b>으로 참고해 보세요.</p><div class="dp-rtimes">' + (function () { var seenRel = {}; return rt.map(function (t) { var again = seenRel[t.rel]; seenRel[t.rel] = 1; var what = again ? (REL_PLAIN2[t.rel] || REL_PLAIN[t.rel]) : REL_PLAIN[t.rel], how = again ? (TIME_ADVICE2[t.rel] || TIME_ADVICE[t.rel] || '') : (TIME_ADVICE[t.rel] || ''); return '<div class="dp-rtime"><p class="dp-rt-h"><span class="dp-rt-tag">조심</span><b>' + esc(t.when) + '</b></p><p class="dp-rt-w">' + esc(what) + '</p>' + (how ? '<p class="dp-rt-do"><b>이 시기에 할 일</b> ' + esc(how) + '</p>' : '') + '</div>'; }).join(''); })() + '</div>' +   // 2026-12-06 조심할 시기는 빨간 카드로 강조, 할 일은 초록 줄
+      
       basis(esc('배우자궁 일지 ' + db + ' · ' + rt.map(function (t) { return t.gz + ': 일지와 ' + REL_TXT[t.rel]; }).join(' / '))) : '<p class="lead">앞으로 5년 안에 배우자 자리를 크게 흔들거나 긁는 시기는 보이지 않아요. 큰 변동보다 일상의 대화 부족이 더 큰 변수예요.</p>'))));
     // ④ 예방 처방 요약
     var pv = rk.length ? ['위 예방 가운데 「' + rk[0].t + '」 쪽 한 가지를 골라 이번 주에 먼저 해 보세요'] : []; // 2026-12-05 위 예방 목록을 그대로 다시 쓰지 않게 한 줄로 줄임

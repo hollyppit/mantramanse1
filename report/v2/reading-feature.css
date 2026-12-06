@@ -37,14 +37,14 @@
 .rk-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
 .rk-bar i{display:block;height:100%;border-radius:99px;background:rgba(213,185,127,.55)}
 .rk-s{font-size:.92rem;color:var(--ink2,#d9d4c7);text-align:right;font-weight:600}.rk-s small{font-size:.7rem;font-weight:400;margin-left:1px;opacity:.75}
-.rk-row.is-top .rk-name{color:#F6F1E4;font-weight:700}.rk-row.is-top .rk-bar i{background:#E3C27E}.rk-row.is-top .rk-s{color:var(--gold-l,#F0DFB2)}
+.rk-row.is-top .rk-name{color:#5cc98f;font-weight:800}.rk-row.is-top .rk-bar i{background:#5cc98f}.rk-row.is-top .rk-s{color:#5cc98f}.rk-row.is-top .rk-n{color:#5cc98f}.rk-warn .rk-row.is-top .rk-name,.rk-warn .rk-row.is-top .rk-s,.rk-warn .rk-row.is-top .rk-n{color:#ea6b5f}.rk-warn .rk-row.is-top .rk-bar i{background:#ea6b5f}
 @media(max-width:560px){.rk-row{grid-template-columns:1.4em 1fr 2.8em;row-gap:4px}.rk-bar{grid-column:2/4;grid-row:2}}
 .dp-embed.rk-card{margin:0 0 14px;padding:14px 16px;border:1px solid rgba(213,185,127,.2);border-radius:14px;background:rgba(255,255,255,.025)}
-.dp-embed.rk-card.is-top{border-color:rgba(227,194,126,.55);background:rgba(227,194,126,.06)}
+.dp-embed.rk-card.is-top{border-color:rgba(92,201,143,.6);background:rgba(92,201,143,.07)}.rk-card.is-top .rk-head h4{color:#5cc98f}.rk-card.is-top .rk-score b{color:#5cc98f}.dp-embed.rk-card.rk-warn.is-top{border-color:rgba(234,107,95,.6);background:rgba(234,107,95,.07)}.rk-card.rk-warn.is-top .rk-head h4,.rk-card.rk-warn.is-top .rk-score b{color:#ea6b5f}.rk-card.rk-warn.is-top .rk-badge{background:#ea6b5f}
 .rk-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-bottom:6px}
 .rk-head h4{margin:0;font-size:1.04rem;color:#F6F1E4}
 .rk-card .dp-rank.rk-badge{display:inline-block;font-family:inherit;font-size:.74rem;font-weight:700;line-height:1.5;padding:1px 9px;border-radius:99px;background:rgba(213,185,127,.16);color:var(--gold-l,#F0DFB2);text-align:center}
-.rk-card.is-top .rk-badge{background:#E3C27E;color:#1A1308}
+.rk-card.is-top .rk-badge{background:#5cc98f;color:#0b1a12}
 .rk-score{margin-left:auto;font-size:.78rem;color:var(--ink3,#9a9aa8)}.rk-score b{color:var(--gold-l,#F0DFB2)}
 .rk-d{margin:0 0 8px;font-size:.92rem;line-height:1.7;color:var(--ink2,#d9d4c7)}
 .rk-card .dp-mi,.rk-card .rk-do{margin:8px 0 0;font-size:.9rem;line-height:1.7}
@@ -91,3 +91,106 @@
 /* 2026-12-06 솔루션(steps) 장: 번호 목록 + 카드 */
 .rk-steps .rk-row{padding:.45em .6em}.rk-steps .rk-n{width:1.6em;height:1.6em;border-radius:50%;display:inline-grid;place-items:center;background:rgba(150,110,60,.14);font-size:.85em}
 .rk-steps .rk-row.is-top .rk-n{background:#a3442a;color:#fff}
+
+/* 2026-12-06 전 챕터 공통: 좋은 때 = 초록, 부담·조심 = 빨강 (deep.css 의 파란 '좋음' 덮어쓰기) */
+.fx-best{border-top-color:#5cc98f!important;background:linear-gradient(180deg,rgba(92,201,143,.08),transparent 60%)}.fx-best .fx-sk,.fx-best .fx-now{color:#5cc98f!important}.fx-worst{border-top-color:#ea6b5f!important}.fx-worst .fx-sk{color:#ea6b5f!important}
+.fx-yr .is-good{border-color:#5cc98f!important;background:rgba(92,201,143,.12)!important}.fx-yr .is-good small{color:#bdf0d3!important}.fx-yr .is-bad{border-color:#ea6b5f!important;background:rgba(234,107,95,.12)!important}.fx-yr .is-bad small{color:#ffc0b8!important}
+.lv-chip.good{background:rgba(92,201,143,.18);color:#5cc98f}.lv-chip.bad{background:rgba(234,107,95,.18);color:#ea6b5f}
+
+/* 두 갈래 결말·업종: 좋은 쪽 초록, 나쁜 쪽 빨강 */
+.fx-best{border:1px solid rgba(92,201,143,.45)!important;border-top:3px solid #5cc98f!important}.fx-worst{border:1px solid rgba(234,107,95,.45)!important;border-top:3px solid #ea6b5f!important}
+.fx-best h4{color:#7fe0ab}.fx-worst h4{color:#ff8f84}.fx-side.fx-best.is-now{box-shadow:0 0 0 1px #5cc98f inset}.fx-side.fx-worst.is-now{box-shadow:0 0 0 1px #ea6b5f inset}.fx-best .fx-now{color:#bdf0d3!important;font-weight:700}.fx-worst .fx-now{color:#ffc0b8;font-weight:700}
+/* 10년 로드맵: 숫자 단계 */
+.fx-road-n{font:800 15px system-ui,sans-serif!important;color:#0b1a12!important;background:#5cc98f!important;border-color:#5cc98f!important}.fx-road small{font:700 12.5px system-ui,sans-serif!important;letter-spacing:0!important;color:#7fe0ab!important}.fx-road b{font-size:17px!important}.fx-road p{font-size:15px!important;color:#e6ebf3!important}
+/* 올해부터 3년 카드 */
+.lb-years{list-style:none;margin:0;padding:0;display:grid;gap:10px}.lb-y{padding:12px 14px;border:1px solid rgba(255,255,255,.12);border-left:4px solid #6b7690;border-radius:6px;background:rgba(255,255,255,.03)}
+.lb-y.is-good{border-left-color:#5cc98f;background:rgba(92,201,143,.07)}.lb-y.is-bad{border-left-color:#ea6b5f;background:rgba(234,107,95,.07)}.lb-y.is-mixed{border-left-color:#e3b74f}
+.lb-yh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:4px}.lb-yh b{font-size:17px;color:#f2f4f8}.lb-yh small{font-size:12.5px;color:#9aa6bd}.lb-yt{margin-left:auto;padding:2px 10px;border-radius:999px;font-size:12.5px;font-weight:800;background:rgba(255,255,255,.08);color:#cfd8e8}
+.lb-y.is-good .lb-yt{background:#5cc98f;color:#0b1a12}.lb-y.is-bad .lb-yt{background:#ea6b5f;color:#1a0f0d}.lb-y.is-mixed .lb-yt{background:rgba(227,183,79,.2);color:#e3b74f}
+.lb-y p{margin:0;font-size:15px;line-height:1.7;color:#e6ebf3}.lb-y .lb-yc{margin-top:4px;font-size:13.5px;color:#cfd8e8}.lb-yd{margin-top:4px}.lb-yd summary{cursor:pointer;font-size:12px;color:#8c97ad}
+/* 그래프 상위 ★ 줄: 초록·굵게 */
+.dp-bar.td-star .dp-bl{color:#5cc98f;font-weight:800}.dp-bar.td-star>b{color:#5cc98f;font-weight:800}.dp-bar.td-star .dp-bt{height:10px}
+/* 2026-12-06 강조 공통: 핵심 낱말 초록 굵게, 할 일 초록 상자, 조심 빨간 상자 */
+.em-k{color:#7fe0ab;font-weight:800}.em-line{margin:10px 0;padding:10px 12px;border-left:4px solid #6b7690;border-radius:8px;font-size:.95rem;line-height:1.7;background:rgba(255,255,255,.03)}.em-line>b:first-child{display:block;margin-bottom:2px;font-size:.86rem;font-weight:800}
+.em-line.is-good{border-left-color:#5cc98f;background:rgba(92,201,143,.08)}.em-line.is-good>b:first-child{color:#5cc98f}.em-line.is-warn{border-left-color:#ea6b5f;background:rgba(234,107,95,.08)}.em-line.is-warn>b:first-child{color:#ea6b5f}
+.dp-talent.em-good{border-color:rgba(92,201,143,.5)!important;background:rgba(92,201,143,.06)!important}.dp-talent.em-good h4{color:#7fe0ab}
+.rk-lv{margin:6px 0;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.04);font-size:.88rem;line-height:1.6}.rk-lv b{margin-right:4px}.rk-lv.is-good b{color:#5cc98f}.rk-lv.is-warn b{color:#ea6b5f}
+/* 솔루션 단계 카드: 번호 크게, 할 일은 초록 상자 */
+.rk-card.rk-step{border-left:4px solid #5cc98f!important}.rk-card.rk-step .rk-badge{background:#5cc98f!important;color:#0b1a12!important;font-weight:800}.rk-card.rk-step h4{font-size:1.08rem}.rk-card.rk-step .rk-do{border-left:3px solid #5cc98f;background:rgba(92,201,143,.1)!important}.rk-card.rk-step .rk-do .rk-k{color:#5cc98f;font-weight:800}.rk-card.rk-step .rk-do{font-weight:600}
+.em-ul{margin:4px 0 0;padding-left:1.1em;display:grid;gap:4px}.em-ul b{color:#7fe0ab}
+/* 힘들 수 있는 일: 카드 + 부담 막대(빨강) */
+.dp-con li.dl-av{list-style:none;margin:0 0 8px;padding:10px 12px;border:1px solid rgba(234,107,95,.28);border-radius:10px;background:rgba(234,107,95,.05);display:block}.dp-con li.dl-av::before{content:none!important}.dl-avh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.dl-avh b{font-size:1rem}.dl-avs{margin-left:auto;padding:1px 9px;border-radius:99px;background:rgba(234,107,95,.18);color:#ff8f84;font-size:.78rem;font-weight:800}.dl-av.is-hi .dl-avs{background:#ea6b5f;color:#fff}.dl-avbar{display:block;height:6px;margin:6px 0;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}.dl-avbar i{display:block;height:100%;background:#ea6b5f}.dl-av em{display:block;font-style:normal;font-size:.88rem;line-height:1.6;opacity:.9}
+.rk-yrs{margin-left:6px;padding:1px 8px;border-radius:99px;background:rgba(92,201,143,.16);color:#7fe0ab;font-size:.78rem;font-weight:700;vertical-align:2px}
+.dp-bar.td-g-care .dp-bl,.dp-bar.td-g-care>b{color:#ea6b5f;font-weight:800}.dp-bar.td-g-care .dp-bt i{background:#ea6b5f!important}
+
+/* 2026-12-06 순위 카드 점수 계산 줄·양면 이름 색 */
+.rk-calc{margin:.5em 0;font-size:.86em;line-height:1.9;color:#c9c3b6}
+.rk-calc>b,.rk-calc>.rk-k{display:block;font-size:.92em;color:#e8d9b0;margin-bottom:.1em}
+.rk-calc span{display:inline-block;margin:0 .35em .25em 0;padding:0 .55em;border-radius:999px;background:rgba(255,255,255,.06);white-space:nowrap}
+.rk-calc .rk-cp{color:#7fe0ab;background:rgba(92,201,143,.14);font-weight:700}
+.rk-calc .rk-cm{color:#ff8f84;background:rgba(234,107,95,.14);font-weight:700}
+.rk-pos{color:#7fe0ab;font-weight:700}
+.rk-neg{color:#ff8f84;font-weight:700}
+.rk-legend{font-size:.88em;margin:.4em 0 .6em;color:#c9c3b6}
+
+/* 2026-12-06 서로 끌림 한 줄 */
+.dp-mchip{margin:.35em 0 0;font-size:.86em;padding:.25em .7em;border-radius:8px;display:inline-block}
+.dp-mchip.is-good{color:#7fe0ab;background:rgba(92,201,143,.14)}
+.dp-mchip.is-mid{color:#f0c96a;background:rgba(240,201,106,.12)}
+.dp-mchip.is-warn{color:#ff8f84;background:rgba(234,107,95,.14)}
+.dp-mchip b{font-weight:800}
+
+/* 2026-12-06 관계 주특기·데이트 카드 */
+.wc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.6em;margin:.7em 0}
+.wc-grid.wc-one{grid-template-columns:1fr}
+.wc-card{border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:.7em .85em;background:rgba(255,255,255,.03)}
+.wc-card p{margin:.2em 0;line-height:1.7}
+.wc-card .wc-h{font-weight:800;color:#e8d9b0;font-size:.95em}
+.wc-ic{display:inline-block;min-width:1.3em;margin-right:.3em;text-align:center}
+.wc-card.is-good{border-color:rgba(92,201,143,.45);border-top:3px solid #5cc98f}
+.wc-card.is-good .wc-h{color:#7fe0ab}
+.wc-card.is-warn{border-color:rgba(234,107,95,.45);border-top:3px solid #ea6b5f}
+.wc-card.is-warn .wc-h{color:#ff8f84}
+.wc-ul{margin:.2em 0;padding-left:1.1em}.wc-ul li{margin:.25em 0;line-height:1.7}
+.wc-k{font-weight:800;font-size:.9em;margin:.6em 0 .2em;color:#e8d9b0}
+
+/* 2026-12-06 결혼 생활 위험 요소·조심할 시기 */
+.dp-tl.dp-risk{border-left:4px solid #ea6b5f!important;border-color:rgba(234,107,95,.45)}
+.dp-tl.dp-risk .dp-tl1 b{color:#ff8f84}.dp-tl.dp-risk .dp-tl1 small{color:#ff8f84;font-weight:700}
+.dp-tl.dp-risk .dp-tlt{color:#ff8f84;font-weight:800}
+.dp-risk-k{display:inline-block;margin-right:.45em;padding:0 .5em;border-radius:6px;background:rgba(234,107,95,.16);color:#ff8f84;font-weight:800;font-size:.85em}
+.dp-risk-pv{margin-top:.6em;padding:.5em .8em;border-radius:10px;background:rgba(92,201,143,.08);border:1px solid rgba(92,201,143,.35)}
+.dp-risk-pv .dp-sh{color:#7fe0ab;margin:.1em 0 .2em}
+.dp-rtimes{display:grid;gap:.6em;margin:.7em 0}
+.dp-rtime{border:1px solid rgba(234,107,95,.5);border-left:5px solid #ea6b5f;border-radius:12px;padding:.7em .9em;background:linear-gradient(90deg,rgba(234,107,95,.12),rgba(234,107,95,.02))}
+.dp-rt-h{margin:0 0 .3em;font-size:1.15em}.dp-rt-h b{color:#ff8f84;font-weight:900}
+.dp-rt-tag{display:inline-block;margin-right:.5em;padding:.05em .55em;border-radius:999px;background:#ea6b5f;color:#fff;font-size:.72em;font-weight:800;vertical-align:middle}
+.dp-rt-w{margin:.2em 0;line-height:1.7;font-weight:600}
+.dp-rt-do{margin:.4em 0 0;line-height:1.7;color:#d8f5e5}.dp-rt-do b{color:#7fe0ab;margin-right:.3em}
+
+/* 2026-12-06 순위판 구간 칩·솔루션 '이런 순간' */
+.rk-row{flex-wrap:wrap}
+.rk-band{display:inline-block;margin-left:.45em;padding:.05em .55em;border-radius:999px;font-size:.72em;font-weight:800;white-space:nowrap;vertical-align:middle}
+.rk-band.is-hi{background:rgba(92,201,143,.22);color:#7fe0ab}.rk-band.is-up{background:rgba(92,201,143,.1);color:#a8e9c5}
+.rk-band.is-mid{background:rgba(255,255,255,.08);color:#bdb6a8}.rk-band.is-lo{background:rgba(234,107,95,.12);color:#ff8f84}
+.rk-band.is-w.is-hi{background:rgba(234,107,95,.24);color:#ff8f84}.rk-band.is-w.is-up{background:rgba(234,107,95,.12);color:#ffaaa1}.rk-band.is-w.is-lo{background:rgba(92,201,143,.12);color:#a8e9c5}
+.rk-moment{padding:.4em .7em;border-radius:8px;background:rgba(234,107,95,.08);border-left:3px solid #ea6b5f}
+.rk-mk{display:inline-block;margin-right:.45em;color:#ff8f84;font-weight:800;font-size:.85em}
+.rk-step .rk-do{border-left:3px solid #5cc98f}.rk-step .rk-do .rk-k{color:#7fe0ab}
+
+/* 2026-12-06 흐름 그래프 한눈 요약 */
+.ch-sum{display:grid;gap:.45em;margin:.7em 0 .2em}
+.ch-sum p{margin:0;padding:.5em .8em;border-radius:10px;display:flex;flex-wrap:wrap;align-items:baseline;gap:.25em .7em}
+.ch-sum span{font-weight:800;font-size:.85em;margin-right:.2em}
+.ch-sum b{font-weight:900;font-size:1.05em}.ch-sum small{opacity:.8;margin-left:-.4em}
+.ch-good{background:rgba(92,201,143,.12);border:1px solid rgba(92,201,143,.45)}.ch-good span,.ch-good b{color:#7fe0ab}
+.ch-bad{background:rgba(234,107,95,.1);border:1px solid rgba(234,107,95,.45)}.ch-bad span,.ch-bad b{color:#ff8f84}
+.dp-bar.td-star .dp-bl,.dp-bar.td-star>b{color:#7fe0ab!important;font-weight:900!important}
+.dp-bar.td-g-care .dp-bl,.dp-bar.td-g-care>b{color:#ff8f84!important;font-weight:800!important}
+
+/* 2026-12-06 솔루션 습관 카드 */
+.rk-habit{padding:.4em .7em;border-radius:8px;background:rgba(232,217,176,.07);border-left:3px solid #e8c46a}
+.rk-hk{display:inline-block;margin-right:.45em;color:#e8c46a;font-weight:800;font-size:.85em}
+.rk-when{display:inline-block;margin-left:auto;padding:.1em .6em;border-radius:999px;background:rgba(92,201,143,.14);color:#7fe0ab;font-size:.75em;font-weight:800;white-space:nowrap}
+.rk-howto{margin:.6em 0 0;padding:.55em .8em;border-radius:10px;background:rgba(92,201,143,.08);border:1px solid rgba(92,201,143,.35);font-size:.9em;line-height:1.7}
+.rk-howto b{color:#7fe0ab;margin-right:.4em}.rk-howto.is-fork{background:rgba(234,107,95,.06);border-color:rgba(234,107,95,.35)}.rk-howto.is-fork b{color:#ff8f84}

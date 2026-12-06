@@ -8,7 +8,9 @@ assert.ok(R, 'NewyearRich 로드');
 const STEMS = '甲乙丙丁戊己庚辛壬癸'.split('');
 const walk = (v, path, f) => { if (typeof v === 'string') return f(v, path); if (Array.isArray(v)) return v.forEach((x, i) => walk(x, path + '[' + i + ']', f)); if (v && typeof v === 'object') for (const k of Object.keys(v)) walk(v[k], path + '.' + k, f); };
 let nText = 0;
-walk({ ...R, DM_KEY: {} }, 'R', (t, p) => { nText++; const bad = Q.checkText(t, 'situation'); assert.deepEqual(bad, [], p + ': ' + bad.join(',') + ' — ' + t); assert.ok(!/undefined|null|NaN|\{\w+\}/.test(t), p); });
+walk({ ...R, DM_KEY: {}, MONTH_ROW_TONE: {} }, 'R', (t, p) => { nText++; const bad = Q.checkText(t, 'situation'); assert.deepEqual(bad, [], p + ': ' + bad.join(',') + ' — ' + t); assert.ok(!/undefined|null|NaN|\{\w+\}/.test(t), p); });
+// 2026-12-06 MONTH_ROW_TONE: 이달 네 가지 문장마다의 결(g·m·w) — MONTH_ROW 와 같은 모양(판 수까지)이어야 화면 색이 문장과 맞는다
+for (const k of Object.keys(R.MONTH_ROW)) for (const tg of Object.keys(R.MONTH_ROW[k])) { const tv = R.MONTH_ROW_TONE[k] && R.MONTH_ROW_TONE[k][tg]; assert.ok(tv && tv.length === R.MONTH_ROW[k][tg].length && tv.every(x => /^[gmw]$/.test(x)), '결 표 모양: ' + k + '.' + tg); }
 for (const s of STEMS) {
   assert.equal(R.DM_YEAR[s].length, 4, s + ' DM_YEAR 4문장');
   for (const d of ['wealth', 'career', 'love', 'health']) for (const k of ['text', 'scene', 'advice']) assert.ok(R.DM_DOMAIN[s][d][k], s + d + k);

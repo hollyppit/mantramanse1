@@ -217,6 +217,13 @@
       정인: ['쉬면 쉬는 만큼 회복되는 달이에요.', '몸을 돌보는 습관을 들이기 좋은 달이에요.'],
     },
   };
+  // 2026-12-06: MONTH_ROW 문장마다의 결(g 좋음·m 보통·w 조심) — 화면이 이달 네 가지 카드를 초록·회색·빨강으로 칠하는 값. MONTH_ROW 와 같은 모양(판 순서 그대로)
+  var MONTH_ROW_TONE = {
+    wealth: { 비견: ['w', 'w'], 겁재: ['w', 'w'], 식신: ['g', 'g'], 상관: ['g', 'm'], 편재: ['m', 'm'], 정재: ['g', 'g'], 편관: ['w', 'w'], 정관: ['g', 'g'], 편인: ['w', 'm'], 정인: ['m', 'g'] },
+    career: { 비견: ['m', 'w'], 겁재: ['w', 'm'], 식신: ['g', 'g'], 상관: ['g', 'w'], 편재: ['m', 'm'], 정재: ['g', 'g'], 편관: ['w', 'w'], 정관: ['g', 'g'], 편인: ['g', 'm'], 정인: ['g', 'g'] },
+    people: { 비견: ['g', 'g'], 겁재: ['w', 'w'], 식신: ['g', 'g'], 상관: ['w', 'm'], 편재: ['g', 'g'], 정재: ['g', 'g'], 편관: ['w', 'w'], 정관: ['g', 'g'], 편인: ['m', 'w'], 정인: ['g', 'g'] },
+    body: { 비견: ['w', 'g'], 겁재: ['w', 'w'], 식신: ['w', 'g'], 상관: ['w', 'w'], 편재: ['w', 'w'], 정재: ['g', 'g'], 편관: ['w', 'w'], 정관: ['g', 'g'], 편인: ['w', 'w'], 정인: ['g', 'g'] },
+  };
   // 그 달 사주 흐름의 세기 한 줄(같은 흐름이 여러 달 이어져도 문장이 겹치지 않게 여러 판)
   var MONTH_DIR = {
     // 2026-12-05: 한 해에 같은 흐름이 7달 넘게 오면 판이 모자라 맺음 줄이 빠졌다 → 8판. 네 줄이 모두 '~달이에요'로 끝나서 맺음 줄은 끝말을 섞는다
@@ -393,7 +400,7 @@
     },
   };
 
-  var API = { DM_YEAR: DM_YEAR, DM_KEY: DM_KEY, DM_DOMAIN: DM_DOMAIN, ROLE_LINE: ROLE_LINE, YONG_DOMAIN: YONG_DOMAIN, QDIR: QDIR, GROUP_DOMAIN: GROUP_DOMAIN, GROUP_TONE: GROUP_TONE, TIPS: TIPS, MONTH_ROW: MONTH_ROW, MONTH_DIR: MONTH_DIR, PEAK_DO: PEAK_DO, ACT_Q: ACT_Q, YONG_LIFE: YONG_LIFE, GI_AVOID: GI_AVOID, OPEN_WEAVE: OPEN_WEAVE, AGE: AGE, OPEN_HOOK: OPEN_HOOK };
+  var API = { DM_YEAR: DM_YEAR, DM_KEY: DM_KEY, DM_DOMAIN: DM_DOMAIN, ROLE_LINE: ROLE_LINE, YONG_DOMAIN: YONG_DOMAIN, QDIR: QDIR, GROUP_DOMAIN: GROUP_DOMAIN, GROUP_TONE: GROUP_TONE, TIPS: TIPS, MONTH_ROW: MONTH_ROW, MONTH_ROW_TONE: MONTH_ROW_TONE, MONTH_DIR: MONTH_DIR, PEAK_DO: PEAK_DO, ACT_Q: ACT_Q, YONG_LIFE: YONG_LIFE, GI_AVOID: GI_AVOID, OPEN_WEAVE: OPEN_WEAVE, AGE: AGE, OPEN_HOOK: OPEN_HOOK };
   root.NewyearRich = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);

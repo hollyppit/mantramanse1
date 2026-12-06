@@ -1,7 +1,7 @@
 // 인연운 궁합 장 '여러 명 보기'(2026-11-25) 검증: node tests/love-group-sim.mjs
 //   1) 서버 계산(evaluateGroup)이 compat-group.js(GroupCompat.evaluate)와 같고, 관계 네 가지·달별 흐름을 한 번에 돌려준다
 //   2) /api/love-compat a:'group': 스위치 loveGroup 꺼짐 403(관리자는 열림) · 비로그인 401 · 미구매 402 · 인원 3~6명 · 잘못된 입력 400
-//   3) 한 번 보면 하루 횟수 1회만 줄고, 실패는 차감 없음 · 11번째 429 · status.group 이 스위치를 따른다
+//   3) 한 번 보면 횟수 1회만 줄고, 실패는 차감 없음 · 기본 3회(평생, 2026-12-06 궁합 이용권 정책) 다 쓰면 429 quota-out · status.group 이 스위치를 따른다
 //   4) 화면(love-group-view.js): 일곱 칸이 그려지고, 이름이 HTML 로 새지 않으며, 단정·확률 표현이 없다
 // 네트워크 호출 0(가짜 Supabase·메모리 KV).
 import path from 'node:path';
@@ -95,7 +95,7 @@ const setFlag = v => store.set('luckenv:flags', JSON.stringify({ version: 1, lov
   r = await grp(ADMIN); ok(r.s === 200 && r.d.ok && r.d.quota.unlimited && r.d.result.views.family, '관리자는 스위치가 꺼져도 미리 볼 수 있어야 함 ' + r.s);
   r = await call({ a: 'status', me: meIn }, ADMIN); ok(r.d.group === true, '관리자 status.group');
   setFlag(true);
-  r = await call({ a: 'status', me: meIn }, A); ok(r.d.group === true && r.d.quota.left === 10, 'status.group 이 켜짐을 따르지 않음');
+  r = await call({ a: 'status', me: meIn }, A); ok(r.d.group === true && r.d.quota.left === 3, 'status.group 이 켜짐을 따르지 않음');
   r = await grp({}); ok(r.s === 401, '비로그인 여러 명 보기가 잠기지 않음 ' + r.s);
   r = await grp(B); ok(r.s === 402, '미구매 여러 명 보기가 잠기지 않음 ' + r.s);
   r = await grp(A, { people: P.slice(0, 1) }); ok(r.s === 400 && r.d.error === 'group-size', '2명이 막히지 않음');
@@ -103,16 +103,15 @@ const setFlag = v => store.set('luckenv:flags', JSON.stringify({ version: 1, lov
   r = await grp(A, { people: P.concat(P[0]) }); ok(r.s === 400 && r.d.error === 'group-size', '7명이 막히지 않음');
   r = await grp(A, { people: [P[0], { ...P[1], month: 13 }] }); ok(r.s === 400 && r.d.error === 'bad-date' && /3번째/.test(r.d.message), '잘못된 입력 처리 오류 ' + JSON.stringify(r.d));
   r = await grp(A, { people: 'x' }); ok(r.s === 400, '목록이 아닌 people');
-  r = await call({ a: 'status', me: meIn }, A); ok(r.d.quota.left === 10, '실패한 요청이 횟수를 차감함');
+  r = await call({ a: 'status', me: meIn }, A); ok(r.d.quota.left === 3, '실패한 요청이 횟수를 차감함');
   r = await grp(A);
-  ok(r.s === 200 && r.d.ok && r.d.quota.left === 9, '여러 명 보기 1회 차감 오류 ' + JSON.stringify(r.d.quota));
+  ok(r.s === 200 && r.d.ok && r.d.quota.left === 2, '여러 명 보기 1회 차감 오류 ' + JSON.stringify(r.d.quota));
   ok(r.d.result.views.lover.n === 4 && r.d.result.views.lover.people[0].me && r.d.result.views.lover.people[0].name === '백진우', '나 포함 4명 결과 오류');
-  r = await grp(A, { includeMe: false, people: P }); ok(r.s === 200 && r.d.result.views.friend.n === 5 && r.d.quota.left === 8, '나를 빼고 5명 오류');
+  r = await grp(A, { includeMe: false, people: P }); ok(r.s === 200 && r.d.result.views.friend.n === 5 && r.d.quota.left === 1, '나를 빼고 5명 오류');
   ok(r.d.result.views.friend.people.every(p => !/</.test(p.name) || p.name === '<b>민준</b>') && r.d.result.views.friend.people[3].role === '', '이름·역할 정리 오류');
   r = await grp(A, { people: P.slice(0, 5) }); ok(r.s === 200 && r.d.result.views.work.n === 6, '6명 오류');
-  for (let i = 0; i < 7; i++) r = await grp(A);
   ok(r.s === 200 && r.d.quota.left === 0, '남은 횟수 0 오류 ' + JSON.stringify(r.d.quota));
-  r = await grp(A); ok(r.s === 429 && r.d.error === 'daily-limit', '11번째가 막히지 않음');
+  r = await grp(A); ok(r.s === 429 && r.d.error === 'quota-out', '기본 3회 다음 4번째가 막히지 않음 ' + JSON.stringify(r.d));
   r = await call({ a: 'run', me: meIn, partner: P[0] }, A); ok(r.s === 429, '두 사람 보기와 횟수를 함께 쓰지 않음');
   ok([...kvRows.keys()].every(k => k.startsWith('rl:love-compat:') && !/지은|아빠|1958/.test(k)), '횟수 키에 개인정보가 들어감');
   const raw = JSON.stringify({ a: 'group', me: meIn, people: P, pad: 'x'.repeat(9000) });

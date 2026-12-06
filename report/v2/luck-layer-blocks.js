@@ -24,7 +24,8 @@
   function nowItems() {
     var M = cur.M, ch = cur.ch, ms = nowMs(), out = {};
     out.daeun = M.daeunAt(ch, ms) || null;
-    try { var sy = M.yearPillarAt(ms).sajuYear; out.seun = M.seunRange(ch, sy, sy)[0] || null; out.sajuYear = sy; var mo = null; M.wolun(ch, sy).concat(M.wolun(ch, sy + 1)).forEach(function (m) { if (m.startMs <= ms) mo = m; }); out.wolun = mo; } catch (e) { }
+    try { var sy = M.yearPillarAt(ms).sajuYear; out.seun = M.seunRange(ch, sy, sy)[0] || null; out.sajuYear = sy; var mo = null, nx = null; M.wolun(ch, sy).concat(M.wolun(ch, sy + 1)).forEach(function (m) { if (m.startMs <= ms) mo = m; else if (!nx) nx = m; }); out.wolun = mo; out.wolunEnd = nx ? nx.startMs : null;
+      var ys = M.wolun(ch, sy)[0], ye = M.wolun(ch, sy + 1)[0]; out.seunStart = ys ? ys.startMs : null; out.seunEnd = ye ? ye.startMs : null; } catch (e) { }
     return out;
   }
 
@@ -63,9 +64,12 @@
     return function (E) {
       if (!V() || !(F.luckOverlay || F.luckEnv || F.tenGodRoles)) return '';
       var it = nowItems(); if (!it.wolun) return '';
-      var p = V().parts(cur.M, cur.ch, it.wolun, 'wolun', { flags: F, esc: E }), body = '';
+      var p = V().parts(cur.M, cur.ch, it.wolun, 'wolun', { flags: F, esc: E, reader: true }), body = '';
+      // 2026-12-06 고객용: 대운·세운·월운 → 10년 운·올해 운·이번 달 운, 사주 달력(절기)이라 실제 양력 날짜를 붙인다('12월인데 왜 11월?' 방지)
+      var LVW = function (s) { return String(s || '').replace(/대운/g, '10년 운').replace(/세운/g, '올해 운').replace(/월운/g, '이번 달 운').replace(/일진/g, '오늘 운').replace(/원국/g, '타고난 사주'); };
+      p.hier = LVW(p.hier); p.env = LVW(p.env);
       // 2026-12-04 가독성: 계산 공식 줄(세력 계산·몫 배수)은 지우지 않고 '계산 방식 보기' 접기 안으로
-      if (p.ol) body += '<p class="fx-sub"><b>원국 위에 운을 겹치면</b></p>' + String(p.ol).replace(/<p class="lv-sm">(세력 계산: [^<]*)<\/p>/, '<details class="lb-more"><summary>계산 방식 보기</summary><p class="lv-sm">$1</p></details>');
+      if (p.ol) body += '<p class="fx-sub"><b>타고난 사주 위에 운을 겹치면</b></p>' + String(p.ol).replace(/<p class="lv-sm">(세력 계산: [^<]*)<\/p>/, '<details class="lb-more"><summary>계산 방식 보기</summary><p class="lv-sm">$1</p></details>');
       if (p.hier) body += '<p class="fx-sub"><b>큰 운과 작은 운의 방향</b></p>' + p.hier;
       var dom = '';
       if (TOPIC[id] && F.tenGodRoles && root.MantraTenGodRoles) {
@@ -76,8 +80,10 @@
       body = dom + body;
       if (!body) return '';
       var gz = function (x) { return x ? cur.M.STEM[x.s] + cur.M.BR[x.b] : ''; };
-      return box('重疊 · 지금 겹친 운', '지금 겹쳐 있는 운: ' + [gz(it.daeun) && '대운 ' + gz(it.daeun), gz(it.seun) && '세운 ' + gz(it.seun), '월운 ' + gz(it.wolun)].filter(Boolean).join(' → '),
-        '타고난 오행 위에 10년·1년·1달의 운이 차례로 쌓여 지금의 기운이 돼요. 층마다 무엇을 더하고 덜어 내는지 보면 흐름이 왜 이런지가 보여요.', body,
+      var md = function (ms) { var d = new Date(ms + 9 * 3600e3); return (d.getUTCMonth() + 1) + '월 ' + d.getUTCDate() + '일'; }, ymd = function (ms) { var d = new Date(ms + 9 * 3600e3); return d.getUTCFullYear() + '.' + (d.getUTCMonth() + 1) + '.' + d.getUTCDate(); };
+      var span = function (a, b, f) { return a != null && b != null ? '(' + f(a) + '~' + f(b - 864e5) + ')' : ''; };
+      return box('重疊 · 지금 겹친 운', '지금 겹쳐 있는 운: ' + [gz(it.daeun) && '10년 운 ' + gz(it.daeun) + (it.daeun.startAge != null ? '(' + it.daeun.startAge + '세~)' : ''), gz(it.seun) && '올해 운 ' + gz(it.seun) + span(it.seunStart, it.seunEnd, ymd), '이번 달 운 ' + gz(it.wolun) + span(it.wolun.startMs, it.wolunEnd, md)].filter(Boolean).join(' → '),
+        '타고난 오행 위에 10년 운, 올해 운, 이번 달 운이 차례로 쌓여 지금의 기운이 돼요. 사주의 해와 달은 달력 1일이 아니라 절기(입춘·입동 같은 날)에 바뀌어서, 기간을 날짜로 함께 적었어요.', body,
         '만세력 운세 흐름의 오행 겹쳐 보기와 같은 계산이에요. 설명용이라 흐름 점수·그래프는 바뀌지 않아요.', E);
     };
   }
@@ -85,22 +91,34 @@
   // 타이밍 장: 올해부터 3년 세운마다 그 주제 십성 구조·영역 판정
   var TIMING = { timeline_wealth_06: 'wealth', timeline_wealth_10: 'wealth', timeline_wealth_14: 'wealth', timeline_career_08: 'career', timeline_career_14: 'career', timeline_love_08: 'love', timeline_love_14: 'love' };
   var TOPIC_K = { wealth: '재물', career: '커리어', love: '인연' };
+  // 2026-12-06: 3년 블록 쉬운 카드 — 해마다 한 장, 좋은 해 초록·조심할 해 빨강, 명리 용어는 '명리 근거 보기'로
+  var BASIS_P = { '재성이 들어옴': '돈이 되는 일과 기회가 눈에 잘 띄는 해예요.', '식상(재성의 뿌리)이 들어옴': '내 솜씨와 결과물이 돈으로 이어질 바탕이 생기는 해예요.', '재물 구조가 바뀜': '돈이 들어오고 나가는 짜임이 바뀌는 해예요.', '관성(직장·책임)이 들어옴': '맡는 책임과 자리가 커지는 해예요.', '인성(자격·문서)이 들어옴': '자격·문서·배움이 힘이 되는 해예요.', '일 구조가 바뀜': '일하는 판이 새로 짜이는 해예요.' };
+  var TONE_P = { good: ['좋은 해', '기회를 적극적으로 써 보세요.'], bad: ['조심할 해', '크게 벌이기보다 지키는 쪽이 안전해요.'], mixed: ['좋고 나쁨이 섞인 해', '좋은 쪽만 골라 쓰고 무리한 약속은 피하세요.'] };
+  var CHG_EASY = { siksaengjae: '하는 일이 돈으로 이어지는 흐름', jaesaenggwan: '번 것이 자리·신용으로 이어지는 흐름', gwanin: '책임이 인정·자격으로 이어지는 흐름', salin: '압박을 실력으로 바꾸는 흐름', sikjesal: '실력으로 압박을 다루는 흐름', gyeongwan: '내 주장이 윗사람·규칙과 부딪히는 흐름', paein: '거친 재주를 공부가 다듬는 흐름', jaegeugin: '현실 문제가 공부·생각을 누르는 흐름', dosik: '걱정·딴생각이 결과물을 막는 흐름', honjap: '기준과 책임이 여러 갈래로 겹치는 흐름', bigeopjaeng: '돈·몫을 사람들과 나누게 되는 흐름' };
+  var KIND_P = { new: '이 새로 생겨요', up: '이 강해져요', down: '이 약해져요', gone: '이 풀려요' };
   function timing(id) {
     return function (E) {
       var TG = root.MantraTenGodRoles; if (!F.tenGodRoles || !TG || !V()) return '';
-      var M = cur.M, ch = cur.ch, key = TIMING[id], y0 = nowItems().sajuYear || kstYear(nowMs()), li = [];
+      var M = cur.M, ch = cur.ch, key = TIMING[id], y0 = nowItems().sajuYear || kstYear(nowMs()), li = [], tk = TOPIC_K[key];
       for (var y = y0; y < y0 + 3; y++) {
         try {
           var se = M.seunRange(ch, y, y)[0]; if (!se) continue;
           var tr = TG.luck(M, ch, V().layersOf(M, ch, se, 'seun')), me = tr.layers[tr.layers.length - 1];
           var d = (me.B.domains || []).filter(function (q) { return q.key === key; })[0];
-          var chg = (me.B.changes || []).filter(function (c) { return (c.kind !== 'gone' || c.tone === 'good') && !(d && String(d.basis).indexOf(c.name) >= 0); }).slice(0, 2).map(function (c) { return c.name + ' ' + c.kindK; });
-          li.push('<li><b>' + y + '년 ' + E(M.STEM[se.s] + M.BR[se.b]) + '</b> ' + (d ? '<span class="lv-chip ' + (d.tone === 'good' ? 'good' : d.tone === 'bad' ? 'bad' : '') + '">' + E(TOPIC_K[key] + ' ' + d.toneK) + '</span> ' + E(d.basis) : '<span class="lv-chip">' + E(TOPIC_K[key]) + ' 쪽 큰 움직임 없음</span>') + (chg.length ? '<br><span class="lv-sm">십성 구조: ' + E(chg.join(' · ')) + '</span>' : '') + '</li>');
+          var chs = (me.B.changes || []).filter(function (c) { return (c.kind !== 'gone' || c.tone === 'good') && CHG_EASY[c.key]; }).slice(0, 2);
+          var tone = d ? (d.tone === 'good' || d.tone === 'bad' ? d.tone : 'mixed') : 'flat', tp = TONE_P[tone];
+          var head0 = d ? String(d.basis).split(' · ')[0].split(' / ')[0] : '';
+          var what = d ? (BASIS_P[head0] || (key === 'love' ? '배우자 자리(내 곁의 사람)가 움직이는 해예요.' : tk + ' 쪽에 변화가 들어오는 해예요.')) + ' ' + tp[1] : tk + ' 쪽으로는 크게 달라지는 게 없는 해예요. 하던 대로 꾸준히 가면 돼요.';
+          var chg = chs.map(function (c) { return CHG_EASY[c.key] + KIND_P[c.kind]; });
+          var raw = [d ? d.basis : ''].concat((me.B.changes || []).slice(0, 2).map(function (c) { return c.name + ' ' + c.kindK; })).filter(Boolean).join(' · ');
+          li.push('<li class="lb-y is-' + tone + '"><div class="lb-yh"><b>' + y + '년</b><small>' + E(M.STEM[se.s] + M.BR[se.b]) + '년' + (y === y0 ? ' · 올해' : '') + '</small><span class="lb-yt">' + E(d ? tp[0] : '평소 흐름') + '</span></div>' +
+            '<p>' + E(what) + '</p>' + (chg.length ? '<p class="lb-yc">이 해에 달라지는 점 — ' + E(chg.join(', ')) + '.</p>' : '') +
+            (raw ? '<details class="lb-yd"><summary>명리 근거 보기</summary><span class="lv-sm">' + E(raw) + '</span></details>' : '') + '</li>');
         } catch (e) { }
       }
       if (!li.length) return '';
-      return box('十星 · 해마다 들어오는 기운', '올해부터 3년, ' + TOPIC_K[key] + ' 쪽으로 들어오는 기운', '해마다 들어오는 십성이 원국과 만나 ' + TOPIC_K[key] + ' 쪽 구조를 새로 세우거나 풀어요. 같은 해라도 사주마다 결과가 달라요.',
-        '<ul class="fx-ul">' + li.join('') + '</ul>', '만세력 운세 흐름의 원국과 운의 상호작용과 같은 계산이에요. 판정은 그 해에 들어온 십성의 역할로 본 것이고, 흐름 점수는 바뀌지 않아요.', E);
+      return box('올해 운 · 앞으로 3년', '올해부터 3년, ' + tk + ' 쪽은 어떤 해일까', '해마다 들어오는 운이 내 사주와 만나 ' + tk + ' 쪽에 어떤 변화를 만드는지 한 해씩 봤어요. 초록은 좋은 해, 빨강은 조심할 해예요.',
+        '<ol class="lb-years">' + li.join('') + '</ol>', '판정은 그 해에 들어오는 운의 역할로 본 것이고, 위 흐름 점수는 바뀌지 않아요.', E);
     };
   }
 
@@ -134,7 +152,7 @@
     Promise.resolve(getFlags).catch(function () { return null; }).then(function (d) {
       d = d || {}; NAMES.forEach(function (k) { F[k] = lf[k] === true || d[k] === true; });
       if (!NAMES.some(function (k) { return F[k]; })) return;
-      var V_ = '?v=20261118-agree', need = [].concat(F.luckOverlay ? ['/luck-overlay.js'] : [], F.tenGodRoles || F.luckEnv ? ['/ten-god-roles.js'] : [], F.luckEnv ? ['/luck-env.js'] : [], ['/luck-layers-view.js']);
+      var V_ = '?v=20261206-plain', need = [].concat(F.luckOverlay ? ['/luck-overlay.js'] : [], F.tenGodRoles || F.luckEnv ? ['/ten-god-roles.js'] : [], F.luckEnv ? ['/luck-env.js'] : [], ['/luck-layers-view.js']);
       return need.reduce(function (p, u) { return p.then(function () { if (DOC.querySelector('script[src^="' + u + '"]')) return; return load(u + V_); }); }, Promise.resolve())   /* 다른 모듈(topic-deep)이 같은 파일을 먼저 넣었으면 건너뛴다 — 차례마다 다시 확인 */.then(function () {
         if (root.MantraLuckView && !DOC.getElementById('lv-css')) { var st = DOC.createElement('style'); st.id = 'lv-css'; st.textContent = root.MantraLuckView.CSS + '.lb-blk .lv-ol{padding-left:0}.lb-blk details.lb-more{margin:8px 0}.lb-blk details.lb-more>summary{cursor:pointer;font-size:.86rem;opacity:.8}'; DOC.head.appendChild(st); }
         ready = !!root.MantraLuckView; rev++;

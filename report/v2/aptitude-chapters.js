@@ -225,8 +225,8 @@
     var C = ctx(H.M, H.ch, ''); if (!C) return null;
     if (kind === 'work') {
       var t = C.ts.slice(0, 2), D = DD(); if (!t.length) return null;
-      return '<section class="dp-embed dp dp-apt"><div class="cap">특기로 본 일하는 힘</div><p class="lead">' + esc('일하는 방식 위에, 힘을 쓰는 방식(특기)을 겹쳐 보면 ' + t.map(function (x) { return x.name + '(' + x.levelK + ')'; }).join('·') + ' 쪽이 먼저 보여요. 위의 일하는 방식이 “어떤 환경이 편한가”라면, 특기는 “그 환경에서 무엇으로 힘을 쓰는가”예요 — 한마디로 ' + J.예요(D.WORK[t[0].id].weapon) + '.') + '</p>' +   // 커리어 무기 장 첫 문단(WORK.use)과 겹치지 않게
-        (typeOf(t[0]) ? '<p>' + esc(t[0].name + ' — ' + D.TYPE_BLOCK.replace('{type}', J.예요(typeOf(t[0]).top.name))) + '</p>' : '') +
+      return '<section class="dp-embed dp dp-apt"><div class="cap">특기로 본 일하는 힘</div><p class="lead">' + esc('일하는 방식 위에, 힘을 쓰는 방식(특기)을 겹쳐 보면 ') + t.map(function (x) { return '<b class="em-k">' + esc(x.name) + '</b>(' + esc(x.levelK) + ')'; }).join('·') + esc(' 쪽이 먼저 보여요. 위의 일하는 방식이 “어떤 환경이 편한가”라면, 특기는 “그 환경에서 무엇으로 힘을 쓰는가”예요.') + '</p><p class="em-line is-good"><b>한마디로</b>' + esc(J.예요(D.WORK[t[0].id].weapon) + '.') + '</p>' +   // 커리어 무기 장 첫 문단(WORK.use)과 겹치지 않게
+        (typeOf(t[0]) ? '<p><b class="em-k">' + esc(t[0].name) + '</b>' + esc(' — ' + D.TYPE_BLOCK.replace('{type}', J.예요(typeOf(t[0]).top.name))) + '</p>' : '') +
         '<p class="dp-mi">' + esc('이 특기가 어떤 직업 분야에서 무기가 되는지는 뒤의 “' + TITLES[IDS.work] + '” 장에서 자세히 풀어요.') + '</p></section>';
     }
     if (kind === 'rest') {
@@ -256,13 +256,14 @@
     var D = DD(), t1 = C.ts[0]; if (C.kid || !t1) return null;
     var y = typeOf(t1), how = y && D.AFFECTION[y.top.id];
     var ax = {}; C.r.sport.axes.forEach(function (a) { ax[a.id] = a; });
-    var lines = ['in_out', 'short_long', 'solo_team'].map(function (k) { var a = ax[k]; return a && a.ok && a.side !== 'bal' ? D.DATE_AXIS[k][a.side] : ''; }).filter(Boolean);
+    var AXK = { in_out: '실내냐 바깥이냐', short_long: '만나는 리듬', solo_team: '둘이서냐 여럿이냐' }, keys0 = ['in_out', 'short_long', 'solo_team'].filter(function (k) { var a = ax[k]; return a && a.ok && a.side !== 'bal' && D.DATE_AXIS[k][a.side]; }), lineKeys = keys0.map(function (k) { return AXK[k]; });
+    var lines = keys0.map(function (k) { return D.DATE_AXIS[k][ax[k].side]; });
     var subs = D.DATE_IDS.map(function (id) { return C.subs[id]; }).filter(Boolean).sort(function (a, b) { return (b.sub.score - a.sub.score) || (a.sub.id < b.sub.id ? -1 : 1); }).slice(0, 3);
     if (!how && !lines.length && !subs.length) return null;
     return '<section class="dp-embed dp dp-apt"><div class="cap">활동으로 보는 데이트 방식</div>' +
       (how ? '<p class="lead">' + esc(t1.name + ' 특기 안에서 ' + y.top.name + ' 결이 앞서서, 관계에서도 ' + J.예요(how) + '. ' + D.AFFECTION_TIP) + '</p>' : '') +
-      (lines.length ? '<p>' + esc(lines.join(' ')) + '</p>' : '') +
-      (subs.length ? '<div class="dp-tags">' + subs.map(function (x) { return '<span class="dp-chip">' + esc(x.sub.name + ' · ' + x.sub.ex[0]) + '</span>'; }).join('') + '</div>' : '') +
+      (lines.length ? '<div class="wc-grid">' + lines.map(function (l, n) { return '<div class="wc-card is-good"><p class="wc-h"><span class="wc-ic" aria-hidden="true">♡</span>' + esc(lineKeys[n]) + '</p><p>' + esc(l) + '</p></div>'; }).join('') + '</div>' : '') +   // 2026-12-06 가독성: 데이트 성향 줄마다 카드
+      (subs.length ? '<p class="wc-k">함께 해 보기 좋은 활동</p><div class="dp-tags">' + subs.map(function (x) { return '<span class="dp-chip">' + esc(x.sub.name + ' · ' + x.sub.ex[0]) + '</span>'; }).join('') + '</div>' : '') +
       '<p class="dp-mi">' + esc(D.DATE_NOTE) + '</p></section>';
   }
 

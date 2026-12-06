@@ -51,7 +51,10 @@ function build(sd,name,ctx){
  var shift=sd.daewoonShift,ending=shift&&shift.phase==='ending';
  // 교운기라 지금 대운이 1년 안에 끝나면 '앞으로의 시기'에서 뺀다(그래프 순위도 같은 기준).
  var ok=function(x){return !(['주의','부담'].indexOf(x.p.condition)>=0)&&!(x.p.assessment&&x.p.assessment.defense);};
- var ahead=scored.filter(function(x){return !x.past&&x.p.startAge<80&&!(x.cur&&ending)&&ok(x);}),past=!ahead.length&&scored.length>0,pool=(past?scored.filter(ok):ahead).slice().sort(blade?function(a,b){return qOf(a)-qOf(b)||b.n-a.n||((b.b&&b.b.power)||0)-((a.b&&a.b.power)||0)||a.i-b.i;}:function(a,b){return b.n-a.n||a.i-b.i;});
+ var ahead=scored.filter(function(x){return !x.past&&x.p.startAge<80&&!(x.cur&&ending)&&ok(x);});
+ // 2026-12-06 '너무 먼 전성기' 피드백: 지금 10년 운과 앞으로 25년 안에 시작하는 10년 운을 먼저 본다. 그 안에 좋은 시기가 없을 때만 더 멀리
+ var nearA=ahead.filter(function(x){return x.cur||x.p.startYear<=now+25;});if(nearA.some(function(x){return blade?qOf(x)<=2:x.n>=45;}))ahead=nearA;
+ var past=!ahead.length&&scored.length>0,pool=(past?scored.filter(ok):ahead).slice().sort(blade?function(a,b){return qOf(a)-qOf(b)||b.n-a.n||((b.b&&b.b.power)||0)-((a.b&&a.b.power)||0)||a.i-b.i;}:function(a,b){return b.n-a.n||a.i-b.i;});
  var picks=blade?pool.filter(function(x){return qOf(x)<=2;}).slice(0,3):pool.filter(function(x){return x.n>=65;}).slice(0,3);if(picks.length<2)picks=pool.filter(function(x){return x.n>=45;}).slice(0,Math.max(2,picks.length));
  var top=picks[0]||null,chron=picks.slice().sort(function(a,b){return a.i-b.i;}),curX=scored.filter(function(x){return x.cur;})[0]||null,G=root.MantraLuckReading&&root.MantraLuckReading.gods||{};
  var eun=function(w){var c=w.charCodeAt(w.length-1)-0xAC00;return w+(c>=0&&c%28?'은':'는');};

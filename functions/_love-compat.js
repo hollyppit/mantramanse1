@@ -2,7 +2,8 @@
 //   · 계산은 만세력 궁합 탭과 같은 엔진: engine.js(Manse.compute) → compat-pair.js(PairCompat.evaluate)
 //     · compat-day.js(일주 적합도, 관리자 스위치 dayCompat 를 따른다) · amhap.js(MantraAmhap.compat, 숨은 인연 — 암합). 새 산식 없음.
 //   · 보유 확인은 결제 공용 모듈(_commerce.js chapterGate: 인연운 세계 w3 구매 권한 · 받은 날부터 12개월)을 그대로 쓴다.
-//   · 하루 횟수: 사용자당 하루 LIMIT 회(한국 시간 자정 초기화). 회원은 회원 id, 비회원(인연운이 무료 세계일 때)은 기기 ID(없으면 IP) 해시로 센다.
+//   · 횟수(2026-12-06 바뀜): 사용자당 기본 BASE 회(평생, 날마다 다시 차지 않음) + 궁합 이용권 1장당 PASS_SIZE 회(받은 날부터 12개월).
+//     이용권은 결제 상품 cp10(_commerce.js, 크레딧 충전이 아닌 회차 이용권). 회원은 회원 id, 비회원(인연운이 무료 세계일 때)은 기기 ID(없으면 IP) 해시로 센다.
 //     같은 IP 하루 IP_LIMIT 회는 남용 방지용. 결과를 실제로 내줬을 때만 줄어든다(실패·잠금은 차감 없음). 관리자·운영 모니터는 세지 않는다.
 //   · 생년월일·이름은 서버에 저장하지 않는다(KV 에는 해시 키와 횟수만, 이틀 뒤 자동 삭제).
 import '../engine.js';
@@ -16,10 +17,13 @@ import { kstDay, cleanDevice } from './_deep-quota.js';
 
 export const CHAPTER_ID = 'timeline_love_compat';
 export const TOPIC_ID = 'love';
-export const LIMIT = 10;
+export const BASE = 3;         // 기본 무료 횟수(평생)
+export const PASS_SIZE = 10;   // 이용권 1장에 더해지는 횟수
+export const LIMIT = BASE;     // 옛 이름(테스트·화면 호환)
 export const IP_LIMIT = 40;
 export const RELS = ['lover', 'work', 'friend', 'family'];
 const TTL = { expirationTtl: 172800 };
+const LIFE_TTL = { expirationTtl: 400 * 86400 };   // 평생 횟수: 마지막 사용 뒤 400일(이용권 12개월보다 길게) 지나면 지운다
 const G = globalThis;
 export const engines = () => ({ M: G.Manse, Pair: G.PairCompat, Day: G.MantraDayCompat, Amhap: G.MantraAmhap });
 
@@ -97,17 +101,20 @@ async function h(salt, v) { const d = await crypto.subtle.digest('SHA-256', new 
 export async function quotaKeys(ctx, now = Date.now()) {
   const day = kstDay(now), ip = await h('ip', (ctx && ctx.ip) || 'unknown');
   const who = ctx && ctx.memberId ? 'm-' + await h('member', ctx.memberId) : cleanDevice(ctx && ctx.device) ? 'd-' + await h('dev', cleanDevice(ctx.device)) : 'ip-' + ip;
-  return { user: 'rl:love-compat:' + day + ':u:' + who, ip: 'rl:love-compat:' + day + ':ip:' + ip };
+  return { user: 'rl:love-compat:life:u:' + who, ip: 'rl:love-compat:' + day + ':ip:' + ip };   // 사용자 횟수는 평생 누적(날짜 없음), IP 남용 방지는 하루
 }
 const rd = async (kv, k) => { const v = await kv.get(k); return +v || 0; };
-export async function quotaLeft(kv, ctx, now) { const k = await quotaKeys(ctx, now); return { left: Math.max(0, LIMIT - await rd(kv, k.user)), limit: LIMIT }; }
+// ctx.passes: 유효한 이용권 장수(api 에서 결제 DB 로 센다). 총 횟수 = 기본 + 이용권 × 10
+const totalOf = ctx => BASE + PASS_SIZE * Math.max(0, +(ctx && ctx.passes) || 0);
+const view = (ctx, used) => ({ left: Math.max(0, totalOf(ctx) - used), limit: totalOf(ctx), base: BASE, passes: Math.max(0, +(ctx && ctx.passes) || 0), passSize: PASS_SIZE, used });
+export async function quotaLeft(kv, ctx, now) { const k = await quotaKeys(ctx, now); return view(ctx, await rd(kv, k.user)); }
 export async function quotaCheck(kv, ctx, now) {
   const k = await quotaKeys(ctx, now), used = await rd(kv, k.user), ipN = await rd(kv, k.ip);
-  if (used >= LIMIT) return { ok: false, error: 'daily-limit', left: 0, limit: LIMIT };
-  if (!ctx.memberId && ipN >= IP_LIMIT) return { ok: false, error: 'ip-limit', left: Math.max(0, LIMIT - used), limit: LIMIT };
-  return { ok: true, k, used, ipN };
+  if (used >= totalOf(ctx)) return { ok: false, error: 'quota-out', ...view(ctx, used) };
+  if (!ctx.memberId && ipN >= IP_LIMIT) return { ok: false, error: 'ip-limit', ...view(ctx, used) };
+  return { ok: true, k, used, ipN, ctx };
 }
 export async function quotaCommit(kv, slot) {
-  await kv.put(slot.k.user, String(slot.used + 1), TTL); await kv.put(slot.k.ip, String(slot.ipN + 1), TTL);
-  return { left: Math.max(0, LIMIT - slot.used - 1), limit: LIMIT };
+  await kv.put(slot.k.user, String(slot.used + 1), LIFE_TTL); await kv.put(slot.k.ip, String(slot.ipN + 1), TTL);
+  return { ...view(slot.ctx, slot.used + 1), usedPass: slot.used + 1 > BASE };
 }

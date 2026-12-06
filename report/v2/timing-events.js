@@ -12,7 +12,7 @@
 (function (root) {
   'use strict';
   var R = root.ReportV2 = root.ReportV2 || {};
-  var VERSION = 'timing-events-20261126-1';
+  var VERSION = 'timing-events-20261206-easy';
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var bat = function (w) { var t = String(w).replace(/[^가-힣0-9]+$/, ''), ch = t.charCodeAt(t.length - 1); if (/[0-9]$/.test(t)) return /[013678]$/.test(t); var c = ch - 0xAC00; return c >= 0 && c <= 11171 && c % 28 !== 0; };
   var josa = function (w, a, b) { return w + (bat(w) ? a : b); };
@@ -123,7 +123,7 @@
     // 조심할 해: 이 주제 순위 상위(1~4위)인 해는 빼고(다른 장의 '움직일 해'와 같은 해를 '조심할 해'로 부르지 않게), 순위가 있으면 그래프 등급이 '좋음'인 해도 뺀다
     var c = CARE[topic], careYears = rs.filter(function (r) { return c.pick(r) && !goY[r.y] && !(flowRank[r.y] != null && flowRank[r.y] < 4) && gk(r.y) !== 'good'; }).sort(function (a, b) { return a.fit - b.fit; }).slice(0, 2).sort(function (a, b) { return a.y - b.y; }).map(function (r) { return { y: r.y, gz: r.gz, why: c.why }; });
     var months = [];
-    try { months = (RF && RF.rank ? RF.rank(M, ch, now, topic, 'month') : []).slice(0, 3).map(function (r) { return { y: r.y, m: r.m, label: r.y + '년 ' + r.m + '월' }; }).sort(function (a, b) { return a.y * 12 + a.m - (b.y * 12 + b.m); }); } catch (e) { months = []; }
+    try { months = (RF && RF.rank ? RF.rank(M, ch, now, topic, 'month') : []).slice(0, 3).map(function (r) { return { y: r.y, m: r.m, label: r.y + '년 ' + r.m + '월' + (r.d ? ' ' + r.d + '일부터' : '') }; }).sort(function (a, b) { return a.y * 12 + a.m - (b.y * 12 + b.m); }); } catch (e) { months = []; }
     return { version: VERSION, topic: topic, kid: kid, senior: senior, events: events, care: { name: kid && c.kidName ? c.kidName : c.name, years: careYears, text: kid && c.kidText ? c.kidText : senior && c.seniorText ? c.seniorText : c.text }, months: months, fit: fitLines(M, ch, topic, events, kid) };
   }
   // 적성 연결(특기·적성 모듈이 있을 때만)
@@ -147,26 +147,34 @@
     return out;
   }
 
-  // ── 화면 ──
-  var CSS = '.tev-ev{border:1px solid var(--line,rgba(0,0,0,.12));border-radius:12px;padding:10px 12px;margin:8px 0}.tev-ev h4{margin:0 0 6px;font-size:.95rem}' +
-    '.tev-ys{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px;padding:0;list-style:none}.tev-ys li{border-radius:10px;padding:5px 9px;font-size:.82rem;line-height:1.4;background:rgba(127,127,127,.12)}' +
-    '.tev-ys li b{margin-right:4px}.tev-ys li small{display:block;opacity:.75}.tev-ys li.is-go{background:rgba(46,160,90,.16)}.tev-ys li.is-mixed{background:rgba(214,170,60,.18)}.tev-ys li.is-slow,.tev-ys li.is-care{background:rgba(220,80,60,.14)}' +
-    '.tev-do{margin:4px 0 0;font-size:.88rem;line-height:1.6}.tev-fit{margin:4px 0 0;font-size:.84rem;opacity:.85}';
+  // ── 화면 ── 2026-12-06 읽기 쉽게: 사건마다 카드 한 장, 안에서 '움직이기 좋은 해(초록) → 결정은 천천히(노랑) → 준비할 해(회색)' 줄로 나눠
+  //   해 숫자를 크게, 할 일을 바로 옆에. 조심할 해는 빨간 카드, 좋은 달은 날짜 칩.
+  var G = '#5cc98f', RD = '#ea6b5f';
+  var CSS = '.dp-tev .tev-ev{border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:12px 14px;margin:10px 0;background:rgba(255,255,255,.02)}.dp-tev .tev-ev h4{margin:0 0 8px;font-size:1.02rem}' +
+    '.tev-g{border-left:4px solid #6b7690;border-radius:6px;padding:8px 10px;margin:6px 0;background:rgba(255,255,255,.03)}.tev-g.is-go{border-left-color:' + G + ';background:rgba(92,201,143,.08)}.tev-g.is-mixed{border-left-color:#e3b74f;background:rgba(227,183,79,.07)}.tev-g.is-care,.tev-g.is-slow{border-left-color:' + RD + ';background:rgba(234,107,95,.08)}' +
+    '.tev-gh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:4px}.tev-tag{padding:2px 10px;border-radius:999px;font-size:.78rem;font-weight:800;background:rgba(255,255,255,.1);color:#cfd8e8}' +
+    '.tev-g.is-go .tev-tag{background:' + G + ';color:#0b1a12}.tev-g.is-mixed .tev-tag{background:rgba(227,183,79,.22);color:#e3b74f}.tev-g.is-slow .tev-tag{background:rgba(234,107,95,.2);color:#ff8f84}.tev-g.is-care .tev-tag{background:' + RD + ';color:#1a0f0d}' +
+    '.tev-yrs{font-size:1.08rem;font-weight:800;color:#f2f4f8}.tev-g.is-go .tev-yrs{color:#7fe0ab}.tev-g.is-care .tev-yrs{color:#ff8f84}' +
+    '.tev-g p{margin:0;font-size:.95rem;line-height:1.65}.tev-why{display:block;margin-top:3px;font-size:.8rem;opacity:.7}.tev-fit{margin:8px 0 0;font-size:.88rem;line-height:1.6;opacity:.9}.tev-fit b{color:#7fe0ab}' +
+    '.tev-mon{margin:12px 0 6px;padding:10px 12px;border:1px solid rgba(92,201,143,.35);border-radius:10px;background:rgba(92,201,143,.05)}.tev-mon h4{margin:0 0 6px;font-size:.95rem}.tev-mon ul{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}.tev-mon li{padding:4px 10px;border-radius:999px;background:rgba(92,201,143,.16);color:#bdf0d3;font-weight:700;font-size:.88rem}';
   function css() { return '<style>' + CSS + '</style>'; }   // 장마다 다시 그려지므로 블록에 함께 넣는다
+  var TAGP = { go: '움직이기 좋은 해', mixed: '기회는 있고, 결정은 천천히', prep: '알아보고 준비할 해', slow: '조건 확인 후 천천히', care: '조심할 해' };
   function html(o) {
     if (!o) return '';
-    var yli = function (x, cls, tag) { return '<li class="is-' + cls + '"><b>' + x.y + '년</b><small>' + esc(tag + ' · ' + x.why) + '</small></li>'; };
+    var ys = function (l) { return l.map(function (x) { return x.y + '년'; }).join(' · '); };
+    var whys = function (l) { var u = []; l.forEach(function (x) { if (u.indexOf(x.why) < 0) u.push(x.why); }); return u.join(' · '); };
+    var grp = function (cls, l, txt) { return l.length ? '<div class="tev-g is-' + cls + '"><div class="tev-gh"><span class="tev-tag">' + esc(TAGP[cls]) + '</span><span class="tev-yrs">' + esc(ys(l)) + '</span></div><p>' + esc(txt) + '<span class="tev-why">왜 이 해일까: ' + esc(whys(l)) + '</span></p></div>' : ''; };
     var mixN = 0, evs = o.events.map(function (e) {
-      var gos = e.years.filter(function (x) { return x.cls === 'go'; }), mixs = e.years.filter(function (x) { return x.cls === 'mixed'; }), preps = e.years.filter(function (x) { return x.cls !== 'go' && x.cls !== 'mixed'; });
-      var mixTxt = mixs.length ? mixs.map(function (x) { return x.y + '년'; }).join('·') + ' — ' + (mixN++ ? T.mixedAgain[(mixN - 2) % T.mixedAgain.length] : T.mixed[o.topic]) : '';   // 같은 장 안에서 같은 문장이 되풀이되지 않게 두 번째부터 짧게
-      var doTxt = !e.years.length ? T.none[o.topic] : (gos.length ? gos.map(function (x) { return x.y + '년'; }).join('·') + ' — ' + e.go : '') + (gos.length && mixTxt ? ' ' : '') + mixTxt + ((gos.length || mixTxt) && preps.length ? ' ' : '') + (preps.length ? preps.map(function (x) { return x.y + '년'; }).join('·') + ' — ' + (preps.every(function (x) { return x.cls === 'slow'; }) ? '계기는 있지만 그해 전체 흐름은 무거운 편이라, 조건을 확인한 뒤 천천히 정하세요.' : e.prep) : '');
-      return '<div class="tev-ev"><h4>' + esc(e.name) + '</h4>' + (e.years.length ? '<ul class="tev-ys">' + e.years.map(function (x) { return yli(x, x.cls, T.tag[x.cls]); }).join('') + '</ul>' : '') +
-        '<p class="tev-do">' + esc(doTxt) + '</p>' + (o.fit[e.id] ? '<p class="tev-fit">' + esc(o.fit[e.id]) + '</p>' : '') + '</div>';
+      var gos = e.years.filter(function (x) { return x.cls === 'go'; }), mixs = e.years.filter(function (x) { return x.cls === 'mixed'; }), preps = e.years.filter(function (x) { return x.cls === 'prep'; }), slows = e.years.filter(function (x) { return x.cls === 'slow'; });
+      var mixTxt = mixs.length ? (mixN++ ? T.mixedAgain[(mixN - 2) % T.mixedAgain.length] : T.mixed[o.topic]) : '';   // 같은 장 안에서 같은 문장이 되풀이되지 않게 두 번째부터 짧게
+      var body = !e.years.length ? '<p class="tev-do">' + esc(T.none[o.topic]) + '</p>' : grp('go', gos, e.go) + grp('mixed', mixs, mixTxt) + grp('prep', preps, e.prep) + grp('slow', slows, '계기는 있지만 그해 전체 흐름은 무거운 편이라, 조건을 확인한 뒤 천천히 정하세요.');
+      return '<div class="tev-ev"><h4>' + esc(e.name) + '</h4>' + body + (o.fit[e.id] ? '<p class="tev-fit"><b>나에게 맞는 쪽</b> — ' + esc(o.fit[e.id]) + '</p>' : '') + '</div>';
     }).join('');
-    var care = o.care.years.length ? '<div class="tev-ev"><h4>' + esc(o.care.name) + '</h4><ul class="tev-ys">' + o.care.years.map(function (x) { return yli(x, 'care', T.tag.care); }).join('') + '</ul><p class="tev-do">' + esc(o.care.text) + '</p></div>' : '';
-    var mon = o.months.length ? '<p class="tev-do"><b>' + esc(o.topic === 'career' && o.kid ? T.monthsKid : o.topic === 'career' && o.senior ? T.monthsSenior : T.months[o.topic]) + '</b>: ' + esc(o.months.map(function (m) { return m.label; }).join(' · ')) + '</p>' : '';
-    return css() + '<section class="dp-embed dp dp-tev"><div class="cap">' + esc(T.head[o.topic]) + '</div><p class="lead">' + esc(T.sub) + '</p>' + evs + care + mon + '<p class="dp-mi">' + esc(T.note) + '</p></section>';
+    var care = o.care.years.length ? '<div class="tev-ev"><h4>' + esc(o.care.name) + '</h4>' + grp('care', o.care.years, o.care.text) + '</div>' : '';
+    var mon = o.months.length ? '<div class="tev-mon"><h4>' + esc(o.topic === 'career' && o.kid ? T.monthsKid : o.topic === 'career' && o.senior ? T.monthsSenior : T.months[o.topic]) + '</h4><ul>' + o.months.map(function (m) { return '<li>' + esc(m.label) + '</li>'; }).join('') + '</ul></div>' : '';
+    return css() + '<section class="dp-embed dp dp-tev"><div class="cap">' + esc(T.head[o.topic]) + '</div><p class="lead">' + esc('해마다 들어오는 기운이 만드는 계기와 위 그래프의 흐름을 함께 봤어요. 초록은 움직이기 좋은 해, 빨강은 조심할 해예요.') + '</p>' + evs + care + mon + '<p class="dp-mi">' + esc(T.note) + '</p></section>';
   }
+
   function block(H, topic) {
     if (!H || !H.M || !H.ch) return null;
     var o = null; try { o = build(H.M, H.ch, H.now || Date.now(), topic); } catch (e) { o = null; }

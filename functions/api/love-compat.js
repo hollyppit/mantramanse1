@@ -5,7 +5,7 @@
 //   partner: 상대 출생 입력(시간 모름 가능). 둘 다 서버에 저장하지 않는다. 계산·횟수 규칙은 functions/_love-compat.js 참고.
 import { json, isAdmin } from '../_lib.js';
 import { kvOf } from '../_store.js';
-import { chapterGate, lockedResponse, memberOf } from '../_commerce.js';
+import { chapterGate, lockedResponse, memberOf, passCount, markViewed, PASS_KEY, PASS_WORLD } from '../_commerce.js';
 //   { a: 'group', me, name, includeMe, people: [{ ...출생 입력, name, role }], device } → { ok, result, quota }   (여러 명 궁합, 스위치 loveGroup — 꺼져 있으면 403)
 //     나를 넣으면(includeMe) 나 + 다른 사람 2~5명, 빼면 3~6명. 한 번 보면 하루 횟수 1회만 줄어든다. 관계 네 가지를 한 번에 계산해 돌려준다.
 import { CHAPTER_ID, TOPIC_ID, cleanBirth, settingsOf, chartOf, sdOf, evaluateAll, evaluateGroup, cleanGroupMeta, GROUP_MIN, GROUP_MAX, quotaLeft, quotaCheck, quotaCommit } from '../_love-compat.js';
@@ -26,7 +26,10 @@ export async function onRequestPost({ request, env }) {
   const unlimited = !!(gate.ok && (gate.admin || gate.monitor));
   const kv = env.GLOSSARY_KV ? kvOf(env) : null;
   const member = gate.ok && !unlimited ? await memberOf(request, env) : null;
-  const ctx = { memberId: member && member.id, device: b.device, ip: ipOf(request) };
+  const ctx = { memberId: member && member.id, device: b.device, ip: ipOf(request), passes: 0 };
+  if (member) { try { ctx.passes = await passCount(env, member.id); } catch { ctx.passes = 0; } }
+  // 이용권 횟수를 쓰기 시작하면 그 이용권을 '사용함'으로 적는다(환불 기준: 결제 7일 이내·미사용)
+  const notePass = q => { if (q && q.usedPass && member) return markViewed(env, member.id, PASS_KEY, PASS_WORLD); };
 
   if (a === 'status') {
     let quota = null;
@@ -53,11 +56,12 @@ export async function onRequestPost({ request, env }) {
     if (!unlimited) {
       if (!kv) return json({ ok: false, error: 'unavailable', message: '지금은 궁합을 볼 수 없어요. 잠시 후 다시 시도해 주세요.' }, 503);
       slot = await quotaCheck(kv, ctx);
-      if (!slot.ok) return json({ ok: false, error: slot.error, quota: { left: slot.left, limit: slot.limit } }, 429);
+      if (!slot.ok) return json({ ok: false, error: slot.error, quota: { left: slot.left, limit: slot.limit, base: slot.base, passes: slot.passes, passSize: slot.passSize } }, 429);
     }
     let result;
     try { result = evaluateGroup(people); } catch (e) { return json({ ok: false, error: 'compute-failed', message: '여러 명 궁합을 계산하지 못했어요. 입력을 확인해 주세요.' }, 400); }
     const quota = slot ? await quotaCommit(kv, slot) : { left: null, limit: null, unlimited: true };
+    await notePass(quota);
     return json({ ok: true, result, quota });
   }
   const partner = cleanBirth(b.partner);
@@ -66,7 +70,7 @@ export async function onRequestPost({ request, env }) {
   if (!unlimited) {
     if (!kv) return json({ ok: false, error: 'unavailable', message: '지금은 궁합을 볼 수 없어요. 잠시 후 다시 시도해 주세요.' }, 503);
     slot = await quotaCheck(kv, ctx);
-    if (!slot.ok) return json({ ok: false, error: slot.error, quota: { left: slot.left, limit: slot.limit } }, 429);
+    if (!slot.ok) return json({ ok: false, error: slot.error, quota: { left: slot.left, limit: slot.limit, base: slot.base, passes: slot.passes, passSize: slot.passSize } }, 429);
   }
   let result;
   try {
@@ -74,5 +78,6 @@ export async function onRequestPost({ request, env }) {
     result = evaluateAll(chA, chB, { a: b.name, b: b.partnerName }, { dayCompat: await dayCompatOn(env) });
   } catch (e) { return json({ ok: false, error: 'compute-failed', message: '궁합을 계산하지 못했어요. 입력을 확인해 주세요.' }, 400); }
   const quota = slot ? await quotaCommit(kv, slot) : { left: null, limit: null, unlimited: true };
+  await notePass(quota);
   return json({ ok: true, result, quota });
 }

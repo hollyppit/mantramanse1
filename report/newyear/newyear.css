@@ -234,3 +234,125 @@ a.ny-ico, a.ny-btn { display: inline-flex; align-items: center; justify-content:
 .ny-basis > summary span { margin-left: 6px; font-size: .78rem; opacity: .75; }
 .ny-basis[open] > summary { margin-bottom: 8px; }
 .ny-basis .ny-p { font-size: .92em; opacity: .92; }
+
+/* ── 2026-12-06 읽기 쉬운 카드: 좋음 초록(#5cc98f)·부담 빨강(#ea6b5f), 색과 굵기를 함께 ── */
+.ny-lead { font-weight: 800; color: #F6EEDB; }
+.ny-qt { color: var(--gold-l); font-weight: 800; }
+.ny-p.situation { padding-left: 12px; border-left: 2px solid var(--gold-d); }
+.ny-help { margin: 0 0 10px; font-size: .84rem; line-height: 1.7; color: var(--ink2); word-break: keep-all; }
+.ny-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin: 0 4px 0 6px; vertical-align: -1px; background: #8A8577; }
+.ny-dot.is-good { background: #5cc98f; } .ny-dot.is-warn { background: #ea6b5f; }
+.ny-chip { display: inline-block; margin: 2px 5px 2px 0; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line); background: rgba(138, 133, 119, .16); color: var(--ink2); font: 700 .76rem var(--f-sans); white-space: nowrap; vertical-align: middle; }
+.ny-chip.is-good { background: rgba(92, 201, 143, .18); border-color: rgba(92, 201, 143, .65); color: #7fe0ab; }
+.ny-chip.is-warn { background: rgba(234, 107, 95, .18); border-color: rgba(234, 107, 95, .65); color: #ff8f84; }
+.ny-chip.is-bad { background: #c8463b; border-color: #ea6b5f; color: #fff; }
+.ny-chips { margin: -4px 0 12px; }
+/* 역할 카드 */
+.ny-card { margin: 0 0 12px; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line); background: rgba(17, 18, 21, .78); line-height: 1.85; word-break: keep-all; }
+.ny-card p { margin: 0; }
+.ny-card-k { margin: 0 0 5px !important; font: 800 .8rem var(--f-sans); letter-spacing: .02em; color: var(--gold); }
+.ny-card.is-good { border-color: rgba(92, 201, 143, .45); border-left: 4px solid #5cc98f; background: linear-gradient(90deg, rgba(92, 201, 143, .13), rgba(17, 18, 21, .78) 70%); }
+.ny-card.is-good .ny-card-k { color: #7fe0ab; }
+.ny-card.is-warn { border-color: rgba(234, 107, 95, .45); border-left: 4px solid #ea6b5f; background: linear-gradient(90deg, rgba(234, 107, 95, .13), rgba(17, 18, 21, .78) 70%); }
+.ny-card.is-warn .ny-card-k { color: #ff8f84; }
+.ny-card.ny-scene { border-style: dashed; background: rgba(184, 150, 95, .07); }
+.ny-card.ny-scene .ny-card-k { color: var(--earth); }
+.ny-card.ny-scene p { font-style: italic; color: #E9DFC6; }
+.ny-ul { list-style: none; margin: 0; padding: 0; } .ny-ul li { position: relative; padding-left: 16px; margin-top: 5px; font-weight: 600; }
+.ny-ul li::before { content: ""; position: absolute; left: 1px; top: .78em; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .7; }
+.ny-card.is-good .ny-ul li::before { background: #5cc98f; opacity: 1; } .ny-card.is-warn .ny-ul li::before { background: #ea6b5f; opacity: 1; }
+.ny-gq { display: grid; gap: 0 10px; } .ny-qline { font-family: var(--f-serif); font-size: 1.02rem; }
+@media (min-width: 560px) { .ny-gq { grid-template-columns: 1fr 1fr; } }
+/* 분기 카드 */
+.ny-qbox, .ny-four, .ny-year, .ny-tips { margin: 6px 0 16px; }
+.ny-qgrid { display: grid; gap: 10px; }
+@media (min-width: 560px) { .ny-qgrid { grid-template-columns: 1fr 1fr; } }
+.ny-qc { padding: 11px 13px; border-radius: 10px; border: 1px solid var(--line); border-left: 5px solid #8A8577; background: rgba(17, 18, 21, .78); }
+.ny-qc.is-good { border-color: rgba(92, 201, 143, .45); border-left-color: #5cc98f; background: linear-gradient(90deg, rgba(92, 201, 143, .12), rgba(17, 18, 21, .78) 75%); }
+.ny-qc.is-warn { border-color: rgba(234, 107, 95, .45); border-left-color: #ea6b5f; background: linear-gradient(90deg, rgba(234, 107, 95, .12), rgba(17, 18, 21, .78) 75%); }
+.ny-qc.is-bad { border-color: rgba(234, 107, 95, .7); border-left-color: #c8463b; background: linear-gradient(90deg, rgba(200, 70, 59, .24), rgba(17, 18, 21, .78) 75%); }
+.ny-qc-h { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 5px; }
+.ny-qc-h b { font: 800 1.05rem var(--f-serif); color: var(--gold-l); } .ny-qc-h small { color: var(--ink3); font-size: .78rem; } .ny-qc-h .ny-chip { margin-left: auto; }
+.ny-qc-b { margin: 0; line-height: 1.75; word-break: keep-all; }
+.ny-qc.is-good .ny-qc-b .ny-lead { color: #c9f3da; } .ny-qc.is-warn .ny-qc-b .ny-lead, .ny-qc.is-bad .ny-qc-b .ny-lead { color: #ffd1cc; }
+/* 분야 장 머리: 지수 막대 + 분기 미리보기 */
+.ny-gauge { margin: 0 0 12px; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line); background: rgba(17, 18, 21, .85); }
+.ny-g-h { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; font: .9rem var(--f-serif); color: var(--ink2); }
+.ny-g-h b { font: 900 1.7rem var(--f-serif); color: var(--gold-l); }
+.ny-g-h em { font-style: normal; font: 800 .8rem var(--f-sans); padding: 2px 10px; border-radius: 999px; background: rgba(138, 133, 119, .2); color: var(--ink); }
+.ny-g-bar { position: relative; height: 10px; border-radius: 999px; background: rgba(232, 224, 207, .09); margin: 0 0 8px; }
+.ny-g-bar i { display: block; height: 100%; border-radius: 999px; background: #8A8577; }
+.ny-g-bar s { position: absolute; left: 50%; top: -4px; bottom: -4px; width: 2px; background: rgba(232, 224, 207, .55); }
+.ny-g-why { margin: 0 0 6px; font-weight: 700; line-height: 1.7; word-break: keep-all; }
+.ny-gauge.is-good { border-color: rgba(92, 201, 143, .5); } .ny-gauge.is-good .ny-g-bar i { background: #5cc98f; } .ny-gauge.is-good .ny-g-h b { color: #7fe0ab; } .ny-gauge.is-good .ny-g-h em { background: #3f9e6c; color: #fff; }
+.ny-gauge.is-warn { border-color: rgba(234, 107, 95, .5); } .ny-gauge.is-warn .ny-g-bar i { background: #ea6b5f; } .ny-gauge.is-warn .ny-g-h b { color: #ff8f84; } .ny-gauge.is-warn .ny-g-h em { background: #c8463b; color: #fff; }
+.ny-gauge.is-mid .ny-g-bar i { background: #CFA85C; }
+.ny-qmini { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin: 0 0 16px; }
+.ny-qmini span { padding: 6px 2px; border-radius: 8px; text-align: center; font: 700 .72rem var(--f-sans); color: var(--ink2); background: rgba(138, 133, 119, .16); border: 1px solid var(--line); }
+.ny-qmini span b { display: block; font: 800 .82rem var(--f-serif); color: var(--ink); }
+.ny-qmini .is-good { background: rgba(92, 201, 143, .2); border-color: rgba(92, 201, 143, .6); color: #7fe0ab; }
+.ny-qmini .is-warn { background: rgba(234, 107, 95, .2); border-color: rgba(234, 107, 95, .6); color: #ff8f84; }
+.ny-qmini .is-bad { background: rgba(200, 70, 59, .45); border-color: #ea6b5f; color: #fff; }
+/* 총운 머리: 올해 흐름·네 분야 */
+.ny-yband { margin: 0 0 12px; font: .92rem var(--f-serif); color: var(--ink2); } .ny-yband .ny-chip { font-size: .86rem; padding: 3px 12px; margin-left: 4px; }
+.ny-ov { margin: 0 0 18px; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line); background: rgba(17, 18, 21, .82); }
+.ny-ov-g { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ny-ovc { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 6px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); border-left: 4px solid #8A8577; background: rgba(11, 12, 14, .6); color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
+.ny-ovc-n { font: 700 .82rem var(--f-sans); color: var(--ink2); } .ny-ovc b { font: 900 1.3rem var(--f-serif); grid-row: span 2; align-self: center; }
+.ny-ovc em { font-style: normal; font: 800 .74rem var(--f-sans); }
+.ny-ovc-bar { grid-column: 1 / -1; height: 6px; border-radius: 999px; background: rgba(232, 224, 207, .09); margin-top: 6px; } .ny-ovc-bar i { display: block; height: 100%; border-radius: 999px; background: #CFA85C; }
+.ny-ovc.is-good { border-left-color: #5cc98f; } .ny-ovc.is-good b, .ny-ovc.is-good em { color: #7fe0ab; } .ny-ovc.is-good .ny-ovc-bar i { background: #5cc98f; }
+.ny-ovc.is-warn { border-left-color: #ea6b5f; } .ny-ovc.is-warn b, .ny-ovc.is-warn em { color: #ff8f84; } .ny-ovc.is-warn .ny-ovc-bar i { background: #ea6b5f; }
+.ny-ovc:hover, .ny-ovc:focus-visible { border-color: var(--gold-d); outline: none; }
+/* 이달 네 가지 */
+.ny-fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+@media (max-width: 400px) { .ny-fgrid { grid-template-columns: 1fr; } }
+.ny-fc { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); border-top: 4px solid #8A8577; background: rgba(17, 18, 21, .78); }
+.ny-fc.is-good { border-top-color: #5cc98f; background: rgba(92, 201, 143, .08); } .ny-fc.is-warn { border-top-color: #ea6b5f; background: rgba(234, 107, 95, .08); }
+.ny-fc-h { display: flex; align-items: center; justify-content: space-between; margin: 0 0 4px; } .ny-fc-h b { font: 800 1rem var(--f-serif); color: var(--gold-l); } .ny-fc-h .ny-chip { margin: 0; }
+.ny-fc-b { margin: 0; font-size: .92rem; line-height: 1.7; word-break: keep-all; }
+.ny-fc.is-good .ny-fc-b { color: #d6f5e3; font-weight: 600; } .ny-fc.is-warn .ny-fc-b { color: #ffe0dc; font-weight: 600; }
+.ny-fsum { margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; font-weight: 700; line-height: 1.7; border: 1px solid var(--line); background: rgba(138, 133, 119, .14); }
+.ny-fsum b { display: inline-block; margin-right: 8px; padding: 1px 9px; border-radius: 999px; font: 800 .74rem var(--f-sans); background: #8A8577; color: #fff; }
+.ny-fsum.is-good { border-color: rgba(92, 201, 143, .55); background: rgba(92, 201, 143, .12); color: #c9f3da; } .ny-fsum.is-good b { background: #3f9e6c; }
+.ny-fsum.is-warn { border-color: rgba(234, 107, 95, .55); background: rgba(234, 107, 95, .12); color: #ffd1cc; } .ny-fsum.is-warn b { background: #c8463b; }
+/* 올해를 한 장으로 */
+.ny-ygrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ny-yc { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: rgba(17, 18, 21, .8); } .ny-yc.wide { grid-column: 1 / -1; }
+.ny-yc-k { margin: 0 0 3px; font: 800 .76rem var(--f-sans); color: var(--ink3); } .ny-yc-v { margin: 0; font-weight: 700; line-height: 1.65; word-break: keep-all; }
+.ny-yc.is-good { border-left: 4px solid #5cc98f; } .ny-yc.is-good .ny-yc-k { color: #7fe0ab; }
+.ny-yc.is-warn { border-left: 4px solid #ea6b5f; } .ny-yc.is-warn .ny-yc-k { color: #ff8f84; }
+.ny-yc.is-gold { border-left: 4px solid var(--gold); } .ny-yc.is-gold .ny-yc-k { color: var(--gold); }
+/* 올해 이렇게 해 보세요 */
+.ny-tips ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ny-tips li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(92, 201, 143, .4); background: rgba(92, 201, 143, .08); line-height: 1.7; font-weight: 600; word-break: keep-all; }
+.ny-tn { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: #3f9e6c; color: #fff; font: 800 .8rem var(--f-sans); margin-top: 2px; }
+/* 결정적 시기·행동 지침 상자 */
+.ny-pk { margin: 14px 0 18px; padding: 14px; border-radius: 12px; border: 1px solid var(--line); }
+.ny-pk.is-good { border-color: rgba(92, 201, 143, .55); background: rgba(92, 201, 143, .06); box-shadow: inset 4px 0 0 #5cc98f; }
+.ny-pk.is-warn { border-color: rgba(234, 107, 95, .55); background: rgba(234, 107, 95, .06); box-shadow: inset 4px 0 0 #ea6b5f; }
+.ny-pk-t { margin: 0 0 10px; font: 800 1.06rem var(--f-serif); color: var(--ink); }
+.ny-pk-tag { display: inline-block; margin-right: 8px; padding: 2px 11px; border-radius: 999px; font: 800 .8rem var(--f-sans); color: #fff; vertical-align: 2px; }
+.ny-pk.is-good .ny-pk-tag { background: #3f9e6c; } .ny-pk.is-warn .ny-pk-tag { background: #c8463b; }
+.ny-pk-d { margin: 0 0 10px; } .ny-pk-d .ny-chip { font-size: .9rem; padding: 4px 12px; font-weight: 800; }
+.ny-pk .ny-p.situation { border-left-color: currentColor; }
+.ny-pk.is-good .ny-p.situation { border-left-color: #5cc98f; } .ny-pk.is-warn .ny-p.situation { border-left-color: #ea6b5f; }
+/* 12개월: 달 칩 색·월 카드 머리 */
+.ny-mchips button { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+.ny-mchips button small { font: 700 .62rem var(--f-sans); opacity: .9; }
+.ny-mchips button.m-good { background: rgba(92, 201, 143, .16); border-color: rgba(92, 201, 143, .55); color: #7fe0ab; }
+.ny-mchips button.m-caution { background: rgba(234, 107, 95, .14); border-color: rgba(234, 107, 95, .5); color: #ff8f84; }
+.ny-mchips button.m-burden { background: rgba(200, 70, 59, .32); border-color: #ea6b5f; color: #ffd1cc; }
+.ny-mchips button[aria-current=true] { outline: 2px solid var(--gold-l); outline-offset: 1px; font-weight: 800; }
+.ny-month.is-good { border-top: 4px solid #5cc98f; } .ny-month.is-warn { border-top: 4px solid #ea6b5f; } .ny-month.is-bad { border-top: 4px solid #c8463b; } .ny-month.is-mid { border-top: 4px solid #8A8577; }
+.ny-mflows { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: -4px 0 14px; }
+.ny-mflow em { font-style: normal; margin-right: 5px; font: 700 .78rem var(--f-sans); color: var(--ink3); }
+/* 토정 열두 달 띠: 좋음 초록·조심 빨강 */
+.ny-tones li.t-good { background: rgba(92, 201, 143, .22); border-color: rgba(92, 201, 143, .6); color: #7fe0ab; }
+.ny-tones li.t-caution { background: rgba(234, 107, 95, .18); border-color: rgba(234, 107, 95, .55); color: #ff8f84; }
+.ny-tones li.t-burden { background: rgba(200, 70, 59, .42); border-color: #ea6b5f; color: #fff; }
+.ny-tones li span { font-weight: 700; }
+.ny-qt.is-good { color: #7fe0ab; } .ny-qt.is-warn { color: #ff8f84; }
+.ny-chip.is-mid { color: var(--ink); }
+.ny-howto { margin: 18px 0; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line); background: rgba(17, 18, 21, .85); }
+.ny-howto ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; } .ny-howto li { line-height: 1.7; font-size: .92rem; word-break: keep-all; } .ny-howto li b { margin-right: 6px; } .ny-howto .ny-g { color: #7fe0ab; } .ny-howto .ny-r { color: #ff8f84; }

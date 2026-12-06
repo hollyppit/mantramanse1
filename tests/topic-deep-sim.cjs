@@ -67,7 +67,7 @@ Object.keys(nullCount).forEach(k => ok(false, `그려지지 않은 블록 ${k} $
   ok(new RegExp('td-cps">' + sc + '<').test(o), '궁합 점수가 PairCompat 과 같음 ' + sc);
   ok(/두 사주가 만나는 자리/.test(o) && /서연/.test(o), '궁합: 관계·이름');
   const list = JSON.parse(store['mantra-manse-v1-partners']); list.push({ name: '민지', gender: 'F', calendar: 'solar', leap: false, year: 1995, month: 9, day: 14, hour: 12, minute: 0, hourUnknown: true, city: '서울', lon: 126.98, rel: 'lover' }); store['mantra-manse-v1-partners'] = JSON.stringify(list);
-  o = TD.render({ custom: 'td:compatRank', rel: 'lover' }, H, 'timeline_love_13'); ok(/1순위/.test(o) && /2순위/.test(o), '궁합 순위 2명');
+  o = TD.render({ custom: 'td:compatRank', rel: 'lover' }, H, 'timeline_love_13'); ok(/>1위</.test(o) && />2위</.test(o), '궁합 순위 2명');
   delete store['mantra-manse-v1-partners']; }
 // 7 우리 집: 저장된 향이 있으면 현공 판정
 { const H = mk(1992, 6, 23, 1, 'M');
@@ -78,6 +78,13 @@ Object.keys(nullCount).forEach(k => ok(false, `그려지지 않은 블록 ${k} $
 // 8 직업 TOP 10 = 직업 = 특기 × 쓰는 방식(job-weapon.js) 순서(2026-11-28, 주특기 미확정이면 wealth-career 순서)
 { const H = mk(1992, 6, 23, 1, 'M'), wc = globalThis.MantraWealthCareer.build(M, H.ch, {}), jw = globalThis.MantraJobWeapon.judge(M, H.ch, { n: 10 }), o = TD.render({ custom: 'td:jobs', n: 10 }, H, 'timeline_career_01');
   const names = (jw && jw.ok && jw.jobs.length ? jw.jobs : wc.s3.jobs).slice(0, 3).map(j => j.name); ok(names.every((n, i) => o.indexOf((i + 1) + '위</small><h4>' + n) >= 0), '직업 순위가 엔진 순서와 같음 ' + names.join(',')); ok(/나에게 맞는 갈래/.test(o), '직업 카드에 직무 갈래(2026-12-06 3판)'); }
+// 8b 돈 버는 방식 순위(2026-12-06): 이끄는 기운이 기신·구신인 방식은 다른 방식이 있으면 1위로 거의 오지 않고, 위에 남으면 '오래 하려면' 안내
+{ let n = 0, bad = 0, badBase = 0, noteOk = 0, noteN = 0;
+  for (let i = 0; i < 300; i++) { const H = mk(1950 + (i * 7) % 55, 1 + (i * 5) % 12, 1 + (i * 11) % 28, (i * 3) % 24, i % 2 ? 'M' : 'F'), rows = TD.incomeRows(H); if (!rows) continue; n++;
+    if (rows[0].burden && rows.some(r => !r.burden)) bad++; if (rows.slice().sort((a, b) => b.base - a.base)[0].burden) badBase++;
+    if (i % 25 === 0) { const o = TD.render({ custom: 'td:income' }, H, 'timeline_wealth_04'); if (rows.slice(0, 3).some(r => r.burden)) { noteN++; if (/오래 하려면/.test(o)) noteOk++; } ok(!BAD.test(o || ''), '돈 버는 방식 깨진 값'); } }
+  console.log(JSON.stringify({ income: { n, top1Burden: bad, before: badBase, noteOk, noteN } }));
+  ok(n >= 290 && bad <= n * 0.15, '돈 버는 방식 1위가 부담 기운 ' + bad + '/' + n); ok(noteOk === noteN, '오래 하려면 안내 ' + noteOk + '/' + noteN); }
 // 9 같은 입력 → 같은 결과
 { const a = mk(1985, 3, 14, 9, 'F'), b = mk(1985, 3, 14, 9, 'F'); parts.forEach(([id, p]) => ok(TD.render(p, a, id) === TD.render(p, b, id), '결정론 ' + id + ' ' + p.custom)); }
 // 10 reading-feature 연결: Deep 이 없으면 build 는 null(기존 동작), render 경로는 SPEC 에서 td: 조각만 처리
@@ -93,7 +100,7 @@ ok(typeof RF.build === 'function', 'reading-feature build');
       ok(!BAD.test(out), '깨진 값 ' + key);
       const gl = ['good', 'ok', 'care'].map(g => LT.gradeLine(key, g)); ok(gl.some(t => txt.indexOf(t) >= 0), '등급별 한 줄 ' + key);
       const hasCare = /가장 조심할 (해|달)/.test(txt), weak = /상대적으로 가장 약한 (해|달)/.test(txt); ok(hasCare !== weak, '가장 약한 때 이름 하나 ' + key);
-      const m = txt.match(/(가장 조심할|상대적으로 가장 약한) (해|달)\s*:\s*\S+\s+(좋음|무난|조심)/); ok(m && ((m[1] === '가장 조심할') === (m[3] === '조심')), '가장 약한 때 이름이 등급과 맞음 ' + key + ' ' + (m && m[0]));
+      const m = txt.match(/(가장 조심할|상대적으로 가장 약한) (해|달)\s*:\s*[^:]{1,16}?\s(좋음|무난|조심)/); ok(m && ((m[1] === '가장 조심할') === (m[3] === '조심')), '가장 약한 때 이름이 등급과 맞음 ' + key + ' ' + (m && m[0]));
       ok(!/해가 없어, 상대적으로 높은 달|달이 없어, 상대적으로 높은 해/.test(txt), '조사·단위 ' + key);
     } }
   ok(nAll > 100, '지표 풀이 렌더 수 ' + nAll);

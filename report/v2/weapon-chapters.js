@@ -126,7 +126,7 @@
     if (B.seenLens) { if (B.seenLens[topic + lens]) lens = ''; else B.seenLens[topic + lens] = 1; }   // 같은 블록 안에서 같은 문장 반복 안 함
     var P = d.period[topic];   // 주제마다 다른 말로 — 같은 시기라도 주제 사이에 같은 문장이 나오지 않게
     var dir = use.tenGod ? ' ' + d.useLens[topic][a.use.group] + '(운 천간 ' + a.use.tg + ').' : '';
-    if (dir && B.seenLens) { var ug = 'g' + a.use.group; if (B.seenLens[ug]) { dir = ' ' + fill(d.contUse[topic], { tg: a.use.tg }); if (B.seenLens['u' + dir]) dir = ''; else B.seenLens['u' + dir] = 1; } else B.seenLens[ug] = 1; }   // 같은 십성 묶음이 다시 오면 '이어져요' 한 줄로
+    if (dir && B.seenLens) { var ug = 'g' + a.use.group; if (B.seenLens[ug]) { dir = ' ' + fill(d.contUse[topic], { tg: a.use.tg }); var uk = 'u' + dir.replace(/\s?\(운 천간 [^)]{1,4}\)/g, ''); if (B.seenLens[uk]) dir = ''; else B.seenLens[uk] = 1; } else B.seenLens[ug] = 1; }   // 같은 십성 묶음이 다시 오면 '이어져요' 한 줄로
     var rk = (a.roles.stem || '—') + '|' + (a.roles.branch || '—');   // 지원(용신 역할)은 앞 줄과 같으면 생략
     var sup = use.tenGod && (a.roles.stem || a.roles.branch) && !(B.seenLens && B.seenLens['r' + rk]) ? ' ' + fill(P.sup, { s: a.roles.stem || '—', b: a.roles.branch || '—' }) : ''; B.lastRole = rk; if (B.seenLens) B.seenLens['r' + rk] = 1;
     var cc = a.constraints.filter(function (c) { return !(B.seenLens && B.seenLens['c' + c]) && !(topic === 'self' && /이미 많은 쪽/.test(c)); })[0];   // 같은 제약은 블록 안에서 처음 한 번만
@@ -136,10 +136,16 @@
     if (ufs && B.seenLens) { if (B.seenLens['f' + ufs]) ufs = ''; else B.seenLens['f' + ufs] = 1; }   // 활용 유리도 문장은 바뀔 때만
     var con = cc ? ' ' + fill(P.con, { c: cc }) : ''; if (cc) { B.hasCon = true; if (B.seenLens) B.seenLens['c' + cc] = 1; }
     // 2026-12-04 가독성: 지표 나열(발현도·유리도·시기 역량·간지) 대신 시기 이름 + 갈래 칩 하나 + 흐름, 본문 속 '(운 천간 ○○)' 괄호는 뺀다. 지표는 title 로만 남긴다
-    var chip = qx ? d.axes.name[qx.k] : '', sub = use.favor && r.favor ? '흐름 ' + r.favor.n : '';
+    var chip = qx ? d.axes.name[qx.k] : '', sub = qx && d.axes.mean ? d.axes.mean[qx.k] : use.favor && r.favor ? '흐름 ' + r.favor.n : '';   // 2026-12-06 칩 두 개(돌파기·흐름 조심) 대신 갈래 이름 + 뜻 한 줄
     if (sup) bits.push(sup.trim());   // 천간·지지 용신 역할 문장은 화면에서 빼고 title 로만(2026-12-04)
     if (con && /[一-鿿]/.test(con)) { bits.push(con.trim()); con = ''; }   // '午午자형' 같은 한자 구조 이름 제약도 title 로만
-    var say = (lens + (cls2 ? ' ' + cls2 : '') + (ufs ? ' ' + ufs : '') + dir + con).replace(/\s?\(운 천간 [^)]{1,4}\)/g, '').trim();
+    // 2026-12-06 한 줄에 '돈 쪽에선 …'이 서너 번 겹치던 것: 첫 문장 + 한 문장까지만, 두 번째부터 주제 머리말은 뺀다. 문장이 모자라면 갈래별 해 볼 일(tip)
+    var strip = function (t) { return String(t || '').replace(/\s?\(운 천간 [^)]{1,4}\)/g, '').trim(); }, PFX = /^(돈 쪽에선|돈 문제에선|일에선|일 쪽에선|관계에선|관계 쪽에선) /;
+    var head = strip(lens), more = [strip(dir), strip(cls2), strip(ufs)].filter(Boolean);
+    var picked = [head].concat(more.slice(0, head ? 1 : 2)).filter(Boolean).map(function (t, i) { return i ? t.replace(PFX, '') : t; });
+    var tip = qx && d.axes.tip && d.axes.tip[topic] ? d.axes.tip[topic][qx.k] : '';
+    if (picked.length < 2 && tip && !(B.seenLens && B.seenLens['t' + tip])) { picked.push(tip); if (B.seenLens) B.seenLens['t' + tip] = 1; }
+    var say = picked.concat(con ? [strip(con)] : []).join(' ').trim();
     return '<li data-gz="' + esc(r.gz || '') + '" title="' + esc(bits.join(' · ')) + '"><b>' + esc(label) + '</b>' + (chip ? ' <span class="wc-chip">' + esc(chip) + '</span>' : '') + (sub ? ' <span class="dp-mi">' + esc(sub) + '</span>' : '') + '<br>' + esc(say) + '</li>';
   }
   function timingBlock(B, topic, use, w) {
@@ -147,8 +153,8 @@
     B.seenLens = {}; B.lastRole = null; B.hasCon = false; var lines = [], on = function (r) { return r && r.best && /strong|on|shaky/.test(r.best.level); };
     if (use.daeun) {
       var di = curIdx(tl.daeun, B.now), cur = tl.daeun[di];
-      if (cur) lines.push(periodLine(B, cur, '지금 대운(' + (cur.startAge) + '세~)', topic, use, w));
-      var nx = topic !== 'remedy' ? tl.daeun.slice(di + 1).filter(on)[0] : null;   // 다음 발현 대운은 가까운 해·달 뒤에(시간 순서)
+      if (cur) lines.push(periodLine(B, cur, '지금 10년 운(' + (cur.startAge) + '세~)', topic, use, w));
+      var nx = topic !== 'remedy' ? tl.daeun.slice(di + 1).filter(function (r) { return on(r) && r.startAge <= 80; })[0] : null;   // 2026-12-06 95세처럼 너무 먼 시기는 빼기   // 다음 발현 대운은 가까운 해·달 뒤에(시간 순서)
     }
     if (use.seun) {
       if (topic === 'remedy') { var cs = tl.seun.filter(function (r) { return r.year === B.nowY; })[0]; if (cs) lines.push(periodLine(B, cs, '올해 ' + cs.year + '년', topic, use, w)); }
@@ -157,9 +163,10 @@
     if (use.wolun) {
       var wi = Math.max(0, curIdx(tl.wolun, B.now)), ms = tl.wolun.slice(wi + 1, wi + 7);
       var pick = topic === 'remedy' ? ms.slice(0, 3) : ms.filter(on).slice(0, 2);
-      pick.forEach(function (r) { lines.push(periodLine(B, r, r.month + '월(' + r.termName + ')', topic, use, w)); });
+      var md = function (t) { var x = new Date(t + 9 * 3600e3); return (x.getUTCMonth() + 1) + '월 ' + x.getUTCDate() + '일'; };   // 2026-12-06 사주 달(절기)이라 '12월인데 11월?' 혼동 — 양력 날짜로
+      pick.forEach(function (r) { var nxm = tl.wolun[tl.wolun.indexOf(r) + 1]; lines.push(periodLine(B, r, r.startMs != null ? md(r.startMs) + (nxm && nxm.startMs ? '~' + md(nxm.startMs - 864e5) : '부터 한 달') : r.month + '월(' + r.termName + ')', topic, use, w)); });
     }
-    if (use.daeun && nx) lines.push(periodLine(B, nx, '다음 발현 대운(' + nx.startAge + '세~, ' + nx.startYear + '년)', topic, use, w));
+    if (use.daeun && nx) lines.push(periodLine(B, nx, '다음에 주특기가 살아나는 10년 운(' + nx.startAge + '세~, ' + nx.startYear + '년부터)', topic, use, w));
     lines = lines.filter(Boolean); if (!lines.length) return '';
     return '<h4>' + esc(d.timing[topic]) + '</h4><ul class="dp-ul">' + lines.join('') + '</ul>' + (B.hasCon ? '<p>' + esc(d.conTail[topic]) + '</p>' : '') + ((use.activation && use.favor && topic === 'self') ? '<p class="dp-mi">' + esc(d.selfFoot.axes) + '</p>' : '');
   }
@@ -291,9 +298,11 @@
     var sgEl = (dEl + (male ? 2 : 3)) % 5, sTg = M.tenGod(ch.pillars.day.s, M.mainHidden(ch.pillars.day.b));
     var lead = esc(d.love.show[g]);
     var L2 = d.love2;
-    var body = '<h4>' + esc('관계에서의 강점과 매력') + '</h4><p>' + esc(L2.charm[w.el]) + '</p>';   // 2판: 주특기 오행별로 상대에게 전해지는 매력
-    body += '<h4>' + esc('애정 표현과 의사소통') + '</h4><p>' + esc(d.love.talk[g]) + '</p>';
-    body += '<h4>' + esc('상대방과의 상호작용') + '</h4><p>' + esc(d.partnerBy[g]) + '</p>';   // 내 주특기 십성별로 맞물리는 상대·부딪히는 지점
+    // 2026-12-06 가독성: 글 묶음 대신 칸 카드(강점·전략 초록, 주의 빨강)
+    var wc = function (t, h, k, ic) { return '<div class="wc-card' + (k ? ' is-' + k : '') + '"><p class="wc-h"><span class="wc-ic" aria-hidden="true">' + ic + '</span>' + esc(t) + '</p>' + h + '</div>'; }, wp = function (t) { return '<p>' + esc(t) + '</p>'; };
+    var body = '<div class="wc-grid">' + wc('관계에서의 강점과 매력', wp(L2.charm[w.el]), 'good', '✦');   // 2판: 주특기 오행별로 상대에게 전해지는 매력
+    body += wc('애정 표현과 의사소통', wp(d.love.talk[g]), '', '💬');
+    body += wc('상대방과의 상호작용', wp(d.partnerBy[g]), '', '⇄') + '</div>';   // 내 주특기 십성별로 맞물리는 상대·부딪히는 지점
     if (use.tenGod) {
       // 주특기 오행과 배우자성 오행의 생극(같음·낳음·누름·눌림·받음) + 배우자성 세력 + 배우자 자리(일지)의 원국 합충 — 사실과 관계 방식만, 상대·시기 단정 없음
       var sgName = (male ? '재성' : '관성') + ' ' + EL_K[sgEl], sgPct = B.A.facts[sgEl].pct, rk = ['same', 'gen', 'ctrl', 'ctrlBy', 'genBy'][(sgEl - w.el + 5) % 5];
@@ -303,11 +312,11 @@
       var sp = [fill(d.love.spouseLine, { tg: J.이(sTg), sg: sgName, pct: sgPct }), fill(L2.rel[rk], { sg: sgName })];
       if (sgPct < 10) sp.push(fill(L2.sgWeak, { pct: sgPct }));
       if (names.length && (hasBond || hasMove)) sp.push(fill(L2.day, { br: M.BR[ch.pillars.day.b], names: names.join('·') + (/[합형충진파해]$/.test(names[names.length - 1]) && /[형충]$/.test(names[names.length - 1]) ? '으로' : (bat(names[names.length - 1]) ? '으로' : '로')), mean: L2.dayMean[hasBond && hasMove ? 'both' : hasBond ? 'bond' : 'move'] }));
-      body += '<h4>' + esc('주특기와 배우자 자리') + '</h4>' + sp.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('');
+      body += '<div class="wc-grid wc-one">' + wc('주특기와 배우자 자리', '<ul class="wc-ul">' + sp.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>', '', '◎') + '</div>';
     }
-    body += '<h4>' + esc('관계에서 주의할 성향') + '</h4><p>' + esc(d.love.over[g]) + '</p>';
+    body += '<div class="wc-grid">' + wc('관계에서 주의할 성향', wp(d.love.over[g]), 'warn', '!') + wc('관계를 발전시키는 활용 전략', wp(L2.strategy[g]), 'good', '↗') + '</div>';
     body += timingBlock(B, 'love', use, w);
-    body += '<h4>' + esc('관계를 발전시키는 활용 전략') + '</h4><p>' + esc(L2.strategy[g]) + '</p>';
+
     return sec('관계에서의 주특기 · ' + EL_K[w.el] + '(' + w.groupName + ')', lead, body, '인연의 시기와 상대는 배우자 자리·재성·관성·합충을 함께 보는 이 장의 다른 풀이를 기준으로 하세요.');
   }
   function remedyBlock(B, use) {

@@ -256,26 +256,30 @@
     var quotedMonth = {};
     function tjDomain(key) {
       if (!modOk) return [];
-      var re = DOM_RE[key], label = DOM_LABEL[key], ps = [], bright = [], dark = [], best = null, bestSc = -99, k;
+      var re = DOM_RE[key], label = DOM_LABEL[key], ps = [], bright = [], dark = [], mid = [], best = null, bestSc = -99, k;
       for (k = 1; k <= 12; k++) {
         var mm = mod.months && mod.months[k], dm2 = deep && deep.months[k], df = dm2 && dm2[DOM_DEEP[key]];
         if (!mm) continue;
         if (!(re.test(mm.gist || '') || df)) continue;
         var side = TONE_SIDE[mm.tone];
-        if (side === 'up') bright.push(k); else if (side === 'down') dark.push(k);
+        if (side === 'up') bright.push(k); else if (side === 'down') dark.push(k); else mid.push(k);   // mid: 결이 기울지 않은 달도 목록에 넣는다(2026-12-06: '걸린 달은 5·9월' 뒤에 '가장 또렷한 달은 1월'이 나오던 어긋남)
         // 글귀에 그 분야 말이 직접 있는 달 > 밝은 달 순, 앞 장에서 이미 옮긴 달은 피한다(같은 원문이 두 장에 겹치지 않게)
         var sc = mm.gist ? (re.test(mm.gist) ? 2 : 0) + (side === 'up' ? 1 : 0) - (quotedMonth[k] ? 10 : 0) : -99;
         if (sc > bestSc) { bestSc = sc; best = { m: k, tone: mm.tone, gist: mm.gist }; }
       }
-      if (bright.length || dark.length) {
+      if (bright.length || dark.length || mid.length) {
         // 네 분야 장(돈·일·사람·몸)이 같은 세 문장 틀로 시작하지 않게 장마다 말투를 돌린다(뜻은 같음, 2026-12-05)
-        var all = bright.concat(dark).sort(function (a, b) { return a - b; }), one = all.length === 1, ms = '음력 ' + all.join('·') + '월', V = DOM_IDX[key];
+        var all = bright.concat(dark, mid).sort(function (a, b) { return a - b; }), one = all.length === 1, ms = '음력 ' + all.join('·') + '월', V = DOM_IDX[key];
         var lead = one ? [label + ' 이야기가 걸린 달은 올해 괘의 열두 달 글귀 가운데 ' + ms + ' 하나예요.', label + ' 이야기는 ' + ms + ' 글귀 하나에만 나와요.', label + ' 이야기는 열두 달 가운데 ' + ms + ' 글귀에만 보여요.', label + ' 이야기는 ' + ms + ' 글귀 한 곳에만 나와요.'][V]
           : ['올해 괘의 열두 달 글귀 가운데 ' + label + ' 이야기가 걸린 달은 ' + ms + '이에요.', label + ' 이야기는 ' + ms + ' 글귀에 나와요.', label + ' 이야기가 나오는 달은 ' + ms + '이에요.', label + ' 이야기는 ' + ms + ' 글귀에 들어 있어요.'][V];
-        var toneL = one ? (bright.length ? ['밝게 말하는 달이에요.', '좋은 쪽으로 말해요.'] : ['조심을 말하는 달이에요.', '조심하라는 쪽이에요.'])[V % 2]
+        var midL = mid.join('·') + '월';
+        var toneL = mid.length ? (one ? ['어느 한쪽으로 기울지 않는 달이에요.', '좋고 나쁨을 따로 말하지 않아요.'][V % 2]
+            : !bright.length && !dark.length ? ['모두 어느 한쪽으로 기울지 않게 말해요.', '모두 좋고 나쁨을 따로 말하지 않아요.'][V % 2]
+            : '그중 ' + [bright.length ? bright.join('·') + '월은 밝게' : '', dark.length ? dark.join('·') + '월은 조심스럽게' : '', midL + '은 어느 쪽으로도 기울지 않게'].filter(Boolean).join(', ') + ' 말해요.')
+          : one ? (bright.length ? ['밝게 말하는 달이에요.', '좋은 쪽으로 말해요.'] : ['조심을 말하는 달이에요.', '조심하라는 쪽이에요.'])[V % 2]
           : bright.length && dark.length ? ['그중 밝게 말하는 달은 ' + bright.join('·') + '월, 조심을 말하는 달은 ' + dark.join('·') + '월이에요.', '그중 ' + bright.join('·') + '월은 밝게, ' + dark.join('·') + '월은 조심스럽게 말해요.'][V % 2]
             : bright.length ? ['모두 밝게 말하는 쪽이에요.', '모두 좋은 쪽으로 말해요.'][V % 2] : ['모두 조심을 말하는 쪽이에요.', '모두 조심하라는 쪽이에요.'][V % 2];
-        ps.push({ role: 'tojeong', plain: true, text: lead + ' ' + toneL });
+        ps.push({ role: 'tojeong', plain: true, text: lead + ' ' + toneL, bright: bright.slice(), dark: dark.slice(), mid: mid.slice() });   // bright·dark: 화면이 달 칩을 초록·빨강으로 그리는 값(2026-12-06)
         if (best && !quotedMonth[best.m]) {
           quotedMonth[best.m] = true;
           var q = quoteOf(best.gist), bm = '음력 ' + best.m + '월';
@@ -293,7 +297,7 @@
       var mine = function (t) { return re.test(t) && (key === 'wealth' || key === 'health' || !DOM_RE.wealth.test(t)); };
       var gq = (mod.good || []).filter(mine)[0], cq = (mod.caution || []).filter(mine)[0];
       var gcq = [gq ? '좋은 쪽은 ' + quoteOf(gq) : '', cq ? '조심할 쪽은 ' + quoteOf(cq) : ''].filter(Boolean).join(', ');
-      if (gq || cq) ps.push({ role: 'tojeong', plain: true, text: ['한 해 풀이에서 ' + label + '과 닿는 말을 고르면 ', '한 해 풀이 가운데 ' + label + '과 닿는 말은 ', label + '과 관련해 한 해 풀이에서 고른 말은 ', label + '에 관해 한 해 풀이가 짚는 말은 '][DOM_IDX[key]] + gcq + '예요.' });
+      if (gq || cq) ps.push({ role: 'tojeong', plain: true, gq: gq || null, cq: cq || null, text: ['한 해 풀이에서 ' + label + '과 닿는 말을 고르면 ', '한 해 풀이 가운데 ' + label + '과 닿는 말은 ', label + '과 관련해 한 해 풀이에서 고른 말은 ', label + '에 관해 한 해 풀이가 짚는 말은 '][DOM_IDX[key]] + gcq + '예요.' });
       return ps;
     }
     function domainRich(key, title, lvl, bodyText) {
@@ -313,7 +317,7 @@
         var gl = RICH.GROUP_DOMAIN[q.group] && !gUsed[q.group] ? ' ' + join + RICH.GROUP_DOMAIN[q.group][key] + '.' : ''; gUsed[q.group] = 1;   // 같은 기운 묶음 문장은 처음 분기에만
         return q.name + ': ' + pool[(i - 1) % pool.length] + '.' + gl;
       });
-      secs.push({ id: 'quarters', title: '분기별 흐름 (사주 월운 기준)', paras: dedupe([{ role: 'rows', text: rows.join('\n') }]) });
+      secs.push({ id: 'quarters', title: '분기별 흐름 (사주 월운 기준)', paras: dedupe([{ role: 'rows', dirs: quarters.map(function (q) { return q.dir; }), text: rows.join('\n') }]) });
       // 이 장 본문(등급 블록·일간 문안)이 이미 한 말과 겹치는 조언은 뺀다(예: '컨디션이 좋을 때 새 습관을 하나 붙여 두세요' 뒤에 '…운동 습관을 하나 붙여 두세요', 2026-12-05)
       var STOP = { 올해: 1, 두세: 1, 보세: 1, 하세: 1, 있어: 1, 좋아: 1, 해요: 1, 같은: 1, 한번: 1, 하나: 1, 이에: 1, 때예: 1, 생기: 1, 쉬워: 1 };
       var stems = function (t) { return (String(t).match(/[가-힣]{2,}/g) || []).map(function (w) { return w.slice(0, 2); }).filter(function (w) { return !STOP[w]; }); };
@@ -341,10 +345,11 @@
     function monthRows(sm) {
       if (!RICH) return null;
       var tg = sm.stemTG, n = rowCnt[tg] = (rowCnt[tg] || 0) + 1, cls = sm.direction === 'good' ? 'good' : sm.direction === 'neutral' ? 'neutral' : 'bad';
-      var lines = [['wealth', '재물'], ['career', '일'], ['people', '관계'], ['body', '건강']].map(function (a) { var v = RICH.MONTH_ROW[a[0]][tg]; return v ? a[1] + ' — ' + v[(n - 1) % v.length] : null; }).filter(Boolean);
+      var tones = [], TT = RICH.MONTH_ROW_TONE || {};   // tones: 문장마다의 결(g·m·w), 화면 카드 색(2026-12-06)
+      var lines = [['wealth', '재물'], ['career', '일'], ['people', '관계'], ['body', '건강']].map(function (a) { var v = RICH.MONTH_ROW[a[0]][tg]; if (!v) return null; var tv = TT[a[0]] && TT[a[0]][tg]; tones.push(tv && tv[(n - 1) % v.length] || 'm'); return a[1] + ' — ' + v[(n - 1) % v.length]; }).filter(Boolean);
       var di = dirCnt[cls] = (dirCnt[cls] || 0) + 1, dl = RICH.MONTH_DIR[cls][di - 1];
       if (!lines.length) return null;
-      return { role: 'rows', label: '사주로 본 이달 네 가지', text: lines.join('\n') + (dl ? '\n' + dl : '') };
+      return { role: 'rows', label: '사주로 본 이달 네 가지', tones: tones, dir: cls, text: lines.join('\n') + (dl ? '\n' + dl : '') };
     }
     // ── 4. 12개월 (음력 월 = 토정 기준, 함께 절기 월운 = 사주 기준) ─────────────
     var monthUsed = {}, mbFirst = {}, againCnt = {}, diffCnt = {};
@@ -449,10 +454,13 @@
     var hi = pick(BLOCKS, 'peak', withCtx({ monthDir: 'good' }), 'hi'), lo = pick(BLOCKS, 'peak', withCtx({ monthDir: 'burden' }), 'lo');
     var byDate = function (l) { return l.slice().sort(function (a, b) { return a.solarStart < b.solarStart ? -1 : 1; }); };
     var pHigh = byDate(sj.peaks.high), pLow = byDate(sj.peaks.low), pSpan = function (p) { return md(p.solarStart) + '~' + md(p.solarEnd) + '(' + p.gz + '월)'; };
+    var sideOf = function (sd) { return function (x) { x.side = sd; return x; }; };   // side: 화면이 힘이 실리는 때(초록)·조심할 때(빨강) 상자로 나누는 값(2026-12-06)
     var peakPs = paras('가장 힘이 실리는 때: ' + pHigh.map(pSpan).join(', ') + '.', hi);
     if (RICH) peakPs = peakPs.concat(peakRich(pHigh, 'hi'));
-    peakPs = peakPs.concat(paras('가장 조심할 때: ' + pLow.map(pSpan).join(', ') + '.', lo));
-    if (RICH) peakPs = peakPs.concat(peakRich(pLow, 'lo'));
+    peakPs.forEach(sideOf('hi'));
+    var peakLo = paras('가장 조심할 때: ' + pLow.map(pSpan).join(', ') + '.', lo);
+    if (RICH) peakLo = peakLo.concat(peakRich(pLow, 'lo'));
+    peakPs = peakPs.concat(peakLo.map(sideOf('lo')));
     var peak = { id: 'peak', title: '올해의 결정적 시기', high: sj.peaks.high, low: sj.peaks.low, paras: dedupe(peakPs) };
     function peakRich(list, side) {
       var out = [], seenG = {}, seenLm = {}, saidX = false, saidGood = false;   // 엇갈릴 때 덧붙이는 말은 처음 한 번만
@@ -476,19 +484,19 @@
     var doB = pick(BLOCKS, 'action', withCtx({ giEl: null }), 'do'), avoidB = pick(BLOCKS, 'action', withCtx({ yongEl: null }), 'avoid');
     var action = {
       id: 'action', title: '2027 행동 지침',
-      paras: dedupe(paras('올해 힘이 되는 기운(용신): ' + elHj(yongEl) + ', 조심할 기운(기신): ' + elHj(giEl) + '.', doB).concat(paras(null, avoidB)).concat(RICH ? actionRich() : [])),
+      paras: dedupe(paras('올해 힘이 되는 기운(용신): ' + elHj(yongEl) + ', 조심할 기운(기신): ' + elHj(giEl) + '.', doB).map(function (x) { if (x.role !== 'basis') x.side = 'do'; return x; }).concat(paras(null, avoidB).map(function (x) { x.side = 'avoid'; return x; })).concat(RICH ? actionRich() : [])),   // side: 화면의 초록(해 볼 것)·빨강(조심할 것) 상자(2026-12-06)
     };
     function actionRich() {
       var qSaid = {}, lastQ = {};   // 같은 할 일이 두 분기에 그대로 반복되지 않게: 둘째는 다른 판(up2·down2), 셋째부터는 바로 앞 분기를 가리킨다(2026-12-05: '1분기와 같은 결이에요'가 그대로 되풀이되던 것)
-      var out = [{ role: 'rows', label: '분기별로 할 일', text: quarters.map(function (q, qi) {
+      var qDirs = [], out = [{ role: 'rows', label: '분기별로 할 일', dirs: qDirs, text: quarters.map(function (q, qi) {
         var a = RICH.ACT_Q[q.group]; if (!a) return null;
         var side = q.dir === 'good' || q.dir === 'neutral' ? 'up' : 'down', key = q.group + side, t = a[side];
         if (qSaid[t]) t = a[side + '2'] && !qSaid[a[side + '2']] ? a[side + '2'] : null;
         if (!t) { t = (lastQ[key] + 1) + '분기' + (side === 'up' ? '에 시작한 일을 한 번 더 밀어 보세요.' : '에 세운 원칙을 다시 지켜 주세요.'); }
-        qSaid[t] = 1; lastQ[key] = qi; return q.name + ': ' + t;
+        qSaid[t] = 1; lastQ[key] = qi; qDirs.push(q.dir); return q.name + ': ' + t;
       }).filter(Boolean).join('\n') }];
-      if (RICH.YONG_LIFE[yongEl]) out.push({ role: 'situation', text: RICH.YONG_LIFE[yongEl] });
-      if (RICH.GI_AVOID[giEl] && !avoidB) out.push({ role: 'situation', text: RICH.GI_AVOID[giEl] });   // 조심할 기운 블록이 이미 같은 말(새로 벌이지 말기 등)을 하면 빼서 세 번 반복을 막는다
+      if (RICH.YONG_LIFE[yongEl]) out.push({ role: 'situation', tone: 'good', text: RICH.YONG_LIFE[yongEl] });
+      if (RICH.GI_AVOID[giEl] && !avoidB) out.push({ role: 'situation', tone: 'warn', text: RICH.GI_AVOID[giEl] });   // 조심할 기운 블록이 이미 같은 말(새로 벌이지 말기 등)을 하면 빼서 세 번 반복을 막는다
       var yw = yearWords().filter(Boolean), monthsOf = function (l) { return l.map(function (p) { return +p.solarStart.slice(5, 7) + '월'; }).join('·'); };
       var sum = [];
       if (yw.length >= 2) sum.push('올해의 낱말: ' + yw.map(function (w) { return '「' + w + '」'; }).join('·'));

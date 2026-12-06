@@ -77,7 +77,7 @@ global.fetch = async (u, init = {}) => {
   if (u.includes('/rest/v1/commerce_entitlements')) {
     if (method !== 'GET') return res(null, 204);
     const uid = q(u, 'user_id').slice(3), key = q(u, 'saju_key').slice(3), since = (q(u, 'granted_at') || 'gt.').slice(3);
-    return res(ent.filter(e => e.user_id === uid && e.saju_key === key && !e.revoked_at && e.granted_at > since).map(e => ({ world: e.world })));
+    return res(ent.filter(e => e.user_id === uid && e.saju_key === key && !e.revoked_at && e.granted_at > since).filter(e => !q(u, 'world') || e.world === q(u, 'world').slice(3)).map(e => ({ world: e.world, order_id: e.order_id })));
   }
   if (u.includes('/rest/v1/')) return res([]);
   throw new Error('unexpected fetch ' + u);
@@ -99,27 +99,36 @@ const A = { 'x-member-token': 'tok-a' }, B = { 'x-member-token': 'tok-b' }, C = 
   r = await run(C); ok(r.s === 402, '12개월 지난 구매 권한이 잠기지 않음 ' + r.s);
   r = await call({ a: 'run', me: { ...meIn, gender: 'F' }, partner: pIn }, A); ok(r.s === 402, '다른 사주(성별이 다른 원국)로 우회됨');
 
+  // 2026-12-06 횟수: 기본 3회(평생, 날마다 다시 차지 않음) + 궁합 이용권 1장당 10회(12개월)
   r = await call({ a: 'status', me: meIn }, A);
-  ok(r.d.access.ok && r.d.quota.left === 10 && r.d.quota.limit === 10, '보유 회원 남은 횟수 오류 ' + JSON.stringify(r.d));
+  ok(r.d.access.ok && r.d.quota.left === 3 && r.d.quota.limit === 3 && r.d.quota.base === 3 && r.d.quota.passes === 0, '보유 회원 기본 3회 오류 ' + JSON.stringify(r.d.quota));
   r = await call({ a: 'run', me: meIn, partner: { ...pIn, month: 13 } }, A);
   ok(r.s === 400 && r.d.error === 'bad-date', '잘못된 상대 입력 처리 오류');
-  r = await call({ a: 'status', me: meIn }, A); ok(r.d.quota.left === 10, '실패한 요청이 횟수를 차감함');
+  r = await call({ a: 'status', me: meIn }, A); ok(r.d.quota.left === 3, '실패한 요청이 횟수를 차감함');
   let lefts = [];
-  for (let i = 0; i < 10; i++) { r = await run(A); lefts.push(r.d.quota && r.d.quota.left); if (i === 0) ok(r.s === 200 && r.d.ok && r.d.result.views.lover.score > 0, '보유 회원 궁합 실행 실패'); }
-  ok(lefts.join() === '9,8,7,6,5,4,3,2,1,0', '남은 횟수 줄어듦 오류 ' + lefts.join());
-  r = await run(A); ok(r.s === 429 && r.d.error === 'daily-limit' && r.d.quota.left === 0, '11번째가 막히지 않음 ' + r.s);
+  for (let i = 0; i < 3; i++) { r = await run(A); lefts.push(r.d.quota && r.d.quota.left); if (i === 0) ok(r.s === 200 && r.d.ok && r.d.result.views.lover.score > 0, '보유 회원 궁합 실행 실패'); }
+  ok(lefts.join() === '2,1,0', '남은 횟수 줄어듦 오류 ' + lefts.join());
+  r = await run(A); ok(r.s === 429 && r.d.error === 'quota-out' && r.d.quota.left === 0, '4번째가 막히지 않음 ' + r.s);
   r = await run(A, { device: 'devffffffffffffffff' }); ok(r.s === 429, '기기 ID 를 바꿔 회원 횟수를 우회함');
   r = await call({ a: 'status', me: meIn }, A); ok(r.d.quota.left === 0, '상태에 남은 0회가 보이지 않음');
   r = await run({ authorization: 'Bearer pw' }); ok(r.s === 200 && r.d.quota.unlimited, '관리자는 횟수 제한 없이 보여야 함');
-  now += 13 * 3600e3;   // 다음 날 01:00 KST
-  r = await run(A); ok(r.s === 200 && r.d.quota.left === 9, '한국 시간 자정 뒤 다시 10회가 열리지 않음 ' + JSON.stringify(r.d.quota));
+  now += 13 * 3600e3;   // 다음 날 01:00 KST — 기본 횟수는 다시 차지 않는다
+  r = await run(A); ok(r.s === 429 && r.d.error === 'quota-out', '다음 날 기본 횟수가 다시 차면 안 됨 ' + r.s);
+  // 이용권 1장(유효) + 13개월 전 이용권(만료) + 회수된 이용권 → 10회만 더해진다
+  ent.push({ user_id: USERS['tok-a'].id, saju_key: 'compat-pass', world: 'cp10', order_id: 'mtpass1', granted_at: new Date(Date.UTC(2026, 10, 1)).toISOString() });
+  ent.push({ user_id: USERS['tok-a'].id, saju_key: 'compat-pass', world: 'cp10', order_id: 'mtpassold', granted_at: new Date(Date.UTC(2025, 8, 1)).toISOString() });
+  ent.push({ user_id: USERS['tok-a'].id, saju_key: 'compat-pass', world: 'cp10', order_id: 'mtpassrev', revoked_at: '2026-11-02', granted_at: new Date(Date.UTC(2026, 10, 1)).toISOString() });
+  r = await call({ a: 'status', me: meIn }, A); ok(r.d.quota.left === 10 && r.d.quota.limit === 13 && r.d.quota.passes === 1, '이용권 1장이 10회로 더해지지 않음 ' + JSON.stringify(r.d.quota));
+  r = await run(A); ok(r.s === 200 && r.d.quota.left === 9 && r.d.quota.usedPass === true, '이용권 횟수 사용 오류 ' + JSON.stringify(r.d.quota));
+  ent.push({ user_id: USERS['tok-a'].id, saju_key: 'compat-pass', world: 'cp10', order_id: 'mtpass2', granted_at: new Date(Date.UTC(2026, 10, 15)).toISOString() });
+  r = await call({ a: 'status', me: meIn }, A); ok(r.d.quota.left === 19 && r.d.quota.passes === 2, '이용권 2장 합산 오류 ' + JSON.stringify(r.d.quota));
   ok([...kvRows.keys()].every(k => k.startsWith('rl:love-compat:') && !/1999|최예원|백진우/.test(k)) && [...kvRows.values()].every(v => v.expires_at), '횟수 키에 개인정보가 들어가거나 만료가 없음');
 
-  // 인연운이 무료 세계면 누구나 보되, 기기(없으면 IP) 기준 하루 10회
+  // 인연운이 무료 세계면 누구나 보되, 비회원은 기기(없으면 IP) 기준 기본 3회
   store.set('worlds:config', JSON.stringify({ worlds: [{ id: 'w3', access: 'free' }] }));
-  for (let i = 0; i < 10; i++) r = await run({}, { device: 'freedev000000000001' });
+  for (let i = 0; i < 3; i++) r = await run({}, { device: 'freedev000000000001' });
   ok(r.s === 200 && r.d.quota.left === 0, '무료 세계 비회원 횟수 오류');
-  r = await run({}, { device: 'freedev000000000001' }); ok(r.s === 429, '무료 세계 비회원 11번째가 막히지 않음');
+  r = await run({}, { device: 'freedev000000000001' }); ok(r.s === 429, '무료 세계 비회원 4번째가 막히지 않음');
   r = await call({ a: 'bad' }); ok(r.s === 400, '잘못된 동작 처리 오류');
 }
 Date.now = realNow;
@@ -162,4 +171,4 @@ for (const [file, pat, msg] of [
 ]) ok(pat.test(read(file)), msg);
 
 if (fails.length) { console.log('✗ love-compat-sim 실패 ' + fails.length + '건\n  - ' + fails.join('\n  - ')); process.exit(1); }
-console.log('✓ love-compat-sim 통과 — 같은 엔진·보유 잠금(12개월)·하루 10회·남은 횟수·인연운 마지막 장·관리자 목록');
+console.log('✓ love-compat-sim 통과 — 같은 엔진·보유 잠금(12개월)·기본 3회·이용권 10회·남은 횟수·인연운 마지막 장·관리자 목록');

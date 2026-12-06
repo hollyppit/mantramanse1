@@ -48,7 +48,7 @@
 
   // ── 공통 조각 ──
   function D() { return R.Deep; }
-  function bar(label, v, o) { var Dp = D(); if (Dp && Dp.bar) return Dp.bar(label, v, o); return '<div class="dp-bar"><span class="dp-bl">' + esc(label) + '</span><span class="dp-bt"><i style="width:' + Math.round(clamp(v, 0, 100)) + '%"></i></span><b>' + esc(o && o.text != null ? o.text : Math.round(v)) + '</b></div>'; }
+  function bar(label, v, o) { var Dp = D(); if (Dp && Dp.bar) return Dp.bar(label, v, o); return '<div class="dp-bar' + (o && o.cls ? ' ' + o.cls : '') + '"><span class="dp-bl">' + esc(label) + '</span><span class="dp-bt"><i style="width:' + Math.round(clamp(v, 0, 100)) + '%' + (o && o.color ? ';background:' + o.color : '') + '"></i></span><b>' + esc(o && o.text != null ? o.text : Math.round(v)) + '</b></div>'; }
   function box(cap, lead, body) { return '<section class="dp-embed dp td-blk"><div class="cap">' + esc(cap) + '</div>' + (lead ? '<p class="lead">' + lead + '</p>' : '') + body + '</section>'; }
   // 오행 색(2026-11-25, /luck-element-theme.js — 만세력·타임라인·상세풀이 타이밍 그래프와 같은 기준): 막대 색 = 그 시기에 두드러지는 오행(길흉 아님), 등급은 숫자 옆 보조
   var EL_COL = ['#46C27E', '#F2604F', '#EDBB3A', '#C9CED9', '#6A8FEA'];
@@ -68,13 +68,13 @@
     var rows = list.map(function (x, i) {
       var d; try { d = M.evaluateDomainLuck(ch, x, lv); } catch (e) { return null; }
       var o = d && d[key]; if (!o) return null;
-      var v = Math.round(clamp(o.score, 0, 100)), label = scope === 'month' ? (new Date(x.startMs).getMonth() + 1) + '월' : x.year + '년';
+      var v = Math.round(clamp(o.score, 0, 100)), kd = new Date(x.startMs + 9 * 3600e3), label = scope === 'month' ? (kd.getUTCMonth() + 1) + '월 ' + kd.getUTCDate() + '일~' : x.year + '년';   // 2026-12-06 사주 달은 절기에 바뀌어 '12월인데 11월?' — 시작 날짜로
       return { i: i, x: x, v: v, s: sig(key, v), el: elOf(M, x), label: label, gz: M.gzNameK ? M.gzNameK(x) : '', age: scope === 'month' ? null : x.year - ch.solar.y, sum: o.summary || '', why: (o.reasons || [])[0] || '', loss: o.loss || null };
     }).filter(Boolean);
     if (rows.length < 3) return null;
     var top = rows.slice().sort(function (a, b) { return b.v - a.v || a.i - b.i; }).slice(0, 3), low = rows.slice().sort(function (a, b) { return a.v - b.v || a.i - b.i; })[0];
     var star = top.map(function (r) { return r.i; }), unit = scope === 'month' ? '달' : '해';
-    var body = '<div class="dp-bars">' + rows.map(function (r) { return bar((star.indexOf(r.i) >= 0 ? '★ ' : '') + r.label + (r.gz ? ' ' + r.gz : ''), r.v, { text: r.v + ' · ' + (r.el != null ? LT().EL_H[r.el] + ' · ' : '') + r.s.n, color: r.el != null ? EL_COL[r.el] : r.s.c }); }).join('') + '</div>';
+    var body = '<div class="dp-bars">' + rows.map(function (r) { var sk = star.indexOf(r.i); return bar((sk >= 0 ? '★' + (sk + 1) + '위 ' : '') + r.label + (r.gz ? ' ' + r.gz : ''), r.v, { text: r.v + ' · ' + (r.el != null ? LT().EL_H[r.el] + ' · ' : '') + r.s.n, color: r.el != null ? EL_COL[r.el] : r.s.c, cls: (sk >= 0 ? 'td-star ' : '') + 'td-g-' + (r.s.k || '') }); }).join('') + '</div>';   // 2026-12-06 등급 글자: 좋음 초록·조심 빨강
     if (rows.some(function (r) { return r.el != null; })) body = elLegend(key) + body;
     // 지표 풀이(2026-11-25, 만세력·타임라인과 같은 기준): 등급별 한 줄(gradeLine) + 그 시기 오행을 이 지표 말로(readDomain) — 엔진 '무난' 요약이 등급과 엇갈리면 등급 한 줄만
     var cnt = { good: 0, ok: 0, care: 0 }; rows.forEach(function (r) { cnt[r.s.k] = (cnt[r.s.k] || 0) + 1; });
@@ -85,30 +85,50 @@
     var said = function (r) { var g = gl(r), t = calm(r) || !r.sum ? '' : yo(r.sum); return esc(g) + (g && t ? ' ' : '') + esc(t); };
     var how = function (r) { var d = rd(r); return d ? '<br><small class="td-how"><b>' + esc(d.hanja + ' ' + d.elName + ' 기운') + '</b> — ' + esc(yo(d.recommend[0] || d.words.join('·'))) + '</small>' : ''; };
     body += '<p class="td-note">' + (scope === 'month' ? '앞으로 12개월' : '앞으로 10년') + ' 등급: <b>좋음 ' + cnt.good + unit + '</b> · 무난 ' + cnt.ok + unit + ' · <b>조심 ' + cnt.care + unit + '</b> <span class="td-mut">(이 사주의 평소 ' + esc(S.name) + '과 견준 등급)</span></p>';
-    body += '<h4 class="td-h">' + esc(S.name) + '이 가장 살아나는 ' + unit + ' TOP 3</h4><ol class="td-ol">' + top.map(function (r) {
-      return '<li' + (r.why ? ' title="' + esc('근거: ' + r.why) + '"' : '') + '><b>' + esc(r.label) + (r.age != null ? ' (' + r.age + '세)' : '') + '</b> ' + chip(r.s) + ' <span class="td-sc">' + r.v + '점</span><br>' + said(r) + how(r) + '</li>';
+    // 2026-12-06 읽기 쉽게: TOP 3 를 순위 카드로, 같은 문장은 한 번만, 해 볼 일은 따로 한 줄. 강조는 빨강
+    var seenS = {}, uniq = function (t) { return String(t || '').split(/(?<=요\.)\s+/).filter(function (x) { x = x.trim(); if (!x || seenS[x]) return false; seenS[x] = 1; return true; }).join(' '); };
+    var saidU = function (r) { var g = gl(r), t = calm(r) || !r.sum ? '' : yo(r.sum); return esc(uniq((g ? g + ' ' : '') + t)); };
+    var howU = function (r) { var d = rd(r); if (!d) return ''; var t = uniq(yo(d.recommend[0] || d.words.join('·'))); return t ? '<p class="td-do"><b>' + esc(d.hanja + ' ' + d.elName + ' 기운') + '</b> — ' + esc(t) + '</p>' : ''; };
+    body += '<h4 class="td-h">' + esc(S.name) + '이 가장 살아나는 ' + unit + ' TOP 3</h4><ol class="td-top">' + top.map(function (r, n) {
+      return '<li class="td-topc' + (n === 0 ? ' is-top' : '') + '"' + (r.why ? ' title="' + esc('근거: ' + r.why) + '"' : '') + '><div class="td-toph"><b class="td-rk">' + (n + 1) + '위</b><b class="td-when">' + esc(r.label) + (r.age != null ? ' (' + r.age + '세)' : '') + '</b>' + chip(r.s) + '<span class="td-sc">' + r.v + '점</span></div>' + (function () { var t = saidU(r), h = howU(r); return (t ? '<p class="td-say">' + t + '</p>' : '') + h + (!t && !h ? '<p class="td-say td-mut">위 순위와 같은 흐름이에요. 이 ' + unit + '에도 같은 방식으로 챙기면 돼요.</p>' : ''); })() + '</li>';
     }).join('') + '</ol>' + (top[0].s.k !== 'good' ? '<p class="td-mut">이 기간에는 ' + esc(S.name) + ' 좋음인 ' + (unit === '달' ? '달이' : '해가') + ' 없어, 상대적으로 높은 ' + (unit === '달' ? '달을' : '해를') + ' 골랐어요.</p>' : '');
-    body += '<p class="td-note"><b>' + (low.s.k === 'care' ? '가장 조심할 ' : '상대적으로 가장 약한 ') + unit + '</b>: ' + esc(low.label) + ' ' + chip(low.s) + ' <span class="td-sc">' + low.v + '점</span> — ' + said(low) + how(low) + '</p>';
+    var warn = '<div class="td-warnbox"><p class="td-wh"><b>' + (low.s.k === 'care' ? '가장 조심할 ' : '상대적으로 가장 약한 ') + unit + '</b>: ' + esc(low.label) + ' ' + chip(low.s) + ' <span class="td-sc">' + low.v + '점</span></p><p class="td-say">' + saidU(low) + '</p>' + howU(low);
     if (key === 'windfall') {
       var lossTop = rows.filter(function (r) { return r.loss; }).sort(function (a, b) { return b.loss.score - a.loss.score; }).slice(0, 2);
-      if (lossTop.length) body += '<p class="td-note td-warn"><b>뜻밖의 재물 손실 위험이 큰 ' + (scope === 'month' ? '달' : '해') + '</b>: ' + lossTop.map(function (r) { return esc(r.label) + ' (손실 위험 ' + r.loss.score + '점 · ' + esc(r.loss.band) + ')'; }).join(', ') + '. 이 시기엔 보증·고위험 투자·큰 지출을 한 번 더 확인하세요.</p>';
+      if (lossTop.length) warn += '<p class="td-wh"><b>뜻밖의 재물 손실 위험이 큰 ' + (scope === 'month' ? '달' : '해') + '</b> ' + lossTop.map(function (r) { return esc(r.label) + '(손실 위험 ' + r.loss.score + '점)'; }).join(', ') + '</p><p class="td-say">이 시기엔 보증·고위험 투자·큰 지출을 한 번 더 확인하세요.</p>';
     }
+    body += warn + '</div>';
     var lead = who(H) + '의 <b>' + esc(S.name) + '</b>(' + esc(S.what) + ')을 ' + (scope === 'month' ? '앞으로 12개월' : '앞으로 10년') + ' 동안 계산했어요. 막대 색은 그 시기에 두드러지는 오행(만세력·타임라인과 같은 기준)이고, 좋음·무난·조심은 숫자 옆 보조 표시예요.';
     return box((scope === 'month' ? '앞으로 12개월 ' : '앞으로 10년 ') + S.name + ' 그래프', lead, body + '<p class="td-foot">점수는 이 앱 해석 모델의 상대 지표이며 사건을 예측하지 않습니다.</p>');
   }
 
   /* ② 직업·활동 적성(wealth-career.js) */
   function wcOf(H) { var W = root.MantraWealthCareer; if (!W || !H.M || !H.ch) return null; if (H.__wc) return H.__wc; try { H.__wc = W.build(H.M, H.ch, { name: H.name || '' }); } catch (e) { H.__wc = null; } return H.__wc; }
-  function income(H) {
+  // 2026-12-06 직업 추천 3판과 같은 원칙: 많은 기운·구조 점수(wealth-career s1)에, 그 방식을 이끄는 기운이 나를 거드는지(용신·희신)
+  //  지치게 하는지(기신·구신)를 겹쳐 순서를 정한다. 원래 점수만 보면 300명 중 136명이 부담 기운 방식을 1위로 받았다.
+  var INC_MAIN = { prod: [1], biz: [2], tech: [4, 1], org: [3, 4], edu: [4, 1], net: [0] }, INC_UF = { 용신: 2, 희신: 1, 한신: 0, 구신: -1, 기신: -2 };
+  var INC_COST = { prod: '혼자 다 만들어 내려 하지 말고 마감과 분량을 나눠 잡으세요.', biz: '판을 키우기 전에 버틸 현금과 그만둘 기준부터 정해 두세요.', tech: '혼자 파고들기만 하지 말고 결과를 보여 줄 자리를 정해 두세요.', org: '책임을 다 짊어지지 말고 맡을 범위를 분명히 정해 두세요.', edu: '준비에만 오래 머물지 말고 짧게 자주 전하는 쪽으로 가세요.', net: '사람에게 쓰는 시간과 돈의 한도를 먼저 정해 두세요.' };
+  function incomeRows(H) {
     var wc = wcOf(H); if (!wc || !wc.s1 || !wc.s1.rows) return null;
-    var rows = wc.s1.rows.slice().sort(function (a, b) { return b.score - a.score; });
+    var ch = H.ch, ro = ch && ch.unified && ch.unified.roles || {}, dEl = ch && ch.pillars ? Math.floor(ch.pillars.day.s / 2) % 5 : 0;
+    var rf = function (g) { var r = INC_UF[String(ro[(dEl + g) % 5] || '').replace(/^조건부 /, '')]; return r == null ? 0 : r; };
+    return wc.s1.rows.map(function (r) {
+      var m = INC_MAIN[r.id] || [], r0 = m.length ? rf(m[0]) : 0, r1 = m.length > 1 ? rf(m[1]) : r0;
+      var v = r.score * (r0 < 0 ? (r1 >= 0 ? 0.8 : 0.6) : 1) + (r0 > 0 ? 4 * r0 : 0) + (m.length > 1 && r1 > 0 ? 2 : 0);
+      return Object.assign({}, r, { base: r.score, score: Math.round(clamp(v, 0, 100)), burden: r0 < 0, helps: r0 > 0 });
+    }).sort(function (a, b) { return b.score - a.score || b.base - a.base; });
+  }
+  function income(H) {
+    var rows = incomeRows(H); if (!rows) return null;
     // 2026-12-06 읽기 쉽게: 한눈 순위판 → 3위까지 카드(쉬운 뜻 + 명리 근거는 접기) → 나머지 접기
-    var body = rkBoard(rows.map(function (r) { return { name: r.name, score: r.score, note: r.qualified ? '' : '조건 일부 부족' }; })) +
+    var body = rkBoard(rows.map(function (r) { return { name: r.name, score: r.score, note: r.burden ? '오래 하면 소모 큼' : r.qualified ? '' : '조건 일부 부족' }; })) +
       rkCards(rows, 3, function (r, n) {
         return rkCard(n, r.name, r.score + '점', '<p class="rk-d">' + esc(INC_PLAIN[r.id] || '') + (r.qualified ? '' : ' 다만 이 방식에 필요한 조건 중 일부가 사주에 약하게 들어 있어요.') + '</p>' +
+          (r.helps ? rkLine('오래 가는 정도', '이 방식을 이끄는 기운이 내 사주를 거들어 주는 쪽이라 오래 해도 덜 지쳐요.') : '') +
+          (r.burden ? rkLine('오래 하려면', '이 방식을 이끄는 기운이 내 사주에는 힘을 빼는 쪽이라, 잘해도 쉽게 지칠 수 있어요. ' + (INC_COST[r.id] || '')) : '') +
           (r.evidence && r.evidence.length ? '<details class="rk-basis"><summary>명리 근거 보기</summary><ul class="dp-ul">' + r.evidence.slice(0, 3).map(function (e) { return '<li>' + esc(e) + '</li>'; }).join('') + '</ul></details>' : ''));
       });
-    return box('나에게 맞는 돈 버는 방식 순위', who(H) + ' 사주에 많은 기운과 그 기운들이 서로 돕는 모양을 겹쳐 보고, 돈 버는 방식 ' + rows.length + '가지를 점수로 견줬어요. 점수가 높을수록 힘이 덜 들고 오래 가는 방식이에요.', body);
+    return box('나에게 맞는 돈 버는 방식 순위', who(H) + ' 사주에 많은 기운과 그 기운들이 서로 돕는 모양으로 먼저 점수를 매기고, 그 방식을 이끄는 기운이 나를 거들어 주는지 힘을 빼는지로 한 번 더 고쳐 돈 버는 방식 ' + rows.length + '가지를 견줬어요. 점수가 높을수록 힘이 덜 들고 오래 가는 방식이에요.', body);
   }
   // 순위 공용 모양(reading-feature.css .rk-*): 한눈 순위판·카드·접기
   var INC_PLAIN = { tech: '기술이나 전문 지식 하나를 깊게 파서 그 값을 받는 방식이에요.', edu: '아는 것을 정리해 가르치고 전해서 버는 방식이에요.', prod: '직접 만들고 표현한 결과물로 버는 방식이에요.', org: '조직 안에서 자리와 책임을 맡아 버는 방식이에요.', net: '사람을 잇고 함께 일하면서 버는 방식이에요.', biz: '사고팔고 굴리면서 직접 장사·사업으로 버는 방식이에요.' };
@@ -145,14 +165,14 @@
     var wc = wcOf(H); if (!wc || !wc.s2 || !wc.s2.axes) return null;
     var body = '<div class="td-axes">' + wc.s2.axes.map(function (a) {
       var t = function (l) { return (l && l[0] && l[0].text) || ''; }, why = [].concat(a.basis || []).slice(0, 1);
-      return '<div class="td-axis"><small>' + esc(a.name) + '</small><b>' + esc(a.leanLabel || a.label || '') + '</b>' + (t(a.strength) ? '<p><b class="td-fix">강점</b> ' + esc(t(a.strength)) + '</p>' : '') + (t(a.burden) ? '<p><b class="td-warn">부담</b> ' + esc(t(a.burden)) + '</p>' : '') + (t(a.example) ? '<p class="td-mut">예: ' + esc(t(a.example)) + '</p>' : '') + (why.length ? '<p class="td-mut">근거: ' + esc(why[0]) + '</p>' : '') + '</div>';
+      return '<div class="td-axis"><small>' + esc(a.name) + '</small><b class="td-axl">' + esc(a.leanLabel || a.label || '') + '</b>' + (t(a.strength) ? '<p class="em-line is-good"><b>이럴 때 힘이 나요</b>' + esc(t(a.strength)) + '</p>' : '') + (t(a.burden) ? '<p class="em-line is-warn"><b>이럴 때 지쳐요</b>' + esc(t(a.burden)) + '</p>' : '') + (t(a.example) ? '<p class="td-axe"><span>잘 맞는 예</span>' + esc(t(a.example)) + '</p>' : '') + (why.length ? '<details class="rk-basis"><summary>명리 근거 보기</summary><p>' + esc(why[0]) + '</p></details>' : '') + '</div>';
     }).join('') + '</div>';
     return box('나에게 맞는 업무 환경 5가지', '조직·독립, 속도, 사람과의 거리 같은 일하는 환경을 원국 값으로 판정했어요. 점수가 아니라 방향과 강도로 보여 드려요.', body);
   }
   function weak(H) {
     var wc = wcOf(H); if (!wc || !wc.s4 || !wc.s4.items || !wc.s4.items.length) return null;
     var t = function (l) { return (l && l[0] && l[0].text) || ''; };
-    var body = '<ul class="td-ol">' + wc.s4.items.map(function (it) { return '<li><b>' + esc(t(it.title) || it.domain) + '</b> <span class="td-mut">' + esc(it.domain + ' · ' + (it.levelLabel || '')) + '</span>' + (t(it.why) ? '<br>' + esc(t(it.why)) : '') + (t(it.scene) ? '<br><small>이런 장면: ' + esc(t(it.scene)) + '</small>' : '') + (t(it.fix) ? '<br><b class="td-fix">이렇게 막아요</b> ' + esc(t(it.fix)) : '') + '</li>'; }).join('') + '</ul>';
+    var body = '<ol class="td-rc">' + wc.s4.items.map(function (it, n) { return '<li class="td-rci is-warn2"><div class="td-rch"><b class="td-rcb">' + (n + 1) + '</b><b class="td-rcn">' + esc(t(it.title) || it.domain) + '</b></div><div class="td-rct"><span>' + esc(it.domain) + '</span>' + (it.levelLabel ? '<span class="is-bad">' + esc(it.levelLabel) + '</span>' : '') + '</div>' + (t(it.why) ? '<p class="td-rcp"><b>왜</b> ' + esc(t(it.why)) + '</p>' : '') + (t(it.scene) ? '<p class="td-rcm">이런 장면 — ' + esc(t(it.scene)) + '</p>' : '') + (t(it.fix) ? '<p class="em-line is-good"><b>이렇게 막아요</b>' + esc(t(it.fix)) + '</p>' : '') + '</li>'; }).join('') + '</ol>';
     return box('일에서 약해지기 쉬운 지점', '원국 구조에서 읽히는 “약해질 가능성”이에요. 해당하지 않으면 가볍게 넘기세요.', body);
   }
   function industry(H) {
@@ -160,9 +180,11 @@
     // 2026-11-28 주특기 오행(직업 = 특기 × 쓰는 방식의 '재료')이 업종의 주 기운이면 +10, 보조 기운이면 +5
     var jwI = jwOf(H, 6), wEl = jwI ? jwI.weapon.el : null;
     var roles = rolesOf(H.ch), rows = FD.INDUSTRY.map(function (x, i) { var a = ROLE_RANK[roles[x.el]], b = ROLE_RANK[roles[x.sub]], wb = wEl == null ? 0 : x.el === wEl ? 10 : x.sub === wEl ? 5 : 0; return { x: x, i: i, v: Math.round(20 + 15 * (a == null ? 2 : a) + 5 * (b == null ? 2 : b)) + wb, wb: wb, r1: roles[x.el], r2: roles[x.sub] }; }).sort(function (a, b) { return b.v - a.v || a.i - b.i; });
-    var row = function (r, n, label) { return '<li><b>' + label + ' ' + esc(r.x.name) + '</b> <span class="td-sc">' + r.v + '점</span><br><small>주 기운 ' + EL[r.x.el] + EL_HJ[r.x.el] + '(이 사주에서 ' + esc(r.r1 || '-') + ') · 보조 ' + EL[r.x.sub] + EL_HJ[r.x.sub] + '(' + esc(r.r2 || '-') + ')' + (r.wb ? ' · 특기 오행 +' + r.wb : '') + '</small><br>' + esc(r.x.note || '') + '</li>'; };
-    var body = '<h4 class="td-h">잘 맞는 업종</h4><ol class="td-ol">' + rows.slice(0, 4).map(function (r, n) { return row(r, n, (n + 1) + '순위'); }).join('') + '</ol>' +
-      '<h4 class="td-h">운영 방식으로 보완이 필요한 업종</h4><ul class="td-ol">' + rows.slice(-3).reverse().map(function (r) { return row(r, 0, ''); }).join('') + '</ul>';
+    // 2026-12-06 카드: 주 기운이 나를 돕는지(초록)·지치게 하는지(빨강) 칩으로, 업종 설명은 한 줄
+    var rt = function (r) { return /용신|희신|돕/.test(r || '') ? 'good' : /기신|구신|지치|부담/.test(r || '') ? 'bad' : ''; };
+    var card = function (r, warn) { return { name: r.x.name, score: r.v, scoreLab: '맞는 정도', warn: warn, tags: [{ t: '주 기운 ' + EL[r.x.el] + '(' + EL_HJ[r.x.el] + ') · ' + (r.r1 || '-'), tone: rt(r.r1) }, { t: '보조 ' + EL[r.x.sub] + '(' + EL_HJ[r.x.sub] + ') · ' + (r.r2 || '-'), tone: rt(r.r2) }, r.wb ? { t: '타고난 특기와 같은 기운 +' + r.wb, tone: 'good' } : ''], say: r.x.note || '' }; };
+    var body = '<h4 class="td-h">잘 맞는 업종</h4>' + rcards(rows.slice(0, 4).map(function (r) { return card(r, false); })) +
+      '<h4 class="td-h td-h-warn">운영 방식으로 보완이 필요한 업종</h4><p class="td-note">하면 안 된다는 뜻이 아니라, 나를 지치게 하는 기운이 주인 업종이라 사람·시간·역할 나누기로 보완해야 오래 갈 수 있어요.</p>' + rcards(rows.slice(-3).reverse().map(function (r) { return card(r, true); })).replace(/td-rci is-top/, 'td-rci') .replace(/class="td-rcb">(d)위/g, 'class="td-rcb">주의');
     return box('내 사주와 맞는 업종 순위', '업종마다 주·보조 오행을 정하고, 그 기운이 ' + who(H) + ' 사주에서 용신·희신인지 기신·구신인지로 순위를 매겼어요(만세력 ‘공간·명당 → 사업장’과 같은 기준).' + (wEl != null ? ' 여기에 타고난 특기 ' + EL[wEl] + '(' + EL_HJ[wEl] + ')' + (/[목금]/.test(EL[wEl]) ? '이' : '가') + ' 주 기운인 업종은 10점, 보조 기운인 업종은 5점을 더했어요.' : ''), body + '<p class="td-foot">업종 오행 분류는 전통 분류에 따른 참고용이며, 실제 사업성은 상권·시장 조사가 더 중요합니다.</p>');
   }
 
@@ -203,9 +225,22 @@
     var list = partners(); if (!root.PairCompat) return null;
     if (list.length < 2) return compat(H, rel, id);
     var rows = list.map(function (p, i) { var r = evalPair(H, p, rel); return r ? { p: p, i: i, v: Math.round(r.score), g: r.grade || {} } : null; }).filter(Boolean).sort(function (a, b) { return b.v - a.v; });
-    var body = '<div class="dp-bars">' + rows.map(function (x, n) { return bar((n + 1) + '순위 · ' + (x.p.name || '상대 ' + (x.i + 1)), x.v, { text: x.v + '점 · ' + (x.g.name || x.g.label || '') }); }).join('') + '</div><details class="td-more"><summary>다른 상대 추가하기</summary>' + compatForm(id, rel) + '</details>';
+    var body = rcards(rows.map(function (x) { return { name: x.p.name || '상대 ' + (x.i + 1), score: x.v, scoreLab: '궁합', tags: [(x.g.name || x.g.label) ? { t: x.g.name || x.g.label, tone: x.v >= 65 ? 'good' : x.v < 45 ? 'bad' : '' } : ''] }; })) + '<details class="td-more"><summary>다른 상대 추가하기</summary>' + compatForm(id, rel) + '</details>';
     return box('저장한 사람들과의 ' + (REL_NAME[rel] || '') + ' 궁합 순위', '만세력 ‘궁합’ 탭과 여기서 저장한 ' + rows.length + '명을 같은 기준으로 비교했어요.', body);
   }
+
+  // 2026-12-06 순위 카드(공간·명당·궁합 순위 공용): 1위는 초록 카드, 순위 배지·이름 크게·점수 오른쪽, 특징은 칩, 설명은 한 줄씩.
+  //   tone: 'good' 초록 칩 · 'bad' 빨간 칩. open 개만 펼치고 나머지는 접는다.
+  function rcards(items, open) {
+    open = open || items.length;
+    var one = function (x, n) {
+      return '<li class="td-rci' + (n === 0 ? ' is-top' : '') + (x.warn ? ' is-warn' : '') + '"><div class="td-rch"><b class="td-rcb">' + esc(x.badge || (n + 1) + '위') + '</b><b class="td-rcn">' + esc(x.name) + '</b>' + (x.score != null ? '<span class="td-rcs">' + esc(x.scoreLab || '점수') + ' <b>' + x.score + '점</b></span>' : '') + '</div>' +
+        (x.tags && x.tags.length ? '<div class="td-rct">' + x.tags.filter(Boolean).map(function (t) { return '<span' + (t.tone ? ' class="is-' + t.tone + '"' : '') + '>' + esc(t.t || t) + '</span>'; }).join('') + '</div>' : '') +
+        (x.say ? '<p class="td-rcp">' + esc(x.say) + '</p>' : '') + (x.sub ? '<p class="td-rcm">' + x.sub + '</p>' : '') + '</li>';
+    };
+    return '<ol class="td-rc">' + items.slice(0, open).map(one).join('') + '</ol>' + (items.length > open ? '<details class="td-more"><summary>' + (open + 1) + '위부터 ' + items.length + '위까지 더 보기</summary><ol class="td-rc" start="' + (open + 1) + '">' + items.slice(open).map(function (x, k) { return one(x, open + k); }).join('') + '</ol></details>' : '');
+  }
+  var toneOfNet = function (v) { return v > 0 ? 'good' : v < 0 ? 'bad' : ''; };
 
   /* ④ 공간: 방위·지역·우리 집·명당 */
   function mode(H) { var a; try { a = H.M.methodAdvice(H.ch); } catch (e) { a = null; } return a && a.verdict === '병행' ? 'both' : a && a.verdict === '조후' ? 'johu' : 'eokbu'; }
@@ -215,19 +250,19 @@
     var md = mode(H), RD = root.MantraRegionReadingData || {}, kua = null, stars = null;
     try { if (F && F.bazhai && F.birthYearFromChart) { var bz = F.bazhai({ birthYear: F.birthYearFromChart(H.ch), gender: H.ch.gender }); stars = bz && bz.personStars; kua = bz && bz.person; } } catch (e) { }
     var rows = FD.PALACE.map(function (p, i) { var t = RR.toneOfElement(H.M, H.ch, EL[p.el], md), st = stars && stars[i]; return { p: p, i: i, t: t, net: t.net || 0, st: st }; }).sort(function (a, b) { return b.net - a.net || a.i - b.i; });
-    var body = '<ol class="td-ol">' + rows.map(function (r, n) {
-      var lab = (RD.TONE_LABEL || {})[r.t.tone] || r.t.tone, agree = r.st ? (r.st.good === (r.net > 0) ? '두 이론이 같은 방향' : '두 이론이 엇갈림 — 사주 쪽을 우선해 가볍게') : '';
-      return '<li' + (n < 3 ? ' class="td-top"' : '') + '><b>' + (n + 1) + '. ' + esc(r.p.dir) + '쪽</b> <span class="td-mut">' + EL[r.p.el] + EL_HJ[r.p.el] + ' 기운 · 사주 판정 ' + esc(lab) + '</span>' + (r.st ? '<br><small>팔택 본명괘 기준: ' + esc(r.st.name) + (r.st.good ? '(길)' : '(흉)') + ' · ' + esc(agree) + '</small>' : '') + '</li>';
-    }).join('') + '</ol>';
+    var body = rcards(rows.map(function (r, n) {
+      var lab = (RD.TONE_LABEL || {})[r.t.tone] || r.t.tone, agree = r.st ? (r.st.good === (r.net > 0) ? '풍수(팔택)로 봐도 같은 방향이에요.' : '풍수(팔택)로는 엇갈려요 — 사주 쪽을 우선해 가볍게 보세요.') : '';
+      return { name: r.p.dir + '쪽', warn: n === rows.length - 1 && r.net < 0, tags: [EL[r.p.el] + '(' + EL_HJ[r.p.el] + ') 기운', { t: '사주로 보면 ' + lab, tone: toneOfNet(r.net) }, r.st ? { t: '팔택 ' + r.st.name + (r.st.good ? '(길)' : '(흉)'), tone: r.st.good ? 'good' : 'bad' } : ''], say: agree };
+    }), 3);
     var lead = kind === 'biz' ? '사업장을 고를 때 지금 사는 곳에서 어느 방향 지역이 ' + who(H) + ' 사주의 ' + ({ eokbu: '억부', johu: '조후', both: '억부·조후' }[md]) + ' 기준과 맞는지 순위로 정리했어요.' : '거처를 옮기거나 방을 고를 때 참고할 방향 순위예요. ' + who(H) + ' 사주의 ' + ({ eokbu: '억부', johu: '조후', both: '억부·조후' }[md]) + ' 기준으로 방위오행을 판정했어요.';
     return box(kind === 'biz' ? '사업장 방향 추천 순위' : '내 사주에 맞는 거주 방향 순위', lead + (kua ? ' 팔택은 본명괘 <b>' + esc(kua.gua || '') + '</b>(' + esc(kua.groupName || '') + ') 기준이에요.' : ''), body + '<p class="td-foot">사주(필요한 기운)와 풍수(건물·방위의 조건)는 다른 체계라 점수를 합치지 않고 나란히 보여 드립니다.</p>');
   }
   function regions(H) {
     var RG = root.MantraRegion, RR = root.MantraRegionReading; if (!RG || !RR || !RG.REGIONS) return null;
     var md = mode(H), rows = RG.REGIONS.map(function (r, i) { var t = RG.tradition(r), rd = null; try { rd = RR.read(H.M, H.ch, t, { region: r.name, mode: md }); } catch (e) { } var tn = RR.toneOfElement(H.M, H.ch, t.element, md); return { r: r, i: i, t: t, rd: rd, net: tn.net || 0 }; }).sort(function (a, b) { return b.net - a.net || a.i - b.i; });
-    var top = rows.slice(0, 5), body = '<ol class="td-ol">' + top.map(function (x, n) { return '<li class="td-top"><b>' + (n + 1) + '순위 ' + esc(x.r.name) + '</b> <span class="td-mut">' + esc(x.t.direction) + '쪽 · ' + esc(x.t.element) + ' 기운' + (x.rd && x.rd.toneLabel ? ' · ' + esc(x.rd.toneLabel) : '') + '</span>' + (x.rd && x.rd.headline ? '<br>' + esc(x.rd.headline.text || x.rd.headline) + (x.rd.overall && x.rd.overall[0] ? ' ' + esc(x.rd.overall[0].text) : '') : '') + '</li>'; }).join('') + '</ol>';
+    var top = rows.slice(0, 5), body = rcards(top.map(function (x) { return { name: x.r.name, tags: [x.t.direction + '쪽', x.t.element + ' 기운', x.rd && x.rd.toneLabel ? { t: x.rd.toneLabel, tone: toneOfNet(x.net) } : ''], say: x.rd && x.rd.headline ? (x.rd.headline.text || x.rd.headline) : '', sub: x.rd && x.rd.overall && x.rd.overall[0] ? esc(x.rd.overall[0].text) : '' }; }), 3);
     var last = rows[rows.length - 1];
-    body += '<p class="td-note">가장 신중하게 볼 지역: <b>' + esc(last.r.name) + '</b>(' + esc(last.t.direction) + '쪽)' + (last.rd && last.rd.headline ? ' — ' + esc(last.rd.headline.text || last.rd.headline) : '') + '</p>';
+    body += '<div class="td-warnbox"><p class="td-wh"><b>가장 신중하게 볼 지역</b>: ' + esc(last.r.name) + '(' + esc(last.t.direction) + '쪽)</p>' + (last.rd && last.rd.headline ? '<p class="td-wh">' + esc(last.rd.headline.text || last.rd.headline) + '</p>' : '') + '</div>';
     return box('내 사주에 맞는 지역 TOP 5', '전국 ' + rows.length + '개 시·도를 남한 중앙부(대전) 기준 방위오행으로 놓고 ' + who(H) + ' 사주의 필요한 기운과 비교했어요.', body + '<p class="td-foot">' + esc(RG.NOTE || '방위오행은 상징적 대응이며 실제 지역의 오행량이나 생활 조건을 뜻하지 않습니다.') + '</p>');
   }
   function house(H) {
@@ -250,7 +285,15 @@
     var rk; try { rk = WS.rank(H.M, H.ch, spots, base, wishId || 'general', { mode: mode(H) }); } catch (e) { return null; }
     var list = (rk && rk.items) || []; if (!Array.isArray(list) || !list.length) return null;
     var wn = ((WS.WISH || []).filter(function (w) { return w.id === wishId; })[0] || {}).name || '종합';
-    var body = '<ol class="td-ol">' + list.slice(0, 5).map(function (x, n) { return '<li class="td-top"><b>' + (n + 1) + '순위 ' + esc(x.name) + '</b> <span class="td-sc">' + Math.round(x.score) + '점</span> <span class="td-mut">' + esc([x.typeName, x.direction ? x.direction + '쪽' : '', x.distKm != null ? x.distKm + 'km' : '', x.toneLabel].filter(Boolean).join(' · ')) + '</span>' + (function () { var rs = (x.reasons || []).filter(function (t) { return !/^방위:|°/.test(t); })[0]; return rs ? '<br><small>' + esc(yo(rs)) + '</small>' : ''; })() + (x.source && /^https?:\/\//.test(x.source.url || '') ? ' <small><a href="' + esc(x.source.url) + '" target="_blank" rel="noopener">출처</a></small>' : '') + '</li>'; }).join('') + '</ol>';   // 2026-12-04 각도·기준점 줄(방위: … 345.3°)은 빼고 쉬운 이유만
+    // 2026-12-06 같은 이유 문장이 5곳에 되풀이되던 것: 모든 곳이 같은 이유면 위에 한 번만, 다르면 처음 나올 때만
+    // 2026-12-06 이유를 문장 단위로 나눠: 다섯 곳 모두에 들어간 문장은 위에 한 번만, 카드에는 그 장소만의 문장만(같은 문장은 처음 나올 때만)
+    var why1 = function (x) { var rs = (x.reasons || []).filter(function (t) { return !/^방위:|°/.test(t); })[0]; return rs ? yo(rs) : ''; };
+    var top5 = list.slice(0, 5), sents = top5.map(function (x) { return why1(x).split(/(?<=[.다요])\s+/).filter(Boolean); });
+    var common = (sents[0] || []).filter(function (t) { return sents.every(function (l) { return l.indexOf(t) >= 0; }); }), seenW = {};
+    var body = (common.length ? '<p class="td-note"><b>다섯 곳에 공통으로</b> — ' + esc(common.join(' ')) + '</p>' : '') + rcards(top5.map(function (x, n) {
+      var own = sents[n].filter(function (t) { return common.indexOf(t) < 0 && !seenW[t]; }); own.forEach(function (t) { seenW[t] = 1; });
+      return { name: x.name, score: Math.round(x.score), scoreLab: '맞는 정도', tags: [x.typeName, x.direction ? x.direction + '쪽' : '', x.distKm != null ? x.distKm + 'km' : '', x.toneLabel ? { t: x.toneLabel, tone: /맞|좋|길/.test(x.toneLabel) ? 'good' : /피|흉|조심/.test(x.toneLabel) ? 'bad' : '' } : ''], say: own.join(' ') || (n ? '위와 같은 이유로 골랐어요.' : ''), sub: x.source && /^https?:\/\//.test(x.source.url || '') ? '<a href="' + esc(x.source.url) + '" target="_blank" rel="noopener">장소 출처 보기</a>' : '' };
+    }));   // 2026-12-04 각도·기준점 줄(방위: … 345.3°)은 빼고 쉬운 이유만
     return box('나의 소원성취 명당 TOP 5 · ' + wn, esc(base.name) + ' 기준으로, 관리자가 출처를 확인해 등록한 장소만 ' + who(H) + ' 사주와 소원 분야에 맞춰 점수순으로 골랐어요.', body + '<p class="td-foot">점수는 장소끼리 비교하기 위한 상대값이며 소원의 성취를 보장하지 않습니다.</p>');
   }
 
@@ -321,11 +364,12 @@
       cpSel.gender = rec.gender; savePartner(rec); cpSel[id] = 0; rerender(id);
     });
     var st = DOC.createElement('style');
-    st.textContent = '.td-elleg{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin:6px 0 8px;font-size:.78rem}.td-elleg span{display:inline-flex;align-items:center;gap:4px}.td-elleg i{width:10px;height:10px;border-radius:3px;display:inline-block}.td-elleg small{flex-basis:100%;font-size:.72rem;opacity:.75}.td-blk .td-h{margin:14px 0 6px;font-size:.95rem}.td-ol{margin:6px 0 0;padding-left:1.1em}.td-ol li{margin:8px 0;line-height:1.6}.td-ol li.td-top b{color:#D5B97F}.td-chip{display:inline-block;font-size:.7rem;color:#fff;border-radius:999px;padding:1px 8px;vertical-align:1px}.td-sc{font-size:.8rem;opacity:.8}.td-mut{opacity:.7;font-size:.82rem}.td-note{margin:10px 0 0;font-size:.88rem;line-height:1.6}.td-warn{color:#E79A88}.td-foot{margin:10px 0 0;font-size:.74rem;opacity:.6;line-height:1.5}.td-axes{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}.td-axis{border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px 10px}.td-axis small{display:block;opacity:.7}.td-axis b{display:block;margin:2px 0}.td-cph{display:flex;align-items:baseline;gap:6px;margin:6px 0}.td-cps{font-size:2.2rem;color:#D5B97F}.td-cpt{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.td-btn{display:inline-block;border:1px solid rgba(213,185,127,.6);background:transparent;color:inherit;border-radius:999px;padding:5px 12px;font:inherit;font-size:.85rem;cursor:pointer;text-decoration:none}.td-btn.on{background:#D5B97F;color:#1b1b1b}.td-cpf{margin-top:8px}.td-cpr{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.td-cpr input,.td-cpr select{flex:1 1 70px;min-width:0;padding:7px 9px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:.88rem}.td-err{color:#E79A88;font-size:.82rem}.td-fix{color:#8FD3A8;font-weight:600}.td-axis p{margin:4px 0;font-size:.86rem;line-height:1.55}.td-more{margin-top:10px}.td-more summary{cursor:pointer;font-size:.85rem;opacity:.85}';
+    st.textContent = '.dp-bar.td-star .dp-bl{color:#5cc98f;font-weight:800}.dp-bar.td-star>b{color:#5cc98f}.td-top{list-style:none;padding:0;margin:8px 0 12px}.td-top li::before{content:none!important}.td-topc{margin:0 0 10px;padding:12px 14px;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(255,255,255,.025)}.td-topc.is-top{border-color:rgba(92,201,143,.6);background:rgba(92,201,143,.07)}.td-toph{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-bottom:4px}.td-rk{display:inline-block;padding:0 8px;border-radius:99px;background:rgba(255,255,255,.1);font-size:.78rem}.td-topc.is-top .td-rk{background:#5cc98f;color:#0b1a12}.td-topc.is-top .td-when{color:#5cc98f;font-size:1.06rem}.td-say{margin:4px 0;line-height:1.7}.td-do{margin:6px 0 0;padding:7px 10px;border-radius:9px;background:rgba(143,224,191,.07);font-size:.88rem;line-height:1.65}.td-do b{color:#8FE0BF}.td-warnbox{margin:10px 0;padding:12px 14px;border-left:3px solid #ea6b5f;border-radius:10px;background:rgba(234,107,95,.08)}.td-warnbox .td-wh{margin:0 0 4px}.td-warnbox .td-wh>b{color:#ea6b5f;font-weight:800}.td-warnbox .td-wh~.td-wh{margin-top:10px}.td-elleg{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin:6px 0 8px;font-size:.78rem}.td-elleg span{display:inline-flex;align-items:center;gap:4px}.td-elleg i{width:10px;height:10px;border-radius:3px;display:inline-block}.td-elleg small{flex-basis:100%;font-size:.72rem;opacity:.75}.td-blk .td-h{margin:14px 0 6px;font-size:.95rem}.td-ol{margin:6px 0 0;padding-left:1.1em}.td-ol li{margin:8px 0;line-height:1.6}.td-ol li.td-top b{color:#D5B97F}.td-chip{display:inline-block;font-size:.7rem;color:#fff;border-radius:999px;padding:1px 8px;vertical-align:1px}.td-sc{font-size:.8rem;opacity:.8}.td-mut{opacity:.7;font-size:.82rem}.td-note{margin:10px 0 0;font-size:.88rem;line-height:1.6}.td-warn{color:#E79A88}.td-foot{margin:10px 0 0;font-size:.74rem;opacity:.6;line-height:1.5}.td-axes{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}.td-axis{border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px 10px}.td-axis small{display:block;opacity:.7}.td-axis b{display:block;margin:2px 0}.td-cph{display:flex;align-items:baseline;gap:6px;margin:6px 0}.td-cps{font-size:2.2rem;color:#D5B97F}.td-cpt{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.td-btn{display:inline-block;border:1px solid rgba(213,185,127,.6);background:transparent;color:inherit;border-radius:999px;padding:5px 12px;font:inherit;font-size:.85rem;cursor:pointer;text-decoration:none}.td-btn.on{background:#D5B97F;color:#1b1b1b}.td-cpf{margin-top:8px}.td-cpr{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.td-cpr input,.td-cpr select{flex:1 1 70px;min-width:0;padding:7px 9px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:.88rem}.td-err{color:#E79A88;font-size:.82rem}.td-fix{color:#8FD3A8;font-weight:600}.td-axis p{margin:4px 0;font-size:.86rem;line-height:1.55}.td-more{margin-top:10px}.td-more summary{cursor:pointer;font-size:.85rem;opacity:.85}' +
+      '.td-rc{list-style:none;margin:8px 0 10px;padding:0}.td-rc>li::before{content:none!important}.td-rci{margin:0 0 10px;padding:12px 14px;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(255,255,255,.025)}.td-rci.is-top{border-color:rgba(92,201,143,.6);background:rgba(92,201,143,.07)}.td-rci.is-warn{border-color:rgba(234,107,95,.55);background:rgba(234,107,95,.06)}.td-rch{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.td-rcb{display:inline-block;padding:1px 9px;border-radius:99px;background:rgba(255,255,255,.1);font-size:.78rem}.td-rci.is-top .td-rcb{background:#5cc98f;color:#0b1a12}.td-rci.is-warn .td-rcb{background:#ea6b5f;color:#1a0f0d}.td-rcn{font-size:1.04rem}.td-rci.is-top .td-rcn{color:#5cc98f;font-size:1.1rem}.td-rcs{margin-left:auto;font-size:.8rem;opacity:.85}.td-rci.is-top .td-rcs b{color:#5cc98f}.td-rct{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 2px}.td-rct span{padding:1px 8px;border-radius:99px;font-size:.76rem;background:rgba(255,255,255,.07);opacity:.9}.td-rct span.is-good{background:rgba(92,201,143,.18);color:#7fe0ab}.td-rct span.is-bad{background:rgba(234,107,95,.18);color:#ff8f84}.td-rcp{margin:6px 0 0;font-size:.92rem;line-height:1.65}.td-rcm{margin:4px 0 0;font-size:.82rem;opacity:.75;line-height:1.55}.dp-bar.td-g-good>b{color:#5cc98f;font-weight:800}.dp-bar.td-g-care>b{color:#ea6b5f;font-weight:800}.td-rci.is-warn2{border-color:rgba(234,107,95,.35)}.td-rci.is-warn2 .td-rcb{background:#ea6b5f;color:#1a0f0d}.td-rcp b{color:#ff8f84}.td-h-warn{color:#ff8f84}.td-axl{font-size:1.05rem;color:#7fe0ab;margin:2px 0 6px!important}.td-axe{margin:6px 0 0;font-size:.86rem;line-height:1.55}.td-axe span{display:inline-block;margin-right:6px;padding:0 8px;border-radius:99px;background:rgba(255,255,255,.08);font-size:.74rem}';
     DOC.head.appendChild(st);
   }
 
-  R.TopicDeep = { render: render, has: has, attach: attach, init: init, PLAN: PLAN, get SIG_CUTS() { return LG().SIG_CUTS; }, sig: sig, get rev() { return rev; }, get ready() { return on && ready; },
+  R.TopicDeep = { render: render, incomeRows: incomeRows, has: has, attach: attach, init: init, PLAN: PLAN, get SIG_CUTS() { return LG().SIG_CUTS; }, sig: sig, get rev() { return rev; }, get ready() { return on && ready; },
     // 테스트용: 스위치·의존 모듈을 직접 주입한다(브라우저에서는 init 이 한다)
     _force: function (v, wishSpots) { on = !!v; ready = !!v; spots = wishSpots || spots; rev++; } };
   attach();

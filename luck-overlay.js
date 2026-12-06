@@ -253,6 +253,18 @@
     hit: '나를 누르는 기운이라, 10년 동안 책임과 압박이 바탕에 깔려요.'
   };
   var BRANCH_TAIL = { same: '지지는 {below}과 같은 오행으로 이어져요.', gives: '지지는 {below}을 받쳐 줘요.', gets: '지지는 {below}에게서 힘을 받아요.', hits: '지지는 {below}을 눌러요.', hit: '지지는 {below}에 눌려요.' };
+  // 2026-12-06 고객용 쉬운 말 판(상세풀이): 명리 용어 없이 같은 판정을 말한다. 만세력(상담자용)은 text 를 그대로 쓴다
+  var EL_P = ['나무', '불', '흙', '쇠', '물'];
+  var SCOPE_P = { daeun: { who: '10년 운', when: '10년 동안' }, seun: { who: '올해 운', when: '올해는' }, wolun: { who: '이번 달 운', when: '이번 달은' }, ilun: { who: '오늘 운', when: '오늘은' } };
+  var TITLE_P = { daeun: '10년 운이 깔아 둔 바탕', seun: '올해 운이 더하는 것', wolun: '이번 달 운이 건드리는 것', ilun: '오늘 운이 스치는 것' };
+  var DAY_P = { same: '나와 같은 기운이라, 10년 동안 내 힘과 고집이 같이 커져요.', gives: '나를 밀어주는 기운이라, 10년 동안 뒤에서 받쳐 주는 힘이 깔려요.', gets: '내가 힘을 써서 키우는 기운이라, 10년 동안 재주를 밖으로 펼칠 일이 많아져요.', hits: '내가 다스리는 기운이라, 10년 동안 내가 챙기고 거둬야 할 일과 돈이 늘어요.', hit: '나를 누르는 기운이라, 10년 동안 책임과 압박이 바탕에 깔려요.' };
+  var REL_P = { same: '{below}과 같은 기운이라, {below}의 색깔이 더 짙어져요.', gives: '{below}을 밀어주는 기운이라, {below}이 깔아 둔 흐름에 힘을 보태요.', gets: '{below}에게서 힘을 받는 기운이라, 생각보다 크게 느껴질 수 있어요.', hits: '{below}을 누르는 기운이라, {below}이 만든 흐름을 잠시 꺾어 놓아요.', hit: '{below}에 눌리는 기운이라, 들어오는 힘이 약하게 느껴질 수 있어요.' };
+  function kindP(role, isMe) { return isMe ? '나와 같은' : role === '용신' || role === '희신' ? '나를 돕는' : role === '기신' || role === '구신' ? '나를 지치게 하는' : '영향이 크지 않은'; }
+  function addsP(adds, roles, dayEl) {
+    if (!adds.length) return '여러 기운이 조금씩 들어와요.';
+    var g = [], by = {}; adds.forEach(function (e) { var k = kindP(roles[e], e === dayEl); if (!by[k]) { by[k] = []; g.push(k); } by[k].push(EL_P[e]); });
+    return g.map(function (k) { return k + ' ' + by[k].join('·') + ' 기운'; }).join('과 ') + '이 ' + (g.length > 1 ? '함께 ' : '') + '들어와요.';
+  }
   function fill(t, o) { return String(t).replace(/\{(\w+)\}/g, function (m, k) { return o[k] != null ? o[k] : ''; }); }
   function josaEl(e) { return EL_NM[e] + EL_JOSA[e]; }
   function explain(r, upTo) {
@@ -291,7 +303,14 @@
       };
       if (l.level === 'ilun') { END.good = '오늘은 필요한 쪽 기운이 살짝 더해지는 날이에요. 미뤄 둔 일을 하나 처리해 보세요.'; END.bad = '오늘은 부담 쪽 기운이 살짝 더해지는 날이에요. 큰 결정은 하루 미뤄도 괜찮아요.'; END.mixed = '오늘은 좋은 기운과 부담이 함께 스쳐요. 무리한 약속만 피하세요.'; END.flat = '오늘은 큰 흔들림 없이 지나가기 쉬운 날이에요.'; }
       parts.push(END[tone]); ids.push('end:' + tone);
-      out.push({ level: l.level, title: TITLE[l.level], text: parts.join(' '), tone: tone, ids: ids, good: Math.round(gd * 10) / 10, bad: Math.round(bd * 10) / 10 });
+      var sp = SCOPE_P[l.level], pp = [addsP(adds, roles, r.dayEl)];
+      if (l.relBelow.to === 'natal') pp.push(DAY_P[l.relBelow.stem]); else pp.push(fill(REL_P[l.relBelow.stem], { below: SCOPE_P[l.relBelow.to].who }));
+      if (chung) pp.push('운끼리 서로 흔드는 자리가 있어, ' + (l.level === 'ilun' ? '일정이 바뀌거나 약속이 어긋나기 쉬워요.' : sp.when + ' 계획이 흔들리거나 방향이 바뀌는 일이 생기기 쉬워요.'));
+      else if (hap) pp.push('운끼리 한데 묶여, ' + (hap.el != null ? EL_P[hap.el] + ' 기운이 덤으로 붙어요.' : '두 운이 한 방향으로 움직여요.'));
+      if (hw.length) pp.push('운끼리 묶인 글자의 기운 일부가 ' + hw.map(function (h) { return EL_P[h.el]; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).join('·') + ' 기운으로 바뀌어요.');
+      var ENDP = { good: sp.when + ' ' + (y >= 0 && l.delta[y] > 0.4 ? '꼭 필요한 ' + EL_P[y] + ' 기운이 채워지는 쪽이라' : '돕는 기운은 늘고 지치게 하는 기운은 줄어드는 쪽이라') + ' 움직이기 좋은 흐름이에요.', bad: sp.when + ' 필요한 기운은 줄고 지치게 하는 기운이 커져요. 크게 벌이기보다 지키는 쪽이 안전해요.', mixed: sp.when + ' 돕는 기운과 지치게 하는 기운이 함께 커져요. 좋은 쪽은 살리고 무리한 약속은 줄이세요.', flat: sp.when + ' 타고난 균형을 크게 흔들지 않아요. 평소 리듬대로 가도 괜찮아요.' };
+      pp.push(l.level === 'ilun' ? END[tone] : ENDP[tone]);
+      out.push({ level: l.level, title: TITLE[l.level], text: parts.join(' '), titlePlain: TITLE_P[l.level], plain: pp.join(' '), tone: tone, ids: ids, good: Math.round(gd * 10) / 10, bad: Math.round(bd * 10) / 10 });
     });
     return out;
   }

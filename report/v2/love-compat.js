@@ -14,7 +14,7 @@
   var API = '/api/love-compat', LIST_KEY = 'mt_love_compat_partners', DEV = 'mt_dev_id';
   var CITIES = [['서울', 126.98], ['부산', 129.08], ['대구', 128.60], ['인천', 126.70], ['광주', 126.85], ['대전', 127.38], ['울산', 129.31], ['세종', 127.29], ['수원', 127.03], ['고양', 126.83], ['성남', 127.14], ['용인', 127.18], ['청주', 127.49], ['천안', 127.15], ['전주', 127.15], ['목포', 126.39], ['여수', 127.66], ['포항', 129.36], ['경주', 129.22], ['안동', 128.73], ['창원', 128.68], ['진주', 128.11], ['춘천', 127.73], ['강릉', 128.90], ['제주', 126.53]];
   var REL = { lover: '연인·부부', work: '직장·동업', friend: '친구', family: '가족' };
-  var ERR = { 'daily-limit': '오늘 궁합 보기를 모두 썼어요. 내일(한국 시간 자정) 다시 열려요.', 'ip-limit': '이 네트워크에서 오늘 볼 수 있는 궁합을 모두 썼어요. 내일 다시 열려요.', unavailable: '지금은 궁합을 볼 수 없어요. 잠시 후 다시 시도해 주세요.', 'commerce-unavailable': '구매 정보를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.' };
+  var ERR = { 'quota-out': '궁합 보기 횟수를 모두 썼어요. 아래 이용권으로 10회를 더 볼 수 있어요.', 'daily-limit': '오늘 궁합 보기를 모두 썼어요. 내일(한국 시간 자정) 다시 열려요.', 'ip-limit': '이 네트워크에서 오늘 볼 수 있는 궁합을 모두 썼어요. 내일 다시 열려요.', unavailable: '지금은 궁합을 볼 수 없어요. 잠시 후 다시 시도해 주세요.', 'commerce-unavailable': '구매 정보를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.' };
 
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var store = { get: function (k) { try { return root.localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { root.localStorage.setItem(k, v); } catch (e) { } } };
@@ -84,7 +84,25 @@
     var q = S.status && S.status.quota;
     if (!q) return '<p class="lc-q" data-lc-quota>오늘 남은 횟수를 확인하는 중…</p>';
     if (q.unlimited) return '<p class="lc-q" data-lc-quota>관리자 보기 — 횟수 제한 없이 볼 수 있어요.</p>';
-    return '<p class="lc-q' + (q.left <= 0 ? ' lc-q0' : '') + '" data-lc-quota>오늘 남은 궁합 보기 <b>' + q.left + '</b> / ' + q.limit + '회 <span>· 한국 시간 자정에 다시 채워져요</span></p>';
+    // 2026-12-06 기본 3회(평생) + 궁합 이용권(1장 10회, 12개월). 남은 횟수가 없으면 이용권 사기 상자
+    var base = q.base || 3, ps = q.passes || 0;
+    return '<p class="lc-q' + (q.left <= 0 ? ' lc-q0' : '') + '" data-lc-quota>남은 궁합 보기 <b>' + q.left + '</b>회 <span>· 기본 ' + base + '회' + (ps ? ' + 이용권 ' + ps + '장(' + (q.passSize || 10) * ps + '회)' : '') + '</span>' + (q.left > 0 ? ' <button type="button" class="lc-qbuy" data-lc="pass">+10회 이용권</button>' : '') + '</p>';
+  }
+  function passInfo() { try { var d = R.Paywall && R.Paywall.info(); return d && (d.passes || [])[0] || null; } catch (e) { return null; } }
+  function passBox() {
+    var p = passInfo(), price = p && p.price ? p.price : 1900;
+    return '<div class="lc-pass"><p><b>궁합 보기 10회 이용권 · ' + price.toLocaleString('ko-KR') + '원</b></p><p class="lc-muted">한 번 사면 궁합을 10번 더 볼 수 있어요. 산 날부터 12개월 안에 쓰면 되고, 필요하면 여러 장 살 수 있어요. 결제 후 7일 안에 아직 쓰지 않았다면 환불돼요.</p>' +
+      (S.passMsg ? '<p class="lc-err" role="alert">' + esc(S.passMsg) + '</p>' : '') +
+      '<button type="button" class="btn lc-btn lc-primary" data-lc="pass"' + (S.passBusy ? ' disabled' : '') + '>' + (S.passBusy ? '결제 준비 중…' : '이용권 사고 10회 더 보기') + '</button></div>';
+  }
+  function buyPass(btn) {
+    var P = R.Paywall, d = P && P.info();
+    if (!P || !d) { S.passMsg = '결제 정보를 불러오는 중이에요. 잠시 후 다시 눌러 주세요.'; paint(); return; }
+    if (!d.member) { S.passMsg = '이용권은 회원만 살 수 있어요. 로그인 창을 열게요.'; paint(); try { if (S.chapter) P.show(S.chapter, { worldName: '인연운 심화' }); } catch (e) { } return; }
+    var p = passInfo(); if (!p) { S.passMsg = '지금은 이용권을 판매하지 않아요.'; paint(); return; }
+    S.passBusy = true; S.passMsg = ''; paint();
+    var r = P.buy(p.id, null, btn);
+    Promise.resolve(r).then(function () { S.passBusy = false; return loadStatus(true); }, function () { S.passBusy = false; paint(); });
   }
   function lockHtml() {
     var r = S.locked;
@@ -106,7 +124,7 @@
       '<div class="lc-row"><label class="lc-f"><span>출생지</span><select data-f="city">' + CITIES.map(function (c) { return '<option value="' + c[0] + '"' + (c[0] === i.city ? ' selected' : '') + '>' + c[0] + '</option>'; }).join('') + '</select></label></div>' +
       '<p class="lc-note">시간 계산 기준(진태양시·자시 등)은 내 사주와 같은 설정을 씁니다. 시간을 모르면 시주 없이 비교합니다. 상대 정보는 이 기기에만 저장돼요.</p>' +
       (GS.adding ? '<div class="lc-go"><button type="submit" class="btn lc-btn lc-primary">목록에 추가</button><button type="button" class="btn lc-btn" data-lc="gcancel">취소</button><span class="lc-muted">추가만 하고 횟수는 쓰지 않아요</span></div></form>' :
-      '<div class="lc-go"><button type="submit" class="btn lc-btn lc-primary"' + (S.busy || out ? ' disabled' : '') + '>' + (S.busy ? '두 사주를 맞대어 보는 중…' : '궁합 보기') + '</button>' + (S.err || out ? '<span class="lc-err" role="alert">' + esc(S.err || ERR['daily-limit']) + '</span>' : '') + '</div></form>');
+      '<div class="lc-go"><button type="submit" class="btn lc-btn lc-primary"' + (S.busy || out ? ' disabled' : '') + '>' + (S.busy ? '두 사주를 맞대어 보는 중…' : '궁합 보기') + '</button>' + (S.err || out ? '<span class="lc-err" role="alert">' + esc(S.err || ERR['quota-out']) + '</span>' : '') + '</div>' + (out ? passBox() : '') + '</form>');
   }
   function readForm(form) {
     var i = S.inp || (S.inp = defaults()), g = function (k) { return form.querySelector('[data-f="' + k + '"]'); };
@@ -414,6 +432,7 @@
     if (a === 'garrows') { GS.more = !GS.more; paint(); return; }
     if (a === 'edit') { S.editing = true; S.err = ''; paint(); scrollTop(); }
     else if (a === 'back') { S.editing = false; paint(); scrollTop(); }
+    else if (a === 'pass') { buyPass(t); }
     else if (a === 'buy' && R.Paywall && S.chapter) { try { R.Paywall.show(S.chapter, { worldName: '인연운 심화' }); } catch (err) { } }
   }
   function style() {
@@ -424,7 +443,7 @@
       '.lc-form{display:flex;flex-direction:column;gap:12px;margin-top:8px}.lc-row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}.lc-f{display:flex;flex-direction:column;gap:6px;min-width:0}.lc-f>span{font-size:.82rem;color:var(--ink2,#BDB8AB)}' +
       '.lc-root input[data-f=name],.lc-root select{font:inherit;color:var(--ink,#EDE8DC);background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:9px 10px;min-height:44px;box-sizing:border-box}.lc-root input[data-f=name]{width:100%;max-width:360px}.lc-root select option{color:#111}' +
       '.lc-sel{display:flex;flex-wrap:wrap;gap:6px}.lc-ck{display:flex;align-items:center;gap:6px;font-size:.9rem;min-height:44px}' +
-      '.lc-seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:3px;border-radius:12px;background:rgba(255,255,255,.06)}.lc-seg button{font:inherit;font-size:.9rem;color:var(--ink2,#BDB8AB);background:none;border:0;border-radius:9px;padding:8px 14px;min-height:40px;cursor:pointer}.lc-seg button[aria-pressed=true]{background:var(--gold,#D5B97F);color:#1a1408;font-weight:700}' +
+      '.lc-seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:3px;border-radius:12px;background:rgba(255,255,255,.06)}.lc-seg button{font:inherit;font-size:.9rem;color:var(--ink2,#BDB8AB);background:none;border:0;border-radius:9px;padding:8px 14px;min-height:40px;cursor:pointer}.lc-seg button[aria-pressed=true]{background:#c8463b;color:#fff;font-weight:800;box-shadow:0 0 0 1px #ea6b5f inset}.lc-pass{margin:14px 0 0;padding:14px 16px;border-radius:14px;border:1px solid rgba(213,185,127,.45);background:rgba(213,185,127,.07)}.lc-pass p{margin:.2em 0 .5em}.lc-qbuy{font:inherit;font-size:.8rem;margin-left:6px;padding:3px 10px;border-radius:999px;border:1px solid rgba(213,185,127,.5);background:none;color:var(--gold,#D5B97F);cursor:pointer}' +
       '.lc-btn{min-height:44px;border-radius:10px}.lc-primary{border-color:var(--gold,#D5B97F)!important;font-weight:700}.lc-btn[disabled]{opacity:.55}.lc-go{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.lc-err{color:#FF9C8A;font-size:.9rem}.lc-note{font-size:.8rem;color:var(--ink3,#8A8678)}' +
       '.lc-recent{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.82rem;color:var(--ink2,#BDB8AB)}.lc-chip{display:inline-flex;border:1px solid rgba(255,255,255,.16);border-radius:99px;overflow:hidden}.lc-chip button{font:inherit;color:var(--ink,#EDE8DC);background:none;border:0;padding:6px 10px;min-height:36px;cursor:pointer}.lc-chip .lc-x{color:var(--ink3,#8A8678);padding:6px 9px}' +
       '.lc-lock{padding:16px;border:1px solid var(--line,rgba(205,178,122,.2));border-radius:14px;background:rgba(255,255,255,.03)}' +

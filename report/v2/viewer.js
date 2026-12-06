@@ -627,7 +627,7 @@
   });
   $('#v-home').addEventListener('change', function (e) { if (e.target.id === 'xAuto' && S.xp) { S.xp.auto = e.target.checked; xpSave(); } });
   var loveCompatP=null;
-  function loveCompatScript(){if(R.LoveCompat)return Promise.resolve();return loveCompatP||(loveCompatP=new Promise(function(ok){var s=document.createElement('script');s.src='love-compat.js?v=20261128-natal';s.onload=ok;s.onerror=ok;setTimeout(ok,4000);document.head.appendChild(s);}));}
+  function loveCompatScript(){if(R.LoveCompat)return Promise.resolve();return loveCompatP||(loveCompatP=new Promise(function(ok){var s=document.createElement('script');s.src='love-compat.js?v=20261206-pass';s.onload=ok;s.onerror=ok;setTimeout(ok,4000);document.head.appendChild(s);}));}
   async function beginReader() {
     if(!PREVIEW && R.Editorial && !S.editorialLoaded){
       S.editorialLoaded=true;
@@ -657,7 +657,7 @@
     // 그림으로 보는 나(scene-blocks.js, 스위치 mulsangScene·houseScene): 첫 풀이가 그려지기 전에 스위치를 받고 켜진 그림 모듈만 싣는다
     if(!PREVIEW&&R.SceneBlocks){try{await R.SceneBlocks.readyWithin(2500);}catch(e){elog('caught','scene.blocks');}}
     if(!PREVIEW&&R.AptChapters){try{if(await R.AptChapters.readyWithin(2500))S.rep=R.AptChapters.add(S.rep,S.sd,S.name,window.Manse,S.ch);}catch(e){elog('caught','apt.chapters');}}
-    // 인연운 심화 마지막 장 '그 사람과 나의 궁합'(love-compat.js, /api/love-compat): 보유 기간 동안 하루 10회 궁합. 스크립트는 여기서만 불러 index.html 은 그대로 둔다
+    // 인연운 심화 마지막 장 '그 사람과 나의 궁합'(love-compat.js, /api/love-compat): 보유 기간 동안 기본 3회 + 이용권(10회) 궁합. 스크립트는 여기서만 불러 index.html 은 그대로 둔다
     if(!PREVIEW){try{await loveCompatScript();if(R.LoveCompat)S.rep=R.LoveCompat.add(S.rep,S.sd,S.name,window.Manse,S.ch);}catch(e){elog('caught','love.compat');}}
     if (!PREVIEW) S.rep.readingPrefetch = true;
     // 서사 엔진(life-narrative.js) 스위치·게시 규칙이 본문보다 늦게 도착하면, 이미 그려진 시범 장만 다시 그린다

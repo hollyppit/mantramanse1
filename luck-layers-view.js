@@ -50,7 +50,11 @@
   var LV_COL = { daeun: '#3D7BD9', seun: '#E0832F', wolun: '#8E5BD6', ilun: '#2E9E8F' };
   var GOOD = function (r) { return r === '용신' || r === '희신'; }, BAD = function (r) { return r === '기신' || r === '구신'; };
   // secret(2026-11-24, 타임라인): 세력 계산 공식·충형 배수·소수점 변화량은 숨기고 월령·충형합해 이름·비율만 남긴다
-  function olVisual(oc, E, secret) {
+  // reader(2026-12-06, 상세풀이 고객용): 역할·층 이름을 쉬운 말로, 월령·충형 배수 줄은 '명리 근거 보기' 접기 안으로
+  var LV_P = { daeun: '10년 운', seun: '올해 운', wolun: '이번 달 운', ilun: '오늘 운' }, EL_PL = ['나무', '불', '흙', '쇠', '물'];
+  var REL_KIND_P = [[/충/, '서로 흔드는 자리'], [/형/, '서로 긁는 자리'], [/파/, '살짝 깨지는 자리'], [/해/, '서로 방해하는 자리'], [/합/, '한데 묶이는 자리']];
+  function roleP(r, me, short) { var k = me ? '나' : GOOD(r) ? '돕는' : BAD(r) ? '힘든' : r ? '중간' : ''; return k && !me && !short ? k + ' 기운' : k; }
+  function olVisual(oc, E, secret, reader) {
     E = E || esc0;
     var L = oc.layers || [], fin = L.length ? L[L.length - 1].pct : oc.natal.pct, roles = oc.roles || {};
     // 계절 재분석 방식(2026-11-20): 운 때문에 원국 글자의 뿌리·충형파해·월령이 바뀐 몫을 원국 막대에 반영
@@ -62,7 +66,7 @@
     var nodes = [0, 1, 2, 3, 4].map(function (e) {
       var x = pos[e][0], y = pos[e][1], rr = 12 + Math.min(11, fin[e] / 5), k = 0;
       var rings = L.map(function (l) { return l.add[e] >= 0.15 * Math.max(l.w, 0.4) ? '<circle cx="' + x + '" cy="' + y + '" r="' + (rr + 3 + (k++) * 4) + '" fill="none" stroke="' + LV_COL[l.level] + '" stroke-width="2.6"><title>' + E(l.levelK + ' ' + (l.label || '')) + '이(가) ' + EL_S[e] + '을(를) 더함</title></circle>' : ''; }).join('');
-      var d = Math.round(fin[e] - oc.natal.pct[e]), tag = e === oc.dayEl ? ' · 나' : roles[e] ? ' · ' + roles[e] : '';
+      var d = Math.round(fin[e] - oc.natal.pct[e]), tag = reader ? (roleP(roles[e], e === oc.dayEl, true) ? ' · ' + roleP(roles[e], e === oc.dayEl, true) : '') : e === oc.dayEl ? ' · 나' : roles[e] ? ' · ' + roles[e] : '';
       return '<g>' + rings + '<circle cx="' + x + '" cy="' + y + '" r="' + rr + '" fill="' + EL_COL[e] + '" stroke="' + EL_INK[e] + '"/><text x="' + x + '" y="' + (y + 5) + '" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">' + EL_HJ[e] + '</text>' +
         '<text x="' + x + '" y="' + (y + rr + 12 + k * 4) + '" text-anchor="middle" font-size="10" fill="currentColor" opacity=".8">' + Math.round(fin[e]) + '%' + (L.length && d ? (d > 0 ? ' ▲' : ' ▼') + Math.abs(d) : '') + E(tag) + '</text></g>';
     }).join('');
@@ -73,12 +77,12 @@
     var bars = order.map(function (e) {
       var hwE = L.reduce(function (a2, l) { return a2 + ((l.hwaNet || [])[e] || 0); }, 0), hwP = Math.max(0, hwE), P0 = NP[e] + L.reduce(function (a2, l) { return a2 + Math.max(0, l.add[e]); }, 0) + hwP, hwF = P0 > 0 ? Math.max(0, P0 + Math.min(0, hwE)) / P0 : 1;   // 합화: 옮겨 온 몫은 빗금, 옮겨 간 몫만큼 줄임
       var segs = '<i style="width:' + (NP[e] * hwF / tot * 100).toFixed(2) + '%;background:' + EL_COL[e] + ';opacity:.55"></i>' + (hwP > 0.005 ? '<i title="합화로 옮겨 온 몫" style="width:' + (hwP * hwF / tot * 100).toFixed(2) + '%;background:repeating-linear-gradient(135deg,' + EL_COL[e] + ' 0 3px,transparent 3px 6px);outline:1px solid ' + EL_COL[e] + '"></i>' : '') + L.map(function (l) { return l.add[e] > 0.005 ? '<i style="width:' + (l.add[e] * hwF / tot * 100).toFixed(2) + '%;background:' + LV_COL[l.level] + '"></i>' : ''; }).join('');
-      var d = Math.round((fin[e] - oc.natal.pct[e]) * 10) / 10, role = roles[e] || (e === oc.dayEl ? '나' : ''), rc = GOOD(roles[e]) ? 'good' : BAD(roles[e]) ? 'bad' : '';
+      var d = Math.round((fin[e] - oc.natal.pct[e]) * 10) / 10, role = reader ? roleP(roles[e], e === oc.dayEl) : roles[e] || (e === oc.dayEl ? '나' : ''), rc = GOOD(roles[e]) ? 'good' : BAD(roles[e]) ? 'bad' : '';
       var dc = d > 0.4 ? (GOOD(roles[e]) ? 'good' : BAD(roles[e]) ? 'bad' : '') : d < -0.4 ? (BAD(roles[e]) ? 'good' : GOOD(roles[e]) ? 'bad' : '') : '';
       return '<p class="lv-brow"><span class="lv-bk"><b class="lv-el e' + e + ' m">' + EL_S[e] + '</b>' + (role ? '<small class="lv-r ' + rc + '">' + E(role) + '</small>' : '') + '</span><span class="lv-bar">' + segs + '</span><span class="lv-bv">' + Math.round(oc.natal.pct[e]) + '→<b>' + Math.round(fin[e]) + '</b>%' + (!secret && L.length && Math.abs(d) >= 0.5 ? ' <small class="lv-d ' + dc + '">' + (d > 0 ? '+' : '') + d + '</small>' : '') + '</span></p>';
     }).join('');
     var hwList = []; L.forEach(function (l) { (l.hwa || []).forEach(function (h) { if (h.ok) hwList.push(l.levelK + ' ' + h.name); }); });
-    var legend = '<p class="lv-leg">' + L.map(function (l) { return '<span><i style="background:' + LV_COL[l.level] + '"></i>' + E(l.levelK + ' ' + (l.label || '')) + '</span>'; }).join('') + '<span><i style="background:#999;opacity:.55"></i>원국</span>' + (hwList.length ? '<span><i style="background:repeating-linear-gradient(135deg,#999 0 3px,transparent 3px 6px);outline:1px solid #999"></i>합화로 옮겨 온 몫(' + E(hwList.join(' · ')) + ')</span>' : '') + '</p>';
+    var legend = '<p class="lv-leg">' + L.map(function (l) { return '<span><i style="background:' + LV_COL[l.level] + '"></i>' + E((reader ? LV_P[l.level] : l.levelK) + ' ' + (l.label || '')) + '</span>'; }).join('') + '<span><i style="background:#999;opacity:.55"></i>' + (reader ? '타고난 사주' : '원국') + '</span>' + (hwList.length ? '<span><i style="background:repeating-linear-gradient(135deg,#999 0 3px,transparent 3px 6px);outline:1px solid #999"></i>합화로 옮겨 온 몫(' + E(hwList.join(' · ')) + ')</span>' : '') + '</p>';
     // 계절 재분석 근거: 층마다 월령(왕 오행)·새로 생긴 뿌리·충형파해에 걸린 자리
     var PK = { year: '년주', month: '월주', day: '일주', hour: '시주', daeun: '대운', seun: '세운', wolun: '월운', ilun: '일진' };
     var why = oc.mode === 'seasonal' ? '<ul class="lv-why">' + L.map(function (l) {
@@ -87,6 +91,23 @@
       var hits = (l.relHits || []).filter(function (h) { return h.id === l.level; }); if (hits.length) bits.push(hits[0].why.join('·') + (secret ? '' : ' → ' + PK[l.level] + ' 몫 ×' + hits[0].f));
       return '<li><b>' + E(l.levelK) + '</b> ' + E(bits.join(' · ')) + '</li>';
     }).join('') + '</ul>' + (secret ? '' : '<p class="lv-sm">' + E('세력 계산: ' + (oc.rule || '')) + '</p>') : '';
+    if (reader) {
+      var M0 = root.Manse, stEl = function (c) { var i = M0 && M0.STEM ? M0.STEM.indexOf(c) : -1; return i < 0 ? null : Math.floor(i / 2); };
+      var easy = L.map(function (l) {
+        var s = l.season || {}, bits = [];
+        if (oc.mode === 'seasonal' && s.why && !/그대로/.test(s.why) && s.el != null) bits.push('계절이 ' + EL_PL[s.el] + ' 쪽이라 ' + EL_PL[s.el] + ' 기운이 힘을 받아요.');
+        var rg = (l.rootGain || []).map(stEl).filter(function (x, i, a) { return x != null && a.indexOf(x) === i; });
+        if (rg.length) bits.push('타고난 ' + rg.map(function (x) { return EL_PL[x]; }).join('·') + ' 기운이 기댈 곳을 얻어 힘이 붙어요.');
+        var hits = (l.relHits || []).filter(function (h) { return h.id === l.level; });
+        if (hits.length && hits[0].f < 1) { var ks = []; hits[0].why.forEach(function (w) { REL_KIND_P.some(function (q) { if (q[0].test(w)) { if (ks.indexOf(q[1]) < 0) ks.push(q[1]); return true; } return false; }); });
+          bits.push('타고난 사주 글자와 ' + (ks.length ? ks.join('·') + '가 있어' : '어긋나는 곳이 있어') + ', 이 운의 힘이 ' + Math.max(1, Math.round((1 - hits[0].f) * 100)) + '%쯤 덜 들어와요.'); }
+        if (!bits.length) bits.push('타고난 사주와 크게 엇갈리는 곳 없이 그대로 더해져요.');
+        return '<li><b>' + E(LV_P[l.level] || l.levelK) + '</b> ' + E(bits.join(' ')) + '</li>';
+      }).join('');
+      var guide = '<p class="lv-sm">막대 옆 숫자는 <b>타고난 비율 → 지금 운까지 겹친 비율</b>이에요. 색 띠는 운마다 더해진 몫이에요.</p>';
+      why = (easy ? '<ul class="lv-why">' + easy + '</ul>' : '') + (why ? '<details class="lb-more"><summary>명리 근거 보기</summary>' + why.replace('<p class="lv-sm">세력 계산', '<p class="lv-sm lv-rule">세력 계산') + '</details>' : '');
+      return '<div class="lv-olv">' + svg + '<div class="lv-bars">' + guide + bars + legend + why + '</div></div>';
+    }
     return '<div class="lv-olv">' + svg + '<div class="lv-bars">' + bars + legend + why + '</div></div>';
   }
 
@@ -191,9 +212,9 @@
     if (oc && ex) {
       try {
         var yg = oc.yong;
-        try { out.olv = olVisual(oc, E, opt.secret); } catch (e2) { out.olv = ''; }
-        out.ol = (opt.noFigure ? '' : out.olv || '') + '<ol class="lv-ol">' + ex.map(function (l) { return '<li class="lv-' + l.tone + '"><b>' + E(l.title) + '</b> ' + E(l.text) + '</li>'; }).join('') + '</ol>' +
-          (yg && yg.el != null ? '<p class="lv-sm">필요한 기운(용신) ' + E(EL_S[yg.el] + '(' + EL_HJ[yg.el] + ')') + ': 원국 ' + Math.round(yg.natal) + '% → 운을 겹친 뒤 ' + Math.round(yg.now) + '%</p>' : '');
+        try { out.olv = olVisual(oc, E, opt.secret, opt.reader); } catch (e2) { out.olv = ''; }
+        out.ol = (opt.noFigure ? '' : out.olv || '') + '<ol class="lv-ol">' + ex.map(function (l) { return '<li class="lv-' + l.tone + '"><b>' + E(opt.reader && l.titlePlain ? l.titlePlain : l.title) + '</b> ' + E(opt.reader && l.plain ? l.plain : l.text) + '</li>'; }).join('') + '</ol>' +
+          (yg && yg.el != null && opt.reader ? '<p class="lv-sm">나에게 꼭 필요한 ' + E(EL_PL[yg.el]) + ' 기운: 타고난 ' + Math.round(yg.natal) + '% → 지금 ' + Math.round(yg.now) + '%</p>' : yg && yg.el != null ? '<p class="lv-sm">필요한 기운(용신) ' + E(EL_S[yg.el] + '(' + EL_HJ[yg.el] + ')') + ': 원국 ' + Math.round(yg.natal) + '% → 운을 겹친 뒤 ' + Math.round(yg.now) + '%</p>' : '');
       } catch (e) { out.ol = ''; }
     }
     if (F.tenGodRoles && TG) {

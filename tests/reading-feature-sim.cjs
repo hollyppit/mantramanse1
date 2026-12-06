@@ -94,8 +94,8 @@ console.log('PASS reading-feature-sim: 29 chapters × '+births.length+' charts �
 {
  const ch=mk(1992,6,23,1,'M'),sd=R.SajuData.build(ch,{now}),H={M,ch,sd,now,name:'',assets:{},videos:{}};
  const g=FEAT.timingRank(H,'wealth','chart'),y=FEAT.timingRank(H,'career','year'),m=FEAT.timingRank(H,'wealth','month');
- ok((g.match(/class="dp-bar[ "]/g)||[]).length===10,'10년 그래프 막대 10개');ok((g.match(/★ [0-9]/g)||[]).length===3,'상위 3개 ★');
- ok((y.match(/class="rk-row/g)||[]).length===3&&/>1위</.test(y)&&!/<b>[^<]*<\/b><\/li>/.test(y),"해 TOP3(순위판 3줄·빈 설명 없음)");ok(/월 ·/.test(m)&&(m.match(/class="rk-row/g)||[]).length===3,"달 TOP3");
+ ok((g.match(/class="dp-bar[ "]/g)||[]).length===10,'10년 그래프 막대 10개');ok((g.match(/★[0-9]위 [0-9]/g)||[]).length===3,'상위 3개 ★');
+ ok((y.match(/class="rk-row/g)||[]).length===3&&/>1위</.test(y)&&!/<b>[^<]*<\/b><\/li>/.test(y),"해 TOP3(순위판 3줄·빈 설명 없음)");ok(/월 [0-9]+일~/.test(m)&&(m.match(/class="rk-row/g)||[]).length===3,"달 TOP3");
  ok(!/undefined|NaN/.test(g+y+m),'시기 조각 undefined');
  // 같은 사람의 한 리딩에서 같은 deep 조각이 두 장에 나오지 않는다(종합풀이·심화 장 분담).
  const seen=new Map();

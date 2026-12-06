@@ -29,7 +29,19 @@ export const DEFAULT_PRODUCTS = [
   { id: 'bundle', name: '전체 열기', kind: 'bundle', worlds: [], price: 0, active: true, order: 0 },   // worlds 는 구매 시점의 유료 세계로 채운다
   // 연도 상품(신년운세): 무빙툰 세계와 따로 판다. 권한 이름(world 칸)은 'tj' + 연도. 묶음(전체 열기)에는 들어가지 않는다(productWorlds 는 세계 설정의 유료 세계만 모음).
   { id: 'tj2027', name: '2027 정미년 토정비결 신년운세', kind: 'annual', year: 2027, worlds: ['tj2027'], price: 0, active: true, order: 10 },
+  // 궁합 보기 이용권(2026-12-06): 인연운 심화 '그 사람과 나의 궁합' 기본 3회를 넘을 때 1장에 10회. 크레딧 충전이 아닌 회차 이용권 — 사주와 상관없이 회원에게,
+  //   여러 번 살 수 있고(이미 보유 검사 없음) 받은 날부터 12개월 안에 쓴다. 횟수 쓰기 시작하면 '사용함'(환불 기준)
+  { id: 'cp10', name: '궁합 보기 10회 이용권', kind: 'pass', worlds: ['cp10'], price: 1900, active: true, order: 20 },
 ];
+export const PASS_KEY = 'compat-pass';   // 이용권 구매 권한의 saju_key 자리(사주와 무관)
+export const PASS_WORLD = 'cp10';
+export const isPassProduct = p => !!p && p.kind === 'pass';
+// 유효한(회수 안 됨·12개월 안) 궁합 이용권 장수
+export async function passCount(env, userId, now = Date.now()) {
+  if (!userId || !supabaseReady(env)) return 0;
+  const rows = await sbRest(env, `commerce_entitlements?select=order_id&user_id=eq.${encodeURIComponent(userId)}&saju_key=eq.${PASS_KEY}&world=eq.${PASS_WORLD}&revoked_at=is.null&granted_at=gt.${encodeURIComponent(accessSince(now))}`);
+  return new Set((rows || []).map(r => r.order_id)).size;
+}
 export const ANNUAL_WORLD = y => 'tj' + y;
 export const isAnnualWorld = w => /^tj\d{4}$/.test(String(w || ''));
 const MAX_PRICE = 1000000;
@@ -157,7 +169,7 @@ export async function loadProducts(env) {
 }
 // 구매 시점에 이 상품이 여는 세계: 세계 상품은 자기 세계, 묶음은 지금 켜져 있고 유료인 세계 전부
 export async function productWorlds(env, product) {
-  if (product.kind === 'world' || product.kind === 'annual') return product.worlds.slice();
+  if (product.kind === 'world' || product.kind === 'annual' || product.kind === 'pass') return product.worlds.slice();
   const access = await worldAccess(env);
   return Object.keys(access).filter(id => access[id].enabled && access[id].paid).sort();
 }

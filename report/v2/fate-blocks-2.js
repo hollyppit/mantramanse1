@@ -142,6 +142,6 @@
     var third = next && next.startYear >= now + 7 && next.startYear <= now + 10 ? next.startYear + '년에 바뀌는 10년 운에 맞춰 판을 다시 짜기' : part.topic === 'wealth' ? '불린 것을 나눠 담고 지키는 규칙을 다시 세우기' : '쌓은 성과로 자리를 굳히고 다음 10년의 방향을 미리 그려 보기';
     var steps = [[now + '~' + (now + 2) + '년', r[1][0], first], [(now + 3) + '~' + (now + 6) + '년', r[1][1], second], [(now + 7) + '~' + (now + 10) + '년', r[1][2], third]];
     return '<section class="dp-embed dp fx">' + head('命簿 · 십년 지도', '앞으로 10년, ' + r[0] + '의 로드맵', cur ? '지금은 ' + cur.startYear + '~' + cur.endYear + '년의 10년 운 안에 있어요. ' + (sh && sh.phase === 'ending' && sh.to ? sh.date.slice(0, 4) + '년 ' + Number(sh.date.slice(5, 7)) + '월에 다음 10년 운으로 바뀌어서, 바뀐 뒤의 흐름을 기준으로 ' : '') + '세 구간으로 나눠 할 일을 정했어요.' : '세 구간으로 나눠 할 일을 정했어요.') +
-      '<ol class="fx-road">' + steps.map(function (s, i) { return '<li><span class="fx-road-n">' + HZ[i] + '</span><div><small>' + esc(s[0]) + '</small><b>' + esc(s[1]) + '</b><p>' + esc(s[2]) + '</p></div></li>'; }).join('') + '</ol></section>';
+      '<ol class="fx-road">' + steps.map(function (s, i) { return '<li><span class="fx-road-n">' + (i + 1) + '</span><div><small>' + (i + 1) + '단계 · ' + esc(s[0]) + '</small><b>' + esc(s[1]) + '</b><p>' + esc(s[2]) + '</p></div></li>'; }).join('') + '</ol></section>';
   });
 })(typeof window !== 'undefined' ? window : globalThis);
