@@ -6,6 +6,8 @@ const wc = rd('report/v2/weapon-chapters.js'), rf = rd('report/v2/reading-featur
 // ① 직업 한 출처: job-weapon careerFrame·nameFit 을 命簿 맞는 일·순위·14장이 쓴다
 assert.match(jw, /careerFrame: careerFrame|careerFrame,/); assert.match(jw, /nameFit/);
 assert.match(fb, /careerFrame/); assert.match(rf, /function JWF\(/); assert.match(te, /indJobs/);
+// ① 05장 업종 문단도 직업 판정의 일하는 방식으로 고른다(방식이 붙은 문단은 판정이 고른 두 방식일 때만, 없으면 판정 1순위 문단)
+assert.ok(ln.includes("WAY_RULE05 = { self: 'c05-bi', make: 'c05-sik', sell: 'c05-jae', duty: 'c05-gwan', teach: 'c05-in' }")); assert.ok(ln.includes('jwBlocked(jwf, r.id)')); assert.ok(ln.includes('selected(직업 판정 일하는 방식)'));
 // ② 14장 띠 = 일 흐름 지수 등급
 assert.match(wc, /일 흐름 지수 등급\(이 장 위 그래프와 같은 점수\)/);
 // ③ 04·08장 해·달 바람 = 일 흐름 지수

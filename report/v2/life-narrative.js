@@ -512,6 +512,10 @@
   }
   // soft: 저울 반반일 때 아주 조금 기운 쪽(pos 50 기준)만 허용
   function sideBlocked(lean, id, soft) { var s = RULE_SIDE[id]; if (!s) return false; if (lean.side) return s !== lean.side; if (!soft) return true; return lean.pos === 50 ? false : s !== (lean.pos < 50 ? 'a' : 'b'); }
+  /* 2026-12-07 커리어 전수 검토 ①: 05장 업종 문단 ↔ 직업 판정(job-weapon careerFrame) 일하는 방식. 방식이 붙은 문단은 판정이 고른 두 방식일 때만 */
+  var WAY_RULE05 = { self: 'c05-bi', make: 'c05-sik', sell: 'c05-jae', duty: 'c05-gwan', teach: 'c05-in' }, RULE_WAY05 = {}; Object.keys(WAY_RULE05).forEach(function (k) { RULE_WAY05[WAY_RULE05[k]] = k; });
+  function jobFrame(M, ch) { var J = root.MantraJobWeapon; if (!J || !J.careerFrame) return null; try { var F = J.careerFrame(M, ch); return F && F.pick && F.pick.length ? F : null; } catch (e) { return null; } }
+  function jwBlocked(F, id) { var w = RULE_WAY05[id]; return !!(F && w && F.pick.indexOf(w) < 0); }
   // opts.rules: 미리보기용 규칙 목록(관리자 초안 포함), opts.state: 미리보기마다 새 상태(운영 화면의 중복 기록과 섞지 않는다)
   function compose(M, ch, now, chapterId, opts) {
     opts = opts || {};
@@ -523,8 +527,9 @@
     else {
       var cands = (opts.rules || rules()).filter(function (r) { return r.chapter === chapterId && r.on !== false; }).sort(function (a, b) { return b.priority - a.priority || condCount(b) - condCount(a) || (a.id < b.id ? -1 : 1); });
       var pick = null, lean = scaleLean(ch, chapterId), hedge = '';
+      var jwf = chapterId === 'timeline_career_05' ? jobFrame(M, ch) : null, jwForced = false;
       cands.forEach(function (r) {
-        var ok = matches(r, P), why = !ok ? '조건 불일치' : condCount(r) < 2 ? '복합 조건 아님' : pick ? '더 높은 우선순위 규칙 선택됨' : r.opposes.some(function (id) { return st.rules.has(id); }) ? '이미 나온 규칙과 상충' : lean && sideBlocked(lean, r.id, false) ? '저울 기울기와 어긋남' : 'selected';
+        var ok = matches(r, P), why = !ok ? '조건 불일치' : condCount(r) < 2 ? '복합 조건 아님' : pick ? '더 높은 우선순위 규칙 선택됨' : jwBlocked(jwf, r.id) ? '직업 판정(일하는 방식)과 어긋남' : r.opposes.some(function (id) { return st.rules.has(id); }) ? '이미 나온 규칙과 상충' : lean && sideBlocked(lean, r.id, false) ? '저울 기울기와 어긋남' : 'selected';
         trace.push({ id: r.id, result: why });
         if (why === 'selected') pick = r;
       });
@@ -534,12 +539,14 @@
       if (!pick && lean && lean.side === '') cands.forEach(function (r) { if (!pick && matches(r, P) && condCount(r) >= 2 && !r.opposes.some(function (id) { return st.rules.has(id); })) { pick = r; hedge = LEAN_HEDGE2; trace.push({ id: r.id, result: 'selected(저울 반반 — 두 모습)' }); } });
       // 저울이 한쪽으로 기울었는데 맞는 규칙이 모두 반대쪽이면: 기존 문안(DB)의 단정 대신, 저울 쪽을 먼저 밝히고 반대쪽 모습으로 읽는다(2026-12-06)
       if (!pick && lean && lean.side && LEAN_HEDGE3) cands.forEach(function (r) { if (!pick && matches(r, P) && condCount(r) >= 2 && !r.opposes.some(function (id) { return st.rules.has(id); })) { pick = r; hedge = LEAN_HEDGE3; trace.push({ id: r.id, result: 'selected(저울 한쪽 — 다른 쪽 모습)' }); } });
+      // 2026-12-07 커리어 ①: 05장은 직업 판정이 고른 일하는 방식 업종 문단을 쓴다 — 기운 비율로 맞는 문단이 없으면 그 방식 문단을 직접 고르고 근거는 직업 판정으로
+      if (!pick && jwf) { var fid = WAY_RULE05[jwf.pick[0]] || WAY_RULE05[jwf.pick[1]]; cands.forEach(function (r) { if (!pick && r.id === fid) { pick = r; jwForced = true; trace.push({ id: r.id, result: 'selected(직업 판정 일하는 방식)' }); } }); }
       if (pick) {
         st.rules.add(pick.id);
         var X = (D0.EXTRA || {})[pick.id] || {}, plus = function (t, x) { return x ? t + ' ' + x : t; };   // 얇은 장 보강(life-narrative-data-extra.js): 단계마다 덧붙이는 생활 장면 문장
         var rows = [{ stage: 'core', text: dedupe(st, (hedge ? hedge + ' ' : '') + pick.core) }, { stage: 'life', text: dedupe(st, plus(pick.life, X.life)) }, { stage: 'conflict', text: dedupe(st, plus(pick.conflict, X.conflict)) }, { stage: 'luck', text: luckStage(M, ch, now, lens, st, chapterId) }, { stage: 'advice', text: dedupe(st, plus(pick.advice, X.advice)) }].filter(function (r) { return r.text; });
         if (P.has('age:young') && pick.all.indexOf('age:young') < 0) rows = youngView(rows, chapterId, D0);
-        var evd = evidenceRows(P, pick, D0, [pick.conf === 'moderate' ? '근거 강도: 보통 — 구조 하나가 아니라 기운의 비율로 읽은 해석이라, 맞지 않는 부분은 걸러 읽어 주세요.' : '근거 강도: 높음 — 원국의 구조(격국·강약·십성 배치)에서 직접 나온 해석이에요.', TIME_NOTE]);
+        var evd = jwForced ? [plainEv('일하는 방식 판정: 타고난 틀과 꼭 필요한 기운으로 보면 ‘' + jwf.name(jwf.pick[0]) + '’' + (jwf.pick[1] ? '·‘' + jwf.name(jwf.pick[1]) + '’' : '') + ' 쪽이 중심이에요. ‘나에게 맞는 직업 TOP’과 같은 판정이에요.'), TIME_NOTE] : evidenceRows(P, pick, D0, [pick.conf === 'moderate' ? '근거 강도: 보통 — 구조 하나가 아니라 기운의 비율로 읽은 해석이라, 맞지 않는 부분은 걸러 읽어 주세요.' : '근거 강도: 높음 — 원국의 구조(격국·강약·십성 배치)에서 직접 나온 해석이에요.', TIME_NOTE]);
         res = { chapterId: chapterId, lens: lens, rule: pick.id, hook: youngHook(P, pick, chapterId, D0), rows: rows.map(function (r) { return { stage: r.stage, label: STAGE[r.stage], text: r.text }; }), evidence: evd, trace: trace, version: VERSION };
       }
       // 프리미엄 심화 시범 층(premium-depth.js, 스위치 premiumDepth — 기본 꺼짐): 주 규칙 위에 내면의 구조·수식 문단·개인화 결론을 더한다
