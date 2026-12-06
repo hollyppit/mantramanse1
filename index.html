@@ -5597,6 +5597,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
         <label class="field"><span>일</span><input id="f-d" type="number" inputmode="numeric" min="1" max="31" value="${esc(i.day)}"></label>
         <label class="field"><span>시</span><input id="f-h" type="number" inputmode="numeric" min="0" max="23" value="${esc(i.hour)}" ${i.hourUnknown ? 'disabled' : ''}></label>
         <label class="field"><span>분</span><input id="f-mi" type="number" inputmode="numeric" min="0" max="59" value="${esc(i.minute)}" ${i.hourUnknown ? 'disabled' : ''}></label>
+        <label class="field f-brw"><span>12간지 시(時)</span><select id="f-br" ${i.hourUnknown ? 'disabled' : ''} title="시(時)를 고르면 그 시의 가운데 시각이 시·분에 들어가요">${brOptions(i)}</select></label>
         <label class="check"><input type="checkbox" id="f-hu" ${i.hourUnknown ? 'checked' : ''}> 시간 모름</label>
         ${+i.year && +i.year <= 1582 ? `<label class="field"><span>1582년 이전 양력</span><select id="f-os"><option value="julian" ${i.oldSolar !== 'greg' ? 'selected' : ''}>율리우스력 (천문연·서양 기록)</option><option value="greg" ${i.oldSolar === 'greg' ? 'selected' : ''}>한국식 (기념일 날짜)</option></select></label>` : ''}
       </div>
@@ -5620,6 +5621,34 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       <div class="frow form-submit"><button class="btn primary" type="submit">만세력 보기</button>${S.err ? `<span class="err">${esc(S.err)}</span>` : ''}</div>
     </form>`;
   }
+  // ── 12간지 시(時)로 고르기(2026-12-07 사용자 "만세력 사주 입력칸에도 12간지로 태어난 시간 입력할 수 있게") ──
+  //   운명의 타임라인 입력 폼(report/hub/hub-onboard.js)과 같은 방법: 그날·그 지역의 시계→계산 시각 차이(경도·서머타임·시간 기준)를
+  //   엔진에 정오 시각으로 물어 시(時)의 실제 시계 범위를 거꾸로 구한다. 고르면 그 범위의 가운데 시각이 시·분에 들어간다.
+  const BR12 = [['자', '子'], ['축', '丑'], ['인', '寅'], ['묘', '卯'], ['진', '辰'], ['사', '巳'], ['오', '午'], ['미', '未'], ['신', '申'], ['유', '酉'], ['술', '戌'], ['해', '亥']];
+  const brHm = m => { m = ((m % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+  function brShiftOf(i) {
+    try {
+      if (!+i.year || !+i.month || !+i.day) return -32;
+      const ch = M.compute({ year: +i.year, month: +i.month, day: +i.day, hour: 12, minute: 0, calendar: i.calendar, leap: leapAsk(i) && !!i.leap, gender: i.gender, lon: +i.lon, tz: birthTz(i), timeMode: i.timeMode, jasi: i.jasi, oldSolar: i.oldSolar });
+      const t = new Date(ch.localSolarMs), d = t.getUTCHours() * 60 + t.getUTCMinutes() - 720;
+      return Number.isFinite(d) ? (d > 720 ? d - 1440 : d < -720 ? d + 1440 : d) : -32;
+    } catch (e) { return -32; }
+  }
+  function brSegs(i) {   // 그날 시계 0:00~23:59 안의 시(時) 구간. 자시는 자정 앞(밤)·뒤(새벽)로 나뉜다
+    const sh = brShiftOf(i), out = [];
+    for (let b = 0; b < 12; b++) {
+      const st = ((b * 120 - 60 - sh) % 1440 + 1440) % 1440, en = st + 120;
+      if (en <= 1440) out.push({ b, s: st, e: en });
+      else { out.push({ b, s: 0, e: en - 1440, part: '자정 뒤' }); out.push({ b, s: st, e: 1440, part: '자정 앞' }); }   // 서머타임이면 해시(亥)가 자정을 넘기도 한다
+    }
+    return out.sort((a, z) => a.s - z.s);
+  }
+  function brOptions(i) {
+    const segs = brSegs(i), cm = i.hourUnknown || i.hour === '' || i.hour == null ? null : +i.hour * 60 + (+i.minute || 0);
+    const cur = cm == null ? null : segs.find(g => cm >= g.s && cm < g.e);
+    return '<option value="">시(時)로 고르기</option>' + segs.map(g => { const mid = Math.floor((g.s + g.e) / 2); return `<option value="${mid}" ${cur === g ? 'selected' : ''}>${BR12[g.b][0]}시(${BR12[g.b][1]}) ${brHm(g.s)}~${brHm(g.e - 1)}${g.part ? ' · ' + g.part : ''}</option>`; }).join('');
+  }
+  function brSync() { const sel = document.getElementById('f-br'); if (!sel) return; readForm(); sel.innerHTML = brOptions(S.inp); }
   function readForm() {
     const g = id => document.getElementById(id);
     const i = S.inp;
@@ -6668,7 +6697,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
   }
   // 2026-11-28 SECTION 03: 직업 = 특기 × 쓰는 방식(job-weapon.js — 유료 커리어 장과 같은 판정). 판정이 없으면 예전 목록(wcS3Old)
   function wcS3(r) {
-    let jw = null; try { jw = window.MantraJobWeapon ? window.MantraJobWeapon.judge(M, S.ch) : null; } catch (e) { jw = null; }
+    let jw = null; try { jw = window.MantraJobWeapon ? window.MantraJobWeapon.judge(M, S.ch, { n: 10 }) : null; } catch (e) { jw = null; }
     if (!jw || !jw.ok || !jw.jobs.length) return wcS3Old(r);
     const BAR = { license: '자격·면허 필요/유리', experience: '경력·포트폴리오 중요', open: '자유 진입(경쟁·편차 큼)' }, w = jw.weapon, old = {};
     (r.s3 && r.s3.jobs || []).forEach(j => { old[j.id || j.name] = j; });
@@ -12512,6 +12541,8 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
   document.addEventListener('change', ev => {
     const id = ev.target.id;
     if (id === 'f-hu' || id === 'f-city' || id === 'f-y') { readForm(); render(); }
+    if (id === 'f-br' && ev.target.value !== '') { const mid = +ev.target.value, h = document.getElementById('f-h'), mi = document.getElementById('f-mi'); if (h) h.value = Math.floor(mid / 60); if (mi) mi.value = mid % 60; brSync(); }   // 12간지 시 → 가운데 시각
+    if (id === 'f-h' || id === 'f-mi' || id === 'f-d' || id === 'f-m' || id === 'f-leap' || id === 'f-os') brSync();
     if (id === 'oh-p4') { try { localStorage.setItem('mantra-oh-p4', ev.target.checked ? '1' : '0'); } catch (e) { } render(); return; }   // 궁성 4단계 보기(표시 전용)
     if (id === 'oh-comb' || id === 'oh-cp') { if (S.editing) readForm(); S.inp[id === 'oh-comb' ? 'combinationMode' : 'climatePalaceMode'] = ev.target.checked ? 'auto' : 'off'; run(); save(); render(); return; }   // 오행 비율 보정 바로 켜고 끄기
     if (id === 'f-m' || id === 'pf-y' || id === 'pf-m') { const me = id === 'f-m', i = me ? S.inp : PR.inp, had = !!document.getElementById(me ? 'f-leap' : 'pf-leap'); if (me) readForm(); else prRead(); if (leapAsk(i) !== had) render(); }

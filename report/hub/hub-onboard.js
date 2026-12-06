@@ -331,8 +331,7 @@
         for (var b = 0; b < 12; b++) {
           var st = ((b * 120 - 60 - sh) % 1440 + 1440) % 1440, en = st + 120;
           if (en <= 1440) out.push({ b: b, s: st, e: en });
-          else if (b === 0) { out.push({ b: 0, s: 0, e: en - 1440, part: '자정 뒤' }); out.push({ b: 0, s: st, e: 1440, part: '자정 앞' }); }
-          else out.push({ b: b, s: st, e: 1440 });
+          else { out.push({ b: b, s: 0, e: en - 1440, part: '자정 뒤' }); out.push({ b: b, s: st, e: 1440, part: '자정 앞' }); }   // 서머타임이면 해시(亥)가 자정을 넘기도 한다
         }
         return out.sort(function (a, z) { return a.s - z.s; });
       }
