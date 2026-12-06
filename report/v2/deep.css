@@ -227,3 +227,19 @@ li > span.dp-mi { display: inline; margin-left: 4px; font-size: .82rem; opacity:
 .dp details.dp-basis>summary{cursor:pointer;min-height:40px;display:flex;align-items:center;gap:6px;font-weight:600;color:var(--gold-l,#c9a86a);list-style:none}
 .dp details.dp-basis>summary::-webkit-details-marker{display:none}
 .dp details.dp-basis>summary::before{content:"+";opacity:.8}.dp details.dp-basis[open]>summary::before{content:"-"}
+/* 일주별 사람 특징(2026-12-06 ilju-traits.js) */
+.dp-itrait{margin:8px 0 6px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.035)}
+.dp-itrait .rk-line{margin:0 0 6px;font-size:.88rem;line-height:1.7;color:var(--ink2,#d9d4c7)}.dp-itrait .rk-line:last-child{margin-bottom:0}
+.dp-itrait .rk-k2,.dp-iwhy .rk-k2{display:block;font-size:.72rem;font-weight:700;color:var(--gold,#D5B97F);margin-bottom:1px}
+.dp-iwhy{margin:8px 0 0;font-size:.9rem;line-height:1.7}.dp-iwhy .rk-k2{color:#8FE0BF}
+.dp-itrait-again{margin:6px 0;font-size:.8rem;color:var(--ink3,#9a9aa8)}
+.dp-ilju>.dp-itrait,.dp-ilju>.dp-itrait-again{grid-column:1/-1}
+/* 특히 챙길 시기 카드(2026-12-06 deep-time.js) */
+.cw-card{border-left-width:3px}.cw-card.cw-hi{border-left-color:#f19a90}.cw-card.cw-mid{border-left-color:#efcf8e}.cw-card.cw-lo{border-left-color:rgba(255,255,255,.2)}
+.cw-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}.cw-mon{font-size:1.02rem;color:var(--gold-l,#F0DFB2)}
+.cw-kind{font-size:.74rem;font-weight:700;padding:1px 8px;border-radius:99px}.cw-kind.cw-load{background:rgba(111,174,127,.18);color:#9fd6ae}.cw-kind.cw-cau{background:rgba(234,107,95,.18);color:#f19a90}
+.cw-band{margin-left:auto;font-size:.74rem;font-weight:700;padding:1px 8px;border-radius:99px;background:rgba(255,255,255,.08);color:var(--ink2,#d9d4c7)}
+.cw-hi .cw-band{background:rgba(234,107,95,.25);color:#ffb3aa}.cw-mid .cw-band{background:rgba(230,184,102,.22);color:#f3d79c}
+.cw-date{display:block;margin:2px 0 6px;color:var(--ink3,#9a9aa8);font-size:.78rem}
+.cw-meter{display:flex;align-items:center;gap:8px;margin-top:6px}.cw-bar{flex:1;height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}.cw-bar i{display:block;height:100%;background:#D7AA70;border-radius:99px}
+.cw-meter b{font-size:.82rem;color:var(--ink2,#d9d4c7)}.cw-meter small{font-size:.7rem;color:var(--ink3,#9a9aa8)}

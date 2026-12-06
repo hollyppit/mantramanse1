@@ -15,7 +15,7 @@ const mk=(y,m,d,h,g)=>M.compute({year:y,month:m,day:d,hour:h,minute:0,calendar:'
 const everyAsset=new Proxy({},{get:(t,k)=>typeof k==='string'?'/asset/'+encodeURIComponent(k)+'.webp':undefined,has:()=>true,ownKeys:()=>[]});
 const withFeature=(c,H)=>{Object.defineProperty(c,'readingFeature',{value:H,writable:true,configurable:true,enumerable:false});return c;};
 const ids=Object.keys(FEAT.SPEC);
-ok(ids.length===65-1,'장 수 64(전생 장 운명 기록 카드 포함): '+ids.length);
+ok(ids.length===65-1+5,'장 수 69(전생 장 운명 기록 카드·건강 타이밍 5장 포함): '+ids.length);
 
 births.forEach(b=>{
  const ch=mk(...b),sd=R.SajuData.build(ch,{now}),tag=b.join('-');
@@ -45,7 +45,7 @@ births.forEach(b=>{
  ok(scores.every((s,i)=>!i||scores[i-1]>=s),'장소 점수가 내림차순이 아님: '+scores);
  ok(new Set(slots).size===5,'장소 중복: '+slots);
  ok(cards.every(x=>/이 순위인 이유/.test(x)||/＋/.test(x)),'장소마다 이유가 있어야 함');
- ok(/1순위/.test(html)&&/5순위/.test(html),'순위 표기');
+ ok(/>1위</.test(html)&&/>5위</.test(html)&&/rk-board/.test(html),"순위 표기·순위판(2026-12-06 N위 배지)");
 }
 // 궁합 일주: 얼굴 이미지 슬롯(spouse:<일지>:<상대 성별>)과 쉬운 일주 설명, 점수
 {
@@ -95,7 +95,7 @@ console.log('PASS reading-feature-sim: 29 chapters × '+births.length+' charts �
  const ch=mk(1992,6,23,1,'M'),sd=R.SajuData.build(ch,{now}),H={M,ch,sd,now,name:'',assets:{},videos:{}};
  const g=FEAT.timingRank(H,'wealth','chart'),y=FEAT.timingRank(H,'career','year'),m=FEAT.timingRank(H,'wealth','month');
  ok((g.match(/class="dp-bar[ "]/g)||[]).length===10,'10년 그래프 막대 10개');ok((g.match(/★ [0-9]/g)||[]).length===3,'상위 3개 ★');
- ok((y.match(/class="dp-bar[ "]/g)||[]).length===3&&/1순위/.test(y),'해 TOP3');ok(/월 ·/.test(m)&&(m.match(/class="dp-bar[ "]/g)||[]).length===3,'달 TOP3');
+ ok((y.match(/class="rk-row/g)||[]).length===3&&/>1위</.test(y)&&!/<b>[^<]*<\/b><\/li>/.test(y),"해 TOP3(순위판 3줄·빈 설명 없음)");ok(/월 ·/.test(m)&&(m.match(/class="rk-row/g)||[]).length===3,"달 TOP3");
  ok(!/undefined|NaN/.test(g+y+m),'시기 조각 undefined');
  // 같은 사람의 한 리딩에서 같은 deep 조각이 두 장에 나오지 않는다(종합풀이·심화 장 분담).
  const seen=new Map();

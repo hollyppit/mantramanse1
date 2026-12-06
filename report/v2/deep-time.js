@@ -166,6 +166,10 @@
   // 특히 챙길 시기 카드: 카드마다 같은 세 문장이 되풀이되지 않게 차례로 돌려 쓴다
   var CARE_LOAD = ['몸이 지치기 쉬운 때예요. 일정이 빽빽하다면 쉬는 시간을 꼭 비워 두세요.', '피로가 쌓이기 쉬운 달이에요. 야근이나 연달아 잡힌 약속은 한두 개 덜어 내세요.', '몸이 무거워지기 쉬운 때예요. 잠자는 시간부터 먼저 지켜 주세요.'];
   var CARE_CAU = ['서두르다 다치기 쉬운 때예요. 운전·이동·작업이 있다면 준비와 확인을 챙기세요.', '마음이 급해지기 쉬운 달이에요. 길을 나서기 전 5분만 여유를 두세요.', '손발이 생각보다 먼저 나가기 쉬운 때예요. 계단·주방·운동할 때 한 번 더 살피세요.'];
+  function bandKey(v) { return v >= 70 ? 'hi' : v >= 55 ? 'mid' : 'lo'; }
+  function careKd(ms) { var d = new Date(ms + 9 * 3600e3); return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate() }; }
+  function careMonth(r) { var a = careKd(r.startMs); return a.y + '년 ' + a.m + '월'; }
+  function careSpan(r) { var a = careKd(r.startMs), b = r.endMs ? careKd(r.endMs - 864e5) : null; return a.m + '월 ' + a.d + '일부터 ' + (b ? (b.y !== a.y ? b.y + '년 ' : '') + b.m + '월 ' + b.d + '일까지' : '다음 절기 전까지') + (r.term ? ' (' + r.term + ' 절기부터 한 달)' : ''); }
   function careDate(ms) { return new Date(ms + 9 * 3600e3).toISOString().slice(0, 10); }
   function careCards(actions) { return actions.map(function (a) { return '<div class="dp-rem"><div class="dp-rem1"><b>' + esc(a.title) + '</b></div><p>' + esc(a.text) + '</p></div>'; }).join(''); }
   function careChart(rows, key, title) {
@@ -192,7 +196,8 @@
         healthReasons: h && h.reasons || [], cautionReasons: a && a.reasons || [], chainNote: domain && domain.chainNote || '' };
     });
     var valid = rows.filter(function (r) { return r.load != null && r.caution != null; });
-    var candidates = valid.filter(function (r) { return r.load >= 40 || r.caution >= 40; }).sort(function (a, b) { return Math.max(b.load, b.caution) - Math.max(a.load, a.caution) || a.startMs - b.startMs; }).slice(0, 3).sort(function (a, b) { return a.startMs - b.startMs; });
+    var hiOf = function (r) { return Math.max(r.load, r.caution); }, candidates = valid.filter(function (r) { return hiOf(r) >= 55; }).sort(function (a, b) { return Math.max(b.load, b.caution) - Math.max(a.load, a.caution) || a.startMs - b.startMs; }).slice(0, 3).sort(function (a, b) { return a.startMs - b.startMs; });
+    var onlyTop = false; if (!candidates.length && valid.length) { var tp = valid.slice().sort(function (a, b) { return hiOf(b) - hiOf(a) || a.startMs - b.startMs; })[0]; if (hiOf(tp) >= 40) { candidates = [tp]; onlyTop = true; } }
     var current = rows[0], out = [];
     var curPick = current && candidates.indexOf(current) >= 0;
     // 2026-12-06 같은 장 '건강·사고수 달력'은 흔드는 글자(충)·몸을 몰아붙이는 기운(편관)이 드는 달을 조심할 달로 꼽는다 — 이번 달에 그 신호가 있으면 '평소대로'라고 하지 않는다
@@ -204,7 +209,8 @@
     out.push(scene(sec('', cap('특히 챙길 시기') + (candidates.length ? candidates.map(function (r) {
       var reasons = (r.load >= r.caution ? r.healthReasons : r.cautionReasons).slice(0, 2).map(function (v) { return typeof v === 'string' ? v : v.text || v.reason || ''; }).filter(Boolean);
       var isL = r.load >= r.caution, k = isL ? 'L' : 'C', n = cc[k] = (cc[k] || 0) + 1, v = isL ? r.load : r.caution;
-      return '<div class="dp-rem"><div class="dp-rem1"><b>' + esc(r.start + ' ~ ' + (r.end || '다음 절기')) + '</b><span>' + esc(careBand(v)) + '</span></div><p>' + esc((isL ? CARE_LOAD : CARE_CAU)[(n - 1) % 3]) + '</p><p class="dp-note">' + esc(n === 1 ? (isL ? '이 시기 운에서 몸이 무거워지는 신호가 100점 중 ' : '이 시기 운에서 마음이 급해지는 신호가 100점 중 ') + v + '점으로 ' + careHi(v) + ' 나왔어요.' : '여기서도 같은 신호가 100점 중 ' + v + '점' + (v >= 55 ? '으로 ' + careHi(v) + ' 나왔어요.' : '이에요.')) + '</p></div>'; }).join('') + basisLines(candidates.map(function (r) { var reasons = (r.load >= r.caution ? r.healthReasons : r.cautionReasons).slice(0, 2).map(function (v) { return typeof v === 'string' ? v : v.text || v.reason || ''; }).filter(Boolean); return r.start + ' ~ ' + (r.end || '다음 절기') + ': ' + (reasons.join(' · ') || '계산에서 부담·변동 신호가 높게 나옴'); }).concat(candidates.map(function (r) { return r.chainNote; }).filter(function (t, i, a) { return t && a.indexOf(t) === i; })))
+      // 2026-12-06 읽기 쉽게: 'N월' 제목 + 쉬운 날짜, 무엇을 조심할지 꼬리표·정도 배지, 점수는 짧은 막대로
+      return '<div class="dp-rem cw-card cw-' + bandKey(v) + '"><div class="cw-head"><b class="cw-mon">' + esc(careMonth(r)) + '</b><span class="cw-kind cw-' + (isL ? 'load' : 'cau') + '">' + (isL ? '몸이 지치기 쉬움' : '서두르다 다치기 쉬움') + '</span><span class="cw-band">' + esc(careBand(v)) + '</span></div><small class="cw-date">' + esc(careSpan(r)) + '</small><p>' + esc((isL ? CARE_LOAD : CARE_CAU)[(n - 1) % 3]) + '</p><div class="cw-meter"><span class="cw-bar"><i style="width:' + v + '%"></i></span><b>' + v + '점</b><small>100점이 가장 높음</small></div></div>'; }).join('') + (onlyTop ? '<p class="dp-note">앞으로 12개월은 대체로 보통이에요. 그중 가장 높은 달 하나만 골랐어요.</p>' : '') + basisLines(candidates.map(function (r) { var reasons = (r.load >= r.caution ? r.healthReasons : r.cautionReasons).slice(0, 2).map(function (v) { return typeof v === 'string' ? v : v.text || v.reason || ''; }).filter(Boolean); return r.start + ' ~ ' + (r.end || '다음 절기') + ': ' + (reasons.join(' · ') || '계산에서 부담·변동 신호가 높게 나옴'); }).concat(candidates.map(function (r) { return r.chainNote; }).filter(function (t, i, a) { return t && a.indexOf(t) === i; })))
       : '<p class="lead">' + (valid.length ? '앞으로 12개월 중 특히 조심할 시기는 없어요. 평소 안전 습관만 지켜 주세요.' : '계산 자료가 부족해 조심할 시기를 고르지 않았어요.') + '</p>') + (valid.length !== rows.length ? '<p class="dp-note">자료가 없는 달은 빼고 골랐어요.</p>' : ''))));
     out.push(scene(sec('', cap('내 생활에 해당하는 예방 행동') + '<p class="lead">내 생활을 다 알 수는 없어서 상황별로 골라 두었어요. 나에게 맞는 것만 골라 해 보세요.</p>' + careCards(CARE_ACTIONS) + '<p class="dp-note">교통안전 행동의 근거: <a href="https://www.who.int/news-room/fact-sheets/detail/road-traffic-injuries" target="_blank" rel="noopener noreferrer">WHO 교통안전 자료</a>. 사주 계산과 상관없는 일반 안전 안내예요.</p>')));
     out.push(scene(sec('', cap('개운법으로 이어지는 한 가지 실천') + '<p class="lead">' + esc(current && current.load >= 40 ? '이번 주 일정에 휴식 시간을 하나 먼저 넣어 보세요.' : current && current.caution >= 40 ? '다음 이동이나 작업 전에 확인할 항목 하나를 정해 보세요.' : '이번 주에 지킬 생활 습관 하나를 정해 보세요.') + ' 다음 개운법 챕터에서 내 생활에 맞는 실천으로 이어 가요.</p>')));

@@ -55,3 +55,39 @@
 .rk-more>summary{cursor:pointer;padding:10px 0;color:var(--gold,#D5B97F);font-size:.88rem;list-style:none}
 .rk-more>summary::before{content:'＋ '}.rk-more[open]>summary::before{content:'－ '}
 .rk-more>summary::-webkit-details-marker{display:none}
+.rk-name small{margin-left:4px;font-size:.74rem;color:var(--ink3,#9a9aa8)}
+.rk-why{margin-top:10px}.rk-why li{line-height:1.7;margin:6px 0}
+.rk-badge2{display:inline-block;margin-right:6px;padding:0 7px;border-radius:99px;background:rgba(213,185,127,.16);color:var(--gold-l,#F0DFB2);font-size:.72rem;font-weight:700;vertical-align:1px}
+.rk-why{list-style:none;padding-left:0}.rk-why li{padding-left:0}.rk-why li::before{content:none!important;display:none!important}
+.rk-card .dp-jobtxt .rk-badge{margin-bottom:4px}.rk-card .dp-pl{margin-top:8px}
+.rk-row.no-s{grid-template-columns:1.6em 1fr}.rk-row.no-s .rk-name small{display:inline-block}
+.rk-line{margin:6px 0 0;font-size:.9rem;line-height:1.7;color:var(--ink2,#d9d4c7)}
+.rk-k2{display:block;font-size:.74rem;font-weight:700;color:var(--gold,#D5B97F);margin-bottom:1px}
+.rk-basis{margin-top:10px;font-size:.82rem;color:var(--ink3,#9a9aa8)}.rk-basis>summary{cursor:pointer;color:var(--ink3,#9a9aa8)}.rk-basis p,.rk-basis ul{margin:6px 0 0}
+.rk-card .td-mut{margin:0 0 6px;font-size:.8rem}
+/* 건강·사고수 달력 읽기 쉽게(2026-12-06) */
+.hb-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:6px 0 4px}
+.hb-cell{display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px 2px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid transparent}
+.hb-cell b{font-size:.78rem;color:var(--ink3,#9a9aa8);font-weight:600}.hb-cell i{display:flex;gap:3px;min-height:8px}
+.hb-cell.is-pick{border-color:rgba(227,194,126,.6);background:rgba(227,194,126,.07)}.hb-cell.is-pick b{color:var(--gold-l,#F0DFB2)}
+.hb-d{display:inline-block;width:8px;height:8px;border-radius:50%;vertical-align:0}
+.hb-d.hb-body{background:#9fd6ae}.hb-d.hb-acc{background:#f19a90}.hb-d.hb-fraud{background:#efcf8e}
+.hb-legend{margin:4px 0 12px;font-size:.76rem;color:var(--ink3,#9a9aa8)}.hb-legend .hb-d{margin:0 3px 0 6px}
+.hb-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:6px}.hb-top>b{margin:0 4px 0 0;font-size:1.02rem;color:var(--gold-l,#F0DFB2)}
+.hb-item>.hb-top>b{display:inline}
+.hb-line{margin:8px 0 0;line-height:1.7}.hb-lk{display:block;font-size:.72rem;font-weight:700;color:var(--ink3,#9a9aa8);margin-bottom:1px}
+/* 건강·스트레스·사고 타이밍 그래프(2026-12-06 healthTiming) */
+.ht-chart{display:flex;align-items:flex-end;gap:4px;height:150px;margin:10px 0 6px;padding:0 2px}
+.ht-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.ht-col i{display:block;width:72%;border-radius:4px 4px 0 0;background:rgba(255,255,255,.14)}
+.ht-col em{font-style:normal;font-size:.66rem;color:var(--ink3,#9a9aa8);margin-bottom:2px}
+.ht-col b{font-size:.68rem;font-weight:500;color:var(--ink3,#9a9aa8);margin-top:4px;white-space:nowrap}
+.ht-col small{font-size:.6rem;color:var(--gold,#D5B97F);line-height:1.2}
+.ht-col.ht-mid i{background:rgba(230,184,102,.55)}.ht-col.ht-hi i{background:rgba(234,107,95,.7)}
+.ht-col.is-top i{box-shadow:0 0 0 1.5px #F0DFB2 inset}.ht-col.is-top em{color:#F0DFB2;font-weight:700}
+.ht-col.is-now b{color:var(--gold-l,#F0DFB2);font-weight:700}
+.ht-col .ht-sj{color:#b9a3ff;font-weight:700}
+.ht-key b{color:var(--gold-l,#F0DFB2)}
+/* 2026-12-06 솔루션(steps) 장: 번호 목록 + 카드 */
+.rk-steps .rk-row{padding:.45em .6em}.rk-steps .rk-n{width:1.6em;height:1.6em;border-radius:50%;display:inline-grid;place-items:center;background:rgba(150,110,60,.14);font-size:.85em}
+.rk-steps .rk-row.is-top .rk-n{background:#a3442a;color:#fff}

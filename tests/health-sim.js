@@ -35,7 +35,7 @@ const fake = (load, caution) => ({ ...M, evaluateDomainLuck: () => ({ health: { 
 const low = build({ ...H, M: fake(10, 10) });
 assert(html(low).includes('특히 조심할 시기는 없어요'));
 const high = build({ ...H, M: fake(90, 95) });
-assert.equal((high.scenes[2].html.match(/class="dp-rem"/g) || []).length, 3);
+assert.equal((high.scenes[2].html.match(/class="dp-rem[ "]/g) || []).length, 3);
 assert(high.scenes[2].html.includes('주의 근거'));
 assert(!high.scenes[2].html.includes('부담 근거'));
 let calls = 0;

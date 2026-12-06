@@ -77,7 +77,7 @@ Object.keys(nullCount).forEach(k => ok(false, `그려지지 않은 블록 ${k} $
   delete store['mantra-space-v1']; }
 // 8 직업 TOP 10 = 직업 = 특기 × 쓰는 방식(job-weapon.js) 순서(2026-11-28, 주특기 미확정이면 wealth-career 순서)
 { const H = mk(1992, 6, 23, 1, 'M'), wc = globalThis.MantraWealthCareer.build(M, H.ch, {}), jw = globalThis.MantraJobWeapon.judge(M, H.ch, { n: 10 }), o = TD.render({ custom: 'td:jobs', n: 10 }, H, 'timeline_career_01');
-  const names = (jw && jw.ok && jw.jobs.length ? jw.jobs : wc.s3.jobs).slice(0, 3).map(j => j.name); ok(names.every((n, i) => o.indexOf((i + 1) + '순위</small><h4>' + n) >= 0), '직업 순위가 엔진 순서와 같음 ' + names.join(',')); }
+  const names = (jw && jw.ok && jw.jobs.length ? jw.jobs : wc.s3.jobs).slice(0, 3).map(j => j.name); ok(names.every((n, i) => o.indexOf((i + 1) + '위</small><h4>' + n) >= 0), '직업 순위가 엔진 순서와 같음 ' + names.join(',')); }
 // 9 같은 입력 → 같은 결과
 { const a = mk(1985, 3, 14, 9, 'F'), b = mk(1985, 3, 14, 9, 'F'); parts.forEach(([id, p]) => ok(TD.render(p, a, id) === TD.render(p, b, id), '결정론 ' + id + ' ' + p.custom)); }
 // 10 reading-feature 연결: Deep 이 없으면 build 는 null(기존 동작), render 경로는 SPEC 에서 td: 조각만 처리

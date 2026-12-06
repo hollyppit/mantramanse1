@@ -21,7 +21,7 @@ const CONTEXT = ['핵심 선택', '일상 반응', '강점과 부담', '반복�
 const CTX_RE = new RegExp('(?:^|[.!?]\\s)(?:' + CONTEXT.join('|') + ')(?:에서는|의 조건이 맞을 때|에서 부담이 커지면|에 쓰는 힘을 강화하려면|에서 .{2,30}을 어떻게 쓸까요)');
 const NOSTOP = /(?:습니다|입니다|니다|해요|어요|아요|예요|에요|이에요|워요|돼요|네요|세요)\s+(?=[가-힣A-Za-z0-9])/;
 const ent = s => s.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
-const strip = s => ent(s.replace(/<(script|style)[\s\S]*?<\/\1>/g, ' ').replace(/<button[^>]*class="tn"[^>]*>[\s\S]*?<\/button>/g, '').replace(/<span class="tip"[^>]*>[\s\S]*?<\/span>/g, '').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+const strip = s => ent(s.replace(/<(script|style)[\s\S]*?<\/\1>/g, ' ').replace(/<button[^>]*class="tn"[^>]*>[\s\S]*?<\/button>/g, '').replace(/<span class="tip"[^>]*>[\s\S]*?<\/span>/g, '').replace(/<span class="(?:rk-k|rk-k2|rk-lk|hb-lk|dp-why-k)"[^>]*>[^<]*<\/span>/g, '').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
 // 틀 머리말: 첫 두 낱말(조사 뗌). '강점과 부담에서는…'·'강점과 부담의 조건이…'처럼 장 이름을 끼운 문장은 같은 머리말을 갖는다.
 // '해볼 일 · …' 같은 목록 머리표와 네 낱말 미만의 짧은 줄은 세지 않는다.
 const JOSA = /(에서는|에서도|에서|으로는|으로|에게는|에게|에는|의|에|은|는|이|가|을|를|과|와|도|만|로)$/;

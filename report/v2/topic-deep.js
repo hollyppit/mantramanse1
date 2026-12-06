@@ -102,12 +102,20 @@
   function income(H) {
     var wc = wcOf(H); if (!wc || !wc.s1 || !wc.s1.rows) return null;
     var rows = wc.s1.rows.slice().sort(function (a, b) { return b.score - a.score; });
-    var body = rows.map(function (r, n) {
-      return '<section class="dp-embed dp dp-job"><small class="dp-rank">' + (n + 1) + '순위</small><h4>' + esc(r.name) + (r.qualified ? '' : ' <span class="td-mut">(조건 일부 미충족)</span>') + '</h4>' + bar('', r.score, { cls: 'dp-slim', text: r.score + '점', color: n < 2 ? '#D5B97F' : '' }) +
-        (r.evidence && r.evidence.length ? '<ul class="dp-ul">' + r.evidence.slice(0, 3).map(function (e) { return '<li>' + esc(e) + '</li>'; }).join('') + '</ul>' : '') + '</section>';
-    }).join('');
-    return box('나에게 맞는 돈 버는 방식 순위', who(H) + ' 원국의 십성 힘과 구조(식신생재·살인상생 등)를 겹쳐 수익 유형 ' + rows.length + '가지를 점수로 비교했어요.', body);
+    // 2026-12-06 읽기 쉽게: 한눈 순위판 → 3위까지 카드(쉬운 뜻 + 명리 근거는 접기) → 나머지 접기
+    var body = rkBoard(rows.map(function (r) { return { name: r.name, score: r.score, note: r.qualified ? '' : '조건 일부 부족' }; })) +
+      rkCards(rows, 3, function (r, n) {
+        return rkCard(n, r.name, r.score + '점', '<p class="rk-d">' + esc(INC_PLAIN[r.id] || '') + (r.qualified ? '' : ' 다만 이 방식에 필요한 조건 중 일부가 사주에 약하게 들어 있어요.') + '</p>' +
+          (r.evidence && r.evidence.length ? '<details class="rk-basis"><summary>명리 근거 보기</summary><ul class="dp-ul">' + r.evidence.slice(0, 3).map(function (e) { return '<li>' + esc(e) + '</li>'; }).join('') + '</ul></details>' : ''));
+      });
+    return box('나에게 맞는 돈 버는 방식 순위', who(H) + ' 사주에 많은 기운과 그 기운들이 서로 돕는 모양을 겹쳐 보고, 돈 버는 방식 ' + rows.length + '가지를 점수로 견줬어요. 점수가 높을수록 힘이 덜 들고 오래 가는 방식이에요.', body);
   }
+  // 순위 공용 모양(reading-feature.css .rk-*): 한눈 순위판·카드·접기
+  var INC_PLAIN = { tech: '기술이나 전문 지식 하나를 깊게 파서 그 값을 받는 방식이에요.', edu: '아는 것을 정리해 가르치고 전해서 버는 방식이에요.', prod: '직접 만들고 표현한 결과물로 버는 방식이에요.', org: '조직 안에서 자리와 책임을 맡아 버는 방식이에요.', net: '사람을 잇고 함께 일하면서 버는 방식이에요.', biz: '사고팔고 굴리면서 직접 장사·사업으로 버는 방식이에요.' };
+  function rkBoard(items) { return '<ol class="rk-board">' + items.map(function (x, n) { return '<li class="rk-row' + (n === 0 ? ' is-top' : '') + (x.score == null ? ' no-s' : '') + '"><b class="rk-n">' + (n + 1) + '</b><span class="rk-name">' + esc(x.name) + (x.note ? ' <small>' + esc(x.note) + '</small>' : '') + '</span>' + (x.score == null ? '' : '<span class="rk-bar" aria-hidden="true"><i style="width:' + Math.round(clamp(x.score, 4, 100)) + '%"></i></span><b class="rk-s">' + Math.round(x.score) + '<small>점</small></b>') + '</li>'; }).join('') + '</ol>'; }
+  function rkCard(n, name, score, inner) { return '<section class="dp-embed dp rk-card' + (n === 0 ? ' is-top' : '') + ' dp-job"><div class="rk-head"><small class="dp-rank rk-badge">' + (n + 1) + '위</small><h4>' + esc(name) + '</h4>' + (score ? '<span class="rk-score"><b>' + esc(score) + '</b></span>' : '') + '</div>' + inner + '</section>'; }
+  function rkCards(rows, open, fn) { var out = rows.slice(0, open).map(fn).join(''); if (rows.length > open) out += '<details class="rk-more"><summary>' + (open + 1) + '위부터 ' + rows.length + '위까지 더 보기</summary>' + rows.slice(open).map(function (r, k) { return fn(r, open + k); }).join('') + '</details>'; return out; }
+  function rkLine(k, t) { return t ? '<p class="rk-line"><span class="rk-k2">' + esc(k) + '</span>' + esc(t) + '</p>' : ''; }
   // 직업 = 특기 × 쓰는 방식(/job-weapon.js — 만세력 특기·적성 SECTION 03·커리어 주특기 블록과 같은 판정). 주특기가 없거나 미확정이면 null
   function jwOf(H, n) { var J = root.MantraJobWeapon; if (!J || !H.M || !H.ch) return null; var k = '__jw' + (n || 6); if (H[k] !== undefined) return H[k]; var r = null; try { r = J.judge(H.M, H.ch, { n: n || 6 }); } catch (e) { r = null; } H[k] = r && r.ok && r.jobs.length ? r : null; return H[k]; }
   function jwLead(jw) { return '타고난 특기 ' + jw.weapon.elK + '(' + jw.weapon.title + ')' + (/[목금]/.test(jw.weapon.elK) ? '을' : '를') + ' ① ' + jw.pick[0].name + (jw.pick[1] ? ' ② ' + jw.pick[1].name : '') + ' 방식으로 쓰는 직업을 골랐어요.' + (jw.leadPlain ? ' ' + jw.leadPlain : '') + jw.pick.filter(function (p) { return p.condPlain; }).map(function (p) { return ' ' + p.name + ': ' + p.condPlain + '.'; }).join(''); }
@@ -119,16 +127,18 @@
   function jobs(H, n) {
     var jw = jwOf(H, n || 10);
     if (jw) { var BR0 = { license: '자격·면허 필요', experience: '경력·포트폴리오 필요', open: '자유 진입' };
-      var bodyJ = jw.jobs.map(function (x) { var j = x.job, why = [x.why + '이에요.', j.how ? '하는 일: ' + j.how : '', j.income ? '버는 구조: ' + j.income : '', j.caution ? '조심할 점: ' + j.caution : ''].filter(Boolean);
-        return '<section class="dp-embed dp dp-job"><small class="dp-rank">' + x.rank + '순위</small><h4>' + esc(j.name) + '</h4><p class="td-mut">' + esc([jw.weapon.elK + ' 특기 × ' + x.way.name, BR0[j.barrier] || ''].filter(Boolean).join(' · ')) + '</p><ul class="dp-ul">' + why.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>' + (j.path ? '<p class="td-mut">진입 경로: ' + esc(j.path) + '</p>' : '') + '</section>'; }).join('');
+      // 2026-12-06 읽기 쉽게: 한눈 순위판(직업 이름·쓰는 방식) → 3위까지 카드(하는 일·버는 구조·조심할 점 이름표) → 나머지 접기
+      var bodyJ = rkBoard(jw.jobs.map(function (x) { return { name: x.job.name, score: null, note: x.way.name }; })) + rkCards(jw.jobs, 3, function (x, n) { var j = x.job;
+        return rkCard(n, j.name, '', '<p class="td-mut">' + esc([jw.weapon.elK + ' 특기 × ' + x.way.name, BR0[j.barrier] || ''].filter(Boolean).join(' · ')) + '</p>' + rkLine('하는 일', j.how) + rkLine('버는 구조', j.income) + rkLine('조심할 점', j.caution) + rkLine('진입 경로', j.path) + (x.why ? '<details class="rk-basis"><summary>명리 근거 보기</summary><p>' + esc(x.why + '이에요.') + '</p></details>' : '')); });
       return box('나에게 맞는 직업 TOP ' + jw.jobs.length, jwLead(jw), bodyJ + (jw.costly.length ? '<p class="td-mut">' + esc(jw.costly.map(function (x) { return x.name; }).join(', ') + ' 쪽은 특기는 통하지만 대가가 커서 순위에서 내렸어요.') + '</p>' : '') + '<p class="td-foot">명리상 맞는 구조와 실제 진입 가능성은 별개입니다. 자격 요건은 시행 기관에서 최신 정보를 확인하세요.</p>'); }
     var wc = wcOf(H); if (!wc || !wc.s3 || !wc.s3.jobs || !wc.s3.jobs.length) return null;
     var list = wc.s3.jobs.slice(0, n || 10), BR = { license: '자격·면허 필요', experience: '경력·포트폴리오 필요', open: '자유 진입' };
-    var body = list.map(function (j, i) {
-      var fit = j._fit && j._fit.total, why = [j.link && j.link.text, j.how ? '하는 일: ' + j.how : '', j.income ? '버는 구조: ' + j.income : '', j.caution ? '조심할 점: ' + j.caution : ''].filter(Boolean);
-      return '<section class="dp-embed dp dp-job"><small class="dp-rank">' + (i + 1) + '순위</small><h4>' + esc(j.name) + '</h4><p class="td-mut">' + esc([j.typeName, j.barrierLabel || BR[j.barrier] || '', (j.cats || []).map(function (c) { return c.name; }).slice(0, 2).join('·')].filter(Boolean).join(' · ')) + '</p>' + (fit != null ? bar('', fit, { cls: 'dp-slim', text: Math.round(fit) + '점', color: i < 3 ? '#D5B97F' : '' }) : '') +
-        (why.length ? '<ul class="dp-ul">' + why.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>' : '') + (j.path ? '<p class="td-mut">진입 경로: ' + esc(j.path) + '</p>' : '') + '</section>';
-    }).join('');
+    var fitOf = function (j) { return j._fit && j._fit.total != null ? j._fit.total : null; };
+    var body = rkBoard(list.map(function (j) { return { name: j.name, score: fitOf(j), note: j.typeName || '' }; })) + rkCards(list, 3, function (j, i) {
+      var fit = fitOf(j);
+      return rkCard(i, j.name, fit != null ? Math.round(fit) + '점' : '', '<p class="td-mut">' + esc([j.typeName, j.barrierLabel || BR[j.barrier] || '', (j.cats || []).map(function (c) { return c.name; }).slice(0, 2).join('·')].filter(Boolean).join(' · ')) + '</p>' +
+        (j.link && j.link.text ? '<p class="rk-d">' + esc(j.link.text) + '</p>' : '') + rkLine('하는 일', j.how) + rkLine('버는 구조', j.income) + rkLine('조심할 점', j.caution) + rkLine('진입 경로', j.path));
+    });
     return box('나에게 맞는 직업 TOP ' + list.length, '만세력 ‘직업·돈 버는 방식’과 같은 계산이에요. 수익 방식과 업무 환경을 함께 놓고 직업 DB에서 골랐어요.', body + '<p class="td-foot">명리상 맞는 구조와 실제 진입 가능성은 별개입니다. 자격 요건은 시행 기관에서 최신 정보를 확인하세요.</p>');
   }
   function env(H) {
