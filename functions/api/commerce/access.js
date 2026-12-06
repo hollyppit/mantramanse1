@@ -6,7 +6,7 @@
 import { json, isAdmin } from '../../_lib.js';
 import { naverReady } from '../../_naver-login.js';
 import { googleReady } from '../../_google-login.js';
-import { sajuKey, memberOf, worldAccess, freeChapters, ownedWorlds, loadProducts, productWorlds, payReady, payProvider, buyerFields } from '../../_commerce.js';
+import { sajuKey, memberOf, worldAccess, freeChapters, ownedWorlds, loadProducts, productWorlds, payReady, payProvider, buyerFields, cleanBirth, sbRest } from '../../_commerce.js';
 import { touchLater } from '../../_activity.js';
 
 // 결제창 키(공개 값만). 채널이 둘 이상이면 손님이 결제 방법을 고를 수 있게 channels 를 여러 개 준다:
@@ -36,6 +36,9 @@ export async function onRequestPost(ctx) {
   if (member) { const tl = touchLater(ctx, env, member.id, 'report'); if (tl) await tl; }   // 이용 기록(날짜·영역만, 7단계 지표). 실패해도 화면은 그대로
   let owned = [];
   if (member && key) { try { owned = await ownedWorlds(env, member.id, key); } catch { owned = []; } }
+  // 2026-12-07 사용자 "구매를 했으면 그 계정 안에서 열 수 있어야": 산 사주를 이 기기에서 열면 계정 저장본이 없을 때만 채운다(이미 있으면 그대로)
+  const birth = member && key && owned.length ? cleanBirth(body && body.birth) : null;
+  if (birth) { const lb = typeof body.label === 'string' ? body.label.trim().slice(0, 30) || null : null; const save = sbRest(env, 'member_sajus?on_conflict=user_id,saju_key', { method: 'POST', headers: { prefer: 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify([{ user_id: member.id, saju_key: key, label: lb, birth }]) }).catch(() => null); if (typeof ctx.waitUntil === 'function') ctx.waitUntil(save); else await save; }
   const worlds = {};
   for (const [id, a] of Object.entries(access)) {
     if (!a.enabled) continue;

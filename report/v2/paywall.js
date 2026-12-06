@@ -69,7 +69,7 @@
   // 로그인한 회원에게 카카오톡 알림 번호를 한 번 묻는다(notify-ask.js, 2026-12-03). 관리자 보기에서는 묻지 않는다
   function askNotify(t) { if (t && !adminPw() && root.MtNotifyAsk) setTimeout(function () { root.MtNotifyAsk.maybe(t); }, 1200); }
   function fetchOnce() {
-    return fetch('/api/commerce/access', { method: 'POST', headers: Object.assign({ 'content-type': 'application/json' }, headers()), body: JSON.stringify({ sd: safeSd(P.sd) }) })
+    return fetch('/api/commerce/access', { method: 'POST', headers: Object.assign({ 'content-type': 'application/json' }, headers()), body: JSON.stringify({ sd: safeSd(P.sd), birth: P.token ? (function () { try { var v = P.resume && P.resume(); return v && v.inp || null; } catch (e) { return null; } })() : null, label: P.token ? (function () { try { var v = P.resume && P.resume(); return v && v.name || null; } catch (e) { return null; } })() : null }) })
       .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
   }
   // 잠금 정보가 한 번 실패하면 예전에는 끝까지 비어 있어(아무것도 잠그지 않음) 서버가 잠근 장이 '불러오는 중'에 멈췄다. 두 번 더 묻는다
@@ -153,7 +153,7 @@
       (canLogin ? '<div class="pw-login">' + loginBtn('kakao') + loginBtn('google') + (d.configured.naver ? loginBtn('naver') : '<button type="button" class="pw-btn" disabled title="준비 중">네이버(준비 중)</button>') + '</div>' +
         (lastLogin() ? '<p class="pw-fine">구매한 계정과 <b>같은 방법</b>으로 로그인해야 구매한 주제가 열려요. 이 기기에서는 지난번에 <b>' + LN[lastLogin()] + '</b>로 로그인했어요.</p>' : '') : '<p class="pw-note">로그인을 준비하고 있습니다.</p>') + fine;
     else body = list(true) + (d.keys && d.keys.portone && d.keys.portone.testChannel ? '<p class="pw-hint">🧪 ' + (d.admin ? '관리자 시험 결제' : '결제 시험 운영 중') + ': <b>' + esc(d.keys.portone.testChannel) + ' 테스트 채널</b>로 결제돼요. 실제로 청구되지 않고 매입 전에 자동 취소돼요.</p>' : '') + fine +
-      '<label class="pw-save"><input type="checkbox" id="pw-save"> <span>이 사주의 출생 정보(생년월일·시각·성별)를 내 계정에 저장해 <b>다른 기기에서도 바로 열기</b> <small>(선택 · 내 구매 내역에서 언제든 삭제)</small></span></label>' +
+      '<p class="pw-save">구매한 사주의 출생 정보(생년월일·시각·성별)는 내 계정에 저장돼 <b>마이페이지·다른 기기에서도 바로 열려요</b> <small>(구매 내역에서 언제든 삭제)</small></p>' +
       '<p class="pw-buyer">' + (LN[lastLogin()] ? '<b>' + LN[lastLogin()] + ' 계정</b>' : '<b>지금 로그인한 계정</b>') + '(' + esc(d.member.email || '') + ')으로 구매됩니다.</p><div id="pw-hint"></div>' +
       '<p class="pw-fine"><a href="/report/my/" target="_blank" rel="noopener">내 구매 내역</a> · <button type="button" class="pw-link" data-pw-logout>로그아웃</button></p>';
     var el = document.createElement('div'); el.id = 'pw-sheet'; el.className = 'pw-sheet'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', '구매 안내');
@@ -263,7 +263,7 @@
     if (btn) { btn.disabled = true; btn.textContent = '결제 준비 중…'; }
     var d = P.info; track('purchase_start', { product: productId });
     var pay = null;
-    return (d && d.keys && d.keys.provider === 'portone' ? askPay(payChannels()).then(function (x) { pay = x; }) : Promise.resolve()).then(function () { return fetch('/api/commerce/order', { method: 'POST', headers: Object.assign({ 'content-type': 'application/json' }, headers()), body: JSON.stringify({ productId: productId, sd: safeSd(P.sd), label: who || null, birth: (function () { try { var box = document.getElementById('pw-save'); if (!box || !box.checked) return null; var v = P.resume && P.resume(); return v && v.inp || null; } catch (e) { return null; } })() }) }); })
+    return (d && d.keys && d.keys.provider === 'portone' ? askPay(payChannels()).then(function (x) { pay = x; }) : Promise.resolve()).then(function () { return fetch('/api/commerce/order', { method: 'POST', headers: Object.assign({ 'content-type': 'application/json' }, headers()), body: JSON.stringify({ productId: productId, sd: safeSd(P.sd), label: who || null, birth: (function () { try { var v = P.resume && P.resume(); return v && v.inp || null; } catch (e) { return null; } })() }) }); })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'order'); return j; }); })
       .then(function (o) {
         if (o.provider === 'portone' || (!o.provider && d.keys.provider === 'portone')) return payPortone(o, pay);

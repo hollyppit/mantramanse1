@@ -238,7 +238,8 @@
       ? '<div class="me-list">' + whos.map(function (w) {
         /* 2026-12-07 사용자 요청 "구매한 주제는 마이페이지에서 바로 열 수 있게": 계정에 저장된 그 사주(출생 입력)가 있으면 주제 칩이 바로 열기 버튼 */
         var j = -1; saved.forEach(function (x, k) { if (j < 0 && (x.label || '이름 없는 사주') === w) j = k; });
-        return '<div class="me-row"><div><b>' + esc(w) + '</b><div class="me-chips">' + Object.keys(bySaju[w]).map(function (x) { var ok = j >= 0 && (!saved[j].worlds || saved[j].worlds.indexOf(x) >= 0); return ok ? '<button type="button" class="me-chip-go" data-open="' + j + '" data-world="' + esc(x) + '" data-track="mypage_click" data-p="open_world">' + esc(nm(x)) + ' 바로 열기 ›</button>' : '<span>' + esc(nm(x)) + '</span>'; }).join('') + '</div></div></div>'; }).join('') + '</div><p class="me-note">주제를 누르면 그 사주로 바로 열려요. 버튼이 없는 주제는 같은 계정으로 로그인하고 <b>그 사주</b>로 열면 잠금 없이 보입니다.</p>'
+        var here = j < 0 && s && P.name && (P.name() || '이름 없는 사주') === w;   // 계정 저장(결제 때 선택)을 안 했어도 이 기기의 내 사주가 같은 이름이면 그 사주로 연다
+        return '<div class="me-row"><div><b>' + esc(w) + '</b><div class="me-chips">' + Object.keys(bySaju[w]).map(function (x) { var ok = here || (j >= 0 && (!saved[j].worlds || saved[j].worlds.indexOf(x) >= 0)); return ok ? '<button type="button" class="me-chip-go" data-open="' + (here ? 'here' : j) + '" data-world="' + esc(x) + '" data-track="mypage_click" data-p="open_world">' + esc(nm(x)) + ' 바로 열기 ›</button>' : '<span>' + esc(nm(x)) + '</span>'; }).join('') + '</div></div></div>'; }).join('') + '</div><p class="me-note">주제를 누르면 그 사주로 바로 열려요. 버튼이 없는 주제는 같은 계정으로 로그인하고 <b>그 사주</b>로 열면 잠금 없이 보입니다.</p>'
       : '<p class="me-muted">아직 구매한 주제가 없습니다. 각 주제의 첫 장은 무료로 읽어 볼 수 있어요.</p><div class="me-acts"><a class="btn ghost sm" href="#/timeline?z=themes" data-track="mypage_click" data-p="themes">주제별 풀이 둘러보기</a></div>') + '</section>';
     // 계정에 저장한 사주: 출생정보 입력 없이 바로 읽기
     if (saved.length) h += '<section class="me-card"><h2>계정에 저장한 사주</h2><div class="me-list">' + saved.map(function (x, i) {
@@ -341,6 +342,7 @@
       var b = e.target.closest('[data-login],[data-me],[data-open]'); if (!b) return;
       if (b.hasAttribute('data-login')) { A.login(b.getAttribute('data-login')); return; }
       if (b.hasAttribute('data-open')) {
+        if (b.getAttribute('data-open') === 'here') { var wh = b.getAttribute('data-world'); H.toV2({ world: wh, next: 'me' }); return; }
         var mine = scr.querySelector('.me') && el.__mine, x = mine && mine.sajus && mine.sajus[+b.getAttribute('data-open')]; if (!x || !x.birth) return;
         // 무빙툰 화면이 시작할 때 읽는 이어 읽기 값(report/v2/viewer.js handoff) — /report/my/ 의 '이 사주로 바로 읽기'와 같다
         try { sessionStorage.setItem('mt_v2_input', JSON.stringify({ inp: x.birth, name: x.label || '', interest: '', resumeChapter: null })); } catch (er) { H.toast('이 브라우저에서는 바로 열 수 없어요.'); return; }
