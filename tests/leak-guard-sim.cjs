@@ -7,7 +7,7 @@ new vm.Script(src);   // 문법
 // 1) 유료 풀이·신년운세 두 화면에 붙어 있다
 for (const f of ['report/v2/index.html', 'report/newyear/index.html']) assert.match(fs.readFileSync(path.join(root, f), 'utf8'), /<script src="\/report\/leak-guard\.js\?v=[\w-]+" defer><\/script>/, f);
 // 2) 막는 것: 오른쪽 클릭·선택·끌기·복사·인쇄·저장 단축키·PrintScreen·앱 전환 흐림·워터마크
-for (const s of ["'contextmenu'", "'selectstart'", "'dragstart'", "'copy', 'cut'", "'printscreen'", "'beforeprint'", "'visibilitychange'", '-webkit-touch-callout:none', '@media print', 'mtGuardMark']) assert.ok(src.includes(s), s);
+for (const s of ["'contextmenu'", "'selectstart'", "'dragstart'", "'copy', 'cut'", "'printscreen'", "'beforeprint'", "'visibilitychange'", '-webkit-touch-callout:none', '@media print', 'mtGuardMark', 'function storedEmail()', '-auth-token$/']) assert.ok(src.includes(s), s);
 // 3) 입력 칸은 그대로, 관리자 보기는 끔
 assert.ok(src.includes('if (inField(e.target)) return;') && src.includes("getItem('mt_pw')") && src.includes('preview=1'));
 // 4) 실행: 관리자 아닌 문서에서 오른쪽 클릭이 막히고, 입력 칸에서는 막히지 않는다

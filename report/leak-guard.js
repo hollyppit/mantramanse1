@@ -68,10 +68,22 @@
     if (at < 1) return email ? email.slice(0, 2) + '***' : '';
     var id = email.slice(0, at); return id.slice(0, Math.min(3, Math.max(1, id.length - 2))) + '***' + email.slice(at);
   }
+  function storedEmail() {   // Supabase 로그인 기록(sb-…-auth-token)의 user.email — 기기 밖으로 보내지 않고 화면 워터마크에만 쓴다
+    try {
+      var ls = root.localStorage;
+      for (var i = 0; i < ls.length; i++) {
+        var k = ls.key(i); if (!/^sb-.+-auth-token$/.test(k)) continue;
+        var v = JSON.parse(ls.getItem(k) || 'null'), u = v && (v.user || (v.currentSession && v.currentSession.user));
+        if (u && u.email) return u.email;
+      }
+    } catch (e) { }
+    return '';
+  }
   function today() { var d = new Date(); return d.getFullYear() + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '.' + ('0' + d.getDate()).slice(-2); }
   var lastMark = '';
   function paintMark() {
     var who = ''; try { var P = (root.ReportV2 && root.ReportV2.Paywall) || null, i = P && P.info && P.info(); who = i && i.member ? mask(i.member.email) : ''; } catch (e) { who = ''; }
+    if (!who) who = mask(storedEmail());   // 구매 정보를 아직 안 받은 화면(신년운세 입력 등): 이 기기의 로그인 기록에서 읽는다(2026-12-07 사용자 "신년운세에도 이메일 넣어 줘")
     var line = (who ? who + ' · ' : '') + '만트라 포춘 · 개인 열람용 · ' + today();
     if (line === lastMark || !doc.body) return; lastMark = line;
     var m = doc.getElementById('mtGuardMark');
