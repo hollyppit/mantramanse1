@@ -119,7 +119,8 @@ const A = { 'x-member-token': 'tok-a' }, B = { 'x-member-token': 'tok-b' }, C = 
   ent.push({ user_id: USERS['tok-a'].id, saju_key: 'compat-pass', world: 'cp10', order_id: 'mtpassold', granted_at: new Date(Date.UTC(2025, 8, 1)).toISOString() });
   ent.push({ user_id: USERS['tok-a'].id, saju_key: 'compat-pass', world: 'cp10', order_id: 'mtpassrev', revoked_at: '2026-11-02', granted_at: new Date(Date.UTC(2026, 10, 1)).toISOString() });
   r = await call({ a: 'status', me: meIn }, A); ok(r.d.quota.left === 10 && r.d.quota.limit === 13 && r.d.quota.passes === 1, '이용권 1장이 10회로 더해지지 않음 ' + JSON.stringify(r.d.quota));
-  r = await run(A); ok(r.s === 200 && r.d.quota.left === 9 && r.d.quota.usedPass === true, '이용권 횟수 사용 오류 ' + JSON.stringify(r.d.quota));
+  r = await run(A); ok(r.s === 200 && r.d.quota.left === 9 && r.d.quota.usedPass === true && !('passId' in r.d.quota), '이용권 횟수 사용 오류(주문번호는 응답에 싣지 않음) ' + JSON.stringify(r.d.quota));
+  ok(kvRows.has('rl:love-compat:pass:mtpass1') && !kvRows.has('rl:love-compat:pass:mtpass2'), '이용권 회차가 그 주문 키에 적혀야 함');
   ent.push({ user_id: USERS['tok-a'].id, saju_key: 'compat-pass', world: 'cp10', order_id: 'mtpass2', granted_at: new Date(Date.UTC(2026, 10, 15)).toISOString() });
   r = await call({ a: 'status', me: meIn }, A); ok(r.d.quota.left === 19 && r.d.quota.passes === 2, '이용권 2장 합산 오류 ' + JSON.stringify(r.d.quota));
   ok([...kvRows.keys()].every(k => k.startsWith('rl:love-compat:') && !/1999|최예원|백진우/.test(k)) && [...kvRows.values()].every(v => v.expires_at), '횟수 키에 개인정보가 들어가거나 만료가 없음');

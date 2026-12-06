@@ -3,6 +3,7 @@
 //     · compat-day.js(일주 적합도, 관리자 스위치 dayCompat 를 따른다) · amhap.js(MantraAmhap.compat, 숨은 인연 — 암합). 새 산식 없음.
 //   · 보유 확인은 결제 공용 모듈(_commerce.js chapterGate: 인연운 세계 w3 구매 권한 · 받은 날부터 12개월)을 그대로 쓴다.
 //   · 횟수(2026-12-06 바뀜): 사용자당 기본 BASE 회(평생, 날마다 다시 차지 않음) + 궁합 이용권 1장당 PASS_SIZE 회(받은 날부터 12개월).
+//     기본 횟수를 먼저 쓰고, 이용권은 산 순서대로 쓴다. 이용권 회차는 주문마다 따로 센다(아래 '횟수 장부').
 //     이용권은 결제 상품 cp10(_commerce.js, 크레딧 충전이 아닌 회차 이용권). 회원은 회원 id, 비회원(인연운이 무료 세계일 때)은 기기 ID(없으면 IP) 해시로 센다.
 //     같은 IP 하루 IP_LIMIT 회는 남용 방지용. 결과를 실제로 내줬을 때만 줄어든다(실패·잠금은 차감 없음). 관리자·운영 모니터는 세지 않는다.
 //   · 생년월일·이름은 서버에 저장하지 않는다(KV 에는 해시 키와 횟수만, 이틀 뒤 자동 삭제).
@@ -104,17 +105,43 @@ export async function quotaKeys(ctx, now = Date.now()) {
   return { user: 'rl:love-compat:life:u:' + who, ip: 'rl:love-compat:' + day + ':ip:' + ip };   // 사용자 횟수는 평생 누적(날짜 없음), IP 남용 방지는 하루
 }
 const rd = async (kv, k) => { const v = await kv.get(k); return +v || 0; };
-// ctx.passes: 유효한 이용권 장수(api 에서 결제 DB 로 센다). 총 횟수 = 기본 + 이용권 × 10
-const totalOf = ctx => BASE + PASS_SIZE * Math.max(0, +(ctx && ctx.passes) || 0);
-const view = (ctx, used) => ({ left: Math.max(0, totalOf(ctx) - used), limit: totalOf(ctx), base: BASE, passes: Math.max(0, +(ctx && ctx.passes) || 0), passSize: PASS_SIZE, used });
-export async function quotaLeft(kv, ctx, now) { const k = await quotaKeys(ctx, now); return view(ctx, await rd(kv, k.user)); }
+// 횟수 장부(2026-12-07 바뀜): 기본 횟수와 이용권 횟수를 따로 센다.
+//   · 기본: 사용자 키(k.user)에 쓴 횟수(BASE 까지). 2026-12-06~07 판은 이 키에 이용권 회차까지 더해 적었으므로 BASE 를 넘는 몫은
+//     옛 이용권 사용분으로 보고 가장 먼저 산 유효 이용권부터 채운다(새로 적지는 않음).
+//   · 이용권: 주문마다 키(rl:love-compat:pass:<주문번호>)에 그 이용권으로 본 횟수. 이용권은 기본 횟수를 다 쓴 뒤, 산 순서대로 쓴다.
+//   · 12개월이 지난(또는 환불된) 이용권은 ctx.passIds 에서 빠지므로 그 이용권의 남은 횟수만 사라지고, 다른 이용권에는 영향이 없다.
+// ctx.passIds: 유효한 이용권 주문번호(산 순서). api 에서 결제 DB 로 읽는다. ctx.passes(장수)만 주어지면 이름 없는 장으로 센다.
+const passIdsOf = ctx => Array.isArray(ctx && ctx.passIds) ? ctx.passIds : Array.from({ length: Math.max(0, +(ctx && ctx.passes) || 0) }, (_, i) => 'n' + i);
+const passKey = id => 'rl:love-compat:pass:' + String(id).replace(/[^\w-]/g, '').slice(0, 64);
+async function ledger(kv, ctx, k) {
+  const life = await rd(kv, k.user), ids = passIdsOf(ctx);
+  let legacy = Math.max(0, life - BASE);
+  const passes = [];
+  for (const id of ids) {
+    const own = await rd(kv, passKey(id)), share = Math.min(Math.max(0, PASS_SIZE - own), legacy); legacy -= share;
+    passes.push({ id, own, share, left: Math.max(0, PASS_SIZE - own - share) });
+  }
+  const baseLeft = Math.max(0, BASE - life);
+  return { life, baseLeft, passes, left: baseLeft + passes.reduce((s, p) => s + p.left, 0), limit: BASE + PASS_SIZE * ids.length };
+}
+const view = L => ({ left: L.left, limit: L.limit, base: BASE, passes: L.passes.length, passSize: PASS_SIZE, used: L.limit - L.left });
+export async function quotaLeft(kv, ctx, now) { const k = await quotaKeys(ctx, now); return view(await ledger(kv, ctx, k)); }
 export async function quotaCheck(kv, ctx, now) {
-  const k = await quotaKeys(ctx, now), used = await rd(kv, k.user), ipN = await rd(kv, k.ip);
-  if (used >= totalOf(ctx)) return { ok: false, error: 'quota-out', ...view(ctx, used) };
-  if (!ctx.memberId && ipN >= IP_LIMIT) return { ok: false, error: 'ip-limit', ...view(ctx, used) };
-  return { ok: true, k, used, ipN, ctx };
+  const k = await quotaKeys(ctx, now), L = await ledger(kv, ctx, k), ipN = await rd(kv, k.ip);
+  if (L.left <= 0) return { ok: false, error: 'quota-out', ...view(L) };
+  if (!ctx.memberId && ipN >= IP_LIMIT) return { ok: false, error: 'ip-limit', ...view(L) };
+  return { ok: true, k, L, ipN, ctx };
 }
 export async function quotaCommit(kv, slot) {
-  await kv.put(slot.k.user, String(slot.used + 1), LIFE_TTL); await kv.put(slot.k.ip, String(slot.ipN + 1), TTL);
-  return { ...view(slot.ctx, slot.used + 1), usedPass: slot.used + 1 > BASE };
+  const L = slot.L; let passId = null;
+  // 옛 판 기록(사용자 키에 BASE 를 넘게 적힌 몫)은 처음 쓸 때 그 이용권 키로 옮겨 적는다: 그 이용권이 만료돼도 다음 이용권에 넘어가지 않게
+  if (L.life > BASE) {
+    for (const p of L.passes) if (p.share > 0) { p.own += p.share; p.share = 0; await kv.put(passKey(p.id), String(p.own), LIFE_TTL); }
+    L.life = BASE; await kv.put(slot.k.user, String(BASE), LIFE_TTL);
+  }
+  if (L.baseLeft > 0) { await kv.put(slot.k.user, String(L.life + 1), LIFE_TTL); L.baseLeft--; }
+  else { const p = L.passes.find(x => x.left > 0); if (p) { await kv.put(passKey(p.id), String(p.own + 1), LIFE_TTL); p.own++; p.left--; passId = p.id; } }
+  await kv.put(slot.k.ip, String(slot.ipN + 1), TTL);
+  L.left = Math.max(0, L.left - 1);
+  return { ...view(L), usedPass: !!passId, passId };
 }

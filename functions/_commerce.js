@@ -36,12 +36,13 @@ export const DEFAULT_PRODUCTS = [
 export const PASS_KEY = 'compat-pass';   // 이용권 구매 권한의 saju_key 자리(사주와 무관)
 export const PASS_WORLD = 'cp10';
 export const isPassProduct = p => !!p && p.kind === 'pass';
-// 유효한(회수 안 됨·12개월 안) 궁합 이용권 장수
-export async function passCount(env, userId, now = Date.now()) {
-  if (!userId || !supabaseReady(env)) return 0;
-  const rows = await sbRest(env, `commerce_entitlements?select=order_id&user_id=eq.${encodeURIComponent(userId)}&saju_key=eq.${PASS_KEY}&world=eq.${PASS_WORLD}&revoked_at=is.null&granted_at=gt.${encodeURIComponent(accessSince(now))}`);
-  return new Set((rows || []).map(r => r.order_id)).size;
+// 유효한(회수 안 됨·12개월 안) 궁합 이용권 주문번호, 산 순서대로(이용권은 이 순서로 쓴다)
+export async function passList(env, userId, now = Date.now()) {
+  if (!userId || !supabaseReady(env)) return [];
+  const rows = await sbRest(env, `commerce_entitlements?select=order_id,granted_at&user_id=eq.${encodeURIComponent(userId)}&saju_key=eq.${PASS_KEY}&world=eq.${PASS_WORLD}&revoked_at=is.null&granted_at=gt.${encodeURIComponent(accessSince(now))}&order=granted_at.asc`);
+  return [...new Set((rows || []).slice().sort((a, z) => String(a.granted_at || '').localeCompare(String(z.granted_at || ''))).map(r => r.order_id).filter(Boolean))];
 }
+export async function passCount(env, userId, now = Date.now()) { return (await passList(env, userId, now)).length; }
 export const ANNUAL_WORLD = y => 'tj' + y;
 export const isAnnualWorld = w => /^tj\d{4}$/.test(String(w || ''));
 const MAX_PRICE = 1000000;
@@ -189,6 +190,14 @@ export async function grantOrder(env, order, by) {
 export async function markViewed(env, userId, key, world) {
   try {
     await sbRest(env, `commerce_entitlements?user_id=eq.${encodeURIComponent(userId)}&saju_key=eq.${encodeURIComponent(key)}&world=eq.${encodeURIComponent(world)}&revoked_at=is.null&first_viewed_at=is.null`, { method: 'PATCH', headers: { prefer: 'return=minimal' }, body: JSON.stringify({ first_viewed_at: new Date().toISOString() }) });
+  } catch { }
+}
+// 궁합 이용권 사용 표시: 지금 횟수를 쓴 그 이용권(주문) 하나만 '사용함'으로 적는다
+//   (갖고 있는 이용권을 한꺼번에 적으면 아직 안 쓴 이용권까지 환불이 막힌다. 환불 기준: 결제 7일 이내·미사용)
+export async function markPassUsed(env, userId, orderId, now = Date.now()) {
+  try {
+    if (!userId || !/^mt\w{6,62}$/.test(String(orderId || '')) || !supabaseReady(env)) return;
+    await sbRest(env, `commerce_entitlements?user_id=eq.${encodeURIComponent(userId)}&saju_key=eq.${PASS_KEY}&world=eq.${PASS_WORLD}&order_id=eq.${orderId}&first_viewed_at=is.null`, { method: 'PATCH', headers: { prefer: 'return=minimal' }, body: JSON.stringify({ first_viewed_at: new Date(now).toISOString() }) });
   } catch { }
 }
 // 주문별 첫 열람 시각(주문의 구매 권한 중 가장 이른 열람). 묶음은 하나라도 열면 열람
