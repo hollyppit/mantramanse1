@@ -26,3 +26,5 @@ assert.ok(borrowed>0&&empty<=30,'빈 장 '+empty);console.log('PASS panel-borrow
   assert.ok(!RM.pick(pool, chapters[0], sd2, 3).some(m => m.planned), '배정표 밖 고르기는 planned 아님'); }
 // 배정표에 아직 없는 장(늦게 붙는 기운 흐름 장)은 배정표가 다른 장에 준 그림을 빼고 고른다
 assert.match(fs.readFileSync(path.join(root, 'report/v2/viewer.js'), 'utf8'), /R\.SealReader\.media\(panelPool\(\),c,S\.sd,planUsed\|\|undefined\)/);
+// 처음 그리는 문서(buildDoc)도 배정표를 따른다 — 다시 그리지 않는 장이 다른 장 그림을 들고 있지 않게
+{ const vw = fs.readFileSync(path.join(root, 'report/v2/viewer.js'), 'utf8'); assert.match(vw, /function docMedia\(c\)\{/); assert.match(vw, /c\.readingMedia=docMedia\(c\);h\+='<article class="chap"/); assert.ok(!/c\.readingMedia=R\.ReadingMedia\?R\.ReadingMedia\.pick\(panelPool\(\),c,S\.sd,3\):\[\];h\+=/.test(vw)); }
