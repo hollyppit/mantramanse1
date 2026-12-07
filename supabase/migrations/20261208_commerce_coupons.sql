@@ -67,3 +67,7 @@ begin
 end $$;
 revoke all on function public.coupon_reserve(text, uuid, text, integer) from public, anon, authenticated;
 grant execute on function public.coupon_reserve(text, uuid, text, integer) to service_role;
+
+-- 무료 쿠폰 주문(0원)을 받도록 금액 규칙 완화: 0원은 쿠폰 주문만(2026-12-08 운영 적용)
+alter table public.commerce_orders drop constraint if exists commerce_orders_amount_check;
+alter table public.commerce_orders add constraint commerce_orders_amount_check check (amount >= 0 and (amount > 0 or coupon_code is not null));
