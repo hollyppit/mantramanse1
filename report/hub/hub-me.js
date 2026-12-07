@@ -203,7 +203,8 @@
   }
   // 회원 탈퇴(마이페이지에서 바로): 접어 두고, '탈퇴'를 직접 입력해야 진행. 서버 POST /api/account/withdraw(처리 내용 functions/_account.js) — /report/my/ 와 같은 API
   function withdrawHtml(orders) {
-    var refundable = orders.some(function (o) { return o.status === 'paid' && !o.viewed_at && (Date.now() - Date.parse(o.paid_at || o.created_at)) / 86400000 <= 7; });
+    // 궁합 이용권은 서버가 계산한 refund_amount(7일 이내·남은 횟수만큼)로 본다(2026-12-07 부분 환불)
+    var refundable = orders.some(function (o) { return o.status === 'paid' && (Date.now() - Date.parse(o.paid_at || o.created_at)) / 86400000 <= 7 && (typeof o.refund_amount === 'number' ? o.refund_amount > 0 : !o.viewed_at); });
     return '<details class="me-wd"><summary>회원 탈퇴</summary>' +
       '<ul class="me-why"><li>로그인 정보(이메일·이름·소셜 계정 연결)와 계정에 저장한 사주가 <b>바로 삭제</b>됩니다.</li>' +
       '<li>구매한 주제는 <b>더 이상 열리지 않습니다.</b> 같은 계정으로 다시 가입해도 되살아나지 않습니다.</li>' +

@@ -132,13 +132,30 @@ export async function quotaCheck(kv, ctx, now) {
   if (!ctx.memberId && ipN >= IP_LIMIT) return { ok: false, error: 'ip-limit', ...view(L) };
   return { ok: true, k, L, ipN, ctx };
 }
+// 옛 판 기록(사용자 키에 BASE 를 넘게 적힌 몫)은 그 이용권 키로 옮겨 적는다: 그 이용권이 만료·환불돼도 다음 이용권에 넘어가지 않게
+async function settleLegacy(kv, k, L) {
+  if (L.life <= BASE) return;
+  for (const p of L.passes) if (p.share > 0) { p.own += p.share; p.share = 0; await kv.put(passKey(p.id), String(p.own), LIFE_TTL); }
+  L.life = BASE; await kv.put(k.user, String(BASE), LIFE_TTL);
+}
+// 이용권 남은 횟수 부분 환불(2026-12-07): 이용권(주문)마다 쓴 횟수. 읽기만 한다(구매 내역 화면)
+export async function passUsages(kv, ctx, now) {
+  const L = await ledger(kv, ctx, await quotaKeys(ctx, now)), out = {};
+  for (const p of L.passes) out[p.id] = { used: Math.min(PASS_SIZE, p.own + p.share), size: PASS_SIZE };
+  return out;
+}
+// 환불 직전: 옛 판 기록을 먼저 이용권 키로 옮겨 적고(환불로 이 장이 빠져도 기록이 다른 장으로 넘어가지 않게) 이 장의 쓴 횟수를 돌려준다
+export async function passUsageForRefund(kv, ctx, orderId, now) {
+  const k = await quotaKeys(ctx, now), L = await ledger(kv, ctx, k);
+  await settleLegacy(kv, k, L);
+  const p = L.passes.find(x => x.id === orderId);
+  return p ? { used: Math.min(PASS_SIZE, p.own), size: PASS_SIZE } : null;
+}
+// 이 장으로 쓴 횟수(이용권 키만). 환불하며 권한을 거둔 뒤 다시 읽어, 그 사이에 쓴 횟수까지 반영한다
+export async function passOwnUsed(kv, orderId) { return Math.min(PASS_SIZE, await rd(kv, passKey(orderId))); }
 export async function quotaCommit(kv, slot) {
   const L = slot.L; let passId = null;
-  // 옛 판 기록(사용자 키에 BASE 를 넘게 적힌 몫)은 처음 쓸 때 그 이용권 키로 옮겨 적는다: 그 이용권이 만료돼도 다음 이용권에 넘어가지 않게
-  if (L.life > BASE) {
-    for (const p of L.passes) if (p.share > 0) { p.own += p.share; p.share = 0; await kv.put(passKey(p.id), String(p.own), LIFE_TTL); }
-    L.life = BASE; await kv.put(slot.k.user, String(BASE), LIFE_TTL);
-  }
+  await settleLegacy(kv, slot.k, L);
   if (L.baseLeft > 0) { await kv.put(slot.k.user, String(L.life + 1), LIFE_TTL); L.baseLeft--; }
   else { const p = L.passes.find(x => x.left > 0); if (p) { await kv.put(passKey(p.id), String(p.own + 1), LIFE_TTL); p.own++; p.left--; passId = p.id; } }
   await kv.put(slot.k.ip, String(slot.ipN + 1), TTL);

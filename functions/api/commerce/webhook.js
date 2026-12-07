@@ -23,6 +23,20 @@ export async function onRequestPost({ request, env }) {
   // 판매 준비 점검: 우리 주문에 대한 알림일 때만 '웹훅 수신'으로 기록(다른 요청으로 점검표가 속지 않게)
   await noteSignal(env, 'portone-webhook', { type: String(b.type || '').slice(0, 40) || null, signed });
   // 취소 알림: 관리자 화면 밖(포트원 콘솔)에서 취소한 결제도 권한을 회수한다
+  // 부분 환불(궁합 이용권 남은 횟수)한 주문의 나머지를 콘솔에서 마저 취소한 경우: 상태만 '취소'로 맞춘다(권한은 부분 환불 때 이미 거뒀다)
+  if (b.type === 'Transaction.Cancelled' && order.status === 'partial_canceled') {
+    const t = await portoneCall(env, `payments/${encodeURIComponent(paymentId)}?storeId=${encodeURIComponent(env.PORTONE_STORE_ID)}`);
+    if (!t.ok || !t.data) return json({ error: 'portone-' + t.status }, 503);
+    if (t.data.status !== 'CANCELLED') return json({ ok: true, ignored: true, status: t.data.status });
+    const at = new Date().toISOString(), q = `commerce_orders?order_id=eq.${encodeURIComponent(paymentId)}&status=eq.partial_canceled`, f = { status: 'canceled', canceled_at: at, cancel_reason: '포트원 취소 알림(부분 환불 뒤 나머지 취소)' };
+    const put = body => sbRest(env, q, { method: 'PATCH', headers: { prefer: 'return=representation' }, body: JSON.stringify(body) });
+    try {
+      let changed; try { changed = await put({ ...f, canceled_amount: order.amount }); } catch { changed = await put(f); }
+      if (Array.isArray(changed) && changed.length) await mailAdmin(env, 'refund', order, { reason: '포트원 취소 알림(부분 환불 뒤 나머지 취소)' });
+      await revokeOrder(env, order, at);
+    } catch { return json({ error: 'commerce-unavailable' }, 503); }
+    return json({ ok: true, canceled: true });
+  }
   if (b.type === 'Transaction.Cancelled' && order.status === 'paid') {
     const t = await portoneCall(env, `payments/${encodeURIComponent(paymentId)}?storeId=${encodeURIComponent(env.PORTONE_STORE_ID)}`);
     if (!t.ok || !t.data) return json({ error: 'portone-' + t.status }, 503);

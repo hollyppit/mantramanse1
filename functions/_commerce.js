@@ -330,8 +330,11 @@ export async function expirePending(env, { userId = null, olderMin = 30, limit =
   }
   return out;
 }
-export async function cancelPortone(env, orderId, reason) {
-  const t = await portoneCall(env, `payments/${encU(orderId)}/cancel`, { method: 'POST', body: JSON.stringify({ storeId: env.PORTONE_STORE_ID, reason }) });
+// part: { amount, current } 이면 부분 취소(포트원 V2: amount = 취소 금액, currentCancellableAmount = 지금 취소 가능한 잔액 — 어긋나면 포트원이 거절해 이중 환불을 막는다)
+export async function cancelPortone(env, orderId, reason, part = null) {
+  const body = { storeId: env.PORTONE_STORE_ID, reason };
+  if (part) { body.amount = part.amount; body.currentCancellableAmount = part.current; }
+  const t = await portoneCall(env, `payments/${encU(orderId)}/cancel`, { method: 'POST', body: JSON.stringify(body) });
   const st = t.data && t.data.cancellation && t.data.cancellation.status;
   return { ok: t.ok && st !== 'FAILED', message: (t.data && t.data.message) || (st === 'FAILED' ? '취소 실패' : '') || String(t.status) };
 }
@@ -348,22 +351,32 @@ export async function verifyPortoneWebhook(secret, headers, body, now = Date.now
 // 주문번호 = 포트원 결제 id: 포트원(KPN)은 영문·숫자만 받는다(밑줄 불가). 예전 토스 주문은 'mt_…_…' 형식으로 남아 있어 검사식은 둘 다 받는다
 // ── 결제 취소(관리자 취소·고객 바로 환불 공용): 결제한 결제사로 전액 취소 → 주문 '취소' → 구매 권한 회수
 // payment_key 가 'portone:' 으로 시작하면 포트원, 아니면 토스(예전 주문). 반환 { ok, error? }
-export async function cancelOrder(env, order, reason) {
+// opts.amount 가 결제 금액보다 작으면 부분 취소(궁합 이용권 남은 횟수 환불): 주문 상태 'partial_canceled', 권한은 똑같이 회수(남은 횟수가 사라진다).
+// opts.note: 고객 환불 메일에 덧붙일 한 줄(예: '10회 중 3회 사용 · 남은 7회만큼 환불')
+export async function cancelOrder(env, order, reason, opts = {}) {
   if (order.status !== 'paid') return { ok: false, error: 'not-paid' };
+  const amount = Number.isInteger(opts.amount) && opts.amount > 0 && opts.amount < order.amount ? opts.amount : order.amount, partial = amount < order.amount;
   if (String(order.payment_key || '').startsWith(PORTONE_PREFIX)) {
     if (!portoneReady(env)) return { ok: false, error: 'not-configured' };
-    const c = await cancelPortone(env, order.order_id, reason);
-    if (!c.ok) { await mailAdmin(env, 'refund-failed', order, { reason, detail: '포트원 취소 실패: ' + c.message }).catch(() => { }); return { ok: false, error: 'pg-cancel-failed', message: '포트원 취소 실패: ' + c.message }; }
+    const c = await cancelPortone(env, order.order_id, reason, partial ? { amount, current: order.amount } : null);
+    if (!c.ok) { await mailAdmin(env, 'refund-failed', order, { reason, detail: '포트원 취소 실패: ' + c.message + (partial ? ` (부분 취소 ${amount}원)` : '') }).catch(() => { }); return { ok: false, error: 'pg-cancel-failed', message: '포트원 취소 실패: ' + c.message }; }
   } else {
     if (!tossReady(env)) return { ok: false, error: 'not-configured' };
-    const t = await tossCall(env, `payments/${encodeURIComponent(order.payment_key)}/cancel`, { cancelReason: reason });
+    const t = await tossCall(env, `payments/${encodeURIComponent(order.payment_key)}/cancel`, partial ? { cancelReason: reason, cancelAmount: amount } : { cancelReason: reason });
     if (!t.ok) { const m = '토스 취소 실패: ' + ((t.data && t.data.message) || t.status); await mailAdmin(env, 'refund-failed', order, { reason, detail: m }).catch(() => { }); return { ok: false, error: 'pg-cancel-failed', message: m }; }
   }
   const at = new Date().toISOString(), id = encodeURIComponent(order.order_id);
-  const changed = await sbRest(env, `commerce_orders?order_id=eq.${id}&status=eq.paid`, { method: 'PATCH', headers: { prefer: 'return=representation' }, body: JSON.stringify({ status: 'canceled', canceled_at: at, cancel_reason: reason }) });
+  const fields = { status: partial ? 'partial_canceled' : 'canceled', canceled_at: at, cancel_reason: partial ? `${reason} · ${amount}원 환불` : reason };
+  const patch = body => sbRest(env, `commerce_orders?order_id=eq.${id}&status=eq.paid`, { method: 'PATCH', headers: { prefer: 'return=representation' }, body: JSON.stringify(body) });
+  // canceled_amount 칸(20261207 마이그레이션)이 아직 없으면 그 칸만 빼고 다시 적는다: 결제사 취소는 이미 끝났으므로 주문 상태는 반드시 남긴다(금액은 사유 글에도 있다)
+  let changed; try { changed = await patch({ ...fields, canceled_amount: amount }); } catch { changed = await patch(fields); }
   await revokeOrder(env, order, at);
-  if (Array.isArray(changed) && changed.length) { await mailRefund(env, order, at); await mailAdmin(env, 'refund', order, { reason }); }   // 환불 완료·관리자 알림 메일(이번 요청이 취소로 바꿨을 때만)
-  return { ok: true, at };
+  if (Array.isArray(changed) && changed.length) { const o = { ...order, refund_amount: amount, refund_note: opts.note || '' }; await mailRefund(env, o, at); await mailAdmin(env, 'refund', o, { reason, detail: partial ? `부분 환불 ${amount}원 / 결제 ${order.amount}원` + (opts.note ? ' · ' + opts.note : '') : '' }); }   // 환불 완료·관리자 알림 메일(이번 요청이 취소로 바꿨을 때만)
+  return { ok: true, at, amount, partial };
+}
+// 권한 회수를 되돌린다(부분 환불을 위해 먼저 거뒀는데 결제사 취소가 실패했을 때). 그 시각에 거둔 행만
+export async function unrevokeOrder(env, order, at) {
+  await sbRest(env, `commerce_entitlements?order_id=eq.${encodeURIComponent(order.order_id)}&revoked_at=eq.${encodeURIComponent(at)}`, { method: 'PATCH', headers: { prefer: 'return=minimal' }, body: JSON.stringify({ revoked_at: null }) });
 }
 // 취소된 주문의 세계 구매 권한을 회수한다(행은 지우지 않고 회수 시각만 남긴다)
 export async function revokeOrder(env, order, at) {
@@ -377,6 +390,20 @@ export function refundCheck(order, viewedAt, now = Date.now()) {
   if (!(now - paid <= REFUND_DAYS * 86400000)) return { ok: false, reason: 'over-7-days' };
   if (viewedAt) return { ok: false, reason: 'viewed' };
   return { ok: true };
+}
+// 궁합 이용권 환불 금액(2026-12-07): 결제 7일 이내면 쓰지 않은 횟수만큼 돌려준다(전자상거래법 제17조 제2항 단서 — 나눌 수 있는 디지털 콘텐츠는
+//   제공하지 않은 부분의 청약철회를 막지 않는다). 1회 값 = 결제 금액 ÷ 횟수, 원 단위 내림(1,900원 10회 → 1회 190원).
+//   한 번도 안 썼으면 전액, 다 썼으면 환불 없음. use: { used, size }
+export const isPassOrder = o => !!o && o.saju_key === PASS_KEY;
+export function passRefund(order, use, now = Date.now()) {
+  if (order.status !== 'paid') return { ok: false, reason: 'not-paid' };
+  const paid = Date.parse(order.paid_at || order.created_at);
+  if (!(now - paid <= REFUND_DAYS * 86400000)) return { ok: false, reason: 'over-7-days' };
+  if (!use || !(use.size > 0)) return { ok: false, reason: 'pass-unknown' };
+  const used = Math.max(0, Math.min(use.size, use.used | 0)), left = use.size - used;
+  if (!left) return { ok: false, reason: 'all-used', used, left: 0, size: use.size };
+  const amount = used ? Math.floor(order.amount * left / use.size) : order.amount;
+  return amount > 0 ? { ok: true, amount, partial: amount < order.amount, used, left, size: use.size } : { ok: false, reason: 'all-used', used, left, size: use.size };
 }
 // ── 판매 준비 점검 신호(KV, 30일): 마지막 포트원 채널 종류·마지막 웹훅 수신 등. 값은 비밀이 아닌 정보만
 export const SIGNAL_PREFIX = 'commerce:signal:';
