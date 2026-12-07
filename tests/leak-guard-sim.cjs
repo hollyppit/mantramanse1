@@ -7,7 +7,9 @@ new vm.Script(src);   // 문법
 // 1) 유료 풀이·신년운세 두 화면에 붙어 있다
 for (const f of ['report/v2/index.html', 'report/newyear/index.html']) assert.match(fs.readFileSync(path.join(root, f), 'utf8'), /<script src="\/report\/leak-guard\.js\?v=[\w-]+" defer><\/script>/, f);
 // 2) 막는 것: 오른쪽 클릭·선택·끌기·복사·인쇄·저장 단축키·PrintScreen·앱 전환 흐림·워터마크
-for (const s of ["'contextmenu'", "'selectstart'", "'dragstart'", "'copy', 'cut'", "'printscreen'", "'beforeprint'", "'visibilitychange'", '-webkit-touch-callout:none', '@media print', 'mtGuardMark', 'function storedEmail()', '-auth-token$/']) assert.ok(src.includes(s), s);
+for (const s of ["'contextmenu'", "'selectstart'", "'dragstart'", "'copy', 'cut'", "'printscreen'", "'beforeprint'", "'visibilitychange'", '-webkit-touch-callout:none', '@media print']) assert.ok(src.includes(s), s);
+// 2026-12-08 사용자 "'만트라 개인열람용' 문구 너무 거슬린다": 화면 워터마크는 없다
+assert.ok(!src.includes('mtGuardMark') && !src.includes('개인 열람용') && !src.includes('paintMark'), '워터마크 없음');
 // 3) 입력 칸은 그대로, 관리자 보기는 끔
 assert.ok(src.includes('if (inField(e.target)) return;') && src.includes("getItem('mt_pw')") && src.includes('preview=1'));
 // 4) 실행: 관리자 아닌 문서에서 오른쪽 클릭이 막히고, 입력 칸에서는 막히지 않는다
@@ -23,4 +25,4 @@ const on = run(''); assert.ok(on.cls.has('mt-guard'));
 let prevented = false; on.L.contextmenu[0]({ target: { closest: () => null }, preventDefault() { prevented = true; } }); assert.ok(prevented, '본문 오른쪽 클릭 막힘');
 prevented = false; on.L.contextmenu[0]({ target: { closest: () => ({}) }, preventDefault() { prevented = true; } }); assert.ok(!prevented, '입력 칸은 허용');
 assert.ok(!run('?preview=1').cls.has('mt-guard') && !run('', 'x').cls.has('mt-guard'), '관리자 보기는 끔');
-console.log('leak-guard-sim ok: 두 화면 연결·오른쪽 클릭/선택/복사/인쇄/캡처 키/앱 전환 흐림/워터마크·입력 칸·관리자 예외');
+console.log('leak-guard-sim ok: 두 화면 연결·오른쪽 클릭/선택/복사/인쇄/캡처 키/앱 전환 흐림·워터마크 없음·입력 칸·관리자 예외');

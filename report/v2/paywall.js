@@ -252,7 +252,8 @@
   function cleanPhone(v) { var x = String(v || '').replace(/[^0-9]/g, ''); return /^01[016789]\d{7,8}$/.test(x) ? x.replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3') : ''; }
   function cleanMail(v) { v = String(v || '').trim(); return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) && v.length <= 120 && !/@users\.mantrafortune\.com$/i.test(v) ? v : ''; }
   // 반환 Promise<{ channel, buyer|null }>. 고를 것도 적을 것도 없으면 창 없이 바로 넘어간다
-  function askPay(chs) {
+  // 2026-12-08 모바일 결제 검토: 무엇을 얼마에 사는지(prod) 이 창에도 보이고, 결제 버튼에 금액을 적는다
+  function askPay(chs, prod) {
     var last = ls(CH_KEY), pick0 = chs.filter(function (c) { return c.id === last; })[0] || chs[0];
     if (chs.length < 2 && !(pick0.buyer && pick0.buyer.length)) return Promise.resolve({ channel: pick0, buyer: null });
     return new Promise(function (resolve, reject) {
@@ -260,14 +261,15 @@
       var mail = saved.email || cleanMail(P.info.member && P.info.member.email);
       var el = document.createElement('div'); el.id = 'pw-buyer-sheet'; el.className = 'pw-sheet pw-top'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', '결제 방법');
       el.innerHTML = '<form class="pw-card pw-bform" novalidate><button type="button" class="pw-x" data-pw-bx aria-label="닫기">×</button><p class="pw-k">결제</p><h3>' + (chs.length > 1 ? '결제 방법을 골라 주세요' : '결제에 필요한 정보를 적어 주세요') + '</h3>' +
+        (prod && prod.price ? '<p class="pw-what"><span>' + esc(prod.name || '') + '</span><b>' + won(prod.price) + '</b></p>' : '') +
         (chs.length > 1 ? '<div class="pw-chs" role="radiogroup">' + chs.map(function (c) { return '<label class="pw-ch"><input type="radio" name="ch" value="' + esc(c.id) + '"' + (c === pick0 ? ' checked' : '') + '><span><b>' + esc(c.label) + '</b>' + (c.sub ? '<small>' + esc(c.sub) + '</small>' : '') + '</span></label>'; }).join('') + '</div>' : '') +
         '<div class="pw-binfo"><p class="pw-sub">결제사(<span data-pg></span>)가 결제 확인·영수증·결제 문의에 씁니다. 우리 서버에는 저장하지 않아요.</p>' +
-        '<label data-f="fullName">이름<input name="fullName" autocomplete="name" maxlength="30" value="' + esc(saved.fullName || '') + '"></label>' +
-        '<label data-f="phoneNumber">휴대폰 번호<input name="phoneNumber" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="010-0000-0000" value="' + esc(saved.phoneNumber || '') + '"></label>' +
-        '<label data-f="email">이메일<input name="email" type="email" autocomplete="email" maxlength="120" value="' + esc(mail) + '"></label>' +
+        '<label data-f="fullName">이름<input name="fullName" autocomplete="name" enterkeyhint="next" maxlength="30" value="' + esc(saved.fullName || '') + '"></label>' +
+        '<label data-f="phoneNumber">휴대폰 번호<input name="phoneNumber" type="tel" inputmode="numeric" autocomplete="tel" enterkeyhint="next" maxlength="13" placeholder="010-0000-0000" value="' + esc(saved.phoneNumber || '') + '"></label>' +
+        '<label data-f="email">이메일<input name="email" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" enterkeyhint="go" maxlength="120" value="' + esc(mail) + '"></label>' +
         '<label class="pw-save"><input type="checkbox" name="remember"' + (saved.fullName ? ' checked' : '') + '> <span>이 기기에 기억하기 <small>(이 브라우저에만 남아요)</small></span></label>' +
         '<p class="pw-fine">입력한 정보는 결제대행사(포트원·<span data-pg></span>)로 전달됩니다. <a href="/report/legal/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></p></div>' +
-        '<p class="pw-berr" role="alert"></p><button type="submit" class="pw-btn pw-buy pw-bgo">결제 계속</button></form>';
+        '<div class="pw-bfoot"><p class="pw-berr" role="alert"></p><button type="submit" class="pw-btn pw-buy pw-bgo">' + (prod && prod.price ? won(prod.price) + ' 결제하기' : '결제 계속') + '</button></div></form>';
       var f = el.querySelector('form'), err = el.querySelector('.pw-berr'), info = el.querySelector('.pw-binfo');
       var cur = function () { var r = f.querySelector('input[name=ch]:checked'); return r ? chs.filter(function (c) { return c.id === r.value; })[0] || pick0 : pick0; };
       var sync = function () {
@@ -280,7 +282,13 @@
       var cancel = function () { done(); reject(new Error('user-cancel')); };
       // 2026-12-04: 바깥(어두운 배경)을 누르거나 입력 칸에서 끌다 바깥에서 놓아도 닫히던 것을 막는다(적던 결제 정보가 사라져 결제 흐름이 끊김). 닫기는 × 와 Esc 로만
       el.addEventListener('click', function (e) { if (e.target.closest('[data-pw-bx]')) cancel(); });
-      el.addEventListener('keydown', function (e) { if (e.key === 'Escape') cancel(); });
+      el.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') return cancel();
+        // 모바일 키보드 '다음'(Enter): 보이는 다음 입력 칸으로 옮긴다. 마지막 칸에서만 결제로 넘어간다(2026-12-08)
+        if (e.key !== 'Enter' || !e.target.closest || !e.target.closest('.pw-binfo') || e.target.type === 'checkbox') return;
+        var ins = Array.prototype.slice.call(info.querySelectorAll('label:not([hidden]) input:not([type=checkbox])')), k = ins.indexOf(e.target);
+        if (k >= 0 && k < ins.length - 1) { e.preventDefault(); ins[k + 1].focus(); }
+      });
       f.addEventListener('change', function (e) { if (e.target.name === 'ch') sync(); });
       f.addEventListener('submit', function (e) {
         e.preventDefault();
@@ -305,7 +313,7 @@
     if (btn) { btn.disabled = true; btn.textContent = '결제 준비 중…'; }
     var d = P.info; track('purchase_start', { product: productId });
     var pay = null;
-    return (d && d.keys && d.keys.provider === 'portone' ? askPay(payChannels()).then(function (x) { pay = x; }) : Promise.resolve()).then(function () { return fetch('/api/commerce/order', { method: 'POST', headers: Object.assign({ 'content-type': 'application/json' }, headers()), body: JSON.stringify({ productId: productId, sd: safeSd(P.sd), label: who || null, birth: (function () { try { var v = P.resume && P.resume(); return v && v.inp || null; } catch (e) { return null; } })() }) }); })
+    return (d && d.keys && d.keys.provider === 'portone' ? askPay(payChannels(), [].concat(d.products || [], d.annual || []).filter(function (p) { return p.id === productId; })[0]).then(function (x) { pay = x; }) : Promise.resolve()).then(function () { return fetch('/api/commerce/order', { method: 'POST', headers: Object.assign({ 'content-type': 'application/json' }, headers()), body: JSON.stringify({ productId: productId, sd: safeSd(P.sd), label: who || null, birth: (function () { try { var v = P.resume && P.resume(); return v && v.inp || null; } catch (e) { return null; } })() }) }); })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'order'); return j; }); })
       .then(function (o) {
         if (o.provider === 'portone' || (!o.provider && d.keys.provider === 'portone')) return payPortone(o, pay);
@@ -329,7 +337,8 @@
       })
       .catch(function (e) {
         dropResume();   // 결제창을 닫았거나 실패: 페이지를 떠나지 않았으므로 저장한 이어 읽기 값을 지운다
-        if (btn) { btn.disabled = false; btn.textContent = '다시 시도'; }
+        // 결제 방법 창을 손님이 닫은 것은 실패가 아니다: 원래 버튼 글자로 되돌린다(2026-12-08)
+        if (btn) { btn.disabled = false; btn.textContent = e && (e.code === 'USER_CANCEL' || e.message === 'user-cancel') && label ? label : '다시 시도'; }
         // 로그인이 풀렸다(서버 401): 토큰을 지우고 잠금 정보를 다시 받아 같은 창을 로그인 버튼으로 다시 그린다(2026-12-07)
         if (e && e.message === 'login-required') { P.token = ''; toast('로그인이 풀렸습니다. 다시 로그인해 주세요.'); refresh().then(function () { if (P.current) show(P.current, P.lastOpts); }); return; }
         var m = { 'already-owned': '이미 구매한 상품입니다.', 'not-configured': '결제를 준비하고 있습니다.', 'auth-unavailable': '로그인 확인이 잠시 늦어지고 있어요. 잠시 후 다시 시도해 주세요.' }[e && e.message];
@@ -473,7 +482,12 @@
       '.xp-lock{margin-left:6px;font-size:.8em;opacity:.8}' +
       '.pw-sheet.pw-top{z-index:10001}.pw-bform label:not(.pw-save):not(.pw-ch){display:grid;gap:5px;margin:10px 0 0;color:#DCD5C4;font-size:.84rem;font-weight:600}' +
       '.pw-bform input:not([type=checkbox]):not([type=radio]){width:100%;box-sizing:border-box;border:1px solid rgba(213,185,127,.35);border-radius:10px;padding:11px 12px;background:#0E1220;color:#F3EEDF;font:inherit;font-size:16px}' +
-      '.pw-bform input:focus{outline:2px solid #D5B97F;outline-offset:1px}.pw-chs{display:grid;gap:8px;margin:12px 0 4px}.pw-ch{display:flex;gap:10px;align-items:center;padding:12px;margin:0;color:#F3EEDF;font-weight:400;border:1px solid rgba(213,185,127,.35);border-radius:12px;cursor:pointer}.pw-ch:has(input:checked){border-color:#D5B97F;background:rgba(213,185,127,.08)}.pw-ch span{display:grid;gap:2px}.pw-ch input{margin:0;width:18px;height:18px;flex:none;accent-color:#D5B97F}.pw-ch small{color:#8F8A7E;font-size:.76rem}.pw-binfo[hidden],.pw-bform label[hidden]{display:none}.pw-berr{min-height:1.2em;margin:8px 0 0;color:#FF8A78;font-size:.82rem}.pw-bgo{width:100%;margin-top:4px}';
+      '.pw-bform input:focus{outline:2px solid #D5B97F;outline-offset:1px}.pw-chs{display:grid;gap:8px;margin:12px 0 4px}.pw-ch{display:flex;gap:10px;align-items:center;padding:12px;margin:0;color:#F3EEDF;font-weight:400;border:1px solid rgba(213,185,127,.35);border-radius:12px;cursor:pointer}.pw-ch:has(input:checked){border-color:#D5B97F;background:rgba(213,185,127,.08)}.pw-ch span{display:grid;gap:2px}.pw-ch input{margin:0;width:18px;height:18px;flex:none;accent-color:#D5B97F}.pw-ch small{color:#8F8A7E;font-size:.76rem}.pw-binfo[hidden],.pw-bform label[hidden]{display:none}.pw-berr{min-height:1.2em;margin:8px 0 0;color:#FF8A78;font-size:.82rem}.pw-bgo{width:100%;margin-top:4px}' +
+      // 2026-12-08 모바일 결제 검토: 안내 문장 p.pw-save 가 체크 칸용 flex 로 세 칸으로 쪼개지던 것, 결제 창 위를 덮던 열람 워터마크(이제 leak-guard 에서 뺌),
+      //   이니시스 입력 칸 때문에 화면 아래로 밀리던 결제 버튼(창 아래에 붙임), 결제 방법 창의 상품·금액 줄
+      'p.pw-save{display:block}' +
+      '.pw-bform.pw-card{padding-bottom:0}.pw-bfoot{position:sticky;bottom:0;z-index:1;margin:6px -20px 0;padding:6px 20px 18px;background:linear-gradient(rgba(20,24,38,0),#141826 12px)}.pw-bfoot .pw-berr{margin-top:0}' +
+      '.pw-what{display:flex;justify-content:space-between;gap:12px;align-items:baseline;margin:8px 0 2px;padding:10px 12px;border-radius:12px;background:rgba(213,185,127,.08);color:#DCD5C4;font-size:.86rem}.pw-what b{color:#F3EEDF;white-space:nowrap}';
     document.head.appendChild(s);
   })();
 

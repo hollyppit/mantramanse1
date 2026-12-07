@@ -4,7 +4,7 @@
  *  1) 오른쪽 클릭·길게 눌러 저장·글자 선택·복사·끌어 가기·인쇄·저장 단축키(Ctrl/⌘+S·P·U) 막기
  *  2) PC 의 PrintScreen 키: 잠깐 화면을 가리고 클립보드를 비운다(브라우저가 허락하는 범위에서)
  *  3) 다른 앱·탭으로 넘어가면 본문을 흐리게(모바일 앱 전환 화면 미리보기에 내용이 남지 않게)
- *  4) 캡처해도 누구 화면인지 남도록 아주 옅은 개인 워터마크(로그인 계정 일부 가림 + 날짜)를 깐다
+ *  (4) 개인 워터마크는 2026-12-08 사용자 요청으로 뺐다
  * 입력 칸(글자 입력·선택)은 그대로 둔다. 관리자 보기(?preview=1 · 세션 mt_pw)에서는 끈다.
  * 다른 페이지에서: <script src="/report/leak-guard.js?v=…" defer></script>
  */
@@ -25,7 +25,6 @@
     'html.mt-guard.mt-hide body>*:not(#mtGuardVeil){filter:blur(18px)!important}' +
     '#mtGuardVeil{position:fixed;inset:0;z-index:2147483646;background:#0b0b0d;display:none;align-items:center;justify-content:center;color:#cfc8b6;font:600 15px/1.6 system-ui,sans-serif;text-align:center;padding:24px}' +
     'html.mt-veil #mtGuardVeil{display:flex}' +
-    '#mtGuardMark{position:fixed;inset:-50%;z-index:2147483000;pointer-events:none;opacity:.06;transform:rotate(-24deg);display:flex;flex-wrap:wrap;align-content:flex-start;gap:70px 90px;padding:40px;color:#888;font:600 13px/1 system-ui,sans-serif;white-space:nowrap;overflow:hidden}' +
     '@media print{html.mt-guard body *{display:none!important}html.mt-guard body:after{content:"이 화면은 인쇄할 수 없어요. 구매한 계정으로 화면에서 읽어 주세요.";display:block;padding:40px;font:16px/1.6 sans-serif;color:#000}}';
   var st = doc.createElement('style'); st.id = 'mtGuardCss'; st.textContent = css; (doc.head || doc.documentElement).appendChild(st);
   doc.documentElement.classList.add('mt-guard');
@@ -62,35 +61,5 @@
   root.addEventListener('pagehide', function () { doc.documentElement.classList.add('mt-hide'); });
   root.addEventListener('pageshow', function () { doc.documentElement.classList.remove('mt-hide'); });
 
-  // ── 개인 워터마크: 캡처돼도 어느 계정 화면인지 남는다 ──
-  function mask(email) {
-    email = String(email || ''); var at = email.indexOf('@');
-    if (at < 1) return email ? email.slice(0, 2) + '***' : '';
-    var id = email.slice(0, at); return id.slice(0, Math.min(3, Math.max(1, id.length - 2))) + '***' + email.slice(at);
-  }
-  function storedEmail() {   // Supabase 로그인 기록(sb-…-auth-token)의 user.email — 기기 밖으로 보내지 않고 화면 워터마크에만 쓴다
-    try {
-      var ls = root.localStorage;
-      for (var i = 0; i < ls.length; i++) {
-        var k = ls.key(i); if (!/^sb-.+-auth-token$/.test(k)) continue;
-        var v = JSON.parse(ls.getItem(k) || 'null'), u = v && (v.user || (v.currentSession && v.currentSession.user));
-        if (u && u.email) return u.email;
-      }
-    } catch (e) { }
-    return '';
-  }
-  function today() { var d = new Date(); return d.getFullYear() + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '.' + ('0' + d.getDate()).slice(-2); }
-  var lastMark = '';
-  function paintMark() {
-    var who = ''; try { var P = (root.ReportV2 && root.ReportV2.Paywall) || null, i = P && P.info && P.info(); who = i && i.member ? mask(i.member.email) : ''; } catch (e) { who = ''; }
-    if (!who) who = mask(storedEmail());   // 구매 정보를 아직 안 받은 화면(신년운세 입력 등): 이 기기의 로그인 기록에서 읽는다(2026-12-07 사용자 "신년운세에도 이메일 넣어 줘")
-    var line = (who ? who + ' · ' : '') + '만트라 포춘 · 개인 열람용 · ' + today();
-    if (line === lastMark || !doc.body) return; lastMark = line;
-    var m = doc.getElementById('mtGuardMark');
-    if (!m) { m = doc.createElement('div'); m.id = 'mtGuardMark'; m.setAttribute('aria-hidden', 'true'); doc.body.appendChild(m); }
-    var cell = '<span>' + line.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }) + '</span>', h = ''; for (var n = 0; n < 160; n++) h += cell;
-    m.innerHTML = h;
-  }
-  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', paintMark); else paintMark();
-  setInterval(paintMark, 4000);   // 로그인·로그아웃 뒤 계정 표시를 맞춘다(같으면 다시 그리지 않음)
+  // 2026-12-08 사용자 "'만트라 개인열람용' 문구 너무 거슬린다": 화면 전체에 깔던 개인 워터마크(계정 일부·날짜)는 뺐다. 나머지 막기는 그대로
 })(typeof window !== 'undefined' ? window : this);

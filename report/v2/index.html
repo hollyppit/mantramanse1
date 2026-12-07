@@ -34,7 +34,7 @@
      viewer.js view() 가 처음 화면을 바꿀 때 이 표시를 지우고, 넘겨받기가 실패하면 입력 화면으로 돌아간다 -->
 <script>try{var h=sessionStorage.getItem('mt_v2_input'),r=sessionStorage.getItem('mt_v2_restore'),n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];if(h||(r&&n&&(n.type==='reload'||n.type==='back_forward')&&JSON.parse(r).scope===location.search))document.documentElement.classList.add('v2-handoff');else if(!sessionStorage.getItem('mt_pw')&&!/[?&](preview|qa|map|mantraFlags|explore|flow|pay|paymentKey|paymentId|orderId|txId|code)=/.test(location.search))location.replace('/report/#/timeline');}catch(e){}</script>
 <style>html.v2-handoff #v-input{display:none!important}html.v2-handoff #v-load[hidden]{display:block!important}</style>
-<script src="/report/leak-guard.js?v=20261207-lg2" defer></script>
+<script src="/report/leak-guard.js?v=20261208-nomark" defer></script>
 </head>
 <body>
 <noscript><p style="padding:30vh 20px;color:#E9E4D8">이 페이지는 자바스크립트가 필요합니다.</p></noscript>
@@ -194,7 +194,7 @@
 <script src="reality-context.js"></script>
 <script src="notify-ask.js?v=20261203-nask"></script>
 <script src="bundle-saving.js?v=20261203-price"></script>
-<script src="paywall.js?v=20261207-op5"></script>
+<script src="paywall.js?v=20261208-mp"></script>
 <script src="full-reading.js?v=20261207-fx"></script>
 <script src="life-doc.js"></script>
 <script src="luck6.js"></script>
