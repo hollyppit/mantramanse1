@@ -236,7 +236,7 @@
     wait.then(function () {
       var idxs = (S.wmap && S.wmap.by[wid]) || [], locked = !!(PW && PW.lockOf && idxs.some(function (i) { var c = S.rep.chapters[i]; return c && PW.lockOf(c); }));
       if (locked) { T('prologue_waiting_purchase', { world: wid }); next(); return; }
-      ss(key, '1'); proVideo(function () { next(); }, { vid: vid, img: img });
+      ss(key, '1'); proVideo(function (played) { next(!!played); }, { vid: vid, img: img });
     });
   }
   function proVideo(next, src) {
@@ -360,7 +360,7 @@
       }
       if (!WORLD || PREVIEW || S.deepWorld) { land(); return; } S.deepWorld = 1;
       var g = R.Explore.worldsModel(S.rep.chapters, S.xpWorlds, S.ended, S.idx).filter(function (x) { return x.world.id === WORLD; })[0];
-      if (g) worldPrologue(g.world.id, function () { worldIntro(g, function () { enterWorld(g.world.id); land(g.world.id); }); }); else { toast('찾을 수 없는 주제예요. 처음 화면으로 이동할게요.'); land(); } // 2026-12-07: 잘못된 ?world= 는 말없이 넘기지 않는다
+      if (g) worldPrologue(g.world.id, function (shown) { var go = function () { enterWorld(g.world.id); land(g.world.id); }; if (shown) { if (S.xp) { (S.xp.introSeen = S.xp.introSeen || {})[g.world.id] = 1; xpSave(); } go(); } else worldIntro(g, go); }); else { toast('찾을 수 없는 주제예요. 처음 화면으로 이동할게요.'); land(); } // 2026-12-07: 잘못된 ?world= 는 말없이 넘기지 않는다
     });
   }
   /* ── 챕터 탭 줄: 지금 읽는 챕터가 속한 세계의 챕터를 가로로 늘어놓는다. 읽는 중·세계 도구 화면 어디서든 바로 이동. ── */
@@ -486,8 +486,11 @@
   }
   /* 세계 첫 입장 연출: 3.5초 안팎의 짧은 전환(영상·이미지가 없으면 색과 이름만). 탭하면 바로 건너뛰고, 두 번째 입장부터는 보이지 않는다. */
   function worldIntro(g, done) {
-    var w = g.world; if(R.ReadingText){S.xp.seen[w.id]=1;xpSave();done();return;} if (S.xp.seen[w.id] || reduce) { S.xp.seen[w.id] = 1; xpSave(); done(); return; }
-    S.xp.seen[w.id] = 1; xpSave();
+    // 2026-12-07 사용자 "입장 연출 다시 켜 줘": 2026-10-19 글 읽기 화면 전환 때 넣은 건너뛰기(R.ReadingText 면 항상 생략)를 걷어 낸다.
+    //   그때 건너뛰며 남긴 seen 표시 때문에 기존 손님도 못 보는 일이 없게, 본 기록은 새 칸 introSeen 에 둔다(주제마다 한 번)
+    var w = g.world, seen = S.xp.introSeen = S.xp.introSeen || {}; S.xp.seen[w.id] = 1;
+    if (seen[w.id] || reduce) { seen[w.id] = 1; xpSave(); done(); return; }
+    seen[w.id] = 1; xpSave();
     var el = document.createElement('div'); el.className = 'xp-intro'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', w.name + ' 입장');
     var fem = selectedGuide() === 'female', iImg = (fem && w.introImageF) || w.introImage, iVid = (fem && w.introVideoF) || w.introVideo;
     el.style.cssText = '--wc:' + w.color + ';--wa:' + w.accent + (iImg || w.bgImage ? ';background-image:url(' + (iImg || w.bgImage) + ')' : '');

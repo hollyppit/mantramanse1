@@ -132,9 +132,9 @@
   var PREFIX = 'mt_v2_xp_';
   function load(key) {
     var o = null; try { o = JSON.parse(localStorage.getItem(PREFIX + key) || 'null'); } catch (e) { o = null; }
-    return { ended: (o && o.ended && typeof o.ended === 'object') ? o.ended : {}, seen: (o && o.seen && typeof o.seen === 'object') ? o.seen : {}, checks: (o && o.checks && typeof o.checks === 'object') ? o.checks : {}, last: o && typeof o.last === 'number' ? o.last : -1, auto: !!(o && o.auto === true) };
+    return { ended: (o && o.ended && typeof o.ended === 'object') ? o.ended : {}, seen: (o && o.seen && typeof o.seen === 'object') ? o.seen : {}, introSeen: (o && o.introSeen && typeof o.introSeen === 'object') ? o.introSeen : {}, checks: (o && o.checks && typeof o.checks === 'object') ? o.checks : {}, last: o && typeof o.last === 'number' ? o.last : -1, auto: !!(o && o.auto === true) };
   }
-  function save(key, st) { try { localStorage.setItem(PREFIX + key, JSON.stringify({ ended: st.ended || {}, seen: st.seen || {}, checks: st.checks || {}, last: st.last, auto: st.auto !== false, t: Date.now() })); } catch (e) { /* 저장이 막혀도 읽기는 계속된다 */ } }
+  function save(key, st) { try { localStorage.setItem(PREFIX + key, JSON.stringify({ ended: st.ended || {}, seen: st.seen || {}, introSeen: st.introSeen || {}, checks: st.checks || {}, last: st.last, auto: st.auto !== false, t: Date.now() })); } catch (e) { /* 저장이 막혀도 읽기는 계속된다 */ } }
 
   function progress(chapters, ended) {
     var total = (chapters || []).length, done = (chapters || []).filter(function (c) { return ended && ended[c.id]; }).length;
