@@ -25,7 +25,7 @@ assert.match(cp, /DIR_KO\[sj\.prevYear\.direction\]/, '작년 흐름도 방향 �
 assert.match(na, /\[y\.direction\] \|\| y\.band/, '올해 사주 흐름 머리 줄을 방향 이름으로');
 assert.ok(!/50 안팎이 보통/.test(na), "분야마다 등급 구간이 달라 '50 안팎이 보통' 설명과 글자가 어긋남");
 assert.ok(!/2027년 안에 몇 번이든/.test(na), '이용 기간은 결제일부터 12개월(서버 ACCESS_MONTHS)');
-assert.match(R('report/newyear/index.html'), /newyear-app\.js\?v=20261207-op/);
+assert.match(R('report/newyear/index.html'), /newyear-app\.js\?v=20261207-op2/);
 
 // 4. 상품 안내: 실제 구매 창 결제 수단(KPN 카드·간편결제, 이니시스 카드, 실시간 계좌이체)과 신년운세 이용 기간
 const pr = R('report/legal/products.html');

@@ -164,7 +164,7 @@
     var mix = !ok ? '' : x.dir === 'bad' && nG ? ' 초록 칸은 이달 들어오는 기운의 쓰임새가 좋다는 뜻이고, 이달 전체 흐름은 무거운 편이라 맨 아래 한 줄을 먼저 지켜 주세요.' : x.dir === 'good' && nW ? ' 이달 전체 흐름은 좋은 편이라도, 빨간 칸은 따로 챙겨 주세요.' : '';
     return '<div class="ny-four"><p class="ny-rows-t">' + esc(x.label) + '</p>' + help('이달 들어오는 기운이 네 분야에서 하는 일이에요. ' + (ok ? LEG : '') + mix) +
       '<div class="ny-fgrid">' + rows.map(function (m, i) { var tn = ok ? tones[i] : null; return '<div class="ny-fc ' + (TONE[tn] || 'is-mid') + '"><p class="ny-fc-h"><b>' + esc(m[1]) + '</b>' + (tn ? chip(TONE[tn], RLAB[tn]) : '') + '</p><p class="ny-fc-b">' + emph(m[2]) + '</p></div>'; }).join('') + '</div>' +
-      (sum ? '<p class="ny-fsum ' + (TONE[x.dir] || 'is-mid') + '"><b>이달 한 줄</b>' + emph(sum) + '</p>' : '') + '</div>';
+      (sum ? '<p class="ny-fsum ' + (TONE[x.sumDir || x.dir] || 'is-mid') + '"><b>이달 한 줄</b>' + emph(sum) + '</p>' : '') + '</div>';
   }
   // 올해를 한 장으로: 항목마다 칸, 힘이 실리는 것은 초록·조심은 빨강
   function yearCard(x, lines) {
@@ -417,7 +417,7 @@
     if (S.restoreY) { var y = S.restoreY; S.restoreY = 0; root.requestAnimationFrame(function () { root.scrollTo(0, y); }); }
     saveResume();
   }
-  function go(i) { var n = chapters().length; if (!n) return; S.idx = (i + n) % n; S.month = 0; $('#ny-toc-wrap').hidden = true; render(); }
+  function go(i) { var n = chapters().length; if (!n) return; S.idx = (i + n) % n; S.month = 0; $('#ny-toc-wrap').hidden = true; $('#ny-toc-btn').setAttribute('aria-expanded', 'false'); render(); }
 
   // ── 이어 읽기(2026-12-03): 운명의 타임라인 등으로 나갔다 들어오면 읽던 장·달·스크롤 위치로 돌아온다.
   //    이 탭(sessionStorage)에는 늘 남기고, '이 기기에서 이어보기'를 켰으면 기기(localStorage)에도 남긴다
@@ -438,7 +438,13 @@
   $('#ny-home').onclick = function () { writeForm(S.birth); view('input'); };
   $('#ny-back').onclick = function () { writeForm(S.birth); view('input'); };
   $('#ny-retry').onclick = function () { load(); };
-  $('#ny-toc-btn').onclick = function () { $('#ny-toc-wrap').hidden = !$('#ny-toc-wrap').hidden; };
+  // 2026-12-07 모바일 전수검토: 장 아래쪽까지 읽다가 ☰ 를 누르면 목차가 페이지 맨 위(머리줄 바로 아래)에 열려 화면 밖이라 아무 일도 없는 것처럼 보였다 → 열 때 목차가 보이게 올리고, 지금 장에 초점
+  $('#ny-toc-btn').onclick = function () {
+    var w = $('#ny-toc-wrap'), open = w.hidden; w.hidden = !open; this.setAttribute('aria-expanded', String(open)); if (!open) return;
+    var bar = document.querySelector('.ny-bar'), h = bar ? bar.getBoundingClientRect().height : 0, top = w.getBoundingClientRect().top;
+    if (top < h || top > root.innerHeight * 0.6) root.scrollTo(0, Math.max(0, root.pageYOffset + top - h - 8));
+    var cur = w.querySelector('[aria-current="true"]'); if (cur) try { cur.focus({ preventScroll: true }); } catch (e) { }
+  };
   document.addEventListener('click', function (e) { if (e.target.closest('[data-tl]')) saveResume(); }, true);
   document.addEventListener('click', function (e) { var t = e.target.closest('[data-sec]'); if (!t) return; var el = document.getElementById('ny-sec-' + t.dataset.sec); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); });   // 타임라인으로 나가기 직전 위치 저장
   document.addEventListener('click', function (e) {

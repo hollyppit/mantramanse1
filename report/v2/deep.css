@@ -221,6 +221,8 @@
 .wc-chip { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: rgba(213, 185, 127, .16); color: #f2d49a; font-size: .78rem; font-weight: 700; vertical-align: 1px; }
 li > span.dp-mi { display: inline; margin-left: 4px; font-size: .82rem; opacity: .85; }
 .wc-key { list-style: none; padding: 0; margin: 6px 0 10px; font-size: .84rem; } .wc-key li { margin: 2px 0; line-height: 1.55; } .wc-key b { display: inline-block; min-width: 3.6em; color: #f2d49a; font-weight: 700; }
+/* 2026-12-07 모바일: 범례 설명이 두 줄로 넘어가면 이름(선·아래 띠·점 색) 아래로 파고들던 것 — 이름 칸과 설명 칸을 나눠 내어쓰기 */
+.wc-key li { display: grid; grid-template-columns: 3.6em minmax(0, 1fr); column-gap: 6px; } .wc-key b { min-width: 0; }
 
 /* 2026-12-05 명리 근거 접기(D.basis) */
 .dp details.dp-basis{margin:12px 0 0;padding:10px 12px;border:1px solid rgba(201,168,106,.25);border-radius:10px;font-size:14px;line-height:1.7;opacity:.92}
