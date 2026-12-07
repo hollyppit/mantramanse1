@@ -154,7 +154,7 @@
   }
   // 스타일은 이 모듈이 직접 넣는다(상세풀이·타임라인 어디서 불러도 같은 모양). 페이지 CSS 가 같은 규칙을 다시 정의해도 된다.
   var CSS = 'button.tn{all:unset;display:inline;cursor:pointer;color:inherit;font:inherit;line-height:inherit;border-bottom:1px dashed rgba(192,150,80,.85);padding:0 1px;border-radius:2px;-webkit-tap-highlight-color:transparent}'
-    + 'button.tn:hover,button.tn[aria-expanded="true"]{background:rgba(213,185,127,.2);border-bottom-style:solid}button.tn:focus-visible{outline:2px solid #D5B97F;outline-offset:2px}'
+    + 'button.tn:hover,button.tn[aria-expanded="true"]{background:rgba(213,185,127,.2);border-bottom-style:solid}button.tn:focus-visible{outline:2px solid #D5B97F;outline-offset:2px}button.tn{position:relative}button.tn::after{content:\'\';position:absolute;left:-2px;right:-2px;top:-9px;bottom:-9px}'
     + '.tn-pop{position:fixed;z-index:9999;width:min(320px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;overscroll-behavior:contain;box-sizing:border-box;padding:14px 16px 12px;border-radius:14px;background:#1d1a16;color:#ece6d8;border:1px solid rgba(213,185,127,.45);box-shadow:0 12px 32px rgba(0,0,0,.45);font-size:14px;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere;text-align:left;font-family:inherit;letter-spacing:normal;white-space:normal}'
     + '.tn-pop *{position:static;float:none}'
     + '.tn-pop-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-bottom:6px}.tn-pop-h b{font-size:15px;color:#D5B97F}.tn-pop-h span{font-size:13px;color:#cfc6b4}'

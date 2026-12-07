@@ -68,7 +68,7 @@
       var rings = L.map(function (l) { return l.add[e] >= 0.15 * Math.max(l.w, 0.4) ? '<circle cx="' + x + '" cy="' + y + '" r="' + (rr + 3 + (k++) * 4) + '" fill="none" stroke="' + LV_COL[l.level] + '" stroke-width="2.6"><title>' + E(l.levelK + ' ' + (l.label || '')) + '이(가) ' + EL_S[e] + '을(를) 더함</title></circle>' : ''; }).join('');
       var d = Math.round(fin[e] - oc.natal.pct[e]), tag = reader ? (roleP(roles[e], e === oc.dayEl, true) ? ' · ' + roleP(roles[e], e === oc.dayEl, true) : '') : e === oc.dayEl ? ' · 나' : roles[e] ? ' · ' + roles[e] : '';
       return '<g>' + rings + '<circle cx="' + x + '" cy="' + y + '" r="' + rr + '" fill="' + EL_COL[e] + '" stroke="' + EL_INK[e] + '"/><text x="' + x + '" y="' + (y + 5) + '" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">' + EL_HJ[e] + '</text>' +
-        '<text x="' + x + '" y="' + (y + rr + 12 + k * 4) + '" text-anchor="middle" font-size="10" fill="currentColor" opacity=".8">' + Math.round(fin[e]) + '%' + (L.length && d ? (d > 0 ? ' ▲' : ' ▼') + Math.abs(d) : '') + E(tag) + '</text></g>';
+        '<text x="' + x + '" y="' + (y + rr + 13 + k * 4) + '" text-anchor="middle" font-size="12" fill="currentColor" opacity=".8">' + Math.round(fin[e]) + '%' + (L.length && d ? (d > 0 ? ' ▲' : ' ▼') + Math.abs(d) : '') + E(tag) + '</text></g>';
     }).join('');
     var svg = '<svg class="lv-pent" viewBox="0 0 240 218" width="220" height="200" role="img" aria-label="원국 위에 운을 겹친 오행 그림">' + ring + nodes + '</svg>';
     // 막대: 원국 몫(흐린 오행 색) + 층마다 더한 몫(층 색). 용신을 맨 위로

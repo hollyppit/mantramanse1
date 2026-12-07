@@ -283,6 +283,10 @@
 #wsteps[hidden] { display: none; }
 #wsteps { transition: transform .2s ease, opacity .2s ease; }
 @media (max-width: 560px) { #wsteps.ws-tuck { transform: translateY(-100%); opacity: 0; pointer-events: none; } }
+/* 2026-12-07: 아래로 읽을 때는 위쪽 바·탭 줄도 함께 접어 본문을 넓게(약 154px → 0), 위로 올리면 다시 보인다. */
+#bar, #wstrip, #mapBtn { transition: transform .2s ease, opacity .2s ease; }
+@media (max-width: 560px) { body.hd-tuck #bar, body.hd-tuck #wstrip, body.hd-tuck #mapBtn { transform: translateY(calc(-180px - env(safe-area-inset-top, 0px))); opacity: 0; pointer-events: none; } }
+@media (prefers-reduced-motion: reduce) { #bar, #wstrip, #mapBtn { transition: none; } }
 @media (prefers-reduced-motion: reduce) { #wsteps { transition: none; } }
 #wsteps button { min-height: 36px; padding: 4px 12px; border: 1px solid var(--gold-d); border-radius: 999px; color: var(--gold-l); background: transparent; font-size: .8rem; }
 #wsteps button:disabled { opacity: .35; cursor: default; }
