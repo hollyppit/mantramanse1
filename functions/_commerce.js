@@ -182,6 +182,8 @@ export async function productWorlds(env, product) {
 export async function grantOrder(env, order, by) {
   const rows = order.worlds.map(w => ({ user_id: order.user_id, saju_key: order.saju_key, world: w, order_id: order.order_id, granted_by: by }));
   await sbRest(env, 'commerce_entitlements?on_conflict=user_id,saju_key,world,order_id', { method: 'POST', headers: { prefer: 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify(rows) });
+  // 쿠폰 주문(2026-12-08): 권한을 넣을 때 쿠폰 사용 기록을 '사용'으로(예약이 30분 넘게 지나 풀렸어도). 실패해도 구매는 막지 않는다
+  if (order.coupon_code) { try { await sbRest(env, `commerce_coupon_uses?order_id=eq.${encodeURIComponent(order.order_id)}&status=neq.used`, { method: 'PATCH', headers: { prefer: 'return=minimal' }, body: JSON.stringify({ status: 'used', used_at: new Date().toISOString() }) }); } catch { } }
   // 구매한 사주를 회원 계정에 저장(다른 기기에서 '이 사주로 바로 읽기'). 저장 실패는 구매를 막지 않는다
   if (order.birth && order.user_id) {
     try { await sbRest(env, 'member_sajus?on_conflict=user_id,saju_key', { method: 'POST', headers: { prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify([{ user_id: order.user_id, saju_key: order.saju_key, label: order.saju_label || null, birth: order.birth }]) }); } catch { }
@@ -355,6 +357,13 @@ export async function verifyPortoneWebhook(secret, headers, body, now = Date.now
 // opts.note: 고객 환불 메일에 덧붙일 한 줄(예: '10회 중 3회 사용 · 남은 7회만큼 환불')
 export async function cancelOrder(env, order, reason, opts = {}) {
   if (order.status !== 'paid') return { ok: false, error: 'not-paid' };
+  // 무료 쿠폰 주문(0원, 결제사 거래 없음): 결제사 취소 없이 상태만 바꾸고 권한을 거둔다(관리자 회수)
+  if (order.amount === 0) {
+    const at = new Date().toISOString();
+    await sbRest(env, `commerce_orders?order_id=eq.${encodeURIComponent(order.order_id)}&status=eq.paid`, { method: 'PATCH', headers: { prefer: 'return=minimal' }, body: JSON.stringify({ status: 'canceled', canceled_at: at, cancel_reason: reason }) });
+    await revokeOrder(env, order, at);
+    return { ok: true, at, amount: 0, partial: false };
+  }
   const amount = Number.isInteger(opts.amount) && opts.amount > 0 && opts.amount < order.amount ? opts.amount : order.amount, partial = amount < order.amount;
   if (String(order.payment_key || '').startsWith(PORTONE_PREFIX)) {
     if (!portoneReady(env)) return { ok: false, error: 'not-configured' };
@@ -386,6 +395,7 @@ export async function revokeOrder(env, order, at) {
 export const REFUND_DAYS = 7;
 export function refundCheck(order, viewedAt, now = Date.now()) {
   if (order.status !== 'paid') return { ok: false, reason: 'not-paid' };
+  if (order.amount === 0) return { ok: false, reason: 'free' };   // 무료 쿠폰 주문: 돌려줄 돈이 없다
   const paid = Date.parse(order.paid_at || order.created_at);
   if (!(now - paid <= REFUND_DAYS * 86400000)) return { ok: false, reason: 'over-7-days' };
   if (viewedAt) return { ok: false, reason: 'viewed' };
@@ -397,6 +407,7 @@ export function refundCheck(order, viewedAt, now = Date.now()) {
 export const isPassOrder = o => !!o && o.saju_key === PASS_KEY;
 export function passRefund(order, use, now = Date.now()) {
   if (order.status !== 'paid') return { ok: false, reason: 'not-paid' };
+  if (order.amount === 0) return { ok: false, reason: 'free' };
   const paid = Date.parse(order.paid_at || order.created_at);
   if (!(now - paid <= REFUND_DAYS * 86400000)) return { ok: false, reason: 'over-7-days' };
   if (!use || !(use.size > 0)) return { ok: false, reason: 'pass-unknown' };

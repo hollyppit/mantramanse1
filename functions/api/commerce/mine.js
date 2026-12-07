@@ -78,12 +78,13 @@ export async function onRequestPost({ request, env }) {
   try {
     // canceled_amount(부분 환불 금액, 20261207 마이그레이션) 칸이 아직 없으면 빼고 다시 읽는다
     const q = cols => sbRest(env, `commerce_orders?select=${cols}&user_id=eq.${encodeURIComponent(member.id)}&order=created_at.desc&limit=100`), COLS = 'order_id,product_id,saju_key,product_name,saju_label,worlds,amount,status,method,payment_key,created_at,paid_at,canceled_at';
-    try { rows = await q(COLS + ',canceled_amount'); } catch { rows = await q(COLS); }
+    // 쿠폰 칸(list_amount·discount, 20261208)도 없으면 빼고 다시 읽는다
+    try { rows = await q(COLS + ',canceled_amount,list_amount,discount'); } catch { try { rows = await q(COLS + ',canceled_amount'); } catch { rows = await q(COLS); } }
   } catch { return json({ error: 'commerce-unavailable' }, 503); }
   const fresh = Date.now() - 30 * 60000;
   // 고객 화면에 필요한 칸만 골라 담는다(조회식이 바뀌어도 사주 식별값·회원 id 가 새지 않게)
   // ref: 사주 식별값의 앞 8자리(저장한 사주의 ref 와 같은 값) — 마이페이지가 이름표가 아니라 이 값으로 주문과 저장한 사주를 짝짓는다(2026-12-07). 이용권(사주 없음)은 null
-  const pick = o => ({ order_id: o.order_id, product_name: o.product_name, saju_label: o.saju_label, ref: /^sj_[0-9a-f]{8}/.test(String(o.saju_key || '')) ? o.saju_key.slice(3, 11) : null, worlds: o.worlds, amount: o.amount, status: o.status, method: o.method, created_at: o.created_at, paid_at: o.paid_at, canceled_at: o.canceled_at, canceled_amount: o.status === 'partial_canceled' ? (o.canceled_amount || null) : o.status === 'canceled' ? (o.canceled_amount || o.amount) : null, pass: isPassOrder(o), receipt: String(o.payment_key || '').startsWith(PORTONE_PREFIX), access_until: o.status === 'paid' && o.paid_at ? accessUntil(o.paid_at) : null });   // access_until: 이용 기간 끝(결제일부터 12개월, 이용약관 제6조)   // receipt: 영수증 버튼 표시(결제 키 자체는 내려 보내지 않는다). viewed_at 은 아래에서 붙인다
+  const pick = o => ({ order_id: o.order_id, product_name: o.product_name, saju_label: o.saju_label, ref: /^sj_[0-9a-f]{8}/.test(String(o.saju_key || '')) ? o.saju_key.slice(3, 11) : null, worlds: o.worlds, amount: o.amount, status: o.status, method: o.method, created_at: o.created_at, paid_at: o.paid_at, canceled_at: o.canceled_at, canceled_amount: o.status === 'partial_canceled' ? (o.canceled_amount || null) : o.status === 'canceled' ? (o.canceled_amount || o.amount) : null, pass: isPassOrder(o), discount: o.discount || 0, list_amount: o.discount ? o.list_amount || null : null, free: o.status !== 'pending' && o.amount === 0, receipt: String(o.payment_key || '').startsWith(PORTONE_PREFIX), access_until: o.status === 'paid' && o.paid_at ? accessUntil(o.paid_at) : null });   // access_until: 이용 기간 끝(결제일부터 12개월, 이용약관 제6조)   // receipt: 영수증 버튼 표시(결제 키 자체는 내려 보내지 않는다). viewed_at 은 아래에서 붙인다
   const orders = (rows || []).filter(o => SHOWN.includes(o.status) || (o.status === 'pending' && Date.parse(o.created_at) > fresh)).slice(0, 50).map(pick);
   // 주문별 첫 유료 장 열람 시각(환불 가능 여부 판단)
   let viewed = {}; try { viewed = await viewedByOrder(env, orders.map(o => o.order_id)); } catch { viewed = {}; }
