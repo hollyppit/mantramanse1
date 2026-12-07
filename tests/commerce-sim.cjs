@@ -398,7 +398,7 @@ const imp = p => import(url.pathToFileURL(path.join(__dirname, '..', p)).href);
   ok(csv.includes(liveO.order_id) && csv.includes(',9900,9000,900,') && !csv.includes(PS), 'CSV: 공급가액·부가세, 테스트 주문 제외');
   ok(csv.includes('환불(취소)') && csv.includes('포트원'), 'CSV: 환불 주문·결제사');
   csv = await (await admin.onRequestGet({ request: req('/api/commerce/admin?export=csv&from=2000-01-01&to=2100-12-31&test=1', { adminPw: 'adm', method: 'GET' }), env: penv })).text();
-  ok(csv.includes(PS) && csv.includes(',예\r\n'), 'CSV: 테스트 포함 선택');
+  ok(csv.includes(PS) && csv.includes(',예,,,\r\n'), 'CSV: 테스트 포함 선택');   // 2026-12-08: 끝에 정가·쿠폰 할인·쿠폰 코드 칸
   r = await admin.onRequestGet({ request: req('/api/commerce/admin?export=csv&from=2026-11-30&to=2026-11-01', { adminPw: 'adm', method: 'GET' }), env: penv }); ok(r.status === 400, 'CSV: 기간이 거꾸로면 거부');
   r = await admin.onRequestGet({ request: req('/api/commerce/admin?export=csv&from=2000-01-01&to=2100-12-31', { method: 'GET' }), env: penv }); ok(r.status === 401, 'CSV: 관리자만');
 

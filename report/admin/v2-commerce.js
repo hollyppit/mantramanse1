@@ -32,7 +32,7 @@
       var col = function (s) {
         var prods = Object.keys(s.products || {}).map(function (k) { var p = s.products[k]; return esc(p.name) + ' ' + p.count + '건'; }).join(' · ');
         return '<td style="vertical-align:top"><div class="muted" style="font-size:.82rem">' + esc(s.label) + '</div><div style="font-size:1.25rem;font-weight:700">' + won(s.net) + '</div>' +
-          '<div class="muted" style="font-size:.8rem;line-height:1.5">매출 ' + won(s.gross) + ' (' + s.orders + '건)<br>환불 ' + won(s.refundAmount) + ' (' + s.refunds + '건)' + (prods ? '<br>' + prods : '') + '</div></td>';
+          '<div class="muted" style="font-size:.8rem;line-height:1.5">매출 ' + won(s.gross) + ' (' + s.orders + '건)<br>환불 ' + won(s.refundAmount) + ' (' + s.refunds + '건)' + (s.couponOrders ? '<br>쿠폰 ' + s.couponOrders + '건 · 할인 ' + won(s.discountAmount) : '') + (prods ? '<br>' + prods : '') + '</div></td>';
       };
       salesHtml = '<div class="card" style="margin-top:12px"><h3 style="margin:0 0 6px;color:var(--gold)">매출 요약 <span class="muted" style="font-size:.85rem">실매출 = 매출 − 환불 · 테스트 주문 제외 · 한국 시간</span></h3>' +
         '<table style="width:100%;table-layout:fixed"><tr>' + col(sl.today) + col(sl.week) + col(sl.month) + '</tr></table>' +
@@ -107,7 +107,7 @@
         var act = o.status === 'paid' ? '<button class="btn" data-cancel="' + esc(o.order_id) + '">결제 취소</button> <button class="btn" data-regrant="' + esc(o.order_id) + '">권한 다시 주기</button>' : '';
         if (o.status === 'paid' || o.status === 'canceled' || o.status === 'partial_canceled') act += ' <button class="btn" data-test="' + esc(o.order_id) + '" data-on="' + (o.is_test ? '0' : '1') + '">' + (o.is_test ? '테스트 해제' : '테스트로 표시') + '</button>';
         if (o.is_test) refund += ' <span style="color:#E8B04B">· 테스트(매출 제외)</span>';
-        return '<tr><td>' + esc((o.created_at || '').slice(0, 16).replace('T', ' ')) + '</td><td>' + esc(o.product_name) + (o.saju_label ? ' <span class="muted">' + esc(o.saju_label) + '</span>' : '') + '</td><td>' + won(o.amount) + '</td><td>' + (o.status === 'failed' && o.failure === 'expired' ? '만료 <span class="muted">결제 안 함(30분 경과)</span>' : esc(STATUS[o.status] || o.status) + (o.failure ? ' <span class="muted">' + esc(o.failure) + '</span>' : '')) + (o.cancel_reason ? ' <span class="muted">' + esc(o.cancel_reason) + '</span>' : '') + refund + '</td><td class="muted" style="font-size:.76rem">' + esc(o.order_id) + '</td><td>' + act + '</td></tr>';
+        return '<tr><td>' + esc((o.created_at || '').slice(0, 16).replace('T', ' ')) + '</td><td>' + esc(o.product_name) + (o.saju_label ? ' <span class="muted">' + esc(o.saju_label) + '</span>' : '') + '</td><td>' + won(o.amount) + (o.coupon_code ? '<br><span class="muted" style="font-size:.78rem">쿠폰 ' + esc(o.coupon_code) + ' −' + won(o.discount) + '</span>' : '') + '</td><td>' + (o.status === 'failed' && o.failure === 'expired' ? '만료 <span class="muted">결제 안 함(30분 경과)</span>' : esc(STATUS[o.status] || o.status) + (o.failure ? ' <span class="muted">' + esc(o.failure) + '</span>' : '')) + (o.cancel_reason ? ' <span class="muted">' + esc(o.cancel_reason) + '</span>' : '') + refund + '</td><td class="muted" style="font-size:.76rem">' + esc(o.order_id) + '</td><td>' + act + '</td></tr>';
       }).join('') + '</tbody></table>' : '<p class="muted">아직 주문이 없습니다.</p>') + '</div>';
     if (S.msg) html = '<p class="' + (S.err ? 'err' : 'ok') + '" style="margin:0 0 8px">' + esc(S.msg) + '</p>' + html;
     root.innerHTML = html;
@@ -164,5 +164,11 @@
   }
   function post(body, done) { api('POST', body).then(function () { msg(done); load(); }).catch(function (e) { msg(e.message, true); }); }
   function load() { api('GET').then(function (d) { S.data = d; draw(); }).catch(function (e) { S.data = { products: [], worlds: {}, orders: [], configured: {} }; msg('불러오지 못했습니다: ' + e.message, true); }); }
-  window.V2Commerce = { open: function (password) { pw = password; root = document.getElementById('t-commerce'); if (!root) return; S.msg = ''; draw(); load(); } };
+  // 2026-12-08: 쿠폰 카드(v2-coupons.js)를 이 화면 아래에 붙인다(이 화면은 다시 그릴 때 cmMain 만 바꾼다)
+  window.V2Commerce = { open: function (password) {
+    pw = password; var pane = document.getElementById('t-commerce'); if (!pane) return;
+    root = pane.querySelector('#cmMain'); if (!root) { pane.innerHTML = '<div id="cmMain"></div><div id="cmCoupons"></div>'; root = pane.querySelector('#cmMain'); }
+    S.msg = ''; draw(); load();
+    if (window.V2Coupons) window.V2Coupons.open(password, pane.querySelector('#cmCoupons'));
+  } };
 })();

@@ -43,7 +43,10 @@ export async function onRequestGet({ request, env }) {
   let orders = [], ordersError = null, sweep = null;
   // 관리자 화면을 열 때마다 30분 넘은 결제 대기 주문을 정리한다(포트원 결제는 실제 결제 여부를 확인한 뒤)
   if (supabaseReady(env)) { try { sweep = await expirePending(env, { limit: 20 }); } catch { sweep = null; } }
-  if (supabaseReady(env)) { try { orders = await sbRest(env, 'commerce_orders?select=order_id,user_id,saju_label,product_id,product_name,worlds,amount,status,method,failure,created_at,paid_at,canceled_at,cancel_reason,is_test&order=created_at.desc&limit=100'); } catch (e) { ordersError = 'commerce-unavailable'; } }
+  if (supabaseReady(env)) {
+    const oq = extra => sbRest(env, `commerce_orders?select=order_id,user_id,saju_label,product_id,product_name,worlds,amount,status,method,failure,created_at,paid_at,canceled_at,cancel_reason,is_test${extra}&order=created_at.desc&limit=100`);
+    try { orders = await oq(',coupon_code,discount'); } catch { try { orders = await oq(''); } catch (e) { ordersError = 'commerce-unavailable'; } }   // 쿠폰 칸(20261208)이 없으면 빼고
+  }
   try { const v = await viewedByOrder(env, (orders || []).map(o => o.order_id)); (orders || []).forEach(o => { o.viewed_at = v[o.order_id] || null; }); } catch { }
   // 판매 준비 점검(실판매 전환 체크리스트): 각 항목 { ok: true|false|null(확인 불가), note }
   const [channel, hook, badHook] = await Promise.all([readSignal(env, 'portone-channel'), readSignal(env, 'portone-webhook'), readSignal(env, 'portone-webhook-bad')]);

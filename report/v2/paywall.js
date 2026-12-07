@@ -253,9 +253,12 @@
   function cleanMail(v) { v = String(v || '').trim(); return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) && v.length <= 120 && !/@users\.mantrafortune\.com$/i.test(v) ? v : ''; }
   // 반환 Promise<{ channel, buyer|null }>. 고를 것도 적을 것도 없으면 창 없이 바로 넘어간다
   // 2026-12-08 모바일 결제 검토: 무엇을 얼마에 사는지(prod) 이 창에도 보이고, 결제 버튼에 금액을 적는다
+  //   쿠폰(2026-12-08): 상품 가격이 서버 설정의 최소 가격(P.info.coupon.minPrice) 이상이면 '쿠폰 코드' 칸을 보인다. [적용] 은 서버 미리보기(/api/commerce/coupon),
+  //   실제 금액은 주문 만들 때 서버가 다시 정한다. 무료 쿠폰이면 결제 방법·구매자 정보 없이 '무료로 열기' → 반환 { coupon, free: true }
   function askPay(chs, prod) {
     var last = ls(CH_KEY), pick0 = chs.filter(function (c) { return c.id === last; })[0] || chs[0];
-    if (chs.length < 2 && !(pick0.buyer && pick0.buyer.length)) return Promise.resolve({ channel: pick0, buyer: null });
+    var cpOn = !!(prod && P.info && P.info.coupon && prod.price >= (P.info.coupon.minPrice || 0));
+    if (chs.length < 2 && !(pick0.buyer && pick0.buyer.length) && !cpOn) return Promise.resolve({ channel: pick0, buyer: null });
     return new Promise(function (resolve, reject) {
       var saved = {}; try { saved = JSON.parse(ls(BUYER_KEY) || '{}') || {}; } catch (e) { saved = {}; }
       var mail = saved.email || cleanMail(P.info.member && P.info.member.email);
@@ -263,6 +266,7 @@
       el.innerHTML = '<form class="pw-card pw-bform" novalidate><button type="button" class="pw-x" data-pw-bx aria-label="닫기">×</button><p class="pw-k">결제</p><h3>' + (chs.length > 1 ? '결제 방법을 골라 주세요' : '결제에 필요한 정보를 적어 주세요') + '</h3>' +
         (prod && prod.price ? '<p class="pw-what"><span>' + esc(prod.name || '') + '</span><b>' + won(prod.price) + '</b></p>' : '') +
         (chs.length > 1 ? '<div class="pw-chs" role="radiogroup">' + chs.map(function (c) { return '<label class="pw-ch"><input type="radio" name="ch" value="' + esc(c.id) + '"' + (c === pick0 ? ' checked' : '') + '><span><b>' + esc(c.label) + '</b>' + (c.sub ? '<small>' + esc(c.sub) + '</small>' : '') + '</span></label>'; }).join('') + '</div>' : '') +
+        (cpOn ? '<div class="pw-coupon"><label class="pw-cplab" for="pw-cpin">쿠폰 코드 <small>(있을 때만)</small></label><div class="pw-cprow"><input id="pw-cpin" name="coupon" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="예: NEWYEAR50"><button type="button" class="pw-capply" data-pw-capply>적용</button></div><p class="pw-cmsg" aria-live="polite"></p></div>' : '') +
         '<div class="pw-binfo"><p class="pw-sub">결제사(<span data-pg></span>)가 결제 확인·영수증·결제 문의에 씁니다. 우리 서버에는 저장하지 않아요.</p>' +
         '<label data-f="fullName">이름<input name="fullName" autocomplete="name" enterkeyhint="next" maxlength="30" value="' + esc(saved.fullName || '') + '"></label>' +
         '<label data-f="phoneNumber">휴대폰 번호<input name="phoneNumber" type="tel" inputmode="numeric" autocomplete="tel" enterkeyhint="next" maxlength="13" placeholder="010-0000-0000" value="' + esc(saved.phoneNumber || '') + '"></label>' +
@@ -271,9 +275,32 @@
         '<p class="pw-fine">입력한 정보는 결제대행사(포트원·<span data-pg></span>)로 전달됩니다. <a href="/report/legal/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></p></div>' +
         '<div class="pw-bfoot"><p class="pw-berr" role="alert"></p><button type="submit" class="pw-btn pw-buy pw-bgo">' + (prod && prod.price ? won(prod.price) + ' 결제하기' : '결제 계속') + '</button></div></form>';
       var f = el.querySelector('form'), err = el.querySelector('.pw-berr'), info = el.querySelector('.pw-binfo');
+      var cp = null, cpBusy = false, cpIn = el.querySelector('#pw-cpin'), cpMsg = el.querySelector('.pw-cmsg'), go = el.querySelector('.pw-bgo'), chBox = el.querySelector('.pw-chs'), h3 = el.querySelector('h3'), h3t = h3 ? h3.textContent : '';
+      var cpView = function () {
+        var free = !!(cp && cp.free);
+        if (chBox) chBox.hidden = free;
+        if (h3) h3.textContent = free ? '쿠폰으로 바로 열어요' : h3t;
+        go.textContent = free ? '무료로 열기' : cp ? won(cp.amount) + ' 결제하기' : prod && prod.price ? won(prod.price) + ' 결제하기' : '결제 계속';   // 모바일 결제 검토(2026-12-08): 버튼에 금액
+        if (cpMsg) { cpMsg.className = 'pw-cmsg' + (cp ? ' ok' : ''); if (cp) cpMsg.textContent = free ? '무료 쿠폰이에요. 결제 없이 바로 열려요.' : won(cp.list) + ' → ' + won(cp.amount) + ' (' + won(cp.discount) + ' 할인)'; }
+        sync();
+      };
+      var applyCoupon = function () {
+        var code = String(cpIn.value || '').toUpperCase().replace(/\s+/g, '');
+        if (!code) { cp = null; cpMsg.textContent = ''; cpView(); return Promise.resolve(false); }
+        if (cpBusy) return Promise.resolve(false); cpBusy = true; cpMsg.className = 'pw-cmsg'; cpMsg.textContent = '확인하는 중…';
+        return fetch('/api/commerce/coupon', { method: 'POST', headers: Object.assign({ 'content-type': 'application/json' }, headers()), body: JSON.stringify({ code: code, productId: prod.id }) })
+          .then(function (r) { return r.json().catch(function () { return {}; }); })
+          .then(function (j) { cpBusy = false; if (j && j.ok) { cp = { code: j.code, amount: j.amount, discount: j.discount, list: j.list, free: !!j.free }; cpView(); return true; } cp = null; cpView(); cpMsg.className = 'pw-cmsg bad'; cpMsg.textContent = (j && j.message) || (j && j.error === 'login-required' ? '로그인한 뒤 쿠폰을 쓸 수 있어요.' : '쿠폰을 확인하지 못했어요. 잠시 후 다시 시도해 주세요.'); return false; })
+          .catch(function () { cpBusy = false; cp = null; cpView(); cpMsg.className = 'pw-cmsg bad'; cpMsg.textContent = '쿠폰을 확인하지 못했어요. 잠시 후 다시 시도해 주세요.'; return false; });
+      };
+      if (cpIn) {
+        cpIn.addEventListener('input', function () { if (cp) { cp = null; cpMsg.textContent = ''; cpView(); } });
+        cpIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); applyCoupon(); } });
+        el.querySelector('[data-pw-capply]').addEventListener('click', function () { applyCoupon(); });
+      }
       var cur = function () { var r = f.querySelector('input[name=ch]:checked'); return r ? chs.filter(function (c) { return c.id === r.value; })[0] || pick0 : pick0; };
       var sync = function () {
-        var c = cur(), need = c.buyer || [];
+        var c = cur(), need = cp && cp.free ? [] : c.buyer || [];
         info.hidden = !need.length; err.textContent = '';
         Array.prototype.forEach.call(info.querySelectorAll('[data-f]'), function (l) { var on = need.indexOf(l.dataset.f) >= 0; l.hidden = !on; l.querySelector('input').required = on; });
         Array.prototype.forEach.call(info.querySelectorAll('[data-pg]'), function (x) { x.textContent = c.sub || c.label; });
@@ -292,16 +319,19 @@
       f.addEventListener('change', function (e) { if (e.target.name === 'ch') sync(); });
       f.addEventListener('submit', function (e) {
         e.preventDefault();
+        if (cpIn && !cp && String(cpIn.value || '').trim()) { applyCoupon().then(function (ok) { if (ok) { err.textContent = ''; } }); err.textContent = '쿠폰을 확인했어요. 금액을 보고 한 번 더 눌러 주세요.'; return; }
+        var coupon = cp ? cp.code : null;
+        if (cp && cp.free) { done(); resolve({ channel: null, buyer: null, coupon: coupon, free: true }); return; }
         var c = cur(), need = c.buyer || [], want = function (x) { return need.indexOf(x) >= 0; };
         try { root.localStorage.setItem(CH_KEY, c.id); } catch (x) { }
-        if (!need.length) { done(); resolve({ channel: c, buyer: null }); return; }
+        if (!need.length) { done(); resolve({ channel: c, buyer: null, coupon: coupon }); return; }
         var name = String(f.elements.fullName.value || '').replace(/\s+/g, ' ').trim();
         var tel = want('phoneNumber') ? cleanPhone(f.elements.phoneNumber.value) : '', em = want('email') ? cleanMail(f.elements.email.value) : '';
         var bad = want('fullName') && name.length < 2 ? ['fullName', '이름을 2글자 이상 적어 주세요'] : want('phoneNumber') && !tel ? ['phoneNumber', '휴대폰 번호를 확인해 주세요(예: 010-1234-5678)'] : want('email') && !em ? ['email', '이메일 주소를 확인해 주세요'] : null;
         if (bad) { err.textContent = bad[1]; f.elements[bad[0]].focus(); return; }
         var b = {}; if (want('fullName')) b.fullName = name; if (tel) b.phoneNumber = tel; if (em) b.email = em;
         try { if (f.elements.remember.checked) root.localStorage.setItem(BUYER_KEY, JSON.stringify(b)); else root.localStorage.removeItem(BUYER_KEY); } catch (x) { }
-        done(); resolve({ channel: c, buyer: b });
+        done(); resolve({ channel: c, buyer: b, coupon: coupon });
       });
       document.body.appendChild(el); sync();
       var first = chs.length > 1 ? f.querySelector('input[name=ch]:checked') : Array.prototype.filter.call(f.querySelectorAll('input[required]'), function (i) { return !i.value; })[0] || f.querySelector('.pw-bgo'); if (first) first.focus();
@@ -312,10 +342,11 @@
     var label = btn ? btn.textContent : '';
     if (btn) { btn.disabled = true; btn.textContent = '결제 준비 중…'; }
     var d = P.info; track('purchase_start', { product: productId });
-    var pay = null;
-    return (d && d.keys && d.keys.provider === 'portone' ? askPay(payChannels(), [].concat(d.products || [], d.annual || []).filter(function (p) { return p.id === productId; })[0]).then(function (x) { pay = x; }) : Promise.resolve()).then(function () { return fetch('/api/commerce/order', { method: 'POST', headers: Object.assign({ 'content-type': 'application/json' }, headers()), body: JSON.stringify({ productId: productId, sd: safeSd(P.sd), label: who || null, birth: (function () { try { var v = P.resume && P.resume(); return v && v.inp || null; } catch (e) { return null; } })() }) }); })
-      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'order'); return j; }); })
+    var pay = null, prod = [].concat((d && d.products) || [], (d && d.annual) || [], (d && d.passes) || []).filter(function (p) { return p.id === productId; })[0] || null;
+    return (d && d.keys && d.keys.provider === 'portone' ? askPay(payChannels(), prod).then(function (x) { pay = x; }) : Promise.resolve()).then(function () { return fetch('/api/commerce/order', { method: 'POST', headers: Object.assign({ 'content-type': 'application/json' }, headers()), body: JSON.stringify({ productId: productId, coupon: (pay && pay.coupon) || undefined, sd: safeSd(P.sd), label: who || null, birth: (function () { try { var v = P.resume && P.resume(); return v && v.inp || null; } catch (e) { return null; } })() }) }); })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) { var er = new Error(j.error === 'coupon' && j.message || j.error || 'order'); if (j.error === 'coupon') er.coupon = true; throw er; } return j; }); })
       .then(function (o) {
+        if (o.free) { track('coupon_free', { product: productId }); return finishPurchase({ ok: true, status: 200, j: { ok: true, worlds: o.worlds } }, o.orderId); }   // 무료 쿠폰: 서버가 이미 열었다
         if (o.provider === 'portone' || (!o.provider && d.keys.provider === 'portone')) return payPortone(o, pay);
         return (root.TossPayments ? Promise.resolve() : script(TOSS_SDK)).then(function () {
           var back = root.location.origin + root.location.pathname;
@@ -340,6 +371,7 @@
         // 결제 방법 창을 손님이 닫은 것은 실패가 아니다: 원래 버튼 글자로 되돌린다(2026-12-08)
         if (btn) { btn.disabled = false; btn.textContent = e && (e.code === 'USER_CANCEL' || e.message === 'user-cancel') && label ? label : '다시 시도'; }
         // 로그인이 풀렸다(서버 401): 토큰을 지우고 잠금 정보를 다시 받아 같은 창을 로그인 버튼으로 다시 그린다(2026-12-07)
+        if (e && e.coupon) { alert(e.message); return; }   // 쿠폰 문제(그사이 수량 소진 등): 이유만 알리고 다시 고르게
         if (e && e.message === 'login-required') { P.token = ''; toast('로그인이 풀렸습니다. 다시 로그인해 주세요.'); refresh().then(function () { if (P.current) show(P.current, P.lastOpts); }); return; }
         var m = { 'already-owned': '이미 구매한 상품입니다.', 'not-configured': '결제를 준비하고 있습니다.', 'auth-unavailable': '로그인 확인이 잠시 늦어지고 있어요. 잠시 후 다시 시도해 주세요.' }[e && e.message];
         if (e && (e.code === 'USER_CANCEL' || e.message === 'user-cancel')) return;
@@ -482,12 +514,14 @@
       '.xp-lock{margin-left:6px;font-size:.8em;opacity:.8}' +
       '.pw-sheet.pw-top{z-index:10001}.pw-bform label:not(.pw-save):not(.pw-ch){display:grid;gap:5px;margin:10px 0 0;color:#DCD5C4;font-size:.84rem;font-weight:600}' +
       '.pw-bform input:not([type=checkbox]):not([type=radio]){width:100%;box-sizing:border-box;border:1px solid rgba(213,185,127,.35);border-radius:10px;padding:11px 12px;background:#0E1220;color:#F3EEDF;font:inherit;font-size:16px}' +
-      '.pw-bform input:focus{outline:2px solid #D5B97F;outline-offset:1px}.pw-chs{display:grid;gap:8px;margin:12px 0 4px}.pw-ch{display:flex;gap:10px;align-items:center;padding:12px;margin:0;color:#F3EEDF;font-weight:400;border:1px solid rgba(213,185,127,.35);border-radius:12px;cursor:pointer}.pw-ch:has(input:checked){border-color:#D5B97F;background:rgba(213,185,127,.08)}.pw-ch span{display:grid;gap:2px}.pw-ch input{margin:0;width:18px;height:18px;flex:none;accent-color:#D5B97F}.pw-ch small{color:#8F8A7E;font-size:.76rem}.pw-binfo[hidden],.pw-bform label[hidden]{display:none}.pw-berr{min-height:1.2em;margin:8px 0 0;color:#FF8A78;font-size:.82rem}.pw-bgo{width:100%;margin-top:4px}' +
+      '.pw-bform input:focus{outline:2px solid #D5B97F;outline-offset:1px}.pw-chs{display:grid;gap:8px;margin:12px 0 4px}.pw-ch{display:flex;gap:10px;align-items:center;padding:12px;margin:0;color:#F3EEDF;font-weight:400;border:1px solid rgba(213,185,127,.35);border-radius:12px;cursor:pointer}.pw-ch:has(input:checked){border-color:#D5B97F;background:rgba(213,185,127,.08)}.pw-ch span{display:grid;gap:2px}.pw-ch input{margin:0;width:18px;height:18px;flex:none;accent-color:#D5B97F}.pw-ch small{color:#8F8A7E;font-size:.76rem}.pw-binfo[hidden],.pw-bform label[hidden]{display:none}.pw-berr{min-height:1.2em;margin:8px 0 0;color:#FF8A78;font-size:.82rem}.pw-bgo{width:100%;margin-top:4px}.pw-chs[hidden]{display:none}' +
       // 2026-12-08 모바일 결제 검토: 안내 문장 p.pw-save 가 체크 칸용 flex 로 세 칸으로 쪼개지던 것, 결제 창 위를 덮던 열람 워터마크(이제 leak-guard 에서 뺌),
       //   이니시스 입력 칸 때문에 화면 아래로 밀리던 결제 버튼(창 아래에 붙임), 결제 방법 창의 상품·금액 줄
       'p.pw-save{display:block}' +
       '.pw-bform.pw-card{padding-bottom:0}.pw-bfoot{position:sticky;bottom:0;z-index:1;margin:6px -20px 0;padding:6px 20px 18px;background:linear-gradient(rgba(20,24,38,0),#141826 12px)}.pw-bfoot .pw-berr{margin-top:0}' +
-      '.pw-what{display:flex;justify-content:space-between;gap:12px;align-items:baseline;margin:8px 0 2px;padding:10px 12px;border-radius:12px;background:rgba(213,185,127,.08);color:#DCD5C4;font-size:.86rem}.pw-what b{color:#F3EEDF;white-space:nowrap}';
+      '.pw-what{display:flex;justify-content:space-between;gap:12px;align-items:baseline;margin:8px 0 2px;padding:10px 12px;border-radius:12px;background:rgba(213,185,127,.08);color:#DCD5C4;font-size:.86rem}.pw-what b{color:#F3EEDF;white-space:nowrap}' +
+      '.pw-coupon{margin:12px 0 4px}.pw-bform .pw-coupon>label.pw-cplab{display:block;margin:0 0 6px;color:#F3EEDF;font-size:.88rem}.pw-bform .pw-coupon small{display:inline;color:#8F8A7E;font-weight:400}.pw-cprow{display:flex;gap:8px}.pw-cprow input{flex:1;min-width:0;text-transform:uppercase;letter-spacing:.04em}' +
+      '.pw-capply{flex:none;min-width:64px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #D5B97F;background:transparent;color:#D5B97F;font:inherit;cursor:pointer}.pw-cmsg{min-height:1.2em;margin:6px 0 0;font-size:.82rem;color:#8F8A7E}.pw-cmsg.ok{color:#9FD8A8}.pw-cmsg.bad{color:#FF8A78}';
     document.head.appendChild(s);
   })();
 

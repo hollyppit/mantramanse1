@@ -52,7 +52,7 @@ console.log('open-review-20261207-sim ok: 무료 화면 판정 문장·깨진 �
 // 9. 신년운세: 둘째 장부터 본문 없이 로그인·결제(서버 맛보기는 여는 장만), 마이페이지 저장 사주에 산 해마다 신년운세 보기 버튼
 assert.match(R('functions/_newyear.js'), /export const TEASER_ALLOWED = \['open'\];/); assert.match(R('functions/_newyear.js'), /teaser: \['open'\], intro/);
 assert.match(R('report/hub/hub-me.js'), /tj\.map\(function \(w\) \{ return '<button type="button" class="btn sm' \+ \(v2 \? ' ghost' : ''\)/);
-assert.match(R('report/hub/index.html'), /hub-me\.js\?v=20261207-op4/);
+assert.match(R('report/hub/index.html'), /hub-me\.js\?v=20261208-cp/);
 console.log('open-review-20261207-sim ok(9): 신년운세 둘째 장 잠금·마이페이지 신년운세 보기');
 // 10. 신년운세 결제 흐름을 상세풀이와 같게: 잠긴 장으로는 넘어가지 않고 같은 구매 창(paywall.show), 연도 상품(annual)도 그 창에서 판다
 { const na2 = R('report/newyear/newyear-app.js'), pw = R('report/v2/paywall.js');
@@ -60,12 +60,13 @@ console.log('open-review-20261207-sim ok(9): 신년운세 둘째 장 잠금·마
   assert.match(na2, /pw\.show\(\{ id: 'ny_' \+ c\.id, title: c\.title, readingLocked: \{ world: PRODUCT \} \}/);
   assert.match(na2, /if \(wc && !wc\.locked\) S\.idx = \+want;/); assert.match(na2, /setTimeout\(function \(\) \{ gateTo\(\+want\); \}, 300\)/);
   assert.ok(pw.includes("if (!products.length && /^tj\\d{4}$/.test(lk.world)) products = (d.annual || [])"), "연도 상품도 같은 구매 창");
-  assert.match(R('report/newyear/index.html'), /paywall\.js\?v=20261208-mp/); assert.match(R('report/v2/index.html'), /paywall\.js\?v=20261208-mp/); }
+  assert.match(R('report/newyear/index.html'), /paywall\.js\?v=20261208-mpcp/); assert.match(R('report/v2/index.html'), /paywall\.js\?v=20261208-mpcp/); }
 console.log('open-review-20261207-sim ok(10): 신년운세 결제 흐름 = 상세풀이');
 // 11. 모바일 결제 창(2026-12-08): 결제 방법 창에 상품·금액, 금액 적힌 결제 버튼을 창 아래에 붙임, 입력 칸 '다음'으로 다음 칸,
 //     안내 문장이 세 칸으로 쪼개지지 않게, 워터마크가 결제 창을 덮지 않게, 창을 닫으면 원래 버튼 글자
 { const pw = R('report/v2/paywall.js');
-  assert.ok(pw.includes("askPay(payChannels(), [].concat(d.products || [], d.annual || []).filter(function (p) { return p.id === productId; })[0])"));
+  assert.ok(pw.includes("askPay(payChannels(), prod)") && pw.includes("prod = [].concat((d && d.products) || [], (d && d.annual) || []"));   // 쿠폰 작업과 합친 뒤(prod 를 buy 에서 한 번 찾음)
+  assert.ok(pw.includes("cp ? won(cp.amount) + ' 결제하기' : prod && prod.price ? won(prod.price) + ' 결제하기' : '결제 계속'"));
   assert.ok(pw.includes("'<p class=\"pw-what\"><span>' + esc(prod.name || '') + '</span><b>' + won(prod.price) + '</b></p>'"));
   assert.ok(pw.includes("'<div class=\"pw-bfoot\"><p class=\"pw-berr\" role=\"alert\"></p><button type=\"submit\" class=\"pw-btn pw-buy pw-bgo\">' + (prod && prod.price ? won(prod.price) + ' 결제하기' : '결제 계속')"));
   assert.ok(pw.includes('.pw-bform.pw-card{padding-bottom:0}.pw-bfoot{position:sticky;bottom:0'));
