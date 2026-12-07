@@ -8,10 +8,13 @@ const lv = R('luck-layers-view.js');
 assert.match(lv, /RP\[role\] && !opt\.plain \?/, 'plain 이면 용신·기신 역할 문장을 빼야 함');
 assert.match(lv, /if \(LE && F\.luckEnv && kind !== 'daeun' && !opt\.plain\)/, "plain 이면 '큰 운과'(도움·부담 방향) 줄을 빼야 함");
 assert.match(lv, /if \(opt\.plain\) cTxt = cTxt\.replace\(\/\^원국 /, "plain 이면 '원국 월지와 卯子형' 같은 용어 대신 뜻으로");
-const re = /^원국 \S+와 .+? 관계가 새로 생겨/;
+// 파일 안의 정규식을 그대로 꺼내 시험한다(2026-12-07 배포본에서 '\S' 의 역슬래시가 빠져 'S+' 로 바뀌어 아무것도 못 바꾸던 것)
+const mRe = lv.match(/if \(opt\.plain\) cTxt = cTxt\.replace\(\/(.+?)\/, '/); assert.ok(mRe, 'plain 바뀌는 점 정규식');
+const re = new RegExp(mRe[1]);
+assert.equal('원국 일지와 子午(자오)충 관계가 새로 생겨 x'.replace(re, 'OK'), 'OK x');
 assert.equal('원국 월지와 卯子(묘자)형(무례지형) 관계가 새로 생겨 생활 기반이 움직이는 신호예요.'.replace(re, '타고난 사주와 새로 맞물리는 자리가 생겨'), '타고난 사주와 새로 맞물리는 자리가 생겨 생활 기반이 움직이는 신호예요.');
-['report/hub/hub-timeline.js', 'report/hub/hub-saju.js', 'report/v2/luck-layer-blocks.js'].forEach(f => assert.match(R(f), /\?v=20261207-op'/, f + ' 공용 모듈 캐시 꼬리표'));
-assert.match(R('report/story/story.js'), /HV = '\?v=20261207-op'/, '/report/ 가 싣는 허브 파일 꼬리표');
+['report/hub/hub-timeline.js', 'report/hub/hub-saju.js', 'report/v2/luck-layer-blocks.js'].forEach(f => assert.match(R(f), /\?v=20261207-op2'/, f + ' 공용 모듈 캐시 꼬리표'));
+assert.match(R('report/story/story.js'), /HV = '\?v=20261207-op2'/, '/report/ 가 싣는 허브 파일 꼬리표');
 
 // 2. '흐름이 당신 편인 10년' → 쉬운 말 층이 '편인'을 십성으로 읽어 '흐름이 당신 직감 10년'으로 깨지던 것
 assert.ok(!/당신 편인 /.test(R('report/v2/life-narrative-data.js')), "'당신 편인' 문장이 남아 있음");
