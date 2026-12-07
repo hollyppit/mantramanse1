@@ -268,7 +268,8 @@
     } else if (a.reason === 'purchase') {
       body = '<div class="price">' + won(prod.price) + '</div><p>' + esc(prod.name) + ' — 이 사주로 결제일부터 12개월 동안 몇 번이든 다시 볼 수 있어요. 결제 후 7일 안, 유료 장을 열기 전이면 바로 환불할 수 있어요.</p>' +
         '<button type="button" class="ny-btn" data-buy="1">구매하고 전체 보기</button>' +
-        '<label class="ny-save"><input type="checkbox" id="pw-save"> 내 구매 내역에 이 출생 정보를 저장해 다른 기기에서도 열기</label>';
+        // 2026-12-07: 아무도 읽지 않던 저장 체크박스 대신 실제 동작 안내(구매하면 서버가 출생 입력을 계정에 저장 → 마이페이지 '신년운세 보기')
+        '<p class="ny-save">구매한 사주의 출생 정보(생년월일·시각·성별)는 내 계정에 저장돼 <b>마이페이지·다른 기기에서도 바로 다시 볼 수 있어요</b> (구매 내역에서 언제든 삭제)</p>';
     } else body = '<p>지금은 구매 정보를 확인할 수 없어요. 잠시 후 다시 시도해 주세요.</p><button type="button" class="ny-btn ghost" data-reload="1">다시 확인</button>';
     var partial = ch.sections && ch.sections.length;
     return '<div class="ny-lock"><h3>' + (partial ? '이어지는 풀이는 구매 후 열려요' : '「' + esc(ch.title) + '」 장은 구매 후 열려요') + '</h3>' + body + '<ul class="ny-locked-list">' + titles + '</ul></div>';

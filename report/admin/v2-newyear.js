@@ -9,7 +9,7 @@
   var who = function () { try { return localStorage.getItem('iching_reviewer') || ''; } catch (e) { return ''; } };
   var TONE = { good: '좋음', neutral: '보통', caution: '조심', burden: '버팀' };
   var VIS = { closed: ['비공개', '관리자만 볼 수 있어요(기본값).'], free: ['무료 공개', '누구나 전체를 무료로 봐요.'], paid: ['유료', '맛보기만 공개하고, 구매한 회원은 그해 전체를 반복해서 봐요.'] };
-  var TEASER = [['open', '여는 장(괘 번호·첫 글귀)'], ['total.core', '총운 — 핵심 흐름'], ['total.tojeong', '총운 — 토정비결이 말하는 올해'], ['total.compare', '총운 — 두 풀이가 만나는 지점']];
+  var TEASER = [['open', '여는 장(괘 번호·첫 글귀)']];   // 2026-12-07: 둘째 장부터는 늘 잠김(서버 _newyear.js TEASER_ALLOWED)
   var MONTH = ['', '正月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'];
 
   function api(method, q, body) {
@@ -76,6 +76,7 @@
       Object.keys(VIS).map(function (k) { return '<label style="display:block;margin:4px 0"><input type="radio" name="nyVis" value="' + k + '"' + (c.visibility === k ? ' checked' : '') + '> <b>' + VIS[k][0] + '</b> <span class="muted">— ' + VIS[k][1] + '</span></label>'; }).join('') +
       '<p class="muted" style="margin:10px 0 4px">맛보기로 보여 줄 부분(유료일 때)</p>' +
       TEASER.map(function (t) { return '<label style="margin-right:12px"><input type="checkbox" name="nyTeaser" value="' + t[0] + '"' + (c.teaser.indexOf(t[0]) >= 0 ? ' checked' : '') + '> ' + t[1] + '</label>'; }).join('') +
+      '<p class="muted" style="margin:4px 0 0;font-size:.82rem">둘째 장(총운)부터는 유료일 때 늘 잠겨요. 본문 없이 제목과 로그인·결제 안내만 보여요.</p>' +
       '<p class="muted" style="margin:10px 0 4px">화면 첫머리 소개(비우면 기본 소개)</p><textarea id="nyIntro" rows="3" style="width:100%" maxlength="600">' + esc(c.intro || '') + '</textarea>' +
       '<label style="display:block;margin:8px 0"><input type="checkbox" id="nyPreviewMode"' + (c.contentMode === 'preview' ? ' checked' : '') + '> 관리자 화면에서 검수 전 문구까지 보기(사용자에게는 영향 없음)</label>' +
       '<label style="display:block;margin:8px 0"><input type="checkbox" id="nyMonthDeep"' + (c.monthStyle === 'premium' ? ' checked' : '') + '> <b>월별 심화 해설</b> 보여 주기 — 원문 중심 월 카드(원문 뜻·생활 장면·원문이 말한 분야·해 볼 것·조심할 것·다음 달 연결), 사주 월운은 아래 접는 상자, 총운에 상·하반기 흐름. <span class="muted">켜면 검수 전 해설(손 3괘 + 핵심어 조합)도 사용자에게 보여요.</span></label>' +

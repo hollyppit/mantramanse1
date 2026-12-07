@@ -14,7 +14,7 @@ export function cleanMedia(m) {
   m = m && typeof m === 'object' ? m : {}; const u = v => (typeof v === 'string' && MEDIA_URL.test(v.trim()) ? v.trim() : ''), sec = Math.round(+m.proSec);
   return { bg: u(m.bg), bgMobile: u(m.bgMobile), proOn: m.proOn !== false, proVideo: u(m.proVideo), proVideoMobile: u(m.proVideoMobile), proImage: u(m.proImage), proImageMobile: u(m.proImageMobile), proSec: sec >= 2 && sec <= 30 ? sec : 6, panels: m.panels !== false };
 }
-export const DEFAULT_YEAR_CONFIG = { visibility: 'closed', teaser: ['open', 'total.core'], intro: '', contentMode: 'public', monthStyle: 'classic', entry: { ...DEFAULT_ENTRY }, media: { ...DEFAULT_MEDIA } };
+export const DEFAULT_YEAR_CONFIG = { visibility: 'closed', teaser: ['open'], intro: '', contentMode: 'public', monthStyle: 'classic', entry: { ...DEFAULT_ENTRY }, media: { ...DEFAULT_MEDIA } };
 
 export async function loadNewyearConfig(env) {
   let saved = null; try { const kv = kvOf(env); saved = kv ? await kv.get(NEWYEAR_KEY, 'json') : null; } catch { saved = null; }
@@ -94,8 +94,11 @@ export async function newyearGate(request, env, { year, birth, Manse }) {
 }
 
 // 맛보기: 정해진 장·절만 남기고 나머지는 제목만(본문 비움). 서버에서 잘라 보내므로 유료 문구가 브라우저로 가지 않는다.
+// 2026-12-07 사용자 "신년운세도 2번째 장부터 로그인이랑 결제창 띄워야지. 2번째 장부터는 가리고": 맛보기는 첫 장(여는 장)만.
+//   관리자 설정에 총운 절(total.*)이 남아 있어도 서버가 둘째 장부터는 본문을 보내지 않는다
+export const TEASER_ALLOWED = ['open'];
 export function teaserOf(reading, teaser) {
-  const keep = new Set(teaser || DEFAULT_YEAR_CONFIG.teaser);
+  const keep = new Set((teaser || DEFAULT_YEAR_CONFIG.teaser).filter(t => TEASER_ALLOWED.includes(t)));
   return {
     ...reading,
     teaser: true,

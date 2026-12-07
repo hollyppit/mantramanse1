@@ -122,7 +122,7 @@ const imp = p => import(url.pathToFileURL(path.join(root, p)).href);
   assert.ok(tz.teaser);
   assert.ok(tz.chapters.find(c => c.id === 'open').paras.length > 0, '여는 장은 보임');
   const tTotal = tz.chapters.find(c => c.id === 'total');
-  assert.deepEqual(tTotal.sections.map(s => s.id), ['core'], '총운은 핵심 흐름만');
+  assert.ok(tTotal.locked && !tTotal.sections && !tTotal.paras, '총운(둘째 장)부터 본문 없음 — 설정에 total.core 가 있어도(2026-12-07)');
   for (const id of ['wealth', 'career', 'love', 'health', 'peak', 'action']) { const c = tz.chapters.find(x => x.id === id); assert.ok(c.locked && !c.paras, id + ' 잠김'); }
   assert.ok(tz.chapters.find(c => c.id === 'months').months.every(m => m.locked && !m.paras), '12개월 잠김(제목·기간만)');
   const paidSentence = full.chapters.find(c => c.id === 'wealth').paras.find(p => p.role === 'advice').text;

@@ -264,8 +264,10 @@
       // 2026-12-07: 이용 기간이 끝났거나 환불한 사주(expired)는 열기 버튼 없이 표시만(저장 삭제는 구매 내역에서). 신년운세만 산 사주는 신년운세로 연다
       var ws = x.worlds || [], tj = ws.filter(function (w) { return /^tj\d{4}$/.test(w); }), v2 = ws.some(function (w) { return !/^tj\d{4}$/.test(w) && w !== 'cp10'; });
       var act = x.expired || !x.birth ? '<span class="me-muted">이용 기간이 끝난 사주</span>'
-        : v2 ? '<button type="button" class="btn sm" data-open="' + i + '">바로 읽기</button>'
-        : tj.length ? '<button type="button" class="btn sm" data-open="' + i + '" data-world="' + esc(tj[tj.length - 1]) + '">' + esc(nm(tj[tj.length - 1])) + ' 보기</button>' : '';
+        : (v2 ? '<button type="button" class="btn sm" data-open="' + i + '">바로 읽기</button>' : '') +
+          // 2026-12-07 사용자 "토정비결 신년운세도 계정에 저장돼서 마이페이지에서 바로 다시 볼 수 있어야": 상세풀이와 함께 산 사주도 산 해마다 신년운세 버튼
+          tj.map(function (w) { return '<button type="button" class="btn sm' + (v2 ? ' ghost' : '') + '" data-open="' + i + '" data-world="' + esc(w) + '">' + esc(nm(w)) + ' 보기</button>'; }).join('');
+      if (act && act.indexOf('</button><button') > 0) act = '<div class="me-acts">' + act + '</div>';
       return '<div class="me-row"><div><b>' + esc(x.label || '이름 없는 사주') + '</b><small>' + esc(t) + '</small></div>' + act + '</div>';
     }).join('') + '</div><p class="me-note">구매한 사주는 계정에 자동으로 저장돼요. 저장을 지우려면 <a href="/report/my/">구매 내역</a>에서 ‘저장 삭제’를 눌러 주세요.</p></section>';
     // 최근 결제 3건

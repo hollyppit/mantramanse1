@@ -28,7 +28,7 @@ assert.match(cp, /DIR_KO\[sj\.prevYear\.direction\]/, '작년 흐름도 방향 �
 assert.match(na, /\[y\.direction\] \|\| y\.band/, '올해 사주 흐름 머리 줄을 방향 이름으로');
 assert.ok(!/50 안팎이 보통/.test(na), "분야마다 등급 구간이 달라 '50 안팎이 보통' 설명과 글자가 어긋남");
 assert.ok(!/2027년 안에 몇 번이든/.test(na), '이용 기간은 결제일부터 12개월(서버 ACCESS_MONTHS)');
-assert.match(R('report/newyear/index.html'), /newyear-app\.js\?v=20261207-op3/);
+assert.match(R('report/newyear/index.html'), /newyear-app\.js\?v=20261207-op4/);
 
 // 4. 상품 안내: 실제 구매 창 결제 수단(KPN 카드·간편결제, 이니시스 카드, 실시간 계좌이체)과 신년운세 이용 기간
 const pr = R('report/legal/products.html');
@@ -49,3 +49,8 @@ assert.match(R('report/hub/hub-saju.js'), /minY = sy < 1900 \? 1000 : 1900/); as
 // 8. 신년운세를 주소로 바로 열면 타임라인의 지금 사람이 먼저(예전 저장 사람 X)
 assert.match(R('report/newyear/newyear-app.js'), /var hp = hubPerson\(\);\s*if \(hp && !\(r && sameBirth\(r\.birth, hp\)\)\)/);
 console.log('open-review-20261207-sim ok: 무료 화면 판정 문장·깨진 문장·신년운세 기준 표기·결제 수단·폰 첫 화면 단추·각성 문구·연도 칸·신년운세 사람');
+// 9. 신년운세: 둘째 장부터 본문 없이 로그인·결제(서버 맛보기는 여는 장만), 마이페이지 저장 사주에 산 해마다 신년운세 보기 버튼
+assert.match(R('functions/_newyear.js'), /export const TEASER_ALLOWED = \['open'\];/); assert.match(R('functions/_newyear.js'), /teaser: \['open'\], intro/);
+assert.match(R('report/hub/hub-me.js'), /tj\.map\(function \(w\) \{ return '<button type="button" class="btn sm' \+ \(v2 \? ' ghost' : ''\)/);
+assert.match(R('report/hub/index.html'), /hub-me\.js\?v=20261207-op4/);
+console.log('open-review-20261207-sim ok(9): 신년운세 둘째 장 잠금·마이페이지 신년운세 보기');

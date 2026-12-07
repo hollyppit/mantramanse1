@@ -18,7 +18,7 @@ new vm.Script(rd('report/newyear/newyear-app.js'));
 const pw = rd('report/v2/paywall.js');
 assert.match(pw, /login: login, logout: logout, buy: buy, toast: toast/, '구매 창 로그인·결제 함수 공개');
 const app = rd('report/newyear/newyear-app.js');
-assert.match(app, /PW\(\)\.buy\(PRODUCT/); assert.match(app, /id="pw-save"/, '구매 시 사주 저장(선택) 체크박스 — paywall.buy 가 읽는 id');
+assert.match(app, /PW\(\)\.buy\(PRODUCT/); assert.doesNotMatch(app, /id="pw-save"/, '읽지 않는 저장 체크박스 없음(2026-12-07)'); assert.match(app, /마이페이지·다른 기기에서도 바로 다시 볼 수 있어요/, '구매하면 계정 저장 안내');
 assert.match(app, /__ny: true/); assert.match(app, /mt_v2_input/, '구매 창이 남긴 무빙툰 이어 읽기 값 정리');
 assert.match(app, /mt_ny_input/); assert.match(app, /ny-retry|data-reload/);
 
