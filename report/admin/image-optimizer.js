@@ -11,7 +11,7 @@
   }
   async function prepare(file, options) {
     options = options || {};
-    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) return file;
+    if (!/^image\/(png|jpeg|webp)$/.test(file.type) || file._optimized) return file;
     if (file.size > 40 * 1024 * 1024) throw new Error('이미지 원본은 40MB 이하로 선택해 주세요');
     if (animated(await file.arrayBuffer(), file.type)) return file;
     var bitmap = await createImageBitmap(file);
@@ -27,7 +27,8 @@
       var blob = await new Promise(function (resolve) { canvas.toBlob(resolve, 'image/webp', 0.84); });
       if (!blob || blob.type !== 'image/webp') throw new Error('이미지 최적화를 지원하는 최신 브라우저로 다시 시도해 주세요');
       if (blob.size >= file.size) return file;
-      return new File([blob], (file.name || 'image').replace(/\.[^.]+$/, '') + '.webp', { type: 'image/webp' });
+      var out = new File([blob], (file.name || 'image').replace(/\.[^.]+$/, '') + '.webp', { type: 'image/webp' });
+      out._optimized = true; return out;
     } finally { bitmap.close(); }
   }
   function candidate(value) {
@@ -84,5 +85,50 @@
       T.$('#obBody').prepend(report);
     }
   }
-  window.AdminImageOptimizer = { prepare: prepare, remember: remember, optimizeDraft: optimizeDraft, candidate: candidate };
+  /* 2026-12-07: 관리자 화면의 모든 이미지 업로드(POST /api/clipfile?name=…)를 올리기 직전에 자동 압축한다.
+     탭마다 올리는 코드가 따로라(16곳) fetch·XHR 를 한 곳에서 가로챈다. 긴 변 1920px webp, 원본보다 작을 때만 바꾼다.
+     건너뛰기: 300KB 미만, 이미 줄인 webp(600KB 미만), AI 참고 이미지(-ref.), gif·avif·움직이는 이미지. 실패하면 원본 그대로 올린다. */
+  var UP_RE = /^(?:https?:\/\/[^/]+)?\/api\/clipfile\?name=/;
+  function shouldShrink(url, body) {
+    if (!UP_RE.test(String(url || '')) || !(body instanceof Blob) || body._optimized) return false;
+    if (!/^image\/(png|jpeg|webp)$/.test(body.type) || body.size < 300 * 1024) return false;
+    if (body.type === 'image/webp' && body.size < 600 * 1024) return false;
+    var name = ''; try { name = decodeURIComponent(String(url).split('name=')[1].split('&')[0]); } catch (_) { }
+    return !/-ref\./i.test(name);
+  }
+  function renameUrl(url) {
+    return String(url).replace(/(name=[^&]*?)\.(png|jpe?g|webp)(?=&|$)/i, '$1.webp');
+  }
+  function shrinkUpload(url, body) {
+    return prepare(body).then(function (f) {
+      if (f === body) return null;
+      try { console.info('[이미지 자동 압축]', (body.size / 1024 | 0) + 'KB → ' + (f.size / 1024 | 0) + 'KB'); } catch (_) { }
+      return { url: renameUrl(url), body: f };
+    }).catch(function () { return null; });
+  }
+  var origFetch = window.fetch;
+  window.fetch = function (input, init) {
+    var url = typeof input === 'string' ? input : input && input.url;
+    if (!init || !shouldShrink(url, init.body) || typeof input !== 'string') return origFetch.apply(this, arguments);
+    var self = this;
+    return shrinkUpload(url, init.body).then(function (r) {
+      if (!r) return origFetch.call(self, input, init);
+      var h = new Headers(init.headers || {}); if (h.has('content-type')) h.set('content-type', 'image/webp');
+      return origFetch.call(self, r.url, Object.assign({}, init, { body: r.body, headers: h }));
+    });
+  };
+  var XP = XMLHttpRequest.prototype, oOpen = XP.open, oSet = XP.setRequestHeader, oSend = XP.send;
+  XP.open = function (method, url) { this._mtUp = { args: [].slice.call(arguments), headers: [] }; return oOpen.apply(this, arguments); };
+  XP.setRequestHeader = function (k, v) { if (this._mtUp) this._mtUp.headers.push([k, v]); return oSet.apply(this, arguments); };
+  XP.send = function (body) {
+    var st = this._mtUp, x = this;
+    if (!st || String(st.args[0]).toUpperCase() !== 'POST' || !shouldShrink(st.args[1], body)) return oSend.apply(this, arguments);
+    shrinkUpload(st.args[1], body).then(function (r) {
+      if (!r) return oSend.call(x, body);
+      var a = st.args.slice(); a[1] = r.url; oOpen.apply(x, a);
+      st.headers.forEach(function (h) { oSet.call(x, h[0], /^content-type$/i.test(h[0]) ? 'image/webp' : h[1]); });
+      oSend.call(x, r.body);
+    });
+  };
+  window.AdminImageOptimizer = { prepare: prepare, remember: remember, optimizeDraft: optimizeDraft, candidate: candidate, shouldShrink: shouldShrink, renameUrl: renameUrl };
 })();
