@@ -342,12 +342,14 @@
       var daysIn = function () { var y = +d.year, m = +d.month; if (d.calendar === 'lunar') return 30; if (!(y > 0) || !(m > 0)) return 31; if (m !== 2) return [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; return (y <= 1582 && d.oldSolar !== 'greg') ? (y % 4 === 0 ? 29 : 28) : ((y % 4 === 0 && y % 100 !== 0) || y % 400 === 0 ? 29 : 28); };
       var opt = function (a, b, sel, suf, ph, desc) { var h = '<option value="">' + ph + '</option>', i; if (desc) for (i = b; i >= a; i--) h += '<option value="' + i + '"' + (String(sel) === String(i) ? ' selected' : '') + '>' + i + suf + '</option>'; else for (i = a; i <= b; i++) h += '<option value="' + i + '"' + (String(sel) === String(i) ? ' selected' : '') + '>' + i + suf + '</option>'; return h; };
 
+      // 2026-12-07 오픈 전 검토: 연도 칸이 1000년까지 1,000개 넘게 펼쳐져 고르기 힘들었다 → 처음엔 1900년~올해, 맨 아래 '1899년 이전…'을 고르면 1000년까지 연다(엔진 지원 범위는 그대로)
+      var yearOpts = function (sel, full) { var now = new Date().getFullYear(); full = full || (+sel > 0 && +sel < 1900); return opt(full ? 1000 : 1900, now, sel, '년', '년', true) + (full ? '' : '<option value="old">1899년 이전…</option>'); };
       function fieldHtml(s) {
         if (s.field === 'name') return '<label class="f"><span>이름 또는 별호</span><input type="text" id="fName" maxlength="20" autocomplete="off" placeholder="' + esc(s.hint || '이름 또는 별호를 입력하세요') + '" value="' + esc(d.name) + '"></label><p class="note">입력하지 않아도 계속할 수 있습니다.</p>';
         if (s.field === 'date') {
           var y = new Date().getFullYear();
           return '<div class="f seg" role="radiogroup" aria-label="달력"><span>달력</span><label><input type="radio" name="cal" value="solar"' + (d.calendar === 'solar' ? ' checked' : '') + '><i>양력</i></label><label><input type="radio" name="cal" value="lunar"' + (d.calendar === 'lunar' ? ' checked' : '') + '><i>음력</i></label></div>' +
-            '<div class="f row3"><span>생년월일</span><select id="fY" aria-label="년">' + opt(1000, y, d.year, '년', '년', true) + '</select><select id="fM" aria-label="월">' + opt(1, 12, d.month, '월', '월') + '</select><select id="fD" aria-label="일">' + opt(1, daysIn(), d.day,'일', '일') + '</select></div>' +
+            '<div class="f row3"><span>생년월일</span><select id="fY" aria-label="년">' + yearOpts(d.year) + '</select><select id="fM" aria-label="월">' + opt(1, 12, d.month, '월', '월') + '</select><select id="fD" aria-label="일">' + opt(1, daysIn(), d.day,'일', '일') + '</select></div>' +
             '<label class="f" id="fOsW"' + (d.calendar !== 'lunar' && +d.year && +d.year <= 1582 ? '' : ' hidden') + '><span>1582년 이전 양력</span><select id="fOs"><option value="julian"' + (d.oldSolar !== 'greg' ? ' selected' : '') + '>율리우스력 (천문연·서양 기록)</option><option value="greg"' + (d.oldSolar === 'greg' ? ' selected' : '') + '>한국식 (기념일 날짜)</option></select></label>' +   // 2026-11-29 옛 양력 기준
             '<label class="chk ob-leap" id="fLeapW"' + (leapAsk(d) ? '' : ' hidden') + '><input type="checkbox" id="fLeap"' + (d.leap ? ' checked' : '') + '><i id="fLeapT">' + esc(leapText(d)) + '</i></label>' +
             '<label class="f"><span>빠른 입력 (예: 19900315)</span><input type="text" id="fQuick" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="숫자 8자리"></label>';
@@ -446,11 +448,11 @@
             else msg('');
           };
           $$('input[name=cal]', el).forEach(function (r) { r.onchange = function () { d.calendar = this.value; if (d.calendar !== 'lunar') d.leap = false; chk(); }; });
-          ['Y', 'M', 'D'].forEach(function (k) { $('#f' + k, el).onchange = function () { d[{ Y: 'year', M: 'month', D: 'day' }[k]] = this.value; chk(); }; });
+          ['Y', 'M', 'D'].forEach(function (k) { $('#f' + k, el).onchange = function () { if (k === 'Y' && this.value === 'old') { this.innerHTML = yearOpts(1899, true); this.value = '1899'; } d[{ Y: 'year', M: 'month', D: 'day' }[k]] = this.value; chk(); }; });
           $('#fLeap', el).onchange = function () { d.leap = this.checked; chk(); };
           var osSel = $('#fOs', el); if (osSel) osSel.onchange = function () { d.oldSolar = this.value === 'greg' ? 'greg' : 'julian'; chk(); };
           H.engine().then(function () { chk(); }).catch(function () { });
-          var quickInput=$('#fQuick',el); if(quickInput) quickInput.oninput = function () { var v = this.value.replace(/\D/g, ''); if (v.length === 8) { d.year = +v.slice(0, 4); d.month = +v.slice(4, 6); d.day = +v.slice(6); $('#fY', el).value = d.year; $('#fM', el).value = d.month; $('#fD', el).value = d.day; chk(); } };
+          var quickInput=$('#fQuick',el); if(quickInput) quickInput.oninput = function () { var v = this.value.replace(/\D/g, ''); if (v.length === 8) { d.year = +v.slice(0, 4); d.month = +v.slice(4, 6); d.day = +v.slice(6); if (d.year < 1900 && !$('#fY', el).querySelector('option[value="' + d.year + '"]')) $('#fY', el).innerHTML = yearOpts(d.year, true); $('#fY', el).value = d.year; $('#fM', el).value = d.month; $('#fD', el).value = d.day; chk(); } };
         }
         if (f === 'time') {
           var sync = function () { $('#fH', el).disabled = $('#fMin', el).disabled = d.hourUnknown; var b = $('#obBub'); var ls = (d.hourUnknown && s.unknownLines && s.unknownLines.length ? s.unknownLines : s.lines).map(function (t) { return F(t, d.name); }); if (b) b.innerHTML = ls.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join(''); save(); };

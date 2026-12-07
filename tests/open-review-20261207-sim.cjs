@@ -13,8 +13,8 @@ const mRe = lv.match(/if \(opt\.plain\) cTxt = cTxt\.replace\(\/(.+?)\/, '/); as
 const re = new RegExp(mRe[1]);
 assert.equal('원국 일지와 子午(자오)충 관계가 새로 생겨 x'.replace(re, 'OK'), 'OK x');
 assert.equal('원국 월지와 卯子(묘자)형(무례지형) 관계가 새로 생겨 생활 기반이 움직이는 신호예요.'.replace(re, '타고난 사주와 새로 맞물리는 자리가 생겨'), '타고난 사주와 새로 맞물리는 자리가 생겨 생활 기반이 움직이는 신호예요.');
-['report/hub/hub-timeline.js', 'report/hub/hub-saju.js', 'report/v2/luck-layer-blocks.js'].forEach(f => assert.match(R(f), /\?v=20261207-op2'/, f + ' 공용 모듈 캐시 꼬리표'));
-assert.match(R('report/story/story.js'), /HV = '\?v=20261207-op2'/, '/report/ 가 싣는 허브 파일 꼬리표');
+['report/hub/hub-timeline.js', 'report/hub/hub-saju.js', 'report/v2/luck-layer-blocks.js'].forEach(f => assert.match(R(f), /\?v=20261207-op3'/, f + ' 공용 모듈 캐시 꼬리표'));
+assert.match(R('report/story/story.js'), /HV = '\?v=20261207-op3'/, '/report/ 가 싣는 허브 파일 꼬리표');
 
 // 2. '흐름이 당신 편인 10년' → 쉬운 말 층이 '편인'을 십성으로 읽어 '흐름이 당신 직감 10년'으로 깨지던 것
 assert.ok(!/당신 편인 /.test(R('report/v2/life-narrative-data.js')), "'당신 편인' 문장이 남아 있음");
@@ -28,7 +28,7 @@ assert.match(cp, /DIR_KO\[sj\.prevYear\.direction\]/, '작년 흐름도 방향 �
 assert.match(na, /\[y\.direction\] \|\| y\.band/, '올해 사주 흐름 머리 줄을 방향 이름으로');
 assert.ok(!/50 안팎이 보통/.test(na), "분야마다 등급 구간이 달라 '50 안팎이 보통' 설명과 글자가 어긋남");
 assert.ok(!/2027년 안에 몇 번이든/.test(na), '이용 기간은 결제일부터 12개월(서버 ACCESS_MONTHS)');
-assert.match(R('report/newyear/index.html'), /newyear-app\.js\?v=20261207-op2/);
+assert.match(R('report/newyear/index.html'), /newyear-app\.js\?v=20261207-op3/);
 
 // 4. 상품 안내: 실제 구매 창 결제 수단(KPN 카드·간편결제, 이니시스 카드, 실시간 계좌이체)과 신년운세 이용 기간
 const pr = R('report/legal/products.html');
@@ -38,4 +38,14 @@ assert.ok(!/2027년 안에 다시 볼 수/.test(pr));
 // 5. 첫 화면 단추: 관리자가 넓은 화면에서 정한 가로 위치가 폰에서 단추를 화면 밖으로 밀던 것
 assert.match(R('report/index.html'), /\.cv-bw \{ left: clamp\(calc\(-50vw \+ 126px\), var\(--cv-bx, 0px\), calc\(50vw - 126px\)\); \}/);
 assert.match(R('report/index.html'), /story\/story\.js\?v=20261207-op/);
-console.log('open-review-20261207-sim ok: 무료 화면 판정 문장·깨진 문장·신년운세 기준 표기·결제 수단·폰 첫 화면 단추');
+// 6. 각성 문구 '일지 자의'(자의 = 낱말처럼 읽힘) → 상징 이름 + 한자
+{ const g = {}; g.window = g; new Function('window', 'globalThis', R('report/v2/intro-text.js'))(g, g); const T = g.ReportV2.IntroText;
+  const c = T.ijuCard('병자', '', 'F'); assert.equal(c.film, '"깊은 밤의 물가"(子) 기운 위에 앉은 태양 같은 기질을 타고난 여자.');
+  T.all60().forEach(p => { assert.ok(!/일지 .의/.test(T.ijuCard(p, '', 'M').film + T.iju(p).join(' ')), p); }); }
+assert.match(R('report/v2/index.html'), /intro-text\.js\?v=20261207-op3/); assert.match(R('report/hub/hub.js'), /FX = '\?v=20261207-op3'/);
+// 7. 연도 칸: 처음엔 1900년부터, '1899년 이전…'으로 1000년까지
+assert.match(R('report/hub/hub-onboard.js'), /opt\(full \? 1000 : 1900, now, sel/); assert.match(R('report/hub/hub-onboard.js'), /1899년 이전…/);
+assert.match(R('report/hub/hub-saju.js'), /minY = sy < 1900 \? 1000 : 1900/); assert.match(R('report/hub/hub-saju.js'), /opts\(1000, y, 1899, '년'\)/);
+// 8. 신년운세를 주소로 바로 열면 타임라인의 지금 사람이 먼저(예전 저장 사람 X)
+assert.match(R('report/newyear/newyear-app.js'), /var hp = hubPerson\(\);\s*if \(hp && !\(r && sameBirth\(r\.birth, hp\)\)\)/);
+console.log('open-review-20261207-sim ok: 무료 화면 판정 문장·깨진 문장·신년운세 기준 표기·결제 수단·폰 첫 화면 단추·각성 문구·연도 칸·신년운세 사람');

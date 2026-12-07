@@ -479,6 +479,15 @@
   }, { passive: true });
 
   // ── 시작: 넘겨받기(내 구매 내역·로그인/결제 복귀) → 이 기기 이어보기 → 입력
+  function hubPerson() {
+    var s = lsGet('mantra-manse-v1'); if (!s || !s.year || !s.month || !s.day || (s.gender !== 'M' && s.gender !== 'F')) return null;
+    if (+s.year < 1900 || +s.year >= YEAR) return null;   // 신년운세 입력 범위(1900~)
+    var nb = { year: +s.year, month: +s.month, day: +s.day, calendar: s.calendar === 'lunar' ? 'lunar' : 'solar', gender: s.gender, hour: null };
+    if (nb.calendar === 'lunar' && s.leap) nb.leap = true;
+    if (!s.hourUnknown && s.hour != null && s.hour !== '') { nb.hour = +s.hour; nb.minute = +s.minute || 0; }
+    return nb;
+  }
+  function sameBirth(a, b) { a = a || {}; return ['year', 'month', 'day', 'calendar', 'gender'].every(function (k) { return String(a[k]) === String(b[k]); }) && !!a.leap === !!b.leap && (Number.isInteger(a.hour) ? a.hour : null) === b.hour && (b.hour == null || (+a.minute || 0) === b.minute); }
   (function boot() {
     if (root.NewyearLook) root.NewyearLook.boot(YEAR);   // 관리자 화면 꾸미기: 배경 이미지·진입 프롤로그(같은 탭 한 번)
     try { var v2 = JSON.parse(root.sessionStorage.getItem('mt_v2_input') || 'null'); if (v2 && v2.__ny) root.sessionStorage.removeItem('mt_v2_input'); } catch (e) { }   // 구매 창이 남긴 무빙툰용 값은 지운다
@@ -486,6 +495,9 @@
     if (h && h.birth) { S.remember = h.remember !== false; form.remember.checked = S.remember; writeForm(h.birth); return start(h.birth, h.idx || 0); }
     // 이어 읽기: 이 탭에서 읽던 것 → 이 기기에 남긴 것. 같은 사주면 둘 중 더 최근인 이 탭 값을 쓴다
     var r = tab && tab.birth ? tab : saved && saved.birth ? saved : null;
+    // 2026-12-07 오픈 전 검토: 주소로 바로 들어오면 예전에 저장한 다른 사람이 열렸다 → 타임라인에 지금 입력된 사람(mantra-manse-v1)이 있고 저장값과 다르면 그 사람으로 연다(타임라인 버튼으로 넘길 때와 같은 변환)
+    var hp = hubPerson();
+    if (hp && !(r && sameBirth(r.birth, hp))) { S.remember = !!(saved && saved.birth); form.remember.checked = S.remember; writeForm(hp); return start(hp, 0); }
     if (r) { S.remember = !!(saved && saved.birth); form.remember.checked = S.remember; writeForm(r.birth); start(r.birth, r.idx || 0); S.month = r.month || 0; S.restoreY = r.y || 0; return; }
     view('input');
     // 결제창에서 바로 돌아왔는데 넘겨받기 값이 없으면(다른 탭 등) 구매 확인만 처리해 둔다

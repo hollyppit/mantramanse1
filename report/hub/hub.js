@@ -60,7 +60,7 @@
   };
 
   /* ── 지연 로딩 ─────────────────────────────────────────────── */
-  var loaded = {}, FX = '?v=20261207-fx';   // 지연 로딩 파일 캐시 꼬리표(운영 JS 4시간 브라우저 캐시) — 엔진·소개 문구가 바뀌면 올린다
+  var loaded = {}, FX = '?v=20261207-op3';   // 지연 로딩 파일 캐시 꼬리표(운영 JS 4시간 브라우저 캐시) — 엔진·소개 문구가 바뀌면 올린다
   H.load = function (src) {
     return loaded[src] || (loaded[src] = new Promise(function (ok, no) { var s = DOC.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { delete loaded[src]; no(new Error('load ' + src)); }; DOC.head.appendChild(s); }));
   };

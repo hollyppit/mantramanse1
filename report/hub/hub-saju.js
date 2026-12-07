@@ -48,13 +48,13 @@
   H.route('input', function (q, ctx) {
     var next = NEXT_NAME[q.next] ? q.next : 'my', has = P.has(), s = P.get() || {}, y = new Date().getFullYear();
     H.engine().catch(function () { }); // 미리 불러 둔다
-    var sy = +s.year || 1990, sm = +s.month || 1, sd = +s.day || 1, g = s.gender === 'M' ? 'M' : s.gender === 'F' ? 'F' : '', minY = 1000;   // 2026-11-29 엔진 지원 범위 1000년부터(engine.js MIN_Y)
+    var sy = +s.year || 1990, sm = +s.month || 1, sd = +s.day || 1, g = s.gender === 'M' ? 'M' : s.gender === 'F' ? 'F' : '', minY = sy < 1900 ? 1000 : 1900;   // 2026-11-29 엔진 지원 범위 1000년부터(engine.js MIN_Y). 2026-12-07 처음엔 1900년부터, 맨 위 '1899년 이전…'으로 1000년까지 연다
     var el = H.view('<section class="hero" style="text-align:left;padding-bottom:0"><p class="kick">BIRTH</p><h1 class="h1">' + (q.next && NEXT_NAME[q.next] ? esc(NEXT_NAME[q.next]) + ' 콘텐츠를 보려면<br>태어난 순간이 필요해요' : '당신이 태어난<br>순간을 알려주세요') + '</h1><p class="sub">한 번만 입력하면 다른 콘텐츠에서도 그대로 쓰입니다.<br>입력한 정보는 이 기기 안에서만 계산되고 서버로 보내지 않습니다.</p></section>' +
       '<form class="form" id="sf" novalidate autocomplete="off">' +
       '<label class="f"><span>이름 (선택)</span><input type="text" name="name" maxlength="20" autocomplete="off" value="' + esc(s.name || '') + '"></label>' +
       '<div class="f seg" role="radiogroup" aria-label="성별"><span>성별</span><label><input type="radio" name="gender" value="F"' + (g === 'F' ? ' checked' : '') + '><i>여</i></label><label><input type="radio" name="gender" value="M"' + (g === 'M' ? ' checked' : '') + '><i>남</i></label></div>' +
       '<div class="f seg" role="radiogroup" aria-label="달력"><span>달력</span><label><input type="radio" name="calendar" value="solar"' + (s.calendar === 'lunar' ? '' : ' checked') + '><i>양력</i></label><label><input type="radio" name="calendar" value="lunar"' + (s.calendar === 'lunar' ? ' checked' : '') + '><i>음력</i></label><label class="leap" hidden><input type="checkbox" name="leap"' + (s.leap ? ' checked' : '') + '><i>윤달</i></label></div>' +
-      '<div class="f row3"><span>생년월일</span><select name="year" aria-label="년">' + opts(minY, y, sy, '년') + '</select><select name="month" aria-label="월">' + opts(1, 12, sm, '월') + '</select><select name="day" aria-label="일">' + opts(1, 31, sd, '일') + '</select></div>' +
+      '<div class="f row3"><span>생년월일</span><select name="year" aria-label="년">' + (minY > 1000 ? '<option value="old">1899년 이전…</option>' : '') + opts(minY, y, sy, '년') + '</select><select name="month" aria-label="월">' + opts(1, 12, sm, '월') + '</select><select name="day" aria-label="일">' + opts(1, 31, sd, '일') + '</select></div>' +
       '<div class="f"><span>태어난 시간</span><div class="inl"><input type="time" name="time" value="' + (s.hourUnknown || s.hour == null || s.hour === '' ? '' : ('0' + s.hour).slice(-2) + ':' + ('0' + (s.minute || 0)).slice(-2)) + '" aria-label="태어난 시간"><label class="chk"><input type="checkbox" name="unknown"' + (!has || s.hourUnknown || s.hour == null ? ' checked' : '') + '><i>시간을 몰라요</i></label></div></div>' +
       '<label class="f"><span>태어난 곳</span><select name="city">' + CITIES.map(function (c) { return '<option value="' + c[1] + '"' + (c[0] === (s.city || '서울') ? ' selected' : '') + '>' + c[0] + '</option>'; }).join('') + '</select></label>' +
       '<label class="f"><span>합에 따른 오행 변화 적용</span><select name="combinationMode"><option value="auto"' + (s.combinationMode === 'off' ? '' : ' selected') + '>자동 적용</option><option value="off"' + (s.combinationMode === 'off' ? ' selected' : '') + '>미적용</option></select></label><label class="f"><span>조후와 궁성에 따른 보정</span><select name="climatePalaceMode"><option value="auto"' + (s.climatePalaceMode === 'off' ? '' : ' selected') + '>자동 적용</option><option value="off"' + (s.climatePalaceMode === 'off' ? ' selected' : '') + '>미적용</option></select></label><p class="fine">합의 성립 조건과 태어난 계절·글자의 자리를 살펴 오행 비중을 보정해요. 원국 글자는 그대로이며, 무빙툰도 같은 기준으로 풀이해요.</p>' +
@@ -67,7 +67,7 @@
       f.day.innerHTML = opts(1, limit, day, '일');
     }
     function fix() { f.leap.parentElement.hidden = f.calendar.value !== 'lunar'; f.time.disabled = f.unknown.checked; }
-    f.addEventListener('change', function (e) { fix(); if (['year', 'month', 'calendar'].indexOf(e.target.name) >= 0) fixDays(); msg.textContent = ''; }); fix(); fixDays();
+    f.addEventListener('change', function (e) { if (e.target.name === 'year' && e.target.value === 'old') { f.year.innerHTML = opts(1000, y, 1899, '년'); f.year.value = '1899'; } fix(); if (['year', 'month', 'calendar'].indexOf(e.target.name) >= 0) fixDays(); msg.textContent = ''; }); fix(); fixDays();
     f.addEventListener('focusin', function () { H.track('saju_input_start', { next: next }, true); });
     f.addEventListener('submit', function (e) {
       e.preventDefault(); if (busy) return; msg.textContent = '';
@@ -126,7 +126,7 @@
       var f = (r && (r.data || r.d || r)) || {}, on = function (k) { return F[k] === true || f[k] === true; };
       LVF = { flags: { luckEnv: on('luckEnv'), luckOverlay: on('luckOverlay'), tenGodRoles: on('tenGodRoles') }, ow: f.overlayWeights || null };
       if (!LVF.flags.luckEnv && !LVF.flags.luckOverlay) return null;
-      var V = '?v=20261207-op2', need = [].concat(LVF.flags.luckOverlay ? ['/luck-overlay.js'] : [], ['/ten-god-roles.js'], LVF.flags.luckEnv ? ['/luck-env.js'] : [], ['/amhap.js', '/element-strategy.js', '/luck-layers-view.js']);   /* 암합·오행 전략(2026-11-20, 만세력과 같은 공용 모듈) */
+      var V = '?v=20261207-op3', need = [].concat(LVF.flags.luckOverlay ? ['/luck-overlay.js'] : [], ['/ten-god-roles.js'], LVF.flags.luckEnv ? ['/luck-env.js'] : [], ['/amhap.js', '/element-strategy.js', '/luck-layers-view.js']);   /* 암합·오행 전략(2026-11-20, 만세력과 같은 공용 모듈) */
       return need.reduce(function (pr, u) { return pr.then(function () { if (document.querySelector('script[src^="' + u + '"]')) return; return H.load(u + V).catch(function () { }); }); }, Promise.resolve()).then(function () {
         if (root.MantraLuckView && !document.getElementById('lv-css')) { var st = document.createElement('style'); st.id = 'lv-css'; st.textContent = root.MantraLuckView.CSS; document.head.appendChild(st); }
         return root.MantraLuckView || null;
