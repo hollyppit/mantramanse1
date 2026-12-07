@@ -49,9 +49,12 @@ export function purchaseMail(order) {
   return { subject: `[${BIZ.service}] 구매가 완료되었습니다 · ${order.product_name}`, html: layout('구매가 완료되었습니다', rows, note), text };
 }
 export function refundMail(order, canceledAt) {
-  const rows = [['상품', esc(order.product_name)], ['환불 금액', '<b>' + won(order.amount) + '</b>'], ['환불 일시', esc(kst(canceledAt || order.canceled_at))], ['결제 수단', esc(order.method || '-')], ['주문번호', esc(order.order_id)]];
-  const note = `<p style="margin:16px 0 0;font-size:13px;line-height:1.7;color:#57524a">결제 취소를 요청했습니다. 카드사·결제 수단에 따라 실제 반영까지 영업일 기준 3~7일이 걸릴 수 있습니다. 이 주문으로 열렸던 주제는 다시 잠깁니다.</p>`;
-  const text = `[${BIZ.service}] 환불이 완료되었습니다\n상품: ${order.product_name}\n환불 금액: ${won(order.amount)}\n주문번호: ${order.order_id}\n카드사·결제 수단에 따라 반영까지 영업일 기준 3~7일이 걸릴 수 있습니다.\n\n${BIZ.name} · ${BIZ.phone} · ${BIZ.email}`;
+  // 부분 환불(궁합 이용권 남은 횟수, 2026-12-07): order.refund_amount·refund_note 를 보여 준다. 없으면 결제 금액 전액
+  const amt = Number.isInteger(order.refund_amount) && order.refund_amount > 0 ? order.refund_amount : order.amount, part = amt < order.amount;
+  const after = part ? '이 이용권의 남은 횟수는 사라집니다.' : order.saju_key === 'compat-pass' ? '이 이용권의 횟수는 사라집니다.' : '이 주문으로 열렸던 주제는 다시 잠깁니다.';
+  const rows = [['상품', esc(order.product_name)], ['환불 금액', '<b>' + won(amt) + '</b>' + (part ? ' (결제 ' + won(order.amount) + ' 중)' : '')], ...(part && order.refund_note ? [['내역', esc(order.refund_note)]] : []), ['환불 일시', esc(kst(canceledAt || order.canceled_at))], ['결제 수단', esc(order.method || '-')], ['주문번호', esc(order.order_id)]];
+  const note = `<p style="margin:16px 0 0;font-size:13px;line-height:1.7;color:#57524a">결제 취소를 요청했습니다. 카드사·결제 수단에 따라 실제 반영까지 영업일 기준 3~7일이 걸릴 수 있습니다. ${after}</p>`;
+  const text = `[${BIZ.service}] 환불이 완료되었습니다\n상품: ${order.product_name}\n환불 금액: ${won(amt)}${part ? ' (결제 ' + won(order.amount) + ' 중)' : ''}${part && order.refund_note ? '\n내역: ' + order.refund_note : ''}\n주문번호: ${order.order_id}\n카드사·결제 수단에 따라 반영까지 영업일 기준 3~7일이 걸릴 수 있습니다. ${after}\n\n${BIZ.name} · ${BIZ.phone} · ${BIZ.email}`;
   return { subject: `[${BIZ.service}] 환불이 완료되었습니다 · ${order.product_name}`, html: layout('환불이 완료되었습니다', rows, note), text };
 }
 

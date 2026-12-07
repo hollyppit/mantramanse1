@@ -5,10 +5,30 @@
 // sajus: 구매한 사주의 출생 입력(회원 본인이 구매할 때 입력한 값) — '이 사주로 바로 읽기'에 쓴다. 본인 토큰으로만 받는다.
 // 주문마다 viewed_at(첫 유료 장 열람 시각)을 붙인다: 환불정책 '7일 이내·미열람' 판단.
 import { json } from '../../_lib.js';
-import { memberCheck, sbRest, supabaseReady, worldAccess, viewedByOrder, cancelOrder, refundCheck, portoneCall, portoneReady, PORTONE_PREFIX, accessUntil, accessSince } from '../../_commerce.js';
+import { memberCheck, sbRest, supabaseReady, worldAccess, viewedByOrder, cancelOrder, refundCheck, portoneCall, portoneReady, PORTONE_PREFIX, accessUntil, accessSince, isPassOrder, passRefund, passList, revokeOrder, unrevokeOrder } from '../../_commerce.js';
 import { safeHttps } from '../../_mail.js';
+import { kvOf } from '../../_store.js';
+import { passUsages, passUsageForRefund, passOwnUsed } from '../../_love-compat.js';
 
 const SHOWN = ['paid', 'canceled', 'partial_canceled'];
+// 궁합 이용권 환불(2026-12-07): 7일 이내면 쓰지 않은 횟수만큼(한 번도 안 썼으면 전액). body.expect: 화면이 보여 준 환불 금액 —
+//   그 사이 횟수를 더 써서 금액이 달라졌으면 취소하지 않고 새 금액을 돌려준다(손님이 다시 확인).
+//   쓴 횟수를 읽은 뒤 권한을 먼저 거둬(더 쓰지 못하게) 다시 읽고, 결제사 취소가 실패하면 권한을 되돌린다.
+async function refundPass(env, member, order, body) {
+  const kv = kvOf(env); if (!kv) return json({ error: 'commerce-unavailable' }, 503);
+  const ctx = { memberId: member.id, passIds: await passList(env, member.id) };
+  const plan = passRefund(order, await passUsageForRefund(kv, ctx, order.order_id));
+  if (!plan.ok) return json({ error: 'not-refundable', reason: plan.reason }, 409);
+  if (Number.isInteger(body.expect) && body.expect !== plan.amount) return json({ error: 'amount-changed', amount: plan.amount, used: plan.used, left: plan.left }, 409);
+  const at = new Date().toISOString();
+  await revokeOrder(env, order, at);
+  const last = passRefund(order, { used: await passOwnUsed(kv, order.order_id), size: plan.size });
+  if (!last.ok || last.amount !== plan.amount) { await unrevokeOrder(env, order, at); return last.ok ? json({ error: 'amount-changed', amount: last.amount, used: last.used, left: last.left }, 409) : json({ error: 'not-refundable', reason: last.reason }, 409); }
+  const note = last.used ? `${last.size}회 중 ${last.used}회 사용 · 남은 ${last.left}회만큼 환불` : '';
+  const c = await cancelOrder(env, order, last.used ? '고객 이용권 남은 횟수 환불(7일 이내)' : '고객 바로 환불(7일 이내·미사용)', { amount: last.amount, note });
+  if (!c.ok) { await unrevokeOrder(env, order, at).catch(() => { }); return json({ error: c.error === 'not-configured' ? 'not-configured' : 'refund-failed' }, 502); }
+  return json({ ok: true, canceled_at: c.at, amount: c.amount, partial: c.partial });
+}
 export async function onRequestPost({ request, env }) {
   if (!supabaseReady(env)) return json({ error: 'not-configured' }, 503);
   // 로그인 서버 시간 초과·5xx 는 503 'auth-unavailable'(화면이 로그아웃시키지 않고 다시 시도를 보여 준다). 진짜 401 만 로그인 필요(2026-12-07)
@@ -21,6 +41,7 @@ export async function onRequestPost({ request, env }) {
     try {
       const order = ((await sbRest(env, `commerce_orders?select=*&order_id=eq.${encodeURIComponent(orderId)}&user_id=eq.${encodeURIComponent(member.id)}`)) || [])[0];
       if (!order) return json({ error: 'not-found' }, 404);
+      if (isPassOrder(order)) return await refundPass(env, member, order, body);
       const chk = refundCheck(order, (await viewedByOrder(env, [orderId]))[orderId] || null);
       if (!chk.ok) return json({ error: 'not-refundable', reason: chk.reason }, 409);
       const c = await cancelOrder(env, order, '고객 바로 환불(7일 이내·미열람)');
@@ -55,16 +76,26 @@ export async function onRequestPost({ request, env }) {
   }
   let rows;
   try {
-    rows = await sbRest(env, `commerce_orders?select=order_id,product_id,saju_key,product_name,saju_label,worlds,amount,status,method,payment_key,created_at,paid_at,canceled_at&user_id=eq.${encodeURIComponent(member.id)}&order=created_at.desc&limit=100`);
+    // canceled_amount(부분 환불 금액, 20261207 마이그레이션) 칸이 아직 없으면 빼고 다시 읽는다
+    const q = cols => sbRest(env, `commerce_orders?select=${cols}&user_id=eq.${encodeURIComponent(member.id)}&order=created_at.desc&limit=100`), COLS = 'order_id,product_id,saju_key,product_name,saju_label,worlds,amount,status,method,payment_key,created_at,paid_at,canceled_at';
+    try { rows = await q(COLS + ',canceled_amount'); } catch { rows = await q(COLS); }
   } catch { return json({ error: 'commerce-unavailable' }, 503); }
   const fresh = Date.now() - 30 * 60000;
   // 고객 화면에 필요한 칸만 골라 담는다(조회식이 바뀌어도 사주 식별값·회원 id 가 새지 않게)
   // ref: 사주 식별값의 앞 8자리(저장한 사주의 ref 와 같은 값) — 마이페이지가 이름표가 아니라 이 값으로 주문과 저장한 사주를 짝짓는다(2026-12-07). 이용권(사주 없음)은 null
-  const pick = o => ({ order_id: o.order_id, product_name: o.product_name, saju_label: o.saju_label, ref: /^sj_[0-9a-f]{8}/.test(String(o.saju_key || '')) ? o.saju_key.slice(3, 11) : null, worlds: o.worlds, amount: o.amount, status: o.status, method: o.method, created_at: o.created_at, paid_at: o.paid_at, canceled_at: o.canceled_at, receipt: String(o.payment_key || '').startsWith(PORTONE_PREFIX), access_until: o.status === 'paid' && o.paid_at ? accessUntil(o.paid_at) : null });   // access_until: 이용 기간 끝(결제일부터 12개월, 이용약관 제6조)   // receipt: 영수증 버튼 표시(결제 키 자체는 내려 보내지 않는다). viewed_at 은 아래에서 붙인다
+  const pick = o => ({ order_id: o.order_id, product_name: o.product_name, saju_label: o.saju_label, ref: /^sj_[0-9a-f]{8}/.test(String(o.saju_key || '')) ? o.saju_key.slice(3, 11) : null, worlds: o.worlds, amount: o.amount, status: o.status, method: o.method, created_at: o.created_at, paid_at: o.paid_at, canceled_at: o.canceled_at, canceled_amount: o.status === 'partial_canceled' ? (o.canceled_amount || null) : o.status === 'canceled' ? (o.canceled_amount || o.amount) : null, pass: isPassOrder(o), receipt: String(o.payment_key || '').startsWith(PORTONE_PREFIX), access_until: o.status === 'paid' && o.paid_at ? accessUntil(o.paid_at) : null });   // access_until: 이용 기간 끝(결제일부터 12개월, 이용약관 제6조)   // receipt: 영수증 버튼 표시(결제 키 자체는 내려 보내지 않는다). viewed_at 은 아래에서 붙인다
   const orders = (rows || []).filter(o => SHOWN.includes(o.status) || (o.status === 'pending' && Date.parse(o.created_at) > fresh)).slice(0, 50).map(pick);
   // 주문별 첫 유료 장 열람 시각(환불 가능 여부 판단)
   let viewed = {}; try { viewed = await viewedByOrder(env, orders.map(o => o.order_id)); } catch { viewed = {}; }
   orders.forEach(o => { o.viewed_at = viewed[o.order_id] || null; });
+  // 궁합 이용권: 쓴 횟수와 지금 바로 환불받을 금액(7일 이내·남은 횟수만큼). 화면은 이 값으로 '남은 N회 환불(X원)' 단추를 그린다
+  const passPaid = orders.filter(o => o.pass && o.status === 'paid');
+  if (passPaid.length) {
+    try {
+      const kv = kvOf(env), use = kv ? await passUsages(kv, { memberId: member.id, passIds: await passList(env, member.id) }) : {};
+      for (const o of passPaid) { const u = use[o.order_id]; if (!u) continue; o.pass_used = u.used; o.pass_size = u.size; const r = passRefund(o, u); o.refund_amount = r.ok ? r.amount : 0; }
+    } catch { }
+  }
   // 구매한 사주(저장된 출생 입력) + 그 사주로 열려 있는 주제: '이 사주로 바로 읽기'
   let sajus = [];
   try {

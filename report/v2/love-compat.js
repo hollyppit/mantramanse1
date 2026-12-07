@@ -119,7 +119,7 @@
   function passInfo() { try { var d = R.Paywall && R.Paywall.info(); return d && (d.passes || [])[0] || null; } catch (e) { return null; } }
   function passBox() {
     var p = passInfo(), price = p && p.price ? p.price : 1900;
-    return '<div class="lc-pass"><p><b>궁합 보기 10회 이용권 · ' + price.toLocaleString('ko-KR') + '원</b></p><p class="lc-muted">한 번 사면 궁합을 10번 더 볼 수 있어요. 산 날부터 12개월 안에 쓰면 되고, 필요하면 여러 장 살 수 있어요. 결제 후 7일 안에 아직 쓰지 않았다면 환불돼요.</p>' +
+    return '<div class="lc-pass"><p><b>궁합 보기 10회 이용권 · ' + price.toLocaleString('ko-KR') + '원</b></p><p class="lc-muted">한 번 사면 궁합을 10번 더 볼 수 있어요. 산 날부터 12개월 안에 쓰면 되고, 필요하면 여러 장 살 수 있어요. 결제 후 7일 안이면 쓰지 않은 횟수만큼 환불돼요(1회 ' + Math.floor(price / 10).toLocaleString('ko-KR') + '원).</p>' +
       (S.passMsg ? '<p class="lc-err" role="alert">' + esc(S.passMsg) + '</p>' : '') +
       '<button type="button" class="btn lc-btn lc-primary" data-lc="pass"' + (S.passBusy ? ' disabled' : '') + '>' + (S.passBusy ? '결제 준비 중…' : '이용권 사고 10회 더 보기') + '</button></div>';
   }
