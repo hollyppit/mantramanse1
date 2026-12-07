@@ -373,6 +373,8 @@ body:has(#hubBack:not([hidden])) #barBtn{padding-right:164px}
 button.tn{all:unset;display:inline;cursor:pointer;color:inherit;font:inherit;line-height:inherit;border-bottom:1px dashed rgba(213,185,127,.75);padding:0 1px;border-radius:2px;-webkit-tap-highlight-color:transparent}
 button.tn:hover,button.tn[aria-expanded="true"]{background:rgba(213,185,127,.18);border-bottom-style:solid}
 button.tn:focus-visible{outline:2px solid #D5B97F;outline-offset:2px}
+/* 2026-12-07 모바일: 글자 높이(18~32px)는 그대로, 누르는 영역만 위아래 9px씩 넓힌다 */
+button.tn{position:relative}button.tn::after{content:'';position:absolute;left:-2px;right:-2px;top:-9px;bottom:-9px}
 .tn-pop{position:fixed;z-index:9999;width:min(320px,calc(100vw - 24px));box-sizing:border-box;padding:14px 16px 12px;border-radius:14px;background:#1d1a16;color:#ece6d8;border:1px solid rgba(213,185,127,.45);box-shadow:0 12px 32px rgba(0,0,0,.45);font-size:14px;line-height:1.65;word-break:keep-all;text-align:left}
 .tn-pop-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-bottom:6px}.tn-pop-h b{font-size:15px;color:#D5B97F}.tn-pop-h span{font-size:13px;color:#cfc6b4}
 .tn-pop p{margin:0 0 8px}.tn-pop .tn-here{padding:8px 10px;border-radius:10px;background:rgba(213,185,127,.12)}.tn-pop .tn-here em{display:block;font-style:normal;font-size:12px;color:#D5B97F}
