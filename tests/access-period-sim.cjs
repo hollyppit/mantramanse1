@@ -68,7 +68,7 @@ const imp = p => import(url.pathToFileURL(path.join(__dirname, '..', p)).href);
   ok((await lacc({})).channels.map(c => c.id).join() === 'inicis,inicis-transfer', '둘째 채널 없음: 이니시스 카드·계좌이체');
   lenv.PORTONE_CHANNEL_KEY_2 = 'ch-kpn-live';
   const two = await lacc({});
-  ok(two.channels.map(c => c.id + ':' + c.channelKey + ':' + c.buyer.length).join() === 'inicis:ch-inicis-live:3,inicis-transfer:ch-inicis-live:3,kpn:ch-kpn-live:0' && two.channelKey === 'ch-inicis-live' && !two.testChannel, '둘째 채널(KPN 기본): 손님이 이니시스·KPN 중 고름');
+  ok(two.channels.map(c => c.id + ':' + c.channelKey + ':' + c.buyer.length).join() === 'kpn:ch-kpn-live:0,inicis:ch-inicis-live:3,inicis-transfer:ch-inicis-live:3' && two.channelKey === 'ch-inicis-live' && !two.testChannel, '둘째 채널(KPN 기본): 손님이 고름, KPN 간편결제가 맨 위');
   lenv.PORTONE_TEST_CHANNEL_KEY = 'ch-inicis-test';
   const ladm = await lacc({ authorization: 'Bearer adminpw-long-enough' });
   ok(ladm.channels.map(c => c.channelKey).join() === 'ch-inicis-test,ch-inicis-test,ch-kpn-live', '관리자: 이니시스 시험 채널 + KPN 운영 채널(이니시스 운영은 숨김)');

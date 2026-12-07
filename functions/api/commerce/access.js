@@ -18,12 +18,15 @@ const PG_LABEL = { inicis: { label: '신용·체크카드', sub: 'KG이니시스
 const pgChannel = (pg, channelKey) => ({ id: pg, pg, ...(PG_LABEL[pg] || { label: '카드 결제', sub: '' }), channelKey, buyer: buyerFields({ PORTONE_PG: pg }) });
 // 2026-12-01: 이니시스 채널은 같은 채널 키로 '실시간 계좌이체'(payMethod TRANSFER)를 하나 더 보여 준다(이니시스 계약에 계좌이체 사용 중). 결제 확인·환불은 결제 id 조회라 같다
 const withTransfer = list => list.reduce((out, c) => { out.push(c); if (c.pg === 'inicis') out.push({ ...c, id: c.id + '-transfer', label: '실시간 계좌이체', sub: 'KG이니시스', payMethod: 'TRANSFER' }); return out; }, []);
+// 2026-12-07: 손님 구매 창은 KPN '카드·간편결제'를 맨 위(기본 선택)로. 시험 결제 목록(관리자)은 시험 채널이 맨 위 그대로
+const FIRST_PG = 'kpn';
+const easyFirst = list => [...list.filter(c => c.pg === FIRST_PG), ...list.filter(c => c.pg !== FIRST_PG)];
 export function portoneKeys(env, testPay) {
   const mainPg = String(env.PORTONE_PG || 'kpn').trim().toLowerCase();
   const mains = [pgChannel(mainPg, env.PORTONE_CHANNEL_KEY)];
   const key2 = String(env.PORTONE_CHANNEL_KEY_2 || '').trim(), pg2 = String(env.PORTONE_PG_2 || 'kpn').trim().toLowerCase();
   if (key2 && key2 !== env.PORTONE_CHANNEL_KEY && pg2 !== mainPg) mains.push(pgChannel(pg2, key2));
-  if (!testPay || mains.some(m => m.channelKey === testPay.channelKey)) return { storeId: env.PORTONE_STORE_ID, channelKey: mains[0].channelKey, buyer: mains[0].buyer, channels: withTransfer(mains) };
+  if (!testPay || mains.some(m => m.channelKey === testPay.channelKey)) return { storeId: env.PORTONE_STORE_ID, channelKey: mains[0].channelKey, buyer: mains[0].buyer, channels: easyFirst(withTransfer(mains)) };
   const test = { id: testPay.pg, pg: testPay.pg, ...(PG_LABEL[testPay.pg] || { label: '카드 결제(시험)', sub: '' }), channelKey: testPay.channelKey, buyer: testPay.buyer, test: true };
   const channels = [test, ...mains.filter(m => m.id !== testPay.pg)];   // 시험 채널과 같은 결제사의 운영 채널은 숨긴다(관리자가 실결제로 착각하지 않게)
   return { storeId: env.PORTONE_STORE_ID, channelKey: test.channelKey, buyer: test.buyer, testChannel: testPay.pg, channels: withTransfer(channels) };
