@@ -266,7 +266,7 @@
         // 로그인 설정을 못 받아 버튼이 하나도 없으면 빈 칸 대신 다시 확인 버튼(2026-12-07)
         (ls.length ? '' : '<p>로그인 정보를 불러오지 못했어요.</p><button type="button" class="ny-btn" data-reload="1">다시 시도</button>') + '</div>';
     } else if (a.reason === 'purchase') {
-      body = '<div class="price">' + won(prod.price) + '</div><p>' + esc(prod.name) + ' — 이 사주로 2027년 안에 몇 번이든 다시 볼 수 있어요. 결제 후 7일 안, 유료 장을 열기 전이면 바로 환불할 수 있어요.</p>' +
+      body = '<div class="price">' + won(prod.price) + '</div><p>' + esc(prod.name) + ' — 이 사주로 결제일부터 12개월 동안 몇 번이든 다시 볼 수 있어요. 결제 후 7일 안, 유료 장을 열기 전이면 바로 환불할 수 있어요.</p>' +
         '<button type="button" class="ny-btn" data-buy="1">구매하고 전체 보기</button>' +
         '<label class="ny-save"><input type="checkbox" id="pw-save"> 내 구매 내역에 이 출생 정보를 저장해 다른 기기에서도 열기</label>';
     } else body = '<p>지금은 구매 정보를 확인할 수 없어요. 잠시 후 다시 시도해 주세요.</p><button type="button" class="ny-btn ghost" data-reload="1">다시 확인</button>';
@@ -333,7 +333,7 @@
   function scoreWhy(list) { var why = ''; var rest = (list || []).filter(function (x) { var m = x && x.role === 'basis' && SCORE_LINE.exec(x.text); if (m) { why = m[1] || ''; return false; } return true; }); return { why: why, rest: rest }; }
   function gauge(name, score, band, cls, kind, why) {
     var w = Math.max(3, Math.min(100, +score || 0));
-    var h = kind === 'risk' ? '0~100으로 매겨요. 낮을수록 사고 걱정이 적은 해예요.' : kind === 'health' ? '0~100으로 매겨요. 50 안팎이 보통이고, 높을수록 몸이 안정적인 해예요.' : '0~100으로 매겨요. 50 안팎이 보통이고, 높을수록 이 분야가 순하게 풀리는 해예요.';
+    var h = kind === 'risk' ? '0~100으로 매겨요. 낮을수록 사고 걱정이 적은 해예요.' : kind === 'health' ? '0~100으로 매겨요. 높을수록 몸이 안정적인 해예요. 숫자 아래 글자가 이 분야 안에서의 평가예요.' : '0~100으로 매겨요. 높을수록 이 분야가 순하게 풀리는 해예요. 분야마다 기준이 달라서, 평가는 숫자 아래 글자로 봐 주세요.';
     return '<div class="ny-gauge ' + cls + '"><p class="ny-g-h"><span>' + esc(name) + ' 지수</span><b>' + esc(score) + '</b>' + (band ? '<em>' + esc(band) + '</em>' : '') + '</p>' +
       '<div class="ny-g-bar" aria-hidden="true"><i style="width:' + w + '%"></i><s></s></div>' + (why ? '<p class="ny-g-why">' + emph(PT(stripHj(why))) + '</p>' : '') + help(h) + '</div>';
   }
@@ -350,8 +350,9 @@
   function totalHead() {
     var r = S.data.reading, cs = chapters(), y = r.saju && r.saju.year, out = '';
     var doms = ['wealth', 'career', 'love', 'health'].map(function (id) { var i = cs.findIndex(function (c) { return c.id === id; }); return i >= 0 && cs[i].score != null && !cs[i].locked ? { i: i, c: cs[i] } : null; }).filter(Boolean);
-    if (y && y.band) out += '<p class="ny-yband">올해 사주 흐름 ' + chip(YBAND[y.band] || 'is-mid', y.band) + '</p>';
-    if (doms.length) out += '<div class="ny-ov"><p class="ny-rows-t">네 분야 한눈에 보기</p>' + help('50 안팎이 보통이에요. ' + LEG + ' 칸을 누르면 그 장으로 가요.') + '<div class="ny-ov-g">' + doms.map(function (d) {
+    // 2026-12-07 오픈 전 검토: 머리 줄은 등급 이름(부담·주의), 아래 '두 풀이가 만나는 지점'은 방향 이름(버팀·조심)이라 같은 것을 다르게 불렀다 — 방향 이름으로 맞춘다
+    if (y && y.band) out += '<p class="ny-yband">올해 사주 흐름 ' + chip(YBAND[y.band] || 'is-mid', ({ good: '좋음', neutral: '보통', caution: '조심', burden: '버팀' })[y.direction] || y.band) + '</p>';
+    if (doms.length) out += '<div class="ny-ov"><p class="ny-rows-t">네 분야 한눈에 보기</p>' + help('분야마다 기준이 달라 같은 숫자라도 평가 글자가 다를 수 있어요. ' + LEG + ' 칸을 누르면 그 장으로 가요.') + '<div class="ny-ov-g">' + doms.map(function (d) {
       var cls = gaugeCls(+d.c.score, d.c.level, false), w = Math.max(3, Math.min(100, +d.c.score || 0));
       return '<button type="button" class="ny-ovc ' + cls + '" data-go="' + d.i + '"><span class="ny-ovc-n">' + esc(GNAME[d.c.id]) + '</span><b>' + esc(d.c.score) + '</b><em>' + esc(d.c.band || '') + '</em><span class="ny-ovc-bar"><i style="width:' + w + '%"></i></span></button>';
     }).join('') + '</div></div>';

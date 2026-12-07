@@ -1,0 +1,38 @@
+// 2026-12-07 사용자 "최종 오픈하기 전에 사용자 흐름 검토해 봐. 오류나 모순이 없는지": 운영 화면 전수 검토에서 고친 것들이 되돌아가지 않게 묶는다
+//   검증: node tests/open-review-20261207-sim.cjs
+const assert = require('assert/strict'), fs = require('fs'), path = require('path');
+const R = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+
+// 1. 무료 타임라인·캘린더 '한눈에 보기'(plain): 범례는 '좋고 나쁨이 아니라'인데 '부담이 되는 기운(기신)'·'같은 부담 방향'이 보이던 것
+const lv = R('luck-layers-view.js');
+assert.match(lv, /RP\[role\] && !opt\.plain \?/, 'plain 이면 용신·기신 역할 문장을 빼야 함');
+assert.match(lv, /if \(LE && F\.luckEnv && kind !== 'daeun' && !opt\.plain\)/, "plain 이면 '큰 운과'(도움·부담 방향) 줄을 빼야 함");
+assert.match(lv, /if \(opt\.plain\) cTxt = cTxt\.replace\(\/\^원국 /, "plain 이면 '원국 월지와 卯子형' 같은 용어 대신 뜻으로");
+const re = /^원국 \S+와 .+? 관계가 새로 생겨/;
+assert.equal('원국 월지와 卯子(묘자)형(무례지형) 관계가 새로 생겨 생활 기반이 움직이는 신호예요.'.replace(re, '타고난 사주와 새로 맞물리는 자리가 생겨'), '타고난 사주와 새로 맞물리는 자리가 생겨 생활 기반이 움직이는 신호예요.');
+['report/hub/hub-timeline.js', 'report/hub/hub-saju.js', 'report/v2/luck-layer-blocks.js'].forEach(f => assert.match(R(f), /\?v=20261207-op'/, f + ' 공용 모듈 캐시 꼬리표'));
+assert.match(R('report/story/story.js'), /HV = '\?v=20261207-op'/, '/report/ 가 싣는 허브 파일 꼬리표');
+
+// 2. '흐름이 당신 편인 10년' → 쉬운 말 층이 '편인'을 십성으로 읽어 '흐름이 당신 직감 10년'으로 깨지던 것
+assert.ok(!/당신 편인 /.test(R('report/v2/life-narrative-data.js')), "'당신 편인' 문장이 남아 있음");
+assert.ok(!/내 편인 시기/.test(R('macro-era-bridge.js')), "'내 편인 시기' 문장이 남아 있음");
+
+// 3. 신년운세: 달 칸(사주 '좋음')과 '다음 달도 조심'(토정 원문)이 엇갈려 보이던 것 · 머리 줄 '부담' vs 비교 '버팀' · 지수 '50 안팎이 보통'
+const cp = R('report/newyear/compose.js'), na = R('report/newyear/newyear-app.js');
+assert.match(cp, /if \(kind === 'dd'\) return \('다음 달\(' \+ n \+ '\)도 토정비결 ' \+ WDN/);
+assert.equal((cp.match(/다음 달\(' \+ n \+ '\)[도은에는]+ 토정비결 /g) || []).length, 5, '다음 달 문장 다섯 갈래 모두 토정비결 기준을 밝혀야 함');
+assert.match(cp, /DIR_KO\[sj\.prevYear\.direction\]/, '작년 흐름도 방향 이름(버팀·조심)으로');
+assert.match(na, /\[y\.direction\] \|\| y\.band/, '올해 사주 흐름 머리 줄을 방향 이름으로');
+assert.ok(!/50 안팎이 보통/.test(na), "분야마다 등급 구간이 달라 '50 안팎이 보통' 설명과 글자가 어긋남");
+assert.ok(!/2027년 안에 몇 번이든/.test(na), '이용 기간은 결제일부터 12개월(서버 ACCESS_MONTHS)');
+assert.match(R('report/newyear/index.html'), /newyear-app\.js\?v=20261207-op/);
+
+// 4. 상품 안내: 실제 구매 창 결제 수단(KPN 카드·간편결제, 이니시스 카드, 실시간 계좌이체)과 신년운세 이용 기간
+const pr = R('report/legal/products.html');
+assert.match(pr, /<tr><th>결제 수단<\/th><td>카드·간편결제\(카카오페이 등\), 신용·체크카드, 실시간 계좌이체<\/td><\/tr>/);
+assert.ok(!/2027년 안에 다시 볼 수/.test(pr));
+
+// 5. 첫 화면 단추: 관리자가 넓은 화면에서 정한 가로 위치가 폰에서 단추를 화면 밖으로 밀던 것
+assert.match(R('report/index.html'), /\.cv-bw \{ left: clamp\(calc\(-50vw \+ 126px\), var\(--cv-bx, 0px\), calc\(50vw - 126px\)\); \}/);
+assert.match(R('report/index.html'), /story\/story\.js\?v=20261207-op/);
+console.log('open-review-20261207-sim ok: 무료 화면 판정 문장·깨진 문장·신년운세 기준 표기·결제 수단·폰 첫 화면 단추');

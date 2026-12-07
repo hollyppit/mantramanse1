@@ -311,6 +311,8 @@ html.hub-on .top { background: rgba(8, 10, 17, .82); -webkit-backdrop-filter: bl
 .cv-t { left: var(--cv-tx); top: var(--cv-ty); align-self: var(--cv-ta); text-align: var(--cv-ttx); }
 .cv-s { left: var(--cv-sx); top: var(--cv-sy); align-self: var(--cv-sa); text-align: var(--cv-stx); }
 .cv-bw { display: flex; flex-direction: column; align-items: var(--cv-ba, center); left: var(--cv-bx); top: var(--cv-by); align-self: var(--cv-ba); }
+/* 2026-12-07 오픈 전 검토: 관리자가 넓은 화면에서 정한 가로 위치(-22.4vw 등)가 폰(375px)에서 단추를 화면 밖으로 밀어 왼쪽 테두리가 잘렸다 — 화면 안(양옆 16px)으로 묶는다 */
+.cv-bw { left: clamp(calc(-50vw + 126px), var(--cv-bx, 0px), calc(50vw - 126px)); }
 .cv-t { margin-top: 26px; font-family: var(--cv-tf); font-size: var(--cv-ts, 17px); font-weight: var(--cv-tw, 400); letter-spacing: var(--cv-tl, 4px); color: var(--cv-tc, var(--ink)); text-shadow: none; }
 .cv-s { margin-top: 10px; font-family: var(--cv-sf); font-size: var(--cv-ss, 14px); color: var(--cv-sc, var(--ink-3)); letter-spacing: .04em; }
 .an-float { animation: cvTf var(--cv-as, 6s) ease-in-out infinite; }
@@ -406,7 +408,7 @@ footer { padding: 70px 0 60px; color: var(--ink-3); font-size: .76rem; text-alig
 <script src="story/fonts.js"></script>
 <script src="story/content.js"></script>
 <script src="/report/hanja-read.js?v=20261205-hj"></script>
-<script src="story/story.js?v=20261207-fx"></script>
+<script src="story/story.js?v=20261207-op"></script>
 <script src="story/ambient.js"></script>
 <script src="story/intro.js"></script>
 <script src="story/product-guide.js"></script>

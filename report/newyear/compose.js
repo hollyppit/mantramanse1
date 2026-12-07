@@ -128,7 +128,7 @@
     // ── 근거 문장(데이터) ─────────────────────────
     var dm = sj.natal.dayMaster;
     var basisYear = PACK.name + '의 천간 ' + PACK.gz.charAt(0) + '은 태어난 날의 기운(' + dm.stem + ', ' + dm.element + ')에게 \'' + TG_PLAIN[sj.year.stemTG] + '\'(' + sj.year.stemTG + ') 역할로 들어오고, 올해 흐름은 ' + BAND_PLAIN[sj.year.band] + '이에요.';
-    var basisChange = sj.prevYear ? '2026년 ' + sj.prevYear.gz + '년의 흐름(' + sj.prevYear.band + ')과 비교하면 ' + (sj.change.daeunChanged ? (change === 'up' ? '한 단계 올라서고' : change === 'down' ? '한 단계 내려오고' : '비슷한 높이지만') + ', 10년 단위의 큰 흐름(대운)도 이 무렵 바뀌어요.' : (change === 'up' ? '한 단계 올라서요.' : change === 'down' ? '한 단계 내려와요.' : '비슷한 높이예요.')) : '';
+    var basisChange = sj.prevYear ? '2026년 ' + sj.prevYear.gz + '년의 흐름(' + (DIR_KO[sj.prevYear.direction] || sj.prevYear.band) + ')과 비교하면 ' + (sj.change.daeunChanged ? (change === 'up' ? '한 단계 올라서고' : change === 'down' ? '한 단계 내려오고' : '비슷한 높이지만') + ', 10년 단위의 큰 흐름(대운)도 이 무렵 바뀌어요.' : (change === 'up' ? '한 단계 올라서요.' : change === 'down' ? '한 단계 내려와요.' : '비슷한 높이예요.')) : '';
 
     // ── 1. 여는 장 ─────────────────────────
     // 판독 못 한 글자(□)가 든 구는 화면에 내보내지 않는다(그 구만 뺌, 2026-12-04). 원문 파일·관리자 화면에는 그대로 남는다
@@ -429,6 +429,7 @@
       return { lunarMonth: lm.lunarMonth, label: '음력 ' + lm.lunarMonth + '월', solar: lm.solarStart + ' ~ ' + lm.solarEnd, basis: { tojeong: PACK.basisLabels.tojeongMonth, saju: PACK.basisLabels.sajuMonth }, sajuMonth: sm.gz, direction: sm.direction, tojeongTone: mm ? mm.tone : null, compare: c.kind, hook: dmn.theme, style: 'premium', paras: dedupe(ps), saju: { title: '사주 월운으로 본 이달 (별도 체계)', paras: dedupe(sp) } };
     }
     // 다음 달로 잇는 한 줄: 원문 월별 결(tone)이 이어지는지 바뀌는지로 고른다
+    //   2026-12-07 오픈 전 검토: 달 칸 색(사주)은 '좋음'인데 '다음 달도 조심하라는 결'로 읽혀 모순처럼 보이던 것 — 토정비결 기준임을 문장에 밝힌다
     function nextLine(lm, li, mm) {
       var nx = sj.lunarMonths[li + 1];
       if (!nx || nx.lunarMonth <= lm.lunarMonth && lm.lunarMonth === 12) return '이 달로 올해 괘의 열두 달 글이 끝나요. 잘 맞았던 달과 아니었던 달을 적어 두면, 다음 해 풀이를 읽을 때 기준이 돼요.';
@@ -444,11 +445,11 @@
       nextCnt = nextCnt || {};
       var kind = a === 'up' && b === 'up' ? 'uu' : a === 'up' && b === 'down' ? 'ud' : a === 'down' && b === 'up' ? 'du' : a === 'down' && b === 'down' ? 'dd' : 'x';
       var i = nextCnt[kind] = (nextCnt[kind] || 0) + 1, tail = NEXT_TAIL[kind][i - 1] || '';   // 다 쓰면 앞 문장만(같은 문장을 다시 쓰지 않는다)
-      if (kind === 'uu') return ('다음 달(' + n + ')도 ' + WD + '의 결이 밝게 이어져요. ' + tail).trim();
-      if (kind === 'ud') return ('다음 달(' + n + ')은 ' + WDI + ' 조심을 말하는 달이에요. ' + tail).trim();
-      if (kind === 'du') return ('다음 달(' + n + ')에는 ' + WD + '의 결이 밝아져요. ' + tail).trim();
-      if (kind === 'dd') return ('다음 달(' + n + ')도 조심하라는 결이 이어져요. ' + tail).trim();
-      return ('다음 달(' + n + ')은 ' + WD + '의 결이 ' + (b === 'up' ? '밝은 쪽' : b === 'down' ? '조심하는 쪽' : '어느 한쪽으로 기울지 않는 쪽') + '이에요. ' + tail).trim();
+      if (kind === 'uu') return ('다음 달(' + n + ')도 토정비결 ' + WD + '의 결이 밝게 이어져요. ' + tail).trim();
+      if (kind === 'ud') return ('다음 달(' + n + ')은 토정비결 ' + WDI + ' 조심을 말하는 달이에요. ' + tail).trim();
+      if (kind === 'du') return ('다음 달(' + n + ')에는 토정비결 ' + WD + '의 결이 밝아져요. ' + tail).trim();
+      if (kind === 'dd') return ('다음 달(' + n + ')도 토정비결 ' + WDN + ' 조심하라는 결이 이어져요. ' + tail).trim();
+      return ('다음 달(' + n + ')은 토정비결 ' + WD + '의 결이 ' + (b === 'up' ? '밝은 쪽' : b === 'down' ? '조심하는 쪽' : '어느 한쪽으로 기울지 않는 쪽') + '이에요. ' + tail).trim();
     }
 
 

@@ -158,16 +158,20 @@
     if (!x || x.s == null) return '';
     var el = stemEl(x.s), role = String((ch.unified && ch.unified.roles && ch.unified.roles[el]) || '').replace(/^조건부 /, ''), tg = x.stemTG || '';
     var rt = role === '용신' || role === '희신' ? 'good' : role === '기신' || role === '구신' ? 'bad' : '';
-    rows.push(['핵심', '<b>' + E(STEM_K[x.s] + EL_S[el]) + '(' + E(M.STEM[x.s]) + ')' + (tg ? ' · ' + E(tg) : '') + '</b>' + (TGP[tg] ? ' — ' + E(TGP[tg]) + '의 기운이 들어와요.' : '') + (RP[role] ? ' <span class="lv-qm">' + E(RP[role]) + '(' + E(role) + ')이에요.</span>' : ''), rt]);
+    rows.push(['핵심', '<b>' + E(STEM_K[x.s] + EL_S[el]) + '(' + E(M.STEM[x.s]) + ')' + (tg ? ' · ' + E(tg) : '') + '</b>' + (TGP[tg] ? ' — ' + E(TGP[tg]) + '의 기운이 들어와요.' : '') + (RP[role] && !opt.plain ? ' <span class="lv-qm">' + E(RP[role]) + '(' + E(role) + ')이에요.</span>' : ''), rt]);
     var L = layersOf(M, ch, x, kind);
-    if (LE && F.luckEnv && kind !== 'daeun') {
+    // 2026-12-07 오픈 전 검토: 무료 화면(plain)에서는 '부담이 되는 기운(기신)'·'같은 부담 방향' 같은 좋고 나쁨 판정 문장을 빼 둔다(범례 '좋고 나쁨이 아니라'와 맞춤)
+    if (LE && F.luckEnv && kind !== 'daeun' && !opt.plain) {
       try { var tones = null; if (OV && F.luckOverlay) { tones = {}; OV.explain(OV.compute(M, ch, L, { weights: opt.weights }), L.length).forEach(function (l) { tones[l.level] = l.tone; }); }
         var h = LE.hierarchy(M, ch, L, { tones: tones }); if (h) { var me = h.rows[h.rows.length - 1]; rows.push(['큰 운과', E(h.text), /good/.test(me.side) ? 'good' : /bad/.test(me.side) ? 'bad' : '']); } } catch (e) { }
     }
     if (LE && F.luckEnv) {
       try { var nb = LE.neighbors(M, ch, x, kind); if (nb.prev) { var t = LE.transition(M, ch, nb.prev, x, kind, { prevLayers: layersOf(M, ch, nb.prev, kind), curLayers: L });
         if (t) { var dv = (x.ev && nb.prev.ev) ? x.ev.fitScore - nb.prev.ev.fitScore : 0, tt = t.level === 'low' ? '' : dv >= 8 ? 'good' : dv <= -8 ? 'bad' : '';
-          rows.push(['바뀌는 점', '<span class="lv-chip ' + (tt || (t.level === 'high' ? 'bad' : '')) + '">' + E(t.levelK) + '</span> ' + E(t.level === 'low' ? { daeun: '직전 대운과', seun: '작년과', wolun: '지난달과', ilun: '어제와' }[kind] + ' 비교해 구조가 크게 바뀌지는 않아요.' : (t.signals[0] ? t.signals[0].text : t.text)), tt]); } } } catch (e) { }
+          var cTxt = t.level === 'low' ? { daeun: '직전 대운과', seun: '작년과', wolun: '지난달과', ilun: '어제와' }[kind] + ' 비교해 구조가 크게 바뀌지는 않아요.' : (t.signals[0] ? t.signals[0].text : t.text);
+          // 2026-12-07 오픈 전 검토: 무료 화면(plain)은 '원국 월지와 卯子(묘자)형(무례지형)' 같은 용어 대신 뜻으로, 변화가 작을 때 '평소 교체' 꼬리표는 빼고 문장만
+          if (opt.plain) cTxt = cTxt.replace(/^원국 S+와 .+? 관계가 새로 생겨/, '타고난 사주와 새로 맞물리는 자리가 생겨');
+          rows.push(['바뀌는 점', (opt.plain && t.level === 'low' ? '' : '<span class="lv-chip ' + (tt || (t.level === 'high' ? 'bad' : '')) + '">' + E(t.levelK) + '</span> ') + E(cTxt), tt]); } } } catch (e) { }
     }
     (opt.extra || []).forEach(function (r) { if (r && r[1]) rows.push(r); });
     if (opt.todo) rows.push(['해 볼 것', E(opt.todo), 'good']);

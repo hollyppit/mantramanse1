@@ -75,7 +75,7 @@
     var du = M.daeunAt ? M.daeunAt(ch, t) : null, sy = M.yearPillarAt ? M.yearPillarAt(t).sajuYear : y, se = M.seunRange ? M.seunRange(ch, sy, sy)[0] : null;
     var dv = du ? luckVsEra(M, ch, el, du, '대운') : null, sv = se ? luckVsEra(M, ch, el, se, '세운') : null;
     // ⑥ 대응 방향: 시대 역할 + 대운 판단을 합쳐 한 줄
-    var act = nr.side === 'good' ? (dv && dv.side === 'bad' ? '시대 바람은 내 편이지만 지금 대운이 부담 쪽이에요. 시대 흐름에 맞는 일을 고르되 속도는 대운에 맞춰 조절하세요.' : '시대 바람이 내 편인 시기예요. 시대가 키우는 영역(' + nr.groupPlain + ')에 한 걸음 더 들어가 보세요.')
+    var act = nr.side === 'good' ? (dv && dv.side === 'bad' ? '시대 바람은 내 편이지만 지금 대운이 부담 쪽이에요. 시대 흐름에 맞는 일을 고르되 속도는 대운에 맞춰 조절하세요.' : '시대 바람이 내 편이 되어 주는 시기예요. 시대가 키우는 영역(' + nr.groupPlain + ')에 한 걸음 더 들어가 보세요.')
       : nr.side === 'bad' ? (dv && dv.side === 'good' ? '시대 바람은 부담 쪽이지만 지금 대운이 받쳐 줘요. 유행을 좇기보다 대운이 돕는 방향을 꾸준히 지키세요.' : '시대 바람이 부담 쪽이라, 남들이 몰리는 흐름을 그대로 따라가기보다 내 리듬을 지키는 쪽이 안전해요.')
         : '시대 기운은 중립에 가까워요. 개인 대운·세운의 흐름을 기준으로 움직이세요.';
     return {
