@@ -164,7 +164,7 @@
     var mix = !ok ? '' : x.dir === 'bad' && nG ? ' 초록 칸은 이달 들어오는 기운의 쓰임새가 좋다는 뜻이고, 이달 전체 흐름은 무거운 편이라 맨 아래 한 줄을 먼저 지켜 주세요.' : x.dir === 'good' && nW ? ' 이달 전체 흐름은 좋은 편이라도, 빨간 칸은 따로 챙겨 주세요.' : '';
     return '<div class="ny-four"><p class="ny-rows-t">' + esc(x.label) + '</p>' + help('이달 들어오는 기운이 네 분야에서 하는 일이에요. ' + (ok ? LEG : '') + mix) +
       '<div class="ny-fgrid">' + rows.map(function (m, i) { var tn = ok ? tones[i] : null; return '<div class="ny-fc ' + (TONE[tn] || 'is-mid') + '"><p class="ny-fc-h"><b>' + esc(m[1]) + '</b>' + (tn ? chip(TONE[tn], RLAB[tn]) : '') + '</p><p class="ny-fc-b">' + emph(m[2]) + '</p></div>'; }).join('') + '</div>' +
-      (sum ? '<p class="ny-fsum ' + (TONE[x.dir] || 'is-mid') + '"><b>이달 한 줄</b>' + emph(sum) + '</p>' : '') + '</div>';
+      (sum ? '<p class="ny-fsum ' + (TONE[x.sumDir || x.dir] || 'is-mid') + '"><b>이달 한 줄</b>' + emph(sum) + '</p>' : '') + '</div>';
   }
   // 올해를 한 장으로: 항목마다 칸, 힘이 실리는 것은 초록·조심은 빨강
   function yearCard(x, lines) {

@@ -343,15 +343,24 @@
     else health.paras = health.paras.concat(acc.paras);
     health.note = '건강·사고 풀이는 생활 리듬을 살피자는 뜻이에요. 몸에 이상이 느껴지면 운세보다 진료를 먼저 받으세요.';
 
-    var rowCnt = {}, dirCnt = {};
-    function monthRows(sm) {
+    var rowCnt = {}, dirCnt = {}, bridgeCnt = {};
+    // 2026-12-07 두 풀이가 반대로 보는 달(compare 'different')의 '이달 한 줄': 사주 쪽 한 줄만 쓰면 "밀어붙여도 좋아요"와 토정의 "급한 결정은 하지 마세요"가 한 화면에서 부딪혔다
+    //   → 두 풀이를 함께 지키는 한 줄로 바꾸고, 줄 색도 사주 방향 대신 중간색(sumDir: 'neutral')으로
+    //   한 사람 풀이 안에서 같은 문장이 되풀이되지 않게 쪽마다 6개를 차례로 쓰고, 다 쓰면 그 달은 이 줄을 뺀다(아래 비교 안내가 이미 두 풀이를 함께 말한다)
+    var BRIDGE = {
+      down: ['사주로는 힘이 실리지만 토정비결은 조심을 말하는 달이에요. 하던 일은 밀고 가되, 큰돈·보증·새 약속은 한 번 더 따져 보세요.', '하고 싶은 일은 시작해도 좋아요. 다만 토정비결이 짚은 부분은 확인 목록으로 남겨 두세요.', '움직여도 되는 달이지만 서두르지는 마세요. 큰 결정은 하루 묵혔다가 내리면 두 풀이를 함께 지킬 수 있어요.', '기회는 잡되 계약서와 숫자는 두 번 읽어 보세요.', '일은 앞으로 밀고, 돈과 약속은 한 걸음 뒤에서 지켜보세요.', '새 일을 벌여도 괜찮지만, 빌려주거나 보증 서는 일만은 이달 피하세요.'],
+      up: ['토정비결은 밝게 보지만 사주로는 힘이 덜 실리는 달이에요. 좋은 제안은 받되, 판을 키우는 일은 다음 달로 미루세요.', '기대는 걸어도 좋지만 몸과 돈은 아껴 쓰세요. 지출은 꼭 필요한 것만 남겨 두면 충분해요.', '반가운 소식이 와도 바로 크게 벌이지 말고, 작게 해 보고 늘려 가세요.', '좋은 말은 마음의 힘으로 쓰고, 실제 결정은 한 박자 늦게 내리세요.', '들뜨는 일이 생겨도 잠과 끼니는 평소대로 지켜 주세요.', '새로 시작하기보다 하던 일을 단단히 다지는 데 힘을 쓰세요.'],
+    };
+    function monthRows(sm, c) {
       if (!RICH) return null;
       var tg = sm.stemTG, n = rowCnt[tg] = (rowCnt[tg] || 0) + 1, cls = sm.direction === 'good' ? 'good' : sm.direction === 'neutral' ? 'neutral' : 'bad';
       var tones = [], TT = RICH.MONTH_ROW_TONE || {};   // tones: 문장마다의 결(g·m·w), 화면 카드 색(2026-12-06)
       var lines = [['wealth', '재물'], ['career', '일'], ['people', '관계'], ['body', '건강']].map(function (a) { var v = RICH.MONTH_ROW[a[0]][tg]; if (!v) return null; var tv = TT[a[0]] && TT[a[0]][tg]; tones.push(tv && tv[(n - 1) % v.length] || 'm'); return a[1] + ' — ' + v[(n - 1) % v.length]; }).filter(Boolean);
       var di = dirCnt[cls] = (dirCnt[cls] || 0) + 1, dl = RICH.MONTH_DIR[cls][di - 1];
       if (!lines.length) return null;
-      return { role: 'rows', label: '사주로 본 이달 네 가지', tones: tones, dir: cls, text: lines.join('\n') + (dl ? '\n' + dl : '') };
+      var sumDir = null, RK = { good: 2, neutral: 1, caution: 0, burden: -1 };
+      if (c && c.kind === 'different' && c.tojeong in RK && c.saju in RK) { var side = RK[c.tojeong] > RK[c.saju] ? 'up' : 'down', bi = bridgeCnt[side] = (bridgeCnt[side] || 0) + 1; dl = BRIDGE[side][bi - 1] || null; sumDir = 'neutral'; }
+      return { role: 'rows', label: '사주로 본 이달 네 가지', tones: tones, dir: cls, sumDir: sumDir, text: lines.join('\n') + (dl ? '\n' + dl : '') };
     }
     // ── 4. 12개월 (음력 월 = 토정 기준, 함께 절기 월운 = 사주 기준) ─────────────
     var monthUsed = {}, mbFirst = {}, againCnt = {}, diffCnt = {};
@@ -397,7 +406,7 @@
       ps.push({ role: 'basis', text: '사주로 보면 이 무렵(' + md(sm.solarStart) + '~' + md(sm.solarEnd) + ')은 ' + sm.gz + '월, 흐름은 ' + ieyo(sm.band) + '.' });
       if (mb) ps = ps.concat([{ role: 'situation', text: mb.situation }, { role: 'scene', text: mb.scene }, { role: 'advice', text: mb.advice }].filter(function (p) { return p.text; }));
       if (season && (season.line || season.hook)) ps.push({ role: 'scene', text: season.line || season.hook });
-      var rws = monthRows(sm); if (rws) ps.push(rws);
+      var rws = monthRows(sm, c); if (rws) ps.push(rws);
       if (c.kind === 'different') ps.push({ role: 'note', text: diffNote(c) });
       return { lunarMonth: lm.lunarMonth, label: '음력 ' + lm.lunarMonth + '월', solar: lm.solarStart + ' ~ ' + lm.solarEnd, basis: { tojeong: PACK.basisLabels.tojeongMonth, saju: PACK.basisLabels.sajuMonth }, sajuMonth: sm.gz, direction: sm.direction, tojeongTone: mm ? mm.tone : null, compare: c.kind, hook: mb ? mb.hook : null, paras: dedupe(ps) };
     });
@@ -415,7 +424,7 @@
       [['money', '돈'], ['work', '일'], ['people', '사람'], ['home', '집'], ['body', '몸'], ['move', '이동'], ['dir', '방향']].forEach(function (d) { if (dmn[d[0]]) ps.push({ role: 'domain', label: d[1], text: d[1] + ' — ' + dmn[d[0]] }); });
       if (dmn.do) ps.push({ role: 'do', text: '해 볼 것: ' + dmn.do });
       if (dmn.avoid) ps.push({ role: 'avoid', text: '조심할 것: ' + dmn.avoid });
-      var rws = monthRows(sm); if (rws) ps.push(rws);
+      var rws = monthRows(sm, c); if (rws) ps.push(rws);
       ps.push({ role: 'next', text: dmn.next || nextLine(lm, li, mm) });
       // 사주 월운(별도 체계) — 기존 월 블록을 그대로 쓰되 본문과 나눈다. 계절 달력 문장(모두에게 같은 문장)은 뺀다
       var mgroup = TG_GROUP[sm.stemTG], mb = pick(BLOCKS, 'month', withCtx({ monthDir: sm.direction, tgGroup: mgroup }), 'm' + lm.lunarMonth, monthUsed);
