@@ -424,3 +424,7 @@ button.tn:focus-visible{outline:2px solid #D5B97F;outline-offset:2px}
 .u-nb .u-nb{margin-top:8px}.u-nh{margin:0;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.u-nh b{color:var(--u);font-size:15px;font-weight:800}.u-nh small{font-size:12px;opacity:.8}.u-ns{margin:2px 0 0;font-size:12.5px;line-height:1.55;opacity:.9;word-break:keep-all}
 /* 2026-12-06 등급 칩: 좋음 초록·조심 빨강(막대 색은 오행 그대로) */
 .reading-timing-rank .t-good .rt-tag em{color:#0b1a12!important;background:#5cc98f!important;border-color:#5cc98f!important;font-weight:800}.reading-timing-rank .t-care .rt-tag em,.reading-timing-rank .t-bad .rt-tag em{color:#fff!important;background:#ea6b5f!important;border-color:#ea6b5f!important;font-weight:800}
+
+/* 2026-12-07 모바일 전수검토: 장 안 '명리 근거 보기·왜 이 해인가요·이 그래프는 무엇인가요' 같은 접기 머리가 22~36px 높이라 손가락으로 누르기 어려웠다 → 44px */
+.chap :is(.dp-tlb, .lb-more, .lb-yd, .reading-chart-basis, .rk-basis, .td-more) > summary { box-sizing: border-box; min-height: 44px; padding-top: 11px; padding-bottom: 11px; }
+.chap .seal-why > summary { box-sizing: border-box; min-height: 44px; }

@@ -416,7 +416,7 @@
     if (S.restoreY) { var y = S.restoreY; S.restoreY = 0; root.requestAnimationFrame(function () { root.scrollTo(0, y); }); }
     saveResume();
   }
-  function go(i) { var n = chapters().length; if (!n) return; S.idx = (i + n) % n; S.month = 0; $('#ny-toc-wrap').hidden = true; render(); }
+  function go(i) { var n = chapters().length; if (!n) return; S.idx = (i + n) % n; S.month = 0; $('#ny-toc-wrap').hidden = true; $('#ny-toc-btn').setAttribute('aria-expanded', 'false'); render(); }
 
   // ── 이어 읽기(2026-12-03): 운명의 타임라인 등으로 나갔다 들어오면 읽던 장·달·스크롤 위치로 돌아온다.
   //    이 탭(sessionStorage)에는 늘 남기고, '이 기기에서 이어보기'를 켰으면 기기(localStorage)에도 남긴다
@@ -437,7 +437,13 @@
   $('#ny-home').onclick = function () { writeForm(S.birth); view('input'); };
   $('#ny-back').onclick = function () { writeForm(S.birth); view('input'); };
   $('#ny-retry').onclick = function () { load(); };
-  $('#ny-toc-btn').onclick = function () { $('#ny-toc-wrap').hidden = !$('#ny-toc-wrap').hidden; };
+  // 2026-12-07 모바일 전수검토: 장 아래쪽까지 읽다가 ☰ 를 누르면 목차가 페이지 맨 위(머리줄 바로 아래)에 열려 화면 밖이라 아무 일도 없는 것처럼 보였다 → 열 때 목차가 보이게 올리고, 지금 장에 초점
+  $('#ny-toc-btn').onclick = function () {
+    var w = $('#ny-toc-wrap'), open = w.hidden; w.hidden = !open; this.setAttribute('aria-expanded', String(open)); if (!open) return;
+    var bar = document.querySelector('.ny-bar'), h = bar ? bar.getBoundingClientRect().height : 0, top = w.getBoundingClientRect().top;
+    if (top < h || top > root.innerHeight * 0.6) root.scrollTo(0, Math.max(0, root.pageYOffset + top - h - 8));
+    var cur = w.querySelector('[aria-current="true"]'); if (cur) try { cur.focus({ preventScroll: true }); } catch (e) { }
+  };
   document.addEventListener('click', function (e) { if (e.target.closest('[data-tl]')) saveResume(); }, true);
   document.addEventListener('click', function (e) { var t = e.target.closest('[data-sec]'); if (!t) return; var el = document.getElementById('ny-sec-' + t.dataset.sec); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); });   // 타임라인으로 나가기 직전 위치 저장
   document.addEventListener('click', function (e) {

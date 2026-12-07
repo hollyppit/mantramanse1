@@ -353,18 +353,19 @@
     var ci = Math.max(0, curIdx(all, B.now)), rows = all.slice(ci, ci + 12);
     return { rows: rows, labs: rows.map(function (r) { return r.month + '월'; }), when: rows.map(function (r) { return r.y + '년 ' + r.month + '월'; }), nowIdx: 0 };
   }
+  // 2026-12-07 모바일 전수검토: 좁은 화면에서 0.8배로 줄어 눈금 글자가 7px 대로 작아지던 것 — 가로로 넘겨 보는 그래프라 1배 밑으로 줄이지 않고 눈금 글자를 11로
   function svgChart(G, use) {
-    var n = G.rows.length, CW = 44, LM = 62, top = 12, step = 15, H = use.favor ? 122 : 104, yOf = function (y) { return top + (4 - y) * step; }, wd = LM + n * CW, pts = [], dots = '', fav = '', xl = '';
+    var n = G.rows.length, CW = 44, LM = 74, top = 12, step = 15, H = use.favor ? 122 : 104, yOf = function (y) { return top + (4 - y) * step; }, wd = LM + n * CW, pts = [], dots = '', fav = '', xl = '';
     G.rows.forEach(function (r, i) {
       var a = r && r.best; if (!a) return; var x = LM + i * CW + CW / 2, y = yOf(LV_Y[a.level]), col = EC[Math.floor((r.s == null ? 0 : r.s) / 2)], hollow = a.level === 'shaky' || a.level === 'trim';
       pts.push(x + ',' + y);
       dots += '<circle cx="' + x + '" cy="' + y + '" r="' + (i === G.nowIdx ? 6 : 4.5) + '" fill="' + (hollow ? '#0d1122' : col) + '" stroke="' + col + '" stroke-width="2"' + (a.level === 'shaky' ? ' stroke-dasharray="2 2"' : '') + '><title>' + esc(G.when[i] + ' ' + r.gz + ' · ' + a.levelK + (r.favor ? ' · 흐름 ' + r.favor.n : '')) + '</title></circle>';
       if (use.favor && r.favor) fav += '<rect x="' + (x - CW / 2 + 5) + '" y="' + (yOf(0) + 16) + '" width="' + (CW - 10) + '" height="6" rx="3" fill="' + FAV_C[r.favor.k] + '"/>';
-      xl += '<text x="' + x + '" y="' + (H - 3) + '" text-anchor="middle" font-size="10" fill="' + (i === G.nowIdx ? '#F3E3B5' : 'rgba(255,255,255,.55)') + '"' + (i === G.nowIdx ? ' font-weight="700"' : '') + '>' + esc(G.labs[i]) + '</text>';
+      xl += '<text x="' + x + '" y="' + (H - 3) + '" text-anchor="middle" font-size="11" fill="' + (i === G.nowIdx ? '#F3E3B5' : 'rgba(255,255,255,.55)') + '"' + (i === G.nowIdx ? ' font-weight="700"' : '') + '>' + esc(G.labs[i]) + '</text>';
     });
-    var grid = [[4, '강하게 발현'], [3, '발현'], [2, '보조·강화'], [1, '잠재·유지'], [0, '제약·조정']].map(function (g) { var y = yOf(g[0]); return '<line x1="' + LM + '" x2="' + wd + '" y1="' + y + '" y2="' + y + '" stroke="rgba(255,255,255,.08)"/><text x="' + (LM - 5) + '" y="' + (y + 3) + '" text-anchor="end" font-size="9" fill="rgba(255,255,255,.5)">' + g[1] + '</text>'; }).join('');
-    var favL = use.favor ? '<text x="' + (LM - 5) + '" y="' + (yOf(0) + 22) + '" text-anchor="end" font-size="9" fill="rgba(255,255,255,.5)">흐름 등급</text>' : '';
-    return '<div style="overflow-x:auto;margin:8px 0"><svg viewBox="0 0 ' + wd + ' ' + H + '" style="display:block;width:100%;min-width:' + Math.round(wd * 0.8) + 'px;max-width:' + Math.round(wd * 1.35) + 'px" role="img" aria-label="주특기 활성도 단계 그래프">' + grid + favL + fav + '<polyline points="' + pts.join(' ') + '" fill="none" stroke="rgba(243,227,181,.75)" stroke-width="2"/>' + dots + xl + '</svg></div>';
+    var grid = [[4, '강하게 발현'], [3, '발현'], [2, '보조·강화'], [1, '잠재·유지'], [0, '제약·조정']].map(function (g) { var y = yOf(g[0]); return '<line x1="' + LM + '" x2="' + wd + '" y1="' + y + '" y2="' + y + '" stroke="rgba(255,255,255,.08)"/><text x="' + (LM - 5) + '" y="' + (y + 3) + '" text-anchor="end" font-size="11" fill="rgba(255,255,255,.62)">' + g[1] + '</text>'; }).join('');
+    var favL = use.favor ? '<text x="' + (LM - 5) + '" y="' + (yOf(0) + 22) + '" text-anchor="end" font-size="11" fill="rgba(255,255,255,.62)">흐름 등급</text>' : '';
+    return '<div style="overflow-x:auto;margin:8px 0"><svg viewBox="0 0 ' + wd + ' ' + H + '" style="display:block;width:100%;min-width:' + wd + 'px;max-width:' + Math.round(wd * 1.35) + 'px" role="img" aria-label="주특기 활성도 단계 그래프">' + grid + favL + fav + '<polyline points="' + pts.join(' ') + '" fill="none" stroke="rgba(243,227,181,.75)" stroke-width="2"/>' + dots + xl + '</svg></div>';
   }
   function graphBlock(B, topic, scope, use) {
     if (!B.sure || !B.tl) return null; var ws = pickWeapons(B, use); if (!ws.length || !use.activation) return null;
