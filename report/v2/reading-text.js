@@ -390,6 +390,8 @@
  var CH_TITLE={};
  function html(c,ci){REASON_SEEN={};if(c&&c.title)CH_TITLE[c.editorialContractId||c.id]=String(c.title);var PTS=root.MantraPlainTerms;if(PTS)PTS.sink=[];try{return plainDw(htmlInner(c,ci));}finally{REASON_SEEN=null;if(PTS)PTS.sink=null;}}
  function htmlInner(c,ci){var out=organize(c),h=section(c,ci,'head','<h2>'+esc(c.title)+'</h2>','rd-head rd-chead text-reading-head');
+  // 2026-12-07 유료 전환: 화면에서 만드는 장(기운 흐름·건강·특기·격국 등)은 서버가 잠그지 않아 본문이 문서에 그대로 들어 있었다. 사지 않은 주제의 장은 본문 대신 잠금 안내만 그린다(잠금이 풀리면 viewer.js relockDocs 가 다시 그린다)
+  var LK=!c.readingLocked&&R.Paywall&&R.Paywall.lockOf&&R.Paywall.lockOf(c);try{Object.defineProperty(c,'readingLockStub',{value:!!LK,writable:true,configurable:true,enumerable:false});}catch(e){}if(LK)return h+section(c,ci,'pending','<p role="status" data-reading-notice>이 장은 구매 후 열립니다.</p><button type="button" class="chipbtn" data-reading-unlock>구매 안내 보기</button>','reading-pending');
   var ln=!out.pending&&!out.creative&&!out.education&&R.LifeNarrative?R.LifeNarrative.forChapter(c):null;if(ln){out.rows=ln.rows.map(function(r){return {role:r.stage==='conflict'?'risk':r.stage==='advice'?'practice':'narr-'+r.stage,label:r.label,text:r.text,narr:true};});out.basis=[];}
   // 2026-12-06 전생 장(self_36): 게시 문안의 인물(일간 강약 세 갈래 — 길잡이·사공·등불지기)이 장 안 개인 전생 이야기(deep-life.js)와 다른 사람이라,
   // 본문 행을 같은 주인공·같은 교훈으로 만든 행(Deep.pastRows)으로 바꾸고 강약 인물 설명(근거)도 걷는다. 장면 문단(reality)은 네 장면 블록이 대신한다.

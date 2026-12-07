@@ -81,7 +81,7 @@
     var sd; try { sd = R.SajuData.build(ch, { now: Date.now() }); } catch (e) { elog('caught', 'sd.build'); clearInterval(tick); view('input'); $('#msg').textContent = '계산 결과를 정리하지 못했습니다.'; return; }
     S.sd = sd; S.birth = birthOf(ch); if (R.AgeFit) R.AgeFit.set(sd); if (R.EngineBlocks) R.EngineBlocks.set(window.Manse, ch); if (R.LuckLayerBlocks) R.LuckLayerBlocks.set(window.Manse, ch); if (R.DeepAsk) R.DeepAsk.init(); var t0 = Date.now();
     // 유료 잠금(paywall.js): 잠금 정보는 늦게 와도 된다. 오기 전에는 아무것도 잠그지 않고, 도착하면 세계 화면의 자물쇠만 다시 그린다
-    if (R.Paywall && !PREVIEW) R.Paywall.init(sd, { chapters: function () { return (S.rep && S.rep.chapters) || []; }, onChange: function () { if (S.view === 'home' && S.rep && S.xp) showHome(S.xpWorld || undefined); },
+    if (R.Paywall && !PREVIEW) R.Paywall.init(sd, { chapters: function () { return (S.rep && S.rep.chapters) || []; }, onChange: function () { relockDocs(); if (S.view === 'home' && S.rep && S.xp) showHome(S.xpWorld || undefined); },
       // 결제창·로그인으로 떠나기 직전 저장할 이어 읽기 값(handoff 가 돌아온 페이지에서 한 번 쓴다)
       resume: function (chapterId) { var c = S.rep && S.rep.chapters[S.idx]; return { inp: S.ch.input, name: S.name, interest: S.interest || '', realityContext: S.realityContext || {}, guide: S.guide, resumeChapter: chapterId || (c && c.id) || null }; },
       // 구매가 끝나면 사려던 장으로 바로 들어간다. 본문이 아직 준비되지 않았으면 세계에 들어갈 때 guideResume 이 대신 이어 준다
@@ -980,6 +980,8 @@
     var indexes=sealIndexes(c),position=indexes.indexOf(ci),next=indexes[position+1],topicId=R.SealTopics&&R.SealTopics.topicOf(c),topicOrder=['self','wealth','career','love'],nextTopic=topicOrder[topicOrder.indexOf(topicId)+1];
     R.SealReader.mount(article,c,ci,{identity:sealIdentity(),ordinal:position+1,total:indexes.length,reduce:reduce,saveData:saveData,nextLabel:next!=null?'다음 봉인 · '+S.rep.chapters[next].title:nextTopic?'다음 주제로':'주제 목록으로',onNext:function(){if(next!=null)sealNavigate(S.rep.chapters[next].id);else if(nextTopic){var i=S.rep.chapters.findIndex(function(x){return R.SealTopics.topicOf(x)===nextTopic;});if(i>=0)enterFromHome(i);}else showHome();},onChange:function(change){if(change&&(change.reason==='read'||change.reason==='reset')){if(change.read)S.ended[c.id]=1;else delete S.ended[c.id];if(S.xp)xpSave();renderStrip();}if(S.mv){S.mv.pause();S.mv.measure();}}});article.dispatchEvent(new CustomEvent('sealchange',{bubbles:true}));
   }
+  // 2026-12-07 유료 전환: 화면에서 만드는 장은 잠겼으면 본문 없이 그려진다(reading-text.js readingLockStub). 잠금 정보가 바뀌면(구매·로그인·늦게 도착) 잠금 상태가 달라진 장만 다시 그린다
+  function relockDocs(){if(PREVIEW||!S.rep||!R.ReadingText||!R.Paywall)return;S.rep.chapters.forEach(function(c,ci){var a=document.getElementById('ch-'+c.id);if(!a||!c.readingCore||c.readingLocked)return;var want=!!R.Paywall.lockOf(c);if(want===!!c.readingLockStub)return;try{var f=R.SealReader&&R.SealReader.capture(a);if(R.SealReader)R.SealReader.unmount(a);if(R.ReadingMedia)R.ReadingMedia.unmount(a);R.ReadingText.update(a,c,ci);mountSeal(a,c,ci);if(R.SealReader)R.SealReader.restoreFocus(a,f);if(R.ReadingMedia)R.ReadingMedia.mount(a,{reduce:reduce,saveData:saveData});linkBasisReferences(a);if(S.mv)S.mv.measure();}catch(e){elog('caught','relock');}});}
   function buildDoc() {
     var rep = S.rep, h = ''; S.bg = []; if(!R.ReadingText)planPanels(rep);
     rep.chapters.forEach(function (c, ci) {
