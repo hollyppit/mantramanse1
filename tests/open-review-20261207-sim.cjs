@@ -28,7 +28,7 @@ assert.match(cp, /DIR_KO\[sj\.prevYear\.direction\]/, '작년 흐름도 방향 �
 assert.match(na, /\[y\.direction\] \|\| y\.band/, '올해 사주 흐름 머리 줄을 방향 이름으로');
 assert.ok(!/50 안팎이 보통/.test(na), "분야마다 등급 구간이 달라 '50 안팎이 보통' 설명과 글자가 어긋남");
 assert.ok(!/2027년 안에 몇 번이든/.test(na), '이용 기간은 결제일부터 12개월(서버 ACCESS_MONTHS)');
-assert.match(R('report/newyear/index.html'), /newyear-app\.js\?v=20261207-op4/);
+assert.match(R('report/newyear/index.html'), /newyear-app\.js\?v=20261207-op5/);
 
 // 4. 상품 안내: 실제 구매 창 결제 수단(KPN 카드·간편결제, 이니시스 카드, 실시간 계좌이체)과 신년운세 이용 기간
 const pr = R('report/legal/products.html');
@@ -54,3 +54,11 @@ assert.match(R('functions/_newyear.js'), /export const TEASER_ALLOWED = \['open'
 assert.match(R('report/hub/hub-me.js'), /tj\.map\(function \(w\) \{ return '<button type="button" class="btn sm' \+ \(v2 \? ' ghost' : ''\)/);
 assert.match(R('report/hub/index.html'), /hub-me\.js\?v=20261207-op4/);
 console.log('open-review-20261207-sim ok(9): 신년운세 둘째 장 잠금·마이페이지 신년운세 보기');
+// 10. 신년운세 결제 흐름을 상세풀이와 같게: 잠긴 장으로는 넘어가지 않고 같은 구매 창(paywall.show), 연도 상품(annual)도 그 창에서 판다
+{ const na2 = R('report/newyear/newyear-app.js'), pw = R('report/v2/paywall.js');
+  assert.match(na2, /function go\(i\) \{ var n = chapters\(\)\.length; if \(!n\) return; var t = \(i \+ n\) % n; if \(t !== S\.idx && gateTo\(t\)\) return;/);
+  assert.match(na2, /pw\.show\(\{ id: 'ny_' \+ c\.id, title: c\.title, readingLocked: \{ world: PRODUCT \} \}/);
+  assert.match(na2, /if \(wc && !wc\.locked\) S\.idx = \+want;/); assert.match(na2, /setTimeout\(function \(\) \{ gateTo\(\+want\); \}, 300\)/);
+  assert.ok(pw.includes("if (!products.length && /^tj\\d{4}$/.test(lk.world)) products = (d.annual || [])"), "연도 상품도 같은 구매 창");
+  assert.match(R('report/newyear/index.html'), /paywall\.js\?v=20261207-op5/); assert.match(R('report/v2/index.html'), /paywall\.js\?v=20261207-op5/); }
+console.log('open-review-20261207-sim ok(10): 신년운세 결제 흐름 = 상세풀이');

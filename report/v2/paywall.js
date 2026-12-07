@@ -139,6 +139,8 @@
     P.current = c; P.lastOpts = opts;   // 로그인이 풀렸을 때 같은 창을 로그인 버튼으로 다시 그린다
     var d = P.info || {}, worldName = (opts.worldName || '').trim() || '이 주제';
     var products = (d.products || []).filter(function (p) { return p.worlds && p.worlds.indexOf(lk.world) >= 0; });
+    // 2026-12-07 사용자 "신년운세도 유료 상세풀이처럼 똑같이 결제흐름": 연도 상품(tjYYYY, 서버가 annual 로 따로 줌)도 같은 구매 창으로 판다
+    if (!products.length && /^tj\d{4}$/.test(lk.world)) products = (d.annual || []).filter(function (p) { return p.id === lk.world; }).map(function (p) { return Object.assign({ worlds: [lk.world] }, p); });
     var logged = !!(d.member), canPay = d.configured && d.configured.pay, canLogin = d.configured && d.configured.login;
     var body;
     // 서버는 잠갔는데 화면 정보로는 구매(또는 관리자)로 보이는 경우: 구매 버튼 대신 확인 방법을 안내한다(로그인이 풀렸거나 다른 사주·계정)

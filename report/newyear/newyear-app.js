@@ -109,7 +109,13 @@
       if (!x.j.ok) return msg('풀이를 불러오지 못했어요', '잠시 후 다시 시도해 주세요.', true);
       if (x.j.access.state === 'closed') return msg('2027 신년운세는 곧 열려요', '지금은 준비 중이에요. 공개되면 이 화면에서 바로 볼 수 있어요.', false);
       S.data = x.j; S.idx = Math.min(S.idx, x.j.reading.chapters.length - 1);
+      // 잠긴 장에 머물러 있던 값(옛 이어 읽기 등)이면 첫 장으로 — 잠긴 장은 구매 창으로만 들어간다
+      var gated = PW() && PW().show && (x.j.access.reason === 'login' || x.j.access.reason === 'purchase');
+      if (gated && x.j.reading.chapters[S.idx] && x.j.reading.chapters[S.idx].locked) S.idx = 0;
+      var want = ssTake(WANT), wc = want != null ? x.j.reading.chapters[+want] : null;
+      if (wc && !wc.locked) S.idx = +want;   // 구매하고 돌아옴: 가려던 장으로
       view('read'); render();
+      if (wc && wc.locked && gated) setTimeout(function () { gateTo(+want); }, 300);   // 로그인하고 돌아옴: 구매 창 다시
     }).catch(function () { if (seq !== S.loadSeq) return; msg('연결이 끊겼어요', '인터넷 연결을 확인한 뒤 다시 시도해 주세요. 입력한 정보는 그대로 있어요.', true); });
   }
 
@@ -412,13 +418,24 @@
     $('#ny-stage').style.animation = 'none'; void $('#ny-stage').offsetWidth; $('#ny-stage').style.animation = '';
     $('#ny-prog-i').style.width = ((S.idx + 1) / cs.length * 100) + '%';
     $('#ny-count').textContent = (S.idx + 1) + '/' + cs.length;
-    $('#ny-prev').disabled = S.idx === 0; $('#ny-next').textContent = S.idx === cs.length - 1 ? '처음으로' : '다음 · ' + cs[S.idx + 1].title.replace(/^2027 /, '');
+    $('#ny-prev').disabled = S.idx === 0; $('#ny-next').textContent = S.idx === cs.length - 1 ? '처음으로' : '다음 · ' + cs[S.idx + 1].title.replace(/^2027 /, '') + (cs[S.idx + 1].locked ? ' 🔒' : '');
     $('#ny-toc').innerHTML = cs.map(function (c, i) { return '<button type="button" data-go="' + i + '" aria-current="' + (i === S.idx) + '"><span>' + esc(c.title) + '</span><small>' + (c.locked ? '잠김' : '') + '</small></button>'; }).join('');
     root.scrollTo(0, 0); $('#ny-stage').focus({ preventScroll: true });
     if (S.restoreY) { var y = S.restoreY; S.restoreY = 0; root.requestAnimationFrame(function () { root.scrollTo(0, y); }); }
     saveResume();
   }
-  function go(i) { var n = chapters().length; if (!n) return; S.idx = (i + n) % n; S.month = 0; $('#ny-toc-wrap').hidden = true; $('#ny-toc-btn').setAttribute('aria-expanded', 'false'); render(); }
+  /* 2026-12-07 사용자 "신년운세도 유료 상세풀이처럼 똑같이 결제흐름을 가지라고. 2번째 장부터 결제를 해야만 넘길 수 있게":
+     잠긴 장으로 넘어가려 하면 장을 바꾸지 않고 무빙툰과 같은 구매 창(report/v2/paywall.js show — 로그인 → 상품·가격 → 구매)을 띄운다.
+     가려던 장은 이 탭에 기억해 두고, 로그인하고 돌아오면 구매 창을 다시, 구매하고 돌아오면 그 장으로 바로 간다(load 끝) */
+  var WANT = 'mt_ny_want_' + YEAR;
+  function gateTo(i) {
+    var c = chapters()[i], a = S.data && S.data.access, pw = PW();
+    if (!c || !c.locked || !pw || !pw.show || !a || (a.reason !== 'login' && a.reason !== 'purchase')) return false;
+    ssSet(WANT, i);
+    var b = S.birth || {}, who = b.year ? b.year + '년 ' + b.month + '월 ' + b.day + '일생' + (b.calendar === 'lunar' ? '(음력)' : '') : '';
+    return pw.show({ id: 'ny_' + c.id, title: c.title, readingLocked: { world: PRODUCT } }, { worldName: YEAR + ' 신년운세', who: who, onClose: function () { ssTake(WANT); } });
+  }
+  function go(i) { var n = chapters().length; if (!n) return; var t = (i + n) % n; if (t !== S.idx && gateTo(t)) return; S.idx = t; S.month = 0; $('#ny-toc-wrap').hidden = true; $('#ny-toc-btn').setAttribute('aria-expanded', 'false'); render(); }
 
   // ── 이어 읽기(2026-12-03): 운명의 타임라인 등으로 나갔다 들어오면 읽던 장·달·스크롤 위치로 돌아온다.
   //    이 탭(sessionStorage)에는 늘 남기고, '이 기기에서 이어보기'를 켰으면 기기(localStorage)에도 남긴다
