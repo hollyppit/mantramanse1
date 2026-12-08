@@ -20,6 +20,7 @@
   function script(src) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { no(new Error('load ' + src)); }; document.head.appendChild(s); }); }
   function track(ev, d) {
     try { if (R.track) R.track(ev, d); } catch (e) { }
+    try { if (root.mtGa) root.mtGa(ev, d || {}); } catch (e) { }   // GA4(/ga.js, 2026-12-08)
     // 구매 전환 측정(관리자 결제·상품 탭): 화면 이벤트 → 단계
     if (ev === 'paywall_view') { funnel('gate'); if (d && d.logged) funnel('gate_logged'); }
     else if (ev === 'login_start') funnel('login_start');
@@ -380,6 +381,7 @@
     return (d && d.keys && d.keys.provider === 'portone' ? askPay(payChannels(), prod).then(function (x) { pay = x; }) : Promise.resolve()).then(function () { return fetch('/api/commerce/order', { method: 'POST', headers: Object.assign({ 'content-type': 'application/json' }, headers()), body: JSON.stringify({ productId: productId, coupon: (pay && pay.coupon) || undefined, sd: safeSd(P.sd), label: who || null, birth: (function () { try { var v = P.resume && P.resume(); return v && v.inp || null; } catch (e) { return null; } })() }) }); })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) { var er = new Error(j.error === 'coupon' && j.message || j.error || 'order'); if (j.error === 'coupon') er.coupon = true; throw er; } return j; }); })
       .then(function (o) {
+        try { root.sessionStorage.setItem('mt_ga_ord', JSON.stringify({ id: o.orderId, v: +o.amount || 0, p: productId, n: o.orderName || '' })); } catch (e) { }   // 결제창 다녀온 뒤 GA4 구매 금액용
         if (o.free) { track('coupon_free', { product: productId }); return finishPurchase({ ok: true, status: 200, j: { ok: true, worlds: o.worlds } }, o.orderId); }   // 무료 쿠폰: 서버가 이미 열었다
         if (o.provider === 'portone' || (!o.provider && d.keys.provider === 'portone')) return payPortone(o, pay);
         return (root.TossPayments ? Promise.resolve() : script(TOSS_SDK)).then(function () {
@@ -471,7 +473,7 @@
     pendingPay(unsettled && !opts.keepUrl ? oid : null);
     x.unsettled = unsettled; x.oid = oid;
     var ref = oid ? ' (주문번호 ' + oid + ')' : '';
-    if (ok) { track('purchase_done', { order: oid }); toast('구매가 완료되었습니다. 이어서 읽어 보세요.'); }
+    if (ok) { track('purchase_done', (function () { var g = { order: oid }; try { var s = JSON.parse(root.sessionStorage.getItem('mt_ga_ord') || 'null'); if (s && s.id === oid) { g.value = s.v; g.product = s.p; g.item = s.n; } } catch (e) { } return g; })()); toast('구매가 완료되었습니다. 이어서 읽어 보세요.'); }
     else if (needLogin) loginSheet('결제는 접수됐어요. 구매한 계정으로 로그인하면 바로 열려요');
     else toast(j.error === 'grant-failed' ? '결제는 되었지만 열람 권한 기록이 늦어지고 있습니다. 새로고침하면 다시 확인하고, 계속 안 되면 문의해 주세요' + ref + '.'
       : unsettled ? '결제를 확인하고 있습니다. 잠시 후 새로고침하면 다시 확인합니다.' + ref
