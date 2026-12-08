@@ -132,7 +132,8 @@
 - 미니앱 `src/reader.js`: 목차 → `ReportV2.Editorial.prepare` 로 장 목록(현재 64장) → 장마다 `FullReading.collect` 로 요청 문단 8개를 만들어 `/api/toss/reading` → 역할별로 본문(title·reality·strength·risk·reinforce·practice), why·evidence 는 '풀이 근거' 접기.
 - 계산 파일은 웹 `origin/main` 에서 복사(`npm run sync-engine`): engine, ten-god-roles, gyeok-structure, saju-data, reading-flow, reading-catalog, full-reading.
 - 잠금: 목록에 자물쇠, 잠긴 장은 본문 대신 그 세계 상품 구매 버튼. 최종 판정은 서버 402.
-- **아직 없는 것**: 웹의 화면 생성 장(흐름·격국·건강·적성·전성기·궁합 장 — `derived-chapters.js` LIST), 문장 다듬기 층(`reading-text` 등), 이름 부르기, 신년운세·궁합·타임라인. 화면 생성 장은 서버가 잠그지 않으므로 옮길 때 '사기 전 본문 없음' 규칙을 미니앱에서도 지켜야 한다.
+- **화면 생성 장**(2026-12-09): 전성기(항상)·오행 흐름/격국·건강·특기 장 15개를 웹 viewer 처럼 미니앱이 엔진으로 만들어 끼운다(PeakReading·FlowChapters·HealthChapters·AptChapters.add). 켬/끔은 웹과 같은 스위치(flowChapters·healthChapters·aptChapters)를 `/api/toss/catalog` 의 `flags` 로 받는다. 서버가 잠그지 않는 장이라 미니앱이 잠긴 세계면 본문을 그리지 않고 구매 안내만 보인다(웹 "사기 전 본문 없음"과 같은 규칙). 본문은 서버 요청 없이 기기 계산(readingCore)을 그대로 그린다. 계산 파일은 웹 운영본 30개를 `tools/sync-engine.mjs` 순서대로 복사.
+- **아직 없는 것**: 문장 다듬기 층 일부·이름 부르기·궁합 장, 신년운세·궁합·타임라인 화면.
 - [ ] 7. QR 로 토스 앱 테스트(1회 이상 필수)
 - [ ] 8. 앱 아이콘 600×600·소개 문구·카테고리 → 검토 요청(사용자)
 - [ ] 9. 승인 후 "출시하기"(사용자)
