@@ -11,7 +11,7 @@
 //   TOSS_SKU_MAP         (선택) 콘솔 상품 sku → 웹 상품 id JSON. 예 {"mf_w1":"w1"}. 없으면 DEFAULT_SKU_MAP
 //   TOSS_DEV_ORIGIN      (선택) 개발용 추가 허용 Origin. 예 http://localhost:3000
 import { kvOf } from './_store.js';
-import { loadProducts, productWorlds, sajuKey, accessUntil } from './_commerce.js';
+import { loadProducts, productWorlds, sajuKey, accessUntil, PASS_KEY } from './_commerce.js';
 
 export const TOSS_API = 'https://apps-in-toss-api.toss.im';
 export const APP_NAME = 'mantra-fortune';
@@ -21,7 +21,7 @@ export const MINIAPP_ORIGINS = [
   `https://${APP_NAME}.web.tossmini.com`, `https://${APP_NAME}.private-web.tossmini.com`,
 ];
 // 콘솔에 IAP 상품을 등록할 때 sku 를 이 이름으로 맞춘다(다르면 TOSS_SKU_MAP 으로 덮어쓴다)
-export const DEFAULT_SKU_MAP = { mf_w1: 'w1', mf_w2: 'w2', mf_w7: 'w7', mf_w3: 'w3', mf_bundle: 'bundle', mf_tj2027: 'tj2027' };
+export const DEFAULT_SKU_MAP = { mf_w1: 'w1', mf_w2: 'w2', mf_w7: 'w7', mf_w3: 'w3', mf_bundle: 'bundle', mf_tj2027: 'tj2027', mf_cpm: 'cpm', mf_cp10: 'cp10' };
 export const SESSION_DAYS = 30;
 const RECHECK_MS = 24 * 3600 * 1000;   // 환불 여부 다시 확인 간격
 
@@ -33,7 +33,7 @@ export function allowedOrigin(request, env) {
 }
 export function cors(request, env) {
   const o = allowedOrigin(request, env);
-  return o ? { 'access-control-allow-origin': o, 'access-control-allow-methods': 'POST, OPTIONS', 'access-control-allow-headers': 'content-type', vary: 'origin' } : { vary: 'origin' };
+  return o ? { 'access-control-allow-origin': o, 'access-control-allow-methods': 'POST, OPTIONS', 'access-control-allow-headers': 'content-type, x-toss-session', vary: 'origin' } : { vary: 'origin' };
 }
 export const reply = (request, env, data, status = 200) => new Response(JSON.stringify(data), {
   status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...cors(request, env) },
@@ -120,7 +120,8 @@ export async function grant(env, { userKey, orderId, sku, saju }, now = Date.now
   if (!/^[A-Za-z0-9-]{8,80}$/.test(String(orderId || ''))) return { ok: false, error: 'bad-order' };
   const product = await productForSku(env, sku);
   if (!product || !product.active) return { ok: false, error: 'unknown-sku' };
-  const key = await sajuKey(saju);
+  // 궁합 이용권(kind 'pass')은 사주와 무관 — 웹과 같은 자리값(PASS_KEY)으로 적는다
+  const key = product.kind === 'pass' ? PASS_KEY : await sajuKey(saju);
   if (!key) return { ok: false, error: 'bad-saju' };
   const kv = kvOf(env);
   const used = await kv.get(orderKeyOf(orderId), 'json');
@@ -160,6 +161,12 @@ export async function access(env, userKey, now = Date.now()) {
 // 이 토스 회원이 이 사주로 이 세계를 열었는가(유료 장 잠금 chapterGate 가 부른다)
 export async function tossOwns(env, userKey, sd, world, now = Date.now()) {
   return tossOwnsKey(env, userKey, await sajuKey(sd), world, now);
+}
+// 그 사주(또는 PASS_KEY)·세계의 유효 주문번호(산 순서) — 궁합 횟수 장부(_love-compat.js)의 상품·이용권 주문 목록 자리
+export async function tossOrderIds(env, userKey, key, world, now = Date.now()) {
+  if (!key || !userKey || userKey === '-') return [];
+  const ents = activeEnts(await loadUser(env, userKey), now).filter(e => e.sk === key && e.w === world).sort((a, b) => a.at - b.at);
+  return [...new Set(ents.map(e => e.o))];
 }
 // 사주 식별값(sajuKey 결과)을 이미 알 때 — 신년운세처럼 서버가 출생 입력으로 직접 계산하는 곳(_newyear.js newyearGate).
 export async function tossOwnsKey(env, userKey, key, world, now = Date.now()) {

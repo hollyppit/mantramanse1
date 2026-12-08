@@ -133,14 +133,22 @@
 - 계산 파일은 웹 `origin/main` 에서 복사(`npm run sync-engine`): engine, ten-god-roles, gyeok-structure, saju-data, reading-flow, reading-catalog, full-reading.
 - 잠금: 목록에 자물쇠, 잠긴 장은 본문 대신 그 세계 상품 구매 버튼. 최종 판정은 서버 402.
 - **화면 생성 장**(2026-12-09): 전성기(항상)·오행 흐름/격국·건강·특기 장 15개를 웹 viewer 처럼 미니앱이 엔진으로 만들어 끼운다(PeakReading·FlowChapters·HealthChapters·AptChapters.add). 켬/끔은 웹과 같은 스위치(flowChapters·healthChapters·aptChapters)를 `/api/toss/catalog` 의 `flags` 로 받는다. 서버가 잠그지 않는 장이라 미니앱이 잠긴 세계면 본문을 그리지 않고 구매 안내만 보인다(웹 "사기 전 본문 없음"과 같은 규칙). 본문은 서버 요청 없이 기기 계산(readingCore)을 그대로 그린다. 계산 파일은 웹 운영본 30개를 `tools/sync-engine.mjs` 순서대로 복사.
-- **아직 없는 것**: 문장 다듬기 층 일부·이름 부르기·궁합 장, 궁합·타임라인 화면.
+- **아직 없는 것**: 문장 다듬기 층 일부·이름 부르기, 타임라인 화면. (궁합은 §5-9 별도 화면)
 
 ### 5-8. 신년운세(토정비결) 화면 (2026-12-09)
 - 미니앱 `src/newyear.js`: 결과 화면 "2027 신년운세(토정비결) 보기" → `/api/toss/newyear` { session?, birth, year } → 장 9개(여는 장·총운·재물·직업·인연·건강·12개월·결정적 시기·행동 지침)를 한 장씩. 그리기 규칙(초록/빨강 카드·지수 막대·달 칩·명리 근거 접기·쉬운 말 report/plain-terms.js)은 웹 newyear-app.js 를 옮김. 패널 그림·배경·프롤로그 영상·뮤직비디오·이어 읽기는 뺌.
 - 서버: `functions/api/toss/newyear.js` 가 웹 `/api/newyear/reading` 을 그대로 부르고(조합·공개 범위·맛보기 같음), 요청에 tossUserKey 를 붙인다. `_newyear.js newyearGate` 는 tossUserKey 가 있으면 웹 회원 대신 `_toss.js tossOwnsKey`(사주 식별값 = sajuKeyOfBirth)로 tj2027 권한을 본다. 로그인 전 'login', 안 산 사람 'purchase' 맛보기. 웹 회원·관리자 머리글은 넘기지 않음. 출생 입력은 저장하지 않음.
 - 구매: 잠긴 장 카드의 "구매하고 전체 보기" → IAP `mf_tj2027`(콘솔 등록 필요) → `/api/toss/grant` → 다시 불러오기. 공개 범위가 무료(free)인 해면 잠금 없이 전부 보임.
 - 시험: tests/toss-miniapp-sim.cjs (맛보기·구매 후 전체·다른 사주 잠김·머리글 차단), 웹 tests/newyear-api-sim.cjs 그대로 통과.
-- 주의: 지금 브랜치(mail-pdf-timeline-fixes)는 origin/main 보다 뒤처져 있어(맛보기 TEASER_ALLOWED 등 main 에만 있음) 배포 전 main 과 합쳐야 한다.
+- 브랜치: 토스 서버 작업은 2026-12-09부터 main 기반 브랜치 `toss-miniapp`(작업 폴더 `앱 개발 소스/wt-toss`)에 모은다. 처음 커밋한 mail-pdf-timeline-fixes 는 main 과 오래 갈라진 브랜치라 같은 커밋 7개를 옮겨(cherry-pick) 왔다. 배포는 toss-miniapp 을 main 에 합친 뒤.
+
+### 5-9. 궁합 화면 (2026-12-09)
+- 미니앱 `src/compat.js`: 결과 화면 "궁합 보기" → 웹 궁합 단독 화면과 같은 모듈 `report/v2/love-compat.js`(복사본)를 그대로 붙인다(두 사람·여러 명, 연인·직장·친구·가족, 명식 나란히 보기·일주 적합도 등 웹과 같음). 웹 모듈이 쓰는 결제 자리(`ReportV2.Paywall`)만 토스용으로 끼운다: headers() → `x-toss-session`, show() → 궁합 상품 `mf_cpm`(인연운 장이면 `mf_w3`), buy() → 10회 이용권 `mf_cp10`.
+- 복사 도구(`tools/sync-engine.mjs` COMPAT)가 복사본에서 세 곳만 바꾼다: 서버 주소 → `/api/toss/compat`, 웹 환불 문구·외부 링크 → 토스 인앱 결제 안내. 웹 모듈이 주소로 불러오는 `/compat-natal.js`·`/report/v2/love-group-view.js` 는 미니앱 `public/` 같은 경로에 둔다.
+- 서버 `functions/api/toss/compat.js` → 웹 `/api/love-compat` 그대로(계산·횟수·미리보기 1회 같음). `love-compat.js` 는 tossUserKey 가 있으면 횟수 장부 사용자를 `toss:<userKey>` 로, 궁합 상품·이용권 주문을 토스 권한 기록(`_toss.js tossOrderIds`)에서 읽고, 웹 주문 표 기록(markPassUsed·markViewed)은 건너뛴다(토스 결제 환불은 토스가 맡음). 인연운 심화(w3) 보유는 chapterGate 의 토스 훅으로 기본 3회.
+- 이용권 지급: `_toss.js grant` 가 kind 'pass' 상품은 사주 없이 PASS_KEY 로 적는다. SKU 기본표에 `mf_cpm`·`mf_cp10` 추가, CORS 허용 머리글에 x-toss-session.
+- 이용권 가격 표시는 1,900원 고정(웹과 같게). 궁합 상품 가격·포함 횟수는 서버 상품표(관리자 설정) 그대로. 콘솔 IAP 가격도 같게 등록해야 한다.
+- 시험: tests/toss-miniapp-sim.cjs(잠김·미리보기 1회·상품 25회·이용권 +10회·로그인 안 하면 잠김), 웹 궁합 시험(love-compat·love-group·compat-pass·compat-product·부분 환불) 그대로 통과. 구매 키(미니앱 원국 → 서버 재계산) 일치 확인(시간 모름·음력 포함).
 - [ ] 7. QR 로 토스 앱 테스트(1회 이상 필수)
 - [ ] 8. 앱 아이콘 600×600·소개 문구·카테고리 → 검토 요청(사용자)
 - [ ] 9. 승인 후 "출시하기"(사용자)

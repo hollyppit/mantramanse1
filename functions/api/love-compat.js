@@ -5,7 +5,7 @@
 //   partner: 상대 출생 입력(시간 모름 가능). 둘 다 서버에 저장하지 않는다. 계산·횟수 규칙은 functions/_love-compat.js 참고.
 import { json, isAdmin } from '../_lib.js';
 import { kvOf } from '../_store.js';
-import { chapterGate, lockedResponse, memberOf, passList, markPassUsed, compatList, sajuKey, loadProducts, markViewed, COMPAT_WORLD } from '../_commerce.js';
+import { chapterGate, lockedResponse, memberOf, passList, markPassUsed, compatList, sajuKey, loadProducts, markViewed, COMPAT_WORLD, PASS_KEY, PASS_WORLD } from '../_commerce.js';
 //   궁합 단독 상품(2026-12-08, _commerce.js cpm): 인연운 심화가 없어도 이 사주로 산 궁합 상품이 있으면 연다(기본 3회 없이 상품 횟수 → 이용권 순).
 //     궁합 상품을 가지면 여러 명 궁합도 스위치(loveGroup)와 상관없이 연다.
 //   { a: 'teaser', me, name, partner, partnerName, device } → 잠긴 사람에게 점수·등급만 한 번(궁합 상품을 팔 때만). 본문 없음
@@ -29,19 +29,22 @@ export async function onRequestPost({ request, env }) {
   const unlimited = !!(gate.ok && (gate.admin || gate.monitor)), viaLove = !!gate.ok;
   const kv = env.GLOSSARY_KV ? kvOf(env) : null;
   // 궁합 단독 상품: 이 사주로 산 궁합 상품 주문(12개월 안)
-  const member0 = !unlimited && (gate.ok || gate.reason === 'purchase') ? await memberOf(request, env) : null;
+  // 토스 미니앱(/api/toss/compat): 웹 회원 대신 토스 사용자. 횟수 장부 키는 'toss:'+userKey(웹 회원과 겹치지 않음), 주문은 토스 권한 기록에서
+  const tuk = request.tossUserKey, viaToss = tuk !== undefined, T = viaToss ? await import('../_toss.js') : null;
+  const member0 = !unlimited && (gate.ok || gate.reason === 'purchase') ? (viaToss ? (tuk && tuk !== '-' ? { id: 'toss:' + tuk } : null) : await memberOf(request, env)) : null;
   let cpmProd = null; try { cpmProd = (await loadProducts(env)).find(p => p.kind === 'compat') || null; } catch { cpmProd = null; }
   let cpmIds = [], sKey = null;
-  if (member0) { try { sKey = await sajuKey(sdOf(chA)); cpmIds = await compatList(env, member0.id, sKey); } catch { cpmIds = []; } }
+  if (member0) { try { sKey = await sajuKey(sdOf(chA)); cpmIds = viaToss ? await T.tossOrderIds(env, tuk, sKey, COMPAT_WORLD) : await compatList(env, member0.id, sKey); } catch { cpmIds = []; } }
   if (!gate.ok && cpmIds.length) gate = { ok: true, world: COMPAT_WORLD, compat: true };
   const forSale = !!(cpmProd && cpmProd.active && cpmProd.price > 0);
   const member = gate.ok && !unlimited ? member0 : null;
   const ctx = { memberId: member && member.id, device: b.device, ip: ipOf(request), passIds: [], cpmIds, cpmSize: cpmProd ? cpmProd.uses : 25, base: viaLove };
   const groupOk = async () => unlimited || cpmIds.length > 0 || await flagOn(env, 'loveGroup');
-  if (member) { try { ctx.passIds = await passList(env, member.id); } catch { ctx.passIds = []; } }
+  if (member) { try { ctx.passIds = viaToss ? await T.tossOrderIds(env, tuk, PASS_KEY, PASS_WORLD) : await passList(env, member.id); } catch { ctx.passIds = []; } }
   // 이용권 횟수를 쓰면 그 회차를 낸 이용권(주문) 하나만 '사용함'으로 적는다(환불 기준: 결제 7일 이내·미사용). 주문번호는 응답에 싣지 않는다
   const notePass = async q => {
     const id = q && q.passId, cid = q && q.cpmId; if (q) { delete q.passId; delete q.cpmId; }
+    if (viaToss) return;   // 토스 결제는 환불을 토스가 맡는다(웹 주문 표에 적을 것 없음)
     if (id && member) await markPassUsed(env, member.id, id);
     if (cid && member && sKey) { try { await markViewed(env, member.id, sKey, COMPAT_WORLD); } catch { } }   // 궁합 상품 회차를 처음 쓴 시각(환불 기준: 7일 이내·미사용)
   };
