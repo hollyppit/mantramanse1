@@ -34,9 +34,13 @@
 5. **배포는 따로따로, 둘 다 사용자 승인 후.** 웹 = `main` push, 미니앱 = 콘솔 업로드·검토 요청·출시하기. 콘솔에서 앱 만들기·약관 동의·사업자·정산·결제 설정은 사용자가 직접 한다.
 6. 비밀값(mTLS 인증서·키, 복호화 키, 콘솔 API 키, Cloudflare 토큰)은 출력하거나 저장소에 넣지 않는다.
 
-## 3. 코드 구조 (제안 — 사용자 확인 전)
+## 3. 코드 구조
 
-- 미니앱 위치(제안): `E:\만트라 스튜디오 사업\앱 개발 소스\토스 미니앱\` — 새 git 저장소(예: GitHub `hollyppit/mantra-toss-miniapp`, 비공개).
+- **미니앱 위치(2026-12-08 생성)**: `E:\만트라 스튜디오 사업\앱 개발 소스\만트라 포춘 토스 미니앱\` — 별도 로컬 git 저장소(브랜치 `main`, 원격 없음). 안내는 그 폴더의 `README.md`.
+  - git 이 "dubious ownership" 으로 막으면 명령마다 `git -c "safe.directory=<폴더>" …` 로 쓴다(전역 설정은 바꾸지 않았음).
+  - 1차 커밋 7a6320e: SDK `@apps-in-toss/web-framework` 3.12.2, Vite 6, 무료 만세력 화면(입력 → 원국·오행·대운), `npm run build` 로 `mantra-fortune.ait` 생성 확인.
+  - 엔진은 `npm run sync-engine` 으로 웹 저장소 `origin/main` 의 `engine.js` 를 복사(웹 작업 사본은 다른 세션이 고치는 중일 수 있어서).
+- 참고 선례: 예전 미니앱 '운명의 거울'(`앱 개발 소스\운명의 거울_사주 전생, 미래 배우자\`, appName `mystic-mirror`, SDK 2.x). 토스 로그인·IAP 를 Cloudflare Functions(`saju-vision-web/functions/api/toss-login.js`, `verify-iap.js`)로 처리했고, **토스가 Cloudflare 송신을 막아 국내 mTLS 프록시(`toss-local-proxy`)를 거쳤다.** 토스 로그인·IAP 서버 확인을 붙일 때 이 구조를 먼저 검토한다. 그 IAP 검증은 orderId 를 그대로 믿는 약한 방식이었으므로 이번엔 서버 주문 조회로 확인한다.
 - 방식: **WebView 방식**(`@apps-in-toss/web-framework`, SDK 3.x, 설정 파일 `apps-in-toss.config.ts`, `npx ait init`). 우리 웹이 HTML/JS 라 React Native 보다 재사용이 쉽다.
 - 재사용 범위:
   - 그대로 가져다 쓸 것(복사 + 출처 기록): 사주 계산 엔진(`engine.js`, `shared-core.js` 등 순수 계산 파일), 풀이 문안 생성 로직 중 화면과 무관한 부분.
@@ -106,8 +110,9 @@
 - [x] 0. 사용자 결정: 새 앱 '만트라 포춘' / `mantra-fortune` / 전부 / IAP·12개월 / 토스 회원 분리 (7절, 2026-12-08)
 - [ ] 1. 채널톡 문의: 운세·사주 콘텐츠 허용, 디지털 콘텐츠 IAP 확인, 12개월 열림을 소모성·비소모성 중 무엇으로
 - [ ] 2. 콘솔(사용자): 앱 만들기(이름 만트라 포춘, appName mantra-fortune, 비게임), 정산 정보 확인, 대표관리자 약관 동의
-- [ ] 3. 미니앱 저장소·폴더 만들기, `npx ait init`, appName 설정
-- [ ] 4. 무료 화면 1차(입력 → 원국 → 무료 풀이), 라이트 테마·내비게이션 바
+- [x] 3. 미니앱 저장소·폴더 만들기, appName 설정 (2026-12-08, 7a6320e)
+- [x] 4. 무료 화면 1차(입력 → 원국·오행·대운), 라이트 테마·내비게이션 바 설정 (브라우저 확인, 토스 앱 QR 미확인)
+- [ ] 4-2. 웹 콘텐츠 옮기기: 타임라인·상세풀이·신년운세·궁합(서버 API 호출 + 미니앱 화면)
 - [ ] 5. 토스 로그인 + mTLS 인증서(사용자 발급) + 서버 토큰 교환(웹 `functions/` 변경은 별도 승인)
 - [ ] 6. IAP 상품 등록(콘솔, 사용자) + 구매·복원·내역·취소 + 서버 주문 확인
 - [ ] 7. QR 로 토스 앱 테스트(1회 이상 필수)
