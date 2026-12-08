@@ -81,7 +81,7 @@
   function loadStatus(force) {
     if (!S.me || !root.fetch) return Promise.resolve(null);
     if (S.statusP && !force) return S.statusP;
-    S.statusP = post({ a: 'status' }).then(function (d) { if (d && d.ok) { S.status = d; if (d.access && !d.access.ok) S.locked = d.access.reason; else S.locked = null; } paint(); return d; }).catch(function () { S.statusP = null; return null; });
+    S.statusP = post({ a: 'status' }).then(function (d) { S.checked = true; if (d && d.ok) { S.status = d; if (d.access && !d.access.ok) S.locked = d.access.reason; else S.locked = null; } paint(); return d; }).catch(function () { S.statusP = null; S.checked = true; paint(); return null; });
     return S.statusP;
   }
 
@@ -486,6 +486,7 @@
   function rootHtml() {
     if (!S.me) return '<p class="lc-muted">사주 정보를 불러오는 중…</p>';
     if (S.locked) return S.standalone ? standaloneLocked() : lockHtml();
+    if (S.standalone && !S.checked) return '<p class="lc-muted" data-lc-wait>궁합 정보를 불러오는 중…</p>';   // 산 사람인지 모를 때 입력 폼을 먼저 보이지 않는다
     if (groupOn() && S.mode === 'group' && !GS.adding) return modeSeg() + groupHtml();
     if (GS.adding) return '<div class="lc-intro"><p><b>여러 명 궁합에 넣을 사람</b>을 입력해 주세요. 저장만 하고 횟수는 쓰지 않아요.</p></div>' + formHtml();
     if (S.res && !S.editing) return modeSeg() + ncPair() + resultHtml();
