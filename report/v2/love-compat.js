@@ -338,10 +338,32 @@
       '<p><b>' + d.of + '개 일주 중 ' + d.rank + '번째</b>로 내 사주와 잘 맞는 일주예요 (적합도 <b>' + d.score + '점</b>' + (d.type ? ' · ' + esc(d.type) : '') + ').</p>' + ul(d.reasons.concat(d.cautions), '') +
       '<p class="lc-note">상대의 전체 원국이 아니라 일간·일지만 내 원국과 비교한 지표라, 위 궁합 점수와는 다를 수 있어요.</p></div>';
   }
+  // 2026-12-08 궁합 결과 맨 위: 두 사람의 일주 포스터를 둥근 사각 프로필 사진처럼 보여 준다.
+  //   포스터는 일주 각성 영상 설정(/api/awakening)의 posterUrl — 타임라인 '한눈에 보는 나' 사진과 같은 출처·같은 저장 키(mt_tl_poster:일주:성별).
+  //   그림이 없거나 못 불러오면 자리만 비운 채(글자 일주 표시는 그대로) 둔다.
+  var AVA = {};
+  function juOf(gz) { var M = root.Manse; if (!M || !M.STEM || !gz) return ''; var s = M.STEM.indexOf(String(gz).charAt(0)), b = M.BR.indexOf(String(gz).charAt(1)); return s >= 0 && b >= 0 ? M.STEM_K.charAt(s) + M.BR_K.charAt(b) : ''; }
+  function avaHtml(gz, g, nm) {
+    var ju = juOf(gz); g = g === 'F' ? 'F' : 'M'; if (!ju) return '';
+    var key = ju + ':' + g, u = AVA[key]; if (u === undefined) { try { u = root.sessionStorage.getItem('mt_tl_poster:' + key) || undefined; } catch (e) { } if (u) AVA[key] = u; }
+    return '<span class="lc-ava' + (u ? ' on' : '') + '" data-lc-ava="' + esc(key) + '"><img alt="' + esc(nm + ' · ' + ju + '일주') + '" decoding="async"' + (u ? ' src="' + esc(u) + '"' : '') + '></span>';
+  }
+  function fillAva() {
+    var d = root.document; if (!d || !root.fetch) return;
+    Array.prototype.forEach.call(d.querySelectorAll('[data-lc-ava]:not(.on)'), function (box) {
+      var key = box.getAttribute('data-lc-ava'), show = function (u) { if (!u || !box.isConnected) return; var im = box.querySelector('img'); im.onload = function () { box.classList.add('on'); }; im.src = u; };
+      if (AVA[key]) return show(AVA[key]); if (AVA[key] === '') return;
+      var p = AVA['p:' + key] || (AVA['p:' + key] = root.fetch('/api/awakening?pillar=' + encodeURIComponent(key.split(':')[0]) + '&gender=' + key.split(':')[1]).then(function (r) { return r.ok ? r.json() : null; }).then(function (x) {
+        var u = x && ((x.video && x.video.posterUrl) || (x.fallback && x.fallback.posterUrl) || (x.ilgan && x.ilgan.posterUrl)) || '';
+        AVA[key] = u; if (u) try { root.sessionStorage.setItem('mt_tl_poster:' + key, u); } catch (e) { } return u;
+      }).catch(function () { AVA[key] = ''; return ''; }));
+      p.then(show);
+    });
+  }
   function resultHtml() {
     var res = S.res, Rr = res.views[S.rel] || res.views.lover, a = Rr.names.a, b = Rr.names.b, sc = Rr.score, gi = gradeIdx(sc), D = Rr.directions, S3 = Rr.summary3, PP = partPlain();
     var relSeg = '<div class="lc-seg" role="group" aria-label="관계">' + Object.keys(REL).map(function (k) { return '<button type="button" data-lc-rel="' + k + '" aria-pressed="' + (S.rel === k) + '">' + REL[k] + '</button>'; }).join('') + '</div>';
-    var hero = '<div class="lc-hero tone-' + esc(Rr.grade.tone) + '"><div class="lc-names"><div><span>' + esc(a) + '</span><b>' + esc(res.gz.a) + '</b></div><i aria-hidden="true">♡</i><div><span>' + esc(b) + '</span><b>' + esc(res.gz.b) + '</b></div></div>' +
+    var hero = '<div class="lc-hero tone-' + esc(Rr.grade.tone) + '"><div class="lc-names"><div>' + avaHtml(res.gz.a, S.me && S.me.gender, a) + '<span>' + esc(a) + '</span><b>' + esc(res.gz.a) + '</b></div><i aria-hidden="true">♡</i><div>' + avaHtml(res.gz.b, S.resInp && S.resInp.gender, b) + '<span>' + esc(b) + '</span><b>' + esc(res.gz.b) + '</b></div></div>' +
       '<div class="lc-ring" style="--p:' + sc + '"><div><b>' + sc + '</b><span>점</span></div></div><div class="lc-grade"><span class="lc-gb">' + esc(Rr.grade.name) + '</span><span class="lc-muted">' + esc(Rr.relLabel) + ' 기준</span></div>' +
       '<div class="lc-acts"><button type="button" class="btn lc-btn" data-lc="edit">상대 바꾸기</button>' + relSeg + '</div>' + quotaLine() + '</div>';
     if (!D || !D.ab || !D.ab.plain) return hero + '<div class="lc-card"><p>' + esc(SUMMARY[Rr.rel] ? SUMMARY[Rr.rel][gi] : '') + '</p></div>' + amhapCard(res);
@@ -418,6 +440,7 @@
   function paint() {
     if (!root.document) return;
     Array.prototype.forEach.call(root.document.querySelectorAll('[data-lc-root]'), function (el) { el.innerHTML = rootHtml(); el.setAttribute('data-lc-ready', '1'); });
+    fillAva();
   }
   function ensure() {
     var d = root.document; if (!d) return;
@@ -480,6 +503,7 @@
       '.lc-recent{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.82rem;color:var(--ink2,#BDB8AB)}.lc-chip{display:inline-flex;border:1px solid rgba(255,255,255,.16);border-radius:99px;overflow:hidden}.lc-chip button{font:inherit;color:var(--ink,#EDE8DC);background:none;border:0;padding:6px 10px;min-height:36px;cursor:pointer}.lc-chip .lc-x{color:var(--ink3,#8A8678);padding:6px 9px}' +
       '.lc-lock{padding:16px;border:1px solid var(--line,rgba(205,178,122,.2));border-radius:14px;background:rgba(255,255,255,.03)}' +
       '.lc-hero{text-align:center;padding:18px 12px;border:1px solid var(--line,rgba(205,178,122,.2));border-radius:16px;background:rgba(255,255,255,.03)}.lc-names{display:flex;justify-content:center;align-items:center;gap:22px}.lc-names div{display:flex;flex-direction:column}.lc-names span{font-size:.8rem;color:var(--ink3,#8A8678)}.lc-names b{font-family:var(--f-serif,serif);font-size:1.5rem}.lc-names i{color:var(--red,#D9694F);font-style:normal}' +
+      '.lc-ava{display:block;box-sizing:border-box;width:clamp(88px,26vw,118px);height:clamp(88px,26vw,118px);flex:none;margin:0 auto 8px;padding:3px;border-radius:18%;background:conic-gradient(from 210deg,#cdb27a,#f3e3b8,#8a6f3d,#cdb27a);box-shadow:0 0 24px rgba(205,178,122,.22);opacity:.25;transition:opacity .5s}.lc-ava.on{opacity:1}.lc-ava img{display:block;width:100%;height:100%;border-radius:15%;object-fit:cover;object-position:50% 18%;background:#0b0e17;border:2px solid #0b0e17}.lc-ava img:not([src]){visibility:hidden}' +
       '.lc-ring{--p:0;width:118px;height:118px;margin:14px auto;border-radius:50%;background:conic-gradient(var(--gold,#D5B97F) calc(var(--p)*1%),rgba(255,255,255,.1) 0);display:grid;place-items:center}.lc-ring>div{width:92px;height:92px;border-radius:50%;background:var(--bg2,#0D1120);display:flex;align-items:baseline;justify-content:center;padding-top:26px;box-sizing:border-box;gap:2px}.lc-ring b{font-size:2rem}.lc-ring span{font-size:.8rem;color:var(--ink3,#8A8678)}' +
       '.lc-grade{display:flex;justify-content:center;gap:8px;align-items:center}.lc-gb{background:var(--gold,#D5B97F);color:#1a1408;font-weight:700;border-radius:99px;padding:4px 14px}.tone-bad .lc-gb,.tone-warn .lc-gb{background:var(--red,#D9694F);color:#fff}.lc-acts{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:12px}' +
       '.lc-card{margin-top:14px;padding:16px;border:1px solid var(--line2,rgba(236,231,219,.1));border-radius:14px;background:rgba(255,255,255,.03)}.lc-card h3{margin:0 0 2px;font-size:1.05rem}.lc-card h4{margin:14px 0 6px;font-size:.95rem}.lc-sub{font-size:.8rem;color:var(--ink3,#8A8678)}.lc-lead{font-weight:600}.lc-card ul{margin:6px 0;padding-left:1.1em}.lc-card li{margin:4px 0}' +
@@ -491,6 +515,6 @@
     d.head.appendChild(s);
   }
 
-  R.LoveCompat = { VERSION: VERSION, ID: ID, TITLE: TITLE, TOPIC: TOPIC, API: API, add: add, chapter: chapter, meOf: meOf, resultHtml: function (res, rel, partnerInp) { var keep = { res: S.res, rel: S.rel, resInp: S.resInp }; S.res = res; S.rel = rel || 'lover'; S.resInp = partnerInp || null; try { return resultHtml(); } finally { S.res = keep.res; S.rel = keep.rel; S.resInp = keep.resInp; } }, _state: S };
+  R.LoveCompat = { VERSION: VERSION, ID: ID, TITLE: TITLE, TOPIC: TOPIC, API: API, add: add, chapter: chapter, meOf: meOf, fillAva: fillAva, resultHtml: function (res, rel, partnerInp) { var keep = { res: S.res, rel: S.rel, resInp: S.resInp }; S.res = res; S.rel = rel || 'lover'; S.resInp = partnerInp || null; try { return resultHtml(); } finally { S.res = keep.res; S.rel = keep.rel; S.resInp = keep.resInp; } }, _state: S };
   if (typeof module !== 'undefined' && module.exports) module.exports = R.LoveCompat;
 })(typeof window !== 'undefined' ? window : globalThis);
