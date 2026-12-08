@@ -102,6 +102,8 @@ ok(/mount: mount, refresh: refresh/.test(LC) && /a: 'teaser'/.test(LC) && /readi
 ok(/lk\.world === 'cpm'/.test(PW) && /\(d && d\.compat\) \|\| \[\]/.test(PW), '구매 창이 궁합 상품을 모름');
 ok(/compatCardHtml\(\)/.test(TLs) && /href="\/report\/compat\/"/.test(TLs) && /compat: \(d\.compat \|\| \[\]\)\[0\]/.test(TLs), '타임라인 궁합 카드 없음');
 ok(/data-world="cpm"/.test(ME) && /mt_cp_input/.test(ME) && /mt_cp_input/.test(APP) && /data-compat=/.test(R('report/my/index.html')), '마이페이지 궁합 열기 없음');
+ok(LC.includes('out = !(S.locked && S.standalone) && q'), '단독 미리보기가 남은 횟수 0을 다 씀으로 봄');
+ok(LC.includes('if (S.standalone && !S.checked) return'), '구매 확인 전 입력 폼이 먼저 보임');
 ok(/data-p="uses"/.test(ADM) && /o\.uses = /.test(ADM), '관리자 포함 횟수 칸 없음');
 ok(/LoveCompat\.mount\(/.test(APP) && /paywall\.js\?v=/.test(IDX) && /love-compat\.js\?v=/.test(IDX) && /data-lc-root/.test(IDX), '궁합 화면 구성');
 ok(/cpm: '궁합'/.test(R('functions/_mail.js')), '구매 메일에 궁합 이름 없음');

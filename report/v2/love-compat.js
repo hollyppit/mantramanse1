@@ -197,7 +197,7 @@
     var sel = function (name, a, b, v, suf) { var h = '<select data-f="' + name + '" aria-label="' + suf + '">'; for (var k = a; k <= b; k++) h += '<option value="' + k + '"' + (+v === k ? ' selected' : '') + '>' + k + suf + '</option>'; return h + '</select>'; };
     var seg = function (name, opts, v) { return '<div class="lc-seg" role="group">' + opts.map(function (o) { return '<button type="button" data-lc-set="' + name + ':' + o[0] + '" aria-pressed="' + (v === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>'; };
     var recent = S.list.length ? '<div class="lc-recent"><span>최근 본 사람</span>' + S.list.map(function (x, k) { return '<span class="lc-chip"><button type="button" data-lc-pick="' + k + '">' + esc(x.name || (x.year + '.' + x.month + '.' + x.day)) + '</button><button type="button" class="lc-x" data-lc-del="' + k + '" aria-label="지우기">×</button></span>'; }).join('') + '</div>' : '';
-    var q = S.status && S.status.quota, out = q && !q.unlimited && q.left <= 0;
+    var q = S.status && S.status.quota, out = !(S.locked && S.standalone) && q && !q.unlimited && q.left <= 0;   // 단독 화면 무료 미리보기는 횟수와 무관
     return '<form class="lc-form" data-lc-form novalidate>' + recent +
       '<div class="lc-f"><span>어떤 사이인가요?</span>' + seg('rel', Object.keys(REL).map(function (k) { return [k, REL[k]]; }), REL[i.rel] ? i.rel : 'lover') + '</div>' +
       '<label class="lc-f lc-wide"><span>상대 이름 (선택)</span><input data-f="name" maxlength="12" value="' + esc(i.name) + '" placeholder="이름 또는 별명"></label>' +
