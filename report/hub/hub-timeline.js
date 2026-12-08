@@ -638,6 +638,33 @@
       if (/인연|연애|사랑|궁합/.test(n)) return J + '와 맞는 사람, 인연이 들어오는 해는 언제일까?';
       return J + '로 태어난 나, 인생의 전성기는 언제일까?';
     }
+    // 2026-12-08 결제 유도: 주제 카드에 이 사람 원국 숫자(십성 비율)로 만든 한 줄. 좋고 나쁨·시기 판정은 말하지 않고(무료 화면 규칙) 궁금증만 연다
+    function topicMe(w) {
+      var n = String(w.name || '') + ' ' + String(w.line || ''), gr = (ch.weights && ch.weights.groups) || [];
+      if (gr.length < 5) return '';
+      var v = function (i) { return Math.round(gr[i] || 0); }, big = 0; for (var i = 1; i < 5; i++) if (gr[i] > gr[big]) big = i;
+      if (/재물|돈|수입/.test(n)) {
+        var r = v(2);
+        return r >= 25 ? '돈 감각이 ' + r + '%로 큰 사주예요. 버는 힘은 있는데, 어디로 새는지가 관건이에요.'
+          : r >= 10 ? '돈 감각 ' + r + '%. 한 방보다 쌓아 가는 쪽이 맞는 사주라, 어디에 쌓을지가 중요해요.'
+          : '돈 감각이 ' + r + '%로 적은 편이에요. 이런 사주는 돈이 들어오는 길이 남과 달라요.';
+      }
+      if (/커리어|직업|일·|사업/.test(n)) {
+        var o = v(3), x = v(1);
+        if (o >= 20 && o >= x) return '책임·규칙의 기운 ' + o + '%. 조직 안에서 인정받을 때 힘이 나는 타입이에요.';
+        if (x >= 20) return '표현·재능의 기운 ' + x + '%. 시키는 일보다 내 방식으로 할 때 빛나는 타입이에요.';
+        return big === 0 ? '나·동료의 기운 ' + v(0) + '%. 남 밑보다 내 판을 짜고 싶어지는 타입이에요.'
+          : big === 4 ? '배움·생각의 기운 ' + v(4) + '%. 배우고 자격을 쌓아 올라가는 타입이에요.'
+          : '돈 감각 ' + v(2) + '%. 일을 고를 때도 손익이 먼저 보이는 타입이에요.';
+      }
+      if (/인연|연애|사랑|궁합/.test(n)) {
+        var sp = ch.gender === 'F' ? 3 : 2, s = v(sp);
+        return s >= 25 ? '배우자 자리 기운이 ' + s + '%로 강해요. 사람은 잘 붙는데, 고르는 눈이 관건이에요.'
+          : s >= 10 ? '배우자 자리 기운 ' + s + '%. 아무나보다 맞는 한 사람을 오래 기다리는 편이에요.'
+          : '배우자 자리 기운이 ' + s + '%로 적은 편이에요. 그래서 인연이 오는 때가 더 중요한 사주예요.';
+      }
+      return '내 사주에서 가장 큰 기운은 ‘' + GROUP_MEAN[GROUPS5[big]] + '’ ' + v(big) + '%. 이게 무기가 되는 때와 발목을 잡는 때가 있어요.';
+    }
     function themesHtml() {
       var list = worlds.filter(function (w) { return w.enabled !== false; }), bd = themeBundle();
       var top = bd ? '<a class="tq-bundle" href="#/go?to=life&world=' + encodeURIComponent(bd.first) + '" data-track="timeline_topic_click" data-p="bundle"><div><small>전체 열기 · 주제 ' + bd.count + '개 한 번에</small><p><b>' + won(bd.price) + '</b>' +
@@ -646,11 +673,11 @@
         var href = '#/go?to=life&world=' + encodeURIComponent(w.id), accent = /^#[0-9a-fA-F]{6}$/.test(w.accent || '') ? w.accent : '#D5B97F';
         var p = TP && TP.w[w.id], paid = p ? p.paid : w.access === 'paid';
         // 2026-12-08 결제 유도 검토: 아직 안 산 유료 주제는 '첫 장 무료'를 앞세우고, 이 사람 일주로 만든 궁금증 한 줄을 붙인다(답은 풀이 안에서)
-        var trial = paid && !(p && p.owned) && p && p.fc, ask = paid && !(p && p.owned) ? topicAsk(w) : '';
+        var trial = paid && !(p && p.owned) && p && p.fc, ask = paid && !(p && p.owned) ? topicAsk(w) : '', me = ''; if (ask) try { me = topicMe(w); } catch (e) { me = ''; }
         var tag = p && p.owned && paid ? '<span class="tq-t-own">구매함</span>' : !paid ? '<span class="tq-t-free">무료</span>' : p && p.price ? '<b class="tq-t-price">' + won(p.price) + '</b>' : TP === false ? '' : '<span class="tq-t-wait">가격 확인 중</span>';
         return '<a class="tq-t' + (i === 0 ? ' lead' : '') + '" href="' + esc(href) + '" style="--wa:' + accent + '" data-track="timeline_topic_click" data-p="' + esc(w.id) + '" data-ob-ev="timeline_topic_click" data-case="t-' + esc(w.id) + '">' +
           '<span class="tq-t-img"><img src="' + esc(R.Explore.artOf(w)) + '" alt="" loading="lazy" decoding="async"></span>' +
-          '<span class="tq-t-b"><span class="tq-t-h"><span class="tq-ic" aria-hidden="true">' + esc(w.icon || '') + '</span>' + esc(w.name) + '</span><span class="tq-t-l">' + esc(w.line || '') + '</span>' + (ask ? '<span class="tq-t-ask">' + esc(ask) + '</span>' : '') +
+          '<span class="tq-t-b"><span class="tq-t-h"><span class="tq-ic" aria-hidden="true">' + esc(w.icon || '') + '</span>' + esc(w.name) + '</span><span class="tq-t-l">' + esc(w.line || '') + '</span>' + (me ? '<span class="tq-t-me">' + esc(me) + '</span>' : '') + (ask ? '<span class="tq-t-ask">' + esc(ask) + '</span>' : '') +
           '<span class="tq-t-f">' + (trial ? '<span class="tq-t-pr">' + tag + '<i class="tq-t-trial">첫 장 무료</i></span>' : tag) + '<span class="tq-t-go">' + (p && p.owned && paid ? '바로 읽기' : trial ? '첫 장 읽기' : '풀이 보기') + ' ›</span></span></span></a>';
       }).join('') + '</div><p class="tq-sub">' + (TP && Object.keys(TP.w).every(function (k) { return !TP.w[k].paid || TP.w[k].fc; }) ? '주제마다 앞부분은 무료로 읽어 볼 수 있어요. ' : '') + '한 번 사면 이 사주로 12개월 동안 다시 볼 수 있고, 다른 기기에서도 로그인하면 열려요.</p>';
     }

@@ -532,6 +532,7 @@ html.theme-mist #hub #tq .tq-body > ol.tq-glance, #hub #tq .tq-body > ol.tq-glan
 #hub .me-gate .me-login{ margin-top: 14px; }
 
 /* 2026-12-08 결제 유도: 주제 카드 맞춤 한 줄·첫 장 무료 */
+#hub .tq-t-me{ display:block; margin-top:6px; font-size:.8rem; line-height:1.5; color:#4A4038; }
 #hub .tq-t-ask{ display:block; margin-top:4px; font-size:.8rem; line-height:1.45; color: var(--wa, #9A4A33); font-weight:600; }
 #hub .tq-t-pr{ display:inline-flex; flex-direction:column; gap:2px; }
 #hub .tq-t-trial{ font-style:normal; font-size:.72rem; font-weight:700; color:#2F7D4F; }
