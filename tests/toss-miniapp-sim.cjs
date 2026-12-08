@@ -69,6 +69,27 @@ const assert = require('assert');
   assert.equal((await call(Access, '/api/toss/access', { session })).body.ents.length, 1);
   assert.deepEqual((await call(Access, '/api/toss/access', { session, saju })).body.worlds, ['w2'], '이 사주로 열린 세계');
   assert.deepEqual((await call(Access, '/api/toss/access', { session, saju: { ...saju, gender: 'M' } })).body.worlds, [], '다른 사주는 안 열림');
+
+  // 유료 장 잠금(chapterGate): 토스 권한은 서버가 붙인 request.tossUserKey 로만 인정
+  const C = await import('../functions/_commerce.js');
+  store.set('worlds:config', JSON.stringify({ worlds: [{ id: 'w2', access: 'paid' }, { id: 'w3', access: 'paid' }] }));
+  const gateReq = uk => { const r = new Request('https://mantrafortune.com/api/movingtoon-reading', { method: 'POST' }); if (uk) r.tossUserKey = uk; return r; };
+  assert.equal((await C.chapterGate(gateReq('42'), env, { topicId: 'wealth', chapterId: 'x-wealth-9', sd: saju })).ok, true, '산 세계는 열림');
+  assert.equal((await C.chapterGate(gateReq('42'), env, { topicId: 'love', chapterId: 'x-love-9', sd: saju })).reason, 'purchase', '안 산 세계는 잠김');
+  assert.equal((await C.chapterGate(gateReq('42'), env, { topicId: 'wealth', chapterId: 'x-wealth-9', sd: { ...saju, gender: 'M' } })).reason, 'purchase', '다른 사주는 잠김');
+  assert.equal((await C.chapterGate(gateReq('-'), env, { topicId: 'wealth', chapterId: 'x-wealth-9', sd: saju })).reason, 'purchase', '로그인 안 한 토스 사용자는 잠김');
+  assert.equal((await C.chapterGate(gateReq(null), env, { topicId: 'wealth', chapterId: 'x-wealth-9', sd: saju })).reason, 'login', '토스 표시 없는 웹 요청은 웹 규칙 그대로');
+  assert.equal((await C.chapterGate(new Request('https://x/', { method: 'POST', headers: { 'x-toss-user-key': '42' } }), env, { topicId: 'wealth', chapterId: 'x-wealth-9', sd: saju })).reason, 'login', '머리글로 흉내 내도 안 열림');
+  assert.equal((await C.chapterGate(gateReq('42'), env, { topicId: 'self', chapterId: 'x-self-1', sd: saju })).ok, true, '무료 세계는 열림');
+
+  // 목차 API: 미니앱 Origin 만, 세계별 유료·무료 장 정보
+  const Catalog = await import('../functions/api/toss/catalog.js');
+  assert.equal((await call(Catalog, '/api/toss/catalog', {}, 'https://evil.example')).status, 403);
+  const cg = await call(Catalog, '/api/toss/catalog', {});
+  assert.equal(cg.status, 200); assert(Array.isArray(cg.body.catalog.chapters) && cg.body.catalog.topics.length > 0);
+  assert.equal(cg.body.worlds.w2.paid, true); assert.equal(cg.headers.get('access-control-allow-origin'), ORIGIN);
+  assert(!JSON.stringify(cg.body.catalog).includes('sourceRuleIds'), '관리자 전용 값 빼고 공개본만');
+  for (const p of ['reading', 'catalog']) assert.equal(await Gate.siteGate(new Request('https://mantrafortune.com/api/toss/' + p, { method: 'POST' }), { SITE_GATE_PASSWORD: 'pw' }), null, p);
   orders['ord-aaaa-1111'].status = 'REFUNDED';
   const rec = JSON.parse(store.get('toss:user:42')); rec.ents.forEach(e => { e.chk = 0; }); store.set('toss:user:42', JSON.stringify(rec));
   assert.equal((await call(Access, '/api/toss/access', { session })).body.ents.length, 0, '환불되면 권한 닫힘');

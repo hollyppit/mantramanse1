@@ -125,7 +125,14 @@
 - 환불: `/api/toss/access` 가 하루 넘게 확인 안 한 주문을 다시 조회해 `REFUNDED` 면 닫는다.
 - 연결 끊기 콜백: 그 사용자 권한 기록 삭제(쓴 주문 번호만 사용자 없이 남김).
 - 웹 회원(Supabase)·포트원과 완전히 분리. 사이트 잠금은 `/api/toss/(login|grant|access|unlink)` 만 예외(`functions/_site-gate.js`).
-- 남은 것: 유료 장 본문 API(`chapterGate`)가 토스 세션 권한을 인정하게 하는 연결 → 상세풀이 화면 옮길 때.
+- 유료 장 잠금 연결(2026-12-09): `/api/toss/reading` 이 세션을 확인한 뒤 내부 요청 객체에 `tossUserKey` 를 붙여 웹과 같은 본문 엔진(`serveReviewed`)을 부르고, `chapterGate`(`functions/_commerce.js`)가 그 값으로 `tossOwns` 를 본다. 머리글로는 흉내 낼 수 없다. 로그인 안 했으면 '-' → 무료 장만.
+- 목차: `/api/toss/catalog` = 웹 공개 목차(`publicCatalog`) + 세계별 `{paid, freeChapter}`.
+
+### 5-7. 상세풀이 화면 (2026-12-09, 미니앱 5299686)
+- 미니앱 `src/reader.js`: 목차 → `ReportV2.Editorial.prepare` 로 장 목록(현재 64장) → 장마다 `FullReading.collect` 로 요청 문단 8개를 만들어 `/api/toss/reading` → 역할별로 본문(title·reality·strength·risk·reinforce·practice), why·evidence 는 '풀이 근거' 접기.
+- 계산 파일은 웹 `origin/main` 에서 복사(`npm run sync-engine`): engine, ten-god-roles, gyeok-structure, saju-data, reading-flow, reading-catalog, full-reading.
+- 잠금: 목록에 자물쇠, 잠긴 장은 본문 대신 그 세계 상품 구매 버튼. 최종 판정은 서버 402.
+- **아직 없는 것**: 웹의 화면 생성 장(흐름·격국·건강·적성·전성기·궁합 장 — `derived-chapters.js` LIST), 문장 다듬기 층(`reading-text` 등), 이름 부르기, 신년운세·궁합·타임라인. 화면 생성 장은 서버가 잠그지 않으므로 옮길 때 '사기 전 본문 없음' 규칙을 미니앱에서도 지켜야 한다.
 - [ ] 7. QR 로 토스 앱 테스트(1회 이상 필수)
 - [ ] 8. 앱 아이콘 600×600·소개 문구·카테고리 → 검토 요청(사용자)
 - [ ] 9. 승인 후 "출시하기"(사용자)

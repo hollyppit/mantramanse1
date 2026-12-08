@@ -157,6 +157,13 @@ export async function access(env, userKey, now = Date.now()) {
   return activeEnts(rec, now);
 }
 
+// 이 토스 회원이 이 사주로 이 세계를 열었는가(유료 장 잠금 chapterGate 가 부른다)
+export async function tossOwns(env, userKey, sd, world, now = Date.now()) {
+  const key = await sajuKey(sd);
+  if (!key) return false;
+  return activeEnts(await loadUser(env, userKey), now).some(e => e.sk === key && e.w === world);
+}
+
 // 연결 끊기(토스 → 우리 콜백): 그 사용자 기록을 지운다. 주문 번호는 '이미 쓴 주문'으로만 남겨(사용자 키 없이) 다른 사람이 다시 쓰지 못하게 한다.
 export async function forgetUser(env, userKey) {
   const kv = kvOf(env);

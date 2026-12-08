@@ -155,6 +155,12 @@ export async function chapterGate(request, env, { topicId, chapterId, sd }) {
   const free = await freeChapters(env);
   if (free[world] === chapterId) return { ok: true, world, free: true };
   if (viewAsFree) return { ok: false, world, reason: 'purchase', freeChapter: free[world] || null, viewAsFree: true };
+  // 토스 미니앱: /api/toss/reading 이 세션을 확인한 뒤 요청 객체에 붙인 userKey(네트워크 머리글이 아니라 서버 안 값이라 흉내 낼 수 없다). 웹 회원 권한과 섞지 않는다.
+  if (request && request.tossUserKey) {
+    const { tossOwns } = await import('./_toss.js');
+    let has = false; try { has = await tossOwns(env, request.tossUserKey, sd, world); } catch { return { ok: false, world, reason: 'unavailable' }; }
+    return has ? { ok: true, world, owned: true, toss: true } : { ok: false, world, reason: 'purchase', freeChapter: free[world] || null };
+  }
   const member = await memberOf(request, env);
   if (!member) return { ok: false, world, reason: 'login', freeChapter: free[world] || null };
   const key = await sajuKey(sd);
