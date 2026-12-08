@@ -79,7 +79,7 @@ export async function siteGate(request, env) {
   // 카카오 연결 해제 알림도 카카오 서버가 보낸다(어드민 키 머리글로 확인)
   if (url.pathname === '/api/auth/kakao/unlink') return null;
   // 토스 미니앱 API(/api/toss/*)는 토스 앱 안 웹뷰·토스 서버가 부르므로 쿠키가 없다. 각 API 가 미니앱 Origin·세션 서명·Basic Auth 로 따로 막는다(functions/_toss.js)
-  if (/^\/api\/toss\/(login|grant|access|unlink|reading|catalog|newyear|compat|free-content|tarot-img)$/.test(url.pathname)) return null;
+  if (/^\/api\/toss\/(login|grant|access|unlink|reading|catalog|newyear|compat|free-content|tarot-img|hub)$/.test(url.pathname)) return null;
   if (reportPublic && url.pathname !== LOGIN_PATH && publicPath(url.pathname)) return null;
 
   if (url.pathname === LOGIN_PATH && request.method === 'POST') {

@@ -182,5 +182,18 @@ const assert = require('assert');
   assert.equal((await img('frame1.png')).status, 200, '등록된 프레임');
   assert.equal((await img('secret-video.mp4')).status, 404, '등록 안 된 파일은 404');
   for (const p of ['free-content', 'tarot-img']) assert.equal(await Gate.siteGate(new Request('https://mantrafortune.com/api/toss/' + p), lockedEnv), null, p);
+  // 홈(웹 운명의 타임라인 그대로) 통로: 공개 설정은 웹 응답 그대로(관리자 값 없이), 가격·구매 여부는 토스 권한으로, 그림은 등록된 키만
+  const Hub = await import('../functions/api/toss/hub.js');
+  assert.equal((await call(Hub, '/api/toss/hub', { p: 'worlds' }, 'https://evil.example')).status, 403);
+  assert.equal((await call(Hub, '/api/toss/hub', { p: 'admin' })).status, 400, '목록 밖 경로는 거절');
+  await KV.put('worlds:config', JSON.stringify({ worlds: [{ id: 'w2', name: '재물', enabled: true, bgImage: '/api/clipfile?k=bg-w2.webp' }, { id: 'w9', name: '숨김', enabled: false, bgImage: '/api/clipfile?k=bg-w9.webp' }] }));
+  const hw = await call(Hub, '/api/toss/hub', { p: 'worlds' });
+  assert.deepEqual(hw.body.worlds.map(w => w.id), ['w2'], '꺼진 세계는 숨김'); assert.equal(hw.body.worlds[0].bgImage, '/api/toss/tarot-img?k=bg-w2.webp');
+  assert.equal((await img('bg-w2.webp')).status, 200, '켜진 세계 배경 그림'); assert.equal((await img('bg-w9.webp')).status, 404, '꺼진 세계 그림은 404');
+  assert.equal(typeof (await call(Hub, '/api/toss/hub', { p: 'luck-flags' })).body.version, 'number');
+  const ha = await call(Hub, '/api/toss/hub', { p: 'access' });
+  assert.equal(ha.status, 200); assert.equal(ha.body.member, null, '로그인 전'); assert(ha.body.worlds && Array.isArray(ha.body.products), '웹 구매 정보와 같은 모양');
+  assert.equal(JSON.stringify(ha.body).includes('supabase'), false, '웹 회원·결제 키는 안 보냄');
+  assert.equal(await Gate.siteGate(new Request('https://mantrafortune.com/api/toss/hub', { method: 'POST' }), lockedEnv), null, 'hub');
   console.log('toss-miniapp-sim: OK');
 })().catch(e => { console.error(e); process.exit(1); });
