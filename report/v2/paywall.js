@@ -131,6 +131,40 @@
   function saveResume() { try { if (P.resume) { var v = P.resume(P.current && P.current.id); if (v) root.sessionStorage.setItem('mt_v2_input', JSON.stringify(v)); } } catch (e) { } }
   function dropResume() { try { root.sessionStorage.removeItem('mt_v2_input'); } catch (e) { } }
 
+  // ── 구매 창 머리(2026-12-08 결제 유도 검토): '잠긴 장·구매 후 이어집니다' 대신 다음 장 제목과 그 장의 궁금증 문장(chapter-hooks.js),
+  //    이어서 읽게 되는 장 제목을 보여 준다. 본문은 보여 주지 않는다(궁금증 문장은 원래 장 맨 위에 쓰는 머리 문장).
+  // 화면에서 만드는 장(derived-chapters·flow-chapters)은 머리 문장 표(chapter-hooks.js)에 없어서 구매 창에서만 쓰는 궁금증 문장을 둔다.
+  //   각 주제 둘째 장이 '흐름' 장이라 무료 첫 장 다음 구매 창에서 가장 자주 보인다.
+  var PW_HOOK = {
+    timeline_self_flow: '물은 높은 데서 낮은 데로 흘러요. {님}의 다섯 기운은 어디서 막히고 어디로 흘러갈까요?',
+    timeline_self_gyeok: '집은 뼈대부터 봐야 해요. {님}의 사주는 어떤 틀 위에 지어졌을까요?',
+    timeline_self_talent: '손이 먼저 가는 일에 재능이 숨어 있어요. {님}은 무엇을 할 때 시간 가는 줄 모를까요?',
+    timeline_self_h1: '몸에도 오행 지도가 있어요. {님}의 몸에서 가장 약한 곳은 어디일까요?',
+    timeline_self_h2: '배터리는 저마다 닳는 속도가 달라요. {님}은 언제 가장 쉽게 지칠까요?',
+    timeline_self_h3: '마음에 쌓인 건 결국 몸으로 와요. {님}의 스트레스는 어느 길로 내려올까요?',
+    timeline_self_h4: '몸도 철마다 챙길 때가 따로 있어요. {님}이 올해 특히 조심할 달은 언제일까요?',
+    timeline_self_h5: '사고는 신호를 먼저 보내요. {님}이 조심해야 할 장면은 무엇일까요?',
+    timeline_self_h6: '앞으로 10년, {님}의 안전 흐름은 언제 가장 출렁일까요?',
+    timeline_wealth_flow: '돈도 물처럼 흐르는 길이 있어요. {님}의 돈은 어디로 들어와 어디로 새어 나갈까요?',
+    timeline_career_flow: '일에도 바람이 부는 방향이 있어요. {님}의 일은 지금 순풍일까요, 맞바람일까요?',
+    timeline_career_talent: '칼은 쓰는 자리에서 빛나요. {님}의 특기는 일터에서 어떤 무기가 될까요?',
+    timeline_career_recharge: '날은 쉬는 동안 다시 서요. {님}은 일 밖에서 무엇으로 채워질까요?',
+    timeline_love_flow: '마음에도 밀물과 썰물이 있어요. {님}의 인연은 언제 밀려오고 언제 빠져나갈까요?'
+  };
+  function hookOf(c) {
+    var H = root.MantraChapterHooks, id = c && (c.editorialContractId || c.id), h = (H && id && H[id]) || (id && PW_HOOK[id]); if (!h) return '';
+    var nm = c.readingVisualData && c.readingVisualData.name;
+    try { return H && H.fill ? H.fill(h, nm) : String(h).split('{님}').join('당신'); } catch (e) { return String(h).split('{님}').join('당신'); }
+  }
+  function teaser(c, lk, worldName) {
+    var all = P.chapters() || [], rest = all.filter(function (x) { if (x === c) return false; var l = lockOf(x); return l && l.world === lk.world; });
+    var names = [c].concat(rest).map(function (x) { return String(x.title || '').trim(); }).filter(Boolean);
+    var hook = hookOf(c), more = names.slice(1, 4), left = names.length - 1 - more.length;
+    return '<p class="pw-k">' + esc(worldName) + ' · 다음 이야기</p><h3>' + esc(c.title || '이어지는 이야기') + '</h3>' +
+      (hook ? '<p class="pw-hook">' + esc(hook) + '</p>' : '') +
+      (more.length ? '<div class="pw-next"><b>이어서 읽게 되는 장</b><ul>' + more.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' + (left > 0 ? '<small>외 ' + left + '장 · 첫 장은 무료로 읽을 수 있어요</small>' : '<small>첫 장은 무료로 읽을 수 있어요</small>') + '</div>' : '<p class="pw-sub">첫 장은 무료로 읽을 수 있어요. 이어지는 장은 구매 후 열려요.</p>');
+  }
+
   // ── 잠금 창
   function close() { var el = document.getElementById('pw-sheet'); if (el) el.parentNode.removeChild(el); }
   function show(c, opts) {
@@ -165,7 +199,7 @@
     else if (!P.info) body = '<p class="pw-note">구매 정보를 불러오지 못했습니다. 잠시 후 다시 확인해 주세요.</p><div class="pw-login"><button type="button" class="pw-btn pw-buy" data-pw-recheck>다시 확인하기</button></div>';
     else if (!products.length || !canPay) body = '<p class="pw-note">지금은 결제를 준비하고 있습니다. 조금만 기다려 주세요.</p>';
     else if (!logged && d.authUnavailable) body = list(false) + '<p class="pw-note">로그인 확인이 잠시 늦어지고 있어요. 잠시 후 다시 확인해 주세요.</p><div class="pw-login"><button type="button" class="pw-btn pw-buy" data-pw-recheck>다시 확인하기</button></div>' + fine;   // 로그인 서버 일시 장애(2026-12-07): 로그인 버튼 대신 다시 확인
-    else if (!logged) body = list(false) + '<p class="pw-note">구매하려면 먼저 로그인해 주세요. 구매한 내용은 계정에 저장되어 다른 기기에서도 다시 볼 수 있어요.</p>' +
+    else if (!logged) body = list(false) + '<p class="pw-note"><b>3초 로그인</b>하면 바로 이어서 구매할 수 있어요. 구매한 내용은 계정에 저장돼 다른 기기에서도 다시 볼 수 있어요.</p>' +
       (canLogin ? '<div class="pw-login">' + loginBtn('kakao') + loginBtn('google') + (d.configured.naver ? loginBtn('naver') : '<button type="button" class="pw-btn" disabled title="준비 중">네이버(준비 중)</button>') + '</div>' +
         (lastLogin() ? '<p class="pw-fine">구매한 계정과 <b>같은 방법</b>으로 로그인해야 구매한 주제가 열려요. 이 기기에서는 지난번에 <b>' + LN[lastLogin()] + '</b>로 로그인했어요.</p>' : '') : '<p class="pw-note">로그인을 준비하고 있습니다.</p>') + fine;
     else body = list(true) + (d.keys && d.keys.portone && d.keys.portone.testChannel ? '<p class="pw-hint">🧪 ' + (d.admin ? '관리자 시험 결제' : '결제 시험 운영 중') + ': <b>' + esc(d.keys.portone.testChannel) + ' 테스트 채널</b>로 결제돼요. 실제로 청구되지 않고 매입 전에 자동 취소돼요.</p>' : '') + fine +
@@ -174,7 +208,7 @@
       '<p class="pw-buyer">' + (LN[d.member.provider] ? '<b>' + LN[d.member.provider] + ' 계정</b>' : '<b>지금 로그인한 계정</b>') + (d.member.email ? '(' + esc(d.member.email) + ')' : '') + '으로 구매됩니다.</p><div id="pw-hint"></div>' +
       '<p class="pw-fine"><a href="/report/my/" target="_blank" rel="noopener">내 구매 내역</a> · <button type="button" class="pw-link" data-pw-logout>로그아웃</button></p>';
     var el = document.createElement('div'); el.id = 'pw-sheet'; el.className = 'pw-sheet'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', '구매 안내');
-    el.innerHTML = '<div class="pw-card"><button type="button" class="pw-x" data-pw-close aria-label="닫기">×</button><p class="pw-k">🔒 잠긴 장</p><h3>' + esc(worldName) + '의 다음 이야기는 구매 후 이어집니다</h3><p class="pw-sub">첫 장은 무료로 볼 수 있어요. 지금 고른 장: ' + esc(c.title || '') + '</p>' + body + '</div>';
+    el.innerHTML = '<div class="pw-card"><button type="button" class="pw-x" data-pw-close aria-label="닫기">×</button>' + teaser(c, lk, worldName) + body + '</div>';
     el.addEventListener('click', function (e) {
       if (e.target === el || e.target.closest('[data-pw-close]')) { close(); if (opts.onClose) opts.onClose(); return; }
       var lg = e.target.closest('[data-pw-login]'); if (lg) { login(lg.dataset.pwLogin); return; }
@@ -187,7 +221,7 @@
     });
     document.body.appendChild(el); track('paywall_view', { world: lk.world, chapter: c.id, logged: logged });
     if (logged && products.length && canPay) loginHint(el.querySelector('#pw-hint'));
-    var first = el.querySelector('.pw-btn:not([disabled])'); if (first) first.focus();
+    var first = el.querySelector('.pw-btn:not([disabled])'); if (first) { try { first.focus({ preventScroll: true }); } catch (e) { first.focus(); } }   // 2026-12-08: 모바일에서 초점 때문에 창이 맨 아래로 내려가 위의 다음 장 안내가 가려지지 않게
     return true;
   }
 
@@ -500,7 +534,7 @@
     var s = document.createElement('style');
     s.textContent = '.pw-sheet{position:fixed;inset:0;z-index:9999;background:rgba(6,8,16,.62);display:flex;align-items:flex-end;justify-content:center;padding:16px 16px max(16px,env(safe-area-inset-bottom))}@media(min-width:640px){.pw-sheet{align-items:center}}' +
       '.pw-card{position:relative;width:min(440px,100%);max-height:88vh;max-height:88dvh;overflow:auto;overscroll-behavior:contain;background:#141826;color:#F3EEDF;border:1px solid rgba(213,185,127,.35);border-radius:18px;padding:22px 20px 18px;box-shadow:0 20px 60px rgba(0,0,0,.5);font-family:inherit}' +
-      '.pw-card h3{margin:4px 0 6px;font-size:1.12rem;line-height:1.45}.pw-k{margin:0;color:#D5B97F;font-size:.8rem;font-weight:700;letter-spacing:.04em}.pw-sub{margin:0 0 12px;color:#B9B3A4;font-size:.86rem}' +
+      '.pw-hook{margin:0 0 12px;color:#E8B4A0;font-size:.95rem;line-height:1.6}.pw-next{margin:0 0 14px;padding:10px 12px;border:1px solid rgba(213,185,127,.28);border-radius:10px;background:rgba(213,185,127,.06)}.pw-next b{display:block;color:#D5B97F;font-size:.8rem;margin-bottom:4px}.pw-next ul{margin:0;padding-left:18px;color:#E9E4D8;font-size:.9rem;line-height:1.65}.pw-next small{display:block;margin-top:4px;color:#9E988A;font-size:.78rem}' + '.pw-card h3{margin:4px 0 6px;font-size:1.12rem;line-height:1.45}.pw-k{margin:0;color:#D5B97F;font-size:.8rem;font-weight:700;letter-spacing:.04em}.pw-sub{margin:0 0 12px;color:#B9B3A4;font-size:.86rem}' +
       '.pw-x{position:absolute;top:4px;right:4px;width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;background:none;color:#B9B3A4;font-size:1.6rem;cursor:pointer;line-height:1}.pw-note{color:#DCD5C4;font-size:.9rem;line-height:1.6}' +
       '.pw-login{display:grid;gap:8px;margin-top:10px}.pw-btn{border:0;border-radius:12px;padding:12px 14px;font:inherit;font-weight:700;cursor:pointer;background:#2A3047;color:#F3EEDF}.pw-btn[disabled]{opacity:.45;cursor:default}' +
       '.pw-kakao{background:#FEE500;color:#191600}.pw-naver{background:#03C75A;color:#fff}.pw-google{background:#fff;color:#1f1f1f}.pw-buy{background:#C8442F;color:#fff;white-space:nowrap}' +

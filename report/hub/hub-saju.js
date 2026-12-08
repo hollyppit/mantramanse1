@@ -282,7 +282,10 @@
     steps.push({ ms: 4200, vid: 'ilgan', html: '<p class="a1 aw-in">당신의 중심은</p><div class="big aw-in">' + esc(ig ? ig.title.split(' · ')[0] : M.STEM[day.s]) + '</div>' + (ig && ig.title.split(' · ')[1] ? '<p class="rd aw-in">' + esc(ig.title.split(' · ')[1]) + '</p>' : '') + (ig ? '<p class="a1 aw-in">' + br(ig.line) + '</p>' : '') });
     steps.push({ ms: 3200, vid: 'iju', html: '<p class="a1 aw-in">그리고 당신이 태어난 날은</p><div class="big aw-in">' + esc(M.gzName(day)) + '</div><p class="rd aw-in">' + esc(ju) + '일주</p>' });
     if (jc) steps.push({ ms: 6500, vid: 'iju', html: '<p class="film aw-in">' + br(jc.film) + '</p><p class="ttl aw-in">' + esc(jc.title) + '</p><p class="trait aw-in">' + br(jc.trait) + '</p>' });
-    steps.push({ ms: 2600, vid: 'iju', html: '<p class="film aw-in">이제,<br>당신의 이야기를 시작합니다.</p>' });
+    // 2026-12-08 결제 유도 검토: 가장 몰입한 이 순간에 이야기(종합풀이 첫 장 무료)로 바로 들어가는 길을 둔다. 마지막 장면은 저절로 넘어가지 않고 고르게 한다
+    //   (다시 보기·관리자 미리보기는 예전처럼 저절로 타임라인으로). 버튼 밖 탭으로는 넘어가지 않고, 위 건너뛰기는 예전처럼 타임라인.
+    var ctaOn = !replay;
+    steps.push({ ms: ctaOn ? 0 : 2600, vid: 'iju', html: '<p class="film aw-in">이제,<br>당신의 이야기를 시작합니다.</p>' + (ctaOn ? '<div class="aw-cta aw-in"><button type="button" class="aw-go" data-aw-go="read"><b>' + esc(ju) + '일주 이야기 읽기</b><small>종합풀이 · 첫 장 무료</small></button><button type="button" class="aw-go2" data-aw-go="tl">오늘 운부터 볼게요</button></div>' : '') });
     var host = document.createElement('div'); host.id = 'awk'; host.setAttribute('role', 'dialog'); host.setAttribute('aria-label', '일주 각성');
     host.innerHTML = '<div class="fb" id="awFb" hidden></div><video class="vid" data-k="ilgan" muted playsinline loop preload="auto" hidden></video><video class="vid" data-k="iju" muted playsinline loop preload="auto" hidden></video><div class="shade"></div><div class="stage" id="awStage" aria-live="polite"></div><button type="button" class="skip" id="awSkip">건너뛰기 ›</button><div class="tap" aria-hidden="true">TAP</div><p class="fbn" id="awFbn" hidden>이 일주의 각성 영상은 아직 준비되지 않았습니다.</p>';
     document.body.appendChild(host);
@@ -293,7 +296,7 @@
     var load = document.createElement('div'); load.className = 'aw-load'; load.setAttribute('role', 'status'); load.hidden = true; load.innerHTML = '<span class="aw-spin" aria-hidden="true"></span><p>영상을 불러오는 중이에요</p>'; host.appendChild(load);
     function wait(s) { waiting = s; stage.innerHTML = ''; load.hidden = false; host.classList.add('aw-wait'); }
     function ready(kind) { return clipState !== 'loading' && (clipState === 'none' || bad[kind] || !urlOf(kind) || cur === vids[kind]); }
-    function render(s) { waiting = null; load.hidden = true; host.classList.remove('aw-wait'); stage.innerHTML = s.html; clearTimeout(timer); timer = setTimeout(show, s.ms); }
+    function render(s) { waiting = null; load.hidden = true; host.classList.remove('aw-wait'); stage.innerHTML = s.html; clearTimeout(timer); host.classList.toggle('aw-final', !s.ms); if (s.ms) timer = setTimeout(show, s.ms); }
     function kick() { if (!done && waiting && ready(waiting.vid)) render(waiting); }
     function giveUp(kind) { bad[kind] = true; kick(); }
     // 영상이 없을 때(등록 전·불러오기 실패): 기록의 문 풍경 이미지와 안내를 보여 준다. 이미지 주소는 인터랙티브 스토리 설정(portal 에셋)을 따른다.
@@ -328,13 +331,23 @@
       var s = steps[i]; setVideo(s.vid);
       if (ready(s.vid)) render(s); else wait(s);   // 영상이 재생되면 reveal → kick 이 이 장면을 띄운다
     }
-    function finish(skipped) {
+    function finish(skipped, dest) {
       if (done) return; done = true; clearTimeout(timer); host.remove(); H.cleanup = null;
-      if (!replay) P.markAwakened(); H.track('ilju_awakening_complete', { skipped: skipped ? 1 : 0, replay: replay ? 1 : 0 });
-      var aq = (H.ctx && H.ctx.q) || {}; try { sessionStorage.setItem('mt_tl_awk', P.sig()); } catch (e) { } H.replace('#/timeline?aw=1' + (aq.z ? '&z=' + encodeURIComponent(aq.z) : '')); // 2026-11-12: 홈·MY 홈을 타임라인으로 모아, 각성 뒤에는 항상 타임라인으로 간다(이번 탭에서 각성을 다시 틀지 않게 표시) // 새 홈에서 온 경우 홈으로, 인터랙티브 스토리에서 온 경우 운명의 타임라인으로
+      if (!replay) P.markAwakened(); H.track('ilju_awakening_complete', { skipped: skipped ? 1 : 0, replay: replay ? 1 : 0, cta: dest ? 'read' : '' });
+      var aq = (H.ctx && H.ctx.q) || {}; try { sessionStorage.setItem('mt_tl_awk', P.sig()); } catch (e) { }
+      if (dest) { H.track('awaken_read_click', {}); H.replace(dest); return; }
+      H.replace('#/timeline?aw=1' + (aq.z ? '&z=' + encodeURIComponent(aq.z) : '')); // 2026-11-12: 홈·MY 홈을 타임라인으로 모아, 각성 뒤에는 항상 타임라인으로 간다(이번 탭에서 각성을 다시 틀지 않게 표시) // 새 홈에서 온 경우 홈으로, 인터랙티브 스토리에서 온 경우 운명의 타임라인으로
     }
     H.cleanup = function () { done = true; clearTimeout(timer); };
-    host.onclick = function (e) { if (e.target.id === 'awSkip') finish(true); else if (!waiting) show(); };   // 불러오는 동안 화면 탭은 무시(건너뛰기만)
+    var firstWorld = 'w1';   // 종합풀이(관리자 세계관 첫 세계). /api/worlds 를 받으면 그 순서의 첫 번째 켜진 세계로
+    try { fetch('/api/worlds').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { var w = d && d.worlds && d.worlds.filter(function (x) { return x.enabled !== false; })[0]; if (w && w.id) firstWorld = w.id; }).catch(function () { }); } catch (e) { }
+    host.onclick = function (e) {
+      var go = e.target.closest && e.target.closest('[data-aw-go]');
+      if (go) { if (go.getAttribute('data-aw-go') === 'read') finish(false, '#/go?to=life&world=' + encodeURIComponent(firstWorld)); else finish(false); return; }
+      if (e.target.id === 'awSkip') { finish(true); return; }
+      if (ctaOn && i === steps.length - 1 && !waiting) return;   // 마지막 장면: 연달아 탭하다 버튼을 지나치지 않게 버튼으로만 고른다(위 건너뛰기는 그대로)
+      if (!waiting) show();
+    };   // 불러오는 동안 화면 탭은 무시(건너뛰기만)
     H.track('ilju_awakening_start', { replay: replay ? 1 : 0 }); show();
     if (!(navigator.connection && navigator.connection.saveData)) fetch('/api/awakening?pillar=' + encodeURIComponent(ju) + '&gender=' + g).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d && !done) { clips = d; var has = function (c) { return c && (c.videoUrl || c.videoWebm); }; clipState = has(d.video) || has(d.fallback) || has(d.ilgan) ? 'ok' : 'none'; if (steps[i]) setVideo(steps[i].vid); prepare('ilgan'); prepare('iju'); if (clipState === 'none') showFallback(); kick(); } else if (!d && !done) { clipState = 'none'; showFallback(); kick(); } }).catch(function () { if (!done) { clipState = 'none'; showFallback(); kick(); } });
   }

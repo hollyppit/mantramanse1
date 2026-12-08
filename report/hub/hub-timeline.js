@@ -631,6 +631,13 @@
        세계 데이터(이름·한 줄 설명·아이콘·이미지·순서·켜기)는 여전히 관리자 "세계관" 탭 그대로, 누르면 그 세계가 열린다(?world=). */
     var won = function (n) { return (+n || 0).toLocaleString('ko-KR') + '원'; };
     function themeBundle() { return TP && TP.bundle && !TP.bundle.owned ? TP.bundle : null; }
+    function topicAsk(w) {
+      var n = String(w.name || '') + ' ' + String(w.line || ''), J = ju + '일주';
+      if (/재물|돈|수입/.test(n)) return J + '의 돈 그릇, 크게 들어오는 해는 언제일까?';
+      if (/커리어|직업|일·|사업/.test(n)) return J + '에게 맞는 일, 움직일 때와 버틸 때는 언제일까?';
+      if (/인연|연애|사랑|궁합/.test(n)) return J + '와 맞는 사람, 인연이 들어오는 해는 언제일까?';
+      return J + '로 태어난 나, 인생의 전성기는 언제일까?';
+    }
     function themesHtml() {
       var list = worlds.filter(function (w) { return w.enabled !== false; }), bd = themeBundle();
       var top = bd ? '<a class="tq-bundle" href="#/go?to=life&world=' + encodeURIComponent(bd.first) + '" data-track="timeline_topic_click" data-p="bundle"><div><small>전체 열기 · 주제 ' + bd.count + '개 한 번에</small><p><b>' + won(bd.price) + '</b>' +
@@ -638,17 +645,19 @@
       return top + '<div class="tq-tlist">' + list.map(function (w, i) {
         var href = '#/go?to=life&world=' + encodeURIComponent(w.id), accent = /^#[0-9a-fA-F]{6}$/.test(w.accent || '') ? w.accent : '#D5B97F';
         var p = TP && TP.w[w.id], paid = p ? p.paid : w.access === 'paid';
+        // 2026-12-08 결제 유도 검토: 아직 안 산 유료 주제는 '첫 장 무료'를 앞세우고, 이 사람 일주로 만든 궁금증 한 줄을 붙인다(답은 풀이 안에서)
+        var trial = paid && !(p && p.owned) && p && p.fc, ask = paid && !(p && p.owned) ? topicAsk(w) : '';
         var tag = p && p.owned && paid ? '<span class="tq-t-own">구매함</span>' : !paid ? '<span class="tq-t-free">무료</span>' : p && p.price ? '<b class="tq-t-price">' + won(p.price) + '</b>' : TP === false ? '' : '<span class="tq-t-wait">가격 확인 중</span>';
         return '<a class="tq-t' + (i === 0 ? ' lead' : '') + '" href="' + esc(href) + '" style="--wa:' + accent + '" data-track="timeline_topic_click" data-p="' + esc(w.id) + '" data-ob-ev="timeline_topic_click" data-case="t-' + esc(w.id) + '">' +
           '<span class="tq-t-img"><img src="' + esc(R.Explore.artOf(w)) + '" alt="" loading="lazy" decoding="async"></span>' +
-          '<span class="tq-t-b"><span class="tq-t-h"><span class="tq-ic" aria-hidden="true">' + esc(w.icon || '') + '</span>' + esc(w.name) + '</span><span class="tq-t-l">' + esc(w.line || '') + '</span>' +
-          '<span class="tq-t-f">' + tag + '<span class="tq-t-go">' + (p && p.owned && paid ? '바로 읽기' : '풀이 보기') + ' ›</span></span></span></a>';
+          '<span class="tq-t-b"><span class="tq-t-h"><span class="tq-ic" aria-hidden="true">' + esc(w.icon || '') + '</span>' + esc(w.name) + '</span><span class="tq-t-l">' + esc(w.line || '') + '</span>' + (ask ? '<span class="tq-t-ask">' + esc(ask) + '</span>' : '') +
+          '<span class="tq-t-f">' + (trial ? '<span class="tq-t-pr">' + tag + '<i class="tq-t-trial">첫 장 무료</i></span>' : tag) + '<span class="tq-t-go">' + (p && p.owned && paid ? '바로 읽기' : trial ? '첫 장 읽기' : '풀이 보기') + ' ›</span></span></span></a>';
       }).join('') + '</div><p class="tq-sub">' + (TP && Object.keys(TP.w).every(function (k) { return !TP.w[k].paid || TP.w[k].fc; }) ? '주제마다 앞부분은 무료로 읽어 볼 수 있어요. ' : '') + '한 번 사면 이 사주로 12개월 동안 다시 볼 수 있고, 다른 기기에서도 로그인하면 열려요.</p>';
     }
     // 한눈에 보는 나 아래 작은 안내: 아래쪽 '주제별 상세풀이'로 바로 내려간다(가격을 받으면 'N원부터')
     function themePromoHtml() {
       var n = worlds.filter(function (w) { return w.enabled !== false; }).length, ps = TP ? Object.keys(TP.w).map(function (k) { return TP.w[k]; }).filter(function (x) { return x.paid && !x.owned && x.price; }).map(function (x) { return x.price; }) : [];
-      return '<a class="tq-promo" id="tqThemePromo" href="#tq-themes" data-z="themes" data-track="timeline_topic_promo"><span class="tq-promo-k">주제별 상세풀이</span><span class="tq-promo-t">돈·일·인연까지 내 사주로 깊이 읽기 · 주제 ' + n + '개' + (ps.length ? ' · ' + won(Math.min.apply(null, ps)) + '부터' : '') + '</span><span class="tq-promo-go">보러 가기 ›</span></a>';
+      return '<a class="tq-promo" id="tqThemePromo" href="#tq-themes" data-z="themes" data-track="timeline_topic_promo"><span class="tq-promo-k">주제별 상세풀이</span><span class="tq-promo-t">돈·일·인연까지 내 사주로 깊이 읽기 · 주제 ' + n + '개' + (ps.length ? ' · ' + won(Math.min.apply(null, ps)) + '부터' : '') + '</span><span class="tq-promo-go">' + (TP && Object.keys(TP.w).some(function (k) { return TP.w[k].paid && !TP.w[k].owned && TP.w[k].fc; }) ? '첫 장 무료 ›' : '보러 가기 ›') + '</span></a>';
     }
 
     /* ── 맨 위: 오늘 · 무료 콘텐츠 (2026-11-12, 예전 홈·MY 운명 홈의 무료 콘텐츠를 여기로 모음) ── */
