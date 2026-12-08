@@ -12,6 +12,9 @@ assert.ok(/gzCell\(it\)/.test(nogLine) && /tq-gcard/.test(nogLine), '글자 타�
 assert.ok(!/sgChip|' \+ sc \+|mName\(\)|좋음|조심|무난/.test(nogLine), 'NOG 칸에 점수·등급 없음');
 assert.ok(/function gzCell\(it\)[\s\S]{0,300}gTG\(g\.st\) \+ gTile\(M\.STEM\[g\.s\][\s\S]{0,120}gTile\(M\.BR\[g\.b\][\s\S]{0,80}gTG\(g\.bt\)/.test(tl), '천간 십성 · 천간 · 지지 · 지지 십성 순서');
 assert.ok(/tq-cells tq-gcards sg-skip/.test(tl), '신호 글자 색칠에서 뺌');
+assert.ok(/gTG\(g\.bt\) \+ gzRel\(/.test(tl) && /function gzRel\(p\)[\s\S]{0,200}M\.luckRelations\(ch, p\)/.test(tl), '신살·합충 줄(만세력 luckRelations)');
+assert.ok(!/TG_W\[t\]/.test(tl.split('var gTG')[1].split('\n')[0]), '십성 아래 쉬운 말 없음');
+assert.ok(!/good|bad|sw-g|sw-b/.test(tl.split('function gzRel')[1].split('\n    }')[0].replace(/q\.good/g, '')), '칩 좋고 나쁨 색 없음');
 assert.equal((tl.match(/head: function \(it\)/g) || []).length, 2, '대운·세운 칸 머리(나이·연도)');
 assert.ok(/function cellScroll\(x\)/.test(tl) && /cellScroll\(x\); \};/.test(tl), '다시 그려도 고른 칸이 보임');
 // 2) 색
@@ -29,6 +32,7 @@ let n = 0;
 for (const [y, mo, d, h, g] of [[1990, 5, 1, 10, 'F'], [1985, 11, 2, 14, 'M'], [2001, 8, 30, 22, 'F'], [2020, 7, 17, 12, 'M']]) {
   const ch = M.compute({ year: y, month: mo, day: d, hour: h, minute: 0, calendar: 'solar', leap: false, gender: g, city: '서울' });
   const all = [...ch.daeun.list, ...M.seunRange(ch, 2026, 2035), ...M.wolun(ch, 2026)];
+  for (const x of all) { const r = M.luckRelations(ch, x); assert.ok(Array.isArray(r.rels) && Array.isArray(r.sinsal) && r.sinsal.every(q => q.name) && r.rels.every(q => q.type && q.members), '합충·신살 값'); assert.ok(x.unseong && x.sinsal12, '12운성·12신살'); }
   for (const x of all) {
     assert.ok(x.s >= 0 && x.s < 10 && x.b >= 0 && x.b < 12, '천간·지지 번호');
     assert.ok(TG10.test(x.stemTG) && TG10.test(x.branchTG), '십성 ' + x.stemTG + '/' + x.branchTG);

@@ -14,7 +14,7 @@ const re = new RegExp(mRe[1]);
 assert.equal('원국 일지와 子午(자오)충 관계가 새로 생겨 x'.replace(re, 'OK'), 'OK x');
 assert.equal('원국 월지와 卯子(묘자)형(무례지형) 관계가 새로 생겨 생활 기반이 움직이는 신호예요.'.replace(re, '타고난 사주와 새로 맞물리는 자리가 생겨'), '타고난 사주와 새로 맞물리는 자리가 생겨 생활 기반이 움직이는 신호예요.');
 ['report/hub/hub-timeline.js', 'report/hub/hub-saju.js', 'report/v2/luck-layer-blocks.js'].forEach(f => assert.match(R(f), /\?v=20261207-mob3'/, f + ' 공용 모듈 캐시 꼬리표'));
-assert.match(R('report/story/story.js'), /HV = '\?v=20261208-gzcard'/, '/report/ 가 싣는 허브 파일 꼬리표');
+assert.match(R('report/story/story.js'), /HV = '\?v=20261208-gzrel'/, '/report/ 가 싣는 허브 파일 꼬리표');
 
 // 2. '흐름이 당신 편인 10년' → 쉬운 말 층이 '편인'을 십성으로 읽어 '흐름이 당신 직감 10년'으로 깨지던 것
 assert.ok(!/당신 편인 /.test(R('report/v2/life-narrative-data.js')), "'당신 편인' 문장이 남아 있음");
@@ -37,7 +37,7 @@ assert.ok(!/2027년 안에 다시 볼 수/.test(pr));
 
 // 5. 첫 화면 단추: 관리자가 넓은 화면에서 정한 가로 위치가 폰에서 단추를 화면 밖으로 밀던 것
 assert.match(R('report/index.html'), /\.cv-bw \{ left: clamp\(calc\(-50vw \+ 126px\), var\(--cv-bx, 0px\), calc\(50vw - 126px\)\); \}/);
-assert.match(R('report/index.html'), /story\/story\.js\?v=20261208-gzcard/);
+assert.match(R('report/index.html'), /story\/story\.js\?v=20261208-gzrel/);
 // 6. 각성 문구 '일지 자의'(자의 = 낱말처럼 읽힘) → 상징 이름 + 한자
 { const g = {}; g.window = g; new Function('window', 'globalThis', R('report/v2/intro-text.js'))(g, g); const T = g.ReportV2.IntroText;
   const c = T.ijuCard('병자', '', 'F'); assert.equal(c.film, '"깊은 밤의 물가"(子) 기운 위에 앉은 태양 같은 기질을 타고난 여자.');

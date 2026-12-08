@@ -166,10 +166,21 @@
       return si < 0 || bi < 0 ? null : { s: si, b: bi, st: TGN(it), bt: '' };
     };
     var gTile = function (h, k, e) { return '<span class="tq-gt e-' + GT_CLS[e] + '"><span class="tq-gt-h">' + esc(h) + '</span><span class="tq-gt-k">' + esc(k + M.EL_K[e]) + '</span></span>'; };
-    var gTG = function (t) { return t ? '<span class="tq-gt-tg">' + esc(t) + (SIMPLE && TG_W[t] ? '<small>' + esc(TG_W[t]) + '</small>' : '') + '</span>' : '<span class="tq-gt-tg">&nbsp;</span>'; };
+    var gTG = function (t) { return '<span class="tq-gt-tg">' + (t ? esc(t) : '&nbsp;') + '</span>'; };   /* 2026-12-08 사용자 요청: 십성 아래 쉬운 말은 빼고 신살·합충 줄을 넣는다 */
+    /* 신살·합충 줄 = 만세력 luckChips 와 같은 순서(충·형 → 합 → 길한 신살 → 신살 → 그 밖, 3개 + 나머지 수). 무료 화면이라 좋고 나쁨 색은 칠하지 않는다(NOG) */
+    var REL_ORD = function (t) { return ['육합', '삼합', '반합', '방합', '천간합'].indexOf(t) >= 0 ? 1 : ['충', '천간충', '형'].indexOf(t) >= 0 ? 0 : 4; };
+    var relWho = function (x) { var o = (x.members || []).filter(function (m) { return m !== 'luck'; })[0]; return o && M.POS_K ? M.POS_K[o] + (x.kind === 'stem' ? '간' : '지') : ''; };
+    function gzRel(p) {
+      if (!p || !M.luckRelations) return ''; var r; try { r = M.luckRelations(ch, p); } catch (e) { return ''; }
+      var chips = (r.rels || []).map(function (x) { return [REL_ORD(x.type), (relWho(x) + ' ' + (x.type === '천간합' ? '합' : x.type)).trim()]; })
+        .concat((r.sinsal || []).map(function (q) { return [q.good ? 2 : 3, q.name]; }))
+        .sort(function (a, b) { return a[0] - b[0]; }).map(function (c) { return c[1]; });
+      var us = [p.unseong, p.sinsal12].filter(Boolean).join(' · ');
+      return (us ? '<span class="tq-gc-us">' + esc(us) + '</span>' : '') + (chips.length ? '<span class="tq-gc-rel">' + chips.slice(0, 3).map(function (t) { return '<i>' + esc(t) + '</i>'; }).join('') + (chips.length > 3 ? '<i class="tq-gc-more">+' + (chips.length - 3) + '</i>' : '') + '</span>' : '');
+    }
     function gzCell(it) {
       var g = gzIdx(it); if (!g) return '<span class="tq-gt-gz">' + gzc(it.ganzhi) + '</span>';
-      return gTG(g.st) + gTile(M.STEM[g.s], M.STEM_K[g.s], M.stemEl(g.s)) + gTile(M.BR[g.b], M.BR_K[g.b], M.BR_EL[g.b]) + gTG(g.bt);
+      return gTG(g.st) + gTile(M.STEM[g.s], M.STEM_K[g.s], M.stemEl(g.s)) + gTile(M.BR[g.b], M.BR_K[g.b], M.BR_EL[g.b]) + gTG(g.bt) + gzRel(it._ref && it._ref.p);
     }
     // 분야 점수는 분야마다 분포가 달라(재물은 좁게, 직업은 넓게) 같은 숫자가 다른 등급이 된다(engine.js DOMAIN_SCORE_THRESHOLDS).
     // 숫자를 나란히 보여 주면 "직업 34 무난 · 재물 45 다소 낮음"처럼 앞뒤가 안 맞아 보여서, 막대 길이와 표시는 등급 기준으로 맞춘다.
@@ -218,7 +229,7 @@
     var domEl = function () { var T = LTm(), m = metric(); return !!(T && m !== 'flow' && T.readDomain && T.DOMAIN && T.DOMAIN[m]); };
     var useEl = function (v) { return (metric() === 'flow' || domEl()) && v && v.el != null && !!LTm(); };
     var elChip = function (e) { return '<i class="tq-elb" style="color:' + elC(e) + '">' + LTm().EL_H[e] + '</i>'; };
-    var elLegend = function () { if (domEl()) { var G = LTm().legendFor(metric()), A = G[0].area; return '<p class="tq-elleg">' + G.map(function (g) { return '<span><i style="background:' + elC(g.el) + '"></i><b>' + g.hanja + ' ' + g.name + '</b> ' + esc(g.nature || g.words.join('·')) + (g.nature ? ' <small style="opacity:.7">' + esc(g.words.join('·')) + '</small>' : '') + '</span>'; }).join('') + '<small>' + esc(mName()) + ' 그래프 · 막대 색 = 그 시기에 두드러지는 기운을 ' + esc(A) + ' 쪽 말로 푼 것(길흉 아님) · 막대 높이 = ' + esc(mName()) + ' 점수 · 막대를 누르면 ' + esc(A) + '에서 이 기운을 어떻게 쓰면 좋을지 보여요</small></p>'; } return LTm() ? '<p class="tq-elleg">' + LTm().LEGEND.map(function (g) { return '<span><i style="background:' + elC(g.el) + '"></i><b>' + g.hanja + ' ' + g.name + '</b> ' + esc(g.nature || g.words.slice(0, 2).join('·')) + (g.nature ? ' <small style="opacity:.7">' + esc(g.words.slice(0, 2).join('·')) + '</small>' : '') + '</span>'; }).join('') + '<small>막대 색 = 그 시기에 두드러지는 기운(길흉 아님) · ' + (NOG ? (SIMPLE ? '글자 위·아래 작은 말 = 그 글자가 나에게 어떤 힘인지 · ' : '글자 위·아래 = 천간·지지의 십신 · ') : '막대 높이 = 흐름 점수 · ') + '막대를 누르면 이 기운을 어떻게 쓰면 좋을지 보여요</small></p>' : ''; };
+    var elLegend = function () { if (domEl()) { var G = LTm().legendFor(metric()), A = G[0].area; return '<p class="tq-elleg">' + G.map(function (g) { return '<span><i style="background:' + elC(g.el) + '"></i><b>' + g.hanja + ' ' + g.name + '</b> ' + esc(g.nature || g.words.join('·')) + (g.nature ? ' <small style="opacity:.7">' + esc(g.words.join('·')) + '</small>' : '') + '</span>'; }).join('') + '<small>' + esc(mName()) + ' 그래프 · 막대 색 = 그 시기에 두드러지는 기운을 ' + esc(A) + ' 쪽 말로 푼 것(길흉 아님) · 막대 높이 = ' + esc(mName()) + ' 점수 · 막대를 누르면 ' + esc(A) + '에서 이 기운을 어떻게 쓰면 좋을지 보여요</small></p>'; } return LTm() ? '<p class="tq-elleg">' + LTm().LEGEND.map(function (g) { return '<span><i style="background:' + elC(g.el) + '"></i><b>' + g.hanja + ' ' + g.name + '</b> ' + esc(g.nature || g.words.slice(0, 2).join('·')) + (g.nature ? ' <small style="opacity:.7">' + esc(g.words.slice(0, 2).join('·')) + '</small>' : '') + '</span>'; }).join('') + '<small>막대 색 = 그 시기에 두드러지는 기운(길흉 아님) · ' + (NOG ? '글자 위·아래 = 천간·지지의 십성 · 맨 아래 = 12운성·12신살과 원국과의 합·충·신살 · ' : '막대 높이 = 흐름 점수 · ') + '막대를 누르면 이 기운을 어떻게 쓰면 좋을지 보여요</small></p>' : ''; };
     // 고른 시기 카드의 오행 테마(만세력 운세 흐름 상세와 같은 공용 계산)
     var themeHtml = function (it, lvl) {
       var T = LTm(), r0 = it && it._ref, dm = domEl(); if (!T || !r0 || (metric() !== 'flow' && !dm)) return '';
@@ -231,7 +242,7 @@
     var sgChip = function (sg) { return sg ? '<i class="tq-sgb" style="background:' + sg.c + ';color:' + sg.t + '">' + sg.n + '</i>' : ''; };
     function metricBar(compact) {
       if (!TG) return '';
-      if (NOG) return compact ? '' : '<div class="tq-metric" role="group" aria-label="그래프 보는 법"><p class="tq-mh"><b>' + (SIMPLE ? '칸 읽는 법' : '어떤 운이 들어오나') + '</b><span>10년·1년·1달 칸 모두 같은 방식이에요</span></p>' + '<details class="tq-fold tq-more"><summary>칸 위 띠 색이 뜻하는 것 <span>' + (SIMPLE ? '나무 초록 · 불 빨강 · 흙 노랑 · 쇠 회색 · 물 파랑' : '木 초록 · 火 빨강 · 土 노랑 · 金 회색 · 水 파랑') + '</span></summary>' + elLegend() + '</details>' + (SIMPLE ? '<p class="tq-sub">칸마다 그 시기에 들어오는 글자 두 개예요. 위 글자(천간)는 겉으로 드러나는 기운, 아래 글자(지지)는 바탕이 되는 기운이고, 글자 색은 오행이에요. 글자 위·아래 작은 말은 그 글자가 나에게 어떤 힘인지(십성)예요. 좋고 나쁨이 아니라 어떤 기운이 오는지만 보여 줘요.</p><details class="tq-fold tq-more"><summary>두 글자 뜻 모아 보기 <span>배움 · 경쟁 · 기회…</span></summary><ul class="tq-tgw">' + Object.keys(TG_W).map(function (k) { return '<li><b>' + TG_W[k] + '</b> ' + esc(TG_L[k]) + tech(k) + '</li>'; }).join('') + '</ul></details>' : '<p class="tq-sub">칸마다 그 시기에 들어오는 천간(위 글자)·지지(아래 글자)와 각 글자의 십신이에요. 글자 색은 오행이에요. 좋고 나쁨이 아니라 어떤 기운이 오는지만 보여 줘요.</p>') + '</div>';
+      if (NOG) return compact ? '' : '<div class="tq-metric" role="group" aria-label="그래프 보는 법"><p class="tq-mh"><b>' + (SIMPLE ? '칸 읽는 법' : '어떤 운이 들어오나') + '</b><span>10년·1년·1달 칸 모두 같은 방식이에요</span></p>' + '<details class="tq-fold tq-more"><summary>칸 위 띠 색이 뜻하는 것 <span>' + (SIMPLE ? '나무 초록 · 불 빨강 · 흙 노랑 · 쇠 회색 · 물 파랑' : '木 초록 · 火 빨강 · 土 노랑 · 金 회색 · 水 파랑') + '</span></summary>' + elLegend() + '</details>' + (SIMPLE ? '<p class="tq-sub">칸마다 그 시기에 들어오는 글자 두 개예요. 위 글자(천간)는 겉으로 드러나는 기운, 아래 글자(지지)는 바탕이 되는 기운이고, 글자 색은 오행이에요. 글자 위·아래 말은 그 글자가 나에게 어떤 힘인지(십성), 맨 아래 줄은 그 시기 글자가 내 원국과 만나는 합·충과 신살이에요. 좋고 나쁨이 아니라 어떤 기운이 오는지만 보여 줘요.</p><details class="tq-fold tq-more"><summary>두 글자 뜻 모아 보기 <span>배움 · 경쟁 · 기회…</span></summary><ul class="tq-tgw">' + Object.keys(TG_W).map(function (k) { return '<li><b>' + TG_W[k] + '</b> ' + esc(TG_L[k]) + tech(k) + '</li>'; }).join('') + '</ul></details>' : '<p class="tq-sub">칸마다 그 시기에 들어오는 천간(위 글자)·지지(아래 글자)와 각 글자의 십신, 맨 아래는 12운성·12신살과 원국과의 합·충·신살이에요. 글자 색은 오행이에요. 좋고 나쁨이 아니라 어떤 기운이 오는지만 보여 줘요.</p>') + '</div>';
       if (compact) return '<div class="tq-metric compact" role="group" aria-label="그래프 지표"><div class="tq-mchips">' + TG.METRICS.map(function (x) { return '<button type="button" class="tq-mchip' + (metric() === x[0] ? ' on' : '') + '" data-metric="' + x[0] + '" aria-pressed="' + (metric() === x[0]) + '">' + esc(x[1]) + '</button>'; }).join('') + '</div></div>';
       var m = metric(), btn = function (x, suf) { return '<button type="button" class="tq-mchip' + (m === x[0] ? ' on' : '') + '" data-metric="' + x[0] + '" aria-pressed="' + (m === x[0]) + '">' + esc(x[1]) + (suf || '') + '</button>'; };
       var note = TG.NOTE[m] || TG.NOTE.sub;
