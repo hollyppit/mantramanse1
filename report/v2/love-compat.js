@@ -64,6 +64,14 @@
     return Object.assign({}, rep, { chapters: list });
   }
 
+  // 궁합 단독 화면(report/compat/compat-app.js): 인연운 장 없이 [data-lc-root] 하나에 붙인다
+  function mount(o) {
+    o = o || {}; S.me = meOf(o.ch); S.name = String(o.name || '').trim().replace(/님$/, '').slice(0, 12); S.gender = S.me.gender || 'M'; S.standalone = true; S.chapter = null;
+    if (!S.list.length) S.list = loadList();
+    watch(); return loadStatus(true);
+  }
+  function refresh() { S.statusP = null; S.tres = null; return loadStatus(true); }
+
   // ───────── 서버 ─────────
   function headers() { var h = { 'content-type': 'application/json' }; try { if (R.Paywall && R.Paywall.headers) Object.assign(h, R.Paywall.headers()); } catch (e) { } return h; }
   function post(body) {
@@ -113,8 +121,10 @@
     if (!q) return '<p class="lc-q" data-lc-quota>남은 횟수를 확인하는 중…</p>';
     if (q.unlimited) return '<p class="lc-q" data-lc-quota>관리자 보기 — 횟수 제한 없이 볼 수 있어요.</p>';
     // 2026-12-06 기본 3회(평생) + 궁합 이용권(1장 10회, 12개월). 남은 횟수가 없으면 이용권 사기 상자
-    var base = q.base || 3, ps = q.passes || 0;
-    return '<p class="lc-q' + (q.left <= 0 ? ' lc-q0' : '') + '" data-lc-quota>남은 궁합 보기 <b>' + q.left + '</b>회 <span>· 기본 ' + base + '회' + (ps ? ' + 이용권 ' + ps + '장(' + (q.passSize || 10) * ps + '회)' : '') + '</span>' + (q.left > 0 ? ' <button type="button" class="lc-qbuy" data-lc="pass">+10회 이용권</button>' : '') + '</p>';
+    // 2026-12-08 궁합 단독 상품(cpm): 인연운 없이 궁합 상품으로만 열면 기본 횟수 없이 상품 횟수(q.cpm 개 × q.cpmSize)
+    var base = q.base == null ? 3 : q.base, ps = q.passes || 0, cm = q.cpm || 0, parts = [];
+    if (base) parts.push('기본 ' + base + '회'); if (cm) parts.push('궁합 ' + (q.cpmSize || 10) * cm + '회'); if (ps) parts.push('이용권 ' + ps + '장(' + (q.passSize || 10) * ps + '회)');
+    return '<p class="lc-q' + (q.left <= 0 ? ' lc-q0' : '') + '" data-lc-quota>남은 궁합 보기 <b>' + q.left + '</b>회 <span>· ' + parts.join(' + ') + '</span>' + (q.left > 0 ? ' <button type="button" class="lc-qbuy" data-lc="pass">+10회 이용권</button>' : '') + '</p>';
   }
   function passInfo() { try { var d = R.Paywall && R.Paywall.info(); return d && (d.passes || [])[0] || null; } catch (e) { return null; } }
   function passBox() {
@@ -126,11 +136,54 @@
   function buyPass(btn) {
     var P = R.Paywall, d = P && P.info();
     if (!P || !d) { S.passMsg = '결제 정보를 불러오는 중이에요. 잠시 후 다시 눌러 주세요.'; paint(); return; }
-    if (!d.member) { S.passMsg = '이용권은 회원만 살 수 있어요. 로그인 창을 열게요.'; paint(); try { if (S.chapter) P.show(S.chapter, { worldName: '인연운 심화' }); } catch (e) { } return; }
+    if (!d.member) { S.passMsg = '이용권은 회원만 살 수 있어요. 로그인 창을 열게요.'; paint(); try { if (S.chapter) P.show(S.chapter, { worldName: '인연운 심화' }); else showCpm(); } catch (e) { } return; }
     var p = passInfo(); if (!p) { S.passMsg = '지금은 이용권을 판매하지 않아요.'; paint(); return; }
     S.passBusy = true; S.passMsg = ''; paint();
     var r = P.buy(p.id, null, btn);
     Promise.resolve(r).then(function () { S.passBusy = false; return loadStatus(true); }, function () { S.passBusy = false; paint(); });
+  }
+  // ───────── 궁합 단독 상품(2026-12-08, report/compat/) ─────────
+  //   인연운 심화 없이 '궁합'만 산다: 처음 살 때 N회(관리자 설정) + 더 필요하면 10회 이용권. 두 사람·여러 명, 연인·직장·친구·가족.
+  //   아직 못 여는 사람은 상대 한 명으로 점수·등급만 한 번 무료로 본다(서버 a:'teaser', 본문은 내려오지 않음).
+  var won = function (n) { return (+n || 0).toLocaleString('ko-KR') + '원'; };
+  function cpmProd() { return S.status && S.status.compat && S.status.compat.product || null; }
+  function showCpm() {
+    var P = R.Paywall; if (!P) return;
+    try { P.show({ id: 'cpm_main', title: '궁합', readingLocked: { world: 'cpm' } }, { worldName: '궁합', who: S.name || '내 사주' }); } catch (e) { }
+    track('compat_buy_open');
+  }
+  function offerHtml() {
+    var p = cpmProd(), r = S.locked, pass = passInfo();
+    if (r === 'unavailable') return '<div class="lc-lock"><p>' + ERR['commerce-unavailable'] + '</p></div>';
+    if (!p) return '<div class="lc-lock"><p><b>지금은 궁합 상품을 판매하지 않아요.</b></p><p class="lc-muted">인연운 심화를 보유하면 그 안에서 궁합을 볼 수 있어요.</p></div>';
+    return '<div class="lc-lock lc-offer"><p class="lc-offer-k">궁합 · ' + esc(S.name || '내 사주') + ' 사주로 12개월</p><p class="lc-offer-p"><b>' + won(p.price) + '</b><span>궁합 보기 ' + p.uses + '회 포함</span></p>' +
+      '<ul class="lc-offer-l"><li>두 사람 궁합, 또는 3~6명을 한 번에 보는 여러 명 궁합</li><li>연인·부부 / 직장·동업 / 친구 / 가족, 관계마다 다르게</li><li>점수·서로에게 주는 것·갈등 이유·간지 관계·숨은 인연(암합)까지</li><li>' + p.uses + '회를 다 쓰면 10회 이용권' + (pass && pass.price ? '(' + won(pass.price) + ')' : '') + '으로 더 볼 수 있어요</li></ul>' +
+      (R.Paywall ? '<button type="button" class="btn lc-btn lc-primary lc-offer-go" data-lc="buycpm">' + (r === 'login' ? '로그인하고 궁합 열기' : '궁합 열기 · ' + won(p.price)) + '</button>' : '') +
+      '<p class="lc-muted">결제 후 7일 이내·한 번도 안 봤으면 전액 환불. <a href="/report/legal/products.html" target="_blank" rel="noopener">상품 안내</a> · <a href="/report/legal/refund.html" target="_blank" rel="noopener">환불정책</a></p></div>';
+  }
+  function teaserHtml() {
+    var res = S.tres, Rr = res.views[S.rel] || res.views.lover, a = Rr.names.a, b = Rr.names.b, sc = Rr.score, gi = gradeIdx(sc);
+    var relSeg = '<div class="lc-seg" role="group" aria-label="관계">' + Object.keys(REL).map(function (k) { return '<button type="button" data-lc-rel="' + k + '" aria-pressed="' + (S.rel === k) + '">' + REL[k] + '</button>'; }).join('') + '</div>';
+    return '<div class="lc-hero tone-' + esc(Rr.grade.tone) + '"><div class="lc-names"><div>' + avaHtml(res.gz.a, S.me && S.me.gender, a) + '<span>' + esc(a) + '</span><b>' + esc(res.gz.a) + '</b></div><i aria-hidden="true">♡</i><div>' + avaHtml(res.gz.b, S.resInp && S.resInp.gender, b) + '<span>' + esc(b) + '</span><b>' + esc(res.gz.b) + '</b></div></div>' +
+      '<div class="lc-ring" style="--p:' + sc + '"><div><b>' + sc + '</b><span>점</span></div></div><div class="lc-grade"><span class="lc-gb">' + esc(Rr.grade.name) + '</span><span class="lc-muted">' + esc(Rr.relLabel) + ' 기준</span></div><div class="lc-acts">' + relSeg + '</div></div>' +
+      '<div class="lc-card"><h3>한눈에 정리</h3><p class="lc-lead">' + esc((SUMMARY[Rr.rel] || SUMMARY.lover)[gi]) + '</p><p class="lc-muted">왜 이런 점수가 나왔는지(서로에게 주는 것·갈등이 생기는 이유·간지 관계·숨은 인연)는 궁합을 열면 볼 수 있어요.</p></div>';
+  }
+  function standaloneLocked() {
+    if (S.tres && !S.editing) return teaserHtml() + offerHtml();
+    var t = S.status && S.status.compat ? S.status.compat.teaser : 0;
+    return offerHtml() + (t > 0 && cpmProd() ? '<div class="lc-card lc-try"><h3>먼저 점수만 무료로 보기</h3><p class="lc-sub">한 번만 · 상대 생년월일을 넣으면 두 사람의 궁합 점수와 등급을 보여 드려요</p>' + formHtml() + '</div>' : '');
+  }
+  function teaserSubmit() {
+    if (S.busy) return;
+    var i = S.inp;
+    if (!validDate(i)) { S.err = BAD_DATE; paint(); return; }
+    S.err = ''; S.busy = true; paint();
+    post({ a: 'teaser', partner: i, partnerName: i.name }).then(function (d) {
+      S.busy = false;
+      if (d && d.ok && d.result) { S.tres = d.result; S.resInp = Object.assign({}, i); S.rel = REL[i.rel] ? i.rel : 'lover'; S.editing = false; if (S.status && S.status.compat) S.status.compat.teaser = 0; track('compat_teaser_view'); }
+      else { S.err = (d && d.message) || '궁합을 보지 못했어요. 잠시 후 다시 시도해 주세요.'; if (d && d.error === 'teaser-used' && S.status && S.status.compat) S.status.compat.teaser = 0; }
+      paint(); scrollTop();
+    }).catch(function () { S.busy = false; S.err = '연결이 불안정해요. 잠시 후 다시 시도해 주세요.'; paint(); });
   }
   function lockHtml() {
     var r = S.locked;
@@ -154,7 +207,7 @@
       '<div class="lc-row"><label class="lc-f"><span>출생지</span><select data-f="city">' + CITIES.map(function (c) { return '<option value="' + c[0] + '"' + (c[0] === i.city ? ' selected' : '') + '>' + c[0] + '</option>'; }).join('') + '</select></label></div>' +
       '<p class="lc-note">시간 계산 기준(진태양시·자시 등)은 내 사주와 같은 설정을 씁니다. 시간을 모르면 시주 없이 비교합니다. 상대 정보는 이 기기에만 저장돼요.</p>' +
       (GS.adding ? '<div class="lc-go"><button type="submit" class="btn lc-btn lc-primary">목록에 추가</button><button type="button" class="btn lc-btn" data-lc="gcancel">취소</button><span class="lc-muted">추가만 하고 횟수는 쓰지 않아요</span></div></form>' :
-      '<div class="lc-go"><button type="submit" class="btn lc-btn lc-primary"' + (S.busy || out ? ' disabled' : '') + '>' + (S.busy ? '두 사주를 맞대어 보는 중…' : '궁합 보기') + '</button>' + (S.err || out ? '<span class="lc-err" role="alert">' + esc(S.err || ERR['quota-out']) + '</span>' : '') + '</div>' + (out ? passBox() : '') + '</form>');
+      '<div class="lc-go"><button type="submit" class="btn lc-btn lc-primary"' + (S.busy || out ? ' disabled' : '') + '>' + (S.busy ? '두 사주를 맞대어 보는 중…' : S.locked && S.standalone ? '무료로 점수 보기' : '궁합 보기') + '</button>' + (S.err || out ? '<span class="lc-err" role="alert">' + esc(S.err || ERR['quota-out']) + '</span>' : '') + '</div>' + (out ? passBox() : '') + '</form>');
   }
   function readForm(form) {
     var i = S.inp || (S.inp = defaults()), g = function (k) { return form.querySelector('[data-f="' + k + '"]'); };
@@ -249,6 +302,7 @@
   }
   function submit() {
     if (GS.adding) { addToGroup(); return; }
+    if (S.locked && S.standalone) { teaserSubmit(); return; }
     if (S.busy) return;
     var i = S.inp;
     if (!validDate(i)) { S.err = BAD_DATE; paint(); return; }
@@ -431,11 +485,11 @@
   // ───────── 그리기 ─────────
   function rootHtml() {
     if (!S.me) return '<p class="lc-muted">사주 정보를 불러오는 중…</p>';
-    if (S.locked) return lockHtml();
+    if (S.locked) return S.standalone ? standaloneLocked() : lockHtml();
     if (groupOn() && S.mode === 'group' && !GS.adding) return modeSeg() + groupHtml();
     if (GS.adding) return '<div class="lc-intro"><p><b>여러 명 궁합에 넣을 사람</b>을 입력해 주세요. 저장만 하고 횟수는 쓰지 않아요.</p></div>' + formHtml();
     if (S.res && !S.editing) return modeSeg() + ncPair() + resultHtml();
-    return modeSeg() + '<div class="lc-intro"><p>상대의 생년월일을 넣으면 <b>점수·한눈에 정리·서로에게 주는 것·간지 관계·숨은 인연(암합)</b>까지 바로 보여 드려요. 인연운 심화를 보유한 동안 상대를 바꿔 가며 볼 수 있어요.</p>' + quotaLine() + '</div>' + formHtml() + (S.res ? '<p><button type="button" class="btn lc-btn" data-lc="back">지난 결과 다시 보기</button></p>' : '');
+    return modeSeg() + '<div class="lc-intro"><p>상대의 생년월일을 넣으면 <b>점수·한눈에 정리·서로에게 주는 것·간지 관계·숨은 인연(암합)</b>까지 바로 보여 드려요. ' + (S.standalone ? '궁합을 보유한 동안(12개월)' : '인연운 심화를 보유한 동안') + ' 상대를 바꿔 가며 볼 수 있어요.</p>' + quotaLine() + '</div>' + formHtml() + (S.res ? '<p><button type="button" class="btn lc-btn" data-lc="back">지난 결과 다시 보기</button></p>' : '');
   }
   function paint() {
     if (!root.document) return;
@@ -489,6 +543,7 @@
     else if (a === 'back') { S.editing = false; paint(); scrollTop(); }
     else if (a === 'pass') { buyPass(t); }
     else if (a === 'buy' && R.Paywall && S.chapter) { try { R.Paywall.show(S.chapter, { worldName: '인연운 심화' }); } catch (err) { } }
+    else if (a === 'buycpm') showCpm();
   }
   function style() {
     var d = root.document; if (!d || d.getElementById('lc-style')) return;
@@ -504,6 +559,7 @@
       '.lc-lock{padding:16px;border:1px solid var(--line,rgba(205,178,122,.2));border-radius:14px;background:rgba(255,255,255,.03)}' +
       '.lc-hero{text-align:center;padding:18px 12px;border:1px solid var(--line,rgba(205,178,122,.2));border-radius:16px;background:rgba(255,255,255,.03)}.lc-names{display:flex;justify-content:center;align-items:center;gap:22px}.lc-names div{display:flex;flex-direction:column}.lc-names span{font-size:.8rem;color:var(--ink3,#8A8678)}.lc-names b{font-family:var(--f-serif,serif);font-size:1.5rem}.lc-names i{color:var(--red,#D9694F);font-style:normal}' +
       '.lc-ava{display:block;box-sizing:border-box;width:clamp(88px,26vw,118px);height:clamp(88px,26vw,118px);flex:none;margin:0 auto 8px;padding:3px;border-radius:18%;background:conic-gradient(from 210deg,#cdb27a,#f3e3b8,#8a6f3d,#cdb27a);box-shadow:0 0 24px rgba(205,178,122,.22);opacity:.25;transition:opacity .5s}.lc-ava.on{opacity:1}.lc-ava img{display:block;width:100%;height:100%;border-radius:15%;object-fit:cover;object-position:50% 18%;background:#0b0e17;border:2px solid #0b0e17}.lc-ava img:not([src]){visibility:hidden}' +
+      '.lc-offer{border-color:rgba(213,185,127,.45)}.lc-offer-k{font-size:.82rem;letter-spacing:.04em;color:var(--gold,#D5B97F)}.lc-offer-p{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.lc-offer-p b{font-size:1.6rem}.lc-offer-p span{color:var(--ink2,#BDB8AB)}.lc-offer-l{margin:8px 0 12px;padding-left:1.1em;font-size:.92rem}.lc-offer-l li{margin:3px 0}.lc-offer-go{width:100%;margin:4px 0 6px}.lc-offer a{color:inherit}.lc-try{margin-top:16px}' +
       '.lc-ring{--p:0;width:118px;height:118px;margin:14px auto;border-radius:50%;background:conic-gradient(var(--gold,#D5B97F) calc(var(--p)*1%),rgba(255,255,255,.1) 0);display:grid;place-items:center}.lc-ring>div{width:92px;height:92px;border-radius:50%;background:var(--bg2,#0D1120);display:flex;align-items:baseline;justify-content:center;padding-top:26px;box-sizing:border-box;gap:2px}.lc-ring b{font-size:2rem}.lc-ring span{font-size:.8rem;color:var(--ink3,#8A8678)}' +
       '.lc-grade{display:flex;justify-content:center;gap:8px;align-items:center}.lc-gb{background:var(--gold,#D5B97F);color:#1a1408;font-weight:700;border-radius:99px;padding:4px 14px}.tone-bad .lc-gb,.tone-warn .lc-gb{background:var(--red,#D9694F);color:#fff}.lc-acts{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:12px}' +
       '.lc-card{margin-top:14px;padding:16px;border:1px solid var(--line2,rgba(236,231,219,.1));border-radius:14px;background:rgba(255,255,255,.03)}.lc-card h3{margin:0 0 2px;font-size:1.05rem}.lc-card h4{margin:14px 0 6px;font-size:.95rem}.lc-sub{font-size:.8rem;color:var(--ink3,#8A8678)}.lc-lead{font-weight:600}.lc-card ul{margin:6px 0;padding-left:1.1em}.lc-card li{margin:4px 0}' +
@@ -515,6 +571,6 @@
     d.head.appendChild(s);
   }
 
-  R.LoveCompat = { VERSION: VERSION, ID: ID, TITLE: TITLE, TOPIC: TOPIC, API: API, add: add, chapter: chapter, meOf: meOf, fillAva: fillAva, resultHtml: function (res, rel, partnerInp) { var keep = { res: S.res, rel: S.rel, resInp: S.resInp }; S.res = res; S.rel = rel || 'lover'; S.resInp = partnerInp || null; try { return resultHtml(); } finally { S.res = keep.res; S.rel = keep.rel; S.resInp = keep.resInp; } }, _state: S };
+  R.LoveCompat = { VERSION: VERSION, ID: ID, TITLE: TITLE, TOPIC: TOPIC, API: API, add: add, chapter: chapter, meOf: meOf, fillAva: fillAva, mount: mount, refresh: refresh, resultHtml: function (res, rel, partnerInp) { var keep = { res: S.res, rel: S.rel, resInp: S.resInp }; S.res = res; S.rel = rel || 'lover'; S.resInp = partnerInp || null; try { return resultHtml(); } finally { S.res = keep.res; S.rel = keep.rel; S.resInp = keep.resInp; } }, _state: S };
   if (typeof module !== 'undefined' && module.exports) module.exports = R.LoveCompat;
 })(typeof window !== 'undefined' ? window : globalThis);

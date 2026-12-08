@@ -52,10 +52,12 @@ export async function onRequestPost(ctx) {
   }
   const forSale = [];
   const passes = [];   // 궁합 보기 이용권(2026-12-06): 구매 창 목록에는 넣지 않고 궁합 장이 따로 판다
+  const compat = [];   // 궁합 단독 상품(2026-12-08): 타임라인 궁합 카드·궁합 화면이 따로 판다
   const annual = [];   // 연도 상품(신년운세): 무빙툰 세계 구매 창에는 넣지 않고 따로 알린다(상품 안내 페이지·신년운세 화면용)
   for (const p of products) {
     if (!p.active || !(p.price > 0)) continue;
     if (p.kind === 'pass') { passes.push({ id: p.id, name: p.name, kind: p.kind, price: p.price }); continue; }
+    if (p.kind === 'compat') { compat.push({ id: p.id, name: p.name, kind: p.kind, price: p.price, uses: p.uses || 10, owned: !!(owned && owned.includes(p.worlds[0])) }); continue; }
     if (p.kind === 'annual') { annual.push({ id: p.id, name: p.name, kind: p.kind, year: p.year || null, price: p.price, owned: !!(owned && owned.includes(p.worlds[0])) }); continue; }
     const ws = await productWorlds(env, p);
     if (!ws.length || ws.every(w => !worlds[w] || !worlds[w].paid)) continue;   // 잠긴 세계가 없는 상품은 팔지 않는다
@@ -71,6 +73,6 @@ export async function onRequestPost(ctx) {
     keys: { supabaseUrl: env.SUPABASE_URL || '', supabaseAnonKey: env.SUPABASE_ANON_KEY || '', provider: payProvider(env), tossClientKey: payProvider(env) === 'toss' ? env.TOSS_CLIENT_KEY : '', portone: payProvider(env) === 'portone' ? portoneKeys(env, testPay) : null },
     member: member ? { id: member.id, email: member.email, provider: member.provider } : null,
     sajuKey: key, worlds, products: forSale, coupon: { minPrice: cpSet.minPrice },   // 구매 창 쿠폰 칸: 이 가격 이상 상품에만(2026-12-08)
-    annual, passes, admin: admin ? { viewAsFree } : null, authUnavailable: !!mc.unavailable,
+    annual, passes, compat, admin: admin ? { viewAsFree } : null, authUnavailable: !!mc.unavailable,
   });
 }

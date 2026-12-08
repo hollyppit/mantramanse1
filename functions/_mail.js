@@ -8,7 +8,7 @@ const BIZ = {
   address: '전북특별자치도 전주시 덕진구 만성중앙로 53-44, 3층 A-2호(만성동)', phone: '070-4519-6416', email: 'critical5114@naver.com',
 };
 const SITE = 'https://mantrafortune.com';
-const WORLD = { w1: '종합풀이', w2: '재물운 심화', w7: '커리어운 심화', w3: '인연운 심화' };
+const WORLD = { w1: '종합풀이', w2: '재물운 심화', w7: '커리어운 심화', w3: '인연운 심화', cpm: '궁합' };
 export const mailReady = env => !!(env && env.RESEND_API_KEY);
 // 결제사가 준 영수증(카드 매출전표) 주소: https 만 쓴다
 export const safeHttps = u => { try { const x = new URL(String(u || '')); return x.protocol === 'https:' ? x.href : null; } catch { return null; } };

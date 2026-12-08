@@ -61,6 +61,7 @@
       <tr><th>이용 기간</th><td>결제일로부터 12개월(기간 안에는 횟수 제한 없이 다시 보기)</td></tr>
       <tr><th>이용 범위</th><td>구매할 때 보고 있던 <b>사주 1개</b>에 한해 열림. 다른 사람의 사주는 따로 구매</td></tr>
       <tr><th>궁합 보기 이용권</th><td>궁합 보기 10회(1,900원). <b>회원 계정</b>에 붙으며 사주와 상관없이 씀. 기본 3회(무료)를 먼저 쓰고 이용권은 산 순서대로 차감. 결제일로부터 12개월 안에 쓰고, 기간이 지나면 남은 횟수는 사라짐. 결과를 받았을 때만 1회 차감</td></tr>
+      <tr><th>궁합</th><td>궁합 단독 상품. 구매할 때 보고 있던 <b>사주 1개</b>에 붙고 결제일로부터 12개월. 상품에 정해진 횟수(상품 목록에 표시)를 먼저 쓰고, 다 쓰면 궁합 보기 이용권으로 더 이용. 결과를 받았을 때만 1회 차감</td></tr>
       <tr><th>결제 방식</th><td>한 번 결제(정기 결제·자동 갱신 없음)</td></tr>
       <tr><th>결제 수단</th><td>카드·간편결제(카카오페이 등), 신용·체크카드, 실시간 계좌이체</td></tr>
       <tr><th>성격</th><td>전통 명리학에 바탕을 둔 참고용 콘텐츠이며 미래를 단정하지 않습니다. 상담·예약 서비스는 제공하지 않습니다.</td></tr>
@@ -93,7 +94,7 @@
   var box = document.getElementById('products');
   function render(list) {
     if (!list.length) { box.innerHTML = '<p class="muted">지금은 판매 중인 상품이 없습니다. 무빙툰의 모든 장을 무료로 볼 수 있습니다.</p>'; return; }
-    var ORDER = ['bundle', 'w1', 'w2', 'w7', 'w3'], rank = function (p) { var i = ORDER.indexOf(p.id); return i < 0 ? 99 : i; };
+    var ORDER = ['bundle', 'w1', 'w2', 'w7', 'w3', 'cpm'], rank = function (p) { var i = ORDER.indexOf(p.id); return i < 0 ? 99 : i; };
     var sorted = list.slice().sort(function (a, b) { return rank(a) - rank(b); });   // 묶음 → 종합 → 재물 → 커리어 → 인연(무빙툰 세계 순서)
     // 묶음 비교(표시 전용, /report/v2/bundle-saving.js): 포함 주제를 같은 조건으로 따로 살 수 있을 때만 개별 가격 합계·절약액을 보인다
     var BS = window.BundleSaving, sv = BS ? BS.bundleSaving(list) : null;
@@ -103,15 +104,17 @@
         ? '<p>판매 중인 유료 주제 ' + p.worlds.length + '개(' + esc(names.join(' · ')) + ')를 한 번에 엽니다. 구매 시점에 판매 중인 주제만 포함되며, 이후 새로 추가되는 주제는 포함되지 않습니다.</p>' +
           (sv && sv.bundleId === p.id ? '<ul class="inc">' + sv.items.map(function (x) { return '<li><span>' + esc(x.name) + '</span><span>' + won(x.price) + '</span></li>'; }).join('') + '</ul>' +
             '<ul class="inc cmp"><li><span>개별 가격 합계</span><span>' + won(sv.sum) + '</span></li><li><span>전체 패키지</span><span>' + won(sv.price) + '</span></li><li><b>' + esc(sv.text) + '</b></li></ul>' : '')
+        : p.kind === 'compat'
+        ? '<p>내 사주와 다른 사람의 사주를 맞대어 보는 <b>궁합</b>입니다. 두 사람 궁합 또는 3~6명을 한 번에 보는 여러 명 궁합을, 연인·부부 / 직장·동업 / 친구 / 가족 관계별로 봅니다. 구매할 때 보고 있던 <b>사주 1개</b>에 붙고, 결제일로부터 12개월 동안 <b>' + (+p.uses || 10) + '회</b>를 이용할 수 있습니다. 횟수를 다 쓰면 궁합 보기 10회 이용권으로 더 볼 수 있습니다. 구매 전에는 상대 한 명으로 점수·등급만 한 번 무료로 볼 수 있습니다.</p>'
         : p.kind === 'pass'
         ? '<p>인연운 심화의 궁합 보기(두 사람·여러 명)를 <b>10회</b> 더 이용합니다. 기본 3회는 무료이며, 이용권은 기본 횟수를 다 쓴 뒤 먼저 산 순서대로 쓰입니다. 사주가 아니라 <b>회원 계정</b>에 붙고, 여러 장을 사면 횟수가 더해지며, 결제일로부터 12개월 동안 쓸 수 있습니다. 궁합 보기는 인연운 심화를 볼 수 있어야 이용할 수 있습니다.</p>'
         : '<p>' + esc((DESC[p.worlds[0]] || ['', ''])[1]) + '</p>';
-      return '<div class="prod' + (p.kind === 'bundle' ? ' best' : '') + '"><h3><span>' + esc(p.name) + (p.kind === 'bundle' ? '<span class="tag">묶음</span>' : p.kind === 'pass' ? '<span class="tag">이용권</span>' : '') + '</span><span class="price">' + won(p.price) + '</span></h3>' + body + '</div>';
+      return '<div class="prod' + (p.kind === 'bundle' ? ' best' : '') + '"><h3><span>' + esc(p.name) + (p.kind === 'bundle' ? '<span class="tag">묶음</span>' : p.kind === 'pass' ? '<span class="tag">이용권</span>' : p.kind === 'compat' ? '<span class="tag">' + (+p.uses || 10) + '회 포함</span>' : '') + '</span><span class="price">' + won(p.price) + '</span></h3>' + body + '</div>';
     }).join('');
   }
   fetch('/api/commerce/access', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"sd":null}' })
     .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (d) { render((d && Array.isArray(d.products) ? d.products : []).concat(d && Array.isArray(d.annual) ? d.annual.map(function (p) { return Object.assign({ worlds: [p.id] }, p); }) : []).concat(d && Array.isArray(d.passes) ? d.passes.map(function (p) { return Object.assign({ worlds: [p.id] }, p); }) : [])); })
+    .then(function (d) { render((d && Array.isArray(d.products) ? d.products : []).concat(d && Array.isArray(d.annual) ? d.annual.map(function (p) { return Object.assign({ worlds: [p.id] }, p); }) : []).concat(d && Array.isArray(d.compat) ? d.compat.map(function (p) { return Object.assign({ worlds: ['cpm'] }, p); }) : []).concat(d && Array.isArray(d.passes) ? d.passes.map(function (p) { return Object.assign({ worlds: [p.id] }, p); }) : [])); })
     .catch(function () { box.innerHTML = '<p class="muted">상품 정보를 불러오지 못했습니다. 잠시 후 다시 열어 주세요.</p>'; });
 })();
 </script>

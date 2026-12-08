@@ -32,7 +32,19 @@ export const DEFAULT_PRODUCTS = [
   // 궁합 보기 이용권(2026-12-06): 인연운 심화 '그 사람과 나의 궁합' 기본 3회를 넘을 때 1장에 10회. 크레딧 충전이 아닌 회차 이용권 — 사주와 상관없이 회원에게,
   //   여러 번 살 수 있고(이미 보유 검사 없음) 받은 날부터 12개월 안에 쓴다. 횟수 쓰기 시작하면 '사용함'(환불 기준)
   { id: 'cp10', name: '궁합 보기 10회 이용권', kind: 'pass', worlds: ['cp10'], price: 1900, active: true, order: 20 },
+  // 궁합 단독 상품(2026-12-08): 인연운 심화를 사지 않아도 '나 + 다른 사람' 궁합(두 사람·여러 명, 연인·직장·친구·가족)을 본다.
+  //   이 사주(내 사주 열쇠)에 붙고 12개월. 처음 살 때 uses 회(관리자가 정함)가 들어 있고, 더 보려면 위 10회 이용권(cp10)을 산다.
+  //   가격 0 이면 판매 안 함(관리자 '상품과 가격'에서 가격을 넣으면 타임라인 주제 목록에 궁합 카드가 나온다). 전체 열기 묶음에는 들어가지 않는다.
+  { id: 'cpm', name: '궁합', kind: 'compat', worlds: ['cpm'], price: 0, uses: 10, active: true, order: 5 },
 ];
+export const COMPAT_WORLD = 'cpm';
+export const COMPAT_USES_MAX = 100;
+// 이 회원·이 사주의 유효한(회수 안 됨·12개월 안) 궁합 상품 주문번호, 산 순서대로
+export async function compatList(env, userId, key, now = Date.now()) {
+  if (!userId || !key || !supabaseReady(env)) return [];
+  const rows = await sbRest(env, `commerce_entitlements?select=order_id,granted_at&user_id=eq.${encodeURIComponent(userId)}&saju_key=eq.${encodeURIComponent(key)}&world=eq.${COMPAT_WORLD}&revoked_at=is.null&granted_at=gt.${encodeURIComponent(accessSince(now))}&order=granted_at.asc`);
+  return [...new Set((rows || []).map(r => r.order_id).filter(Boolean))];
+}
 export const PASS_KEY = 'compat-pass';   // 이용권 구매 권한의 saju_key 자리(사주와 무관)
 export const PASS_WORLD = 'cp10';
 export const isPassProduct = p => !!p && p.kind === 'pass';
@@ -163,6 +175,7 @@ export function cleanProducts(list) {
     if (Number.isInteger(+p.price) && +p.price >= 0 && +p.price <= MAX_PRICE) b.price = +p.price;
     if (typeof p.active === 'boolean') b.active = p.active;
     if (Number.isFinite(+p.order)) b.order = Math.max(0, Math.min(99, Math.round(+p.order)));
+    if (b.kind === 'compat' && Number.isInteger(+p.uses) && +p.uses >= 1 && +p.uses <= COMPAT_USES_MAX) b.uses = +p.uses;   // 궁합 상품: 처음 살 때 들어 있는 횟수
   }
   return Object.values(by).sort((a, b) => a.order - b.order);
 }
@@ -173,7 +186,7 @@ export async function loadProducts(env) {
 }
 // 구매 시점에 이 상품이 여는 세계: 세계 상품은 자기 세계, 묶음은 지금 켜져 있고 유료인 세계 전부
 export async function productWorlds(env, product) {
-  if (product.kind === 'world' || product.kind === 'annual' || product.kind === 'pass') return product.worlds.slice();
+  if (product.kind === 'world' || product.kind === 'annual' || product.kind === 'pass' || product.kind === 'compat') return product.worlds.slice();
   const access = await worldAccess(env);
   return Object.keys(access).filter(id => access[id].enabled && access[id].paid).sort();
 }

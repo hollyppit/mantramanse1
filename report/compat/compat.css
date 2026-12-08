@@ -1,0 +1,27 @@
+/* 궁합 단독 화면(2026-12-08). 결과·입력 모양은 report/v2/love-compat.js 가 넣는 스타일(lc-*)을 그대로 쓰고, 여기는 바탕·머리줄만 */
+:root{
+  --bg:#0B0C0E; --bg2:#0D1120; --ink:#EDE8DC; --ink2:#BDB8AB; --ink3:#8A8678; --gold:#D5B97F; --red:#D9694F; --wood:#5E9E78;
+  --line:rgba(205,178,122,.2); --line2:rgba(236,231,219,.1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans KR',system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{min-height:100vh;background:radial-gradient(120% 60% at 50% 0%,rgba(184,52,42,.16),transparent 60%),var(--bg)}
+a{color:var(--gold)}
+.cp-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(16px,env(safe-area-inset-left));background:rgba(11,12,14,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line2)}
+.cp-back{color:var(--ink2);text-decoration:none;font-size:.92rem;min-height:44px;display:flex;align-items:center}
+.cp-brand{display:flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;font-family:'Noto Serif KR',serif;letter-spacing:.08em}
+.cp-brand img{width:28px;height:28px;border-radius:6px}
+.cp-main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+.cp-head{text-align:center;padding:18px 0 14px}
+.cp-k{margin:0;font-size:.78rem;letter-spacing:.32em;color:var(--gold)}
+.cp-head h1{margin:6px 0 4px;font-family:'Noto Serif KR',serif;font-size:2.1rem;letter-spacing:.12em}
+.cp-sub{margin:0;color:var(--ink2);line-height:1.6}
+.cp-who{margin:10px 0 0;color:var(--ink3);font-size:.88rem;min-height:1.4em}
+.cp-root{padding:4px 0}
+.cp-empty{text-align:center;padding:32px 12px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.03)}
+.btn{font:inherit;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:10px 16px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover{border-color:var(--gold)}
+.btn.lc-primary{background:#9b3b2a;border-color:#c8463b;color:#fff}
+.btn[disabled]{opacity:.55;cursor:default}
+.cp-foot{text-align:center;padding:24px 16px 40px;font-size:.8rem;color:var(--ink3)}
+.cp-foot a{color:var(--ink3)}

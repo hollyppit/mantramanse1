@@ -11,7 +11,7 @@
   var esc = H.esc, $ = H.$, $$ = H.$$, P = H.profile;
   var SB_SDK = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
   var LN = { kakao: '카카오', google: '구글', naver: '네이버' };
-  var WORLD = { w1: '종합풀이', w2: '재물운 심화', w7: '커리어운 심화', w3: '인연운 심화' };
+  var WORLD = { w1: '종합풀이', w2: '재물운 심화', w7: '커리어운 심화', w3: '인연운 심화', cpm: '궁합' };
   var ST = { paid: '결제 완료', canceled: '환불 완료', partial_canceled: '부분 환불', pending: '결제 확인 중' };
   var CAT = { payment: '결제', refund: '환불', content: '풀이·콘텐츠', account: '계정·로그인', etc: '기타' };
   var IST = { received: '접수됨', answered: '답변 완료', closed: '종료' };
@@ -264,11 +264,12 @@
     if (saved.length) h += '<section class="me-card"><h2>계정에 저장한 사주</h2><div class="me-list">' + saved.map(function (x, i) {
       var b = x.birth || {}, t = b.year ? b.year + '년 ' + b.month + '월 ' + b.day + '일' + (b.calendar === 'lunar' ? '(음력)' : '') + (Number.isInteger(b.hour) ? ' ' + b.hour + '시' : ' · 시각 모름') + (b.gender ? ' · ' + (b.gender === 'F' ? '여' : '남') : '') : '';
       // 2026-12-07: 이용 기간이 끝났거나 환불한 사주(expired)는 열기 버튼 없이 표시만(저장 삭제는 구매 내역에서). 신년운세만 산 사주는 신년운세로 연다
-      var ws = x.worlds || [], tj = ws.filter(function (w) { return /^tj\d{4}$/.test(w); }), v2 = ws.some(function (w) { return !/^tj\d{4}$/.test(w) && w !== 'cp10'; });
+      var ws = x.worlds || [], tj = ws.filter(function (w) { return /^tj\d{4}$/.test(w); }), v2 = ws.some(function (w) { return !/^tj\d{4}$/.test(w) && w !== 'cp10' && w !== 'cpm'; }), cp = ws.indexOf('cpm') >= 0;
       var act = x.expired || !x.birth ? '<span class="me-muted">이용 기간이 끝난 사주</span>'
         : (v2 ? '<button type="button" class="btn sm" data-open="' + i + '">바로 읽기</button>' : '') +
           // 2026-12-07 사용자 "토정비결 신년운세도 계정에 저장돼서 마이페이지에서 바로 다시 볼 수 있어야": 상세풀이와 함께 산 사주도 산 해마다 신년운세 버튼
-          tj.map(function (w) { return '<button type="button" class="btn sm' + (v2 ? ' ghost' : '') + '" data-open="' + i + '" data-world="' + esc(w) + '">' + esc(nm(w)) + ' 보기</button>'; }).join('');
+          tj.map(function (w) { return '<button type="button" class="btn sm' + (v2 ? ' ghost' : '') + '" data-open="' + i + '" data-world="' + esc(w) + '">' + esc(nm(w)) + ' 보기</button>'; }).join('') +
+          (cp ? '<button type="button" class="btn sm' + (v2 || tj.length ? ' ghost' : '') + '" data-open="' + i + '" data-world="cpm">궁합 보기</button>' : '');
       if (act && act.indexOf('</button><button') > 0) act = '<div class="me-acts">' + act + '</div>';
       return '<div class="me-row"><div><b>' + esc(x.label || '이름 없는 사주') + '</b><small>' + esc(t) + '</small></div>' + act + '</div>';
     }).join('') + '</div><p class="me-note">구매한 사주는 계정에 자동으로 저장돼요. 저장을 지우려면 <a href="/report/my/">구매 내역</a>에서 ‘저장 삭제’를 눌러 주세요.</p></section>';
@@ -375,6 +376,11 @@
           var tm = el.__mine, tx = b.getAttribute('data-open') !== 'here' && tm && tm.sajus && tm.sajus[+b.getAttribute('data-open')];
           if (tx && tx.birth) { try { sessionStorage.setItem('mt_ny_input', JSON.stringify({ birth: tx.birth, year: +tjw[1] })); } catch (er) { } }
           root.location.href = '/report/newyear/' + (tx && tx.birth ? '?from=my' : ''); return;
+        }
+        if (b.getAttribute('data-world') === 'cpm') {
+          var cm = el.__mine, cx = b.getAttribute('data-open') !== 'here' && cm && cm.sajus && cm.sajus[+b.getAttribute('data-open')];
+          if (cx && cx.birth) { try { sessionStorage.setItem('mt_cp_input', JSON.stringify({ birth: cx.birth, name: cx.label || '' })); } catch (er) { } }
+          root.location.href = '/report/compat/' + (cx && cx.birth ? '?from=my' : ''); return;
         }
         if (b.getAttribute('data-open') === 'here') { var wh = b.getAttribute('data-world'); H.toV2({ world: wh, next: 'me' }); return; }
         var mine = scr.querySelector('.me') && el.__mine, x = mine && mine.sajus && mine.sajus[+b.getAttribute('data-open')]; if (!x || !x.birth) return;

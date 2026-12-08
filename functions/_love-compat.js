@@ -113,6 +113,13 @@ const rd = async (kv, k) => { const v = await kv.get(k); return +v || 0; };
 // ctx.passIds: 유효한 이용권 주문번호(산 순서). api 에서 결제 DB 로 읽는다. ctx.passes(장수)만 주어지면 이름 없는 장으로 센다.
 const passIdsOf = ctx => Array.isArray(ctx && ctx.passIds) ? ctx.passIds : Array.from({ length: Math.max(0, +(ctx && ctx.passes) || 0) }, (_, i) => 'n' + i);
 const passKey = id => 'rl:love-compat:pass:' + String(id).replace(/[^\w-]/g, '').slice(0, 64);
+// 궁합 단독 상품(2026-12-08): 주문마다 키(rl:love-compat:cpm:<주문번호>)에 쓴 횟수. 기본 횟수 다음, 이용권보다 먼저 쓴다.
+//   ctx.cpmIds: 이 사주로 산 궁합 상품 주문번호(산 순서), ctx.cpmSize: 상품 1개에 든 횟수(관리자 설정).
+//   ctx.base === false: 인연운 심화 권한 없이 궁합 상품으로만 여는 경우 — 기본 3회는 주지 않는다(인연운 구매 혜택).
+const cpmKey = id => 'rl:love-compat:cpm:' + String(id).replace(/[^\w-]/g, '').slice(0, 64);
+const cpmIdsOf = ctx => Array.isArray(ctx && ctx.cpmIds) ? ctx.cpmIds : [];
+const cpmSizeOf = ctx => Math.max(1, Math.min(100, Math.round(+(ctx && ctx.cpmSize) || 10)));
+const baseOf = ctx => !(ctx && ctx.base === false) ? BASE : 0;
 async function ledger(kv, ctx, k) {
   const life = await rd(kv, k.user), ids = passIdsOf(ctx);
   let legacy = Math.max(0, life - BASE);
@@ -121,10 +128,12 @@ async function ledger(kv, ctx, k) {
     const own = await rd(kv, passKey(id)), share = Math.min(Math.max(0, PASS_SIZE - own), legacy); legacy -= share;
     passes.push({ id, own, share, left: Math.max(0, PASS_SIZE - own - share) });
   }
-  const baseLeft = Math.max(0, BASE - life);
-  return { life, baseLeft, passes, left: baseLeft + passes.reduce((s, p) => s + p.left, 0), limit: BASE + PASS_SIZE * ids.length };
+  const size = cpmSizeOf(ctx), cpms = [];
+  for (const id of cpmIdsOf(ctx)) { const own = await rd(kv, cpmKey(id)); cpms.push({ id, own, left: Math.max(0, size - own) }); }
+  const bs = baseOf(ctx), baseLeft = Math.max(0, bs - life);
+  return { life, baseLeft, base: bs, passes, cpms, cpmSize: size, left: baseLeft + cpms.reduce((s, p) => s + p.left, 0) + passes.reduce((s, p) => s + p.left, 0), limit: bs + size * cpms.length + PASS_SIZE * ids.length };
 }
-const view = L => ({ left: L.left, limit: L.limit, base: BASE, passes: L.passes.length, passSize: PASS_SIZE, used: L.limit - L.left });
+const view = L => ({ left: L.left, limit: L.limit, base: L.base, passes: L.passes.length, passSize: PASS_SIZE, cpm: L.cpms.length, cpmSize: L.cpmSize, used: L.limit - L.left });
 export async function quotaLeft(kv, ctx, now) { const k = await quotaKeys(ctx, now); return view(await ledger(kv, ctx, k)); }
 export async function quotaCheck(kv, ctx, now) {
   const k = await quotaKeys(ctx, now), L = await ledger(kv, ctx, k), ipN = await rd(kv, k.ip);
@@ -153,12 +162,30 @@ export async function passUsageForRefund(kv, ctx, orderId, now) {
 }
 // 이 장으로 쓴 횟수(이용권 키만). 환불하며 권한을 거둔 뒤 다시 읽어, 그 사이에 쓴 횟수까지 반영한다
 export async function passOwnUsed(kv, orderId) { return Math.min(PASS_SIZE, await rd(kv, passKey(orderId))); }
+// 무료 미리보기(2026-12-08, 궁합 단독 상품): 아직 못 여는 사람에게 점수·등급만 한 번 보여 준다(사용자당 평생 TEASER_MAX 회, 같은 IP 하루 IP_LIMIT 회와 함께 센다).
+//   본문(서로 주는 것·갈등·간지 관계·암합·일주 적합도)은 내려보내지 않는다.
+export const TEASER_MAX = 1;
+export async function teaserCheck(kv, ctx, now) {
+  const k = await quotaKeys(ctx, now), key = k.user.replace(':life:u:', ':teaser:u:'), n = await rd(kv, key), ipN = await rd(kv, k.ip);
+  if (n >= TEASER_MAX) return { ok: false, error: 'teaser-used' };
+  if (ipN >= IP_LIMIT) return { ok: false, error: 'ip-limit' };
+  return { ok: true, key, n, k, ipN };
+}
+export async function teaserLeft(kv, ctx, now) { const k = await quotaKeys(ctx, now); return Math.max(0, TEASER_MAX - await rd(kv, k.user.replace(':life:u:', ':teaser:u:'))); }
+export async function teaserCommit(kv, t) { await kv.put(t.key, String(t.n + 1), LIFE_TTL); await kv.put(t.k.ip, String(t.ipN + 1), TTL); }
+export function teaserOf(res) {
+  const views = {};
+  RELS.forEach(r => { const v = res && res.views && res.views[r]; if (v) views[r] = { rel: v.rel, relLabel: v.relLabel, names: v.names, score: v.score, grade: v.grade }; });
+  return { teaser: true, names: res.names, gz: res.gz, hourKnown: res.hourKnown, views };
+}
 export async function quotaCommit(kv, slot) {
   const L = slot.L; let passId = null;
   await settleLegacy(kv, slot.k, L);
+  let cpmId = null;
   if (L.baseLeft > 0) { await kv.put(slot.k.user, String(L.life + 1), LIFE_TTL); L.baseLeft--; }
+  else if (L.cpms.some(x => x.left > 0)) { const c = L.cpms.find(x => x.left > 0); await kv.put(cpmKey(c.id), String(c.own + 1), LIFE_TTL); c.own++; c.left--; cpmId = c.id; }
   else { const p = L.passes.find(x => x.left > 0); if (p) { await kv.put(passKey(p.id), String(p.own + 1), LIFE_TTL); p.own++; p.left--; passId = p.id; } }
   await kv.put(slot.k.ip, String(slot.ipN + 1), TTL);
   L.left = Math.max(0, L.left - 1);
-  return { ...view(L), usedPass: !!passId, passId };
+  return { ...view(L), usedPass: !!passId, passId, cpmId };
 }

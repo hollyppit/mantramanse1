@@ -706,7 +706,18 @@
           '<span class="tq-t-img"><img src="' + esc(R.Explore.artOf(w)) + '" alt="" loading="lazy" decoding="async"></span>' +
           '<span class="tq-t-b"><span class="tq-t-h"><span class="tq-ic" aria-hidden="true">' + esc(w.icon || '') + '</span>' + esc(w.name) + '</span><span class="tq-t-l">' + esc(w.line || '') + '</span>' + (me || ask ? '<span class="tq-t-me">' + esc(me || ask) + '</span>' : '') +
           '<span class="tq-t-f">' + (trial ? '<span class="tq-t-pr">' + tag + '<i class="tq-t-trial">첫 장 무료</i></span>' : tag) + '<span class="tq-t-go">' + (p && p.owned && paid ? '바로 읽기' : trial ? '첫 장 읽기' : '풀이 보기') + ' ›</span></span></span></a>';
-      }).join('') + '</div><p class="tq-sub">' + (TP && Object.keys(TP.w).every(function (k) { return !TP.w[k].paid || TP.w[k].fc; }) ? '주제마다 앞부분은 무료로 읽어 볼 수 있어요. ' : '') + '한 번 사면 이 사주로 12개월 동안 다시 볼 수 있고, 다른 기기에서도 로그인하면 열려요.</p>';
+      }).join('') + compatCardHtml() + '</div><p class="tq-sub">' + (TP && Object.keys(TP.w).every(function (k) { return !TP.w[k].paid || TP.w[k].fc; }) ? '주제마다 앞부분은 무료로 읽어 볼 수 있어요. ' : '') + '한 번 사면 이 사주로 12개월 동안 다시 볼 수 있고, 다른 기기에서도 로그인하면 열려요.</p>';
+    }
+    // 2026-12-08 궁합 단독 상품(cpm): 관리자가 가격을 넣어 판매 중일 때만 주제 목록 끝에 카드. 그림은 내 일주 포스터(타임라인 프로필 사진과 같은 저장값), 없으면 인연운 표지
+    function compatCardHtml() {
+      var c = TP && TP.compat; if (!c || PREVIEW) return '';
+      var whoW = nm ? String(nm).replace(/님$/, '') + '님과' : ju ? ju + '일주와' : '내 사주와', img = '';
+      try { img = sessionStorage.getItem('mt_tl_poster:' + ju + ':' + ch.gender) || ''; } catch (e) { img = ''; }
+      if (!img) { var w3 = worlds.filter(function (x) { return x.id === 'w3'; })[0]; try { img = w3 ? R.Explore.artOf(w3) : ''; } catch (e) { img = ''; } }
+      var tag = c.owned ? '<span class="tq-t-own">구매함</span>' : '<b class="tq-t-price">' + won(c.price) + '</b>';
+      return '<a class="tq-t tq-t-cpm" href="/report/compat/" style="--wa:#C8463B" data-track="timeline_topic_click" data-p="compat">' + (img ? '<span class="tq-t-img"><img src="' + esc(img) + '" alt="" loading="lazy" decoding="async"></span>' : '') +
+        '<span class="tq-t-b"><span class="tq-t-h"><span class="tq-ic" aria-hidden="true">合</span>궁합</span><span class="tq-t-l">두 사람·여러 명 · 연인·직장·친구·가족</span><span class="tq-t-me">' + esc(whoW + ' 그 사람, 몇 점일까요? 점수는 먼저 무료로 볼 수 있어요.') + '</span>' +
+        '<span class="tq-t-f">' + (c.owned ? tag : '<span class="tq-t-pr">' + tag + '<i class="tq-t-trial">' + (+c.uses || 10) + '회 포함</i></span>') + '<span class="tq-t-go">' + (c.owned ? '바로 보기' : '점수 무료로 보기') + ' ›</span></span></span></a>';
     }
     // 한눈에 보는 나 아래 작은 안내: 아래쪽 '주제별 상세풀이'로 바로 내려간다(가격을 받으면 'N원부터')
     function themePromoHtml() {
@@ -789,7 +800,7 @@
           Object.keys(d.worlds).forEach(function (id) { var x = d.worlds[id], one = prods.filter(function (p) { return p.worlds && p.worlds.length === 1 && p.worlds[0] === id; })[0]; w[id] = { paid: !!x.paid, owned: !!x.owned, price: one ? one.price : 0, fc: !!x.freeChapter }; });
           var big = prods.filter(function (p) { return p.worlds && p.worlds.length > 1; }).sort(function (a, b) { return b.worlds.length - a.worlds.length; })[0], bundle = null;
           if (big) { var sum = 0, all = true; big.worlds.forEach(function (id) { if (w[id] && w[id].price) sum += w[id].price; else all = false; }); bundle = { price: big.price, count: big.worlds.length, sum: all ? sum : 0, owned: !!big.owned, first: worlds.filter(function (x) { return x.enabled !== false && big.worlds.indexOf(x.id) >= 0; }).map(function (x) { return x.id; })[0] || big.worlds[0] }; }
-          TP = { w: w, bundle: bundle }; redraw('themes');
+          TP = { w: w, bundle: bundle, compat: (d.compat || [])[0] || null }; redraw('themes');
           var pr = $('#tqThemePromo', root0); if (pr) pr.outerHTML = themePromoHtml();
         });
     })();

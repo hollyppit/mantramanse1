@@ -176,6 +176,8 @@
     var products = (d.products || []).filter(function (p) { return p.worlds && p.worlds.indexOf(lk.world) >= 0; });
     // 2026-12-07 사용자 "신년운세도 유료 상세풀이처럼 똑같이 결제흐름": 연도 상품(tjYYYY, 서버가 annual 로 따로 줌)도 같은 구매 창으로 판다
     if (!products.length && /^tj\d{4}$/.test(lk.world)) products = (d.annual || []).filter(function (p) { return p.id === lk.world; }).map(function (p) { return Object.assign({ worlds: [lk.world] }, p); });
+    // 2026-12-08 궁합 단독 상품(cpm, 서버가 compat 으로 따로 줌): 궁합 화면(report/compat/)이 같은 구매 창으로 판다
+    if (!products.length && lk.world === 'cpm') products = (d.compat || []).map(function (p) { return Object.assign({ worlds: ['cpm'] }, p); });
     var logged = !!(d.member), canPay = d.configured && d.configured.pay, canLogin = d.configured && d.configured.login;
     var body;
     // 서버는 잠갔는데 화면 정보로는 구매(또는 관리자)로 보이는 경우: 구매 버튼 대신 확인 방법을 안내한다(로그인이 풀렸거나 다른 사주·계정)
@@ -379,7 +381,7 @@
     var label = btn ? btn.textContent : '';
     if (btn) { btn.disabled = true; btn.textContent = '결제 준비 중…'; }
     var d = P.info; track('purchase_start', { product: productId });
-    var pay = null, prod = [].concat((d && d.products) || [], (d && d.annual) || [], (d && d.passes) || []).filter(function (p) { return p.id === productId; })[0] || null;
+    var pay = null, prod = [].concat((d && d.products) || [], (d && d.annual) || [], (d && d.passes) || [], (d && d.compat) || []).filter(function (p) { return p.id === productId; })[0] || null;
     return (d && d.keys && d.keys.provider === 'portone' ? askPay(payChannels(), prod).then(function (x) { pay = x; }) : Promise.resolve()).then(function () { return fetch('/api/commerce/order', { method: 'POST', headers: Object.assign({ 'content-type': 'application/json' }, headers()), body: JSON.stringify({ productId: productId, coupon: (pay && pay.coupon) || undefined, sd: safeSd(P.sd), label: who || null, birth: (function () { try { var v = P.resume && P.resume(); return v && v.inp || null; } catch (e) { return null; } })() }) }); })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) { var er = new Error(j.error === 'coupon' && j.message || j.error || 'order'); if (j.error === 'coupon') er.coupon = true; throw er; } return j; }); })
       .then(function (o) {

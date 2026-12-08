@@ -13,5 +13,5 @@ assert.ok(me.includes("hash = /^#\\/[\\w\\/?=&%.-]*$/.test(hash || '') ? hash : 
 // 라우트 등록 순서: hub-saju·hub-tarot 가 먼저 등록하고 hub-me 가 마지막에 감싼다
 const idx = R('report/hub/index.html'), pos = n => idx.indexOf(n);
 assert.ok(pos('hub-tarot.js') > 0 && pos('hub-saju.js') > 0 && pos('hub-me.js') > pos('hub-saju.js') && pos('hub-me.js') > pos('hub-tarot.js'));
-assert.match(idx, /hub-me\.js\?v=20261208-gate/);
+assert.match(idx, /hub-me\.js\?v=20261208-cpm/);
 console.log('free-login-gate-sim ok: 일진 캘린더·타로 로그인 문, 보던 화면 복귀, 로그인 꺼짐 통과');

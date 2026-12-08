@@ -93,8 +93,9 @@
       '<p class="muted" style="margin:8px 0 0">유료 세계: <b>' + (paidWorlds.length ? paidWorlds.map(function (k) { return esc(d.worlds[k].name || k); }).join(' · ') : '없음') + '</b> — 세계를 유료로 바꾸는 곳은 <b>주제·표지 설정</b>의 "이용 권한"입니다. 유료 세계가 없으면 아무것도 잠기지 않습니다. 유료 세계는 첫 장만 무료로 보입니다.</p></div>';
     html += '<div class="card" style="margin-top:12px"><h3 style="margin:0 0 6px;color:var(--gold)">상품과 가격</h3><p class="muted" style="margin:0 0 8px">가격이 0원이면 판매하지 않습니다. 가격을 바꿔도 이미 끝난 주문에는 영향이 없습니다. 전체 열기는 구매 시점의 유료 세계만 엽니다.</p>' +
       '<table class="tbl" style="width:100%"><thead><tr><th>상품</th><th>이름</th><th>가격(원)</th><th>판매</th></tr></thead><tbody>' +
-      (d.products || []).map(function (p, i) { return '<tr><td class="muted">' + esc(p.id === 'bundle' ? '전체 열기(묶음)' : p.id) + '</td><td><input type="text" data-p="name" data-i="' + i + '" value="' + esc(p.name) + '" maxlength="40" style="width:100%"></td><td><input data-p="price" data-i="' + i + '" type="number" min="0" step="100" value="' + p.price + '" style="width:120px"></td><td><input data-p="active" data-i="' + i + '" type="checkbox"' + (p.active ? ' checked' : '') + '></td></tr>'; }).join('') +
-      '</tbody></table><div class="row" style="margin-top:8px"><button class="btn" id="cmSave">상품 저장</button></div></div>';
+      (d.products || []).map(function (p, i) { return '<tr><td class="muted">' + esc(p.id === 'bundle' ? '전체 열기(묶음)' : p.kind === 'compat' ? '궁합 단독(' + p.id + ')' : p.kind === 'pass' ? '궁합 이용권(' + p.id + ')' : p.id) + '</td><td><input type="text" data-p="name" data-i="' + i + '" value="' + esc(p.name) + '" maxlength="40" style="width:100%"></td><td><input data-p="price" data-i="' + i + '" type="number" min="0" step="100" value="' + p.price + '" style="width:120px">' + (p.kind === 'compat' ? '<div class="muted" style="margin-top:4px;font-size:.82rem">포함 횟수 <input data-p="uses" data-i="' + i + '" type="number" min="1" max="100" step="1" value="' + (p.uses || 10) + '" style="width:64px">회</div>' : '') + '</td><td><input data-p="active" data-i="' + i + '" type="checkbox"' + (p.active ? ' checked' : '') + '></td></tr>'; }).join('') +
+      '</tbody></table><p class="muted" style="margin:8px 0 0;font-size:.84rem">궁합 단독(cpm): 가격을 넣으면 운명의 타임라인 주제 목록 끝에 <b>궁합</b> 카드가 나오고, /report/compat/ 에서 팝니다. 이 사주로 12개월, 처음 살 때 <b>포함 횟수</b>만큼 볼 수 있고(두 사람·여러 명, 연인·직장·친구·가족), 다 쓰면 궁합 이용권(cp10)으로 10회씩 더 삽니다. 안 산 사람은 점수·등급만 한 번 무료로 봅니다. 인연운 심화를 산 사람은 지금처럼 기본 3회. 포함 횟수를 바꾸면 이미 산 사람에게도 바로 적용되니 줄이지 마세요.</p>' +
+      '<div class="row" style="margin-top:8px"><button class="btn" id="cmSave">상품 저장</button></div></div>';
     html += '<div class="card" style="margin-top:12px"><h3 style="margin:0 0 6px;color:var(--gold)">무료 사용자로 보기</h3><p class="muted" style="margin:0 0 8px">관리자는 잠금 없이 모든 장을 봅니다. 켜면 이 브라우저에서 무빙툰을 무료 사용자처럼 봐서, 어디까지 보이는지 확인할 수 있습니다.</p>' +
       '<button class="btn" id="cmView">' + (viewAsFree() ? '무료 사용자로 보기 끄기 (지금 켜짐)' : '무료 사용자로 보기 켜기') + '</button></div>';
     var orders = d.orders || [];
@@ -158,7 +159,9 @@
   function save() {
     var list = (S.data.products || []).map(function (p, i) {
       var g = function (k) { return root.querySelector('[data-p="' + k + '"][data-i="' + i + '"]'); };
-      return { id: p.id, name: g('name').value, price: Math.max(0, Math.round(+g('price').value || 0)), active: g('active').checked };
+      var o = { id: p.id, name: g('name').value, price: Math.max(0, Math.round(+g('price').value || 0)), active: g('active').checked };
+      if (g('uses')) o.uses = Math.max(1, Math.min(100, Math.round(+g('uses').value || 10)));   // 궁합 단독: 포함 횟수
+      return o;
     });
     api('PUT', { products: list }).then(function (d) { S.data.products = d.products; msg('상품을 저장했습니다(약 1분 안에 반영)'); }).catch(function (e) { msg(e.message, true); });
   }
