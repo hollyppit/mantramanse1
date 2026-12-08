@@ -166,5 +166,21 @@ const assert = require('assert');
   for (const p of ['login', 'grant', 'access', 'unlink']) assert.equal(await Gate.siteGate(new Request('https://mantrafortune.com/api/toss/' + p, { method: 'POST' }), lockedEnv), null, p);
   assert.notEqual(await Gate.siteGate(new Request('https://mantrafortune.com/api/toss/other', { method: 'POST' }), lockedEnv), null, '다른 경로는 그대로 잠김');
   assert(calls.includes('/api-partner/v1/apps-in-toss/order/get-order-status'));
+
+  // 무료 콘텐츠(타로 그림·문장): 관리자 값 그대로, 그림 주소만 토스용으로. 그림은 등록된 키만
+  const FC = await import('../functions/api/toss/free-content.js');
+  const Img = await import('../functions/api/toss/tarot-img.js');
+  assert.equal((await call(FC, '/api/toss/free-content', {})).body.content, null, '덮어쓰기 없으면 null');
+  await KV.put('free:content', JSON.stringify({ version: 'v9', tarot: { images: { M0: '/api/clipfile?k=card0.webp' }, frame: { url: '/api/clipfile?k=frame1.png', win: [0.1, 0.1, 0.8, 0.6] }, cards: { M0: { up: { today: { headline: ['새 문장'] } } } } }, daily: { head: { 비견: { go: ['덮어쓴 머리말'] } } } }));
+  assert.equal((await call(FC, '/api/toss/free-content', {}, 'https://evil.example')).status, 403);
+  const fcr = await call(FC, '/api/toss/free-content', {});
+  assert.equal(fcr.body.content.tarot.images.M0, '/api/toss/tarot-img?k=card0.webp'); assert.equal(fcr.body.content.tarot.frame.url, '/api/toss/tarot-img?k=frame1.png');
+  assert.deepEqual(fcr.body.content.tarot.cards.M0.up.today.headline, ['새 문장']); assert.deepEqual(fcr.body.content.daily.head.비견.go, ['덮어쓴 머리말']);
+  const R2 = { head: async k => ({ size: 3 }), get: async k => ({ body: 'img', size: 3, httpMetadata: { contentType: 'image/webp' }, writeHttpMetadata: h => h.set('content-type', 'image/webp'), httpEtag: '"e"' }) };
+  const img = k => Img.onRequestGet({ request: new Request('https://mantrafortune.com/api/toss/tarot-img?k=' + k), env: { ...env, CLIPS_R2: R2 }, waitUntil: () => {} });
+  assert.equal((await img('card0.webp')).status, 200, '등록된 카드 그림');
+  assert.equal((await img('frame1.png')).status, 200, '등록된 프레임');
+  assert.equal((await img('secret-video.mp4')).status, 404, '등록 안 된 파일은 404');
+  for (const p of ['free-content', 'tarot-img']) assert.equal(await Gate.siteGate(new Request('https://mantrafortune.com/api/toss/' + p), lockedEnv), null, p);
   console.log('toss-miniapp-sim: OK');
 })().catch(e => { console.error(e); process.exit(1); });

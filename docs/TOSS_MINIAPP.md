@@ -161,6 +161,13 @@
 - 구역: 해 넘기며 달마다 들어오는 운 12칸(절기 기준, 누르면 달력이 그 달로) · 선택한 날의 월운 한 줄 · 일진 달력(오행 색·간지·십신·손 없는 날·오늘 점) · 택일(이사·결혼·계약·여행·시험, 30/60/90일, 전체/평일/주말 → 추천·피함 표시와 목록) · 고른 날 들어오는 운(핵심·분야별 자세히·행동 처방·왜 이런 결과인지) · 안내 문구.
 - 계산·문안은 웹과 같은 엔진(wolun·ilun·pickDays·TAEK_PURPOSE)·`luck-element-theme.js`(오행 색)·`ten-god-luck.js`(월운 한 줄)·`free-core.js`(그날 풀이) 복사본. 서버 요청 없음 — 서버·웹 저장소 변경 없음.
 - 웹과 다른 점: 관리자가 덮어쓴 오늘의 운세 문구(/api/free-content) 대신 기본 문구, 운 분석 층 한눈에 보기(luck-layers-view, 서버 스위치 luckEnv·luckOverlay)는 넣지 않음, 용어 각주·신호 색 칠하기 없음.
+
+### 5-12. 타로 화면 (2026-12-09)
+- 미니앱 `src/tarot.js`: 입력 화면 "생일 없이 타로 카드 보기"·결과 화면 "타로 카드 보기". 웹 #/tarot(report/hub/hub-tarot.js)과 같은 흐름을 미니앱용으로 다시 그렸다 — 주제 5개(오늘·연애·재물·일·YES/NO)·배열 3개(원 카드·과거현재미래·상황장애조언결과, YES/NO 는 한 장) → 질문 떠올리기 → 78장 뒷면 중 고르기(여러 장은 자리마다) → 뒤집기 → 풀이(한 장: 핵심·그림으로 읽기·흐름·좋은 방향·조심·해 볼 것·한마디 / 여러 장: 전체 기운·이야기·함께 말하는 것·자리별 풀이·종합). 진행 상태는 sessionStorage 라 다시 열어도 같은 결과.
+- 카드·풀이는 웹 파일 복사본 그대로: `shared-core.js`(MantraCore.Tarot 78장·정역·배열), `report/hub/free-core.js`(composeTarot), `report/hub/tarot-symbols.js`(그림 상징), `report/hub/tarot-read.js`(여러 장).
+- 서버(이 브랜치): `functions/api/toss/free-content.js` POST → 웹 /api/free-content 값 그대로(관리자 카드 그림·프레임·문장·오늘의 운세 문장), 그림 주소만 `/api/toss/tarot-img?k=` 로 바꿈. `functions/api/toss/tarot-img.js` GET → 무료 콘텐츠에 등록된 카드 그림·프레임 키만 웹 /api/clipfile 로 내주고 나머지는 404(<img> 는 Origin 이 없어 출처 검사 없음, 웹 clipfile 도 원래 공개). 사이트 잠금 예외에 두 경로 추가. 시험 tests/toss-miniapp-sim.cjs(덮어쓰기 없음 null·출처 403·주소 바꿈·문장 그대로·등록 키만 200·다른 파일 404·잠금 예외).
+- 그림이 없거나 못 불러오면 웹처럼 글자 카드(번호·이름)가 보인다. 기본 프레임 `/report/hub/tarot/frame-default.svg` 는 미니앱 public/ 복사본.
+- 웹에서 뺀 것: 결과 끝 '사주로 이어지는 길'(미니앱은 결과 화면이 사주), 행동 기록(H.track).
 - [ ] 7. QR 로 토스 앱 테스트(1회 이상 필수)
 - [ ] 8. 앱 아이콘 600×600·소개 문구·카테고리 → 검토 요청(사용자)
 - [ ] 9. 승인 후 "출시하기"(사용자)
