@@ -1,0 +1,166 @@
+// 토스 미니앱(앱인토스, appName mantra-fortune) 전용 서버 공용 모듈. 파일명이 _ 로 시작해 라우트로 노출되지 않는다.
+// 웹 버전(Supabase 회원·포트원 결제)과 섞지 않는다: 토스 회원은 userKey 로만 식별하고, 권한은 KV 'toss:' 키에 따로 둔다.
+// 구분 문서: docs/TOSS_MINIAPP.md
+//
+// 필요한 설정(Cloudflare Pages 환경변수·바인딩, 값은 저장소에 넣지 않는다):
+//   TOSS_SESSION_SECRET  미니앱 세션 서명 키(긴 임의 문자열)
+//   토스 API 호출(mTLS) — 둘 중 하나:
+//     TOSS_PROXY_URL + TOSS_PROXY_SECRET  국내 mTLS 프록시(예전 '운명의 거울' toss-local-proxy 방식: POST {url}/mtls {path,method,headers,body} → {status,body})
+//     TOSS_MTLS                           Cloudflare mTLS 인증서 바인딩(토스가 Cloudflare 송신을 막으면 실패할 수 있음)
+//   TOSS_UNLINK_BASIC    콘솔의 '연결 끊기 콜백' Basic Auth 값(콜백 인증)
+//   TOSS_SKU_MAP         (선택) 콘솔 상품 sku → 웹 상품 id JSON. 예 {"mf_w1":"w1"}. 없으면 DEFAULT_SKU_MAP
+//   TOSS_DEV_ORIGIN      (선택) 개발용 추가 허용 Origin. 예 http://localhost:3000
+import { kvOf } from './_store.js';
+import { loadProducts, productWorlds, sajuKey, accessUntil } from './_commerce.js';
+
+export const TOSS_API = 'https://apps-in-toss-api.toss.im';
+export const APP_NAME = 'mantra-fortune';
+// SDK 3.1.0 이상 운영·QR 테스트 주소 + 3.0.x 주소(롤백 대비)
+export const MINIAPP_ORIGINS = [
+  `https://${APP_NAME}.apps.tossmini.com`, `https://${APP_NAME}.private-apps.tossmini.com`,
+  `https://${APP_NAME}.web.tossmini.com`, `https://${APP_NAME}.private-web.tossmini.com`,
+];
+// 콘솔에 IAP 상품을 등록할 때 sku 를 이 이름으로 맞춘다(다르면 TOSS_SKU_MAP 으로 덮어쓴다)
+export const DEFAULT_SKU_MAP = { mf_w1: 'w1', mf_w2: 'w2', mf_w7: 'w7', mf_w3: 'w3', mf_bundle: 'bundle', mf_tj2027: 'tj2027' };
+export const SESSION_DAYS = 30;
+const RECHECK_MS = 24 * 3600 * 1000;   // 환불 여부 다시 확인 간격
+
+// ── CORS: 미니앱 주소만 ──
+export function allowedOrigin(request, env) {
+  const o = request.headers.get('origin') || '';
+  const extra = String((env && env.TOSS_DEV_ORIGIN) || '').split(',').map(s => s.trim()).filter(Boolean);
+  return MINIAPP_ORIGINS.includes(o) || extra.includes(o) ? o : null;
+}
+export function cors(request, env) {
+  const o = allowedOrigin(request, env);
+  return o ? { 'access-control-allow-origin': o, 'access-control-allow-methods': 'POST, OPTIONS', 'access-control-allow-headers': 'content-type', vary: 'origin' } : { vary: 'origin' };
+}
+export const reply = (request, env, data, status = 200) => new Response(JSON.stringify(data), {
+  status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...cors(request, env) },
+});
+export const preflight = (request, env) => new Response(null, { status: allowedOrigin(request, env) ? 204 : 403, headers: cors(request, env) });
+
+// ── 토스 API(mTLS) ──
+export async function tossFetch(env, path, { method = 'GET', headers = {}, body = null } = {}) {
+  const h = { 'content-type': 'application/json', ...headers };
+  if (env.TOSS_PROXY_URL && env.TOSS_PROXY_SECRET) {
+    const r = await fetch(String(env.TOSS_PROXY_URL).replace(/\/$/, '') + '/mtls', {
+      method: 'POST', signal: AbortSignal.timeout(10000),
+      headers: { 'content-type': 'application/json', authorization: 'Bearer ' + env.TOSS_PROXY_SECRET },
+      body: JSON.stringify({ path, method, headers: h, body }),
+    });
+    if (!r.ok) throw new Error('toss-proxy ' + r.status);
+    const { status, body: text } = await r.json();
+    return { status, data: safeParse(text) };
+  }
+  if (env.TOSS_MTLS && typeof env.TOSS_MTLS.fetch === 'function') {
+    const r = await env.TOSS_MTLS.fetch(TOSS_API + path, { method, headers: h, body, signal: AbortSignal.timeout(10000) });
+    return { status: r.status, data: safeParse(await r.text()) };
+  }
+  throw new Error('toss-not-configured');
+}
+const safeParse = t => { try { return JSON.parse(t); } catch { return null; } };
+export const tossReady = env => !!((env.TOSS_PROXY_URL && env.TOSS_PROXY_SECRET) || (env.TOSS_MTLS && env.TOSS_MTLS.fetch)) && !!env.TOSS_SESSION_SECRET;
+
+// ── 세션: { uk(userKey), exp } 를 HMAC-SHA256 으로 서명. 개인정보는 담지 않는다 ──
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const fromB64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+async function hmac(secret, text) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return b64u(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(text)));
+}
+export async function makeSession(env, userKey, now = Date.now()) {
+  const body = b64u(new TextEncoder().encode(JSON.stringify({ uk: String(userKey), exp: now + SESSION_DAYS * 864e5 })));
+  return body + '.' + await hmac(env.TOSS_SESSION_SECRET, 'toss-session:v1:' + body);
+}
+export async function readSession(env, token, now = Date.now()) {
+  if (!env.TOSS_SESSION_SECRET || typeof token !== 'string' || token.length > 600) return null;
+  const [body, sig] = token.split('.');
+  if (!body || !sig) return null;
+  const want = await hmac(env.TOSS_SESSION_SECRET, 'toss-session:v1:' + body);
+  if (want.length !== sig.length) return null;
+  let diff = 0; for (let i = 0; i < want.length; i++) diff |= want.charCodeAt(i) ^ sig.charCodeAt(i);
+  if (diff) return null;
+  let p; try { p = JSON.parse(new TextDecoder().decode(fromB64u(body))); } catch { return null; }
+  if (!p || !/^\d{1,20}$/.test(String(p.uk)) || !(p.exp > now)) return null;
+  return { userKey: String(p.uk), exp: p.exp };
+}
+
+// ── 상품·권한 ──
+export function skuMap(env) {
+  try { const m = env.TOSS_SKU_MAP ? JSON.parse(env.TOSS_SKU_MAP) : null; if (m && typeof m === 'object') return m; } catch {}
+  return DEFAULT_SKU_MAP;
+}
+export async function productForSku(env, sku) {
+  const id = skuMap(env)[String(sku || '')];
+  if (!id) return null;
+  return (await loadProducts(env)).find(p => p.id === id) || null;
+}
+const userKeyOf = uk => 'toss:user:' + uk;
+const orderKeyOf = id => 'toss:order:' + id;
+export async function loadUser(env, uk) {
+  const v = await kvOf(env).get(userKeyOf(uk), 'json');
+  return v && Array.isArray(v.ents) ? v : { ents: [] };
+}
+const saveUser = (env, uk, rec) => kvOf(env).put(userKeyOf(uk), JSON.stringify(rec));
+export const activeEnts = (rec, now = Date.now()) => rec.ents.filter(e => !e.refunded && e.until > now);
+
+// 주문 상태 조회(mTLS). x-toss-user-key 를 보내 구매자 일치(purchaserMatched)도 본다.
+export async function orderStatus(env, orderId, userKey) {
+  const r = await tossFetch(env, '/api-partner/v1/apps-in-toss/order/get-order-status', {
+    method: 'POST', headers: userKey ? { 'x-toss-user-key': String(userKey) } : {}, body: JSON.stringify({ orderId }),
+  });
+  const d = r.data || {};
+  if (d.resultType !== 'SUCCESS' || !d.success) return { ok: false, error: (d.error && (d.error.errorCode || d.error.reason)) || ('status-' + r.status) };
+  return { ok: true, ...d.success };
+}
+
+// 결제된 주문을 권한으로 바꾼다. 같은 주문은 한 번만(다른 사람이 같은 orderId 를 보내면 거절).
+export async function grant(env, { userKey, orderId, sku, saju }, now = Date.now()) {
+  if (!/^[A-Za-z0-9-]{8,80}$/.test(String(orderId || ''))) return { ok: false, error: 'bad-order' };
+  const product = await productForSku(env, sku);
+  if (!product || !product.active) return { ok: false, error: 'unknown-sku' };
+  const key = await sajuKey(saju);
+  if (!key) return { ok: false, error: 'bad-saju' };
+  const kv = kvOf(env);
+  const used = await kv.get(orderKeyOf(orderId), 'json');
+  if (used && used.uk !== String(userKey)) return { ok: false, error: 'order-owner' };
+  const rec = await loadUser(env, userKey);
+  if (used && rec.ents.some(e => e.o === orderId)) return { ok: true, already: true, ents: activeEnts(rec, now) };
+
+  const st = await orderStatus(env, orderId, userKey);
+  if (!st.ok) return { ok: false, error: 'order-check', detail: st.error };
+  if (st.sku && st.sku !== sku) return { ok: false, error: 'sku-mismatch' };
+  if (st.purchaserMatched === false) return { ok: false, error: 'order-owner' };
+  if (!['PURCHASED', 'PAYMENT_COMPLETED'].includes(st.status)) return { ok: false, error: 'not-paid', status: st.status };
+
+  await kv.put(orderKeyOf(orderId), JSON.stringify({ uk: String(userKey), at: now }));
+  const worlds = await productWorlds(env, product);
+  const until = Date.parse(accessUntil(now));   // 웹과 같은 12개월 규칙(ISO → ms)
+  for (const w of worlds) rec.ents.push({ sk: key, w, o: orderId, sku, p: product.id, at: now, until, chk: now });
+  await saveUser(env, userKey, rec);
+  return { ok: true, ents: activeEnts(rec, now) };
+}
+
+// 권한 목록. 하루 넘게 확인 안 한 주문은 환불 여부를 다시 본다(토스 API 실패 시엔 그대로 둔다).
+export async function access(env, userKey, now = Date.now()) {
+  const rec = await loadUser(env, userKey);
+  const stale = [...new Set(rec.ents.filter(e => !e.refunded && e.until > now && now - (e.chk || 0) > RECHECK_MS).map(e => e.o))].slice(0, 5);
+  let changed = false;
+  for (const o of stale) {
+    let st; try { st = await orderStatus(env, o, userKey); } catch { continue; }
+    if (!st.ok) continue;
+    for (const e of rec.ents) if (e.o === o) { e.chk = now; if (st.status === 'REFUNDED') e.refunded = true; }
+    changed = true;
+  }
+  if (changed) await saveUser(env, userKey, rec);
+  return activeEnts(rec, now);
+}
+
+// 연결 끊기(토스 → 우리 콜백): 그 사용자 기록을 지운다. 주문 번호는 '이미 쓴 주문'으로만 남겨(사용자 키 없이) 다른 사람이 다시 쓰지 못하게 한다.
+export async function forgetUser(env, userKey) {
+  const kv = kvOf(env);
+  const rec = await loadUser(env, userKey);
+  for (const o of new Set(rec.ents.map(e => e.o))) await kv.put(orderKeyOf(o), JSON.stringify({ uk: '-', at: Date.now() }));
+  await kv.delete(userKeyOf(userKey));
+}

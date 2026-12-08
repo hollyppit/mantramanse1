@@ -1,0 +1,93 @@
+// 토스 미니앱 서버(functions/_toss.js, /api/toss/*) 시험: 세션 서명·CORS·지급 검증·중복 주문·환불·연결 끊기·사이트 잠금 예외.
+// 토스 API 는 가짜 mTLS 바인딩(TOSS_MTLS.fetch)으로 흉내 낸다. 실행: node tests/toss-miniapp-sim.cjs
+const assert = require('assert');
+(async () => {
+  const T = await import('../functions/_toss.js');
+  const Login = await import('../functions/api/toss/login.js');
+  const Grant = await import('../functions/api/toss/grant.js');
+  const Access = await import('../functions/api/toss/access.js');
+  const Unlink = await import('../functions/api/toss/unlink.js');
+  const Gate = await import('../functions/_site-gate.js');
+
+  const store = new Map();
+  const KV = {
+    get: async (k, t) => { const v = store.get(k); return v == null ? null : t === 'json' ? JSON.parse(v) : v; },
+    put: async (k, v) => { store.set(k, v); }, delete: async k => { store.delete(k); },
+  };
+  const orders = { 'ord-aaaa-1111': { sku: 'mf_w2', status: 'PURCHASED', owner: '42' }, 'ord-bbbb-2222': { sku: 'mf_w2', status: 'FAILED', owner: '42' } };
+  const calls = [];
+  const MTLS = { fetch: async (url, init) => {
+    const path = new URL(url).pathname; calls.push(path);
+    const ok = success => new Response(JSON.stringify({ resultType: 'SUCCESS', success }), { status: 200 });
+    if (path.endsWith('/generate-token')) return JSON.parse(init.body).authorizationCode === 'good' ? ok({ accessToken: 'at' }) : new Response(JSON.stringify({ error: 'invalid_grant' }), { status: 400 });
+    if (path.endsWith('/login-me')) return ok({ userKey: 42 });
+    if (path.endsWith('/get-order-status')) {
+      const id = JSON.parse(init.body).orderId, o = orders[id];
+      if (!o) return ok({ orderId: id, status: 'NOT_FOUND', purchaserMatched: null });
+      return ok({ orderId: id, sku: o.sku, status: o.status, purchaserMatched: init.headers['x-toss-user-key'] === o.owner });
+    }
+    return new Response('{}', { status: 404 });
+  } };
+  const env = { GLOSSARY_KV: KV, TOSS_MTLS: MTLS, TOSS_SESSION_SECRET: 'test-secret-xyz', TOSS_UNLINK_BASIC: 'Basic dGVzdDp0ZXN0' };
+  const ORIGIN = 'https://mantra-fortune.apps.tossmini.com';
+  const req = (path, body, origin = ORIGIN, headers = {}) => new Request('https://mantrafortune.com' + path, { method: 'POST', headers: { 'content-type': 'application/json', ...(origin ? { origin } : {}), ...headers }, body: JSON.stringify(body) });
+  const call = async (mod, path, body, origin, headers) => { const r = await mod.onRequestPost({ request: req(path, body, origin, headers), env }); return { status: r.status, body: await r.json(), headers: r.headers }; };
+
+  // 세션: 서명·만료·변조
+  const s = await T.makeSession(env, 42);
+  assert.deepEqual((await T.readSession(env, s)).userKey, '42');
+  assert.equal(await T.readSession(env, s.slice(0, -2) + 'xx'), null, '서명 변조 거절');
+  assert.equal(await T.readSession(env, s, Date.now() + 31 * 864e5), null, '만료 거절');
+  assert.equal(await T.readSession({ ...env, TOSS_SESSION_SECRET: 'other' }, s), null, '다른 키 거절');
+
+  // 로그인: Origin 제한, 인가 코드 교환
+  assert.equal((await call(Login, '/api/toss/login', { authorizationCode: 'good' }, 'https://evil.example')).status, 403);
+  assert.equal((await call(Login, '/api/toss/login', { authorizationCode: 'bad' })).status, 401);
+  const lg = await call(Login, '/api/toss/login', { authorizationCode: 'good', referrer: 'DEFAULT' });
+  assert.equal(lg.status, 200); assert.equal(lg.headers.get('access-control-allow-origin'), ORIGIN);
+  const session = lg.body.session; assert.equal((await T.readSession(env, session)).userKey, '42');
+
+  // 지급
+  const saju = { pillars: { year: { hanja: '壬申' }, month: { hanja: '丙午' }, day: { hanja: '庚午' }, hour: { hanja: '丙子' } }, gender: 'F' };
+  assert.equal((await call(Grant, '/api/toss/grant', { orderId: 'ord-aaaa-1111', sku: 'mf_w2', saju })).status, 401, '세션 없으면 거절');
+  assert.equal((await call(Grant, '/api/toss/grant', { session, orderId: 'ord-aaaa-1111', sku: 'nope', saju })).body.error, 'unknown-sku');
+  assert.equal((await call(Grant, '/api/toss/grant', { session, orderId: 'ord-bbbb-2222', sku: 'mf_w2', saju })).body.error, 'not-paid');
+  assert.equal((await call(Grant, '/api/toss/grant', { session, orderId: 'ord-aaaa-1111', sku: 'mf_w3', saju })).body.error, 'sku-mismatch');
+  const g = await call(Grant, '/api/toss/grant', { session, orderId: 'ord-aaaa-1111', sku: 'mf_w2', saju });
+  assert.equal(g.status, 200, JSON.stringify(g.body)); assert.equal(g.body.ents.length, 1); assert.equal(g.body.ents[0].w, 'w2');
+  const yr = (g.body.ents[0].until - g.body.ents[0].at) / 864e5; assert(yr > 360 && yr < 370, '12개월 열림');
+  const again = await call(Grant, '/api/toss/grant', { session, orderId: 'ord-aaaa-1111', sku: 'mf_w2', saju });
+  assert.equal(again.body.already, true); assert.equal(again.body.ents.length, 1, '같은 주문 두 번 지급 안 함');
+  // 다른 사람이 같은 주문 번호
+  const other = await T.makeSession(env, 77);
+  assert.equal((await call(Grant, '/api/toss/grant', { session: other, orderId: 'ord-aaaa-1111', sku: 'mf_w2', saju })).body.error, 'order-owner');
+  // 남의 주문(아직 안 쓴 것)을 가로채려 하면 purchaserMatched=false 로 거절
+  orders['ord-cccc-3333'] = { sku: 'mf_w2', status: 'PURCHASED', owner: '42' };
+  assert.equal((await call(Grant, '/api/toss/grant', { session: other, orderId: 'ord-cccc-3333', sku: 'mf_w2', saju })).body.error, 'order-owner');
+
+  // 권한 조회·환불 반영(하루 지난 확인)
+  assert.equal((await call(Access, '/api/toss/access', { session })).body.ents.length, 1);
+  assert.deepEqual((await call(Access, '/api/toss/access', { session, saju })).body.worlds, ['w2'], '이 사주로 열린 세계');
+  assert.deepEqual((await call(Access, '/api/toss/access', { session, saju: { ...saju, gender: 'M' } })).body.worlds, [], '다른 사주는 안 열림');
+  orders['ord-aaaa-1111'].status = 'REFUNDED';
+  const rec = JSON.parse(store.get('toss:user:42')); rec.ents.forEach(e => { e.chk = 0; }); store.set('toss:user:42', JSON.stringify(rec));
+  assert.equal((await call(Access, '/api/toss/access', { session })).body.ents.length, 0, '환불되면 권한 닫힘');
+
+  // 연결 끊기 콜백
+  const ul = (auth, body) => Unlink.onRequestPost({ request: new Request('https://mantrafortune.com/api/toss/unlink', { method: 'POST', headers: { 'content-type': 'application/json', ...(auth ? { authorization: auth } : {}) }, body: JSON.stringify(body) }), env });
+  assert.equal((await ul('Basic wrong', { userKey: 42, referrer: 'UNLINK' })).status, 401);
+  assert.equal((await ul('Basic dGVzdDp0ZXN0', { userKey: 42, referrer: 'UNLINK' })).status, 200);
+  assert.equal(store.has('toss:user:42'), false, '연결 끊으면 기록 삭제');
+  assert.equal(JSON.parse(store.get('toss:order:ord-aaaa-1111')).uk, '-', '쓴 주문 번호는 사용자 없이 남김');
+  const gr = await Unlink.onRequestGet({ request: new Request('https://mantrafortune.com/api/toss/unlink?userKey=77&referrer=WITHDRAWAL_TOSS', { headers: { authorization: 'Basic dGVzdDp0ZXN0' } }), env });
+  assert.equal(gr.status, 200);
+
+  // 설정 없으면 503, 사이트 잠금 중에도 /api/toss/* 는 열림
+  const r503 = await Login.onRequestPost({ request: req('/api/toss/login', { authorizationCode: 'good' }), env: { GLOSSARY_KV: KV } });
+  assert.equal(r503.status, 503);
+  const lockedEnv = { SITE_GATE_PASSWORD: 'pw' };
+  for (const p of ['login', 'grant', 'access', 'unlink']) assert.equal(await Gate.siteGate(new Request('https://mantrafortune.com/api/toss/' + p, { method: 'POST' }), lockedEnv), null, p);
+  assert.notEqual(await Gate.siteGate(new Request('https://mantrafortune.com/api/toss/other', { method: 'POST' }), lockedEnv), null, '다른 경로는 그대로 잠김');
+  assert(calls.includes('/api-partner/v1/apps-in-toss/order/get-order-status'));
+  console.log('toss-miniapp-sim: OK');
+})().catch(e => { console.error(e); process.exit(1); });

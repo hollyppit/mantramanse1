@@ -113,8 +113,19 @@
 - [x] 3. 미니앱 저장소·폴더 만들기, appName 설정 (2026-12-08, 7a6320e)
 - [x] 4. 무료 화면 1차(입력 → 원국·오행·대운), 라이트 테마·내비게이션 바 설정 (브라우저 확인, 토스 앱 QR 미확인)
 - [ ] 4-2. 웹 콘텐츠 옮기기: 타임라인·상세풀이·신년운세·궁합(서버 API 호출 + 미니앱 화면)
-- [ ] 5. 토스 로그인 + mTLS 인증서(사용자 발급) + 서버 토큰 교환(웹 `functions/` 변경은 별도 승인)
-- [ ] 6. IAP 상품 등록(콘솔, 사용자) + 구매·복원·내역·취소 + 서버 주문 확인
+- [x] 5-코드. 토스 로그인·IAP 지급 서버(`functions/_toss.js`, `/api/toss/login·grant·access·unlink`, 시험 `tests/toss-miniapp-sim.cjs`) + 미니앱 `src/shop.js` (2026-12-08, 미배포)
+- [ ] 5-설정(사용자). 콘솔: 토스 로그인 사용 신청·mTLS 인증서 발급·연결 끊기 콜백 `https://mantrafortune.com/api/toss/unlink` + Basic Auth 값 등록. Cloudflare 환경변수: `TOSS_SESSION_SECRET`, `TOSS_UNLINK_BASIC`, mTLS(프록시 `TOSS_PROXY_URL`·`TOSS_PROXY_SECRET` 또는 바인딩 `TOSS_MTLS`)
+- [ ] 6. 콘솔 IAP 상품 등록(사용자): sku `mf_w1`·`mf_w2`·`mf_w7`·`mf_w3`·`mf_bundle` (다르면 환경변수 `TOSS_SKU_MAP`), 가격은 웹과 같게. 궁합 이용권·신년운세 상품은 콘텐츠 옮길 때 추가
+- [ ] 6-2. 배포(웹 `main` push, 사용자 승인) 후 QR 로 로그인·구매·복원 실제 확인
+
+### 5-6. 토스 로그인·결제 구조 (2026-12-08 구현)
+- 로그인: 구매 버튼을 누를 때만 `TossAuth.login()` → `/api/toss/login` 이 토큰 교환·`login-me` 로 **userKey 만** 확인 → 우리 세션(HMAC 서명, 30일)을 준다. 이름·생일 등은 복호화·저장하지 않음(복호화 키 불필요).
+- 구매: `IAP.createOneTimePurchaseOrder` → `processProductGrant` 에서 `/api/toss/grant` → 서버가 토스 **주문 상태 조회(mTLS)** 로 결제·sku·구매자 일치를 확인한 뒤 KV `toss:user:<userKey>` 에 사주별 12개월 권한 기록. 같은 주문 번호는 한 번만(`toss:order:<id>`).
+- 복원: 결과 화면에서 `IAP.getPendingOrders` → 다시 지급 → `completeProductGrant`.
+- 환불: `/api/toss/access` 가 하루 넘게 확인 안 한 주문을 다시 조회해 `REFUNDED` 면 닫는다.
+- 연결 끊기 콜백: 그 사용자 권한 기록 삭제(쓴 주문 번호만 사용자 없이 남김).
+- 웹 회원(Supabase)·포트원과 완전히 분리. 사이트 잠금은 `/api/toss/(login|grant|access|unlink)` 만 예외(`functions/_site-gate.js`).
+- 남은 것: 유료 장 본문 API(`chapterGate`)가 토스 세션 권한을 인정하게 하는 연결 → 상세풀이 화면 옮길 때.
 - [ ] 7. QR 로 토스 앱 테스트(1회 이상 필수)
 - [ ] 8. 앱 아이콘 600×600·소개 문구·카테고리 → 검토 요청(사용자)
 - [ ] 9. 승인 후 "출시하기"(사용자)
