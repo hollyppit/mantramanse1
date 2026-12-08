@@ -57,7 +57,7 @@ export async function onRequestPost(ctx) {
   for (const p of products) {
     if (!p.active || !(p.price > 0)) continue;
     if (p.kind === 'pass') { passes.push({ id: p.id, name: p.name, kind: p.kind, price: p.price }); continue; }
-    if (p.kind === 'compat') { compat.push({ id: p.id, name: p.name, kind: p.kind, price: p.price, uses: p.uses || 10, owned: !!(owned && owned.includes(p.worlds[0])) }); continue; }
+    if (p.kind === 'compat') { compat.push({ id: p.id, name: p.name, kind: p.kind, price: p.price, uses: p.uses || 20, owned: !!(owned && owned.includes(p.worlds[0])) }); continue; }
     if (p.kind === 'annual') { annual.push({ id: p.id, name: p.name, kind: p.kind, year: p.year || null, price: p.price, owned: !!(owned && owned.includes(p.worlds[0])) }); continue; }
     const ws = await productWorlds(env, p);
     if (!ws.length || ws.every(w => !worlds[w] || !worlds[w].paid)) continue;   // 잠긴 세계가 없는 상품은 팔지 않는다

@@ -36,7 +36,7 @@ export async function onRequestPost({ request, env }) {
   if (!gate.ok && cpmIds.length) gate = { ok: true, world: COMPAT_WORLD, compat: true };
   const forSale = !!(cpmProd && cpmProd.active && cpmProd.price > 0);
   const member = gate.ok && !unlimited ? member0 : null;
-  const ctx = { memberId: member && member.id, device: b.device, ip: ipOf(request), passIds: [], cpmIds, cpmSize: cpmProd ? cpmProd.uses : 10, base: viaLove };
+  const ctx = { memberId: member && member.id, device: b.device, ip: ipOf(request), passIds: [], cpmIds, cpmSize: cpmProd ? cpmProd.uses : 20, base: viaLove };
   const groupOk = async () => unlimited || cpmIds.length > 0 || await flagOn(env, 'loveGroup');
   if (member) { try { ctx.passIds = await passList(env, member.id); } catch { ctx.passIds = []; } }
   // 이용권 횟수를 쓰면 그 회차를 낸 이용권(주문) 하나만 '사용함'으로 적는다(환불 기준: 결제 7일 이내·미사용). 주문번호는 응답에 싣지 않는다

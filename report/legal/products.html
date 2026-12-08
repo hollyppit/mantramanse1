@@ -105,11 +105,11 @@
           (sv && sv.bundleId === p.id ? '<ul class="inc">' + sv.items.map(function (x) { return '<li><span>' + esc(x.name) + '</span><span>' + won(x.price) + '</span></li>'; }).join('') + '</ul>' +
             '<ul class="inc cmp"><li><span>개별 가격 합계</span><span>' + won(sv.sum) + '</span></li><li><span>전체 패키지</span><span>' + won(sv.price) + '</span></li><li><b>' + esc(sv.text) + '</b></li></ul>' : '')
         : p.kind === 'compat'
-        ? '<p>내 사주와 다른 사람의 사주를 맞대어 보는 <b>궁합</b>입니다. 두 사람 궁합 또는 3~6명을 한 번에 보는 여러 명 궁합을, 연인·부부 / 직장·동업 / 친구 / 가족 관계별로 봅니다. 구매할 때 보고 있던 <b>사주 1개</b>에 붙고, 결제일로부터 12개월 동안 <b>' + (+p.uses || 10) + '회</b>를 이용할 수 있습니다. 횟수를 다 쓰면 궁합 보기 10회 이용권으로 더 볼 수 있습니다. 구매 전에는 상대 한 명으로 점수·등급만 한 번 무료로 볼 수 있습니다.</p>'
+        ? '<p>내 사주와 다른 사람의 사주를 맞대어 보는 <b>궁합</b>입니다. 두 사람 궁합 또는 3~6명을 한 번에 보는 여러 명 궁합을, 연인·부부 / 직장·동업 / 친구 / 가족 관계별로 봅니다. 구매할 때 보고 있던 <b>사주 1개</b>에 붙고, 결제일로부터 12개월 동안 <b>' + (+p.uses || 20) + '회</b>를 이용할 수 있습니다. 횟수를 다 쓰면 궁합 보기 10회 이용권으로 더 볼 수 있습니다. 구매 전에는 상대 한 명으로 점수·등급만 한 번 무료로 볼 수 있습니다.</p>'
         : p.kind === 'pass'
         ? '<p>인연운 심화의 궁합 보기(두 사람·여러 명)를 <b>10회</b> 더 이용합니다. 기본 3회는 무료이며, 이용권은 기본 횟수를 다 쓴 뒤 먼저 산 순서대로 쓰입니다. 사주가 아니라 <b>회원 계정</b>에 붙고, 여러 장을 사면 횟수가 더해지며, 결제일로부터 12개월 동안 쓸 수 있습니다. 궁합 보기는 인연운 심화를 볼 수 있어야 이용할 수 있습니다.</p>'
         : '<p>' + esc((DESC[p.worlds[0]] || ['', ''])[1]) + '</p>';
-      return '<div class="prod' + (p.kind === 'bundle' ? ' best' : '') + '"><h3><span>' + esc(p.name) + (p.kind === 'bundle' ? '<span class="tag">묶음</span>' : p.kind === 'pass' ? '<span class="tag">이용권</span>' : p.kind === 'compat' ? '<span class="tag">' + (+p.uses || 10) + '회 포함</span>' : '') + '</span><span class="price">' + won(p.price) + '</span></h3>' + body + '</div>';
+      return '<div class="prod' + (p.kind === 'bundle' ? ' best' : '') + '"><h3><span>' + esc(p.name) + (p.kind === 'bundle' ? '<span class="tag">묶음</span>' : p.kind === 'pass' ? '<span class="tag">이용권</span>' : p.kind === 'compat' ? '<span class="tag">' + (+p.uses || 20) + '회 포함</span>' : '') + '</span><span class="price">' + won(p.price) + '</span></h3>' + body + '</div>';
     }).join('');
   }
   fetch('/api/commerce/access', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"sd":null}' })

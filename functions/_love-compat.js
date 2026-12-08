@@ -118,7 +118,7 @@ const passKey = id => 'rl:love-compat:pass:' + String(id).replace(/[^\w-]/g, '')
 //   ctx.base === false: 인연운 심화 권한 없이 궁합 상품으로만 여는 경우 — 기본 3회는 주지 않는다(인연운 구매 혜택).
 const cpmKey = id => 'rl:love-compat:cpm:' + String(id).replace(/[^\w-]/g, '').slice(0, 64);
 const cpmIdsOf = ctx => Array.isArray(ctx && ctx.cpmIds) ? ctx.cpmIds : [];
-const cpmSizeOf = ctx => Math.max(1, Math.min(100, Math.round(+(ctx && ctx.cpmSize) || 10)));
+const cpmSizeOf = ctx => Math.max(1, Math.min(100, Math.round(+(ctx && ctx.cpmSize) || 20)));
 const baseOf = ctx => !(ctx && ctx.base === false) ? BASE : 0;
 async function ledger(kv, ctx, k) {
   const life = await rd(kv, k.user), ids = passIdsOf(ctx);

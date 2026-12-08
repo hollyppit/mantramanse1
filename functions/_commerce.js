@@ -35,7 +35,7 @@ export const DEFAULT_PRODUCTS = [
   // 궁합 단독 상품(2026-12-08): 인연운 심화를 사지 않아도 '나 + 다른 사람' 궁합(두 사람·여러 명, 연인·직장·친구·가족)을 본다.
   //   이 사주(내 사주 열쇠)에 붙고 12개월. 처음 살 때 uses 회(관리자가 정함)가 들어 있고, 더 보려면 위 10회 이용권(cp10)을 산다.
   //   가격 0 이면 판매 안 함(관리자 '상품과 가격'에서 가격을 넣으면 타임라인 주제 목록에 궁합 카드가 나온다). 전체 열기 묶음에는 들어가지 않는다.
-  { id: 'cpm', name: '궁합', kind: 'compat', worlds: ['cpm'], price: 0, uses: 10, active: true, order: 5 },
+  { id: 'cpm', name: '궁합', kind: 'compat', worlds: ['cpm'], price: 0, uses: 20, active: true, order: 5 },
 ];
 export const COMPAT_WORLD = 'cpm';
 export const COMPAT_USES_MAX = 100;

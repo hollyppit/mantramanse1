@@ -123,7 +123,7 @@
     // 2026-12-06 기본 3회(평생) + 궁합 이용권(1장 10회, 12개월). 남은 횟수가 없으면 이용권 사기 상자
     // 2026-12-08 궁합 단독 상품(cpm): 인연운 없이 궁합 상품으로만 열면 기본 횟수 없이 상품 횟수(q.cpm 개 × q.cpmSize)
     var base = q.base == null ? 3 : q.base, ps = q.passes || 0, cm = q.cpm || 0, parts = [];
-    if (base) parts.push('기본 ' + base + '회'); if (cm) parts.push('궁합 ' + (q.cpmSize || 10) * cm + '회'); if (ps) parts.push('이용권 ' + ps + '장(' + (q.passSize || 10) * ps + '회)');
+    if (base) parts.push('기본 ' + base + '회'); if (cm) parts.push('궁합 ' + (q.cpmSize || 20) * cm + '회'); if (ps) parts.push('이용권 ' + ps + '장(' + (q.passSize || 10) * ps + '회)');
     return '<p class="lc-q' + (q.left <= 0 ? ' lc-q0' : '') + '" data-lc-quota>남은 궁합 보기 <b>' + q.left + '</b>회 <span>· ' + parts.join(' + ') + '</span>' + (q.left > 0 ? ' <button type="button" class="lc-qbuy" data-lc="pass">+10회 이용권</button>' : '') + '</p>';
   }
   function passInfo() { try { var d = R.Paywall && R.Paywall.info(); return d && (d.passes || [])[0] || null; } catch (e) { return null; } }
