@@ -18,6 +18,6 @@ assert.ok(js.includes('data-z="themes"'), '바로가기는 같은 화면 안 이
 for (const s of ['#hub .tq-tlist{', '#hub .tq-bundle{', '#hub .tq-t-price{', '#hub .tq-promo{', '@media (max-width: 720px){ #hub .tq-tlist{ grid-template-columns: 1fr; } }']) assert.ok(css.includes(s), s);
 for (const s of ['html.theme-mist #hub .tq-t{', 'html.theme-mist #hub .tq-bundle{', 'html.theme-mist #hub #tq .tq-bundle p > b{', 'html.theme-mist #hub .me-gate .me-card{']) assert.ok(mist.includes(s), s);
 // 4) 캐시 꼬리표: 허브와 /report/(story.js) 둘 다
-assert.match(idx, /hub-timeline\.js\?v=20261208-hook2/); assert.match(idx, /timeline\.css\?v=20261208-hook2/); assert.match(idx, /theme-mist\.css\?v=20261208-topics/);
-assert.match(R('report/story/story.js'), /HV = '\?v=20261208-hook2'/); assert.match(R('report/index.html'), /story\/story\.js\?v=20261208-hook2/);
+assert.match(idx, /hub-timeline\.js\?v=20261208-hook3/); assert.match(idx, /timeline\.css\?v=20261208-hook3/); assert.match(idx, /theme-mist\.css\?v=20261208-topics/);
+assert.match(R('report/story/story.js'), /HV = '\?v=20261208-hook3'/); assert.match(R('report/index.html'), /story\/story\.js\?v=20261208-hook3/);
 console.log('timeline-topics-price-sim ok: 상세풀이 목록·가격·묶음·배치·바로가기·두 테마·꼬리표');
