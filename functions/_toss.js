@@ -159,8 +159,11 @@ export async function access(env, userKey, now = Date.now()) {
 
 // 이 토스 회원이 이 사주로 이 세계를 열었는가(유료 장 잠금 chapterGate 가 부른다)
 export async function tossOwns(env, userKey, sd, world, now = Date.now()) {
-  const key = await sajuKey(sd);
-  if (!key) return false;
+  return tossOwnsKey(env, userKey, await sajuKey(sd), world, now);
+}
+// 사주 식별값(sajuKey 결과)을 이미 알 때 — 신년운세처럼 서버가 출생 입력으로 직접 계산하는 곳(_newyear.js newyearGate).
+export async function tossOwnsKey(env, userKey, key, world, now = Date.now()) {
+  if (!key || !userKey || userKey === '-') return false;
   return activeEnts(await loadUser(env, userKey), now).some(e => e.sk === key && e.w === world);
 }
 

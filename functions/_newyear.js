@@ -83,6 +83,11 @@ export async function newyearGate(request, env, { year, birth, Manse }) {
   if (cfg.visibility === 'closed') return { state: 'closed', reason: 'not-released', product: sale };
   if (cfg.visibility === 'free') return { state: 'open', reason: 'free', product: sale, teaser: cfg.teaser };
   // paid
+  if (request && request.tossUserKey) {   // 토스 미니앱(/api/toss/newyear): 웹 회원 대신 토스 구매 권한. 로그인 전이면 '-'
+    const { tossOwnsKey } = await import('./_toss.js');
+    let has = false; try { has = await tossOwnsKey(env, request.tossUserKey, await sajuKeyOfBirth(Manse, birth), world); } catch { return { state: 'teaser', reason: 'unavailable', product: sale, teaser: cfg.teaser }; }
+    return has ? { state: 'open', reason: 'owned', product: sale, toss: true } : { state: 'teaser', reason: request.tossUserKey === '-' ? 'login' : 'purchase', product: sale, teaser: cfg.teaser };
+  }
   if (viewAsFree) return { state: 'teaser', reason: 'purchase', product: sale, teaser: cfg.teaser, viewAsFree: true };
   const member = await memberOf(request, env);
   if (!member) return { state: 'teaser', reason: 'login', product: sale, teaser: cfg.teaser };
