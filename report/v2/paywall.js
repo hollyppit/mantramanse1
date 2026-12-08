@@ -289,6 +289,7 @@
   // 반환 Promise<{ channel, buyer|null }>. 고를 것도 적을 것도 없으면 창 없이 바로 넘어간다
   // 2026-12-08 모바일 결제 검토: 무엇을 얼마에 사는지(prod) 이 창에도 보이고, 결제 버튼에 금액을 적는다
   //   쿠폰(2026-12-08): 상품 가격이 서버 설정의 최소 가격(P.info.coupon.minPrice) 이상이면 '쿠폰 코드' 칸을 보인다. [적용] 은 서버 미리보기(/api/commerce/coupon),
+  //   쿠폰 칸은 상품·금액 줄 바로 아래(결제 방법 위): 작은 휴대폰에서 결제 방법 아래에 두면 고정 결제 버튼에 가려 안 보였다(2026-12-08).
   //   실제 금액은 주문 만들 때 서버가 다시 정한다. 무료 쿠폰이면 결제 방법·구매자 정보 없이 '무료로 열기' → 반환 { coupon, free: true }
   function askPay(chs, prod) {
     var last = ls(CH_KEY), pick0 = chs.filter(function (c) { return c.id === last; })[0] || chs[0];
@@ -300,8 +301,8 @@
       var el = document.createElement('div'); el.id = 'pw-buyer-sheet'; el.className = 'pw-sheet pw-top'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', '결제 방법');
       el.innerHTML = '<form class="pw-card pw-bform" novalidate><button type="button" class="pw-x" data-pw-bx aria-label="닫기">×</button><p class="pw-k">결제</p><h3>' + (chs.length > 1 ? '결제 방법을 골라 주세요' : '결제에 필요한 정보를 적어 주세요') + '</h3>' +
         (prod && prod.price ? '<p class="pw-what"><span>' + esc(prod.name || '') + '</span><b>' + won(prod.price) + '</b></p>' : '') +
-        (chs.length > 1 ? '<div class="pw-chs" role="radiogroup">' + chs.map(function (c) { return '<label class="pw-ch"><input type="radio" name="ch" value="' + esc(c.id) + '"' + (c === pick0 ? ' checked' : '') + '><span><b>' + esc(c.label) + '</b>' + (c.sub ? '<small>' + esc(c.sub) + '</small>' : '') + '</span></label>'; }).join('') + '</div>' : '') +
         (cpOn ? '<div class="pw-coupon"><label class="pw-cplab" for="pw-cpin">쿠폰 코드 <small>(있을 때만)</small></label><div class="pw-cprow"><input id="pw-cpin" name="coupon" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="예: NEWYEAR50"><button type="button" class="pw-capply" data-pw-capply>적용</button></div><p class="pw-cmsg" aria-live="polite"></p></div>' : '') +
+        (chs.length > 1 ? '<div class="pw-chs" role="radiogroup">' + chs.map(function (c) { return '<label class="pw-ch"><input type="radio" name="ch" value="' + esc(c.id) + '"' + (c === pick0 ? ' checked' : '') + '><span><b>' + esc(c.label) + '</b>' + (c.sub ? '<small>' + esc(c.sub) + '</small>' : '') + '</span></label>'; }).join('') + '</div>' : '') +
         '<div class="pw-binfo"><p class="pw-sub">결제사(<span data-pg></span>)가 결제 확인·영수증·결제 문의에 씁니다. 우리 서버에는 저장하지 않아요.</p>' +
         '<label data-f="fullName">이름<input name="fullName" autocomplete="name" enterkeyhint="next" maxlength="30" value="' + esc(saved.fullName || '') + '"></label>' +
         '<label data-f="phoneNumber">휴대폰 번호<input name="phoneNumber" type="tel" inputmode="numeric" autocomplete="tel" enterkeyhint="next" maxlength="13" placeholder="010-0000-0000" value="' + esc(saved.phoneNumber || '') + '"></label>' +
