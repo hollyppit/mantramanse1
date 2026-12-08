@@ -343,7 +343,7 @@
     try { fetch('/api/worlds').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { var w = d && d.worlds && d.worlds.filter(function (x) { return x.enabled !== false; })[0]; if (w && w.id) firstWorld = w.id; }).catch(function () { }); } catch (e) { }
     host.onclick = function (e) {
       var go = e.target.closest && e.target.closest('[data-aw-go]');
-      if (go) { if (go.getAttribute('data-aw-go') === 'read') finish(false, '#/go?to=life&world=' + encodeURIComponent(firstWorld)); else finish(false); return; }
+      if (go) { if (go.getAttribute('data-aw-go') === 'read') finish(false, '#/go?to=life&world=' + encodeURIComponent(firstWorld) + '&start=1'); else finish(false); return; }
       if (e.target.id === 'awSkip') { finish(true); return; }
       if (ctaOn && i === steps.length - 1 && !waiting) return;   // 마지막 장면: 연달아 탭하다 버튼을 지나치지 않게 버튼으로만 고른다(위 건너뛰기는 그대로)
       if (!waiting) show();

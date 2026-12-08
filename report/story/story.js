@@ -669,6 +669,15 @@
       t.parentNode.replaceChild(frag, t);
     });
   }
+  var HV = '?v=20261208-mob'; /* 허브 파일이 바뀌면 HV 를 올린다(운영 도메인 JS 4시간 브라우저 캐시) */
+  // 모바일 검토(2026-12-08): 첫 화면 영상(시네마)이 뜨기까지 약 3초 — /api/story 응답(~0.7초)을 기다린 뒤에야 허브 파일을 받기 시작했다.
+  //   응답을 기다리는 동안 첫 화면에 필요한 파일을 미리 받아 둔다(실행은 그대로 hubMount 가 순서대로). 목록이 어긋나도 미리 받기 힌트일 뿐이라 동작은 같다.
+  function hubPrefetch() {
+    if (PREVIEW || !hubUrl()) return; var base = hubUrl();
+    [['hub.css', 'style'], ['onboard.css', 'style'], ['cinematic.css', 'style'], ['timeline.css', 'style'], ['hub.js', 'script'], ['cinematic-data.js', 'script'], ['cinematic.js', 'script', '-pre'], ['renewal-view.js', 'script'], ['hub-saju.js', 'script'], ['hub-timeline.js', 'script']].forEach(function (x) {
+      try { var l = document.createElement('link'); l.rel = 'preload'; l.as = x[1]; l.href = base + x[0] + HV + (x[2] || ''); document.head.appendChild(l); } catch (e) { }
+    });
+  }
   // 무료 콘텐츠 허브 주소. 설정(settings.hub.enabled)으로 끄거나 ?story=1 이면 빈 문자열(= 예전 스토리 방식)
   function hubUrl() {
     var h = (C.settings && C.settings.hub) || {}; if (h.enabled === false || /[?&]story=1\b/.test(location.search)) return '';
@@ -678,7 +687,7 @@
   function hubScroll() { var el = document.getElementById('hub'); if (el) el.scrollIntoView({ behavior: REDUCE ? 'auto' : 'smooth', block: 'start' }); }
   function hubMount() {
     var el = document.getElementById('hub'); if (!el || !hubUrl() || PREVIEW) return;
-    var base = hubUrl(), HV = '?v=20261208-gzrel'; /* 허브 파일이 바뀌면 HV 를 올린다(운영 도메인 JS 4시간 브라우저 캐시) */ document.documentElement.classList.add('hub-on'); el.hidden = false; (function () { var ms = document.createElement('script'); ms.src = base + 'theme-mist.js' + HV; document.head.appendChild(ms); })(); /* 밝은 안개 테마(관리자 스위치 mistTheme, 2026-11-16) */
+    var base = hubUrl(); /* 허브 파일 꼬리표 HV 는 hubUrl() 바로 위(파일 위쪽)에 있다 */ document.documentElement.classList.add('hub-on'); el.hidden = false; (function () { var ms = document.createElement('script'); ms.src = base + 'theme-mist.js' + HV; document.head.appendChild(ms); })(); /* 밝은 안개 테마(관리자 스위치 mistTheme, 2026-11-16) */
     var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = base + 'hub.css' + HV; l.onerror = function () { cssRetry(l, 1); }; document.head.appendChild(l);
     var l2 = document.createElement('link'); l2.rel = 'stylesheet'; l2.href = base + 'onboard.css' + HV; l2.onerror = function () { cssRetry(l2, 1); }; document.head.appendChild(l2); ['cinematic.css', 'renewal.css', 'quest.css', 'timeline.css', '../occult-theme.css', 'interaction.css', '../natal-table.css', 'theme-mist.css', 'timeline-occult.css'].forEach(function (f) { var lk = document.createElement('link'); lk.rel = 'stylesheet'; lk.href = base + f + (f === '../natal-table.css' ? HV : f.indexOf('../') === 0 ? '' : HV); lk.onerror = function () { cssRetry(lk, 1); }; document.head.appendChild(lk); }); // 인터랙티브 스토리·운명의 타임라인 // 첫 화면 아래에서 이어지는 온보딩(사례 → 명리학 소개 → 입력)
     [['/report/v2/errlog.js' + HV], ['/shared-core.js'], ['/luck-grade.js' + HV], ['/gaewoon.js' + HV], ['/luck-element-theme.js' + HV], ['/report/last-good.js?v=20261112-lg'], [base + 'tarot-symbols.js' + HV], [base + 'free-core.js' + HV], [base + 'tarot-read.js' + HV], [base + 'hub.js' + HV], [base + 'hub-tarot.js' + HV], [base + 'hub-saju.js' + HV], ['/world-places.js' + HV], [base + 'onboard-data.js' + HV], [base + 'onboard-style.js' + HV], [base + 'quest-data.js' + HV], [base + 'renewal-data.js' + HV], [base + 'renewal-view.js' + HV], [base + 'cinematic-data.js' + HV], [base + 'cinematic.js' + HV + '-pre'], [base + 'renewal-characters.js' + HV], [base + 'onboard-art.js' + HV], [base + 'hub-onboard.js' + HV], [base + 'hub-quest.js' + HV], ['/report/v2/term-notes-data.js' + HV], ['/report/v2/term-notes.js' + HV], [base + 'hub-timeline.js' + HV], [base + 'hub-me.js' + HV]].reduce(function (p, s, i, all) { if (!i) all.forEach(function (x) { var pl = document.createElement('link'); pl.rel = 'preload'; pl.as = 'script'; pl.href = x[0]; document.head.appendChild(pl); }); return p.then(function () { return loadHubScript(s[0], 0); }); }, Promise.resolve()).then(function () { root.Hub.start(); }).catch(function () { hubFailed(el); });
@@ -918,7 +927,7 @@
       return;
     }
     // 저장된 내용을 받아 그린다 (1.5초 안에 못 받으면 기본 내용). 받는 동안 화면은 숨겨 기본 문구가 번쩍이지 않게 한다.
-    var timer = setTimeout(start, 1500);
+    var timer = setTimeout(start, 1500); hubPrefetch();
     fetch('/api/story').then(function (r) { return r.ok ? r.json() : {}; }).then(function (d) { clearTimeout(timer); if (d && d.story) applyStory(d.story); start(); })
       .catch(function () { clearTimeout(timer); start(); });
   }

@@ -665,35 +665,39 @@
       if (/인연|연애|사랑|궁합/.test(n)) return J + '와 맞는 사람, 인연이 들어오는 해는 언제일까?';
       return J + '로 태어난 나, 인생의 전성기는 언제일까?';
     }
-    // 2026-12-08 결제 유도: 주제 카드에 이 사람 원국 숫자(십성 비율)로 만든 한 줄. 사용자 요청: 짧게·사주 이름 넣기·영업 말투 말고 호기심.
-    //   '사실 한 마디 + 아직 말하지 않은 반전 한 마디'. 좋고 나쁨·시기 판정은 말하지 않는다(무료 화면 규칙). 이름이 없으면 '내 사주는'
+    // 2026-12-08 결제 유도: 주제 카드에 이 사람 원국 숫자로 만든 한 줄. 사용자 요청: 짧게·사주 이름 넣기·영업 말투 말고 호기심.
+    //   '사실 한 마디 + 아직 말하지 않은 반전 한 마디'. 좋고 나쁨·시기 판정은 말하지 않는다(무료 화면 규칙).
+    //   모바일 검토(같은 날): 카드끼리 같은 숫자가 겹치지 않게 주제마다 다른 값을 쓴다.
+    //     종합 = 나를 받쳐 주는 힘(강약 %) · 재물 = 재능+돈 감각(식상+재성) · 인연 = 배우자 자리(남 재성·여 관성) · 커리어 = 배우자 자리를 뺀 나머지 중 가장 큰 십성
+    //   이름: 입력 화면에 이름 칸이 없어 대부분 비어 있다 → 이름이 없으면 '○○일주는'
     function topicMe(w) {
-      var n = String(w.name || '') + ' ' + String(w.line || ''), gr = (ch.weights && ch.weights.groups) || [];
+      var n = String(w.name || '') + ' ' + String(w.line || ''), gr = (ch.weights && ch.weights.groups) || [], pc = (ch.weights && ch.weights.pct) || [];
       if (gr.length < 5) return '';
-      var who = nm && !PREVIEW ? String(nm).replace(/님$/, '') + '님은 ' : '내 사주는 ';
-      var v = function (i) { return Math.round(gr[i] || 0); }, big = 0; for (var i = 1; i < 5; i++) if (gr[i] > gr[big]) big = i;
+      var who = nm && !PREVIEW ? String(nm).replace(/님$/, '') + '님은 ' : ju ? ju + '일주는 ' : '내 사주는 ';
+      var v = function (i) { return Math.round(gr[i] || 0); }, sp = ch.gender === 'F' ? 3 : 2;
       if (/재물|돈|수입/.test(n)) {
-        var r = v(2);
-        return who + '돈 감각이 ' + r + '%예요. ' + (r >= 25 ? '그런데 돈이 새는 자리가 하나 있어요.' : r >= 10 ? '돈이 모이는 방식이 정해져 있어요.' : '그런데 돈이 붙는 길은 따로 있어요.');
+        var r = v(1) + v(2);
+        return who + '재능과 돈 감각을 합한 기운이 ' + r + '%예요. ' + (r >= 45 ? '그런데 돈이 새는 자리가 하나 있어요.' : r >= 25 ? '돈이 모이는 방식이 정해져 있어요.' : '그런데 돈이 붙는 길은 따로 있어요.');
       }
       if (/커리어|직업|일·|사업/.test(n)) {
-        var o = v(3), x = v(1);
-        if (o >= 20 && o >= x) return who + '책임·규칙의 기운이 ' + o + '%예요. 버틸 때와 떠날 때가 분명한 사주예요.';
-        if (x >= 20) return who + '표현·재능의 기운이 ' + x + '%예요. 이 재능이 돈이 되는 방식은 따로 있어요.';
-        return who + (big === 0 ? '나·동료의 기운이 ' + v(0) + '%예요. 남 밑에 오래 있기 힘든 이유가 있어요.' : big === 4 ? '배움·생각의 기운이 ' + v(4) + '%예요. 이 힘이 결실로 바뀌는 시점이 있어요.' : '돈 감각이 ' + v(2) + '%예요. 일을 고르는 기준부터 남과 달라요.');
+        var best = -1; [3, 1, 0, 4, 2].forEach(function (i) { if (i !== sp && (best < 0 || gr[i] > gr[best])) best = i; });
+        var L = { 3: ['책임·규칙의 기운', '버틸 때와 떠날 때가 분명한 사주예요.'], 1: ['표현·재능의 기운', '이 재능이 돈이 되는 방식은 따로 있어요.'], 0: ['나·동료의 기운', '남 밑에 오래 있기 힘든 이유가 있어요.'], 4: ['배움·생각의 기운', '이 힘이 결실로 바뀌는 시점이 있어요.'], 2: ['돈 감각', '일을 고르는 기준부터 남과 달라요.'] }[best];
+        return who + L[0] + '이 ' + v(best) + '%예요. ' + L[1];
       }
       if (/인연|연애|사랑|궁합/.test(n)) {
-        var sp = ch.gender === 'F' ? 3 : 2, q = v(sp);
+        var q = v(sp);
         return who + '배우자 자리 기운이 ' + q + '%예요. ' + (q >= 25 ? '그런데 끌리는 사람과 맞는 사람이 달라요.' : q >= 10 ? '맞는 사람의 조건이 꽤 분명해요.' : '그래서 인연이 들어오는 때가 따로 있어요.');
       }
-      return who + '‘' + GROUP_MEAN[GROUPS5[big]] + '’의 기운이 ' + v(big) + '%로 가장 커요. 이 힘이 오히려 발목 잡는 때가 있어요.';
+      // 종합 = 나를 받쳐 주는 힘(신강·신약 %, 타임라인 '내 힘' 줄과 같은 값). 오행 비율은 일간 오행이 곧 비겁이라 커리어 숫자와 겹쳤다
+      var hp = Math.round(((ch.strength || {}).help) || 0); if (!hp) return '';
+      return who + '나를 받쳐 주는 힘이 ' + hp + '%' + (hp >= 55 ? '로 센 편이에요. 이 힘이 오히려 발목 잡는 때가 있어요.' : hp <= 45 ? '로 약한 편이에요. 그런데 이런 사주가 크게 피는 때가 있어요.' : '로 균형 잡힌 편이에요. 그래서 흐름을 타는 때가 더 중요해요.');
     }
     function themesHtml() {
       var list = worlds.filter(function (w) { return w.enabled !== false; }), bd = themeBundle();
       var top = bd ? '<a class="tq-bundle" href="#/go?to=life&world=' + encodeURIComponent(bd.first) + '" data-track="timeline_topic_click" data-p="bundle"><div><small>전체 열기 · 주제 ' + bd.count + '개 한 번에</small><p><b>' + won(bd.price) + '</b>' +
         (bd.sum > bd.price ? '<s>' + won(bd.sum) + '</s><em>' + won(bd.sum - bd.price) + ' 아껴요</em>' : '') + '</p></div><span>한 번에 열기 ›</span></a>' : '';
       return top + '<div class="tq-tlist">' + list.map(function (w, i) {
-        var href = '#/go?to=life&world=' + encodeURIComponent(w.id), accent = /^#[0-9a-fA-F]{6}$/.test(w.accent || '') ? w.accent : '#D5B97F';
+        var href = '#/go?to=life&world=' + encodeURIComponent(w.id) + '&start=1', accent = /^#[0-9a-fA-F]{6}$/.test(w.accent || '') ? w.accent : '#D5B97F';
         var p = TP && TP.w[w.id], paid = p ? p.paid : w.access === 'paid';
         // 2026-12-08 결제 유도 검토: 아직 안 산 유료 주제는 '첫 장 무료'를 앞세우고, 이 사람 일주로 만든 궁금증 한 줄을 붙인다(답은 풀이 안에서)
         var trial = paid && !(p && p.owned) && p && p.fc, ask = paid && !(p && p.owned) ? topicAsk(w) : '', me = ''; if (ask) try { me = topicMe(w); } catch (e) { me = ''; }

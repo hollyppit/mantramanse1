@@ -385,7 +385,9 @@
         var reduce = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
         var fail = function () { cls.remove('obc-on'); w.hidden = true; };
         var play = function () { if (reduce || document.hidden) return; var p = v.play(); if (p && p.catch) p.catch(function () { }); };
-        var load = function () { v.muted = true; v.src = url(); if (reduce) v.removeAttribute('autoplay'); play(); };
+        // 모바일 검토(2026-12-08): 영상이 받아질 때까지 위쪽 절반이 비어 보였다 → 앞 화면(안내자 고르기)에서 이미 받은 안내자 그림을 포스터로 먼저 보인다
+        var poster = function () { try { return Q.guideImage ? Q.guideImage(CFG, guide, mobNow) : ''; } catch (e) { return ''; } };
+        var load = function () { v.muted = true; var ps = poster(); if (ps) { v.poster = ps; w.classList.add('on'); } v.src = url(); if (reduce) v.removeAttribute('autoplay'); play(); };
         v.onerror = fail; v.onloadeddata = function () { w.classList.add('on'); if (reduce) v.pause(); };
         cls.add('obc-on'); load();
         var onVis = function () { if (document.hidden) v.pause(); else play(); };

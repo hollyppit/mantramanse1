@@ -17,6 +17,7 @@
   var MAPQ = !PREVIEW && /[?&]map=[^&]+/.test(location.search); // ?map=생년월일,시각,성별 — 프롤로그를 건너뛰고 곧바로 세계 지도(확인용)
   var HUB = !PREVIEW && /[?&]from=hub(&|$)/.test(location.search); // /report/hub/ 에서 넘어온 경우: 일간·일주 영상·프롤로그는 허브가 이미 보여 줬으므로 건너뛰고 바로 인생 지도로 간다
   var WORLD = (/[?&]world=([\w-]{1,30})(&|$)/.exec(location.search) || [])[1] || '';
+  var START = !!WORLD && /[?&]start=1(&|$)/.test(location.search); // 2026-12-08 모바일 검토: 타임라인 '첫 장 읽기'·각성 '이야기 읽기'는 목차를 건너뛰고 첫 장으로
   var S = { bg: [], cur: false, sd: null, rep: null, pack: null, awk: null, idx: 0, visited: {}, ended: {}, scroll: {}, name: '', pdfUnlocked: false, started: false, media: [] };
   var view = function (v) { document.documentElement.classList.remove('v2-handoff'); var steps0 = document.getElementById('wsteps'); if (steps0 && v !== 'reader') steps0.hidden = true; var ws0 = document.getElementById('wstrip'); if (ws0 && v !== 'reader' && v !== 'home') { ws0.hidden = true; document.documentElement.style.removeProperty('--bar-h'); } if(v!=='reader'&&R.FullReading&&R.FullReading.cancelMany)R.FullReading.cancelMany();if (v !== 'reader' && R.ReadingMedia)R.ReadingMedia.unmount($('#chapter')); if (v !== 'reader' && S.mv) { S.mv.destroy(); S.mv = null; } $('#app').dataset.view = v; $$('.view').forEach(function (e) { e.hidden = e.id !== 'v-' + v; }); window.scrollTo(0, 0); };
   // 좋은 신호(초록)·주의할 신호(빨강) 글자 색(2026-11-18, /signal-colors.js) — 장이 그려지거나 봉인이 열려 새 문단이 생기면 다시 칠한다(이미 칠한 곳은 건너뜀)
@@ -360,7 +361,7 @@
       }
       if (!WORLD || PREVIEW || S.deepWorld) { land(); return; } S.deepWorld = 1;
       var g = R.Explore.worldsModel(S.rep.chapters, S.xpWorlds, S.ended, S.idx).filter(function (x) { return x.world.id === WORLD; })[0];
-      if (g) worldPrologue(g.world.id, function (shown) { var go = function () { enterWorld(g.world.id); land(g.world.id); }; if (shown) { if (S.xp) { (S.xp.introSeen = S.xp.introSeen || {})[g.world.id] = 1; xpSave(); } go(); } else worldIntro(g, go); }); else { toast('찾을 수 없는 주제예요. 처음 화면으로 이동할게요.'); land(); } // 2026-12-07: 잘못된 ?world= 는 말없이 넘기지 않는다
+      if (g) worldPrologue(g.world.id, function (shown) { var go = function () { if (START) { var nx = g.items.filter(function (x) { return !(S.ended || {})[x.id]; })[0] || g.items[0]; if (nx && nx.index >= 0) { enterFromHome(nx.index); land(g.world.id); return; } } enterWorld(g.world.id); land(g.world.id); }; if (shown) { if (S.xp) { (S.xp.introSeen = S.xp.introSeen || {})[g.world.id] = 1; xpSave(); } go(); } else worldIntro(g, go); }); else { toast('찾을 수 없는 주제예요. 처음 화면으로 이동할게요.'); land(); } // 2026-12-07: 잘못된 ?world= 는 말없이 넘기지 않는다
     });
   }
   /* ── 챕터 탭 줄: 지금 읽는 챕터가 속한 세계의 챕터를 가로로 늘어놓는다. 읽는 중·세계 도구 화면 어디서든 바로 이동. ── */
