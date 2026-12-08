@@ -108,10 +108,12 @@
       $$('.tq-mypage', box).forEach(function (a) { var b = a.querySelector('b'); if (b && !a.querySelector('.me-new')) { b.insertAdjacentHTML('beforeend', ' ' + dot); a.setAttribute('href', '#/me?inq=list'); } });
     });
   };
-  A.login = function (provider) {
+  // hash: 로그인 뒤 돌아올 화면(없으면 마이페이지). 무료 콘텐츠 로그인 문(A.gate)은 보던 화면(#/today 등)을 넘긴다(2026-12-08)
+  A.login = function (provider, hash) {
     try { root.localStorage.setItem('mt_last_login', provider); } catch (e) { }
-    H.track('login_start', { provider: provider, from: 'mypage' });
-    var back = root.location.pathname + root.location.search + '#/me';
+    hash = /^#\/[\w\/?=&%.-]*$/.test(hash || '') ? hash : '#/me';
+    H.track('login_start', { provider: provider, from: hash === '#/me' ? 'mypage' : 'gate' });
+    var back = root.location.pathname + root.location.search + hash;
     A.info().then(function (d) {
       if (provider === 'naver' || (provider === 'google' && d && d.configured && d.configured.googleServer)) { root.location.href = '/api/auth/' + provider + '/start?next=' + encodeURIComponent(back); return; }
       return A.client().then(function (sb) { return sb.auth.signInWithOAuth({ provider: provider, options: { redirectTo: root.location.origin + back } }); });
@@ -396,6 +398,39 @@
     root.addEventListener('mantra:guide-change', onGuide);
     var prev = H.cleanup; H.cleanup = function () { root.document.removeEventListener('click', onClick); root.document.removeEventListener('submit', onSubmit); root.document.removeEventListener('input', onInput); root.removeEventListener('mantra:guide-change', onGuide); if (prev) prev(); };
   });
+  /* ── 무료 콘텐츠 로그인 문(2026-12-08 사용자 "운명의 타임라인에서 무료 콘텐츠인 일진 캘린더와 타로 카드 보기도 로그인 해야만 가능하게") ──
+   *  #/today(일진 캘린더)·#/tarot·#/tarot/play 를 로그인한 회원만 연다. 어느 입구(타임라인 카드·처음 화면·주소 직접)로 와도 같은 문을 지난다.
+   *  · 이 기기에 만료 전 로그인 기록이 있으면(A.peek) 바로 연다. 없으면 세션을 확인하고(로그인에서 막 돌아온 경우·토큰 갱신), 그래도 없으면 로그인 버튼을 보인다.
+   *  · 로그인하면 같은 화면(#/today 등)으로 돌아온다(A.login 의 돌아올 주소). 로그인 기능 자체가 꺼진 운영 상태면 막지 않는다. */
+  var GATED = { today: '일진 캘린더', tarot: '타로 카드', 'tarot/play': '타로 카드' };
+  function gateHtml(d, title) {
+    return '<div class="me me-gate">' + head('') .replace('<h1>마이페이지</h1>', '<h1>' + esc(title) + '</h1>').replace('MY PAGE', 'MEMBERS ONLY') +
+      '<section class="me-card"><h2>로그인하고 무료로 보기</h2><p class="me-muted">' + esc(title) + '는 무료예요. 회원만 볼 수 있어서 간단히 로그인해 주세요. 로그인하면 지금 보던 화면으로 바로 돌아와요.</p>' +
+      loginButtons(d) + '<p class="me-note">로그인만 하면 결제 없이 계속 무료로 볼 수 있어요.</p></section>' +
+      '</div>';   // 아래 '운명의 타임라인으로' 버튼은 허브가 이 화면에 자동으로 붙인다
+  }
+  A.gate = function (name) {
+    var fn = H.routes[name]; if (!fn || fn.__gated) return;
+    var g = function (q, ctx) {
+      var self = this, args = arguments;
+      if (A.peek()) return fn.apply(self, args);
+      H.view('<div class="me"><p class="me-muted me-wait">로그인을 확인하는 중입니다…</p></div>');
+      A.info().then(function (d) {
+        return A.session().then(function (s) {
+          if (!H.alive(ctx)) return;
+          if ((s && s.access_token) || (s && s.off) || (d && !A.ready(d))) return fn.apply(self, args);
+          var el = H.view(gateHtml(d, GATED[name]));
+          el.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-login]'); if (b) A.login(b.getAttribute('data-login'), root.location.hash || '#/' + name); });
+          H.track('login_gate_view', { p: name });
+        });
+      }).catch(function () {
+        if (!H.alive(ctx)) return;
+        H.view('<div class="me"><p class="me-muted">로그인 상태를 확인하지 못했어요. 인터넷 연결을 확인한 뒤 다시 열어 주세요.</p><div class="me-acts"><a class="btn sm" href="' + esc(root.location.hash || '#/timeline') + '" onclick="location.reload();return false">다시 시도</a></div></div>');
+      });
+    };
+    g.__gated = true; H.routes[name] = g;
+  };
+  Object.keys(GATED).forEach(A.gate);
 })(window);
 
 // ── 광고성 정보 수신 설정 · 인연의 광장 프로필(2026-11-16, 통합 플랫폼 2단계)

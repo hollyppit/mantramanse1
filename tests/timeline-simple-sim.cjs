@@ -16,8 +16,8 @@ let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
 
   const js = rd('report/hub/hub-timeline.js');
   ok(/simple: on\('tlSimple'\)/.test(js) && /var SIMPLE = !!\(GF && GF\.simple\)/.test(js), '스위치 → SIMPLE');
-  ok(/var SEC_ORDER = \['glance', 'now', 'birth', 'free', 'flow', 'themes', 'mine'\]/.test(js), '꺼짐: 명부 3번째(2026-12-01)');
-  ok(/if \(SIMPLE\) \{ SEC_ORDER = \['free', 'glance', 'birth', 'now', 'flow', 'themes', 'mine'\]/.test(js), '켜짐: 무료 콘텐츠 맨 위·명부 3번째');
+  ok(/var SEC_ORDER = \['glance', 'now', 'themes', 'birth', 'free', 'flow', 'mine'\]/.test(js), '꺼짐: 주제별 상세풀이 3번째(2026-12-08)');
+  ok(/if \(SIMPLE\) \{ SEC_ORDER = \['free', 'glance', 'birth', 'themes', 'now', 'flow', 'mine'\]/.test(js), '켜짐: 무료 콘텐츠 맨 위·명부 3번째·주제별 상세풀이 4번째(2026-12-08)');
   ok(/class="tq' \+ \(SIMPLE \? ' tq-simple' : ''\)/.test(js), '루트 class');
   // 2026-12-04: 간단 보기 카드는 한 줄 결론·한눈에 보기·분야 점수·상세 풀이 링크만 (자세히 보기·근거 상자는 사용자 결정으로 뺌)
   const simpleBlock = js.slice(js.indexOf('if (SIMPLE) {   // 간단 보기'), js.indexOf("return '<article class=\"tq-card u-'"));

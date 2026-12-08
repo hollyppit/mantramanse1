@@ -33,6 +33,7 @@
   }
   // 2026-12-04: 신년운세는 유료 상품이라 '오늘 무료로 보기'에서 '지금 나의 운' 맨 위로 옮겼다. 가격은 상품표 값 그대로(할인·기간 한정 문구 없음),
   // 이미 산 회원(로그인 + 같은 사주)에게는 가격 대신 '구매함 · 이어 읽기'. NYO = { 2027: 1 } 처럼 산 해, 모르면 null.
+  var TP = null;   // 주제별 상세풀이 가격 { w: { id: { paid, owned, price } }, bundle } · 못 받으면 false(2026-12-08)
   var NYO = null, NYK = '';   // NYK = 그 답을 받은 로그인·사주(바뀌면 다시 묻는다)
   function nyEntryHtml() {
     var e = NYE; if (!e || !e.year) return '';
@@ -623,16 +624,31 @@
         (mon ? unitWrap('wolun', mon + monthCard + '<p class="tq-sub">달은 절기 기준이에요(1월 칸은 소한부터). 날짜별 운은 <a class="tq-lnk" href="#/today">일진 캘린더</a>에서 볼 수 있어요.</p>', { d: dy }) : '<p class="tq-sub">날짜별 운은 <a class="tq-lnk" href="#/today">일진 캘린더</a>에서 볼 수 있어요.</p>');
     }
 
-    /* ── 영역 4: 인생의 주요 주제 = 운명 세계 ──
-       기존 무빙툰의 "운명 세계" 지도(/report/v2/)와 같은 데이터(이름·한 줄 설명·아이콘·이미지·순서·유료 표시·활성화)를 그대로 쓴다.
-       관리자 "세계관" 탭에서 고친 내용이 여기에도 같이 바뀌고, 타일을 누르면 그 세계가 바로 열린다(?world=). */
+    /* ── 주제별 상세풀이(유료) ──
+       2026-12-08 사용자 "홈에서 주제별 유료 상세풀이는 사용자 입장에서 더 잘 보이게 디자인하고 구성하고 배치해 줘. 가격도 보이고":
+       옆으로 넘기던 슬라이드(4개 중 1~2개만 보임)를 한눈에 다 보이는 목록으로 바꾸고, 주제마다 가격(또는 구매함·무료), 위에 '전체 한 번에' 묶음 가격과 아끼는 금액을 둔다.
+       가격·구매 여부는 구매 창과 같은 /api/commerce/access(상품표 값 그대로, 로그인했으면 이 사주로 산 주제는 '구매함'). 못 받으면 가격 줄만 비운다.
+       세계 데이터(이름·한 줄 설명·아이콘·이미지·순서·켜기)는 여전히 관리자 "세계관" 탭 그대로, 누르면 그 세계가 열린다(?world=). */
+    var won = function (n) { return (+n || 0).toLocaleString('ko-KR') + '원'; };
+    function themeBundle() { return TP && TP.bundle && !TP.bundle.owned ? TP.bundle : null; }
     function themesHtml() {
-      var list = worlds.filter(function (w) { return w.enabled !== false; });
-      return '<div class="tq-catalog"><div class="tq-catalog-nav"><span>좌우로 넘겨 나에게 맞는 풀이를 찾아보세요</span><div><button type="button" data-topic-slide="-1" aria-label="이전 상품">‹</button><button type="button" data-topic-slide="1" aria-label="다음 상품">›</button></div></div><div class="tq-topics" tabindex="0" role="region" aria-label="주제별 풀이 상품 슬라이드">' + list.map(function (w) {
-        var href = '#/go?to=life&world=' + encodeURIComponent(w.id), accent = /^#[0-9a-fA-F]{6}$/.test(w.accent || '') ? w.accent : '#D5B97F', wc = /^#[0-9a-fA-F]{6}$/.test(w.color || '') ? w.color : '#0b1117';
-        return '<a class="tq-topic" href="' + esc(href) + '" style="--wa:' + accent + ';--wc:' + wc + '" data-track="timeline_topic_click" data-p="' + esc(w.id) + '" data-ob-ev="timeline_topic_click" data-case="t-' + esc(w.id) + '"><img src="' + esc(R.Explore.artOf(w)) + '" alt="" loading="lazy" decoding="async">' +
-          (w.access === 'paid' ? '<span class="tq-acc paid">유료</span>' : '') + '<div><h3><span class="tq-ic" aria-hidden="true">' + esc(w.icon || '') + '</span>' + esc(w.name) + '</h3><p>' + esc(w.line || '') + '</p></div></a>';
-      }).join('') + '</div></div><p class="tq-sub">카드를 누르면 해당 주제의 풀이가 열립니다.</p>';
+      var list = worlds.filter(function (w) { return w.enabled !== false; }), bd = themeBundle();
+      var top = bd ? '<a class="tq-bundle" href="#/go?to=life&world=' + encodeURIComponent(bd.first) + '" data-track="timeline_topic_click" data-p="bundle"><div><small>전체 열기 · 주제 ' + bd.count + '개 한 번에</small><p><b>' + won(bd.price) + '</b>' +
+        (bd.sum > bd.price ? '<s>' + won(bd.sum) + '</s><em>' + won(bd.sum - bd.price) + ' 아껴요</em>' : '') + '</p></div><span>한 번에 열기 ›</span></a>' : '';
+      return top + '<div class="tq-tlist">' + list.map(function (w, i) {
+        var href = '#/go?to=life&world=' + encodeURIComponent(w.id), accent = /^#[0-9a-fA-F]{6}$/.test(w.accent || '') ? w.accent : '#D5B97F';
+        var p = TP && TP.w[w.id], paid = p ? p.paid : w.access === 'paid';
+        var tag = p && p.owned && paid ? '<span class="tq-t-own">구매함</span>' : !paid ? '<span class="tq-t-free">무료</span>' : p && p.price ? '<b class="tq-t-price">' + won(p.price) + '</b>' : TP === false ? '' : '<span class="tq-t-wait">가격 확인 중</span>';
+        return '<a class="tq-t' + (i === 0 ? ' lead' : '') + '" href="' + esc(href) + '" style="--wa:' + accent + '" data-track="timeline_topic_click" data-p="' + esc(w.id) + '" data-ob-ev="timeline_topic_click" data-case="t-' + esc(w.id) + '">' +
+          '<span class="tq-t-img"><img src="' + esc(R.Explore.artOf(w)) + '" alt="" loading="lazy" decoding="async"></span>' +
+          '<span class="tq-t-b"><span class="tq-t-h"><span class="tq-ic" aria-hidden="true">' + esc(w.icon || '') + '</span>' + esc(w.name) + '</span><span class="tq-t-l">' + esc(w.line || '') + '</span>' +
+          '<span class="tq-t-f">' + tag + '<span class="tq-t-go">' + (p && p.owned && paid ? '바로 읽기' : '풀이 보기') + ' ›</span></span></span></a>';
+      }).join('') + '</div><p class="tq-sub">' + (TP && Object.keys(TP.w).every(function (k) { return !TP.w[k].paid || TP.w[k].fc; }) ? '주제마다 앞부분은 무료로 읽어 볼 수 있어요. ' : '') + '한 번 사면 이 사주로 12개월 동안 다시 볼 수 있고, 다른 기기에서도 로그인하면 열려요.</p>';
+    }
+    // 한눈에 보는 나 아래 작은 안내: 아래쪽 '주제별 상세풀이'로 바로 내려간다(가격을 받으면 'N원부터')
+    function themePromoHtml() {
+      var n = worlds.filter(function (w) { return w.enabled !== false; }).length, ps = TP ? Object.keys(TP.w).map(function (k) { return TP.w[k]; }).filter(function (x) { return x.paid && !x.owned && x.price; }).map(function (x) { return x.price; }) : [];
+      return '<a class="tq-promo" id="tqThemePromo" href="#tq-themes" data-z="themes" data-track="timeline_topic_promo"><span class="tq-promo-k">주제별 상세풀이</span><span class="tq-promo-t">돈·일·인연까지 내 사주로 깊이 읽기 · 주제 ' + n + '개' + (ps.length ? ' · ' + won(Math.min.apply(null, ps)) + '부터' : '') + '</span><span class="tq-promo-go">보러 가기 ›</span></a>';
     }
 
     /* ── 맨 위: 오늘 · 무료 콘텐츠 (2026-11-12, 예전 홈·MY 운명 홈의 무료 콘텐츠를 여기로 모음) ── */
@@ -664,10 +680,10 @@
     /* ── 화면 조립 ── */
     var secs = [{ id: 'glance', title: '한눈에 보는 나', sub: '명리를 몰라도 읽히는 다섯 줄 · 나와 지금 시기' }, { id: 'free', title: '오늘 · 무료 콘텐츠', sub: '오늘의 일진과 바로 볼 수 있는 무료 풀이' }].concat(TC.sections.filter(function (s) { return s.enabled !== false && s.id !== 'free' && s.id !== 'mine'; })).concat([{ id: 'mine', title: '내 정보', sub: '마이페이지 · 출생정보 관리' }]);
     var TNm = function (id, h) { return root.ReportV2 && root.ReportV2.TermNotes && (id === 'birth' || id === 'flow' || id === 'now') ? root.ReportV2.TermNotes.mark(h) : h; };
-    var build = function (id) { return TNm(id, builders[id]()); };
+    var build = function (id) { var h = TNm(id, builders[id]()); return id === 'glance' && !PREVIEW && secs.some(function (x) { return x.id === 'themes'; }) ? h + themePromoHtml() : h; };
     // 2026-11-24 홈 구성: 사람들이 먼저 궁금한 '지금'을 위로, 전문 표(태어난 순간)는 아래로. 켜고 끄기는 관리자 설정을 따른다
-    var SEC_ORDER = ['glance', 'now', 'birth', 'free', 'flow', 'themes', 'mine'], SEC_NAME = { now: ['지금 나의 운', '올해 · 이번 달 — 지금 내게 오는 흐름'], free: ['오늘 무료로 보기', '오늘의 일진 · 타로 카드 · 일진 캘린더'], flow: ['인생의 큰 물줄기', '10년마다 바뀌는 계절(대운)과 그 안의 해'], themes: ['더 깊이 읽을 주제', '돈 · 일 · 인연… 궁금한 분야를 골라 펼쳐 보세요'], birth: ['태어난 순간의 명부', '원국표 · 오행 · 십성 — 명리를 아는 분을 위한 기록'] };
-    if (SIMPLE) { SEC_ORDER = ['free', 'glance', 'birth', 'now', 'flow', 'themes', 'mine'];   /* 2026-12-01 사용자 요청: 타고난 나의 명부를 3번째로 */ SEC_NAME.free = ['오늘 무료로 보기', '오늘의 운 · 운이 작동하는 방식 · 일진 캘린더 · 타로 카드 — 누구나 바로']; SEC_NAME.now = ['지금 나의 운', '올해와 이번 달 — 핵심 먼저, 자세한 건 펼쳐서']; SEC_NAME.flow = ['인생의 큰 물줄기', '10년마다 바뀌는 인생의 계절 · 칸을 누르면 그 10년이 열려요']; }
+    var SEC_ORDER = ['glance', 'now', 'themes', 'birth', 'free', 'flow', 'mine'], SEC_NAME = { now: ['지금 나의 운', '올해 · 이번 달 — 지금 내게 오는 흐름'], free: ['오늘 무료로 보기', '오늘의 일진 · 타로 카드 · 일진 캘린더'], flow: ['인생의 큰 물줄기', '10년마다 바뀌는 계절(대운)과 그 안의 해'], themes: ['주제별 상세풀이', '돈 · 일 · 인연… 내 사주로 깊이 읽는 유료 풀이와 가격'], birth: ['태어난 순간의 명부', '원국표 · 오행 · 십성 — 명리를 아는 분을 위한 기록'] };
+    if (SIMPLE) { SEC_ORDER = ['free', 'glance', 'birth', 'themes', 'now', 'flow', 'mine'];   /* 2026-12-01 사용자 요청: 타고난 나의 명부를 3번째로. 2026-12-08 주제별 상세풀이를 6번째→4번째(명부 바로 아래)로 */ SEC_NAME.free = ['오늘 무료로 보기', '오늘의 운 · 운이 작동하는 방식 · 일진 캘린더 · 타로 카드 — 누구나 바로']; SEC_NAME.now = ['지금 나의 운', '올해와 이번 달 — 핵심 먼저, 자세한 건 펼쳐서']; SEC_NAME.flow = ['인생의 큰 물줄기', '10년마다 바뀌는 인생의 계절 · 칸을 누르면 그 10년이 열려요']; }
     secs = secs.map(function (x) { var nm2 = SEC_NAME[x.id]; return nm2 ? Object.assign({}, x, { title: nm2[0], sub: nm2[1] }) : x; }).sort(function (a, b) { var ia = SEC_ORDER.indexOf(a.id), ib = SEC_ORDER.indexOf(b.id); return (ia < 0 ? 50 : ia) - (ib < 0 ? 50 : ib); });
     var builders = { glance: glanceHtml, free: freeHtml, birth: birthHtml, flow: flowHtml, now: nowHtml, themes: themesHtml, mine: mineHtml };
     var heroBg = asset('archive'), pos = Q.assetFocus(cfg, 'archive', mobile);
@@ -696,6 +712,22 @@
         }).catch(function () { });
     };
     if (!PREVIEW) loadNyEntry().then(function () { nyPaint(); nyOwned(); });   // 신년운세 입구 카드(관리자 설정)
+    // 주제별 상세풀이 가격·구매 여부(2026-12-08): 구매 창과 같은 응답. 로그인했으면 이 사주로 산 주제를 '구매함'으로
+    (function () {
+      var tok = H.Auth && H.Auth.token ? H.Auth.token() : '', Pp = ch.pillars, hz = function (p) { return p ? { hanja: M.gzName(p) } : null; };
+      var sd = tok ? { pillars: { year: hz(Pp.year), month: hz(Pp.month), day: hz(Pp.day), hour: ch.hourKnown ? hz(Pp.hour) : null }, gender: ch.gender } : null;
+      fetch('/api/commerce/access', { method: 'POST', headers: Object.assign({ 'content-type': 'application/json' }, tok ? { 'x-member-token': tok } : {}), body: JSON.stringify({ sd: sd }) })
+        .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (d) {
+          if (!H.alive(ctx)) return;
+          if (!d || !d.worlds) { TP = false; redraw('themes'); return; }
+          var w = {}, prods = d.products || [];
+          Object.keys(d.worlds).forEach(function (id) { var x = d.worlds[id], one = prods.filter(function (p) { return p.worlds && p.worlds.length === 1 && p.worlds[0] === id; })[0]; w[id] = { paid: !!x.paid, owned: !!x.owned, price: one ? one.price : 0, fc: !!x.freeChapter }; });
+          var big = prods.filter(function (p) { return p.worlds && p.worlds.length > 1; }).sort(function (a, b) { return b.worlds.length - a.worlds.length; })[0], bundle = null;
+          if (big) { var sum = 0, all = true; big.worlds.forEach(function (id) { if (w[id] && w[id].price) sum += w[id].price; else all = false; }); bundle = { price: big.price, count: big.worlds.length, sum: all ? sum : 0, owned: !!big.owned, first: worlds.filter(function (x) { return x.enabled !== false && big.worlds.indexOf(x.id) >= 0; }).map(function (x) { return x.id; })[0] || big.worlds[0] }; }
+          TP = { w: w, bundle: bundle }; redraw('themes');
+          var pr = $('#tqThemePromo', root0); if (pr) pr.outerHTML = themePromoHtml();
+        });
+    })();
 
     function redraw(id) { var b = $('#tqb-' + id, root0); if (b) { var y = root.scrollY; b.innerHTML = build(id); swPaint(b); root.scrollTo(0, y); } }
     root0.addEventListener('click', function (e) {

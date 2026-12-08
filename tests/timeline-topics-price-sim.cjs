@@ -1,0 +1,23 @@
+// 2026-12-08 사용자 "홈에서 주제별 유료 상세풀이는 사용자 입장에서 더 잘 보이게 디자인하고 구성하고 배치해 줘. 가격도 보이고"
+//   검증: node tests/timeline-topics-price-sim.cjs
+const assert = require('assert/strict'), fs = require('fs'), path = require('path');
+const R = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+const js = R('report/hub/hub-timeline.js'), css = R('report/hub/timeline.css'), mist = R('report/hub/theme-mist.css'), idx = R('report/hub/index.html');
+// 1) 옆으로 넘기는 슬라이드 대신 한눈에 다 보이는 목록, 주제마다 가격·구매함·무료, 위에 전체 열기 묶음
+assert.ok(!js.includes('<div class="tq-topics"') && js.includes('<div class="tq-tlist">'), '슬라이드 → 목록');
+assert.ok(js.includes("'<b class=\"tq-t-price\">' + won(p.price) + '</b>'") && js.includes('tq-t-own">구매함') && js.includes('tq-t-free">무료'));
+assert.ok(js.includes("won(bd.sum - bd.price) + ' 아껴요</em>'"), '묶음 아끼는 금액');
+assert.ok(js.includes("fetch('/api/commerce/access'") && js.includes('TP = { w: w, bundle: bundle }; redraw(\'themes\');'), '가격은 구매 창과 같은 응답');
+assert.ok(js.includes("if (!d || !d.worlds) { TP = false; redraw('themes'); return; }"), '못 받으면 가격 줄만 비움');
+// 2) 배치: 간단 보기 4번째(명부 바로 아래), 기본 3번째, 이름 '주제별 상세풀이', 한눈에 보는 나 아래 바로가기
+assert.ok(js.includes("SEC_ORDER = ['free', 'glance', 'birth', 'themes', 'now', 'flow', 'mine']") && js.includes("var SEC_ORDER = ['glance', 'now', 'themes', 'birth', 'free', 'flow', 'mine']"));
+assert.ok(js.includes("themes: ['주제별 상세풀이',"));
+assert.ok(js.includes("id === 'glance' && !PREVIEW && secs.some(function (x) { return x.id === 'themes'; }) ? h + themePromoHtml() : h"), '한눈에 보는 나 아래 바로가기');
+assert.ok(js.includes('data-z="themes"'), '바로가기는 같은 화면 안 이동(data-z)');
+// 3) 화면 규칙: 두 테마 모두, 모바일 한 줄
+for (const s of ['#hub .tq-tlist{', '#hub .tq-bundle{', '#hub .tq-t-price{', '#hub .tq-promo{', '@media (max-width: 720px){ #hub .tq-tlist{ grid-template-columns: 1fr; } }']) assert.ok(css.includes(s), s);
+for (const s of ['html.theme-mist #hub .tq-t{', 'html.theme-mist #hub .tq-bundle{', 'html.theme-mist #hub #tq .tq-bundle p > b{', 'html.theme-mist #hub .me-gate .me-card{']) assert.ok(mist.includes(s), s);
+// 4) 캐시 꼬리표: 허브와 /report/(story.js) 둘 다
+assert.match(idx, /hub-timeline\.js\?v=20261208-topics/); assert.match(idx, /timeline\.css\?v=20261208-topics/); assert.match(idx, /theme-mist\.css\?v=20261208-topics/);
+assert.match(R('report/story/story.js'), /HV = '\?v=20261208-topics'/); assert.match(R('report/index.html'), /story\/story\.js\?v=20261208-topics/);
+console.log('timeline-topics-price-sim ok: 상세풀이 목록·가격·묶음·배치·바로가기·두 테마·꼬리표');
