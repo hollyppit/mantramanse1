@@ -16,10 +16,10 @@ const fails = [], ok = (c, m) => { if (!c) fails.push(m); };
 
 // ── 1. 상품표
 const def = C.DEFAULT_PRODUCTS.find(x => x.id === 'cpm');
-ok(def && def.kind === 'compat' && def.uses === 20 && def.price === 0 && def.worlds.join() === 'cpm', '궁합 상품 기본값 오류');
+ok(def && def.kind === 'compat' && def.uses === 25 && def.price === 0 && def.worlds.join() === 'cpm', '궁합 상품 기본값 오류');
 let ps = C.cleanProducts([{ id: 'cpm', price: 4900, uses: 15 }, { id: 'w1', uses: 50 }]);
 ok(ps.find(x => x.id === 'cpm').uses === 15 && ps.find(x => x.id === 'cpm').price === 4900 && !('uses' in ps.find(x => x.id === 'w1')), '포함 횟수 저장 오류');
-ok(C.cleanProducts([{ id: 'cpm', uses: 0 }]).find(x => x.id === 'cpm').uses === 20 && C.cleanProducts([{ id: 'cpm', uses: 101 }]).find(x => x.id === 'cpm').uses === 20, '포함 횟수 범위 밖 값을 받음');
+ok(C.cleanProducts([{ id: 'cpm', uses: 0 }]).find(x => x.id === 'cpm').uses === 25 && C.cleanProducts([{ id: 'cpm', uses: 101 }]).find(x => x.id === 'cpm').uses === 25, '포함 횟수 범위 밖 값을 받음');
 
 // ── 2. 결제 정보·주문 (가짜 KV·Supabase)
 const store = new Map(), orders = [], kvRows = new Map();
