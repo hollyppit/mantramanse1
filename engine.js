@@ -1701,7 +1701,9 @@ var MANSE_DATA={"y0":1899,"pastTerms":"-7u4rd4,-7u4ayo,-7u3uhk,-7u3dw7,-7u2x6b,-
   //   ⑤ 주 기준이 아닌 이론이 필요로 하는 오행은 기신·구신이라도 '조건부'로 세기를 줄이고 이유를 남긴다(무조건 기신으로 단정하지 않는다).
   // 결과 ch.unified 는 원국 용신(자동일 때 ch.yong)·운세 흐름(evaluateLuck)·궁합(cpElParts·unifiedSupport)이 함께 쓴다.
   const UNIFIED_CFG = {
-    version: 'unified-yongsin-20261113-1',
+    version: 'unified-yongsin-20261210-season',
+    seasonFirst: true,
+    climateGi: true,                           // 2026-12-10 조후 주 기준·급함이면 기신 = 넘치는 기후 오행(여름 화·겨울 수), 구신 = 그 생 오행(false = 용신을 누르는 오행이 기신)                         // 2026-12-10 억부·조후가 둘 다 급함으로 같을 때 한여름·한겨울 태생은 겸용보다 계절 조후를 먼저(false = 이전 순서)
     eokbu: { need: 8, urgent: 20 },            // |돕는 힘 − 50| (%p): 8 미만 참고, 20 이상 급함
     johu: { urgent: 1.6, season: 1.2 },        // 기후 치우침(기준 대비 배수): 1.6 이상, 또는 월령이 한난의 근원이고 1.2 이상이면 급함
     tonggwan: { urgent: 32 },                  // 대립하는 두 오행이 모두 이 비율 이상이고 한쪽이 일간 오행이면 급함
@@ -1940,11 +1942,14 @@ var MANSE_DATA={"y0":1899,"pastTerms":"-7u4rd4,-7u4ayo,-7u3uhk,-7u3dw7,-7u2x6b,-
         if (E.urgency === 1) { primary = 'johu'; steps.push('강약은 중간에 가깝고 기후만 치우쳐 있어 조후를 앞세웁니다.'); }
         else if (J.urgency > E.urgency) { primary = 'johu'; steps.push(`기후 치우침이 ${URGENCY[J.urgency]} 단계로 강약(${URGENCY[E.urgency]})보다 급해 조후를 앞세웁니다.`); }
         else if (E.urgency > J.urgency) { primary = 'eokbu'; steps.push(`강약 치우침이 ${URGENCY[E.urgency]} 단계로 기후(${URGENCY[J.urgency]})보다 급해 억부를 앞세웁니다.`); }
+        // 2026-12-10 계절 조후를 겸용보다 먼저: 한여름·한겨울 태생은 두 기준의 2순위가 겹친 오행(겸용)보다 계절을 맞추는 조후 용신이 먼저다(예: 午월 庚금 → 壬수)
+        else if (U.seasonFirst !== false && J.season) { primary = 'johu'; steps.push(`두 기준이 똑같이 ${URGENCY[E.urgency]} 단계인데, 태어난 달 자체가 한${ch.climate.temp < 0 ? '겨울' : '여름'}이라 기후가 원국 전체를 지배합니다. 계절을 먼저 맞춰야 다른 기운도 제 역할을 하므로 조후를 앞세웁니다.`); }
         else if (bridge.length) {
           mode = 'bridge'; const x = bridge.find(e => E.roles[e] === '용신' || J.roles[e] === '용신') ?? bridge[0];
           primary = E.roles[x] === '용신' ? 'eokbu' : 'johu'; yong = x;
           steps.push(`두 기준이 똑같이 ${URGENCY[E.urgency]} 단계라, 두 기준을 모두 만족하는 ${elJ(x, '을', '를')} 함께 쓰는 오행(겸용)으로 고릅니다. 억부로는 ${E.roles[x]}, 조후로는 ${J.roles[x]}입니다.`);
-        } else if (J.season) { primary = 'johu'; steps.push(`두 기준이 똑같이 ${URGENCY[E.urgency]} 단계인데, 태어난 달 자체가 한${ch.climate.temp < 0 ? '겨울' : '여름'}이라 기후가 원국 전체를 지배합니다. 계절을 먼저 맞춰야 다른 기운도 제 역할을 하므로 조후를 앞세웁니다.`); }
+        }
+        else if (J.season) { primary = 'johu'; steps.push(`두 기준이 똑같이 ${URGENCY[E.urgency]} 단계인데, 태어난 달 자체가 한${ch.climate.temp < 0 ? '겨울' : '여름'}이라 기후가 원국 전체를 지배합니다. 계절을 먼저 맞춰야 다른 기운도 제 역할을 하므로 조후를 앞세웁니다.`); }   // seasonFirst 끔(이전 순서)일 때
         else if (st.help < 50 && root.natalRootScore < U.rootWeak) { primary = 'eokbu'; steps.push(`두 기준이 똑같이 ${URGENCY[E.urgency]} 단계인데, 일간의 뿌리(통근 ${root.natalRootScore}점)가 약한 신약이라 먼저 힘을 받아야 기후를 맞추는 기운도 쓸 수 있어 억부를 앞세웁니다.`); }
         else { const rJ = J.clim / U.johu.urgent, rE = E.skew / U.eokbu.urgent; primary = rJ >= rE ? 'johu' : 'eokbu';
           steps.push(`두 기준이 똑같이 ${URGENCY[E.urgency]} 단계라, 각 기준선 대비 치우침을 견줘(기후 ${rJ.toFixed(2)}배 · 강약 ${rE.toFixed(2)}배) 더 많이 벗어난 ${josa(T[primary].name, '을/를')} 앞세웁니다.`); }
@@ -1966,6 +1971,12 @@ var MANSE_DATA={"y0":1899,"pastTerms":"-7u4rd4,-7u4ayo,-7u3uhk,-7u3dw7,-7u2x6b,-
       const prim = T[primary];
       const hee = okHee(heeCand) ? heeCand : okHee(prim.hee) ? prim.hee : generatorOf(yong);
       roles = rolesFrom(yong, hee);
+      // 2026-12-10 기후 기신(UNIFIED_CFG.climateGi): 조후가 주 기준이고 급하면, 기신은 '용신을 누르는 오행'이 아니라 넘치는 기후 오행(여름 화·겨울 수), 구신은 그것을 낳는 오행.
+      //   희신이 그 기신을 낳는 오행이면(예: 용신 수·희신 목·기신 화) 희신을 용신의 다른 이웃(용신을 낳는 오행)으로 바꾼다. 용신은 바뀌지 않는다
+      if (U.climateGi !== false && primary === 'johu' && J.applicable && J.urgency === 3) { const ex = ch.climate.temp >= 0.6 ? 1 : ch.climate.temp <= -0.6 ? 4 : null;
+        if (ex != null && ex !== yong && roles[ex] !== '기신') { let h2 = hee; if (h2 === ex || h2 === generatorOf(ex)) { const alt = [generatorOf(yong), generates(yong)].find(x => x !== h2 && x !== ex && x !== generatorOf(ex)); if (alt != null) h2 = alt; }
+          if (h2 !== ex) { const g = generatorOf(ex); roles = {}; roles[yong] = '용신'; roles[h2] = '희신'; roles[ex] = '기신'; if (g !== yong && g !== h2) roles[g] = '구신'; for (let e = 0; e < 5; e++) if (!roles[e]) roles[e] = '한신';
+            steps.push(`기후를 ${ex === 1 ? '뜨겁게' : '차갑게'} 만드는 ${elJ(ex, '을', '를')} 기신으로, 그것을 키우는 ${elJ(g, '을', '를')} 구신으로 둡니다. 이 사주의 짐이 ${ex === 1 ? '넘치는 열기' : '넘치는 한기'}이기 때문입니다.`); } } }
     }
     const elOfRole = r => +Object.keys(roles).find(e => roles[e] === r);
     // ── 조건부 역할: 주 기준이 아닌 이론이 필요로 하거나 꺼리는 오행 ──

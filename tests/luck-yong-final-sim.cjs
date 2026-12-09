@@ -19,6 +19,9 @@ const { withCurrentJijanggan } = require('./helpers/jijanggan-patch.cjs'), CUR =
 const MO = loadEngine(withCurrentJijanggan(head('engine.js'), CUR)), MN = loadEngine(CUR);
 // 2026-12-03 월지 충·형 파격 기준 보완(요충·탐합망충·두 글자 형)도 이 검사 대상이 아니므로 새 엔진은 이전 기준(strict)으로 비교한다. 그 변화는 tests/gyeok-month-hit-sim.cjs 가 본다
 if (MN.GYEOK_CFG) MN.GYEOK_CFG.monthHit = 'strict';
+// 2026-12-10 의도적으로 바꾼 통합 용신 순서(급함 동률이면 한여름·한겨울 태생은 겸용보다 계절 조후 먼저, UNIFIED_CFG.seasonFirst)도 이 검사 대상이 아니므로 끄고 비교한다
+if (MN.UNIFIED_CFG && 'seasonFirst' in MN.UNIFIED_CFG) MN.UNIFIED_CFG.seasonFirst = false;
+if (MN.UNIFIED_CFG && 'climateGi' in MN.UNIFIED_CFG) MN.UNIFIED_CFG.climateGi = false;   // 2026-12-10 기후 기신 배치도 이 검사 대상이 아님
 // 2026-11-20 계절·월령 세력(새 season 모델)도 이 검사 대상이 아니므로 새 엔진은 이전 방식(season1 = 옛 season)으로 비교한다
 // 이 검사는 해석 문구 변경(36dcdc5)만 본다. 그 뒤 의도적으로 바꾼 분야 지수 적합도 중복 제거(DOMAIN_COMMON.fitDedup, 2026-11-16)는 끄고 비교한다
 if (MN.DOMAIN_COMMON && 'fitDedup' in MN.DOMAIN_COMMON) MN.DOMAIN_COMMON.fitDedup = false;
