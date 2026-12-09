@@ -19,7 +19,9 @@ for (const s of ['#hub .tq-tlist{', '#hub .tq-bundle{', '#hub .tq-t-price{', '#h
 for (const s of ['html.theme-mist #hub .tq-t{', 'html.theme-mist #hub .tq-bundle{', 'html.theme-mist #hub #tq .tq-bundle p > b{', 'html.theme-mist #hub .me-gate .me-card{']) assert.ok(mist.includes(s), s);
 // 3-1) 2026-12-10 모바일(960px 이하): 작은 그림+이름 / 맞춤 한 줄 전체 폭 / 가격·버튼 한 줄, 어두운 화면 글자·버튼 대비
 for (const s of ["@media (max-width: 960px){", 'grid-template-areas: "img h" "img l" "me me" "f f"',"#hub .tq-t-b{ display: contents; }", "min-height: 44px", "#hub .tq-t-me{ color: var(--ink-2, #B9B2A6); }", "html.theme-mist #hub .tq-t-me{ color: #4A4038; }"]) assert.ok(css.includes(s), s);
+// 3-2) 2026-12-10 사용자 "% 숫자도 쉬운 말로": 주제 카드 맞춤 한 줄(topicMe)에 % 숫자 없음
+{ const tm = js.slice(js.indexOf('function topicMe('), js.indexOf('function themesHtml(')); assert.ok(tm.length > 100 && !/%[예로]/.test(tm) && !tm.includes("+ '%"), 'topicMe % 없음'); assert.ok(tm.includes('센 편이에요') && tm.includes('가장 두드러져요')); }
 // 4) 캐시 꼬리표: 허브와 /report/(story.js) 둘 다
-assert.match(idx, /hub-timeline\.js\?v=20261210-tqm/); assert.match(idx, /timeline\.css\?v=20261210-tqm/); assert.match(idx, /theme-mist\.css\?v=20261208-topics/);
-assert.match(R('report/story/story.js'), /HV = '\?v=20261210-tqm'/); assert.match(R('report/index.html'), /story\/story\.js\?v=20261210-tqm/);
+assert.match(idx, /hub-timeline\.js\?v=20261210-tqm2/); assert.match(idx, /timeline\.css\?v=20261210-tqm2/); assert.match(idx, /theme-mist\.css\?v=20261208-topics/);
+assert.match(R('report/story/story.js'), /HV = '\?v=20261210-tqm2'/); assert.match(R('report/index.html'), /story\/story\.js\?v=20261210-tqm2/);
 console.log('timeline-topics-price-sim ok: 상세풀이 목록·가격·묶음·배치·바로가기·두 테마·꼬리표');
