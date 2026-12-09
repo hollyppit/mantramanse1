@@ -1057,6 +1057,7 @@
     root.addEventListener('click', function (e) {
       var c = chOf(e.target);
       if(e.target.closest('[data-reading-retry]')){if(R.FullReading && R.FullReading.retry)R.FullReading.retry(c.id);return;}
+      var ctu=e.target.closest('[data-ct-unlock]');if(ctu){if(R.Paywall&&S.rep){var tch=S.rep.chapters.filter(function(x){return (x.editorialContractId||x.id)===ctu.getAttribute('data-ct-unlock');})[0];if(tch){try{if(window.mtGa)window.mtGa('tease_unlock_click',{chapter:ctu.getAttribute('data-ct-unlock')});}catch(_){}R.Paywall.show(tch,{worldName:paywallWorldName(S.rep.chapters.indexOf(tch)),who:S.name});}}return;}
       if(e.target.closest('[data-reading-unlock]')){if(R.Paywall&&c){var li=S.rep.chapters.indexOf(c);if(!R.Paywall.show(c,{worldName:paywallWorldName(li),who:S.name})&&R.FullReading&&R.FullReading.unlock)R.FullReading.unlock([c.id],c.id);}return;}
       var feedback=e.target.closest('[data-reading-feedback]');if(feedback){T('chapter_feedback',{chapter:c.id,answer:feedback.dataset.readingFeedback});feedback.parentNode.querySelector('[data-feedback-status]').textContent='의견을 남겼습니다. 수집이 켜진 경우에만 익명 집계됩니다.';return;}
       var dkOpt = { sd: S.sd, onPause: function () { if (S.mv) S.mv.pause(); }, onMeasure: function () { if (S.mv) S.mv.measure(); }, onContinue: function () { var w = e.target.closest && e.target.closest('.rd-deep'); if (w) w.dataset.completed = '1'; if (S.mv) { S.mv.measure(); S.mv.play(); } }, onTrack: function (n, p) { T(n, p); } };
