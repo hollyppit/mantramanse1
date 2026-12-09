@@ -83,7 +83,7 @@
       var F = root.MANTRA_FLAGS || {}, f = r[1] || {}, lc = F.luckCycle === true || f.luckCycle === true, ef = F.elementFlow === true || f.elementFlow === true;
       // 운 분석 층(2026-11-18, 만세력 운세 흐름과 같은 계산): 외부 환경·전환·상하위(luckEnv) · 오행 겹쳐 보기(luckOverlay) · 십성 작용(tenGodRoles)
       // 시대 흐름(삼원구운·원회운세·오운육기)은 2026-11-20부터 타임라인에서 빼고 만세력 운세 흐름의 시대 흐름 카드에만 둔다(개인 인생 흐름에 집중)
-      var on = function (k) { return F[k] === true || f[k] === true; }, lv = { luckEnv: on('luckEnv'), luckOverlay: on('luckOverlay'), tenGodRoles: on('tenGodRoles') }, LV_V = '?v=20261210-pct';
+      var on = function (k) { return F[k] === true || f[k] === true; }, lv = { luckEnv: on('luckEnv'), luckOverlay: on('luckOverlay'), tenGodRoles: on('tenGodRoles') }, LV_V = '?v=20261210-num';
       var need = [].concat(lv.luckOverlay ? ['/luck-overlay.js'] : [], lv.tenGodRoles || lv.luckEnv ? ['/ten-god-roles.js'] : [], lv.luckEnv ? ['/luck-env.js'] : [], ['/amhap.js', '/element-strategy.js', '/luck-layers-view.js']);   // 암합·오행 전략(2026-11-20, 만세력과 같은 공용 모듈)
       var seq = function (list) { return list.reduce(function (pr, u) { return pr.then(function () { return H.load(u + LV_V).catch(function () { }); }); }, Promise.resolve()); };
       // 원국 한눈에 보기(2026-11-20, 만세력 원국 탭과 같은 natal-overview.js): 격국 판정(gyeok-structure.js)을 함께 읽는다. 스위치 없이 늘 보인다
@@ -176,7 +176,7 @@
         .concat((r.sinsal || []).map(function (q) { return [q.good ? 2 : 3, q.name]; }))
         .sort(function (a, b) { return a[0] - b[0]; }).map(function (c) { return c[1]; });
       var us = [p.unseong, p.sinsal12].filter(Boolean).join(' · ');
-      return (us ? '<span class="tq-gc-us">' + esc(us) + '</span>' : '') + (chips.length ? '<span class="tq-gc-rel">' + chips.slice(0, 3).map(function (t) { return '<i>' + esc(t) + '</i>'; }).join('') + (chips.length > 3 ? '<i class="tq-gc-more">+' + (chips.length - 3) + '</i>' : '') + '</span>' : '');
+      return (us ? '<span class="tq-gc-us">' + esc(us) + '</span>' : '') + (chips.length ? '<span class="tq-gc-rel">' + chips.slice(0, 3).map(function (t) { return '<i>' + esc(t) + '</i>'; }).join('') + (chips.length > 3 ? '<i class="tq-gc-more" title="' + (chips.length - 3) + '개 더" aria-label="더 있음">…</i>' : '') + '</span>' : '');
     }
     function gzCell(it) {
       var g = gzIdx(it); if (!g) return '<span class="tq-gt-gz">' + gzc(it.ganzhi) + '</span>';

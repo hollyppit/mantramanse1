@@ -11,7 +11,7 @@
   var S = { op: ['opportunity'], ex: ['expansion'], ha: ['harvest'], ac: ['accumulation'], tr: ['transition'], de: ['defense'] };
 
   /* ACTION */
-  add('action', 'action_publish', '결과물을 밖으로 보여 주세요', '준비보다 공개가 필요한 흐름입니다. 완성도 100%를 기다리지 말고 작은 결과물이라도 먼저 보여 주세요.', ['output', 'opportunity', 'expansion'], {}, 80, { check: '결과물 하나 완성해 외부에 공개하기', avoid: ['지나친 공부', '완벽주의', '준비만 반복'] });
+  add('action', 'action_publish', '결과물을 밖으로 보여 주세요', '준비보다 공개가 필요한 흐름입니다. 완벽해지길 기다리지 말고 작은 결과물이라도 먼저 보여 주세요.', ['output', 'opportunity', 'expansion'], {}, 80, { check: '결과물 하나 완성해 외부에 공개하기', avoid: ['지나친 공부', '완벽주의', '준비만 반복'] });
   add('action', 'action_propose', '제안하고 연결하세요', '새로운 사람·기회와 접점을 만들면 흐름이 열리기 쉽습니다.', ['connection', 'opportunity'], {}, 70, { check: '새로운 사람 2명 만나기' });
   add('action', 'action_learn', '배우는 시간을 먼저 확보하세요', '지금은 성과보다 기반을 쌓는 시간이 나중의 힘이 됩니다.', ['learning', 'accumulate', 'foundation'], {}, 80, { check: '하루 30분 배움 시간 고정하기', avoid: ['성급한 결과 기대'] });
   add('action', 'action_organize', '정리하고 한 가지에 집중하세요', '벌여 놓은 것을 줄이고 남길 것을 고르는 것이 지금의 행동입니다.', ['organize', 'transition', 'choice'], {}, 75, { check: '진행 중인 프로젝트 하나 정리하기', avoid: ['무리한 확장'] });

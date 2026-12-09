@@ -171,6 +171,7 @@
           var cTxt = t.level === 'low' ? { daeun: '직전 대운과', seun: '작년과', wolun: '지난달과', ilun: '어제와' }[kind] + ' 비교해 구조가 크게 바뀌지는 않아요.' : (t.signals[0] ? t.signals[0].text : t.text);
           // 2026-12-07 오픈 전 검토: 무료 화면(plain)은 '원국 월지와 卯子(묘자)형(무례지형)' 같은 용어 대신 뜻으로, 변화가 작을 때 '평소 교체' 꼬리표는 빼고 문장만
           if (opt.plain) cTxt = cTxt.replace(/^원국 [^ ]+와 .+? 관계가 새로 생겨/, '타고난 사주와 새로 맞물리는 자리가 생겨');
+          if (opt.plain) cTxt = cTxt.replace(/흐름 점수가 -?\d+에서 -?\d+까지 /g, '흐름이 ');   // 2026-12-10 사용자 요청 '숫자 관련 표현은 다 빼': 무료 화면은 점수 숫자 없이 '흐름이 크게 내려가요'
           rows.push(['바뀌는 점', (opt.plain && t.level === 'low' ? '' : '<span class="lv-chip ' + (tt || (t.level === 'high' ? 'bad' : '')) + '">' + E(t.levelK) + '</span> ') + E(cTxt), tt]); } } } catch (e) { }
     }
     (opt.extra || []).forEach(function (r) { if (r && r[1]) rows.push(r); });
