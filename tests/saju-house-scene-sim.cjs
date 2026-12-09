@@ -1,4 +1,4 @@
-// 사주의 집(saju-house-scene.js) 검증 — 2026-12-10 움직임 없는 쉬운 그림(만세력 원국 탭·상세풀이 공용)
+// 사주의 집 애니메이션(saju-house-scene.js) 검증 — 만세력 원국 탭 코드 애니메이션
 //   node tests/saju-house-scene-sim.cjs
 // 1) 실제 원국 수천 개 그려 보기(오류·NaN·undefined 없음, 태그 짝 맞음, 차트 불변)
 // 2) 그림이 명세를 따르는지: 기둥 수 = 비겁 세력, 창 수 = 식상 세력, 지붕 없음 = 인성 0, 담 없음 = 관성 0, 식상생재면 물이 물독으로, 금빛 = 용신·희신
@@ -30,16 +30,14 @@ for (let i = 0; i < 3000; i++) {
   ok(tagBalance(svg.replace(/<style>[\s\S]*?<\/style>/, '')), '태그 짝 ' + id);
   ok(svg === SC.svg(spec, { uid: 't' + i }), '같은 명세 같은 그림 ' + id);
   const P = sc.parts;
-  // 2026-12-10 움직임 없는 쉬운 그림(3판: 집 그림 + 힘이 도는 순서 칸 줄): 애니메이션·% 없음, 칸 다섯 = 쉬운 이름 + 많음·보통·적음·없음, 넘침·필요는 한 번씩
-  ok(!/animation|@keyframes|hss-flow|hss-rays/.test(svg), '움직임 없음 ' + id);
-  ok(!/\d%/.test(svg.replace(/<style>[\s\S]*?<\/style>/, '')), '그림에 % 숫자 없음 ' + id);
+  ok(count(svg, /주춧돌|height="5" fill="#B9B1A0"/g) === [1, 2, 2, 3, 4][P[0].f], `기둥 수 ${id}`);
+  ok(count(svg, /stroke-opacity=".75"\/>/g) >= [0, 1, 2, 3, 4][P[1].f], `창 수 ${id}`);
+  ok((P[4].f === 0) === !/치미|q-6 -2 -9 -9/.test(svg), `지붕 있음·없음 ${id}`);
+  ok((P[2].f === 0) === /l4 9 l-3 8 l5 9/.test(svg), `빈 물독 금 ${id}`);
+  ok((P[3].f === 0) === !/fill="#6E4A30"/.test(svg), `담·대문 ${id}`);
+  if (sc.ix.some(o => o.k === 'siksaengjae') && P[1].f) ok(/M36 226/.test(svg), `식상생재 물길이 물독으로 ${id}`);
+  ok(P.some(p => p.good) === /class="hss-rays"/.test(svg), `용신·희신 햇살 ${id}`);
   ok(count(svg, /class="hss-tag"/g) === 5, `이름표 다섯 ${id}`);
-  P.forEach((p, k) => ok(new RegExp('data-part="' + k + '">(?:(?!</g>).)*>' + ['내 힘', '퍼내는 힘', '모은 돈', '지키는 틀', '채워 주는 힘'][k] + '<(?:(?!</g>).)*>' + (p.p < 0.5 ? '없음' : p.p < 10 ? '적음' : p.p < 30 ? '보통' : '많음') + '<').test(svg), `이름표 양 낱말 ${k} ${id}`));
-  ok(count(svg, />넘침</g) <= 1 && count(svg, />필요</g) === 1, `넘침·필요 표시 ${id}`);
-  ok(count(svg, /stroke-dasharray="5 5"/g) === P.filter(p => p.absent).length + (P[0].absent ? 1 : 0), `없는 부분은 점선 ${id}`);
-  const svgP = SC.svg(spec, { uid: 'p' + i, plain: true }); ok(!/(비겁|식상|재성|관성|인성|용신|희신|기신|구신)/.test(svgP.replace(/<title>[\s\S]*?<\/title>/, '').replace(/aria-label="[^"]*"/, '')), `고객 그림에 명리 용어 없음 ${id}`);
-  const tg = [...svg.matchAll(/<g class="hss-tag" data-part="\d"><rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)"/g)].map(m => m.slice(1).map(Number));
-  ok(tg.every((r, x) => r[0] >= 0 && r[0] + r[2] <= 640 && tg.every((q, y) => y <= x || Math.abs(r[1] - q[1]) >= 58 || r[0] >= q[0] + q[2] || q[0] >= r[0] + r[2])), `이름표 겹침 없음 ${id}`);
   const T = SC.text(spec); ok(T && T.headline && !/undefined|NaN/.test(T.headline + T.sub + T.scene), `문안 ${id}`);
   const L = SC.legend(spec); ok(L.length >= 6 && L.every(x => x.k && x.t && !/undefined/.test(x.t)), `읽는 법 ${id}`);
   sc.ix.forEach(o => seen.ix.add(o.k)); sc.pats.forEach(p => seen.pat.add(p)); P.forEach((p, k) => seen.f[k].add(p.f));
@@ -48,12 +46,12 @@ for (let i = 0; i < 3000; i++) {
 ok(n > 2500, '그려 본 원국 수 ' + n);
 ok(seen.f.every(s => s.size >= 4), '부분마다 세력 단계 여러 개 나옴');
 ok(seen.ix.size >= 6, '구조 여러 가지 나옴 ' + [...seen.ix].join(','));
-ok(!/animation|keyframes/.test(SC.CSS), '움직임 CSS 없음');
-{ const T0 = SC.text(HS.fromChart(M, M.compute({ year: 1992, month: 6, day: 23, hour: 1, minute: 0, gender: 'M', calendar: 'solar' })), { plain: true }); ok(!/%|\(\)/.test(T0.sub + T0.scene) && T0.keys.length === 5 && T0.keys.every(k => / · (많음|보통|적음|없음)$/.test(k)), '문장·열쇠말에 % 없음'); }
+ok(SC.CSS.includes('prefers-reduced-motion') && SC.CSS.includes('mss-paused'), '움직임 줄이기·멈춤 CSS');
+ok(!/\.hss \.hss-p\{/.test(SC.CSS) && /\.hss\.mss-live \.hss-p\{/.test(SC.CSS) && /\.hss\.mss-live \.hss-tags\{/.test(SC.CSS), '등장 연출은 .mss-live 에서만(내보내기는 완성 그림)');
 ok(SC.svg(null) === '' && SC.text(null) === null, '잘못된 명세는 빈 결과');
 // ── 화면·스위치 연결 ──
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-ok(/<script src="saju-house.js"><\/script>\s*<script src="saju-house-scene.js\?v=20261210-easy"><\/script>/.test(html), 'index.html 모듈 로드');
+ok(/<script src="saju-house.js"><\/script>\s*<script src="saju-house-scene.js\?v=20261210-anim"><\/script>/.test(html), 'index.html 모듈 로드');
 ok(/\$\{sceneCard\(ch\)\}\s*\$\{houseSceneCard\(ch\)\}/.test(html), '원국 탭: 물상 풍경 아래 집 카드');
 ok(/hssOn = \(\) => [^\n]*houseScene === true/.test(html), '스위치가 켜졌을 때만');
 ok(/'houseScene', 'mulsangArt', 'sajuHouse', 'mulsangScene'\]/.test(html), '운영 스위치 받기');
