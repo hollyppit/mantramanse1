@@ -48,7 +48,7 @@ SB.on.mst = false; ok(SB.render({ custom: 'scene:mst', topic: 'self' }, { M, ch:
 
 // 3) 연결
 const rd = f => fs.readFileSync(path.join(root, f), 'utf8');
-ok(/scene-blocks\.js\?v=20261210-flow"/.test(rd('report/v2/index.html')), 'index 버전 태그');
+ok(/scene-blocks\.js\?v=20261210-easy"/.test(rd('report/v2/index.html')), 'index 버전 태그');
 ok(/'readingMulsang'/.test(rd('functions/api/luck-flags.js')), '/api/luck-flags 허용');
 ok(/readingMulsang: false/.test(rd('feature-flags.js')), '기본 꺼짐');
 const adm = rd('report/admin/v2-luckenv.js'); ok(/id="leRM"/.test(adm) && /\$\('#leRM'\)\.onclick/.test(adm) && /readingMulsang: v/.test(adm), '관리자 스위치');

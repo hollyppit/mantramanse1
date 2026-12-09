@@ -30,11 +30,11 @@ for (let i = 0; i < 3000; i++) {
   ok(tagBalance(svg.replace(/<style>[\s\S]*?<\/style>/, '')), '태그 짝 ' + id);
   ok(svg === SC.svg(spec, { uid: 't' + i }), '같은 명세 같은 그림 ' + id);
   const P = sc.parts;
-  // 2026-12-10 움직임 없는 쉬운 그림: 애니메이션·% 없음, 이름표 다섯 = 쉬운 이름 + 많음·보통·적음·없음, 넘침·필요는 한 번씩
+  // 2026-12-10 움직임 없는 쉬운 그림(3판: 집 그림 + 힘이 도는 순서 칸 줄): 애니메이션·% 없음, 칸 다섯 = 쉬운 이름 + 많음·보통·적음·없음, 넘침·필요는 한 번씩
   ok(!/animation|@keyframes|hss-flow|hss-rays/.test(svg), '움직임 없음 ' + id);
   ok(!/\d%/.test(svg.replace(/<style>[\s\S]*?<\/style>/, '')), '그림에 % 숫자 없음 ' + id);
   ok(count(svg, /class="hss-tag"/g) === 5, `이름표 다섯 ${id}`);
-  P.forEach((p, k) => ok(svg.includes('>' + ['내 힘', '퍼내는 힘', '모은 돈', '지키는 틀', '채워 주는 힘'][k] + ' ' + (p.p < 0.5 ? '없음' : p.p < 10 ? '적음' : p.p < 30 ? '보통' : '많음') + '<'), `이름표 양 낱말 ${k} ${id}`));
+  P.forEach((p, k) => ok(new RegExp('data-part="' + k + '">(?:(?!</g>).)*>' + ['내 힘', '퍼내는 힘', '모은 돈', '지키는 틀', '채워 주는 힘'][k] + '<(?:(?!</g>).)*>' + (p.p < 0.5 ? '없음' : p.p < 10 ? '적음' : p.p < 30 ? '보통' : '많음') + '<').test(svg), `이름표 양 낱말 ${k} ${id}`));
   ok(count(svg, />넘침</g) <= 1 && count(svg, />필요</g) === 1, `넘침·필요 표시 ${id}`);
   ok(count(svg, /stroke-dasharray="5 5"/g) === P.filter(p => p.absent).length + (P[0].absent ? 1 : 0), `없는 부분은 점선 ${id}`);
   const svgP = SC.svg(spec, { uid: 'p' + i, plain: true }); ok(!/(비겁|식상|재성|관성|인성|용신|희신|기신|구신)/.test(svgP.replace(/<title>[\s\S]*?<\/title>/, '').replace(/aria-label="[^"]*"/, '')), `고객 그림에 명리 용어 없음 ${id}`);
@@ -53,7 +53,7 @@ ok(!/animation|keyframes/.test(SC.CSS), '움직임 CSS 없음');
 ok(SC.svg(null) === '' && SC.text(null) === null, '잘못된 명세는 빈 결과');
 // ── 화면·스위치 연결 ──
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-ok(/<script src="saju-house.js"><\/script>\s*<script src="saju-house-scene.js\?v=20261210-flow"><\/script>/.test(html), 'index.html 모듈 로드');
+ok(/<script src="saju-house.js"><\/script>\s*<script src="saju-house-scene.js\?v=20261210-easy"><\/script>/.test(html), 'index.html 모듈 로드');
 ok(/\$\{sceneCard\(ch\)\}\s*\$\{houseSceneCard\(ch\)\}/.test(html), '원국 탭: 물상 풍경 아래 집 카드');
 ok(/hssOn = \(\) => [^\n]*houseScene === true/.test(html), '스위치가 켜졌을 때만');
 ok(/'houseScene', 'mulsangArt', 'sajuHouse', 'mulsangScene'\]/.test(html), '운영 스위치 받기');

@@ -34,7 +34,7 @@ for (let i = 0; i < 600; i++) {
   });
   if (i % 50 === 0) {   // 만세력(상담자용)은 용어 그대로
     const ms = globalThis.MantraMulsang.fromChart(M, ch), hs = globalThis.MantraSajuHouse.fromChart(M, ch);
-    ok(/<tspan[^>]*>(용신|희신|기신|구신)<\/tspan>|· ?(비겁|식상|재성|관성|인성)/.test(globalThis.MantraSajuHouseScene.svg(hs, { uid: 'c' })), '만세력 사주의 집 이름표에서 용어가 사라짐 ' + id);
+    ok(/<tspan[^>]*>(용신|희신|기신|구신)<\/tspan>|· ?(비겁|식상|재성|관성|인성)|>(비겁|식상|재성|관성|인성)[<·]/.test(globalThis.MantraSajuHouseScene.svg(hs, { uid: 'c' })), '만세력 사주의 집 이름표에서 용어가 사라짐 ' + id);
     ok(/(년|월|시)간 · /.test(globalThis.MantraMulsangScene.svg(ms, { uid: 'c' })) || !ms, '만세력 물상 이름표 자리 이름(년간·월간·시간)이 사라짐 ' + id);
   }
   n++;
