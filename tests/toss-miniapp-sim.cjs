@@ -199,6 +199,7 @@ const assert = require('assert');
   assert.equal(he.status, 200, '관리자 보기 물음표는 버리고 공개 목차'); assert(he.body && !he.body.history, '관리자 이력 없음');
   assert.equal((await call(Hub, '/api/toss/hub', { p: 'media', method: 'POST', body: {} })).status, 400, '미디어 저장(관리자 POST)은 표 밖');
   assert.equal((await call(Hub, '/api/toss/hub', { p: 'reading-metrics' })).body.on !== undefined, true, '측정 설정만');
+  { const r = await call(Hub, '/api/toss/hub', { p: 'newyear/look', q: '?year=2027&admin=1' }); assert.equal(r.status, 200, '신년운세 꾸미기'); assert.equal(r.body.year, 2027); }
   assert.equal(await Gate.siteGate(new Request('https://mantrafortune.com/api/toss/hub', { method: 'POST' }), lockedEnv), null, 'hub');
   console.log('toss-miniapp-sim: OK');
 })().catch(e => { console.error(e); process.exit(1); });

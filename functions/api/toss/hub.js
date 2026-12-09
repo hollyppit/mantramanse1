@@ -11,6 +11,8 @@ import * as luckFlags from '../luck-flags.js';
 import * as onboarding from '../onboarding.js';
 import * as worlds from '../worlds.js';
 import * as newyearEntry from '../newyear/entry.js';
+import * as newyearLook from '../newyear/look.js';
+import { YEARS as NY_YEARS } from '../../_newyear-runtime.js';
 import * as luckPhrases from '../luck-phrases.js';
 import * as awakening from '../awakening.js';
 import * as readingEditorial from '../reading-editorial.js';
@@ -34,7 +36,7 @@ import * as readingAnswer from '../reading-answer.js';
 
 // 이름 → [모듈, 넘길 물음표 키, 고정 물음표 값]
 const GET = {
-  'luck-flags': [luckFlags], onboarding: [onboarding], worlds: [worlds], 'newyear/entry': [newyearEntry], 'luck-phrases': [luckPhrases],
+  'luck-flags': [luckFlags], onboarding: [onboarding], worlds: [worlds], 'newyear/entry': [newyearEntry], 'newyear/look': [newyearLook, ['year']], 'luck-phrases': [luckPhrases],
   awakening: [awakening, ['pillar', 'gender']], 'reading-editorial': [readingEditorial], 'narrative-rules': [narrativeRules],
   'reading-metrics': [readingMetrics, [], { config: '1' }], 'report-content': [reportContent], media: [media], story: [story], assets: [assets],
   prologue: [prologue], 'seal-scenes': [sealScenes], 'weapon-links': [weaponLinks], 'wish-spots': [wishSpots], 'health-education': [healthEducation],
@@ -99,6 +101,7 @@ let keyCache = { at: 0, keys: null };
 export async function hubImageKeys(env, now = Date.now()) {
   if (keyCache.keys && now - keyCache.at < 60000 && keyCache.env === env) return keyCache.keys;
   const out = new Set(), add = v => { for (const m of String(v || '').matchAll(CLIP)) out.add(m[1]); };
+  for (const y of NY_YEARS()) { try { const r = await callWeb({ env }, 'newyear/look', '?year=' + y); if (r && r.status === 200) add(JSON.stringify(r.data)); } catch { } }   // 신년운세 화면 꾸미기 그림
   for (const p of KEY_SRC) { try { const r = await callWeb({ env }, p); if (r && r.status === 200) add(JSON.stringify(r.data)); } catch { } }
   try { const a = env.GLOSSARY_KV && await env.GLOSSARY_KV.get('awakening:index', 'json'); const one = x => { if (x && x.enabled) [x.posterUrl, x.videoUrl, x.videoWebm].forEach(add); }; ((a && a.videos) || []).forEach(one); ((a && a.ilgan) || []).forEach(one); if (a && a.fallback) [a.fallback.posterUrl, a.fallback.videoUrl, a.fallback.videoWebm].forEach(add); } catch { }
   keyCache = { at: now, keys: out, env };
