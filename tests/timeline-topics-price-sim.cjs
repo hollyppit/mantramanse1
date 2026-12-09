@@ -10,9 +10,9 @@ assert.ok(js.includes("won(bd.sum - bd.price) + ' 아껴요</em>'"), '묶음 아
 assert.ok(js.includes("fetch('/api/commerce/access'") && js.includes('TP = { w: w, bundle: bundle, compat: (d.compat || [])[0] || null }; redraw(\'themes\');'), '가격은 구매 창과 같은 응답');
 assert.ok(js.includes("if (!d || !d.worlds) { TP = false; redraw('themes'); return; }"), '못 받으면 가격 줄만 비움');
 // 2) 배치: 간단 보기 4번째(명부 바로 아래), 기본 3번째, 이름 '주제별 상세풀이', 한눈에 보는 나 아래 바로가기
-assert.ok(js.includes("SEC_ORDER = ['free', 'glance', 'birth', 'themes', 'now', 'flow', 'mine']") && js.includes("var SEC_ORDER = ['glance', 'now', 'themes', 'birth', 'free', 'flow', 'mine']"));
+assert.ok(js.includes("SEC_ORDER = ['free', 'glance', 'themes', 'birth', 'now', 'flow', 'mine']") && js.includes("var SEC_ORDER = ['glance', 'now', 'themes', 'birth', 'free', 'flow', 'mine']"));
 assert.ok(js.includes("themes: ['주제별 상세풀이',"));
-assert.ok(js.includes("id === 'glance' && !PREVIEW && secs.some(function (x) { return x.id === 'themes'; }) ? h + themePromoHtml() : h"), '한눈에 보는 나 아래 바로가기');
+assert.ok(js.includes("id === 'glance' && !PREVIEW && !SIMPLE && secs.some(function (x) { return x.id === 'themes'; }) ? h + themePromoHtml() : h"), '한눈에 보는 나 아래 바로가기(간단 보기는 목록이 바로 아래라 생략, 2026-12-10)');
 assert.ok(js.includes('data-z="themes"'), '바로가기는 같은 화면 안 이동(data-z)');
 // 3) 화면 규칙: 두 테마 모두, 모바일 한 줄
 for (const s of ['#hub .tq-tlist{', '#hub .tq-bundle{', '#hub .tq-t-price{', '#hub .tq-promo{', '@media (max-width: 720px){ #hub .tq-tlist{ grid-template-columns: 1fr; } }']) assert.ok(css.includes(s), s);
@@ -22,6 +22,6 @@ for (const s of ["@media (max-width: 960px){", 'grid-template-areas: "img h" "im
 // 3-2) 2026-12-10 사용자 "% 숫자도 쉬운 말로": 주제 카드 맞춤 한 줄(topicMe)에 % 숫자 없음
 { const tm = js.slice(js.indexOf('function topicMe('), js.indexOf('function themesHtml(')); assert.ok(tm.length > 100 && !/%[예로]/.test(tm) && !tm.includes("+ '%"), 'topicMe % 없음'); assert.ok(tm.includes('센 편이에요') && tm.includes('가장 두드러져요')); }
 // 4) 캐시 꼬리표: 허브와 /report/(story.js) 둘 다
-assert.match(idx, /hub-timeline\.js\?v=20261210-tqm2/); assert.match(idx, /timeline\.css\?v=20261210-tqm2/); assert.match(idx, /theme-mist\.css\?v=20261208-topics/);
-assert.match(R('report/story/story.js'), /HV = '\?v=20261210-tqm2'/); assert.match(R('report/index.html'), /story\/story\.js\?v=20261210-tqm2/);
+assert.match(idx, /hub-timeline\.js\?v=20261210-tqm3/); assert.match(idx, /timeline\.css\?v=20261210-tqm3/); assert.match(idx, /theme-mist\.css\?v=20261208-topics/);
+assert.match(R('report/story/story.js'), /HV = '\?v=20261210-tqm3'/); assert.match(R('report/index.html'), /story\/story\.js\?v=20261210-tqm3/);
 console.log('timeline-topics-price-sim ok: 상세풀이 목록·가격·묶음·배치·바로가기·두 테마·꼬리표');
