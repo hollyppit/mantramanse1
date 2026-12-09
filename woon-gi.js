@@ -148,7 +148,7 @@
     return '<div class="wg">' + head + three +
       '<' + hk + ' class="wg-h">육기 여섯 구간 <small>대한부터 두 달씩 · 위는 올해의 객기, 아래 작은 글씨는 해마다 같은 주기</small></' + hk + '>' + strip + now +
       fold('오운 다섯 구간 보기 (주운·객운)', yun) +
-      (opt.layers ? '<' + hk + ' class="wg-h">종합 · 시대에서 지금까지</' + hk + '>' + lay : '') + basis + '<p class="wg-note">' + E(r.note) + '</p></div>';
+      (opt.layers ? '<' + hk + ' class="wg-h">종합 · 시대에서 지금까지</' + hk + '>' + lay : '') + basis + '</div>';
   }
   var CSS = '.wg{display:grid;gap:8px}.wg p{margin:0}.wg-lead{font-size:.95rem;line-height:1.55}.wg-tags{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.wg-sm{font-size:.76rem;opacity:.7}.wg-h{margin:6px 0 0;font-size:.86rem}.wg-h small{font-weight:400;font-size:.74rem;opacity:.65;margin-left:6px}'
     + '.wg-chip{display:inline-block;font-size:.72rem;font-weight:700;padding:1px 8px;border-radius:999px;border:1px solid rgba(127,127,127,.35);white-space:nowrap}.wg-chip.good{color:#1f7a5c;border-color:#1f7a5c66;background:#1f7a5c14}.wg-chip.bad{color:#b23a2b;border-color:#b23a2b66;background:#b23a2b12}'

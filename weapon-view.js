@@ -153,7 +153,7 @@
     var li1 = function (f) { return '<li><span class="wp-fl ' + f.level + '">' + E(C.flagHead[f.level]) + '</span> ' + E(J(f.cause)) + '</li>'; };
     var open = X.flags.filter(function (f) { return f.k !== 'shaky'; }), folded = X.flags.filter(function (f) { return f.k === 'shaky'; });
     var fl = open.map(li1).join(''), fd = folded.length ? '<details class="wp-fold"><summary class="wp-note">참고 ' + folded.length + '개 보기 (다듬어 쓰는 특기)</summary><ul class="wp-ev wp-flags">' + folded.map(li1).join('') + '</ul></details>' : '';
-    return '<div class="wp-cross"><p class="wp-sec">' + E(C.title) + '</p><p class="wp-note">' + E(C.lead) + '</p>' + triH +
+    return '<div class="wp-cross"><p class="wp-sec">' + E(C.title) + '</p>' + triH +
       '<ul class="wp-ev">' + lines.join('') + '</ul>' + (fl ? '<ul class="wp-ev wp-flags">' + fl + '</ul>' : '<p class="wp-note">✓ ' + E(C.allOk) + '</p>') + fd + '</div>';
   }
   var mod5 = function (a) { return ((a % 5) + 5) % 5; };
@@ -187,13 +187,13 @@
     var sum = list(A).map(function (w, i) { var dl = d.el[w.el], gl = d.group[w.group]; return '<li class="wp-e' + w.el + '"><b>' + E(rankLabel(A, w, i) + ' ' + title(w)) + '</b> — 십성 작용: ' + E(w.groupName + '(' + gl.way + ')') + (w.tgs.length ? ', 드러난 ' + E(w.tgs.join('·')) : '') + '<br><span class="wp-note">과잉 시: ' + E(dl.overLine) + '</span></li>'; }).join('');
     var yl = yongLine(A);
     return '<section class="card wp" id="weapon-ohaeng" data-wp="' + E(sigOf(A)) + '"><div class="card-h"><h2>주특기 오행 분석</h2><span class="note">강약 · 주특기 · 용신은 서로 다른 질문이에요</span></div>' + tri +
-      '<p class="wp-note">' + E(d.distinguish.notTop) + '</p>' + (yl ? '<p class="wp-note">' + E(yl) + '</p>' : '') +
+      (yl ? '<p class="wp-note">' + E(yl) + '</p>' : '') +
       (sum ? '<ul class="wp-dl">' + sum + '</ul>' : noneBody(A, E)) +
       '<div style="overflow-x:auto"><table class="wp-tb"><thead><tr><th>오행</th><th>세력</th><th title="지장간 빼고 천간·지지 겉글자만 센 개수">겉글자 간·지</th><th title="평균 몫 20% 이상">세력≥20%</th><th>' + T('투간', '투간') + '</th><th>' + T('통근', '통근') + '</th><th title="드러난 천간이 합·충으로 묶이지 않고 뿌리 자리가 충을 맞지 않음">온전함</th><th title="월령에서 왕·상">' + T('득령', '득령') + '</th><th>' + T('병존', '병존') + '</th><th>' + T('간여지동', '간여지동') + '</th><th title="정기 또는 월지 뿌리">깊은 뿌리</th><th title="월령 격국의 격 오행(성립·부분) 또는 켜진 상신">격국·상신</th><th>판정</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
-      '<p class="wp-note">' + E(d.distinguish.numbers) + ' 판정 순서: ① 세력 20% 이상 · 천간에 드러남 · 지지에 뿌리, 또는 천간에 없어도 월령과 지지에서 주도하는 힘(지지 중심) — 후보(세력 10~20%라도 격국·상신 역할이 있으면 십신형 후보로 뒤에 둠) ② 합·충으로 묶이지 않은 후보 먼저 ③ 구조적 중요도: 월령(월지 정기)·격국이 가장 무겁고, 사령·실제 작용·세력 1위 다음, 병존·간여지동·깊은 뿌리는 가볍게(같은 사실은 한 번만, 투출 자체는 가점 없음) ④ 같으면 세력 % ⑤ 두 특기가 생으로 이어지면(예: 식신생재) 낳는 쪽을 주특기, 받는 쪽을 보조 역량으로.</p>' +
+      '<details><summary class="wp-note">' + E(d.distinguish.numbers) + ' · 판정 순서 보기</summary><p class="wp-note">① 세력 20% 이상 · 천간에 드러남 · 지지에 뿌리, 또는 천간에 없어도 월령과 지지에서 주도하는 힘(지지 중심) — 후보(세력 10~20%라도 격국·상신 역할이 있으면 십신형 후보로 뒤에 둠) ② 합·충으로 묶이지 않은 후보 먼저 ③ 구조적 중요도: 월령(월지 정기)·격국이 가장 무겁고, 사령·실제 작용·세력 1위 다음, 병존·간여지동·깊은 뿌리는 가볍게(같은 사실은 한 번만, 투출 자체는 가점 없음) ④ 같으면 세력 % ⑤ 두 특기가 생으로 이어지면(예: 식신생재) 낳는 쪽을 주특기, 받는 쪽을 보조 역량으로.</p></details>' +
       crossCard(M, ch, A, o) +
       '<details><summary class="wp-note">선정 기록 보기</summary><ul class="wp-ev">' + A.log.map(function (t) { return '<li>' + E(t) + '</li>'; }).join('') + '</ul></details>' +
-      extraNotes(ch, A, o, 'ohaeng') + '<p class="wp-note">' + E(d.disclaimer) + '</p></section>';
+      extraNotes(ch, A, o, 'ohaeng') + '</section>';
   }
 
   // ── 특기·적성 탭 맨 위 ──
@@ -216,7 +216,7 @@
     var lk = info.links.length ? '<p class="wp-s"><span class="wp-lb">적성과 연결</span>이 주특기가 근거 앞자리에 들어간 특기·적성: ' + info.links.map(function (t) { return '<b>' + E(t.name) + '</b>(' + E(t.levelK) + ')'; }).join(' · ') + '</p>' : '';
     var diff = A.weapons.length && info.first && !info.firstLinked ? '<p class="wp-note">' + E(d.aptDiff.replace('{apt}', info.first.name).replace('{basis}', info.firstBasis.join(' · '))) + '</p>' : '';
     return '<section class="card wp" id="weapon-apt" data-wp="' + E(sigOf(A)) + '"><div class="card-h"><h2>나의 주특기</h2><span class="note">특기·적성의 바탕이 되는 힘</span></div><p class="wp-head">' + E(headOf(A)) + '</p>' +
-      cards + (L.length ? '<p class="wp-sec">능력의 발현 방식</p>' + L.map(function (w) { return secB(A, w, o); }).join('') : '') + lk + diff + (L.length ? '' : extraNotes(ch, A, o, 'apt')) + '<p class="wp-note">' + E(d.aptNotJob) + ' ' + o.L('wonguk', '원국 탭에서 형성 근거 보기 ›') + '</p></section>';
+      cards + (L.length ? '<p class="wp-sec">능력의 발현 방식</p>' + L.map(function (w) { return secB(A, w, o); }).join('') : '') + lk + diff + (L.length ? '' : extraNotes(ch, A, o, 'apt')) + '</section>';
   }
 
   // ── 운세 흐름 탭: 주특기 발현 타이밍 ──
@@ -298,7 +298,7 @@
       if (x.k === 'badpair') return fillJ(CU.badpair, { p: x.name || '' });
       return CU[x.k] || '';
     }).filter(Boolean);
-    var ufB = '<p class="wp-s"><b class="wp-u u-' + U.k + '">활용 ' + E(U.n) + '</b></p>' + li(ufLines) + '<p class="wp-note">발현 강도와 따로 판정해요. 강하게 켜져도 활용이 불리할 수 있고, 잠잠해도 유리한 힘일 수 있어요.</p>';
+    var ufB = '<p class="wp-s"><b class="wp-u u-' + U.k + '">활용 ' + E(U.n) + '</b></p>' + li(ufLines) + '<p class="wp-note">발현 강도와 따로 판정해요.</p>';
     // 활용 전략: 강도 × 유리도 + 강화할 능력 · 조절할 기능 + 활용 결·분야·전략 문장
     var hiK = a.kind === 'boost' ? 'hi' : a.kind === 'assist' ? 'mid' : 'lo', ufK = /good/.test(U.k) ? 'good' : U.k === 'mid' ? 'mid' : 'bad';
     var grow = ufK !== 'bad' ? fillJ(C.grow.self, { a: ability + (P ? ' + 짝 능력 ' + P.name + '(' + P.ways.join('·') + ')' : '') }) : (U.yong != null && U.yongGroup != null ? fillJ(C.grow.alt, { y: EL_K[U.yong] + '(' + EL_H[U.yong] + ')', f: GNV[U.yongGroup] + '의 ' + C.fn[U.yongGroup] + ' 기능' }) : fillJ(C.grow.self, { a: ability }));
@@ -431,16 +431,16 @@
     var line = function (when, r) { var fk2 = r.favor ? r.favor.k : 'ok'; return '<li><span class="when">' + E(when) + '</span> — 바람 <b>' + E((d.wind || {})[fk2] || '—') + '</b> · 기량 <b>' + E(r.best.levelK) + '</b> → ' + E(quad(r.best, fk2)[0]) + '<br>' + E(r.mText || (d.card && r.best.kind ? (d.card.act[r.best.kind] || {})[r.favor ? r.favor.k : 'ok'] : d.combo[r.read])) + '</li>'; };
     var lines = (cur ? [line('지금 대운 ' + cur.gz, cur)] : []).concat(picks.map(function (r) { return line(r.year + '년 ' + r.gz, r); }));
     if (part === 'summary') return '<section class="card wp" id="weapon-luck" data-wp="' + E(sigOf(A)) + '"><div class="card-h"><h2>주특기 발현 타이밍</h2><span class="note">' + E(names) + '</span></div>' +
-      '<p class="wp-note">' + E(d.twoAxes) + (A.status === 'undetermined' ? ' 태어난 시간을 몰라 세 기둥 기준 후보로 봤어요.' : A.status === 'complex' ? ' 복합형이라 후보 중 가장 잘 켜지는 쪽을 보여 줘요.' : '') + ' 대운·세운·월운 그래프 카드마다 맨 아래에 그 단위의 주특기 줄이 있어요.</p>' + legend + coreNow +
+      '<p class="wp-note">' + E(d.twoAxes) + (A.status === 'undetermined' ? ' 태어난 시간을 몰라 세 기둥 기준 후보로 봤어요.' : A.status === 'complex' ? ' 복합형이라 후보 중 가장 잘 켜지는 쪽을 보여 줘요.' : '') + '</p>' + legend + coreNow +
       (lines.length ? '<p class="wp-sec">가까운 시기 읽기</p><ul class="wp-dl">' + lines.join('') + '</ul>' : '') +
-      '<p class="wp-note">' + E(d.disclaimer) + ' 특정 날짜의 성패를 예측하지 않아요.</p></section>';
+      '</section>';
     return '<section class="card wp" id="weapon-luck" data-wp="' + E(sigOf(A)) + '"><div class="card-h"><h2>주특기 발현 타이밍</h2><span class="note">' + E(names) + '</span></div>' +
-      '<p class="wp-note">' + E(d.twoAxes) + (A.status === 'undetermined' ? ' 태어난 시간을 몰라 세 기둥 기준 후보로 봤어요.' : A.status === 'complex' ? ' 복합형이라 후보 중 가장 잘 켜지는 쪽을 보여 줘요.' : '') + ' 칸을 누르면 그 시기 설명이 열려요.</p>' + legend +
+      '<p class="wp-note">' + E(d.twoAxes) + (A.status === 'undetermined' ? ' 태어난 시간을 몰라 세 기둥 기준 후보로 봤어요.' : A.status === 'complex' ? ' 복합형이라 후보 중 가장 잘 켜지는 쪽을 보여 줘요.' : '') + '</p>' + legend +
       block('d', tl.daeun, dLab, du.map(function (x) { return x.startYear + '~'; }), curDi, '대운 · 10년 발현 환경') +
       block('s', tl.seun, sLab, tl.seun.map(function (r) { return r.age ? r.age + '세' : ''; }), tl.seun.findIndex(function (r) { return r.year === curY; }), '세운 · ' + curY + '~' + (curY + 9)) +
       block('w', tl.wolun, wLab, tl.wolun.map(function (r) { return r.termName; }), curWi, wolY + '년 월운 · 단기 활용 환경') +
       (lines.length ? '<p class="wp-sec">가까운 시기 읽기</p><ul class="wp-dl">' + lines.join('') + '</ul>' : '') +
-      '<p class="wp-note">' + E(d.disclaimer) + ' 특정 날짜의 성패를 예측하지 않아요.</p></section>';
+      '</section>';
   }
 
   var api = { peakRank: peakRank, wonguk: wonguk, ohaeng: ohaeng, apt: apt, luck: luck, injectCss: injectCss, CSS: CSS, sigOf: sigOf };

@@ -5729,7 +5729,6 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
         <div class="easy-row"><b>내 힘은 이 정도예요</b><p>${power}</p></div>
         <div class="easy-row"><b>나에게 가장 필요한 기운</b><p><b class="eltxt ${ECLS[yongEl]}">${M.EL[yongEl]}(${M.EL_K[yongEl]})</b> ${EL_SIMPLE[yongEl]}${heeEl != null && !isNaN(heeEl) ? ` 그다음으로는 <b class="eltxt ${ECLS[heeEl]}">${M.EL[heeEl]}(${M.EL_K[heeEl]})</b> 기운이 도움이 돼요.` : ''}</p></div>
       </div>
-      <p class="note">근거는 아래 사주 원국 표와 오행·강약, 용신 탭에서 볼 수 있어요.</p>
     </section>`;
   }
   // ───────────── 원국 한눈에 보기: 신강신약·통근·용신/기신·격국을 원국표 바로 아래에서 요약 (natal-overview.js 공용 — 운명의 타임라인과 같은 계산·같은 그림) ─────────────
@@ -5810,7 +5809,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     const O = window.MantraNatalOverview; if (!O) return '';
     O.injectCss();
     let h = ''; try { h = O.html(M, ch, { esc, term: (k, l) => term(k, l), link: (tab, label) => `<button type="button" class="btn-link" data-tab="${tab}">${label}</button>`, gyeokLink: gxOn() }); } catch (e) { h = ''; }
-    return h ? `<section class="card ov-card" id="wonguk-overview"><div class="card-h"><h2>원국 한눈에 보기</h2><span class="note">강약·뿌리·필요한 기운·격을 한 장에</span></div>${h}</section>` : '';
+    return h ? `<section class="card ov-card" id="wonguk-overview"><div class="card-h"><h2>원국 한눈에 보기</h2><span class="note">강약·뿌리·필요한 기운·격을 한 장에</span></div>${h.replace(/<p class="ov-note">[\s\S]*?<\/p>/, '')}</section>` : '';
   }
   // ───────────── 사주 물상 장면(2026-12-03, mulsang-scene.js): AI 그림 없이 코드로 그리는 원국 풍경 애니메이션. 스위치 mulsangScene(기본 꺼짐) ─────────────
   //  해석은 mulsang.js(엔진 값), 그림은 SVG·CSS. 일간 = 주인공, 월지 = 계절, 오행 비율 = 양, 합·충 = 움직임, 용신 = 들어오는 기운. 화면 밖이면 멈춘다.
@@ -5870,7 +5869,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     return `
     ${renderHero()}
     ${renderEasy()}
-    <section class="card"><h2>원국 계산 기준</h2><p>${esc(adjustmentNotice(ch))}</p><details><summary>적용 전후와 근거 보기</summary><p class="note">합은 월령 지원·인접·충·중복을 확인해 25~50%만 반영합니다. 조후·궁성은 앱의 참고 가중치이며 원국 글자는 바꾸지 않습니다.</p><table><tr><th>오행</th><th>보정 전</th><th>적용 후</th></tr>${M.EL_K.map((e,i)=>`<tr><td>${e}</td><td>${ch.baseWeights.pct[i].toFixed(1)}%</td><td>${ch.weights.pct[i].toFixed(1)}%</td></tr>`).join('')}</table>${ch.weights.adjustments.combinations.map(r=>`<p>${esc(r.name)} · ${r.applied?'일부 반영':'미반영'}: ${esc(r.reasons.join(' · '))}</p>`).join('')}</details></section>
+    <section class="card"><h2>원국 계산 기준</h2><p>${esc(adjustmentNotice(ch))}</p><details><summary>적용 전후와 근거 보기</summary><p class="note">합은 월령 지원·인접·충·중복을 따져 25~50%만 반영합니다.</p><table><tr><th>오행</th><th>보정 전</th><th>적용 후</th></tr>${M.EL_K.map((e,i)=>`<tr><td>${e}</td><td>${ch.baseWeights.pct[i].toFixed(1)}%</td><td>${ch.weights.pct[i].toFixed(1)}%</td></tr>`).join('')}</table>${ch.weights.adjustments.combinations.map(r=>`<p>${esc(r.name)} · ${r.applied?'일부 반영':'미반영'}: ${esc(r.reasons.join(' · '))}</p>`).join('')}</details></section>
     ${ch.warnings.length ? `<div class="warn"><b>확인 필요</b>${ch.warnings.map(w => `<span>${esc(w)}</span>`).join('')}</div>` : ''}
     <section class="card">
       <div class="card-h"><h2>사주 원국</h2><span class="note">밑줄 친 용어, 천간 글자, 기둥 이름(간지)을 누르면 설명이 열립니다</span></div>
@@ -6107,7 +6106,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     return `<div class="list">${rels.map(r => `<div class="li"><span class="k">${term(r.type)}</span><span class="v"><b>${esc(r.name)}</b><span class="small muted">${r.members.map(m => memberName(m, r.kind)).join(' ↔ ')}</span></span><span></span></div>`).join('')}</div>`;
   }
   // 관계·신살은 원국 탭 아래에 접이식으로 둔다: 기본은 펼침, 접으면 다시 그려도 접힌 채로 유지(S.relClosed)
-  const relFold = () => `<details class="rel-fold" id="rel-fold"${S.relClosed ? '' : ' open'}><summary><b>관계·신살</b><span class="muted small">천간·지지 관계 · 구조 진단 · 신살 — 눌러서 접기/펼치기</span></summary><div class="rel-body">${renderRel()}<div class="frow"><button class="btn" data-act="rel-fold">관계·신살 접기 ▲</button></div></div></details>`;
+  const relFold = () => `<details class="rel-fold" id="rel-fold"${S.relClosed ? '' : ' open'}><summary><b>관계·신살</b><span class="muted small">천간·지지 관계 · 구조 진단 · 신살</span></summary><div class="rel-body">${renderRel()}<div class="frow"><button class="btn" data-act="rel-fold">관계·신살 접기 ▲</button></div></div></details>`;
   document.addEventListener('toggle', ev => { if (ev.target && ev.target.id === 'rel-fold') S.relClosed = !ev.target.open; }, true);
   // 암합(숨은 합, 2026-11-20, amhap.js): 지장간끼리·천간과 지장간의 천간합. 보조 분석 전용 — 오행 비율·판정·궁합 점수에 더하지 않음
   const AM_POS = { year: '연', month: '월', day: '일', hour: '시', daeun: '대운', seun: '세운', wolun: '월운', ilun: '일진' };
@@ -6120,7 +6119,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     const tx = r.text || {};
     return `<div class="li"><span class="k">${esc(title)}<br><small class="muted">${esc(r.combination)} ${esc(r.element)} · ${esc(where)}</small></span><span class="v small">${esc(tx.general || '')}${tx.love ? `<br><b>인연</b> ${esc(tx.love)}` : ''}${tx.career ? `<br><b>일</b> ${esc(tx.career)}` : ''}<br><span class="muted">${esc(depth)} · 십성 ${esc(tg)}${r.saryeong ? ' · ' + esc(r.saryeong) : ''}${r.school !== 'default' && r.school !== 'myeongam' ? ' · 학파 설정 ' + esc(r.school) : ''}</span></span><span class="pill">${esc(r.type === 'branch-hidden-stem' ? '지지 암합' : r.samePillar ? '간지 암합' : '명암합')}</span></div>`;
   }
-  const amCaution = () => `<p class="note">${esc(window.MantraAmhap.NOTE)} 암합은 길흉 판정이 아니며, 암합 하나로 연애·결혼·직업의 변화를 단정하지 않습니다.</p>`;
+  const amCaution = () => `<p class="note">암합은 학파마다 인정 범위가 다른 보조 해석이며 합화·길흉·점수에 반영하지 않습니다.</p>`;
   function amhapCard(ch) {
     if (!window.MantraAmhap) return '';
     let recs; try { recs = window.MantraAmhap.natal(M, ch).filter(r => r.isValid); } catch (e) { return ''; }
@@ -6149,7 +6148,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       <p class="small">${recs.length ? `두 사람 사이에 지지 암합 ${br.length}개, 명암합 ${my.length}개가 있어요${dayLink ? ` · 그중 ${dayLink}개는 일지(배우자궁)나 배우자 자리 십성과 이어져 있어요` : ''}. 겉으로 드러나는 관계와 별개로 서로에게 느끼는 내면의 끌림을 보여 주는 자리예요.` : '두 사람 사이에 확인되는 기본 암합이 없어요. 암합이 없다고 인연이 약하다는 뜻은 아니에요.'}</p>
       ${br.length ? `<div class="list">${br.map(r => amRec(r, a, b)).join('')}</div>` : ''}
       ${my.length ? `<details class="fold"><summary>천간과 지장간의 명암합 ${my.length}개</summary><div class="list">${my.map(r => amRec(r, a, b)).join('')}</div></details>` : ''}
-      <p class="note">암합이 많다고 좋은 궁합이고 없다고 나쁜 궁합인 것은 아니에요. ${esc(window.MantraAmhap.NOTE)}</p>
+      <p class="note">암합 수로 궁합의 좋고 나쁨을 정하지 않습니다.</p>
     </section>`;
   }
   function renderRel() {
@@ -6169,7 +6168,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     <section class="card">
       <div class="card-h"><h2>구조 진단</h2><span class="note">관살혼잡·상관견관 같은 구조가 성립하는지와 그 근거</span></div>
       ${pat.list.length ? `<div class="list">${pat.list.map(p => `<div class="li"><span class="k">${term(patTerm(p.name), p.name)}</span><span class="v small">${esc(p.basis)}</span><span class="pill lv-${p.level}">${p.level}</span></div>`).join('')}</div>` : '<p class="muted small">특기할 구조가 없습니다.</p>'}${(pat.candidates || []).length ? `<p class="small muted" style="margin:10px 0 4px">구조 후보 — 십성 배치는 맞지만 성립 조건을 다 채우지 못해 구조로 보지 않아요(운세 점수에도 넣지 않음)</p><div class="list">${pat.candidates.map(p => `<div class="li pat-cand"><span class="k">${term(patTerm(p.name), p.name)}</span><span class="v small">${esc(p.basis)} · ${esc(p.statusWhy || '')}</span><span class="pill lv-후보">후보</span></div>`).join('')}</div>` : ''}
-      <p class="note">강: 천간에 드러나거나 비율이 뚜렷함 · 약: 지지 정기까지 포함해야 성립 · 참고: 판단 보조. 구조가 성립해도 합·제어 관계에 따라 작용이 줄어들 수 있으며, 이 앱은 그 해소 여부를 판정하지 않습니다.</p>
+      <p class="note">강: 천간에 드러나거나 비율이 뚜렷함 · 약: 지지 정기까지 포함해야 성립 · 참고: 판단 보조</p>
       ${pat.tuchul.length ? `<div><h3 style="margin-bottom:6px">${term('투출')}</h3><div>${pat.tuchul.map(t => `<span class="chip">${esc(t)}</span>`).join('')}</div></div>` : ''}
     </section>
     ${sinsalSummary(ch)}
@@ -6180,7 +6179,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
         <div class="li"><span class="k">${term('공망')} · 일주</span><span class="v"><b>${gmD.map(b => M.BR[b] + M.BR_K[b]).join(' ')}</b> <span class="small muted">${hitD.length ? hitD.join('·') + '가 공망' : '원국 지지 중 해당 없음'}</span></span><span></span></div>
         <div class="li"><span class="k">${term('공망')} · 년주</span><span class="v"><b>${gmY.map(b => M.BR[b] + M.BR_K[b]).join(' ')}</b> <span class="small muted">${hitY.length ? hitY.join('·') + '가 공망' : '원국 지지 중 해당 없음'}</span></span><span></span></div>
       </div>
-      <p class="note">${term('12신살')}은 ${ch.sinsalBase === 'day' ? '일지' : '년지'} 기준입니다. 기준은 입력의 계산 기준 설정에서 바꿀 수 있습니다.</p>
+      <p class="note">${term('12신살')}은 ${ch.sinsalBase === 'day' ? '일지' : '년지'} 기준입니다.</p>
     </section>
     ${upcomingSinsal(ch)}`;
   }
@@ -6261,7 +6260,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       <div>${s12}</div>
       <h3 style="margin:10px 0 4px">${term('공망')}과 ${term('해공')}</h3>
       <div class="list">${gongmangFxHTML(ch)}</div>
-      <p class="note">신살은 오행 균형보다 비중이 낮은 보조 지표이며 점수 계산에는 아주 제한적으로만 쓰입니다. 같은 살도 어느 기둥에 있는지에 따라 의미가 달라서, 기둥 이름 옆 괄호가 그 영역을 뜻합니다.</p>
+      <p class="note">기둥 이름 옆 괄호는 그 신살이 놓인 영역입니다.</p>
     </section>`;
   }
   // 올해 월별·앞으로 5년 동안 들어오는 신살
@@ -6284,7 +6283,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       if (cur) { const c = chipsOf(cur); head = `<p class="small">올해(${nowY}년 ${M.gzName(cur)})에 들어오는 신살: ${c.chips}${c.hint ? ` — <b>${esc(c.hint)}</b>의 기운이 두드러지는 해입니다.` : ''}</p>`; }
     } catch (e) { return ''; }
     return `<section class="card">
-      <div class="card-h"><h2>다가오는 신살</h2><span class="note">운으로 들어오는 글자가 내 사주와 만나 붙는 신살 · 점수에는 반영하지 않는 참고 정보</span></div>
+      <div class="card-h"><h2>다가오는 신살</h2><span class="note">운의 글자가 원국과 만나 붙는 신살</span></div>
       ${head}
       <h3 style="margin:8px 0 4px">앞으로 5년 (세운)</h3>
       <div class="tbl-wrap"><table class="dt"><thead><tr><th>해</th><th>간지</th><th>신살</th><th>핵심</th></tr></thead><tbody>${yrs}</tbody></table></div>
@@ -6331,7 +6330,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
         <div class="seg" role="group" aria-label="기간">${[30, 60, 90].map(n => `<button type="button" data-tk="days:${n}" aria-pressed="${T.days === n}">${n}일</button>`).join('')}</div>
       </div>
       <p class="small">${T.days}일 중 <b>길일 ${cnt('길일')}</b> · 양호 ${cnt('양호')} · 보통 ${cnt('보통')} · <b>피할 날 ${cnt('피할 날')}</b></p>
-      <p class="note">74점 이상 길일(하기 좋은 날) · 62점 이상 양호 · 48점 이상 보통 · 그 아래는 피할 날입니다. 중요한 일은 날짜만 믿지 말고 현실 일정을 먼저 보세요.</p>
+      <p class="note">74점 이상 길일(하기 좋은 날) · 62점 이상 양호 · 48점 이상 보통 · 그 아래는 피할 날입니다.</p>
     </section>
     <section class="card"><div class="card-h"><h2>추천 날짜</h2><span class="note">${PU[T.purpose].label} · 점수 높은 순</span></div>${best.length ? `<div class="list">${best.map(row).join('')}</div>` : '<p class="muted small">이 기간에는 길일 등급인 날이 없습니다. 기간을 늘려 보세요.</p>'}</section>
     <section class="card"><div class="card-h"><h2>피하면 좋은 날</h2><span class="note">충·형 등 내 사주와 부딪치는 날</span></div>${worst.length ? `<div class="list">${worst.map(row).join('')}</div>` : '<p class="muted small">뚜렷하게 피할 날이 없습니다.</p>'}</section>
@@ -6340,7 +6339,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     <section class="card">
       <details><summary><b>${T.days}일 전체 보기</b></summary>
       <div class="tbl-wrap"><table class="dt"><thead><tr><th>날짜</th><th>일진</th><th>건제</th>${spOn() && window.MantraMansions ? "<th>28수</th>" : ""}<th>등급</th><th>근거</th></tr></thead><tbody>${list.map(r => `<tr><td class="num">${fmt(r)}</td><td class="gz">${M.gzName(r.pillar)}</td><td>${r.jian}</td>${spOn() && window.MantraMansions ? "<td>" + tkMansionCell(r.jdn) + "</td>" : ""}<td><span class="chip ${r.grade === '길일' ? 'good' : r.grade === '피할 날' ? 'bad' : ''}">${r.grade} ${r.score}</span></td><td class="small">${rs(r, 3)}</td></tr>`).join('')}</tbody></table></div></details>
-      <p class="note">점수는 ${term('12건제')}(그날의 성격), 날의 간지와 내 원국 기둥의 충·형·합, 천을귀인·천덕·월덕, 내 용신 오행과의 맞음, 내 공망 지지${PU[T.purpose].son ? ', ' + term('손 없는 날') : ''}을 더한 것입니다. 목적마다 건제 가중치가 다릅니다. 이 앱의 흐름 점수와는 별개의 참고 정보이며, 절기가 바뀌는 날의 월지는 그날 정오 기준으로 계산합니다. 중요한 일정은 날짜 하나에 의존하지 말고 현실 조건을 먼저 보세요.</p>
+      <p class="note">점수는 ${term('12건제')}(그날의 성격), 날의 간지와 내 원국 기둥의 충·형·합, 천을귀인·천덕·월덕, 내 용신 오행과의 맞음, 내 공망 지지${PU[T.purpose].son ? ', ' + term('손 없는 날') : ''}을 더한 것입니다. 목적마다 건제 가중치가 다릅니다. 절기가 바뀌는 날의 월지는 그날 정오 기준입니다.</p>
     </section>`;
   }
 
@@ -6511,7 +6510,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
   const cpTone = c => c === '조화 높음' || c === '조화' ? 'good' : c === '주의 요소 있음' ? 'bad' : '';
   const cpMark = v => { const a = Math.abs(v), m = a >= 0.6 ? 3 : a >= 0.3 ? 2 : a >= 0.1 ? 1 : 0; return m ? (v > 0 ? '+' : '−').repeat(m) : '·'; };
   const cpPts = v => { const r = Math.round(v); return r > 0 ? `+${r}` : r < 0 ? `−${-r}` : '0'; };
-  const cpDisclaimer = '궁합 일주는 상대방의 일주(두 글자)만 가정한 참고 분석입니다. 상대의 신강·신약·용신은 계산하지 않았습니다. 두 사람의 전체 사주 궁합은 궁합 탭에서 확인하세요.';
+  const cpDisclaimer = '상대 일주(두 글자)만 가정한 분석으로, 상대의 신강·신약·용신은 계산하지 않았습니다.';
   const dcOn = () => !!(window.MantraDayCompat && window.MantraDayCompat.isOn());   // 일주 적합도 2판(compat-day.js) 스위치
   const cpScoreName = () => dcOn() ? '일주 적합도' : '종합 보완도';
 
@@ -6528,7 +6527,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     const tile = (x, m = 'compat') => `<button type="button" class="cp-gz" data-cp="gz:${x.i}"><span class="g"><span class="eltxt ${ECLS[M.stemEl(x.s)]}">${M.STEM[x.s]}</span><span class="eltxt ${ECLS[M.BR_EL[x.b]]}">${M.BR[x.b]}</span></span><span class="k">${x.ganzhiK}</span><b class="sc">${val(x, m)}</b><span class="ty">${m === 'compat' ? x.type : topKey(x, m)}</span><span class="co ${cpTone(x.condition)}">${m === 'compat' ? x.condition : '궁합 ' + x.condition}</span></button>`;
     const cfg = M.COMPAT_CONFIG;
     return `
-    <div class="cp-title"><h2>나와 조화로운 기운</h2><p class="note">내 원국의 억부·조후·오행 균형·십성 구조를 기준으로, 어떤 기운이 나를 보완하고 어떤 기운이 부딪히는지 계산한 참고 분석입니다. 운세 흐름 점수와는 별개입니다.</p></div>
+    <div class="cp-title"><h2>나와 조화로운 기운</h2></div>
     <section class="card">
       <div class="card-h"><h2>나와 잘 맞는 오행</h2><span class="note xs-hide">누르면 근거가 열립니다</span></div>
       <div class="cp-els">${els.map(r => `<button type="button" class="cp-row ${ECLS[r.element]}" data-cp="el:${r.element}">
@@ -6546,7 +6545,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       <div class="cp-att">
         <div class="cp-att-h"><h3 class="cp-h3">끌림 신호 — 명리 상징으로 본 끌림<span class="muted small xs-only"> · ${partner === 'any' ? '성별 무관' : '이성 기준(전통)'}</span></h3>
           <div class="cp-filters" role="group" aria-label="상대 기준">${[['opposite', '이성 기준(전통)'], ['any', '성별 무관']].map(([k, l]) => `<button type="button" class="opt" data-act="cp-p:${k}" aria-pressed="${partner === k}">${l}</button>`).join('')}</div></div>
-        <p class="note">${dcOn() ? '일주 적합도' : '궁합(보완도)'}와는 다른 축입니다. 배우자성 십성, 일간 천간합, 지지 합, 홍염·도화·천을귀인, 원진·충 같은 명리 상징 관계를 봅니다. 실제 감정을 예측하는 값이 아니며, 끌림이 강해도 조건이 "주의 요소 있음"일 수 있습니다.</p>
+        <p class="note">${dcOn() ? '일주 적합도' : '궁합(보완도)'}와는 다른 축입니다. 배우자성 십성, 일간 천간합, 지지 합, 홍염·도화·천을귀인, 원진·충을 봅니다.</p>
         <h4 class="cp-h4">내 사주가 끌리기 쉬운 일주 <span class="muted small">명리 상징 기준</span></h4>
         <div class="cp-tiles">${all.slice().sort((a, b) => val(b, 'to') - val(a, 'to') || b.score - a.score).slice(0, 5).map(x => tile(x, 'to')).join('')}</div>
         <h4 class="cp-h4">나에게 끌리기 쉬운 일주 <span class="muted small">상대 일간에게 내가 배우자 별로 보이는 상징 관계 · 감정 예측 아님</span></h4>
@@ -6753,11 +6752,11 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     const topRow = c => `<button type="button" class="cr-row" data-cr="cat:${c.category}"><b class="cr-n">${c.name}</b><span class="cr-b"><i style="width:${c.score}%"></i></span><b class="cr-s num">${c.score}</b><span class="cr-lab ${crTone(c.score)}">${c.band}</span><span class="cr-why">${esc(cfg.categories[c.category].what)} — ${esc(c.strengths[0] || c.reasons[0] || '')}</span><span class="cr-more">자세히 보기 ›</span></button>`;
     wcLoad();
     const legacy = `
-    <div class="cp-title"><h2>직업 · 활동 적성</h2><p class="note">출생 원국의 구조를 바탕으로 "어떤 방식으로 일할 때 강점을 활용하기 쉬운가"를 살펴보는 참고 분석입니다. 특정 직업을 정해 주는 것이 아니며, 운세 흐름·재물운과는 별개입니다.</p></div>
+    <div class="cp-title"><h2>직업 · 활동 적성</h2></div>
     <section class="card">
       <div class="card-h"><h2>나에게 맞는 업무 방식</h2><span class="note">숫자는 성향의 기울기일 뿐 심리검사 결과가 아닙니다</span></div>
       <div class="cr-axes">${M.CAREER_AXIS_KEYS.map(axis).join('')}</div>
-      <p class="note">양쪽 숫자의 합은 100입니다. 50에 가까울수록 어느 쪽으로도 치우치지 않은 것이고, 십성 구성·강약·조후·원국의 충형에서 계산합니다.</p>
+      <p class="note">양쪽 합은 100, 50에 가까울수록 균형입니다.</p>
     </section>
     <section class="card">
       <div class="card-h"><h2>강점 활용 분야</h2><span class="note xs-hide">누르면 근거가 열립니다</span></div>
@@ -6782,7 +6781,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       <p class="cp-disc">${CR_DISC}</p>
     </section>`;
     if (!wcOn()) return legacy;
-    return `<div class="cp-title"><h2>직업 · 활동 적성</h2><p class="note">출생 원국의 구조에서 읽을 수 있는 “돈을 버는 방식 → 맞는 환경 → 직업 → 약점” 순서의 참고 분석입니다. 운세 흐름·재물운과는 별개입니다.</p></div>${wcHTML(ch)}<details class="wc-legacy"><summary>기존 세부 분석 보기 (활동 분야별 조화도·업무 성향·부담 환경)</summary><p class="note">아래의 숫자는 계산 과정의 상대적 기울기일 뿐, 심리검사나 적성검사 점수가 아닙니다.</p>${legacy}</details>`;
+    return `<div class="cp-title"><h2>직업 · 활동 적성</h2></div>${wcHTML(ch)}<details class="wc-legacy"><summary>기존 세부 분석 보기 (활동 분야별 조화도·업무 성향·부담 환경)</summary><p class="note">아래의 숫자는 계산 과정의 상대적 기울기일 뿐, 심리검사나 적성검사 점수가 아닙니다.</p>${legacy}</details>`;
   }
   function crSheetHTML(ch, sel) {
     if (sel.key === 'detail') return rootSheetHTML(ch);
@@ -6880,14 +6879,13 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       }).join('');
     } catch (e) { rows = ''; }
     return `<h4 class="cp-h4">통근 환경별 활용 안내</h4>
-      <p class="small">내 사주는 <b>${sideTxt}</b>이고, 원국 통근은 <b>${n.natalRootScore}점(${n.hasNatalRoot ? n.natalRootLevel : '무근'})</b>, 지금 운까지 합친 통근 환경은 <b>${cur}점</b>(${{ strong: '강한 편', mid: '보통', weak: '약한 편' }[env]})입니다. 같은 "뿌리가 강한 환경"도 이미 힘이 센 사주와 약한 사주에게는 쓰임이 반대라서, 사주의 쏠림에 맞춰 풀었습니다.</p>
+      <p class="small">내 사주는 <b>${sideTxt}</b>이고, 원국 통근은 <b>${n.natalRootScore}점(${n.hasNatalRoot ? n.natalRootLevel : '무근'})</b>, 지금 운까지 합친 통근 환경은 <b>${cur}점</b>(${{ strong: '강한 편', mid: '보통', weak: '약한 편' }[env]})입니다.</p>
       <div class="rt-adv">${box('strong', '뿌리가 강해진 환경에서는', env === 'strong')}${box('weak', '뿌리가 약한 환경에서는', env === 'weak')}${env === 'mid' ? box('mid', '뿌리가 보통인 환경에서는', true) : ''}</div>
       ${!n.hasNatalRoot ? '<p class="small muted">원국이 무근이면 지지에 직접 기댈 곳이 없는 대신, 스승·가족·동료·자격처럼 사람과 제도로 받쳐 주는 간접 지원이 뿌리 역할을 합니다. 운에서 근이 들어오는 해를 아래 표에서 확인해 활용하세요.</p>' : ''}
       ${unstable ? '<p class="small muted">· 지금은 근이 있는 자리에 충·형 같은 변화 신호가 함께 있어, 뿌리가 있어도 흔들릴 수 있습니다. 큰 결정은 서두르지 말고 점검한 뒤 진행하세요.</p>' : ''}
       ${yTxt ? `<p class="small muted">· ${yTxt}</p>` : ''}
       ${rows ? `<h4 class="cp-h4">앞으로 6년, 뿌리 환경은 이렇게 달라집니다</h4><div class="tbl-wrap"><table class="dt"><thead><tr><th>해</th><th>간지</th><th>통근 환경</th><th>구분</th><th>활용 방향</th></tr></thead><tbody>${rows}</tbody></table></div>
-      <p class="small muted">대운·세운이 합쳐진 값입니다(월운·일진은 포함하지 않음). 환경이 강한 해에는 도전과 확장을, 약한 해에는 기반 다지기를 앞세우는 식으로 일정을 나누어 보세요.</p>` : ''}
-      <p class="small muted">이 안내는 일간이 받는 기반을 어떻게 활용할지에 대한 참고이며, 길흉 판단이나 사건 예측이 아닙니다. 흐름 점수에도 반영하지 않습니다.</p>`;
+      <p class="small muted">대운·세운 합산값(월운·일진 제외)입니다.</p>` : ''}`;
   }
   function renderRoot(ch) {
     const c = rootNowCtx(ch), s = M.evaluateCurrentRootState(ch, c.daeun, c.seun, c.wolun, c.iljin), n = s.natal, dEl = n.dayElement;
@@ -6908,7 +6906,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       ${up ? rtFitLines(s.fit) : ''}
       ${rootAdviceHTML(ch, s)}
       <div class="frow"><button class="btn" data-cr="root:detail">자세히 보기</button></div>
-      <p class="note">통근 강도(0~100)는 일간 힘의 퍼센트가 아니라 앱 내부의 상대 지표입니다. 득령과는 다른 개념이며, 통근이 강하다고 신강, 무근이라고 신약으로 판정하지 않습니다.</p>
+      <p class="note">통근 강도(0~100)는 상대 지표이며 신강·신약 판정과 별개입니다.</p>
     </section>`;
   }
   // 대운·세운·월운·일진 상세의 통근 변화 박스
@@ -6992,7 +6990,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       <div class="card-h"><h2>나에게 필요한 기운 쉽게 보기</h2><span class="note">용신·희신·기신이 무슨 뜻인지부터 알려 드려요</span></div>
       <p class="small">사주는 다섯 기운(목·화·토·금·수)의 균형이에요. <b>용신</b>은 그중 나에게 가장 필요한 기운이고, 가까이 둘수록 일이 잘 풀려요. <b>기신</b>은 반대로 많아지면 힘들어지는 기운이에요.</p>
       <div class="easy-list">${rows}</div>
-      <p class="note">용신을 정하는 방법은 학파마다 달라서, 이 앱은 기본으로 억부(강약 균형)를 쓰고 조후(계절 온도)를 함께 살펴요. 자세한 근거는 아래에 있어요.</p>
+      <p class="note">기본은 억부(강약 균형)이고 조후(계절 온도)를 함께 봅니다.</p>
     </section>`;
   }
   // ───────────── 사주 격국 분석: gyeok-structure.js (표시 전용 — 신강신약·용신·오행 비율·운세 점수에 더해지지 않음) ─────────────
@@ -7045,7 +7043,6 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       ${hero}${rel}${major}${sum}
       ${r.caveats.map(t => `<p class="note">${esc(t)}</p>`).join('')}
       ${detail}
-      <p class="note">${esc(r.disclaimer)}</p>
     </section>`;
   }
   // ───────────── 십성 작용 분석: ten-god-roles.js (표시 전용 — 강약·용신·흐름 점수·그래프에 더해지지 않음, 2026-11-18) ─────────────
@@ -7080,7 +7077,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       <div class="gx-k">상호작용 구조</div>
       ${act.length ? act.map(ixRow).join('') : '<p class="muted small">원국에 뚜렷하게 선 구조는 없어요. 운에서 들어오는 기운으로 구조가 새로 만들어져요.</p>'}
       ${off.length ? `<details class="tgr-off"><summary class="small">성립하지 않은 구조 ${off.length}개 — 왜 아닌지 보기</summary>${off.map(ixRow).join('')}</details>` : ''}
-      <p class="note">${esc(r.note)} ‘성립’은 구조가 서 있는지, ‘유리·불리’는 이 사주에 도움이 되는지를 따로 판정한 결과예요.</p>
+      <p class="note">‘성립’은 구조가 서 있는지, ‘유리·불리’는 이 사주에 도움이 되는지예요.</p>
     </section>`;
   }
 
@@ -7118,7 +7115,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
   function ohAdjToggles(ch) {
     const o = (ch.weights.adjustments && ch.weights.adjustments.options) || {}, n = ((ch.weights.adjustments && ch.weights.adjustments.combinations) || []).filter(r => r.applied).length;
     const box = (id, on, label, help) => `<span class="oh-adj"><label><input type="checkbox" id="${id}" ${on ? 'checked' : ''}> ${label}</label><details class="oh-help"><summary aria-label="설명 보기">?</summary><div>${help}</div></details></span>`;
-    return `<div class="oh-adjs">${box('oh-comb', o.combinationMode !== 'off', '합에 따른 오행 변화 적용' + (o.combinationMode !== 'off' ? ` <small class="muted">(성립 ${n}개)</small>` : ''), '천간합·지지합 등 주요한 합이 성립하면, 합에 참여한 글자의 오행 일부를 합으로 바뀌는 오행으로 옮겨 계산합니다. 성립 여부는 월령의 지원과 글자가 붙어 있는지로 판정합니다. 끄면 글자 본래의 오행 그대로 셉니다. 원국 탭 「원국 계산 기준」에서 적용 전후와 근거를 볼 수 있습니다.')}
+    return `<div class="oh-adjs">${box('oh-comb', o.combinationMode !== 'off', '합에 따른 오행 변화 적용' + (o.combinationMode !== 'off' ? ` <small class="muted">(성립 ${n}개)</small>` : ''), '천간합·지지합 등 주요한 합이 성립하면, 합에 참여한 글자의 오행 일부를 합으로 바뀌는 오행으로 옮겨 계산합니다. 성립 여부는 월령의 지원과 글자가 붙어 있는지로 판정합니다. 끄면 글자 본래의 오행 그대로 셉니다.')}
       ${o.climatePalaceMode !== 'off' ? box('oh-p4', ohP4(), '궁성 4단계로 보기', '월지 1.2 · 일지 1.1 · 시지·년지 1.0 · 천간 0.9로 나눠 센 오행 비율입니다. 강약·용신 판정은 바뀌지 않습니다.') : ''}
       ${box('oh-cp', o.climatePalaceMode !== 'off', '조후와 궁성 보정값 적용', '<b>궁성 보정</b> — 자리에 따라 힘을 다르게 셉니다. 월주·일주는 1.1배, 연주·시주는 0.9배입니다.<br><b>조후 보정</b> — 사주가 덥고 차고 마르고 습한 정도(한난조습)에 따라 오행 비율을 최대 ±15% 조정합니다. 예를 들어 더운 사주에서는 수 기운의 몫을 조금 키우고 화 기운의 몫을 조금 줄입니다.<br>끄면 모든 자리를 같은 무게로, 계절 보정 없이 셉니다.')}</div>`;
   }
@@ -7136,7 +7133,6 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       <div class="tbl-wrap"><table class="dt num"><thead><tr><th>모델</th>${[0, 1, 2, 3, 4].map(e => `<th>${elLabel(e)}</th>`).join('')}<th>돕는 힘</th><th>판정</th></tr></thead><tbody>
         ${models.map(([k, m]) => `<tr class="${k === ch.model ? 'cur' : ''}"><td>${m.name}</td>${ch.weightsAll[k].pct.map(v => `<td>${v.toFixed(1)}</td>`).join('')}<td>${ch.strengthAll[k].help.toFixed(1)}%</td><td>${term(ch.strengthAll[k].zone)}</td></tr>`).join('')}
       </tbody></table></div>
-      <p class="note">같은 사주라도 모델에 따라 수치가 달라집니다. 앱마다 오행 비율이 다른 이유입니다.</p>
     </section>
     ${renderSeasonal(ch)}
     <div class="grid2">
@@ -7159,12 +7155,12 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
         <span class="lamp${st.deukji ? ' on' : ''}"><i></i>${term('득지')} ${st.deukji ? 'O' : 'X'}</span>
         <span class="lamp${st.deukse ? ' on' : ''}"><i></i>${term('득세')} ${st.deukse ? 'O' : 'X'} <span class="muted small">(${st.helpCnt}/${st.othersCnt})</span></span>
       </div>
-      <p class="note">득령·득지·득세는 전통적인 세 가지 점검입니다. 비율과 방향이 다르면 판단이 애매한 사주입니다.</p>
+      <p class="note">비율과 득령·득지·득세 방향이 다르면 판단이 애매한 사주입니다.</p>
     </section>
     </div>
     ${renderGyeokAnalysis(ch)}
     ${renderTenGodRoles(ch)}
-    ${aptOn() ? `<section class="card"><div class="card-h"><h2>직업 · 활동 적성</h2><button type="button" class="btn" data-tab="apt">특기·적성 탭에서 보기 ›</button></div><p class="note">직업·활동 적성은 특기·적성 탭으로 옮겨, 운동·취미 적성과 함께 볼 수 있어요.</p></section>` : renderCareer(ch)}`;
+    ${aptOn() ? '' : renderCareer(ch)}`;
   }
 
   // ───────────── 용신 ─────────────
@@ -7296,7 +7292,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       ${conds ? `<div class="ib-k">조건부로 보는 오행</div><ul class="ib-ul">${conds}</ul>` : ''}
       ${u.notes.length || u.glyphNotes.length ? `<div class="ib-k">용신의 실제 상태 · 글자별 차이</div><ul class="ib-ul">${[...u.notes, ...u.glyphNotes].map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
       ${u.jong.status === 'ga' || u.jong.status === 'hold' ? `<div class="warn"><span>종격 가능성(${esc(u.jong.kind || '')})이 있어, 종격이 맞다면 억부 판단이 정반대가 될 수 있습니다. 아래 종격·전왕격 판단을 함께 보세요.</span></div>` : ''}
-      <p class="note">운세 흐름 점수와 궁합의 오행 보완 점수도 이 통합 판단(조건부 역할 포함)을 그대로 씁니다. 필요도는 기준마다 따로 매기며, 점수를 평균 내서 용신을 정하지 않습니다.${u.forced ? ' 지금은 직접 고른 기준을 주 기준으로 두었습니다. [자동]을 누르면 통합 판단으로 돌아갑니다.' : ''}</p>
+      ${u.forced ? '<p class="note">직접 고른 기준을 주 기준으로 두었습니다. [자동]을 누르면 통합 판단으로 돌아갑니다.</p>' : ''}
     </section>`;
   }
   function renderYong() {
@@ -7308,7 +7304,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     return `${renderYongEasy()}${unifiedCard(ch)}
     <section class="card">
       <div class="card-h"><h2>${term('용신')} · 희신 · 기신</h2>${seg('school', [['auto', '자동']].concat(Object.entries(M.SCHOOLS).map(([k, l]) => [k, l.split(' ')[0]])), ch.schoolAuto ? 'auto' : ch.school)}</div>
-      ${ch.schoolAuto ? `<p class="small muted" style="margin:-4px 0 10px">자동 — 통합 판단 결과입니다: <b>${esc(ch.unified ? ch.unified.headline : '')}</b>. 근거는 위 '통합 판단'에 있습니다.</p>` : ''}
+      ${ch.schoolAuto ? `<p class="small muted" style="margin:-4px 0 10px">자동 — 통합 판단 결과입니다: <b>${esc(ch.unified ? ch.unified.headline : '')}</b></p>` : ''}
       ${!chosen.applicable ? `<div class="warn"><b>${M.SCHOOLS[ch.school]} 해당 없음</b><span>${esc(chosen.log[chosen.log.length - 1])}</span><span>아래 역할과 운세 그래프는 억부 기준으로 표시합니다.</span></div>` : ''}
       <div class="roles">${order.map(r => { const e = elOf(r); return `<div class="role ${ECLS[e]}${r === '용신' ? ' main' : ''}"><span class="rn">${term(r)}</span><span class="rg">${M.EL[e]}</span><span class="rp">${M.EL_K[e]} · ${M.TG_GROUP[(e - dEl + 5) % 5]}</span><span class="rp num">원국 ${ch.weights.pct[e].toFixed(0)}%</span></div>`; }).join('')}</div>
       <div><h3 style="margin-bottom:8px">판단 근거 · ${y.unified ? '통합 판단' : M.SCHOOLS[y.school]}</h3><ol class="log">${y.log.map(l => `<li>${esc(jgLog(l))}</li>`).join('')}</ol></div>
@@ -7682,7 +7678,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     return `<section class="card"><div class="card-h"><h2>그래프 지표</h2><span class="note">아래 대운·연도·월운 그래프와 일진 달력에 적용됩니다</span></div>
       <div class="cp-filters" role="group" aria-label="그래프 지표">${METRICS.map(([k, l]) => `<button type="button" class="opt" data-act="metric:${k}" aria-pressed="${m === k}">${l}</button>`).join('')}</div>
       <div class="cp-filters" role="group" aria-label="직업·가족 세부 지표" style="margin-top:6px">${METRICS_SUB.map(([k, l]) => `<button type="button" class="opt" data-act="metric:${k}" aria-pressed="${m === k}">${l}운</button>`).join('')}</div>
-      <p class="small" style="color:var(--ink-2)">${m === 'flow' ? '전체 흐름: 원국의 불균형을 들어오는 운이 보완하는지 심화하는지를 나타내는 −100~+100의 상대 지표입니다. 막대 색은 그 시기에 두드러지는 오행(길흉 아님), 높이는 흐름 점수이고, 막대 아래 글자는 그 시기의 십신입니다. 좋음·무난·조심은 점수 옆·상세의 보조 표시입니다.' : `<b>${info.full}</b> — ${info.sub}. 0~100 눈금이며 ${m === 'accident' ? '높을수록 주의 신호가 많이 겹쳤다는 뜻입니다.' : '높을수록 그 지표의 값이 큽니다.'}${elDomOn() ? ` 막대 색은 그 시기에 두드러지는 오행(길흉 아님)을 ${LT().DOMAIN[m].area} 쪽 말로 풀어 보여 주고, 좋음·무난·조심은 막대 위의 보조 표시입니다.` : ''}`}</p>
+      <p class="small" style="color:var(--ink-2)">${m === 'flow' ? '전체 흐름: −100~+100 흐름 점수 · 막대 색 = 두드러진 오행(길흉 아님) · 아래 글자 = 십신' : `<b>${info.full}</b> — ${info.sub}. 0~100 눈금이며 ${m === 'accident' ? '높을수록 주의 신호가 많이 겹쳤다는 뜻입니다.' : '높을수록 그 지표의 값이 큽니다.'}${elDomOn() ? ` 막대 색은 그 시기에 두드러지는 오행(길흉 아님)을 ${LT().DOMAIN[m].area} 쪽 말로 풀어 보여 주고, 좋음·무난·조심은 막대 위의 보조 표시입니다.` : ''}`}</p>
       ${m === 'health' || m === 'accident' ? `<p class="cp-disc">${info.note}</p>` : m !== 'flow' ? `<p class="small muted">${info.note}</p>` : ''}
       ${m === 'wealth' ? wealthLossLine() : ''}
     </section>`;
@@ -7837,8 +7833,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
         <li>② 변화와 부담은 어느 정도인가? <b>변화 신호 · 부담 신호</b></li>
         <li>③ 나에게 얼마나 잘 맞는가? <b>순풍 · 보통 · 주의 · 부담</b></li>
       </ul>
-      <p class="small">예: <b>정관 + 변화 · 순풍</b> = 인정·책임의 기운이 들어오고 변화도 많은 편이지만 현재 원국과의 적합도는 비교적 좋은 흐름. 자세한 정의는 ${term('운의 시기', '운의 흐름 구조')}를 보세요.</p>
-      <p class="note">실제 교통 안전 확률처럼 읽는 것이 아니라, 흐름을 이해하기 위한 비유입니다.</p></details>`;
+      <p class="small">예: <b>정관 + 변화 · 순풍</b> = 인정·책임의 기운이 들어오고 변화도 많은 편이지만 현재 원국과의 적합도는 비교적 좋은 흐름.</p></details>`;
   }
   // ───────────── 환경 해석 카드 (luck-interpret.js) ─────────────
   // 선택한 기간 하나만으로 상위 운(대운→세운→월운)을 찾아 같은 해석 체계로 연결한다. 점수는 건드리지 않는다.
@@ -8047,7 +8042,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       }
     }
     return '<section class="card"><div class="card-h"><h2>나의 운명 지도</h2><span class="note">미리보기 · 시·도 → 시·군·구 → 읍·면·동</span></div>' +
-      '<p class="note">출생지(' + esc(placeText(S.inp)) + ')는 만세력 계산에만 쓰이고, 아래 거주지는 생활환경을 살펴보는 참고용입니다. 거주지를 바꿔도 사주 원국은 바뀌지 않습니다.</p>' +
+      '<p class="note">거주지는 원국 계산에 쓰지 않습니다.</p>' +
       '<div class="rg-sel">' + regCascade('home', REG.home, '현재 거주지') + regCascade('cmp', REG.cmp, '비교 지역') + '</div>' +
       '<svg class="rg-map" viewBox="0 0 340 340" role="group" aria-label="국내 주요 도시 지도">' + RG_LAND + dots + '</svg><p class="small muted">점을 누르면 가까운 시·군·구가 ' + (home ? '비교 지역' : '현재 거주지') + '으로 선택됩니다. 외부 지도 서비스를 쓰지 않아 호출 비용이 없습니다.</p>' + body + cand + wsBlock(baseReg, baseReg === birthReg && birthReg ? '출생지(' + birthReg.name + ')' : (home ? home.name : '')) + '</section>';
   }
@@ -8391,7 +8386,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     let secB = '';
     if (wh) {
       const bar = (lab, n, of, from, to, pct, note) => `<div class="wh-row"><span class="wh-l">${lab}</span><span class="wh-n"><b>${n}</b>${of ? ` / ${of}` : ''}</span><span class="cr-bar"><i style="width:${pct}%"></i></span><span class="wh-y small muted">${fy(from)} ~ ${fy(to)}${note ? ' · ' + note : ''}</span></div>`;
-      const hoes = `<div class="wh-hoes" role="list" aria-label="한 원의 12회">${wh.hoes.map(h => `<span role="listitem" class="${h.now ? 'on' : ''}" title="${esc(h.brK + '회 ' + h.gua + '괘')}"><i style="height:${4 + h.yang * 5}px"></i><b>${h.br}</b><small>${esc(h.gua)}</small></span>`).join('')}</div><p class="small muted">막대 높이는 그 회를 맡은 괘(12벽괘)의 양효 수예요. 子회에서 양이 자라 巳회(乾)에서 가득 차고, 午회(姤)부터 음이 자라 亥회(坤)에서 가득 차요.</p>`;
+      const hoes = `<div class="wh-hoes" role="list" aria-label="한 원의 12회">${wh.hoes.map(h => `<span role="listitem" class="${h.now ? 'on' : ''}" title="${esc(h.brK + '회 ' + h.gua + '괘')}"><i style="height:${4 + h.yang * 5}px"></i><b>${h.br}</b><small>${esc(h.gua)}</small></span>`).join('')}</div><p class="small muted">막대 높이 = 그 회를 맡은 12벽괘의 양효 수</p>`;
       const bBody = `<div class="wh-ladder">
           ${bar('원(元) · 12만 9,600년', 1, 0, wh.won.from, wh.won.to, wh.won.pct, '지금 ' + wh.won.pct + '% 지점')}
           ${bar('회(會) · 1만 800년', wh.hoe.n + `<small> ${wh.hoe.br}회</small>`, 12, wh.hoe.from, wh.hoe.to, wh.hoe.pct, wh.hoe.gua + '괘')}
@@ -8422,7 +8417,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
           : rel === 'ctlBy' ? `올해 두드러지는 기운(${M.EL_K[ue]})이 시대 오행(${M.EL_K[cur.el]})을 누르는 관계라, 이 한 해는 시대의 기세가 잠시 누그러지는 쪽으로 읽어요.`
             : rel === 'gen' ? `시대 오행(${M.EL_K[cur.el]})이 올해 두드러지는 기운(${M.EL_K[ue]})을 생해 주는 관계라, 시대 흐름이 올해 기후로 자연스럽게 이어져요.`
               : `올해 두드러지는 기운(${M.EL_K[ue]})이 시대 오행(${M.EL_K[cur.el]})을 생해 주는 관계라, 올해 기후가 시대 흐름을 받쳐 주는 쪽으로 읽어요.`; }
-    const synth = `<div class="ib era-syn"><div class="ib-k">세 체계를 겹쳐 읽기 <span class="muted">(점수·오행으로 합치지 않아요)</span></div>
+    const synth = `<div class="ib era-syn"><div class="ib-k">세 체계를 겹쳐 읽기</div>
       <ol class="ib-ul era-steps">
         ${wh ? `<li><b>긴 순환 속 위치 · 원회운세</b> — 한 원의 ${wh.hoe.n}번째 회(${wh.hoe.br}會·${esc(wh.hoe.gua)}), ${phaseWh}에 있어요. 그 안의 제${wh.un.n}운은 ${wh.un.to + 1}년에 바뀌어요.</li>` : ''}
         <li><b>시대의 중심 오행 · 삼원구운</b> — ${esc(cur.elK)}의 시대(${esc(cur.keys.join('·'))}). 지금은 ${phaseSan}이에요.</li>
@@ -8433,7 +8428,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     // ── 나와 시대 흐름(개인 명식 연계) ──
     const roles = (ch.unified && ch.unified.roles) || [], rl = e => String(roles[e] || '').replace(/^조건부 /, '') || '중립';
     const rside = r => /용신|희신/.test(r) ? 'good' : /기신|구신/.test(r) ? 'bad' : '';
-    const mix = `<div class="era-mix">${[0, 1, 2, 3, 4].map(e => `<span class="${ECLS[e]}${e === cur.el ? ' era-on' : ''}"><i style="width:${Math.min(100, ch.weights.pct[e] * 2)}%"></i><b>${M.EL_K[e]}</b><em class="num">${ch.weights.pct[e].toFixed(0)}%</em><small class="${sideCls(rside(rl(e)))}">${esc(rl(e))}</small></span>`).join('')}</div><p class="small muted">내 원국의 오행 비율과 통합 용신 판단의 역할이에요. 굵은 테두리가 지금 시대 오행이에요. 시대 오행은 내 용신을 바꾸지 않아요.</p>`;
+    const mix = `<div class="era-mix">${[0, 1, 2, 3, 4].map(e => `<span class="${ECLS[e]}${e === cur.el ? ' era-on' : ''}"><i style="width:${Math.min(100, ch.weights.pct[e] * 2)}%"></i><b>${M.EL_K[e]}</b><em class="num">${ch.weights.pct[e].toFixed(0)}%</em><small class="${sideCls(rside(rl(e)))}">${esc(rl(e))}</small></span>`).join('')}</div><p class="small muted">굵은 테두리 = 지금 시대 오행</p>`;
     const me = `<div class="ib era-me"><div class="ib-k">나와 시대 흐름 <span class="muted">(시대 = 모두에게 같은 바깥 환경 · 대운·세운 = 내 운)</span></div>${mix}
         <ol class="ib-ul era-steps">
           <li><b>시대 오행과 내 명식</b> — 시대의 ${esc(nr.elK)}${'은는는은는'[nr.el]} 이 사주에 ${roleChip(nr.role, nr.side)}, 십성으로는 ${esc(nr.groupK)}(${esc(nr.groupPlain)}) · 원국 안 ${nr.natalPct}%. ${esc(nr.text)}</li>
@@ -8443,8 +8438,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
           ${sv ? `<li><b>올해 세운(${esc(sv.gz)})과 시대</b> — <span class="${sideCls(sv.side)}">${esc(sv.text)}</span></li>` : ''}
           <li><b>영역</b><ul class="ib-ul small">${b.domains.map(t => `<li>${esc(t)}</li>`).join('')}</ul></li>
           <li><b>대응 방향</b> — ${esc(b.action)}</li>
-        </ol>
-        <p class="small muted">대운·세운의 흐름 점수와 판정은 아래 '대운 흐름'부터의 계산 그대로예요. 여기서는 그 운이 시대·올해 기후와 어떤 관계인지만 덧붙여요.</p></div>`;
+        </ol></div>`;
     const top = `<div class="era-top">
         ${wh ? `<p><span class="era-tag">긴 순환</span><span>${wh.hoe.br}회(${esc(wh.hoe.brK)}회) · 제${wh.un.n}운 · 제${wh.se.n}세 <span class="small muted">원회운세</span></span></p>` : ''}
         <p><span class="era-tag">20년</span><span>${cur.period}운 <b class="eltxt ${ECLS[cur.el]}">${esc(cur.elK)}</b>의 시대 · ${E.yearsIn}년째 <span class="small muted">삼원구운</span></span></p>
@@ -8454,8 +8448,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       ${top}
       <div class="era-secs">${secB}${secA}${secC}</div>
       ${synth}
-      ${me}
-      <p class="note">${esc(b.note)} 원회운세·오운육기도 상징·기후 이론이며 사회·경제를 예측하지 않아요. 아래 '대운 흐름'부터가 개인 운이에요.</p></section>`;
+      ${me}</section>`;
   }
   // 장기 운세 요약(2026-11-18): 30년 구간(대운 3개를 한 오행·한 길흉으로 묶은 판정)을 걷고, 지금 대운과 다음 두 대운을 순서대로 놓고 사이 변화를 보여 준다(luck-cycle.js longSummary, 엔진 값만 읽음)
   function lcDaeunHTML(ch) {
@@ -8503,7 +8496,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       <div class="lc-yrs">${yrs}</div>
       <p class="small">${esc(r.diff)}</p>
       ${foldBox('2년 전략 보기 · 오행의 특징 · 나에게 미치는 영향 · 추천 전략', lcSteps(r) + lcBasis(r))}
-      <p class="note">해마다의 좋고 나쁨은 타일·그래프 점수 그대로입니다. 이 상자는 두 해에 공통인 천간 오행만 묶어 2년 전략을 보여 줍니다. 해를 누르면 그해 근거가 열립니다.</p></div>`;
+      <p class="note">두 해에 공통인 천간 오행으로 묶은 2년 전략입니다.</p></div>`;
   }
   { const st = document.createElement('style'); st.textContent = '.lc-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(112px,1fr);gap:6px;overflow-x:auto;padding:10px 2px 6px}.lc-tab{position:relative;border:0;border-top:4px solid var(--c);box-shadow:inset 0 0 0 1px var(--line);background:var(--surface);border-radius:12px;padding:8px 6px;display:grid;gap:2px;justify-items:center;cursor:pointer;font:inherit;color:var(--ink)}.lc-tab span{font-size:.76rem;color:var(--ink-2)}.lc-tab.on{box-shadow:inset 0 0 0 2px var(--ink);background:var(--surface-2)}.lc-now{position:absolute;top:-9px;right:6px;font-style:normal;font-size:.66rem;font-weight:800;background:var(--seal);color:#fff;border-radius:8px;padding:1px 6px}.lc-hook{font-size:1rem;margin:8px 0 2px;line-height:1.5}.lc-steps{margin:8px 0;padding-left:0;list-style:none;font-size:.9rem;line-height:1.7}.lc-steps li{margin:8px 0}.lc-steps b{display:block;font-size:.76rem;color:var(--ink-2)}.lc .lc-steps,.lc .lc-hook,.lc .ib-cols p,.lc .ib-ul{word-break:keep-all;overflow-wrap:anywhere}.lc-steps .lc-sum{background:var(--soft,rgba(127,127,127,.08));border-radius:10px;padding:10px 12px;line-height:1.65}.lc-steps .lc-dec{margin:6px 0 0;padding-left:16px;list-style:disc}.lc-steps .lc-dec li{margin:5px 0}.lc-steps .lc-dec b{display:inline;font-size:inherit;color:inherit}.lc-yrs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}.lc-yr{border:0;box-shadow:inset 0 0 0 1px var(--line);border-radius:12px;background:var(--surface);padding:8px 10px;display:grid;gap:4px;justify-items:start;text-align:left;cursor:pointer;font:inherit;color:var(--ink)}.lc-yr.on{box-shadow:inset 0 0 0 2px var(--ink)}.ib.lc-pair{border-left:4px solid var(--c)}.lts.lc-strip{grid-auto-columns:minmax(92px,1fr)}.lcp{display:grid;gap:4px;align-content:start;border-radius:18px;padding:4px;background:color-mix(in srgb,var(--c) 16%,transparent)}.lcp-h{font-size:.72rem;font-weight:800;color:var(--ink);text-align:center;padding-top:2px}.lcp-t{display:grid;gap:4px}.lc-basis summary{cursor:pointer;font-size:.85rem;color:var(--ink-2);margin-top:8px}'; document.head.appendChild(st); }
   // 상세 머리 점수: 지표를 골랐으면 그 지표 점수·등급, 전체 흐름은 옆에 작게(2026-11-25)
@@ -8717,7 +8710,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     let r; try { r = domOf(il, 'ilun'); } catch (e) { return ''; }
     const hits = LC.signals(M, S.ch, il, { domain: r });
     const body = hits.length ? '<ul class="nc-list">' + hits.map(h => '<li><button type="button" class="sgchip nc-chip' + (h.strong ? ' strong' : '') + '" style="' + sgVars(SIG[2]) + ';border:0;cursor:pointer" data-act="metric:' + h.metric + '" title="' + esc(h.name + ' 그래프 보기') + '">' + esc(h.name) + ' ' + h.v + '</button><span class="nc-w">' + esc(h.why) + '</span></li>').join('') + '</ul>' : '<span class="muted small">오늘 일진에서 조심 신호가 뜬 지표는 없습니다.</span>';
-    return '<div class="now-care"><span class="k">오늘 일진 조심 신호</span>' + body + (hits.length ? '<span class="muted small nc-n">' + esc(LC.NOTE) + ' 이름을 누르면 그 지표 그래프로 바뀝니다.</span>' : '') + '</div>';
+    return '<div class="now-care"><span class="k">오늘 일진 조심 신호</span>' + body + (hits.length ? '<span class="muted small nc-n">지표별로 이 사주 평소보다 가장 불리한 30% 구간이면 띄웁니다. 이름을 누르면 그 그래프로 바뀝니다.</span>' : '') + '</div>';
   }
   // ───────────── 토정비결 월별 운세 보조지표(2026-11-24): 기존 신년운세 풀이(/api/newyear/reading)를 그대로 읽어 월운 그래프 위에 별도 보조선으로 ─────────────
   //  · 명리 월운 점수·막대는 그대로(합산하지 않음). 토정은 음력 달이라 양력 날짜 구간 그대로 시간축에 놓는다(절기월과 같은 달로 보지 않음)
@@ -8741,8 +8734,8 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
   function tjLegend(Y) {
     const T = window.MantraTojeongMonth; if (!T) return '';
     tjEnsure(Y); const st = TJM.Y === Y ? TJM.st : 'busy';
-    const msg = st === 'ok' ? (TJM.months.some(m => m.tone) ? '◇ 보라 점선 = 토정비결 월별 운세(음력 달, 오른쪽 길·평·주의·부담 축). 막대(명리 월운 점수)와 따로 보는 지표라 합치지 않아요.' : '토정비결 월별 원문은 있지만 현대어 판정이 아직 없어 보조선은 그리지 않아요. 달을 누르면 원문을 함께 볼 수 있어요.')
-      : st === 'locked' ? '토정비결 월별 운세는 신년운세에서 열면 이 그래프에 보조선으로 함께 보여요.'
+    const msg = st === 'ok' ? (TJM.months.some(m => m.tone) ? '◇ 보라 점선 = 토정비결 월별 운세(음력 달, 오른쪽 길·평·주의·부담 축). 막대(명리 월운 점수)와 따로 보는 지표라 합치지 않아요.' : '토정 보조선 없음 · 달을 누르면 원문을 볼 수 있어요.')
+      : st === 'locked' ? ''
       : st === 'none' ? `${Y}년 토정비결 자료가 없어 보조선을 그리지 않아요.`
       : st === 'err' ? '토정비결 자료를 불러오지 못했어요.' : '토정비결 월별 운세를 불러오는 중…';
     return `<p class="small tj-leg"><span class="tj-key"></span>${esc(msg)}</p>`;
@@ -8809,19 +8802,19 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       <div class="lts">${ch.daeun.list.map((x, i) => luckTile(x, `${x.startAge}세 · ${x.startYear}`, 'daeun:' + i, sel.kind === 'daeun' && sel.i === i, du === x)).join('')}</div>
       ${lcDaeunHTML(ch)}
       ${foldBox('대운의 12운성 변화 보기 · 기운이 자라고 쉬는 순서', unDaeunHTML(ch, du))}
-      ${daeunDetail || (isDomain() ? domNote('daeun') : '<p class="note">막대 높이는 흐름 적합도, 색은 그 시기에 두드러지는 오행(길흉 아님, 좋음·무난·조심은 보조 표시), 막대 아래 글자는 그 대운 천간의 십신, 변화·부담 신호는 테두리와 아래 글자(변·부)입니다. 막대나 타일을 누르면 그 10년 동안 들어오는 오행, 원국과 부딪치거나 합치는 자리, 함께 오는 신살과 점수 근거가 열립니다. 칩 색: 초록 = 합·길성, 빨강 = 충·형·흉살.</p>')}
+      ${daeunDetail || (isDomain() ? domNote('daeun') : '<p class="note">높이 = 흐름 적합도 · 색 = 두드러진 오행(길흉 아님) · 아래 글자 = 천간 십신 · 변·부 = 변화·부담 · 칩: 초록 합·길성, 빨강 충·형·흉살</p>')}
     </section>
     <section class="card">
       <div class="card-h"><h2>연도별 흐름 · ${term('세운')} <span class="lvl">${LEVEL_ROLE.seun}</span></h2></div>
       ${chartLegend()}
-      <div class="legend sj-leg" style="margin:4px 0 2px"><span><i class="sw sj-sw"></i><b style="color:var(--samjae)">빗금 띠·들/눌/날 = 삼재 3년</b> · 띠 기준 전통 참고 보조 지표(막대 색·점수와 별개)</span><span><i class="sw" style="background:none;border:1px solid var(--ink-3);border-radius:4px"></i>테두리 = 그 10년의 대운(색은 대운의 대표 오행)</span></div>
+      <div class="legend sj-leg" style="margin:4px 0 2px"><span><i class="sw sj-sw"></i><b style="color:var(--samjae)">빗금 띠·들/눌/날 = 삼재 3년</b> · 띠 기준 보조 지표</span><span><i class="sw" style="background:none;border:1px solid var(--ink-3);border-radius:4px"></i>테두리 = 그 10년의 대운(색은 대운의 대표 오행)</span></div>
       ${elLegendBar()}<div class="chart" data-chart="life"></div>
       ${wpBlock('luck', Object.assign({ curY, wolY: Y, part: 'seun' }, sel.kind === 'daeun' && ch.daeun.list[sel.i] ? { seunFrom: ch.daeun.list[sel.i].startYear, seunYears: 10, seunDaeun: sel.i, seunTitle: `${ch.daeun.list[sel.i].startAge}세 대운 ${M.gzName(ch.daeun.list[sel.i])} 안의 세운 (${ch.daeun.list[sel.i].startYear}~${ch.daeun.list[sel.i].startYear + 9}년)` } : { seunFrom: curY - 10, seunYears: 20 }))}
       ${samjaeBox(sel.kind === 'seun' ? sel.Y : curY)}
       ${yearSummary(curY)}
       ${lcSeunHTML(sel.kind === 'seun' ? sel.Y : curY)}
       ${foldBox('환경 변화 타임라인 보기 · 직업·재물·인연·이동·학습이 부각되는 해', envTimeline('seun'))}
-      ${seunDetail || (isDomain() ? domNote('seun') : '<p class="note">막대 하나가 한 해이며, 높이는 대운 40% + 세운 60%를 섞은 흐름 점수, 색은 그 시기에 두드러지는 오행(길흉 아님, 좋음·무난·조심은 보조 표시), 테두리·아래 글자는 변화·부담 신호입니다. 배경 띠는 대운입니다. 해를 누르면 근거가 열리고 아래 월운이 그해로 바뀝니다.</p>')}
+      ${seunDetail || (isDomain() ? domNote('seun') : '<p class="note">높이 = 대운 40%+세운 60% 흐름 점수 · 색 = 두드러진 오행(길흉 아님) · 배경 띠 = 대운</p>')}
     </section>
     <section class="card">
       <div class="card-h"><h2>${Y}년 ${term('월운')} <span class="lvl">${LEVEL_ROLE.wolun}</span>${samjaeTag(samjaeOf(Y))}</h2><span class="seg"><button data-act="year:-1" aria-label="이전 해">‹</button><button data-act="year:1" aria-label="다음 해">›</button></span></div>
@@ -8830,7 +8823,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       ${wpBlock('luck', { curY, wolY: Y, part: 'wolun' })}
       ${envTimeline("wolun")}
       <div class="lts">${M.wolun(ch, Y).map((x, i, a) => luckTile(x, `${x.termName} · ${kstYMD(x.startMs)[1]}월`, 'wolun:' + i, sel.kind === 'wolun' && sel.i === i, NOW >= x.startMs && NOW < (a[i + 1] ? a[i + 1].startMs : Infinity))).join('')}</div>
-      ${wolDetail ? wolDetail + (sel.kind === 'wolun' ? tjCompare(Y, sel.i) : '') : ''}${wolDetail ? '' : `<p class="note">입춘(${Y}.2.4 무렵)부터 다음 해 소한까지의 12개월입니다. 막대를 누르면 그 달의 ${term('일운')} 달력으로 이동합니다.</p>`}
+      ${wolDetail ? wolDetail + (sel.kind === 'wolun' ? tjCompare(Y, sel.i) : '') : ''}${wolDetail ? '' : `<p class="note">입춘(${Y}.2.4 무렵)부터 다음 해 소한까지 12개월입니다.</p>`}
     </section>
     ${renderCalendar(cy, cm, cal, firstDow, sel, ilDetail)}
     ${regionCard(sel, du, se, curY)}
@@ -9110,7 +9103,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     const board = `<section class="card">
       <div class="card-h"><h2>${term('자미두수')} ${term('명반', '명반')}</h2>
         <span class="seg" role="group" aria-label="보는 해"><button data-act="zwy:-1" aria-label="이전 해">‹</button><button data-act="zwy:0">${Y}년 · ${per.age}세</button><button data-act="zwy:1" aria-label="다음 해">›</button></span></div>
-      <p class="zw-hint">👆 칸을 누르면 바로 아래에 그 영역 풀이가 열려요. 칸마다 <b>무슨 영역인지</b> 작게 적어 두었어요.</p>
+      <p class="zw-hint">칸을 누르면 아래에 그 영역 풀이가 열려요.</p>
       <div class="zw">${zw.palaces.map(cell).join('')}${center}</div>
       <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>명궁(나)</span><span><i class="sw" style="background:var(--good)"></i>지금 걷는 10년</span><span><span class="zc-tag zc-yr">유년</span> ${Y}년 올해의 초점</span><span>칸 아래 막대 = 그 영역의 힘</span><span>칸 아래 숫자 = 그 10년의 나이</span></div>
       <details class="adv" id="zw-adv"${zwOpen('zw-adv')}><summary>보기 설정 (전문가용)</summary>
@@ -9149,7 +9142,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       <div class="easy-list">
         ${dhP ? `<div class="easy-row"><b>이 10년(${dhP.daehan[0]}~${dhP.daehan[1]}세)의 무대</b><p><b>${zwName(dhP.name)}</b> — ${PALACE_MEAN[dhP.name]}</p></div>` : ''}
         <div class="easy-row"><b>${Y}년 올해의 무대</b><p><b>${zwName(liuP.name)}</b> — ${PALACE_MEAN[liuP.name]} ${dhP && dhP.b === liuP.b ? '10년의 무대와 올해의 무대가 겹쳐서, 이 영역의 일이 유난히 크게 느껴질 수 있어요.' : dhP ? `그래서 올해는 <b>${zwName(dhP.name)}</b>, <b>${zwName(liuP.name)}</b> 이 두 영역의 일이 특히 크게 느껴져요.` : ''}</p></div>
-        ${lLu || lGi ? `<div class="easy-row"><b>올해 들어오는 것과 걸리는 것</b><p>${lLu ? `🟢 화록(이득이 들어오는 곳): <b>${zwName(lLu.name)}</b>` : ''}${lLu && lGi ? '<br>' : ''}${lGi ? `🔴 화기(마음이 걸리는 곳): <b>${zwName(lGi.name)}</b> <span class="muted small">— 이 분야는 결정 전에 한 번 더 확인하세요.</span>` : ''}</p></div>` : ''}
+        ${lLu || lGi ? `<div class="easy-row"><b>올해 들어오는 것과 걸리는 것</b><p>${lLu ? `🟢 화록(이득이 들어오는 곳): <b>${zwName(lLu.name)}</b>` : ''}${lLu && lGi ? '<br>' : ''}${lGi ? `🔴 화기(마음이 걸리는 곳): <b>${zwName(lGi.name)}</b>` : ''}</p></div>` : ''}
       </div>
       <details class="adv" id="zw-yrpro"${zwOpen('zw-yrpro')}><summary>전문가용 자세히 (대한·유년 사화)</summary>
         <div class="list">
@@ -9165,7 +9158,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       <div class="zg-two">${zwRadar(zw, sc, selB)}
         <div class="zg-bars">${M.ZW_PALACE.map(nm => { const p = zw.palaces.find(q => q.name === nm); return `<div class="zg-b${p.b === selB ? ' sel' : ''}" data-zw="${p.b}"><span class="n">${nm.replace('궁', '')}<small>${ZW_SHORT[nm]}</small></span><span class="t"><i style="width:${sc[p.b]}%;background:${zwGradeCol(sc[p.b])}"></i></span><span class="v">${sc[p.b]}</span></div>`; }).join('')}</div>
       </div>
-      <p class="note">바깥으로 갈수록(막대가 길수록) 그 영역에 힘이 실려 있어요. 각 점수는 그 칸 50% + 마주 보는 칸 25% + 삼합 두 칸 25%를 섞은 ${term('삼방사정')} 기준이에요. 낮은 영역은 "나쁜 곳"이 아니라 노력으로 보완할 곳이에요.</p>
+      <p class="note">막대가 길수록 힘이 실린 영역 · ${term('삼방사정')} 기준(그 칸 50% + 마주 보는 칸 25% + 삼합 두 칸 25%)</p>
     </section>
     <section class="card">
       <div class="card-h"><h2>10년 ${term('대한')} 흐름 그래프</h2><span class="muted small">나이순 · 막대 = 그 10년의 중심 영역이 가진 힘</span></div>
@@ -9175,12 +9168,12 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     <section class="card">
       <div class="card-h"><h2>${term('유년')} 흐름 그래프 <span class="muted small">앞으로 10년</span></h2></div>
       ${zwLiuChart(zw, sc, Y)}
-      <p class="note">막대는 그해 중심 영역의 힘, 아래 글자는 그해 이득(록·초록)과 걸림(기·빨강)이 떨어지는 영역이에요. 해를 누르면 위 명반과 운이 그해로 바뀌어요.</p>
+      <p class="note">막대는 그해 중심 영역의 힘, 아래 글자는 그해 이득(록·초록)과 걸림(기·빨강)이 떨어지는 영역이에요.</p>
     </section>
     <section class="card">
       <div class="card-h"><h2>${term('사화')} 지도 <span class="muted small">이득·힘·인정·막힘이 어디로 가나</span></h2></div>
       ${zwSihwaMap(zw, per)}
-      <p class="note">가로줄은 시기(평생 바탕 → 지금 10년 → 올해), 세로줄은 네 가지 스위치예요. 칸을 누르면 그 영역 풀이로 이동해요. 같은 영역에 록과 기가 겹치면 "기회와 걱정이 함께 있는 영역"으로 읽어요.</p>
+      <p class="note">가로줄은 시기(평생 바탕 → 지금 10년 → 올해), 세로줄은 네 가지 스위치예요. 같은 영역에 록과 기가 겹치면 "기회와 걱정이 함께 있는 영역"으로 읽어요.</p>
     </section>
     <section class="card">
       <div class="card-h"><h2>별의 힘 분포 <span class="muted small">${bd.tot}개 별</span></h2></div>
@@ -10241,7 +10234,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     const RG = window.MantraRegion, RR = window.MantraRegionReading, RD = window.MantraRegionReadingData; if (!RG || !RR || !RD) return '';
     const P = window.MantraFengshuiData.PALACE, home = RG.get(REG.home), ch = S.ch, adv = M.methodAdvice(ch), mode = adv.verdict === '병행' ? 'both' : adv.verdict === '조후' ? 'johu' : 'eokbu';
     const rows = P.map(p => { const t = RR.toneOfElement(M, ch, SP_EL[p.el], mode); return `<span class="chip" title="${p.dir}쪽 지역(${SP_EL[p.el]} 기운)">${p.dir}쪽 · ${esc((RD.TONE_LABEL || {})[t.tone] || t.tone)}</span>`; }).join(' ');
-    return `<section class="card"><div class="card-h"><h2>내 사주에 맞는 지역</h2><span class="note">${home ? esc(home.name) + ' 기준' : '기준 지역 미선택'}</span></div><p class="small">지금 사는 곳에서 <b>어느 방향의 지역</b>이 내 사주(기운 균형·태어난 계절)와 어울리는지입니다. 구체적인 시·군·구 후보와 비교는 <b>운세 흐름</b> 탭의 지역 카드에서 고를 수 있습니다.</p><div class="sp-chips">${rows}</div><p class="small muted">${home ? '' : '운세 흐름 탭에서 현재 거주지를 고르면 방향별 시·군·구가 연결됩니다. '}기후·지형·소음·침수 같은 환경 지표는 이 앱에 자동 연결되어 있지 않아 직접 확인이 필요합니다.</p></section>`;
+    return `<section class="card"><div class="card-h"><h2>내 사주에 맞는 지역</h2><span class="note">${home ? esc(home.name) + ' 기준' : '기준 지역 미선택'}</span></div><p class="small">지금 사는 곳에서 <b>어느 방향의 지역</b>이 내 사주(기운 균형·태어난 계절)와 어울리는지입니다.</p><div class="sp-chips">${rows}</div></section>`;
   }
   const SP_WGRP = { mountain: ['natural', '자연 명소'], sea: ['natural', '자연 명소'], spring: ['natural', '자연 명소'], temple: ['prayer', '기도 명소'], church: ['prayer', '기도 명소'], shrine: ['trad', '전통 명당'], other: ['trad', '전통 명당'] };
   // 등록 장소(출처·좌표 검증 완료)만 지도에 점으로 표시. 외부 지도 서비스를 쓰지 않는 기존 지도 그림을 재사용한다.
@@ -10273,7 +10266,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       const roomsAt = d => ['door', 'bed', 'desk', 'stove', 'wc'].filter(k => home.c.rooms[k] && SP_DIRS.find(x => x[0] === home.c.rooms[k]) && SP_DIRS.find(x => x[0] === home.c.rooms[k])[1] === d).map(k => FD.ROOM_LABEL[k]);
       const a = roomsAt(five), b = m5 ? roomsAt(m5) : [];
       link = `<p class="small"><b>${esc(home.c.name)}</b>(${home.an.xuankong.period}운 건물) 기준: 올해 오황 방위 ${esc(spD(five))}에는 ${a.length ? '<b>' + a.join('·') + '</b>이(가) 있어 공사·소음·큰 가구 이동을 특히 삼가세요.' : '입력하신 방 배치 중 해당하는 곳이 없습니다.'}${m5 ? ' 이번 달 오황은 ' + esc(spD(m5)) + '' + (b.length ? '이며 ' + b.join('·') + '이(가) 있습니다.' : '입니다.') : ''}</p>`;
-    } else link = '<p class="small muted">‘공간·명당’ 탭에서 집의 향과 방 배치를 입력하면 올해·이번 달 별이 내 집 어느 방에 닿는지 이어서 보여 드립니다.</p>';
+    } else link = '';
     const pz = d => d === '중앙' ? '집 한가운데' : d + '쪽';
     const goodTxt = good.length ? good.join(', ') : '뚜렷하지 않음';
     const sum = '올해는 <b>' + pz(five) + '</b>' + '을 조심하고, <b>' + goodTxt + '</b>을 잘 쓰는 해입니다. 이번 달은 <b>' + (m5 ? pz(m5) : '-') + '</b>을 조심하세요.';
@@ -10295,13 +10288,13 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
         <dt><b>삼살(三煞)·태세(太歲)</b></dt><dd style="margin:0 0 8px">그해 이사·수리·땅 파기를 피하는 방향입니다. 해마다 방향이 바뀝니다. 올해는 삼살 ${esc(o.samsal.dir)}쪽, 태세 ${esc(o.taesae.dir)}쪽입니다.</dd>
         <dt><b>길한 별(8·9·1)</b></dt><dd style="margin:0">팔백(재물·부동산), 구자(경사·명예), 일백(인맥·학업)처럼 좋은 일과 연결하는 별입니다.</dd></dl></details>
       ${spMonthTable(curY, home)}
-      <p class="note">풍수는 사주의 대운·세운·월운과 별개로 집 쪽의 시간 흐름을 보는 전통 해석이라 위 사주 점수에는 반영되지 않습니다. 건물 안전·계약은 현장과 전문가 확인이 우선입니다.</p></section>`;
+      <p class="note">풍수는 사주 점수에 반영하지 않습니다.</p></section>`;
   }
   function spMonthTable(Y, home) {
     const F = window.MantraFengshui, FD = window.MantraFengshuiData, T = ['입춘', '경칩', '청명', '입하', '망종', '소서', '입추', '백로', '한로', '입동', '대설', '소한'];
     const roomsAt = d => home && home.an ? ['door', 'bed', 'desk', 'stove', 'wc'].filter(k => { const x = SP_DIRS.find(q => q[0] === home.c.rooms[k]); return x && x[1] === d; }).map(k => FD.ROOM_LABEL[k]) : [];
     const rows = T.map((t, i) => { const o = F.overlay(null, Y, i + 1), d = o.cells.find(x => x.monthStar === 5).dir, r = roomsAt(d); return '<tr><td>' + (i + 1) + '월(' + t + '~)</td><td>' + o.monthCenter + '</td><td>' + esc(spD(d)) + '</td><td>' + (r.length ? '<span class="sp-b">' + esc(r.join('·')) + '</span>' : '<span class="muted">-</span>') + '</td></tr>'; }).join('');
-    return '<details class="adv"><summary>' + Y + '년 월별 조심할 방위 표 (월비성)</summary><div style="overflow-x:auto"><table class="sp-tb"><thead><tr><th>달(절기 기준)</th><th>가운데 칸 별</th><th>그 달 조심할 방위</th><th>내 집에서 해당하는 방</th></tr></thead><tbody>' + rows + '</tbody></table></div><p class="small muted">월은 음력·양력 달이 아니라 절기 기준입니다. 오황 방위의 방은 그 달 공사·큰 가구 이동을 미루세요. 방 배치는 공간·명당 탭에 입력한 값입니다.</p></details>';
+    return '<details class="adv"><summary>' + Y + '년 월별 조심할 방위 표 (월비성)</summary><div style="overflow-x:auto"><table class="sp-tb"><thead><tr><th>달(절기 기준)</th><th>가운데 칸 별</th><th>그 달 조심할 방위</th><th>내 집에서 해당하는 방</th></tr></thead><tbody>' + rows + '</tbody></table></div><p class="small muted">월은 절기 기준입니다.</p></details>';
   }
   const D_STAR_NAME = n => window.MantraFengshuiData.STAR[n].name + '(' + window.MantraFengshuiData.STAR[n].short + ')';
   function spTkCard(T, sd) {
@@ -10328,7 +10321,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       ${isMove ? `<label class="field"><span class="small">이사 가는 방향(지금 집 기준)</span><select data-sp-mv="1"><option value="">입력 안 함</option>${dirs.map(d => `<option value="${d}"${mv === d ? ' selected' : ''}>${d}쪽</option>`).join('')}</select></label>` : ''}
       <ul class="pos-ul small"><li>${esc(o.samsal.text)}</li><li>${esc(o.taesae.text)}</li><li>${Y}년 오황은 ${esc(spD(five))}${m5 ? ', 이 달 오황은 ' + esc(spD(m5)) : ''}입니다. 그쪽 방의 공사·큰 가구 이동은 미루세요.</li></ul>
       ${warn.length ? `<ul class="pos-ul small">${warn.map(w => `<li class="sp-b">${esc(w)}</li>`).join('')}</ul>` : (isMove && mv ? '<p class="small sp-g">입력하신 방향은 올해 삼살·태세·세파·오황에 걸리지 않습니다.</p>' : '')}${bld}
-      <p class="note">위 내용은 날짜 점수에 더해지지 않는 참고 정보입니다. 추천 날짜는 사주와의 맞음 기준 그대로이며, 풍수상 조심할 점이 있으면 날짜·방향 중 하나를 조정하는 식으로 활용하세요. 계약·등기·안전 점검은 현장과 전문가 확인이 우선입니다.</p></section>`;
+      <p class="note">날짜 점수에 반영하지 않습니다.</p></section>`;
   }
   // 2026-11-27 사용자 요청: 용신 탭 '용신 방향과 건물 풍수는 다릅니다' 카드 제거(집 정보를 입력한 사람에게도 안 보임). 함수는 남겨 두고 부르지 않는다
   function spYongCard() {
@@ -10416,7 +10409,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       <dt>이름·배속 출전</dt><dd>${esc(m.source)}</dd><dt>데이터 버전</dt><dd>${esc(MD.VERSION)}${p ? ' · ' + esc(p.id) : ''}</dd></dl></div>`;
   }
   // 출처 경고(2026-11-22 갱신): 협기변방서 卷1·卷36·후한서 卷13은 사고전서 영인본 원본 면과 대조함(edition_verified). 다른 판본 교차·옥갑기 판본 확인은 미완. 자세한 단계는 docs/MANSIONS_VERIFICATION_REPORT.md
-  const MS_SRC_WARN = '<p class="ms-warn small" role="note"><b>출처 안내</b> — 이 28수 자료는 고전 원문의 <b>전산 텍스트</b>(위키문헌·사고전서 전산본)를 기준으로 했습니다. 날짜 배속·복단(伏斷)·적도 도수표는 사고전서 영인본 원본 면과 대조했지만, <b>다른 판본과의 교차 확인과, 옥갑기 후대 노래(위키문헌본)의 판본 확인은 아직 끝나지 않았습니다.</b> 검증이 끝날 때까지 참고용으로만 봐 주세요.</p>';
+  const MS_SRC_WARN = '<p class="ms-warn small" role="note"><b>출처</b> — 28수 자료는 다른 판본과의 교차 확인과, 옥갑기 후대 노래(위키문헌본)의 판본 확인은 아직 끝나지 않았습니다.</p>';
   function spMansionProfiles(ms) {
     const lab = s => s === 'verified' ? '<span class="sp-g">사용(전산 확인)</span>' : s === 'incomplete' ? '<span class="sp-n">값 부족</span>' : '<span class="sp-n">미확정</span>';
     return `<details class="adv"><summary>도수 프로필 ${ms.profiles.length}개 · 나경 대응 프로필 ${ms.links.profiles.length}개</summary><div class="list">${ms.profiles.map(x => `<div class="li"><span class="k">${lab(x.status)}</span><span class="v small"><b>${esc(x.title)}</b>${x.isDefault ? ' · 기본' : ''}${x.profile.coordinateSystem === 'ecliptic' ? ' · 황도(비교용)' : ''}<br><span class="muted">${esc(x.profile.edition)}</span>${x.usable ? '' : '<br><span class="muted">계산에 쓰지 않는 이유: ' + esc(x.profile.statusReason || x.errors.join(', ')) + '</span>'}${(x.profile.notes || []).map(n => '<br><span class="muted">' + esc(n) + '</span>').join('')}<br><a href="${esc(x.profile.sourceUrl)}" target="_blank" rel="noopener">원문 보기</a></span><span></span></div>`).join('')}</div>
@@ -10461,7 +10454,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       ${it.undetermined.length ? '<h3>판단할 수 없는 항목</h3><ul class="pos-ul small muted">' + it.undetermined.map(t => `<li>${esc(t)}</li>`).join('') + '</ul>' : ''}
       <p class="note">전통적 상징을 풀이한 참고 정보입니다. 집값·건강·사업 결과를 보장하지 않으며, 건물 안전·계약은 현장과 전문가 확인이 우선입니다.</p></section>`;
     const pz = ms.palace ? '향 ' + Math.round(ms.palace.azimuth) + '°는 ' + ms.palace.palace.branch + '궁(' + ms.palace.palace.mansions.map(m => m.hanja).join('·') + ') 쪽 하늘' : '향 각도를 넣으면 이 집 쪽 하늘의 별자리를 보여 드립니다';
-    return `<details class="card sp-deep"><summary><b>더 깊이 보기 — 하늘의 28수 별자리</b> <span class="muted small">전문 참고 · ${esc(pz)} · 길흉 판정에는 쓰지 않음</span></summary>${h}</details>`;
+    return `<details class="card sp-deep"><summary><b>더 깊이 보기 — 하늘의 28수 별자리</b> <span class="muted small">${esc(pz)}</span></summary>${h}</details>`;
   }
   document.addEventListener('click', ev => {
     const g = ev.target.closest && ev.target.closest('[data-ms]'); if (!g) return;
@@ -10485,19 +10478,18 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     const anc = ok ? MD.MANSIONS.find(m => m.id === r0.profile.anchor.mansionId) : null;
     const two = ok ? (r0.omensAll || [om]).filter(o => o.profile).slice().sort((a, b) => a.profile.order - b.profile.order) : [];
     const vc = v => v === '길' ? 'good' : v === '흉' ? 'bad' : '';
-    return `<section class="card"><div class="card-h"><h2>날의 28수(값일수)</h2><span class="note">점수에 반영하지 않는 참고 항목</span></div>${MS_SRC_WARN}
+    return `<section class="card"><div class="card-h"><h2>날의 28수(값일수)</h2><span class="note">점수 미반영</span></div>${MS_SRC_WARN}
       ${ok ? `<div class="sumbox"><b>결과</b> — ${list[0].m}.${list[0].d}은 <b>${esc(r0.mansion.label)}</b>수(${esc(r0.guardian)} · ${esc(r0.mansion.dayLuminary)} · ${esc(r0.mansion.animal)})입니다.${fdOk ? (fd.is ? ' 이날은 <b>복단일(伏斷日)</b>입니다.' : ' 복단일은 아닙니다.') : ''}</div><div class="sp-chips small">${next}</div>` : `<div class="sumbox">${esc(r0.text)}</div>`}
       <p class="small"><b>쉬운 설명</b> — 날마다 28수가 하나씩 돌아가며 그날을 맡는다고 보는 전통 달력 표기입니다. 28일마다 같은 수가 다시 돌아오고, 각 수는 요일이 정해져 있습니다(각수=목요일 등).</p>
       ${fdOk ? `<h3>복단일(伏斷日)</h3><div class="sumbox"><b>결과</b> — ${list[0].m}.${list[0].d}은 일지 ${esc(fd.branch)}에 ${esc(r0.mansion.hanja)}수라 ${fd.is ? '<b>복단일입니다.</b>' : `복단일이 아닙니다(${esc(fd.branch)}일은 ${esc(fd.pairMansion.hanja)}수가 들 때 복단일).`}</div>
       <p class="small"><b>쉬운 설명</b> — 날의 십이지(子·丑…)와 그날 맡은 28수가 정해진 짝이 되는 날을 '엎드려 끊긴 날'이라 하여 옛 택일에서 조심한 날입니다. 열두 짝이 있어 대략 7일에 하루꼴로 돌아옵니다.</p>
       <p class="small"><b>근거</b> — 子虛·丑斗·寅室·卯女·辰箕·巳房·午角·未張·申鬼·酉觜·戌胃·亥壁. ${esc(fd.profile.note)}</p>
-      <div class="list">${fd.profile.uses.map(u => `<div class="li"><span class="k">${esc(u.label)}</span><span class="v small">${esc(u.text)}<br><span class="muted" lang="zh-Hant">원문: ${esc(u.quote)}</span></span><span></span></div>`).join('')}</div>
-      <p class="small muted"><b>한계</b> — 행사별로 꺼리는지는 문헌마다 달라 판정하지 않고 원문만 보여 드립니다. 추천 날짜 점수에도 넣지 않았습니다.</p>` : ''}
+      <div class="list">${fd.profile.uses.map(u => `<div class="li"><span class="k">${esc(u.label)}</span><span class="v small">${esc(u.text)}<br><span class="muted" lang="zh-Hant">원문: ${esc(u.quote)}</span></span><span></span></div>`).join('')}</div>` : ''}
       ${mi ? `<h3>밀일(密日)</h3><div class="sumbox"><b>결과</b> — ${list[0].m}.${list[0].d}은 ${esc(r0.mansion.hanja)}수라 ${mi.is ? '<b>밀일입니다.</b>' : '밀일이 아닙니다.'} 꺼리는 날인지는 판정하지 않습니다.</div>
       <p class="small"><b>쉬운 설명</b> — 그날 수가 房·虛·星·昴(칠요가 해인 네 수)이면 밀일이라 합니다. 문헌마다 정반대로 보아, 판정 없이 원문만 보여 드립니다.</p>
       <div class="list">${mi.profile.uses.map(u => `<div class="li"><span class="k">${esc(u.label)}</span><span class="v small">${esc(u.text)}<br><span class="muted" lang="zh-Hant">원문: ${esc(u.quote)}</span></span><span></span></div>`).join('')}</div>
       <p class="small"><b>근거</b> — ${mi.profile.sources.map(x => `${esc(x.title)} <a href="${esc(x.url)}" target="_blank" rel="noopener">원문 보기</a>`).join(' / ')}</p>
-      <p class="small muted"><b>한계</b> — ${esc(mi.profile.note)} 추천 날짜 점수에는 넣지 않았습니다.</p>` : ''}
+      <p class="small muted"><b>한계</b> — ${esc(mi.profile.note)}</p>` : ''}
       ${two.length ? `<h3>옥갑기 두 판본 나란히</h3>
       <div class="sumbox"><b>결과</b> — ${esc(r0.mansion.hanja)}수를 ${two.map(o => `${esc(o.profile.shortName)}은 <span class="chip ${vc(o.headVerdict)}">${esc(o.head ? o.head.split(' ').pop() : '—')}</span>`).join(', ')}으로 적었습니다.${two.length > 1 && two[0].headVerdict !== two[1].headVerdict ? ' <b>두 판본의 길흉이 반대입니다.</b>' : ''} 어느 쪽을 따를지 정하지 않아 판정은 하지 않습니다.</div>
       <p class="small"><b>쉬운 설명</b> — 같은 '옥갑기'라는 이름 아래 날마다의 28수 길흉을 노래한 전통이 둘 있습니다. 현존 가장 오래된 수록본(1607)과 후대에 널리 퍼진 노래가 28수 중 15수에서 길흉이 반대라, 두 판본을 함께 보여 드립니다.</p>
@@ -10506,7 +10498,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       <p class="small"><b>근거</b> — 배속: ${ok ? esc(r0.profile.statusText) + ` 기준일 ${esc(r0.profile.anchor.ymd)} = ${esc(anc.label)}수.` : '미확정'}${two.map(o => ` 길흉 원문(${esc(o.profile.shortName)}): ${esc(o.profile.title)} — ${esc(o.profile.edition)}.`).join('')}</p>
       ${ok ? `<details class="adv"><summary>출전 자세히</summary><ul class="pos-ul small">${r0.profile.sources.map(s => `<li><b>${esc(s.role)}</b>: ${esc(s.title)} — <a href="${esc(s.url)}" target="_blank" rel="noopener">원문 보기</a></li>`).join('')}${fdOk ? fd.profile.sources.map(s => `<li><b>복단일 ${esc(s.role)}</b>: ${esc(s.title)} — <a href="${esc(s.url)}" target="_blank" rel="noopener">원문 보기</a></li>`).join('') : ''}${two.map(o => `<li><b>길흉 원문(${esc(o.profile.shortName)})</b>: <a href="${esc(o.profile.sourceUrl)}" target="_blank" rel="noopener">${esc(o.profile.title)}</a></li>` + o.profile.transcriptionNotes.map(n => `<li class="muted">${esc(n)}</li>`).join('')).join('')}</ul></details>` : ''}
       <p class="small"><b>적용 전통</b> — 통서(通書) 계열 값일수. 방위 도수(공간·명당의 28수)와는 별개의 날짜 순환 계산입니다.</p>
-      <p class="small muted"><b>한계</b> — 두 판본 모두 원문을 보여 드릴 뿐 길흉을 판정하지 않습니다. 道藏본은 원본 면을 확인했고, 위키문헌 노래는 판본을 아직 모릅니다. 행사별 읽기는 원문 구절을 그대로 뽑은 것이며 전문가 검수 전입니다. 계약은 두 판본 모두 언급이 없습니다. 위 추천 날짜의 점수(건제·충합·귀인·용신)는 28수와 무관하게 그대로입니다.</p></section>`;
+      <p class="small muted"><b>한계</b> — 두 판본 모두 원문만 보여 주며 길흉은 판정하지 않습니다.</p></section>`;
   }
 
   function renderSpace(force) {
@@ -12256,7 +12248,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     if (!A.list.length || off === A.day) return '';
     return '<section class="card al-bar" role="status" aria-live="polite"><div class="al-h"><b>🔔 눈여겨볼 신호</b><span class="small muted">내 사주 평소보다 뚜렷하게 좋거나 조심할 날만 골랐어요</span><button type="button" class="al-x" data-al-off>오늘 닫기</button></div>' +
       A.list.map(a => '<div class="al ' + a.side + '"><p><span class="al-t">' + (a.side === 'good' ? '좋은 신호' : '주의 신호') + '</span><b>' + esc(a.when + ' · ' + a.name) + '</b> <span class="small muted">' + esc(a.gz + (a.level === 'wolun' ? ' 월운' : ' 일진')) + '</span></p><p>' + esc(a.line) + ' <span class="al-do">' + esc(a.todo) + '</span></p>' + (a.why ? '<p class="al-why">근거: ' + esc(a.why) + '</p>' : '') + '</div>').join('') +
-      '<div class="al-f"><span class="small muted">명리 지표로 본 참고 신호예요. 일어날 일을 정하지 않아요.</span>' + (S.tab !== 'luck' ? '<button type="button" class="btn ghost sm" data-tab="luck">운세 흐름에서 보기 ›</button>' : '') + '</div></section>';
+      '<div class="al-f">' + (S.tab !== 'luck' ? '<button type="button" class="btn ghost sm" data-tab="luck">운세 흐름에서 보기 ›</button>' : '') + '</div></section>';
   }
   document.addEventListener('click', ev => { const b = ev.target && ev.target.closest && ev.target.closest('[data-al-off]'); if (!b) return; try { localStorage.setItem('mt_alert_off_manse', AL_CACHE.day || ''); } catch (e) { } const el = document.querySelector('.al-bar'); if (el) el.remove(); });
   { const st = document.createElement('style'); st.textContent = '.sw-g{color:var(--good);font-weight:700}.sw-b{color:var(--bad);font-weight:700}'; document.head.appendChild(st); }
@@ -12450,7 +12442,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
   if (!PROFS.length && saved && saved.year) { PROFS = [Object.assign({}, EXAMPLE, saved)]; profStore(PROFS); }   // 예전에 저장해 둔 사람도 목록에 올린다
   function profUpsert() { const rec = Object.assign({}, S.inp), id = profId(rec); PROFS = [rec, ...PROFS.filter(p => profId(p) !== id)].slice(0, PROF_MAX); profStore(PROFS); }
   function profChips() {
-    if (!PROFS.length) return `<p class="note">입력한 정보는 이 기기(브라우저)에만 저장되고, 서버로 보내지 않아요. 저장하면 다음에 열 때 다시 입력하지 않아도 됩니다.</p>`;
+    if (!PROFS.length) return `<p class="note">입력한 정보는 이 기기에만 저장돼요.</p>`;
     const cur = profId(S.inp);
     return `<div class="prof"><span class="muted small">저장된 사람 (${PROFS.length}명) · 이 기기에만 저장돼요</span><div class="prof-chips">${PROFS.map((p, i) => `<span class="prof-chip${profId(p) === cur ? ' on' : ''}"><button type="button" data-prof="load:${i}" title="${esc(p.year)}.${esc(p.month)}.${esc(p.day)} ${p.gender === 'M' ? '남' : '여'}"><b>${esc(profLabel(p))}</b><small>${p.gender === 'M' ? '남' : '여'} · ${esc(p.year)}</small></button><button type="button" class="prof-x" data-prof="del:${i}" aria-label="${esc(profLabel(p))} 삭제">×</button></span>`).join('')}</div></div>`;
   }

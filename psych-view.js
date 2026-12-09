@@ -47,7 +47,7 @@
       '<a href="#psyTime" data-psy-go="psyTime"><small>지금 대운 · 다음 전환</small><b>' + esc(O.daeun ? O.daeun.text : '—') + '</b><span class="s">' + esc(O.daeun ? O.daeun.theme : '') + '</span><span class="s">' + esc((O.daeun && O.daeun.next ? '다음 전환 ' + O.daeun.next : '') + (O.daeun && O.daeun.inWindow ? ' · 지금 교운기' : '')) + '</span></a>' +
       '<a href="#psyTime" data-psy-go="psyTime"><small>지금 올라오기 쉬운 감정</small>' + chips(O.emotions) + '<span class="s">지금 대운과 ' + r.year + '년 운 기준</span></a>' +
       '<a href="#psySol" data-psy-go="psySol"><small>먼저 권할 솔루션</small><b>' + esc(O.solution || '—') + '</b></a>' +
-      '</div><p class="psy-safe-top">' + esc(D.SAFETY_TOP) + (r.hourKnown ? '' : ' 태어난 시간이 없어 시주 자리는 빼고 읽었어요.') + '</p></section>';
+      '</div>' + (r.hourKnown ? '' : '<p class="psy-safe-top">태어난 시간이 없어 시주 자리는 빼고 읽었어요.</p>') + '</section>';
 
     // ── 2. 잠재적 트라우마 ──
     var cards = r.wounds.map(function (w, i) {
@@ -127,7 +127,7 @@
       (MS.transition ? '<p class="psy-lb">' + esc(MS.transition.inWindow ? '교운기를 지나는 방향' : '다음 대운을 준비하는 방향') + '</p><p class="psy-tx">' + esc(MS.transition.from) + '에서 <b>' + esc(MS.transition.to) + '</b>(으)로 무게를 옮기세요. 계속 지킬 것과 내려놓을 것을 나눠 보는 것이 출발점이에요.</p>' : '') + '</div>';
     var sf = D.SAFETY;
     var safe = '<div class="psy-safe"><b>' + esc(sf.head) + '</b><p style="margin:4px 0">' + esc(sf.body) + '</p><ul>' + sf.lines.map(function (l) { return '<li>' + esc(l.name) + ' <a href="tel:' + esc(l.tel) + '">' + esc(l.tel) + '</a></li>'; }).join('') + '</ul><p class="psy-small" style="margin:0">' + esc(sf.tail) + '</p></div>';
-    var solSec = '<section class="card psy" id="psySol"><div class="card-h"><h2>심리 솔루션</h2></div><p class="psy-intro">위 상처 결과 지금 시기를 함께 보고, 현대 심리학 기법과 명리적 솔루션을 나란히 정리했어요.</p><div class="psy-sol">' + left + right + '</div>' + safe + '</section>';
+    var solSec = '<section class="card psy" id="psySol"><div class="card-h"><h2>심리 솔루션</h2></div><div class="psy-sol">' + left + right + '</div>' + safe + '</section>';
 
     return ov + patSec + timeSec + solSec;
   }

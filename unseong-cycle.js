@@ -242,7 +242,7 @@
     var mode = opt.mode === 'jwa' ? 'jwa' : 'bong', jwa = mode === 'jwa', pick = ch.cells[opt.pick] ? opt.pick : 'day';
     var toggle = '<div class="seg us-seg" role="group" aria-label="12운성 보는 기준"><button type="button" data-act="un:bong" aria-pressed="' + !jwa + '">봉법 · 일간 기준</button><button type="button" data-act="un:jwa" aria-pressed="' + jwa + '">좌법 · 각 기둥 천간 기준</button></div>';
     var d = ch.pillars.day.s;
-    var intro = jwa ? '각 기둥의 천간이 바로 아래 자기 지지에서 어떤 상태인지(' + T('좌법') + ') 보여 줍니다. 원국 표에 작게 적힌 값입니다.' : M.STEM[d] + M.EL_K[M.stemEl(d)] + ' 일간(나)의 기운이 네 지지에서 생명주기의 어디쯤 있는지(' + T('봉법') + ') 보여 줍니다. 원국 표에 크게 적힌 값입니다.';
+    var intro = jwa ? '각 기둥의 천간이 바로 아래 자기 지지에서 어떤 상태인지(' + T('좌법') + ') 보여 줍니다. 원국 표에 작게 적힌 값입니다.' : M.STEM[d] + M.EL_K[M.stemEl(d)] + ' 일간(나)의 기운이 네 지지에서 생명주기의 어디쯤 있는지(' + T('봉법') + ') 보여 줍니다.';
     var cards = CARD_ORDER.map(function (k) {
       var c = ch.cells[k], p = ch.pillars[k], P = PILLAR[k];
       if (!c || !p) return '<div class="us-card us-none" role="listitem"><span class="us-pos">' + P.lab + '</span><span class="us-br">—</span><span class="us-nm">시주 미상</span></div>';
@@ -252,7 +252,7 @@
     }).join('');
     var sum = natalSummary(M, ch, mode);
     var on = CARD_ORDER.filter(function (k) { return ch.cells[k]; }).map(function (k) { return jwa ? ch.cells[k].unseongJwa : ch.cells[k].unseong; });
-    return '<div class="us-box" data-us="natal">' + toggle + '<p class="small us-intro">' + intro + ' 카드를 누르면 그 자리의 설명이 열립니다.</p>' +
+    return '<div class="us-box" data-us="natal">' + toggle + '<p class="small us-intro">' + intro + '</p>' +
       '<div class="us-sum"><b>핵심 해석</b><p>' + sum.map(E).join(' ') + '</p></div>' +
       '<div class="us-cards" role="list">' + cards + '</div>' +
       '<div class="us-live" aria-live="polite">' + detailNatal(M, ch, pick, mode, E) + '</div>' +
@@ -276,10 +276,10 @@
     }).join('');
     var head = curI >= 0 ? '지금 대운 ' + M.gzName(du) + '(' + M.gzNameK(du) + ')' + jo(M.gzNameK(du), '은', '는') + ' ' + du.unseong + '(' + STAGES[du.unseong].kw + ') 단계입니다.' : '아직 첫 대운이 시작되기 전입니다.';
     return '<div class="us-box" data-us="daeun"><div class="card-h" style="margin:14px 0 4px"><h3>대운의 12운성 변화 <span class="lvl">12운성</span></h3></div>' +
-      '<p class="small us-intro">10개의 대운에서 일간(나)의 기운이 생명주기의 어디를 지나는지 시간 순서로 보여 줍니다. ' + E(head) + ' 대운을 누르면 설명이 바뀝니다.</p>' +
+      '<p class="small us-intro">10개의 대운에서 일간(나)의 기운이 생명주기의 어디를 지나는지 시간 순서로 보여 줍니다. ' + E(head) + '</p>' +
       '<ol class="us-tl">' + items + '</ol>' +
       '<div class="us-live" aria-live="polite">' + detailDaeun(M, ch, list[pick], pick === curI, opt, E) + '</div>' +
-      '<p class="note">' + E('12운성은 기운의 상태를 보여 줄 뿐 운세 점수나 길흉에 쓰이지 않습니다. 대운의 유불리는 위 막대(운세 분석 엔진)에서 따로 판단합니다. 대운은 일간 기준으로만 셉니다.') + '</p></div>';
+      '<p class="note">' + E('12운성은 점수·길흉에 쓰지 않으며 일간 기준으로 셉니다.') + '</p></div>';
   }
   // 용어 팝업: 단계 하나의 설명 + 내 사주에서 그 단계가 있는 자리
   function stageSheetHTML(M, ch, n, opt) {

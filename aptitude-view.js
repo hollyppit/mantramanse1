@@ -67,7 +67,7 @@
           (x.rank === 0 && !T.mix ? '' : '<br><span class="small">' + esc(x.txt) + '</span>') +
           '<span class="bs">근거: ' + esc(x.basis.map(function (b) { return b.label; }).join(' · ')) + '</span>' +
           (x.rank === 0 ? '<span class="bs">해 볼 만한 활동: ' + esc(x.acts.join(' · ')) + '</span>' : '') + '</li>';
-      }).join('') + '</ul><p class="small muted">' + esc(G.MantraAptitudeData.TYPE_NOTE) + '</p>';
+      }).join('') + '</ul><p class="small muted">세 결은 같은 명식 값으로 비교한 상대 순서예요.</p>';
     };
     var s = r.summary, sp = r.sport, f = r.final, det = r.details;
     var bySc = function (a) { return a.filter(function (x) { return x.ok; }).slice().sort(function (x, y) { return (y.score - x.score) || (x.id < y.id ? -1 : 1); }); };
@@ -102,7 +102,7 @@
         '<div class="ov"><p class="ov-top">' + esc(s.head) + '</p><div class="apt-base">' + s.base.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>' +
         '<div class="ov-grid"><div class="ov-grp">활동·취미</div>' + b1 + b2 + b3 + (w ? '<div class="ov-grp">직업·일</div>' + w : '') + '</div>' +
         '<details class="apt-it"><summary><span class="apt-more">어떻게 봤나요?</span></summary><div class="apt-b"><ul>' + r.notes.concat([r.roleNote]).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div></details>' +
-        '<p class="ov-note">' + esc(r.disclaimer) + '</p></div></section>';
+        '</div></section>';
     } catch (e) { ov = ''; }
 
     // ── 두 갈래 전환 ──
@@ -117,7 +117,7 @@
         if (!a.ok) return '<p class="small muted">' + esc(a.name) + ' — ' + esc(a.text) + '</p>';
         var left = 50 - a.pos * 50;
         return '<div class="apt-axr"><span class="l' + (a.side === 'L' ? ' on' : '') + '">' + esc(a.L) + '</span><span class="apt-bar" role="img" aria-label="' + esc(a.name + ': ' + a.sideK + (a.side === 'bal' ? '' : ' ' + a.degK)) + '"><i style="left:' + left.toFixed(1) + '%"></i></span><span class="r' + (a.side === 'R' ? ' on' : '') + '">' + esc(a.R) + '</span></div><p class="apt-axt">' + esc(a.text) + '</p>';
-      }).join('') + '<p class="small muted">같은 명식 값을 이 분야의 말로 읽은 상대적인 기울기예요. 한쪽이 맞고 다른 쪽이 틀린 것이 아니에요.</p></div>';
+      }).join('') + '</div>';
     };
     var subCard = function (c) {
       if (!c.ok) return '<div class="apt-it"><summary><span class="apt-n">' + esc(c.name) + chip('근거 부족') + '</span><span class="apt-i">' + esc(c.interp) + '</span></summary></div>';
@@ -139,13 +139,13 @@
         '<div class="apt-sec">세부 분야 ' + d.subs.length + '가지</div><div class="apt-grid">' + d.subs.slice().sort(function (a, b) { return a.rank - b.rank; }).map(subCard).join('') + '</div></div>';
     }).join('');
     var h4 = '<section class="card apt" id="aptDetail"><div class="card-h"><h2>분야별 상세</h2><span class="note">분야를 골라 보세요 · ★ 대표 적성</span></div>' + fbtn + panes + '</section>';
-    var h5 = '<section class="card apt" id="aptFinal"><div class="card-h"><h2>추천</h2><span class="note">직접 해 보며 맞는지 확인해 보세요</span></div>' +
+    var h5 = '<section class="card apt" id="aptFinal"><div class="card-h"><h2>추천</h2></div>' +
       '<div class="apt-sec">탐색해 볼 활동</div><ul class="apt-rec">' + f.activities.map(function (a) { return '<li><b>' + esc(a.name) + '</b> ' + chip(a.recK, REC[a.rec]) + ' <span class="from">' + esc(a.from) + '</span><br><span class="small">' + esc(a.why) + '</span></li>'; }).join('') + '</ul>' +
-      (f.typeActs && f.typeActs.length ? '<div class="apt-sec">내 특기 결로 골라 본 활동</div><ul class="apt-rec">' + f.typeActs.map(function (a) { return '<li><b>' + esc(a.acts.join(' · ')) + '</b> <span class="from">' + esc(a.talentName + ' · ' + a.typeName + ' 결(' + a.levelK + ')') + '</span></li>'; }).join('') + '</ul><p class="small muted">' + esc(f.typeNote) + '</p>' : '') +
+      (f.typeActs && f.typeActs.length ? '<div class="apt-sec">내 특기 결로 골라 본 활동</div><ul class="apt-rec">' + f.typeActs.map(function (a) { return '<li><b>' + esc(a.acts.join(' · ')) + '</b> <span class="from">' + esc(a.talentName + ' · ' + a.typeName + ' 결(' + a.levelK + ')') + '</span></li>'; }).join('') + '</ul>' : '') +
       (f.longTerm ? '<div class="apt-sec">오래 붙잡고 다듬어 볼 활동</div><div class="apt-box"><b>' + esc(f.longTerm.name) + '</b> <span class="small muted">' + esc(f.longTerm.from) + '</span><br>' + esc(f.longTerm.why) + '</div>' : '') +
-      (f.complement ? '<div class="apt-sec">곁들이면 좋은 보완 성향</div><div class="apt-box"><b>' + esc(f.complement.name) + '</b> <span class="small muted">' + esc(f.complement.levelK) + '</span><br>' + esc(f.complement.text) + (f.yongNote ? '<br><span class="small muted">' + esc(f.yongNote) + '</span>' : '') + '</div>' : '') +
+      (f.complement ? '<div class="apt-sec">곁들이면 좋은 보완 성향</div><div class="apt-box"><b>' + esc(f.complement.name) + '</b> <span class="small muted">' + esc(f.complement.levelK) + '</span><br>' + esc(f.complement.text) + (f.yongNote ? '<br><span class="small muted">' + esc(f.yongNote.split('. ')[0]) + '</span>' : '') + '</div>' : '') +
       '<p class="small muted" style="margin-top:6px">추천 수준: <b>적극 탐색 추천</b>(먼저 체험해 볼 만함) · <b>관심 가져볼 활동</b>(기회가 되면 시도) · <b>취향에 따라 선택</b>(주된 방향은 아니지만 고를 수 있음)</p>' +
-      '<p class="note">' + esc(r.disclaimer) + '</p></section>';
+      '</section>';
     var hobby = '<div data-apt-pane="hobby"' + (mode === 'hobby' ? '' : ' hidden') + '>' + h2 + h3 + h4 + h5 + '</div>';
     var work = o.careerHtml ? '<div data-apt-pane="work" id="aptCareer" class="apt"' + (mode === 'work' ? '' : ' hidden') + '>' + o.careerHtml + '</div>' : '';
     return ov + seg + hobby + work;
