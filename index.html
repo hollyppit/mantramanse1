@@ -1267,7 +1267,7 @@ table.dt td.gz, table.dt td.num { white-space: nowrap; }
 <script src="weapon-data.js?v=20261210-pct"></script>
 <script src="weapon.js?v=20261129-jt"></script>
 <script src="job-weapon.js?v=20261206-gk3"></script>
-<script src="weapon-view.js?v=20261210-pct"></script>
+<script src="weapon-view.js?v=20261210-nochart"></script>
 <script src="report/v2/saju-data.js?v=20261128-pk"></script><script src="report/v2/reading-peak.js?v=20261209-fb"></script><!-- 2026-11-28 전성기 순위: 유료 전성기 장과 같은 계산 -->
 <script src="psych-data.js?v=20261210-pct"></script>
 <script src="psych.js?v=20261125-p6"></script>
@@ -5858,7 +5858,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     const seunRow = lcOn() ? lcStrip(ys, curY) : `<div class="lts">${ys.map(q => luckTile(q, `${q.year} · ${q.age}세`, 'seun:' + q.year, false, q.year === curY)).join('')}</div>`;
     return `<section class="card" id="wonguk-luckbars">
       <div class="card-h"><h2>${term('대운')} · ${term('세운')}</h2><button type="button" class="btn ghost sm" data-tab="luck">운세 흐름에서 자세히 ›</button></div>
-      ${wpBlock('luck', { curY, wolY: Y, part: 'daeun' })}
+      ${wpBlock('luck', { curY, wolY: Y, part: 'daeun', noChart: true })}
       <h3 class="small" style="margin:12px 0 6px">${term('대운')} <span class="muted">${ch.daeun.forward ? term('순행') : term('역행')} · ${term('대운수')} ${ch.daeun.num}</span></h3>
       <div class="lts">${ch.daeun.list.map((x, i) => luckTile(x, `${x.startAge}세 · ${x.startYear}`, 'daeun:' + i, false, du === x)).join('')}</div>
       <h3 class="small" style="margin:14px 0 6px">${term('세운')} <span class="muted">앞으로 10년</span></h3>
