@@ -179,7 +179,7 @@
  function midFeedback(text){var found='';readingParagraphs(text,false).some(function(t){var part=R.ReadingPlus&&R.ReadingPlus.partFor?R.ReadingPlus.partFor(t):'';if(part){found=part;return true;}return false;});return found&&R.ReadingPlus?R.ReadingPlus.feedback(found,null,true):'';}
 
  /* 2026-12-05 사용자 요청: 본문은 명리 용어 대신 생활 말(report/plain-terms.js), 근거(why·풀이 디테일·원국표 접기)는 원래 용어 그대로 */
- var PLAIN_KEEP=/^(why|basis|end|terms)$/;
+ var PLAIN_KEEP=/^(why|basis|end|terms|tease)$/;
  function section(c,ci,suffix,body,extra){if(root.MantraPlainTerms&&!root.MANTRA_NO_PLAIN&&!PLAIN_KEEP.test(suffix))body=root.MantraPlainTerms.html(body);return '<section class="scene rd-sec rd-prose text-reading-section '+(extra||'')+'" data-bg="-1" data-ch="'+ci+'" data-sc="'+esc(c.id+'_text_'+suffix)+'">'+body+'</section>';}
  // Display only supplied engine proportions. These are not personality scores or predictions.
  var elementOrder=['목','화','토','금','수'],elementColors={목:'#58b88a',화:'#e97a70',토:'#d8b74e',금:'#d8dee9',수:'#566b88'};function groupElement(sd,k){var idx=sd&&sd.dayMaster&&(typeof sd.dayMaster.elIdx==='number'?sd.dayMaster.elIdx:elementOrder.indexOf(sd.dayMaster.el));return idx>=0?elementOrder[(idx+['비겁','식상','재성','관성','인성'].indexOf(k))%5]:'';}
@@ -431,6 +431,8 @@
   if(body)h+=section(c,ci,'basis','<div class="reading-evidence text-reading-basis"><h3 class="reading-basis-title">풀이 디테일</h3>'+body+'</div>');
   // 용어 각주(term-notes.js, 2026-11-23): 용어를 누르면 짧은 뜻이 뜨고, 용어 뒤 괄호 뜻은 말풍선으로 옮긴다
   if(R.TermNotes&&!out.creative)h=R.TermNotes.mark(h,c.readingVisualData);
+  // 2026-12-09 유료 주제 무료 첫 장 끝 궁금증 블록(chapter-tease.js): 흐린 시기 그래프 + 힌트 한 줄 + 정확한 시기가 있는 유료 장으로
+  if(R.ChapterTease&&!out.creative&&!out.education){var tz=R.ChapterTease.html(c,esc);if(tz)h+=section(c,ci,'tease',tz,'text-reading-tease');}
   return h+section(c,ci,'end','<span aria-hidden="true"></span>','s-end');
  }
  function update(article,c,ci){var opened=!!article.querySelector('.text-reading-basis[open]');article.innerHTML=html(c,ci);if(opened){var d=article.querySelector('.text-reading-basis');if(d)d.open=true;}}
