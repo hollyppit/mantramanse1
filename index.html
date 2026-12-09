@@ -5848,6 +5848,20 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
   function mssWatch() {   // 처음 보이는 장면만 등장 연출(.mss-live, 4초 뒤 뗌 — 내보내기 복제는 완성 그림), 화면 밖 장면은 멈춘다(배터리·성능)
     try { if (mssIO) mssIO.disconnect(); const els = root.querySelectorAll('svg.mss'); if (!els.length) return; const key = [...els].map(x => x.getAttribute('aria-label') + x.outerHTML.length).join('|'); if (key !== mssSeen) { mssSeen = key; els.forEach(x => { x.classList.add('mss-live'); setTimeout(() => x.classList.remove('mss-live'), 4000); }); } if (!('IntersectionObserver' in window)) return; mssIO = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('mss-paused', !e.isIntersecting)), { rootMargin: '80px' }); els.forEach(x => mssIO.observe(x)); } catch (e) { }
   }
+  // 2026-12-10 사용자: 원국 한눈에 보기 카드 바로 아래에서 대운·세운 막대를 함께 보게. 운세 흐름 탭과 같은 그래프(drawCharts 의 data-chart daeun·life)를 그대로 쓴다.
+  //   막대를 누르면 운세 흐름 탭의 같은 칸이 열린다(data-pick 처리 그대로 + 탭 이동).
+  function luckBarsCard(ch) {
+    if (!ch || !ch.daeun || !ch.daeun.list || !ch.daeun.list.length) return '';
+    return `<section class="card" id="wonguk-luckbars">
+      <div class="card-h"><h2>${term('대운')} · ${term('세운')} 흐름</h2><button type="button" class="btn ghost sm" data-tab="luck">운세 흐름에서 자세히 ›</button></div>
+      ${chartLegend()}
+      ${elLegendBar()}
+      <h3 class="small" style="margin:10px 0 4px">${term('대운')} <span class="muted">${ch.daeun.forward ? term('순행') : term('역행')} · ${term('대운수')} ${ch.daeun.num}</span></h3>
+      <div class="chart" data-chart="daeun"></div>
+      <h3 class="small" style="margin:14px 0 4px">${term('세운')} <span class="muted">해마다 · 배경 띠 = 대운</span></h3>
+      <div class="chart" data-chart="life"></div>
+    </section>`;
+  }
   function renderWonguk() {
     const ch = S.ch, cols = ['hour', 'day', 'month', 'year'];
     const C = k => ch.cells[k];
@@ -5891,6 +5905,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       ${table}
     </section>
     ${renderOverview(ch)}
+    ${luckBarsCard(ch)}
     ${sceneCard(ch)}
     ${houseSceneCard(ch)}
     ${wpBlock('wonguk')}
@@ -12472,6 +12487,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     else if (k === 'seun') { S.sel = { kind: 'seun', Y: +v }; S.selYear = +v; }
     else if (k === 'wolun') { const m = M.wolun(S.ch, S.selYear)[+v]; const d = kstYMD(m.startMs); S.selYM = [d[0], d[1]]; S.sel = { kind: 'wolun', i: +v }; }
     else if (k === 'ilun') S.sel = { kind: 'ilun', d: +v };
+    if ((k === 'daeun' || k === 'seun') && (S.tab === 'wonguk' || S.tab === 'rel')) { S.tab = 'luck'; try { localStorage.setItem(STORE + '-tab', S.tab); } catch (e) { } }   // 원국 탭 대운·세운 막대(luckBarsCard)를 누르면 운세 흐름 탭의 같은 칸으로
     render();
     // 모바일: 그래프·타일을 눌렀는데 풀이가 화면 밖 아래에 열리면 그 자리로 부드럽게 이동한다
     if (window.innerWidth <= 640) setTimeout(() => { const d = document.querySelector('.detail'); if (!d) return; const r = d.getBoundingClientRect(); if (r.top < 70 || r.top > window.innerHeight * 0.6) scrollToEl(d); }, 40);

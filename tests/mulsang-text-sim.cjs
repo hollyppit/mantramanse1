@@ -40,7 +40,7 @@ ok(Object.keys(names).length >= 12, '조합 종류 ' + Object.keys(names).length
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 ok(/<script src="mulsang-text\.js\?v=[^"]*"><\/script>/.test(html), 'index.html 모듈 로드');
 ok(/mssOn = \(\) => !!\(window\.MantraMulsangText && [^\n]*mulsangScene === true\)/.test(html), '스위치가 켜졌을 때만');
-ok(/\$\{renderOverview\(ch\)\}\s*\$\{sceneCard\(ch\)\}/.test(html), '원국 한눈에 보기 아래');
+ok(/\$\{renderOverview\(ch\)\}\s*(\$\{luckBarsCard\(ch\)\}\s*)?\$\{sceneCard\(ch\)\}/.test(html), '원국 한눈에 보기 아래');
 const fn = html.slice(html.indexOf('function sceneCard('), html.indexOf('// ───────────── 사주의 집(2026-12-03'));
 ok(/사주 물상/.test(fn) && !/svg|MantraMulsangScene/.test(fn), '문장 카드(그림 없음)');
 
