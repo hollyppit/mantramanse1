@@ -371,6 +371,8 @@
     if (!S.rep || !R.Explore) return; var list = (S.xpWorlds || R.Explore.mergeWorlds(null)).map(function (w) { return Object.assign({}, w, { enabled: true }); }), idx = [], by = {};
     S.rep.chapters.forEach(function (c, i) { var id = R.Explore.worldFor(c, list, 'life'); idx[i] = id; (by[id] = by[id] || []).push(i); });
     S.wmap = { idx: idx, by: by, list: list}; chapterTags();
+    // 주제 마지막 장 끝 후기 남기기(chapter-review.js): 장이 2개 이상인 주제의 마지막 장. 미리보기에서는 끈다
+    if (R.ChapterReview && !PREVIEW) { var last = {}; Object.keys(by).forEach(function (w) { var ix = by[w]; if (ix.length < 2) return; var c = S.rep.chapters[ix[ix.length - 1]], wd = list.filter(function (x) { return x.id === w; })[0]; if (c) last[c.id] = { world: w, name: wd && wd.name || '' }; }); R.ChapterReview.setLast(last, S.sd); S.rep.chapters.forEach(function (c) { if (last[c.id] && c.aiEnabled === false && c.scenes && !c.scenes.some(function (x) { return x.sceneId === 'cr-review'; })) { var rv = R.ChapterReview.html(c, esc); if (rv) c.scenes.push({ sceneId: 'cr-review', sceneType: 'life', episode: true, html: '<section class="scene rv" data-sc="cr-review">' + rv + '</section>' }); } }); }   // 풀이 본문 없이 화면을 직접 그리는 장(인연운 마지막 '그 사람과 나의 궁합')은 장면으로 붙인다
   }
   // 챕터가 속한 세계(세계 지도 흐름에서만). 없으면 null → 예전 막(ACT) 표기를 쓴다.
   // 표시용 번호: 세계 지도 흐름이면 세계 안에서의 순번과 그 세계의 챕터 수, 아니면 문서 번호와 전체 수.

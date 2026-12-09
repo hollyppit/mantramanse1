@@ -170,8 +170,9 @@
   // 2026-12-08: 쿠폰 카드(v2-coupons.js)를 이 화면 아래에 붙인다(이 화면은 다시 그릴 때 cmMain 만 바꾼다)
   window.V2Commerce = { open: function (password) {
     pw = password; var pane = document.getElementById('t-commerce'); if (!pane) return;
-    root = pane.querySelector('#cmMain'); if (!root) { pane.innerHTML = '<div id="cmMain"></div><div id="cmCoupons"></div>'; root = pane.querySelector('#cmMain'); }
+    root = pane.querySelector('#cmMain'); if (!root) { pane.innerHTML = '<div id="cmMain"></div><div id="cmReviews"></div><div id="cmCoupons"></div>'; root = pane.querySelector('#cmMain'); }
     S.msg = ''; draw(); load();
+    if (window.V2Reviews) { if (!pane.querySelector('#cmReviews')) pane.querySelector('#cmCoupons').insertAdjacentHTML('beforebegin', '<div id="cmReviews"></div>'); window.V2Reviews.open(password, pane.querySelector('#cmReviews')); }   // 2026-12-09 후기 카드(v2-reviews.js)
     if (window.V2Coupons) window.V2Coupons.open(password, pane.querySelector('#cmCoupons'));
   } };
 })();
