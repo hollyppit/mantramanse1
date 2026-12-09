@@ -562,6 +562,11 @@ html.theme-mist #hub .tq-t-go{ box-shadow: none; }
   #hub .tq-bundle b{ font-size: 1.4rem; } #hub .tq-bundle s{ font-size: .86rem; } #hub .tq-bundle small{ font-size: .82rem; }
   #hub .tq-bundle > span{ min-height: 44px; display: inline-flex; align-items: center; justify-content: center; font-size: .95rem; }
 }
+/* 2026-12-10 중간안: 아직 안 산 유료 주제는 '첫 장 무료로 읽기' 버튼이 주인공, 가격은 '전체 12,900원' 작은 회색 보조 정보 */
+#hub .tq-t-pr.is-sm{ display: inline; font-size: .8rem; font-weight: 500; color: var(--ink-2, #B9B2A6); white-space: nowrap; }
+#hub .tq-t-pr.is-sm .tq-t-price{ font-size: inherit; font-weight: 600; color: inherit; }
+html.theme-mist #hub .tq-t-pr.is-sm, html.theme-mist #hub .tq-t-pr.is-sm .tq-t-price{ color: #6B6660; }
+@media (max-width: 960px){ #hub .tq-t-pr.is-sm{ font-size: .84rem; } #hub .tq-t-pr.is-sm .tq-t-price{ font-size: inherit; } }
 @media (max-width: 360px){ #hub .tq-t{ grid-template-columns: 56px minmax(0, 1fr); column-gap: 10px; padding: 12px; } #hub .tq-t-img{ width: 56px; height: 56px; } #hub .tq-t-go{ flex: 1 1 auto; } }
 
 /* ═══ 2026-12-08 운 칸 → 만세력 '운세 흐름' 대운 카드식 글자 타일(무료 화면, NOG) ═══
