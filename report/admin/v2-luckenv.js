@@ -111,6 +111,10 @@
     flagBox += '<div class="card" style="margin-top:12px"><p style="margin:0 0 8px"><b>사주의 집(애니메이션)</b> — 현재: <b style="color:' + (fl && fl.houseScene ? '#62C2AE' : '#E0BC74') + '">' + (!fl ? '알 수 없음' : fl.houseScene ? '● 켜짐' : '○ 꺼짐') + '</b></p>' +
       '<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button class="btn" id="leHS"' + (fl ? '' : ' disabled') + '>' + (fl && fl.houseScene ? '사주의 집 끄기' : '사주의 집 켜기') + '</button><a class="btn" href="/?mantraFlags=houseScene" target="_blank" rel="noopener">미리보기 주소</a></div>' +
       '<p class="muted" style="margin:8px 0 0">켜면 만세력 <b>원국 탭</b> 사주 물상 풍경 아래에 십성을 한 채의 한옥으로 그린 그림이 나옵니다. 기둥 = 비겁, 창·물길 = 식상, 물독 = 재성, 담장·대문 = 관성, 지붕 = 인성이고, 크기는 비율, 금빛은 용신·희신이에요. AI 그림 없이 코드로 그립니다.</p></div>';
+    // 상세풀이 쉬운 말 물상 카드(2026-12-10, mulsang-text.js plain → report/v2/scene-blocks.js): 유료 장 4곳
+    flagBox += '<div class="card" style="margin-top:12px"><p style="margin:0 0 8px"><b>상세풀이 물상 카드</b> — 현재: <b style="color:' + (fl && fl.readingMulsang ? '#62C2AE' : '#E0BC74') + '">' + (!fl ? '알 수 없음' : fl.readingMulsang ? '● 켜짐' : '○ 꺼짐') + '</b></p>' +
+      '<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button class="btn" id="leRM"' + (fl ? '' : ' disabled') + '>' + (fl && fl.readingMulsang ? '물상 카드 끄기' : '물상 카드 켜기') + '</button><a class="btn" href="/report/v2/?qa=1&mantraFlags=readingMulsang" target="_blank" rel="noopener">미리보기 주소</a></div>' +
+      '<p class="muted" style="margin:8px 0 0">켜면 상세풀이 <b>유료 장 4곳</b>에 원국을 자연 한 장면으로 읽은 카드가 나옵니다. 종합 「나의 타고난 강점과 약점」·재물 「나는 어떤 방식으로 돈을 벌까?」·커리어 「내가 가진 가장 돈 되는 재능」은 후킹 바로 아래, 인연 「내가 끌리는 사람과 실제 잘 맞는 사람」은 장 끝. 장면 한 줄은 만세력 원국 탭과 같고, 뒷부분만 주제에 맞게 쉬운 말로 바뀝니다. 조합 이름·궁통보감은 근거 접기에만 있어요. 사기 전에는 다른 유료 본문처럼 보이지 않습니다.</p></div>';
     // 인연운 궁합 장 여러 명 보기(2026-11-25, love-compat.js·love-group-view.js·/api/love-compat a:group)
     flagBox += '<div class="card" style="margin-top:12px"><p style="margin:0 0 8px"><b>인연운 궁합 장 여러 명 보기</b> — 현재: <b style="color:' + (fl && fl.loveGroup ? '#62C2AE' : '#E0BC74') + '">' + (!fl ? '알 수 없음' : fl.loveGroup ? '● 켜짐' : '○ 꺼짐') + '</b></p>' +
       '<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button class="btn" id="leLG"' + (fl ? '' : ' disabled') + '>' + (fl && fl.loveGroup ? '여러 명 보기 끄기' : '여러 명 보기 켜기') + '</button></div>' +
@@ -258,6 +262,11 @@
       var v = !(S.flags && S.flags.houseScene);
       if (v && !confirm('만세력 원국 탭의 사주의 집 그림을 모든 사용자에게 공개합니다.\n켜시겠습니까?')) return;
       putFlags({ flags: { houseScene: v } }, v ? '사주의 집을 켰습니다(약 1분 안에 반영)' : '사주의 집을 껐습니다(약 1분 안에 반영)');
+    };
+    $('#leRM').onclick = function () {   // 상세풀이 물상 카드 스위치(scene-blocks.js scene:mst)
+      var v = !(S.flags && S.flags.readingMulsang);
+      if (v && !confirm('상세풀이 유료 장 4곳의 물상 카드를 모든 사용자에게 공개합니다.\n켜시겠습니까?')) return;
+      putFlags({ flags: { readingMulsang: v } }, v ? '물상 카드를 켰습니다(약 1분 안에 반영)' : '물상 카드를 껐습니다(약 1분 안에 반영)');
     };
     $('#leMS').onclick = function () {   // 사주 물상 풍경 스위치(mulsang-scene.js)
       var v = !(S.flags && S.flags.mulsangScene);
