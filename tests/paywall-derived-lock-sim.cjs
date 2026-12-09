@@ -25,5 +25,5 @@ const v = fs.readFileSync(path.join(root, 'report/v2/viewer.js'), 'utf8');
 assert.match(v, /onChange: function \(\) \{ relockDocs\(\);/);
 assert.match(v, /function relockDocs\(\)\{if\(PREVIEW\|\|[^\n]*want===!!c\.readingLockStub[^\n]*R\.ReadingText\.update\(a,c,ci\);mountSeal/);
 const idx = fs.readFileSync(path.join(root, 'report/v2/index.html'), 'utf8');
-assert.match(idx, /reading-text\.js\?v=20261209-tease/); assert.match(idx, /viewer\.js\?v=20261209-tease/);
+assert.match(idx, /reading-text\.js\?v=20261209-review/); assert.match(idx, /viewer\.js\?v=20261209-review/);
 console.log('paywall-derived-lock-sim ok: 사지 않은 화면 생성 장은 본문 없이 잠금 안내, 풀리면 다시 그림');
