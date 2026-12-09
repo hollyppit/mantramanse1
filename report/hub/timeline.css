@@ -537,6 +537,33 @@ html.theme-mist #hub #tq .tq-body > ol.tq-glance, #hub #tq .tq-body > ol.tq-glan
 #hub .tq-t-pr{ display:inline-flex; flex-direction:column; gap:2px; }
 #hub .tq-t-trial{ font-style:normal; font-size:.72rem; font-weight:700; color:#2F7D4F; }
 
+/* 2026-12-10 주제별 상세풀이 목록 모바일 다시 구성
+   문제(375px): 그림이 카드 높이 전체를 차지해 글 칸이 약 200px → 설명·맞춤 한 줄이 3~4줄로 접히고 카드 하나가 200px 넘게 길었다.
+   맞춤 한 줄(12.8px)·'첫 장 무료'(11.5px)가 작고, 어두운 화면에서는 맞춤 한 줄 글자색이 배경과 거의 같아 안 보였다(밝은 안개 테마 기준 색).
+   고침: 어두운 화면 글자·버튼 대비를 올리고, 960px 이하에서는 [작은 그림 + 이름·설명] / [맞춤 한 줄 전체 폭] / [가격·첫 장 무료 | 버튼] 세 줄로 쌓는다. 데스크톱(961px~)은 그대로. */
+#hub .tq-t-me{ color: var(--ink-2, #B9B2A6); }
+html.theme-mist #hub .tq-t-me{ color: #4A4038; }
+#hub .tq-t-trial{ color: #7BC79A; } html.theme-mist #hub .tq-t-trial{ color: #2F7D4F; }
+#hub .tq-t-go{ background: color-mix(in srgb, var(--wa, #D5B97F) 58%, #000); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wa, #D5B97F) 70%, transparent); }
+html.theme-mist #hub .tq-t-go{ box-shadow: none; }
+@media (max-width: 960px){
+  #hub .tq-t{ display: grid; grid-template-columns: 64px minmax(0, 1fr); grid-template-areas: "img h" "img l" "me me" "f f"; column-gap: 12px; row-gap: 4px; align-items: start; min-height: 0; padding: 14px; }
+  #hub .tq-t-b{ display: contents; }
+  #hub .tq-t-img{ grid-area: img; width: 64px; height: 64px; align-self: start; border-radius: 12px; }
+  #hub .tq-t-h{ grid-area: h; align-self: end; font-size: 1.1rem; line-height: 1.3; padding-top: 2px; }
+  #hub .tq-t-l{ grid-area: l; align-self: start; font-size: .86rem; line-height: 1.45; }
+  #hub .tq-t-me, #hub .tq-t-ask{ grid-area: me; margin-top: 8px; font-size: .9rem; line-height: 1.6; }
+  #hub .tq-t-f{ grid-area: f; margin-top: 10px; padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--wa, #D5B97F) 25%, transparent); flex-wrap: wrap; row-gap: 8px; }
+  #hub .tq-t-pr{ flex-direction: row; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; }
+  #hub .tq-t-price{ font-size: 1.22rem; }
+  #hub .tq-t-trial{ font-size: .8rem; }
+  #hub .tq-t-own, #hub .tq-t-free{ font-size: .86rem; padding: 4px 11px; }
+  #hub .tq-t-go{ display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; font-size: .92rem; border-radius: 12px; }
+  #hub .tq-bundle b{ font-size: 1.4rem; } #hub .tq-bundle s{ font-size: .86rem; } #hub .tq-bundle small{ font-size: .82rem; }
+  #hub .tq-bundle > span{ min-height: 44px; display: inline-flex; align-items: center; justify-content: center; font-size: .95rem; }
+}
+@media (max-width: 360px){ #hub .tq-t{ grid-template-columns: 56px minmax(0, 1fr); column-gap: 10px; padding: 12px; } #hub .tq-t-img{ width: 56px; height: 56px; } #hub .tq-t-go{ flex: 1 1 auto; } }
+
 /* ═══ 2026-12-08 운 칸 → 만세력 '운세 흐름' 대운 카드식 글자 타일(무료 화면, NOG) ═══
    칸 하나 = 한 시기: 나이·연도(달) · 천간 십성 · 천간 글자 · 지지 글자 · 지지 십성. 타일 색 = 글자 오행(목 초록·화 빨강·토 노랑·금 회색·수 검정, 만세력 --wood~--water 와 같은 값).
    등급·점수·좋고 나쁨 색 없음. 가로로 넘기고, 고른 칸·지금 칸은 hub-timeline.js cellScroll 이 보이게 옮긴다. */

@@ -17,7 +17,9 @@ assert.ok(js.includes('data-z="themes"'), '바로가기는 같은 화면 안 이
 // 3) 화면 규칙: 두 테마 모두, 모바일 한 줄
 for (const s of ['#hub .tq-tlist{', '#hub .tq-bundle{', '#hub .tq-t-price{', '#hub .tq-promo{', '@media (max-width: 720px){ #hub .tq-tlist{ grid-template-columns: 1fr; } }']) assert.ok(css.includes(s), s);
 for (const s of ['html.theme-mist #hub .tq-t{', 'html.theme-mist #hub .tq-bundle{', 'html.theme-mist #hub #tq .tq-bundle p > b{', 'html.theme-mist #hub .me-gate .me-card{']) assert.ok(mist.includes(s), s);
+// 3-1) 2026-12-10 모바일(960px 이하): 작은 그림+이름 / 맞춤 한 줄 전체 폭 / 가격·버튼 한 줄, 어두운 화면 글자·버튼 대비
+for (const s of ["@media (max-width: 960px){", 'grid-template-areas: "img h" "img l" "me me" "f f"',"#hub .tq-t-b{ display: contents; }", "min-height: 44px", "#hub .tq-t-me{ color: var(--ink-2, #B9B2A6); }", "html.theme-mist #hub .tq-t-me{ color: #4A4038; }"]) assert.ok(css.includes(s), s);
 // 4) 캐시 꼬리표: 허브와 /report/(story.js) 둘 다
-assert.match(idx, /hub-timeline\.js\?v=20261208-cpm/); assert.match(idx, /timeline\.css\?v=20261208-cpm/); assert.match(idx, /theme-mist\.css\?v=20261208-topics/);
-assert.match(R('report/story/story.js'), /HV = '\?v=20261208-cpm'/); assert.match(R('report/index.html'), /story\/story\.js\?v=20261208-cpm/);
+assert.match(idx, /hub-timeline\.js\?v=20261210-tqm/); assert.match(idx, /timeline\.css\?v=20261210-tqm/); assert.match(idx, /theme-mist\.css\?v=20261208-topics/);
+assert.match(R('report/story/story.js'), /HV = '\?v=20261210-tqm'/); assert.match(R('report/index.html'), /story\/story\.js\?v=20261210-tqm/);
 console.log('timeline-topics-price-sim ok: 상세풀이 목록·가격·묶음·배치·바로가기·두 테마·꼬리표');
