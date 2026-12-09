@@ -8,8 +8,9 @@
 (function (root) {
   'use strict';
   var R = root.ReportV2 = root.ReportV2 || {};
-  var VERSION = 'scene-blocks-20261203-1', V = '?v=20261203-sc';
-  var KIND = { 'scene:mulsang': 'mulsang', 'scene:house': 'house' }, FLAG = { mulsang: 'mulsangScene', house: 'houseScene' };
+  var VERSION = 'scene-blocks-20261210-nomul', V = '?v=20261203-sc';
+  // 2026-12-10 사용자: 상세풀이의 사주 물상 풍경은 오히려 어렵다 → 상세풀이에서는 빼고 사주의 집만(만세력 원국 탭의 물상 풍경은 그대로)
+  var KIND = { 'scene:house': 'house' }, FLAG = { house: 'houseScene' };
   var on = { mulsang: false, house: false };
 
   function has(custom) { return Object.prototype.hasOwnProperty.call(KIND, String(custom || '')); }
@@ -49,11 +50,6 @@
   // 켜진 그림만 장 구성(ReadingFeature.SPEC)에 붙인다 — 꺼져 있으면 장 구성은 예전 그대로(topic-deep.js attach 와 같은 방식)
   function attach(RF) {
     RF = RF || R.ReadingFeature; var S = RF && RF.SPEC; if (!S) return false;
-    if (on.mulsang) {
-      var a = S.timeline_self_03;
-      if (!a) S.timeline_self_03 = { title: '그림으로 보는 나', lead: 1, parts: [{ custom: 'scene:mulsang' }] };
-      else if (!a.parts.some(function (p) { return p.custom === 'scene:mulsang'; })) { a.parts = [{ custom: 'scene:mulsang' }].concat(a.parts); a.lead = Math.max(1, a.lead || 0); }   // 후킹 바로 아래
-    }
     if (on.house) {
       var b = S.timeline_wealth_01;
       if (b && !b.parts.some(function (p) { return p.custom === 'scene:house'; })) b.parts = b.parts.concat([{ custom: 'scene:house' }]);   // 장 끝
@@ -74,7 +70,7 @@
   }
   if (root.document && root.fetch) { try { ready(); } catch (e) { } }
 
-  var API = { VERSION: VERSION, has: has, render: render, ready: ready, readyWithin: readyWithin, attach: attach, on: on, CHAPTERS: { timeline_self_03: 'scene:mulsang', timeline_wealth_01: 'scene:house' } };
+  var API = { VERSION: VERSION, has: has, render: render, ready: ready, readyWithin: readyWithin, attach: attach, on: on, CHAPTERS: { timeline_wealth_01: 'scene:house' } };
   R.SceneBlocks = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);

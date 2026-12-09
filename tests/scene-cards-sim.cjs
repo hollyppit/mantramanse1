@@ -46,7 +46,7 @@ ok(n > 500, '원국 수 ' + n);
 const R = globalThis.ReportV2, FEAT = R.ReadingFeature, SB = R.SceneBlocks;
 const before = JSON.stringify(FEAT.SPEC);
 ok(!FEAT.SPEC.timeline_self_03 || !FEAT.SPEC.timeline_self_03.parts.some(p => /^scene:/.test(p.custom)), '스위치 꺼짐인데 기질 장에 그림 블록');
-ok(SB.has('scene:mulsang') && SB.has('scene:house') && !SB.has('td:jobs'), 'has()');
+ok(!SB.has('scene:mulsang') && SB.has('scene:house') && !SB.has('td:jobs'), 'has() — 2026-12-10 상세풀이에서 물상 풍경 뺌');
 const ch0 = M.compute({ year: 1988, month: 6, day: 15, hour: 9, minute: 30, gender: 'F', calendar: 'solar' }), now = Date.UTC(2026, 11, 3);
 const H = { M, ch: ch0, sd: R.SajuData.build(ch0, { now }), now, name: '테스트', assets: {}, videos: {} };
 const withF = c => { Object.defineProperty(c, 'readingFeature', { value: H, configurable: true, enumerable: false, writable: true }); return c; };
@@ -55,10 +55,10 @@ ok(!o || !/msc-house/.test((o.lead || '') + (o.rest || '')), '스위치 꺼짐�
 SB.attach(); ok(JSON.stringify(FEAT.SPEC) === before, '스위치 꺼짐인데 장 구성이 바뀜');
 SB.on.mulsang = true; SB.on.house = true; SB.attach(); SB.attach();
 o = FEAT.build(withF({ id: 'timeline_self_03' }));
-ok(o && /msc-mulsang/.test(o.lead || '') && !/msc-mulsang/.test(o.rest || ''), '기질 장 후킹 아래(lead) 물상 풍경 없음');
+ok(!o || !/msc-mulsang/.test((o.lead || '') + (o.rest || '')), '스위치가 켜져도 상세풀이 기질 장에 물상 풍경이 나옴(2026-12-10 뺌)');
 o = FEAT.build(withF({ id: 'timeline_wealth_01' }));
 ok(o && /msc-house/.test(o.rest || '') && (o.rest || '').indexOf('msc-house') > (o.rest || '').indexOf('</section>'), '재물 그릇 장 끝에 사주의 집 없음');
-ok(FEAT.SPEC.timeline_wealth_01.parts.filter(p => p.custom === 'scene:house').length === 1 && FEAT.SPEC.timeline_self_03.parts.filter(p => p.custom === 'scene:mulsang').length === 1, 'attach 두 번에 블록 중복');
+ok(FEAT.SPEC.timeline_wealth_01.parts.filter(p => p.custom === 'scene:house').length === 1 && !(FEAT.SPEC.timeline_self_03 && FEAT.SPEC.timeline_self_03.parts.some(p => p.custom === 'scene:mulsang')), 'attach 두 번에 블록 중복·물상 블록 남음');
 
 // ── 4 연결 ──
 const tl = rd('report/hub/hub-timeline.js'), v2 = rd('report/v2/index.html'), vw = rd('report/v2/viewer.js'), rf = rd('report/v2/reading-feature.js');
