@@ -60,7 +60,7 @@
     var rkY = rankYears(H, part.topic, ys), rmap = {}; if (rkY) { go = rkY.go; wait = rkY.wait; rkY.all.forEach(function (x) { rmap[x.y] = x; }); }
     var chip = '<div class="fx-yr">' + ys.map(function (x) { var r = rmap[x.y]; return '<span title="' + esc(x.y + '년 · ' + x.gz) + '" class="is-' + (r ? GT[r.g] : tone(x.s, x)) + '"><b>' + x.y + '</b><small>' + esc(r ? r.v + '점' : x.gz) + '</small></span>'; }).join('') + '</div>';
     var say = function (x) { return x.v != null ? t.word + ' 흐름 ' + x.v + '점 · ' + GN[x.g] + (x.pos != null ? ' · 순위 ' + (x.pos + 1) + '위' : '') : yrSay(x); };
-    var list = function (arr, good) { return arr.length ? arr.map(function (x) { return '<li><b>' + x.y + '년</b><small>' + esc(say(x)) + '</small></li>'; }).join('') : '<li>' + (good ? '앞으로 10년 안에 뚜렷한 순풍 해는 없어요. 해마다 조금씩 쌓는 쪽이 맞아요.' : '앞으로 10년 안에 크게 막히는 해는 없어요.') + '</li>'; };
+    var list = function (arr, good) { return arr.length ? arr.map(function (x) { return '<li><b>' + x.y + '년</b><small>' + esc(say(x)) + '</small></li>'; }).join('') : '<li>' + (good ? '솔직히 앞으로 10년 안에 확 밀어 주는 해는 없어요. 한 방 대신 해마다 쌓는 사람이 이기는 10년이에요.' : '앞으로 10년 안에 크게 막히는 해는 없어요. 이건 진짜 다행인 거예요.') + '</li>'; };
     return '<section class="dp-embed dp fx">' + head('命簿 · 해마다의 바람', '앞으로 10년, 움직일 해와 기다릴 해', rkY ? '해마다의 ' + t.word + ' 흐름 점수(그래프·순위와 같은 값)로 나눴어요. 순위 상위 세 해가 움직일 해, 조심 등급인 해가 기다릴 해예요.' : '그해 들어오는 기운이 내게 필요한 기운인지 따져서 나눴어요. 밝은 칸은 밀어 주는 해, 붉은 칸은 버텨야 하는 해예요.') + chip +
       '<div class="fx-two"><div class="fx-side fx-best"><p class="fx-sk">動 · 움직일 해</p><p class="fx-note">' + esc(t.go) + '</p><ul class="fx-ul">' + list(go, true) + '</ul></div><div class="fx-side fx-worst"><p class="fx-sk">靜 · 기다릴 해</p><p class="fx-note">' + esc(t.wait) + '</p><ul class="fx-ul">' + list(wait, false) + '</ul></div></div></section>';
   });
@@ -74,7 +74,7 @@
     var cells = [[best.y - 1, '準 · 준비하는 해', t.before], [best.y, '行 · 실행하는 해', t.on], [best.y + 1, '守 · 지키는 해', t.after]];
     // 2026-12-06 순위 1위가 올해면 그 사실을 먼저 밝히고(1위 2026 ↔ '2027년이 가장 좋아요' 엇갈림), 근거 줄은 순위 점수를 먼저, 기운은 좋은 쪽·섞임을 갈라 말한다
     var top1 = rk && rk[0], nowTop = top1 && top1.y === nowY0 && pick;
-    var lead = (nowTop ? '앞으로 10년 중 ' + t.word + ' 흐름은 올해(' + nowY0 + '년)가 가장 좋고, 올해를 빼면 ' + best.y + '년이 그다음이에요.' : (ys[0] && best.y !== ys[0].y && !pick ? '올해를 빼고 보면, ' : '') + '앞으로 10년 중 ' + best.y + '년이 ' + t.word + ' 쪽 바람이 가장 좋아요.') + ' 기회는 그해 하루에 오지 않으니, 앞뒤 해까지 묶어 준비해요.';
+    var lead = (nowTop ? '앞으로 10년 중 ' + t.word + ' 흐름은 올해(' + nowY0 + '년)가 가장 좋고, 올해를 빼면 ' + best.y + '년이 그다음이에요.' : (ys[0] && best.y !== ys[0].y && !pick ? '올해를 빼고 보면, ' : '') + '앞으로 10년 중 ' + best.y + '년이 ' + t.word + ' 쪽 바람이 가장 좋아요.') + ' 기회는 그해에 갑자기 오지 않아요. 앞 해에 준비 안 한 사람은 그해가 와도 못 잡아요.';
     var gd = function (r) { return r === '용신' || r === '희신'; }, bd = function (r) { return r === '기신' || r === '구신'; };
     var elTxt = gd(best.sr) && gd(best.br) ? '앞 글자 ' + EL_KO[best.se] + ', 뒤 글자 ' + EL_KO[best.be] + ' 모두 나를 돕는 기운이에요.'
       : gd(best.sr) || gd(best.br) ? (gd(best.sr) ? '앞 글자 ' + EL_KO[best.se] : '뒤 글자 ' + EL_KO[best.be]) + jo(gd(best.sr) ? EL_KO[best.se] : EL_KO[best.be], '이', '가').slice(-1) + ' 나를 돕는 기운이에요.' + (bd(best.sr) || bd(best.br) ? ' 다만 부담되는 기운도 섞여 있어, ' + t.word + ' 쪽 실행은 준비를 마친 만큼만 하세요.' : '')
@@ -89,9 +89,9 @@
   /* ── 교운기 알림 ── */
   var STEM_EL_K = { 갑: '목', 을: '목', 병: '화', 정: '화', 무: '토', 기: '토', 경: '금', 신: '금', 임: '수', 계: '수' };
   var CROSS = {
-    wealth: { up: ['바뀌기 전에 종잣돈을 모아 두세요.', '바뀐 뒤에는 수입 통로를 하나씩 늘려 가세요.'], down: ['바뀌기 전에 큰 투자는 정리해 두세요.', '바뀐 뒤 1~2년은 지출 상한선을 낮게 잡으세요.'] },
-    career: { up: ['바뀌기 전에 이력과 사람을 정리해 두세요.', '바뀐 뒤에는 새 역할을 적극적으로 맡아 보세요.'], down: ['바뀌기 전에 자리를 단단히 굳혀 두세요.', '바뀐 뒤 1~2년은 큰 이동보다 실력 쌓기가 먼저예요.'] },
-    love: { up: ['바뀌기 전에 생활을 가다듬고 만남의 자리를 넓혀 두세요.', '바뀐 뒤에는 관계를 한 단계 올리는 대화를 꺼내 보세요.'], down: ['바뀌기 전에 서운한 일은 미리 풀어 두세요.', '바뀐 뒤 1~2년은 큰 약속보다 관계를 다지는 데 힘을 쓰세요.'] }
+    wealth: { up: ['바뀌기 전에 종잣돈부터 모으세요. 좋은 바람도 빈손이면 구경만 해요.', '바뀐 뒤에는 수입 통로를 하나씩 늘려 가세요.'], down: ['바뀌기 전에 큰 투자는 정리해 두세요. 바람이 바뀐 뒤에 빼려면 늦어요.', '바뀐 뒤 1~2년은 지출 상한선을 낮게 잡으세요.'] },
+    career: { up: ['바뀌기 전에 이력과 사람을 정리해 두세요. 문이 열릴 때 들고 갈 게 있어야 해요.', '바뀐 뒤에는 새 역할을 적극적으로 맡아 보세요.'], down: ['바뀌기 전에 자리를 단단히 굳혀 두세요. 흔들릴 때 옮기면 더 흔들려요.', '바뀐 뒤 1~2년은 큰 이동보다 실력 쌓기가 먼저예요.'] },
+    love: { up: ['바뀌기 전에 생활을 가다듬고 만남의 자리를 넓혀 두세요.', '바뀐 뒤에는 관계를 한 단계 올리는 대화를 미루지 말고 꺼내세요.'], down: ['바뀌기 전에 서운한 일은 미리 풀어 두세요. 묵은 감정은 거센 바람에 같이 터져요.', '바뀐 뒤 1~2년은 큰 약속보다 관계를 다지는 데 힘을 쓰세요.'] }
   };
   var t1 = function (k) { return ({ wealth: '재물', career: '일', love: '인연' })[k] || '삶'; };
   FB.add('fx:cross', function (H, part) {
@@ -107,13 +107,13 @@
     try { if (RT && RT.dwTier) { ct = RT.dwTier(sd, part.topic, cur.ganzhi, cur.startYear); nt = RT.dwTier(sd, part.topic, next.ganzhi, next.startYear); } } catch (e) { ct = nt = null; }
     if (ct && nt) {
       var d = RK[nt.k] - RK[ct.k]; up = d >= 0;
-      lead = d > 0 ? (nt.k === 'good' ? '바람이 나아지는 쪽으로 바뀌어요. 다음 10년은 ' + t1(part.topic) + ' 흐름이 좋음 구간이라, 지금은 그때를 위해 준비할 때예요.' : '맞바람이 누그러지는 쪽으로 바뀌어요. 지금 버틴 만큼 다음 10년이 수월해져요.')
-        : d < 0 ? (nt.k === 'ok' ? '흐름이 지금보다 조금 잔잔해지는 쪽으로 바뀌어요. 지금 흐름이 좋을 때 기반을 다져 두세요.' : '바람이 거세지는 쪽으로 바뀌어요. 지금 버틸 만할 때 미리 준비해 두세요.')
-        : nt.k === 'good' ? '지금처럼 좋은 흐름이 다음 10년에도 이어져요. 하던 방식을 지키며 조금씩 넓히세요.' : nt.k === 'care' ? '무거운 흐름이 다음 10년에도 이어져요. 판을 넓히기보다 지킬 것을 먼저 정해 두세요.' : '지금과 비슷한 바람이 이어져요. 하던 방식을 지키며 조금씩 넓히세요.';
+      lead = d > 0 ? (nt.k === 'good' ? '바람이 나아지는 쪽으로 바뀌어요. 다음 10년은 ' + t1(part.topic) + ' 흐름이 좋음 구간이에요. 지금 준비한 만큼 그때 거둬 가요.' : '맞바람이 누그러지는 쪽으로 바뀌어요. 지금 버틴 만큼 다음 10년이 수월해져요.')
+        : d < 0 ? (nt.k === 'ok' ? '흐름이 지금보다 조금 잔잔해지는 쪽으로 바뀌어요. 지금 흐름이 좋을 때 기반을 다져 두세요.' : '솔직히 바람이 거세지는 쪽으로 바뀌어요. 지금 버틸 만할 때 준비 안 하면 그때는 버티기만 하다 끝나요.')
+        : nt.k === 'good' ? '좋은 흐름이 다음 10년에도 이어져요. 이건 진짜 복이에요. 하던 방식 그대로 판을 넓혀도 돼요.' : nt.k === 'care' ? '무거운 흐름이 다음 10년에도 이어져요. 판을 넓히면 더 무거워지니 지킬 것부터 정하세요.' : '지금과 비슷한 바람이 이어져요. 크게 달라지는 건 없으니 바람 탓하지 말고 내 방식을 다듬을 때예요.';
     }
     return '<section class="dp-embed dp fx">' + head('命簿 · 10년 운이 바뀌는 때', '다음 10년 운이 바뀌는 때', '') +
       '<div class="fx-cross"><div><small>지금</small><b>' + esc(cur.startYear + '~' + cur.endYear + '년') + '</b><span>' + esc(EL_KO[ce] + ' 기운 · ' + (ct ? t1(part.topic) + ' 흐름 ' + ct.n : roleTxt(roles[ce]))) + '</span></div><i aria-hidden="true">→</i><div><small>' + esc(next.startYear + '년부터') + '</small><b>다음 10년</b><span>' + esc(EL_KO[ne] + ' 기운 · ' + (nt ? t1(part.topic) + ' 흐름 ' + nt.n : roleTxt(roles[ne]))) + '</span></div><p class="fx-left"><strong>' + left + '</strong>년 남음</p></div>' +
-      '<p class="fx-lead">' + esc(lead ? lead : up ? (nv < 0 ? '맞바람이 조금 누그러지는 쪽으로 바뀌어요. 지금 버틴 만큼 다음 10년이 수월해져요.' : nv > cv ? '바람이 나아지는 쪽으로 바뀌어요. 지금은 다음 10년을 위해 준비할 때예요.' : '지금과 비슷한 바람이 이어져요. 하던 방식을 지키며 조금씩 넓히세요.') : (nv > 0 ? '다음 10년도 내게 필요한 기운이지만, 흐름은 지금보다 조금 잔잔해져요. 지금 흐름이 좋을 때 기반을 다져 두세요.' : cv > 0 && nv >= 0 ? '순풍이 조금 약해지는 쪽으로 바뀌어요. 지금 흐름이 좋을 때 기반을 다져 두세요.' : '바람이 거세지는 쪽으로 바뀌어요. 지금 버틸 만할 때 미리 준비해 두세요.')) + '</p>' +
+      '<p class="fx-lead">' + esc(lead ? lead : up ? (nv < 0 ? '맞바람이 조금 누그러지는 쪽으로 바뀌어요. 지금 버틴 만큼 다음 10년이 수월해져요.' : nv > cv ? '바람이 나아지는 쪽으로 바뀌어요. 지금은 다음 10년을 위해 준비할 때예요.' : '지금과 비슷한 바람이 이어져요. 크게 달라지는 건 없으니 바람 탓하지 말고 내 방식을 다듬을 때예요.') : (nv > 0 ? '다음 10년도 내게 필요한 기운이지만, 흐름은 지금보다 조금 잔잔해져요. 지금 흐름이 좋을 때 기반을 다져 두세요.' : cv > 0 && nv >= 0 ? '순풍이 조금 약해지는 쪽으로 바뀌어요. 지금 흐름이 좋을 때 기반을 다져 두세요.' : '솔직히 바람이 거세지는 쪽으로 바뀌어요. 지금 버틸 만할 때 준비 안 하면 그때는 버티기만 하다 끝나요.')) + '</p>' +
       '<ul class="fx-check">' + c[up ? 'up' : 'down'].map(function (x) { return '<li><label><input type="checkbox"><span>' + esc(x) + '</span></label></li>'; }).join('') + '</ul></section>';
   });
 })(typeof window !== 'undefined' ? window : globalThis);

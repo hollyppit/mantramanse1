@@ -63,7 +63,7 @@ assert.ok(CT.html(cOf('timeline_self_03'), esc).includes('19,800원'), '단품 �
 assert.equal(CT.ageWord(37), '30대 후반'); assert.equal(CT.ageWord(41), '40대 초반'); assert.equal(CT.ageWord(55), '50대 중반');
 // 화면 연결
 const RTs = fs.readFileSync(path.join(ROOT, 'report/v2/reading-text.js'), 'utf8'), V = fs.readFileSync(path.join(ROOT, 'report/v2/viewer.js'), 'utf8'), IDX = fs.readFileSync(path.join(ROOT, 'report/v2/index.html'), 'utf8');
-assert.ok(RTs.includes("R.ChapterTease.html(c,esc)") && /PLAIN_KEEP=\/\^\(why\|basis\|end\|terms\|tease(\|review)?\)\$\//.test(RTs), '장 끝 연결');
+assert.ok(RTs.includes("R.ChapterTease.html(c,esc)") && /PLAIN_KEEP=\/\^\(why\|basis\|end\|terms\|tease(\|review)?(\|hit)?\)\$\//.test(RTs), '장 끝 연결');
 assert.ok(V.includes("[data-ct-unlock]") && V.includes("tease_unlock_click"), '버튼 → 구매 창');
 assert.ok(/chapter-tease\.js\?v=/.test(IDX), '스크립트 연결');
 console.log('✓ chapter-tease-sim 통과 — 무료 첫 장에서만·유료 그래프와 같은 1위·정확한 값 숨김·구매 창 연결 (' + shown + '건, 그래프 ' + withChart + ', 지금 10년 1위 ' + cur + ')');

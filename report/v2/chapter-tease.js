@@ -11,10 +11,10 @@
   var TOPIC_WORLD = { self: 'w1', timing: 'w1', health: 'w1', creative: 'w1', remedy: 'w1', wealth: 'w2', career: 'w7', love: 'w3', relationships: 'w3' };
   // 세계별: 계산 주제·질문·힌트 말·정확한 답이 있는 유료 시기 장(앞에 있는 것부터)
   var SPEC = {
-    w1: { topic: 'life', q: '내 인생의 전성기는 언제일까요?', good: '힘이 크게 실리는 10년', big: '전성기 1순위', targets: ['timeline_self_peak', 'timeline_self_20', 'timeline_self_24'], hide: '정확한 나이와 해 · 그때 무엇이 열리는지' },
-    w2: { topic: 'wealth', q: '큰돈이 들어오는 시기는 언제일까요?', good: '돈이 크게 모이는 10년', big: '큰돈 시기 1순위', targets: ['timeline_wealth_06', 'timeline_wealth_10', 'timeline_wealth_14'], hide: '정확한 해 · 돈이 들어오는 길' },
-    w7: { topic: 'career', q: '내 인생의 성공 시기는 언제?', good: '일이 크게 풀리는 10년', big: '성공 시기 1순위', targets: ['timeline_career_08', 'timeline_career_12', 'timeline_career_14'], hide: '정확한 해 · 무엇으로 바뀌는지' },
-    w3: { topic: 'love', q: '인연이 가장 강하게 들어오는 때는 언제일까요?', good: '인연의 힘이 센 10년', big: '인연 시기 1순위', targets: ['timeline_love_08', 'timeline_love_14'], hide: '정확한 해 · 어떤 사람인지' }
+    w1: { topic: 'life', q: '내 인생 전성기, 아직일까요 지금일까요?', sting: '모르고 지나가면 나중에 "그때가 그때였구나" 한마디만 남아요.', good: '힘이 크게 실리는 10년', big: '전성기 1순위', targets: ['timeline_self_peak', 'timeline_self_20', 'timeline_self_24'], hide: '정확한 나이와 해 · 그때 무엇이 열리는지' },
+    w2: { topic: 'wealth', q: '큰돈, 대체 언제 들어올까요?', sting: '그 해를 모르고 버티기만 하면, 들어올 돈이 옆으로 스쳐 가요.', good: '돈이 크게 모이는 10년', big: '큰돈 시기 1순위', targets: ['timeline_wealth_06', 'timeline_wealth_10', 'timeline_wealth_14'], hide: '정확한 해 · 돈이 들어오는 길' },
+    w7: { topic: 'career', q: '내 일이 제대로 풀리는 때, 언제일까요?', sting: '타이밍을 놓치면 실력은 그대로인데 자리는 남이 가져가요.', good: '일이 크게 풀리는 10년', big: '성공 시기 1순위', targets: ['timeline_career_08', 'timeline_career_12', 'timeline_career_14'], hide: '정확한 해 · 무엇으로 바뀌는지' },
+    w3: { topic: 'love', q: '그 사람, 대체 언제 나타날까요?', sting: '그때 집에만 있으면 올 인연도 길을 못 찾아요.', good: '인연의 힘이 센 10년', big: '인연 시기 1순위', targets: ['timeline_love_08', 'timeline_love_14'], hide: '정확한 해 · 어떤 사람인지' }
   };
   var idOf = function (c) { return c && (c.editorialContractId || c.id); };
   // 거친 나이 말: 37 → '30대 후반', 41 → '40대 초반'
@@ -68,7 +68,7 @@
   function hintOf(w, D) {
     var S = SPEC[w], when = D.bestCur ? '지금 지나고 있는 10년' : ageWord(D.best.startAge) + '에 시작되는 10년';
     var first = D.good >= 2 ? '앞으로 ' + S.good + '이 ' + D.good + '번 와요. ' : '';
-    return first + S.big + '는 <b>' + when + '</b>이에요.';
+    return first + S.big + '는 <b>' + when + '</b>이에요. ' + S.sting;
   }
   var STYLE = '.ct-tease{margin:28px 0 8px;padding:20px 18px 18px;border-radius:16px;border:1px solid rgba(201,162,92,.45);background:linear-gradient(180deg,rgba(201,162,92,.10),rgba(201,162,92,.03));text-align:left}' +
     '.ct-tease .ct-k{margin:0 0 6px;font-size:.78rem;letter-spacing:.08em;color:#b98a3e}' +

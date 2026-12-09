@@ -327,20 +327,20 @@
   var elTxt = function (e) { return EL_K[e] + '(' + EL[e] + ')'; };
   var BAND = function (s) { return s >= 72 ? 0 : s >= 50 ? 1 : 2; };
   var PART_TXT = {
-    yong: ['서로의 부족한 기운을 채워 줍니다. 함께 있으면 힘이 나는 사이예요.', '기운 면에서는 크게 돕지도 해치지도 않습니다.', '서로에게 필요한 기운이 아니라서, 오래 붙어 있으면 에너지가 새기 쉽습니다.'],
-    dayStem: ['성향과 사고방식이 잘 맞습니다. 말이 통하는 사이예요.', '성향은 무난하게 맞춰 갈 수 있습니다.', '생각하는 방식이 달라 자주 엇갈립니다.'],
-    dayBranch: ['마음 깊은 곳이 통합니다. 속마음을 편하게 터놓을 수 있어요.', '속마음은 무난하게 맞습니다.', '마음자리가 부딪칩니다. 가까울수록 서운함과 마찰이 커져요.'],
-    harmony: ['두 사람의 전체 사주가 서로 잘 맞물려 있습니다.', '맞물리는 자리와 부딪치는 자리가 섞여 있습니다.', '사주 곳곳에서 부딪치는 자리가 많아 신경 쓸 일이 자주 생깁니다.'],
-    balance: ['한쪽이 이끌고 한쪽이 받쳐 주는 균형이 좋습니다.', '균형은 무난합니다.', '둘 다 비슷하게 치우쳐 있어 같은 약점이 함께 드러나기 쉽습니다.'],
-    tenGod: ['서로가 가진 십성이 상대에게 꼭 필요한 역할(보호·표현·성과·책임·협력)로 작동합니다.', '서로 주고받는 역할이 도움과 부담을 함께 가지고 있습니다.', '서로가 주는 역할이 상대에게는 부담으로 다가오기 쉬워, 역할을 따로 정해 두는 편이 좋습니다.'],
-    relation: ['이 관계에서 기대하는 역할이 자연스럽게 맞물립니다.', '이 관계에서 필요한 역할은 무난하게 맞춰 갈 수 있습니다.', '이 관계에서 서로 기대하는 역할이 어긋나기 쉽습니다.'],
+    yong: ['서로 부족한 기운을 채워 줘요. 같이 있으면 힘이 나는 사이예요.', '기운 면에서는 크게 돕지도 해치지도 않아요.', '서로에게 필요한 기운이 아니라서, 오래 붙어 있으면 기운이 새요.'],
+    dayStem: ['성향과 생각하는 방식이 잘 맞아요. 말이 통하는 사이예요.', '성향은 무난하게 맞춰 갈 수 있어요.', '생각하는 방식이 달라 자주 엇갈려요. 같은 말을 서로 다르게 알아듣는 사이예요.'],
+    dayBranch: ['마음 깊은 곳이 통해요. 속마음을 편하게 터놓을 수 있어요.', '속마음은 무난하게 맞아요.', '마음자리가 부딪쳐요. 가까울수록 서운함과 마찰이 커져요.'],
+    harmony: ['두 사람의 사주 전체가 잘 맞물려 있어요.', '맞물리는 자리와 부딪치는 자리가 섞여 있어요.', '사주 곳곳에서 부딪치는 자리가 많아 신경 쓸 일이 자주 생겨요.'],
+    balance: ['한쪽이 끌고 한쪽이 받쳐 주는 균형이 좋아요.', '균형은 무난해요.', '둘 다 같은 쪽으로 치우쳐 있어서, 같은 약점이 둘에게서 한꺼번에 드러나요.'],
+    tenGod: ['서로가 가진 십성이 상대에게 꼭 필요한 역할(보호·표현·성과·책임·협력)로 작동해요.', '서로 주고받는 역할에 도움과 부담이 같이 들어 있어요.', '서로가 주는 역할이 상대에겐 부담으로 다가와요. 역할을 따로 정해 두는 게 좋아요.'],
+    relation: ['이 관계에서 기대하는 역할이 자연스럽게 맞물려요.', '이 관계에서 필요한 역할은 무난하게 맞춰 갈 수 있어요.', '이 관계에서 서로 기대하는 역할이 어긋나요. "그 정도는 해 줘야지"의 기준이 서로 달라요.'],
   };
-  var REL_TIP = { lover: '중요한 이야기는 감정이 가라앉은 뒤에 하고, 기념일과 돈 문제는 미리 약속을 정해 두세요.', work: '역할과 책임을 문서로 나누고, 의견이 갈리면 근거 자료로 결정하세요.', friend: '서운한 점은 쌓아 두지 말고 가볍게 바로 말하세요.', family: '가까운 사이일수록 말투를 조심하고, 돌봄과 간섭의 선을 정해 두세요.' };
+  var REL_TIP = { lover: '중요한 얘기는 감정이 가라앉은 다음에 하세요. 기념일과 돈 문제는 미리 약속해 두는 것만으로 싸움이 절반으로 줄어요.', work: '역할과 책임을 문서로 나누고, 의견이 갈리면 근거 자료로 결정하세요.', friend: '서운한 건 쌓아 두지 말고 가볍게 바로 말하세요. 쌓아 둔 서운함엔 이자가 붙어요.', family: '가까운 사이일수록 말투가 제일 중요해요. 돌봄과 간섭의 선은 미리 정해 두세요.' };
   var SUMMARY = {
-    lover: ['서로 부족한 곳을 채우고 속마음까지 잘 통하는, 만나기 어려운 짝입니다.', '큰 틀에서 서로 힘이 되는 짝입니다. 다투더라도 금방 풀리는 편이에요.', '잘 맞는 부분이 확실히 많은 짝입니다. 몇 가지만 조심하면 오래 편안하게 지낼 수 있어요.', '크게 좋지도 나쁘지도 않은 무난한 짝입니다. 서로 맞춰 가는 만큼 관계가 깊어져요.', '끌림과 마찰이 함께 있는 짝입니다. 서로의 속도와 표현 방식을 맞춰 가야 오래가요.', '자주 부딪치기 쉬운 짝입니다. 감정이 오를 때의 규칙과 거리를 미리 정해 두면 관계를 지킬 수 있어요.'],
-    work: ['역할이 자연스럽게 나뉘고 손발이 척척 맞는, 함께 일하기 아주 좋은 파트너입니다.', '서로의 빈자리를 채워 주는 든든한 동료입니다. 의견이 갈려도 결과로 금방 맞춰져요.', '함께 일하면 득이 되는 부분이 많은 사이입니다. 역할과 책임만 분명히 하면 성과가 납니다.', '무난하게 협업할 수 있는 사이입니다. 일하는 방식을 처음에 맞춰 두면 훨씬 수월해져요.', '일하는 방식이 자주 엇갈릴 수 있는 사이입니다. 결정 기준과 역할을 문서로 정해 두세요.', '함께 일할 때 마찰이 커지기 쉬운 사이입니다. 업무 범위를 나누고 중요한 결정은 근거 자료로 하세요.'],
-    friend: ['말하지 않아도 통하고 함께 있으면 편한, 오래 갈 친구입니다.', '서로에게 힘이 되는 좋은 친구입니다. 서운한 일이 생겨도 금방 풀려요.', '잘 맞는 구석이 많은 친구입니다. 가끔 생기는 서운함만 바로 풀면 오래갑니다.', '편하게 어울릴 수 있는 무난한 친구입니다. 자주 만날수록 더 가까워져요.', '취향이나 속도가 엇갈려 서운함이 생기기 쉬운 친구입니다. 서로 다른 점을 인정하는 게 먼저예요.', '가까워질수록 부딪치기 쉬운 친구입니다. 적당한 거리를 두는 편이 오히려 오래갑니다.'],
-    family: ['서로를 든든하게 받쳐 주는, 마음이 잘 통하는 가족입니다.', '서로에게 힘이 되는 가족입니다. 다투더라도 금방 풀리는 편이에요.', '대체로 잘 맞는 가족입니다. 몇 가지 생활 습관만 맞추면 편안하게 지낼 수 있어요.', '무난한 가족 사이입니다. 서로의 생활 방식을 존중할수록 사이가 좋아져요.', '가까운 만큼 부딪치는 일이 생기기 쉬운 가족입니다. 돌봄과 간섭의 선을 함께 정해 두세요.', '말 한마디에도 마찰이 커지기 쉬운 가족입니다. 각자의 공간과 시간을 지켜 주는 것이 먼저예요.'],
+    lover: ['서로 부족한 곳을 채우고 속마음까지 통하는 짝이에요. 이런 궁합, 솔직히 흔하지 않아요.', '큰 틀에서 서로 힘이 되는 짝이에요. 싸워도 하루를 넘기지 않는 편이에요.', '잘 맞는 부분이 확실히 많은 짝이에요. 부딪치는 한두 군데만 알고 있으면 오래 편해요.', '무난한 짝이에요. 저절로 맞는 사이는 아니라서, 맞춰 가는 만큼만 깊어져요.', '끌림과 마찰이 같이 있는 짝이에요. 끌려서 만나고, 같은 이유로 싸워요. 속도와 표현 방식을 맞추지 않으면 오래 가기 어려워요.', '솔직히 자주 부딪치는 짝이에요. 감정이 오를 때의 규칙과 거리를 미리 정해 두지 않으면, 같은 싸움을 계속 되풀이해요.'],
+    work: ['역할이 저절로 나뉘고 손발이 척척 맞는 파트너예요. 같이 일하면 진짜 득이 되는 사이예요.', '서로의 빈자리를 채워 주는 든든한 동료예요. 의견이 갈려도 결과로 금방 맞춰져요.', '같이 일하면 득이 많은 사이예요. 역할과 책임만 분명하면 성과가 나요.', '무난하게 협업하는 사이예요. 처음에 일하는 방식을 맞춰 두지 않으면 사소한 걸로 계속 걸려요.', '일하는 방식이 자주 엇갈리는 사이예요. "알아서 하겠지"가 제일 위험해요. 결정 기준과 역할은 글로 정해 두세요.', '솔직히 같이 일하면 마찰이 커지는 사이예요. 업무 범위를 나누고, 중요한 결정은 감이 아니라 근거 자료로 하세요.'],
+    friend: ['말 안 해도 통하고 같이 있으면 편한, 오래 갈 친구예요.', '서로 힘이 되는 좋은 친구예요. 서운한 일이 생겨도 금방 풀려요.', '잘 맞는 구석이 많은 친구예요. 가끔 생기는 서운함만 바로 풀면 오래가요.', '편하게 어울리는 무난한 친구예요. 자주 볼수록 가까워지는 사이예요.', '취향이나 속도가 엇갈려 서운함이 쌓이기 쉬운 친구예요. 다른 점을 인정하지 않으면 "쟤는 왜 저래"만 남아요.', '솔직히 가까워질수록 부딪치는 친구예요. 적당한 거리가 오히려 이 우정을 오래 지켜요.'],
+    family: ['서로 든든하게 받쳐 주는, 마음이 잘 통하는 가족이에요.', '서로 힘이 되는 가족이에요. 다퉈도 금방 풀리는 편이에요.', '대체로 잘 맞는 가족이에요. 생활 습관 몇 가지만 맞추면 편해요.', '무난한 가족 사이예요. 서로의 생활 방식을 존중할수록 사이가 좋아져요.', '가까운 만큼 부딪치기 쉬운 가족이에요. 돌봄과 간섭의 선을 같이 정하지 않으면 걱정이 잔소리로 바뀌어요.', '솔직히 말 한마디에도 마찰이 커지는 가족이에요. 각자의 공간과 시간을 지켜 주는 게 먼저예요.'],
   };
   var gradeIdx = function (s) { return s >= 90 ? 0 : s >= 80 ? 1 : s >= 70 ? 2 : s >= 60 ? 3 : s >= 50 ? 4 : 5; };
   var ZONE_B = { year: '집안 배경·어린 시절 습관', month: '일하는 방식·사회생활', day: '속마음·함께하는 일상', hour: '앞날 계획·자녀관' };
@@ -353,8 +353,8 @@
   var ul = function (arr, empty) { return arr && arr.length ? '<ul>' + arr.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<p class="lc-muted">' + empty + '</p>'; };
   function scene(r, Rr) {
     var Z = r.kind === 'stem' ? ZONE_S : ZONE_B, za = [].concat(r.aPos).map(function (k) { return Z[k]; }).join(', '), zb = [].concat(r.bAll || r.bPos).map(function (k) { return Z[k]; }).join(', ');
-    if (za === zb) return '두 사람의 ' + za + '에서 드러납니다.';
-    return esc(Rr.names.a) + '의 ' + josa(za, '과/와') + ' ' + esc(Rr.names.b) + '의 ' + zb + ' 사이에서 드러납니다.';
+    if (za === zb) return '두 사람의 ' + za + '에서 드러나요.';
+    return esc(Rr.names.a) + '의 ' + josa(za, '과/와') + ' ' + esc(Rr.names.b) + '의 ' + zb + ' 사이에서 드러나요.';
   }
   function relGroups(rels) {
     var m = {}, order = [], w = function (r) { return r.txt[4] * 2 + (r.txt[0] === 'bad' ? 1 : 0); };
@@ -442,8 +442,8 @@
     var sTip = once([S3 && S3.grow[0], advA[0], advB[0], badG[0] && badG[0][0].txt[3]]).slice(0, 4);
     var asym = Rr.asym && Rr.asym.plain ? once([Rr.asym.plain])[0] : '';
     var glance = '<div class="lc-card"><h3>한눈에 정리</h3><p class="lc-lead">' + esc(lead) + '</p>' + (asym ? '<p>' + esc(asym) + '</p>' : '') + '<div class="lc-3">' +
-      '<div class="lc-box good"><b>서로에게 도움 되는 점</b>' + ul(sHelp, '뚜렷하게 맞는 점이 적습니다.') + '</div>' +
-      '<div class="lc-box bad"><b>갈등이 생기는 이유</b>' + (sBad.length ? '<ul>' + sBad.map(function (x) { return '<li>' + (/<b>/.test(x) ? x : esc(x)) + '</li>'; }).join('') + '</ul>' : '<p class="lc-muted">크게 부딪치는 점이 없습니다.</p>') + '</div>' +
+      '<div class="lc-box good"><b>서로에게 도움 되는 점</b>' + ul(sHelp, '뚜렷하게 맞는 점은 솔직히 적어요.') + '</div>' +
+      '<div class="lc-box bad"><b>갈등이 생기는 이유</b>' + (sBad.length ? '<ul>' + sBad.map(function (x) { return '<li>' + (/<b>/.test(x) ? x : esc(x)) + '</li>'; }).join('') + '</ul>' : '<p class="lc-muted">크게 부딪치는 점은 없어요.</p>') + '</div>' +
       '<div class="lc-box"><b>이렇게 해 보세요</b>' + ul(sTip.length ? sTip : [REL_TIP[Rr.rel]], '') + '</div></div></div>';
     var dirPlain = function (d, help, adv) {
       var h = once(help), bd = once(d.plain.burden), ad = once(adv); if (!h.length && !bd.length && !ad.length) return '';
@@ -456,15 +456,15 @@
       relOver.push('두 사람의 사주가 맞닿는 자리가 ' + groups.length + '곳 있어요. ' + (goodG.length && badG.length ? '그중 ' + goodG.length + '곳은 서로 끌어당기고 ' + badG.length + '곳은 부딪쳐, ' + (goodG.length > badG.length ? '끌림이 조금 더 큰 사이예요' : goodG.length < badG.length ? '부딪침이 조금 더 많은 사이예요' : '끌림과 부딪침이 비슷하게 섞인 사이예요') + '.' : goodG.length ? '대부분 서로 끌어당기는 자리라 큰 틀에서 잘 맞물려요.' : badG.length ? '대부분 부딪치는 자리라, 가까울수록 규칙과 거리를 정해 두는 편이 좋아요.' : '대부분 예민하게 얽히는 자리예요.'));
       once([goodG[0] && relPlain(goodG[0]), badG[0] && relPlain(badG[0])]).forEach(function (x) { relOver.push(x); });
     }
-    var relSec = '<div class="lc-card"><h3>두 사람의 간지 관계</h3><p class="lc-sub">종합 해석 · 개별 근거는 펼쳐서</p>' + (groups.length ? '<ul>' + relOver.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul><details class="lc-fold"><summary>개별 관계 근거 ' + groups.length + '개 보기</summary>' + groups.map(function (g) { return relCard(g, Rr); }).join('') + '</details>' : '<p>두 사람 사이에 뚜렷한 합·충이 없습니다. 서로에게 크게 끌리지도 부딪치지도 않는 담백한 사이입니다.</p>') + '</div>';
+    var relSec = '<div class="lc-card"><h3>두 사람의 간지 관계</h3><p class="lc-sub">종합 해석 · 개별 근거는 펼쳐서</p>' + (groups.length ? '<ul>' + relOver.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul><details class="lc-fold"><summary>개별 관계 근거 ' + groups.length + '개 보기</summary>' + groups.map(function (g) { return relCard(g, Rr); }).join('') + '</details>' : '<p>두 사람 사이에 뚜렷한 합·충이 없어요. 크게 끌리지도 부딪치지도 않는 담백한 사이예요.</p>') + '</div>';
     var rows = Rr.parts.map(function (p) { return '<div class="lc-part"><div><b>' + esc(p.label) + '</b><span>' + p.score + '</span></div><i style="width:' + p.score + '%"></i><p class="lc-muted">' + esc((PART_TXT[p.key] || [])[BAND(p.score)] || '') + '</p></div>'; }).join('');
     var tgLine = function (who, other, tg) { return '<li><b>' + esc(other) + '</b>의 일간은 <b>' + esc(who) + '</b>에게 <b>' + esc(tg) + '</b> — ' + esc(TG_KW[tg] || '') + '</li>'; };
-    var evDir = function (d) { return '<div class="lc-box"><b>' + esc(d.from) + ' → ' + esc(d.to) + ' · ' + d.score + '</b><p class="lc-muted">' + (d.best ? '가장 크게 채워 주는 십성: ' + esc(d.best.name) + '(' + elTxt(d.best.e) + ')' : '뚜렷하게 채워 주는 십성이 적습니다.') + (d.element ? ' · 오행으로는 ' + elTxt(d.element.e) + '(' + esc(d.element.role) + ')' : '') + '</p><div class="lc-k">근거 — 도움</div>' + ul(d.help, '뚜렷한 도움은 적습니다.') + '<div class="lc-k">근거 — 부담</div>' + ul(d.burden, '크게 부담되는 점은 없습니다.') + '</div>'; };
+    var evDir = function (d) { return '<div class="lc-box"><b>' + esc(d.from) + ' → ' + esc(d.to) + ' · ' + d.score + '</b><p class="lc-muted">' + (d.best ? '가장 크게 채워 주는 십성: ' + esc(d.best.name) + '(' + elTxt(d.best.e) + ')' : '뚜렷하게 채워 주는 십성이 적어요.') + (d.element ? ' · 오행으로는 ' + elTxt(d.element.e) + '(' + esc(d.element.role) + ')' : '') + '</p><div class="lc-k">근거 — 도움</div>' + ul(d.help, '뚜렷한 도움은 적어요.') + '<div class="lc-k">근거 — 부담</div>' + ul(d.burden, '크게 부담되는 점은 없어요.') + '</div>'; };
     var ip = Rr.interplay || [];
     var evidence = '<details class="lc-card lc-fold lc-ev"><summary><b>명리학적 근거 모두 보기</b> <span class="lc-muted">항목별 점수 · 십성·오행 · 일간 · 원국 상호작용</span></summary>' +
       '<h4>항목별 점수</h4>' + rows + (Rr.relWhy ? '<p class="lc-note">' + esc(Rr.relWhy) + ' (반영 비율 ' + Rr.parts.map(function (p) { return p.label + ' ' + p.weight + '%'; }).join(' · ') + ')</p>' : '') +
       '<h4>양방향 근거(십성·오행)</h4><div class="lc-2">' + evDir(D.ab) + evDir(D.ba) + '</div>' +
-      '<h4>일간으로 본 서로의 자리 · 강약</h4><ul>' + tgLine(a, b, Rr.stems.aSeesB) + tgLine(b, a, Rr.stems.bSeesA) + (Rr.stems.hap ? '<li><b>일간끼리 천간합</b> — 마음이 쉽게 끌리는 인연입니다.</li>' : '') + (Rr.stems.chung ? '<li><b>일간끼리 천간충</b> — 생각이 정면으로 맞서 말다툼이 잦습니다.</li>' : '') + '<li>강약: ' + esc(a) + ' ' + esc(Rr.strength.a) + ' · ' + esc(b) + ' ' + esc(Rr.strength.b) + '</li>' + (Rr.balanceNotes || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
+      '<h4>일간으로 본 서로의 자리 · 강약</h4><ul>' + tgLine(a, b, Rr.stems.aSeesB) + tgLine(b, a, Rr.stems.bSeesA) + (Rr.stems.hap ? '<li><b>일간끼리 천간합</b> — 마음이 쉽게 끌리는 인연이에요.</li>' : '') + (Rr.stems.chung ? '<li><b>일간끼리 천간충</b> — 생각이 정면으로 맞서 말다툼이 잦아요.</li>' : '') + '<li>강약: ' + esc(a) + ' ' + esc(Rr.strength.a) + ' · ' + esc(b) + ' ' + esc(Rr.strength.b) + '</li>' + (Rr.balanceNotes || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
       (ip.length ? '<h4>원국 상호작용</h4>' + ul(ip.map(function (x) { return x.text; })) : '') + (res.hourKnown && !res.hourKnown.b ? '<p class="lc-note">상대의 태어난 시각을 몰라 시주 없이 비교했어요.</p>' : '') + '</details>';
     return hero + glance + dirs + relSec + amhapCard(res) + dayCard(res) + aptPairCard(Rr) + evidence + '<p class="lc-note">궁합 점수는 두 사람의 사주를 견준 상대적인 참고 지표이며, 관계가 잘될 확률이 아닙니다. 같은 점수라도 서로 맞춰 가는 노력에 따라 관계는 달라집니다.</p>';
   }

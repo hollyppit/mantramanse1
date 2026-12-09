@@ -51,7 +51,7 @@ function sections(picks){
  const add=(key,label,text)=>{if(text)out.push({key,label,text});};
  add('core',LABEL.core,a.core);add('basis',LABEL.basis,a.notice?a.basis.split(a.notice).join('').trim():a.basis);add('example',LABEL.example,a.example);
  add('positive',LABEL.positive,a.positive);add('negative',LABEL.negative,a.negative);add('advice',LABEL.advice,a.advice);
- add('applications','상황별',`직장: ${a.applications.employee} 사업: ${a.applications.business} 프리랜서: ${a.applications.freelance}`);
+ if(a.reinforce)add('applications','이렇게 쓰면',a.reinforce);else add('applications','상황별',`직장: ${a.applications.employee} 사업: ${a.applications.business} 프리랜서: ${a.applications.freelance}`);
  if(b){add('second',LABEL.second,`${b.core} ${b.example}`);add('secondAdvice',LABEL.secondAdvice,b.advice);}
  if(a.timing&&a.timing!==NO_TIMING)add('timing','시기',a.timing);
  if(a.notice)add('notice','안내',a.notice);

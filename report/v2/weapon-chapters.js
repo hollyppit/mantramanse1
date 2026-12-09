@@ -51,6 +51,8 @@
   var DD = function () { return R.WeaponChaptersData || (typeof require === 'function' ? require('./weapon-chapters-data.js') : null); };
   var EL_K = ['목', '화', '토', '금', '수'], EL_H = ['木', '火', '土', '金', '水'], GN = ['비겁', '식상', '재성', '관성', '인성'];
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  // 본문엔 비율 숫자 대신 높낮이 말(2026-12-09 규칙) — 20 이상 넉넉·10 미만 적음(조합 판정과 같은 기준)
+  var lvW = function (v) { v = Number(v) || 0; return v >= 30 ? '넉넉해요.' : v >= 20 ? '평균쯤이에요.' : v >= 10 ? '조금 모자라요.' : '적어요.'; };
   var bat = function (w) { var t = String(w).replace(/\([^)]*\)/g, '').replace(/[^가-힣]+$/, ''), c = t.charCodeAt(t.length - 1) - 0xAC00; return c >= 0 && c <= 11171 && c % 28 !== 0; };
   var J = { 은: function (w) { return w + (bat(w) ? '은' : '는'); }, 이: function (w) { return w + (bat(w) ? '이' : '가'); }, 을: function (w) { return w + (bat(w) ? '을' : '를'); }, 예요: function (w) { return w + (bat(w) ? '이에요' : '예요'); } };
   var fill = function (t, o) { return String(t).replace(/\{(\w+)\}/g, function (m, k) { return o[k] == null ? '' : o[k]; }); };
@@ -277,7 +279,7 @@
       var JWm = root.MantraJobWeapon, jw = null; try { jw = JWm ? JWm.judge(B.M, B.ch, { n: 4 }) : null; } catch (e) { jw = null; }
       if (jw && jw.ok && jw.jobs.length && d.jobWay) { var JD = d.jobWay, wn = jw.weapon.elK + '(' + jw.weapon.title + ')', cj = function (a) { var t = a.join(', '), c = t.charCodeAt(t.length - 1) - 0xAC00; return t; };
         body += '<h4>' + esc(JD.title) + '</h4><p>' + esc(fill(JD.lead, { w: wn, a: jw.pick[0].name, b: jw.pick[1] ? jw.pick[1].name : '' }) + (jw.costly.length ? fill(JD.costly, { c: cj(jw.costly.map(function (x) { return x.name; })) }) : '')) + '</p>' + (jw.leadPlain ? '<p>' + esc(jw.leadPlain + jw.pick.filter(function (p) { return p.condPlain; }).map(function (p) { return ' ' + p.name + ': ' + p.condPlain + '.'; }).join('')) + '</p>' : '') + (jw.weaponNote ? '<p>' + esc(jw.weaponNote) + '</p>' : '') + '<ul class="dp-ul">' + jw.jobs.map(function (x) { return '<li><b>' + esc(x.name) + (x.role ? ' · 그중 ' + x.role.n : '') + '</b> — ' + esc((x.mat > 0 || !JD.item3 ? fill(JD.item, { w: jw.weapon.elK, verb: x.way.verb }) : fill(JD.item3, { verb: x.way.verb })) + (x.role ? '. ' + x.role.d : '') + (x.costNote ? ' ' + x.costNote : '')) + '</li>'; }).join('') + '</ul>'; }
-      else body += '<h4>' + esc('주특기와 일에 쓰는 세 가지 힘') + '</h4><p>' + esc(fill(d.career.mixLine, { g3: G[3], g1: G[1], g2: G[2] }) + ' ' + (ck && C2.combo[ck] ? C2.combo[ck] : C2.comboNone)) + '</p>';
+      else body += '<h4>' + esc('주특기와 일에 쓰는 세 가지 힘') + '</h4><p>' + esc(fill(d.career.mixLine, { g3: lvW(G[3]), g1: lvW(G[1]), g2: lvW(G[2]) }) + ' ' + (ck && C2.combo[ck] ? C2.combo[ck] : C2.comboNone)) + '</p>';
     }
     // 기존 직업 분석(엔진 careerProfile)과 맞춰 보기: 일하는 방식 축 · 앞선 직업 분야 · 업무 환경 — 서로 다르면 억지로 맞추지 않고 둘 다 살리는 자리를 제안
     if (P && P.workStyle) {
@@ -318,7 +320,7 @@
       var dayRel = (ch.relations || []).filter(function (r) { return r.kind === 'branch' && r.members.indexOf('day') >= 0 && /합|충|형|원진|파|해/.test(r.type); });
       var seenRel = {}, names = dayRel.filter(function (r) { var k = r.type + r.name.replace(/[^一-鿿]/g, '').split('').sort().join(''); if (seenRel[k]) return false; seenRel[k] = 1; return true; }).map(function (r) { return r.name; }).slice(0, 3);   // 같은 관계가 양쪽 자리에서 두 번 나오지 않게
       var hasBond = dayRel.some(function (r) { return /합/.test(r.type); }), hasMove = dayRel.some(function (r) { return /충|형/.test(r.type); });
-      var sp = [fill(d.love.spouseLine, { tg: J.이(sTg), sg: sgName, pct: sgPct }), fill(L2.rel[rk], { sg: sgName })];
+      var sp = [fill(d.love.spouseLine, { tg: J.이(sTg), sg: sgName, pct: sgPct, amt: sgPct >= 20 ? '넉넉한 편이에요' : sgPct < 10 ? '적은 편이에요' : '보통이에요' }), fill(L2.rel[rk], { sg: sgName })];
       if (sgPct < 10) sp.push(fill(L2.sgWeak, { pct: sgPct }));
       if (names.length && (hasBond || hasMove)) sp.push(fill(L2.day, { br: M.BR[ch.pillars.day.b], names: names.join('·') + (/[합형충진파해]$/.test(names[names.length - 1]) && /[형충]$/.test(names[names.length - 1]) ? '으로' : (bat(names[names.length - 1]) ? '으로' : '로')), mean: L2.dayMean[hasBond && hasMove ? 'both' : hasBond ? 'bond' : 'move'] }));
       body += '<div class="wc-grid wc-one">' + wc('주특기와 배우자 자리', '<ul class="wc-ul">' + sp.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>', '', '◎') + '</div>';

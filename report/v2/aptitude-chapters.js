@@ -73,7 +73,7 @@
     var top3 = d1 ? d1.subs.filter(function (s) { return s.ok; }).sort(function (a, b) { return a.rank - b.rank; }).slice(0, 3) : [];
     var links = (f1.links || []).map(function (l) { return l.name + '(' + l.levelK + ')'; }).join('·');
     var core = {
-      title: C.me + '은 ' + J.로(t1.name) + ' 힘을 쓰고, ' + f1.name + ' 쪽 활동에 손이 먼저 가기 쉬워요.',
+      title: C.me + '은 ' + J.로(t1.name) + ' 힘을 쓰는 사람이에요. 시키지 않아도 ' + f1.name + ' 쪽 활동에 손이 먼저 가요.',
       reality: join([
         '특기는 “이렇게 힘을 써요”, 적성은 “이런 분야에 끌려요”예요. ' + C.me + '에게 먼저 보이는 특기는 ' + t1.name + '(' + t1.levelK + ')' + (t2 ? '과 ' + t2.name + '(' + t2.levelK + ')' : '') + '이에요. ' + t1.interp,
         t1.link,
@@ -133,7 +133,7 @@
     var role = function (t) { var w = D.WORK[t.id], y = typeOf(t), wt = y && D.WORK_TYPE[y.top.id]; return (wt ? [C.kid ? wt.kidRole : wt.role] : []).concat(C.kid ? w.kidRoles : w.roles).join(', '); };
     function typeWork(t) { var y = typeOf(t), wt = y && D.WORK_TYPE[y.top.id]; if (!wt) return ''; return '그중에서도 ' + y.top.name + ' 결이 앞서요' + (y.sec ? '(' + y.sec.name + ' 결도 비슷)' : '') + '. ' + (C.kid ? wt.kid : wt.work); }
     var core = {
-      title: C.kid ? C.me + '이 진로에서 쓸 수 있는 무기는 ' + J.예요(W1.weapon) + '.' : C.me + '의 일하는 무기는 ' + J.예요(W1.weapon) + '.',
+      title: C.kid ? C.me + '이 진로에서 쓸 수 있는 무기는 ' + J.예요(W1.weapon) + '.' : C.me + '이 일에서 밥값을 하는 무기는 ' + J.예요(W1.weapon) + '.',
       reality: join([
         C.kid ? '아직 직업을 정할 나이는 아니라, 나중에 일할 때 어떤 힘이 무기가 되는지 미리 보는 장이에요. 진로·전공을 고를 때 참고로 보세요.' : '',
         C.me + '에게 먼저 보이는 특기는 ' + ts.map(function (t) { return t.name + '(' + t.levelK + ')'; }).join(', ') + '이에요. ' + W1.use,
@@ -144,7 +144,7 @@
       risk: join(ts.slice(0, 2).map(function (t) { return t.name + ' — ' + D.WORK[t.id].trap; }).concat(match)),
       reinforce: join(ts.map(function (t) { return t.name + ' 키우기 — ' + D.WORK[t.id].grow; })),
       practice: C.kid ? '이번 달에 ‘' + (y1w ? y1w.kidRole : D.WORK[t1.id].kidRoles[0]) + '’에 한 번 도전해 보고, 끝나면 무엇이 편했고 무엇이 어려웠는지 세 줄로 적어 보세요.'
-        : '이번 주에 ' + J.이(W1.weapon) + ' 드러났던 일 하나를 골라, 남에게 보여 줄 수 있는 한 장짜리(무엇을·어떻게·결과)로 정리해 보세요.' + (y1w ? ' ' + D.TYPE_TRY.replace('{role}', y1w.role).replace('{type}', typeOf(t1).top.name) : ''),
+        : '이번 주에 ' + J.이(W1.weapon) + ' 드러났던 일 하나를 골라 한 장(무엇을·어떻게·결과)으로 정리해 두세요. 내가 한 일을 내가 안 적으면 아무도 기억 못 해요.' + (y1w ? ' ' + D.TYPE_TRY.replace('{role}', y1w.role).replace('{type}', typeOf(t1).top.name) : ''),
       why: join([
         '대표 특기(' + t1.name + ') 근거: ' + t1.basis.map(function (b) { return b.label; }).join(' · ') + '.',
         '특기 5영역: ' + C.r.talents.map(function (t) { return t.name + ' ' + (t.levelK || '근거 부족'); }).join(' · ') + '.',
@@ -175,7 +175,7 @@
     var kidWord = function (t) { return C.kid ? String(t).replace(/으로 일하는 만큼/g, '으로 생활하는 만큼').replace(/며 일하는 만큼/g, '며 생활하는 만큼').replace(/일하는 방식/g, '생활 방식') : t; };
     var lead = ps.slice(0, 2).map(function (p) { return p.name + '(' + C.M.careerLevelWord(p.v) + ')'; }).join('·');
     var core = {
-      title: C.kid ? C.me + '은 공부 밖에서 ' + J.로(rc[0].sub.name) + ' 기운을 채우기 쉬워요.' : C.me + '은 일 밖에서 ' + J.로(rc[0].sub.name) + ' 날을 세우기 쉬워요.',
+      title: C.kid ? C.me + '은 공부 밖에서 ' + J.로(rc[0].sub.name) + ' 기운을 채우기 쉬워요.' : C.me + '은 일 밖에서 ' + J.로(rc[0].sub.name) + ' 날을 세워야 일도 잘 풀려요.',
       reality: join([
         (C.kid ? '공부하고 생활하는 방식은 ' : '일하는 방식은 ') + lead + ' 쪽으로 기울어 있어요. 쉬는 시간은 같은 쪽을 더 쓰기보다, 덜 쓰는 쪽을 채워 줄 때 회복이 빨라요.',
       ].concat(rc.map(function (x) { return kidWord(x.why); }))),

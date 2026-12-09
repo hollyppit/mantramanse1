@@ -19,7 +19,7 @@ export function allEntries(){return Object.entries(bundles).filter(([b])=>b!=='p
 // One entry -> six role passages that share the same conditions, so the service's per-role pick stays coherent.
 export function entryPassages(e,{fiction=false}={}){
  const kind=fiction?'fiction':'guide',id=r=>`rb-${e.id}-${r}`,out=[];
- const apps=e.applications||{},appText=[apps.employee&&`직장에서는 ${apps.employee}`,apps.business&&`사업에서는 ${apps.business}`,apps.freelance&&`프리랜서라면 ${apps.freelance}`].filter(Boolean).join(' ');
+ const apps=e.applications||{},appText=e.reinforce||[apps.employee&&`직장에서는 ${apps.employee}`,apps.business&&`사업에서는 ${apps.business}`,apps.freelance&&`프리랜서라면 ${apps.freelance}`].filter(Boolean).join(' ');   // 팩폭 층(2026-12-09): reinforce 한두 문장이 있으면 세 줄 대신
  const fields={title:e.core,why:[e.basis,e.notice].filter(Boolean).join(' '),reality:e.example,strength:e.positive,risk:e.negative,practice:e.advice,reinforce:appText};
  for(const role of ['title','why','reality','strength','risk','reinforce','practice']){
   const text=clean(fields[role]);if(!text)continue;

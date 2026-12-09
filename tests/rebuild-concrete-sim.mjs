@@ -20,7 +20,7 @@ for (const [id, x] of Object.entries(CONCRETE_ALL)) {
   for (const [f, t] of Object.entries(x)) {
     fields++;
     // 장면 칸은 그대로 들어가야 하고, 근거·제목 칸은 뒤 단계(용어 괄호 뜻·쉬운 말)가 이어서 다듬는다.
-    if (['example', 'positive', 'negative', 'advice'].includes(f)) for (const e of es) assert.equal(e[f], after(t), `${id}.${f} not applied as written`);
+    if (['example', 'positive', 'negative', 'advice'].includes(f)) for (const e of es) if (!e.factbomb) assert.equal(e[f], after(t), `${id}.${f} not applied as written`);   // 2026-12-09: 팩폭 층(factbomb-20261209.mjs)이 다시 쓴 문안은 그 층이 최종이라 여기서 비교하지 않는다
     if (['example', 'positive', 'negative', 'advice'].includes(f)) assert(LIFE.test(t), `${id}.${f} has no everyday scene`);
     assert(!/[{}<>]|반드시|무조건|100%|확실히|엔진|계산/.test(t), `${id}.${f} has a banned or internal word`);
     const ss = t.split(/(?<=[.!?])\s+/); assert.equal(new Set(ss).size, ss.length, `${id}.${f} repeats a sentence`);
@@ -28,7 +28,8 @@ for (const [id, x] of Object.entries(CONCRETE_ALL)) {
   }
 }
 const wealth = Object.entries(bundles).filter(([b]) => b !== 'pilot').flatMap(([, l]) => l).filter(e => /timeline_(?:wealth|love|career|creative|remedy|health|self)_/.test(e.chapters?.[0] || ''));   // 다시 쓰기를 마친 주제
-const abs = new Set(); for (const e of wealth) for (const f of ['example', 'positive', 'negative', 'advice']) { const t = String(e[f] || '').trim(); if (t && !LIFE.test(t)) abs.add(e.id + '.' + f); }
+// 2026-12-09 팩폭 층: 장면은 example(증거 장면)에 두고 positive·negative·advice 는 짧은 인정·찌름·처방이라, 그 문안은 네 칸 중 한 칸 이상에 생활 장면이 있으면 된다
+const abs = new Set(); for (const e of wealth) { if (e.factbomb) { if (!['example', 'positive', 'negative', 'advice'].some(f => LIFE.test(String(e[f] || '')))) abs.add(e.id + '.*'); continue; } for (const f of ['example', 'positive', 'negative', 'advice']) { const t = String(e[f] || '').trim(); if (t && !LIFE.test(t)) abs.add(e.id + '.' + f); } }
 // 한 사람에게 여러 장에 걸쳐 같은 문장이 반복해 보이지 않아야 한다(같은 장 안의 조건별 공유 문장은 한 사람에게 하나만 보여서 허용).
 {
   const idx = new Map();

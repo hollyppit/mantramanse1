@@ -12,15 +12,15 @@
 
   /* ── 기운 계기판: 십성 다섯 무리를 주제의 말로 바꿔 막대로 ── */
   var METER = {
-    wealth: { title: '내 재물 계기판', lead: '돈과 관련된 다섯 가지 힘이 내 사주에 얼마나 있는지 보여 줘요. 길수록 많이 가진 힘이에요.', names: { 비겁: ['경쟁·지출 압력', '돈을 같이 쓰고 나누는 힘'], 식상: ['버는 통로', '재능을 돈으로 바꾸는 힘'], 재성: ['재물 자체', '돈을 알아보고 쥐는 힘'], 관성: ['지키는 힘', '규칙으로 돈을 묶어 두는 힘'], 인성: ['받는 복', '문서·자격·도움으로 들어오는 힘'] } },
-    bowl: { title: '내 재물 그릇 사양표', lead: '그릇은 크기만이 아니라 입구·바닥·뚜껑이 함께 있어야 돈이 담겨요. 내 그릇의 부품별 크기예요.', names: { 비겁: ['그릇의 금', '같이 쓰고 나누면서 새어 나가는 정도'], 식상: ['그릇의 입구', '돈이 들어오는 통로의 넓이'], 재성: ['그릇의 크기', '담을 수 있는 재물 자체'], 관성: ['그릇의 뚜껑', '규칙과 책임으로 지키는 힘'], 인성: ['그릇의 바닥', '문서·자격·도움으로 받치는 힘'] } },
-    career: { title: '내 일하는 힘 계기판', lead: '일할 때 쓰는 다섯 가지 힘이 내 사주에 얼마나 있는지 보여 줘요. 길수록 타고난 힘이에요.', names: { 비겁: ['추진력', '혼자서도 밀고 나가는 힘'], 식상: ['실행·표현', '만들고 보여 주는 힘'], 재성: ['성과 감각', '결과와 숫자를 챙기는 힘'], 관성: ['조직력', '책임과 규칙 속에서 버티는 힘'], 인성: ['학습력', '배우고 정리하는 힘'] } }
+    wealth: { title: '내 재물 계기판', lead: '돈과 관련된 다섯 가지 힘이 내 사주에 얼마나 있는지예요. 긴 막대는 타고난 무기, 짧은 막대는 돈이 새는 구멍이에요.', names: { 비겁: ['경쟁·지출 압력', '돈을 같이 쓰고 나누는 힘'], 식상: ['버는 통로', '재능을 돈으로 바꾸는 힘'], 재성: ['재물 자체', '돈을 알아보고 쥐는 힘'], 관성: ['지키는 힘', '규칙으로 돈을 묶어 두는 힘'], 인성: ['받는 복', '문서·자격·도움으로 들어오는 힘'] } },
+    bowl: { title: '내 재물 그릇 사양표', lead: '돈 그릇은 크기만 봐선 안 돼요. 입구·바닥·뚜껑 중 하나만 약해도 새요. 내 그릇의 부품별 크기예요.', names: { 비겁: ['그릇의 금', '같이 쓰고 나누면서 새어 나가는 정도'], 식상: ['그릇의 입구', '돈이 들어오는 통로의 넓이'], 재성: ['그릇의 크기', '담을 수 있는 재물 자체'], 관성: ['그릇의 뚜껑', '규칙과 책임으로 지키는 힘'], 인성: ['그릇의 바닥', '문서·자격·도움으로 받치는 힘'] } },
+    career: { title: '내 일하는 힘 계기판', lead: '일할 때 쓰는 다섯 가지 힘이 내 사주에 얼마나 있는지예요. 길수록 타고난 힘, 짧을수록 남보다 애써야 하는 힘이에요.', names: { 비겁: ['추진력', '혼자서도 밀고 나가는 힘'], 식상: ['실행·표현', '만들고 보여 주는 힘'], 재성: ['성과 감각', '결과와 숫자를 챙기는 힘'], 관성: ['조직력', '책임과 규칙 속에서 버티는 힘'], 인성: ['학습력', '배우고 정리하는 힘'] } }
   };
   FB.add('fx:meter', function (H, part) {
     var sd = H.sd, g = sd.groups || {}, m = METER[part.set] || METER.wealth, keys = ['비겁', '식상', '재성', '관성', '인성'], max = Math.max.apply(null, keys.map(function (k) { return +g[k] || 0; })) || 1;
     var top = keys.slice().sort(function (a, b) { return (g[b] || 0) - (g[a] || 0); }), hi = top[0], lo = top[4];
     var rows = keys.map(function (k) { var v = Math.round(+g[k] || 0); return '<div class="fx-mt' + (k === hi ? ' is-hi' : k === lo ? ' is-lo' : '') + '"><span><b>' + esc(m.names[k][0]) + '</b><small>' + esc(k + ' · ' + m.names[k][1]) + '</small></span><i><em style="width:' + clamp(Math.round(v / max * 100), 3, 100) + '%"></em></i><strong>' + v + '%</strong></div>'; }).join('');
-    return '<section class="dp-embed dp fx">' + head('命簿 · 계기판', m.title, m.lead) + '<div class="fx-meter">' + rows + '</div><p class="fx-rx-f">' + esc((part.set === 'bowl' ? '가장 큰 부품은 ' : '가장 센 힘은 ') + m.names[hi][0] + '(' + hi + '), ' + (part.set === 'bowl' ? '가장 작은 부품은 ' : '가장 약한 힘은 ') + m.names[lo][0] + '(' + lo + ')' + jo(m.names[lo][0], '이에요', '예요').slice(m.names[lo][0].length) + '. ' + (part.set === 'bowl' ? '작은 부품은 저축 규칙·자동이체 같은 장치로 보강하면 돼요.' : '약한 쪽은 사람·도구·습관으로 빌려 쓰면 돼요.')) + '</p></section>';
+    return '<section class="dp-embed dp fx">' + head('命簿 · 계기판', m.title, m.lead) + '<div class="fx-meter">' + rows + '</div><p class="fx-rx-f">' + esc((part.set === 'bowl' ? '가장 큰 부품은 ' : '가장 센 힘은 ') + m.names[hi][0] + '(' + hi + '), ' + (part.set === 'bowl' ? '가장 작은 부품은 ' : '가장 약한 힘은 ') + m.names[lo][0] + '(' + lo + ')' + jo(m.names[lo][0], '이에요', '예요').slice(m.names[lo][0].length) + '. ' + (part.set === 'bowl' ? '작은 부품을 그냥 두면 거기로 돈이 새요. 저축 규칙·자동이체 같은 장치로 막으세요.' : '약한 힘을 억지로 키우려 하지 마세요. 사람·도구·습관으로 빌려 쓰는 게 훨씬 빨라요.')) + '</p></section>';
   });
 
   /* ── 가족 자리도: 네 기둥이 가리키는 가족 자리와 그 자리의 십성 ── */
@@ -39,7 +39,7 @@
   var ENV_BAD = { 목: ['할 일이 계속 새로 벌어지고 끝이 안 보이는 곳', '계획만 많고 마무리는 없는 팀'], 화: ['늘 보여 주기와 반응에 쫓기는 곳', '분위기가 들떠 방향이 자주 바뀌는 팀'], 토: ['변화 없이 같은 일만 되풀이되는 곳', '오래된 방식만 고집하는 팀'], 금: ['규정이 촘촘하고 지적이 잦은 곳', '실수 하나에도 날카롭게 따지는 팀'], 수: ['일정과 자리가 자주 바뀌어 쌓이는 게 없는 곳', '정보만 많고 정리가 안 되는 팀'] };
   FB.add('fx:env', function (H) {
     var b = FB.base(H), col = function (good) { var el = good ? b.yong : b.gi, e = (good ? ENV : ENV_BAD)[el] || ENV.토; return '<div class="fx-side fx-' + (good ? 'best' : 'worst') + '"><p class="fx-sk">' + (good ? '光 · 빛나는 환경' : '疲 · 지치는 환경') + '</p><ul class="fx-ul"><li>' + esc(e[0]) + '</li><li>' + esc(e[1]) + '</li><li>' + esc((REM[el] || REM.토).place.split('·')[0] + ' 같은 분위기') + '</li></ul><p class="fx-note">' + esc(good ? '내게 필요한 ' + el + '(' + EL_HJ[el] + ') 기운이 도는 환경이에요.' : '나를 지치게 하는 ' + el + '(' + EL_HJ[el] + ') 기운이 넘치는 환경이에요.') + '</p></div>'; };
-    return '<section class="dp-embed dp fx">' + head('命簿 · 터 고르기', '빛나는 환경과 지치는 환경', '같은 일이라도 어떤 분위기의 자리에서 하느냐에 따라 성과가 달라져요.') + '<div class="fx-two">' + col(true) + col(false) + '</div></section>';
+    return '<section class="dp-embed dp fx">' + head('命簿 · 터 고르기', '빛나는 환경과 지치는 환경', '같은 실력이어도 어디에 있느냐에 따라 성과가 두 배도 되고 반토막도 나요.') + '<div class="fx-two">' + col(true) + col(false) + '</div></section>';
   });
 
   /* ── 끌리는 사람과 실제 맞는 사람 ── */
@@ -47,9 +47,9 @@
   var PEL = { 목: '함께 배우고 새 계획을 세우는', 화: '표현이 풍부하고 밝은', 토: '말보다 행동으로 곁을 지키는', 금: '말과 행동이 같고 곁에서 긴장을 풀어 주는 담백한', 수: '눈치 빠르고 마음을 먼저 읽는' };
   FB.add('fx:pair', function (H) {
     var sd = H.sd, b = FB.base(H), pull = PULL[sd.dominantGroup] || PULL.비겁;
-    return '<section class="dp-embed dp fx">' + head('命簿 · 끌림과 맞음', '끌리는 사람과 실제 잘 맞는 사람', '끌림은 내가 이미 많이 가진 기운에서, 맞음은 내게 필요한 기운에서 와요. 둘이 다를 때가 많아요.') +
-      '<div class="fx-two"><div class="fx-side fx-worst"><p class="fx-sk">引 · 자꾸 끌리는 사람</p><h4>' + esc(pull) + '</h4><p class="fx-note">' + esc('가장 큰 기운 ' + sd.dominantGroup + '(' + (GRP_MEAN[sd.dominantGroup] || '') + ')' + jo(GRP_MEAN[sd.dominantGroup] || '기운', '이', '가').slice(-1) + ' 익숙한 결을 찾아요. 처음엔 편하지만 같은 숙제가 겹치기 쉬워요.') + '</p></div>' +
-      '<div class="fx-side fx-best"><p class="fx-sk">合 · 실제 잘 맞는 사람</p><h4>' + esc(PEL[b.yong] + ' 사람') + '</h4><p class="fx-note">' + esc('내 사주가 가장 필요로 하는 기운 ' + b.yong + '(' + EL_HJ[b.yong] + ')' + jo(b.yong, '을', '를').slice(-1) + ' 가진 사람이에요. 처음엔 덜 끌려도 오래 갈수록 편해요.') + '</p></div></div></section>';
+    return '<section class="dp-embed dp fx">' + head('命簿 · 끌림과 맞음', '끌리는 사람과 실제 잘 맞는 사람', '끌림은 내가 이미 많이 가진 기운에서, 맞음은 내게 필요한 기운에서 와요. 그래서 자꾸 끌리는 사람과 잘 맞는 사람이 달라요.') +
+      '<div class="fx-two"><div class="fx-side fx-worst"><p class="fx-sk">引 · 자꾸 끌리는 사람</p><h4>' + esc(pull) + '</h4><p class="fx-note">' + esc('가장 큰 기운 ' + sd.dominantGroup + '(' + (GRP_MEAN[sd.dominantGroup] || '') + ')' + jo(GRP_MEAN[sd.dominantGroup] || '기운', '이', '가').slice(-1) + ' 익숙한 결을 찾아요. 처음엔 편하지만, 같은 약점끼리 만나 같은 문제로 같이 넘어져요.') + '</p></div>' +
+      '<div class="fx-side fx-best"><p class="fx-sk">合 · 실제 잘 맞는 사람</p><h4>' + esc(PEL[b.yong] + ' 사람') + '</h4><p class="fx-note">' + esc('내 사주가 가장 필요로 하는 기운 ' + b.yong + '(' + EL_HJ[b.yong] + ')' + jo(b.yong, '을', '를').slice(-1) + ' 가진 사람이에요. 처음엔 심심해 보여도 오래 갈수록 이 사람이 답이에요.') + '</p></div></div></section>';
   });
 
 })(typeof window !== 'undefined' ? window : globalThis);
