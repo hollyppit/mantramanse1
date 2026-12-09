@@ -192,8 +192,13 @@ const assert = require('assert');
   assert.equal((await img('bg-w2.webp')).status, 200, '켜진 세계 배경 그림'); assert.equal((await img('bg-w9.webp')).status, 404, '꺼진 세계 그림은 404');
   assert.equal(typeof (await call(Hub, '/api/toss/hub', { p: 'luck-flags' })).body.version, 'number');
   const ha = await call(Hub, '/api/toss/hub', { p: 'access' });
-  assert.equal(ha.status, 200); assert.equal(ha.body.member, null, '로그인 전'); assert(ha.body.worlds && Array.isArray(ha.body.products), '웹 구매 정보와 같은 모양');
+  assert.equal(ha.status, 200); assert.equal(ha.body.member.logged, false, '로그인 전'); assert.equal(ha.body.configured.pay, true, '웹 구매 창이 구매 버튼을 그리게'); assert(ha.body.worlds && Array.isArray(ha.body.products), '웹 구매 정보와 같은 모양');
   assert.equal(JSON.stringify(ha.body).includes('supabase'), false, '웹 회원·결제 키는 안 보냄');
+  // 상세풀이(웹 뷰어 그대로)가 부르는 공개 API: 목차는 웹 공개본, 관리자 물음표는 버림, 표 밖 POST 는 거절
+  const he = await call(Hub, '/api/toss/hub', { p: 'reading-editorial', q: '?view=admin' });
+  assert.equal(he.status, 200, '관리자 보기 물음표는 버리고 공개 목차'); assert(he.body && !he.body.history, '관리자 이력 없음');
+  assert.equal((await call(Hub, '/api/toss/hub', { p: 'media', method: 'POST', body: {} })).status, 400, '미디어 저장(관리자 POST)은 표 밖');
+  assert.equal((await call(Hub, '/api/toss/hub', { p: 'reading-metrics' })).body.on !== undefined, true, '측정 설정만');
   assert.equal(await Gate.siteGate(new Request('https://mantrafortune.com/api/toss/hub', { method: 'POST' }), lockedEnv), null, 'hub');
   console.log('toss-miniapp-sim: OK');
 })().catch(e => { console.error(e); process.exit(1); });

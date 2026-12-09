@@ -182,6 +182,13 @@
 - 서버(이 브랜치): `functions/api/toss/hub.js` 새로, `tarot-img.js` 가 주제 배경 그림·일주 각성 포스터·영상 키도 내줌(켜진 것만, 웹에서도 공개), 사이트 잠금 예외에 `hub` 추가. 시험 tests/toss-miniapp-sim.cjs(출처 403·목록 밖 400·꺼진 세계 숨김·그림 주소 바꿈·꺼진 세계 그림 404·로그인 전 구매 정보·웹 회원 키 안 보냄·잠금 예외).
 - 미니앱에서 지운 것: src/timeline.js·src/calendar.js(다시 그린 화면), 홈 아래 구매 목록(구매는 주제 카드 → 상세풀이 잠금 화면에서). 타로 src/tarot.js 는 입력 화면 '생일 없이 타로'용으로 남김.
 - 확인 필요: 앱인토스가 번들을 도메인 맨 위(/)에서 내주는지 — 허브 파일이 /report/… 절대 경로를 쓴다(로컬 개발 서버에서는 확인). 글꼴은 웹처럼 Google Fonts·jsdelivr 에서 받는다.
+
+### 5-15. 상세풀이 = 웹 무빙툰 뷰어 그대로 (2026-12-09 사용자 "상세풀이 화면도 웹이랑 똑같이")
+- 미니앱이 웹 report/v2 전체(+뷰어가 부르는 맨 위 파일)를 public/ 같은 경로로 복사하고, 타임라인 주제 카드 → 같은 iframe 안에서 `public/report/v2/toss.html` 로 간다(웹 H.toV2 와 같이 sessionStorage mt_v2_input). 웹과 같은 목차·장 탭·패널·잠금·구매 창. viewer.js 는 웹 랜딩 타임라인 주소 2곳만 미니앱 허브로 바꾼 자동 변환본.
+- 서버 `functions/api/toss/hub.js` 를 넓힘: 뷰어가 부르는 웹 공개 GET(reading-editorial·narrative-rules·reading-metrics 설정·report-content·media·story·assets·prologue·seal-scenes·weapon-links·wish-spots·health-education·deep-ai/iching 상태)과 공개 POST(ik 심화·past-story·life-ai·reading-answer·deep-ai 타로·iching 상세, 웹과 같은 IP 한도)를 표로만 통과. 관리자 물음표는 버림. access 응답은 member 를 늘 채우고 configured.pay=true(웹 구매 창이 웹 로그인 버튼 대신 구매 버튼을 그리게). tarot-img 는 공개 응답(미디어·자산·프롤로그·봉인 장면 등)에 실린 그림 키를 1분 보관해 허용. 본문은 기존 /api/toss/reading, 궁합은 /api/toss/compat.
+- 구매: 구매 창의 구매 버튼·궁합 구매(Paywall.buy) → 부모가 상품 id → IAP sku(shop.js SKU_OF, 서버 DEFAULT_SKU_MAP 반대)로 토스 로그인·인앱 결제·지급 확인 → iframe 이 잠금 정보를 다시 받아 연다. 구매 창의 웹 결제·환불 안내는 토스 인앱 결제 안내로, 내 구매 내역·약관 링크·로그아웃은 숨김.
+- 미니앱에서 지운 것: src/reader.js(다시 그린 상세풀이). src/lib/v2 의 상세풀이 계산 복사본은 신년운세·궁합이 쓰는 것만 import 된다.
+- 시험: tests/toss-miniapp-sim.cjs(관리자 보기 물음표 버림·관리자 POST 거절·측정 설정만·구매 창 키). 로컬 브라우저: 주제 카드 → 웹 뷰어·잠금 구매 창(토스 안내 문구)·구매 버튼 → 부모 왕복·무료 세계 본문(/api/toss/reading 200)·‹ 운명의 타임라인 → 허브. 실제 결제·지급은 토스 앱 QR 테스트에서 확인해야 한다.
 - [ ] 7. QR 로 토스 앱 테스트(1회 이상 필수)
 - [ ] 8. 앱 아이콘 600×600·소개 문구·카테고리 → 검토 요청(사용자)
 - [ ] 9. 승인 후 "출시하기"(사용자)
