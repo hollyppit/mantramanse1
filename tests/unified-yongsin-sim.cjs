@@ -38,7 +38,7 @@ for (let i = 0; i < N; i++) {
   ok(u.roleV.every(v => v >= -1 && v <= 1), `역할값 범위 ${t}`);
   ok(ch.schoolAuto && ch.yong.unified && ch.yong.yong === u.yong && JSON.stringify(ch.yong.roles) === JSON.stringify(u.roles), `자동인데 ch.yong 이 통합 판단과 다름 ${t}`);
   // ③ 판정 규칙 독립 재계산
-  const E = T.eokbu, J = T.johu, Eroles = ch.yongAll.eokbu.roles, Jroles = ch.yongAll.johu.roles;
+  const E = T.eokbu, J = T.johu, Eroles = ch.yongAll.eokbu.roles, Jroles = ch.yongAll.johu.roles || (T.johu.applicable ? Object.fromEntries(T.johu.favor.map(e => [e, '용신'])) : null);   // 2026-12-10 달 조후(monthJohu)는 이론 쪽 배치를 쓴다
   const jcStatus = jc.status;
   if (jcStatus === 'jin') { ok(u.mode === 'jong' && JSON.stringify(u.roles) === JSON.stringify(jc.roles), `종격 충족인데 종격 배치를 쓰지 않음 ${t}`); continue; }
   if (!J.applicable) ok(['eokbu', 'gyeok', 'tonggwan'].includes(u.primary), `조후 해당 없음인데 주 기준 ${u.primary} ${t}`);
@@ -64,7 +64,9 @@ for (let i = 0; i < N; i++) {
   if (ch.schoolAdvice === '병행') { if (u.primary === 'eokbu') stats.byeonghaengEokbu++; else if (u.primary === 'johu') stats.byeonghaengJohu++; }
   // 용신은 어느 한 기준의 용신이거나 두 기준 모두가 원하는 겸용 오행이어야 한다(평균으로 새 오행을 만들지 않는다)
   const yongs = Object.values(T).filter(x => x.applicable).map(x => x.yong);
-  ok(yongs.includes(u.yong) || u.mode === 'bridge', `용신이 어느 기준에서도 나오지 않음 ${t}`);
+  // 2026-12-10 용신 부재 바꾸기(absentSwap): 억부 용신이 원국에 없어 희신과 바꾼 경우는 원래 용신이 희신 자리에 있다
+  const swapped = u.steps.some(s => /원국에 거의 없어/.test(s));
+  ok(yongs.includes(u.yong) || u.mode === 'bridge' || swapped && yongs.includes(u.hee), `용신이 어느 기준에서도 나오지 않음 ${t}`);
   // ⑧ 문장
   const text = [u.summary, u.headline, ...u.steps, ...u.notes, ...u.glyphNotes, ...u.conflicts.map(c => c.text), ...Object.values(u.conditions).flat(), ...Object.values(T).map(x => x.why)].join('\n');
   ok(!BAN.test(text), `금지어 ${t}: ${(text.match(BAN) || [])[0]}`);

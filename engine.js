@@ -1702,8 +1702,12 @@ var MANSE_DATA={"y0":1899,"pastTerms":"-7u4rd4,-7u4ayo,-7u3uhk,-7u3dw7,-7u2x6b,-
   // 결과 ch.unified 는 원국 용신(자동일 때 ch.yong)·운세 흐름(evaluateLuck)·궁합(cpElParts·unifiedSupport)이 함께 쓴다.
   const UNIFIED_CFG = {
     version: 'unified-yongsin-20261210-season',
-    seasonFirst: true,
-    climateGi: true,                           // 2026-12-10 조후 주 기준·급함이면 기신 = 넘치는 기후 오행(여름 화·겨울 수), 구신 = 그 생 오행(false = 용신을 누르는 오행이 기신)                         // 2026-12-10 억부·조후가 둘 다 급함으로 같을 때 한여름·한겨울 태생은 겸용보다 계절 조후를 먼저(false = 이전 순서)
+    seasonFirst: true,                         // 2026-12-10 억부·조후가 둘 다 급함으로 같을 때 한여름·한겨울 태생은 겸용보다 계절 조후를 먼저(false = 이전 순서)
+    climateGi: true,                           // 2026-12-10 조후 주 기준·급함이면 기신 = 넘치는 기후 오행(여름 화·겨울 수), 구신 = 그 생 오행(false = 용신을 누르는 오행이 기신)
+    climateGiCtrl: 25,                         // 기후 기신 배치에서 용신을 누르는 오행이 원국 이 비율(%) 이상이고 기신을 낳는 오행보다 많으면 그 오행을 구신으로
+    monthJohu: true,                          // 2026-12-10 巳午·亥子 태생은 원국 기후가 고르더라도 조후를 '필요'로 둔다(궁통보감 달 조후). false = 원국 기후로만
+    absentSwap: true, absentPct: 3, absentHee: 10,   // 2026-12-10 억부 주 기준 용신이 원국 absentPct% 미만이고 같은 방향 희신이 absentHee% 이상이면 둘을 바꾼다(쓸 수 있는 용신)
+    gwanHeavy: 40,                             // 2026-12-10 신약인데 관성이 이 비율(%) 이상이면 관성에 '조건부 부담' 설명을 붙인다(역할·점수는 그대로)
     eokbu: { need: 8, urgent: 20 },            // |돕는 힘 − 50| (%p): 8 미만 참고, 20 이상 급함
     johu: { urgent: 1.6, season: 1.2 },        // 기후 치우침(기준 대비 배수): 1.6 이상, 또는 월령이 한난의 근원이고 1.2 이상이면 급함
     tonggwan: { urgent: 32 },                  // 대립하는 두 오행이 모두 이 비율 이상이고 한쪽이 일간 오행이면 급함
@@ -1847,6 +1851,12 @@ var MANSE_DATA={"y0":1899,"pastTerms":"-7u4rd4,-7u4ayo,-7u3uhk,-7u3dw7,-7u2x6b,-
   }
   function theoryJohu(ch) {
     const c = ch.climate, jo = ch.yongAll.johu, C = UNIFIED_CFG.johu, clim = Math.max(Math.abs(c.temp) / 0.6, Math.abs(c.hum) / 0.8);
+    const mbJ = ch.pillars.month.b, dElJ = stemEl(ch.pillars.day.s);
+    if (!jo.applicable && UNIFIED_CFG.monthJohu !== false && [5, 6, 11, 0].includes(mbJ)) {
+      const hot = mbJ === 5 || mbJ === 6, y = hot ? (dElJ === 4 ? 3 : 4) : (dElJ === 1 ? 0 : 1), h = hot ? (y === 4 ? 3 : 4) : (y === 1 ? 0 : 1), roles = rolesFrom(y, h);
+      return { key: 'johu', name: '조후', applicable: true, urgency: 2, yong: y, hee: h, roles, favor: favorOf(roles), avoid: avoidOf(roles), clim, season: false, month: true,
+        why: `태어난 달 ${BR[mbJ]}월이 한${hot ? '여름' : '겨울'}이라, 원국 전체 기후는 고른 편이어도 계절을 맞추는 ${elJ(y, '을', '를')} 챙기는 것이 필요합니다.` };
+    }
     if (!jo.applicable) return { key: 'johu', name: '조후', applicable: false, urgency: 0, yong: null, hee: null, roles: null, favor: [], avoid: [], clim, season: false, why: '온도·습도가 크게 치우치지 않아 기후를 맞출 급한 오행이 없습니다.' };
     const mb = ch.pillars.month.b, U = UNIFIED_CFG;
     const season = (c.temp <= -0.6 && U.coldMonths.includes(mb)) || (c.temp >= 0.6 && U.hotMonths.includes(mb));
@@ -1975,8 +1985,16 @@ var MANSE_DATA={"y0":1899,"pastTerms":"-7u4rd4,-7u4ayo,-7u3uhk,-7u3dw7,-7u2x6b,-
       //   희신이 그 기신을 낳는 오행이면(예: 용신 수·희신 목·기신 화) 희신을 용신의 다른 이웃(용신을 낳는 오행)으로 바꾼다. 용신은 바뀌지 않는다
       if (U.climateGi !== false && primary === 'johu' && J.applicable && J.urgency === 3) { const ex = ch.climate.temp >= 0.6 ? 1 : ch.climate.temp <= -0.6 ? 4 : null;
         if (ex != null && ex !== yong && roles[ex] !== '기신') { let h2 = hee; if (h2 === ex || h2 === generatorOf(ex)) { const alt = [generatorOf(yong), generates(yong)].find(x => x !== h2 && x !== ex && x !== generatorOf(ex)); if (alt != null) h2 = alt; }
-          if (h2 !== ex) { const g = generatorOf(ex); roles = {}; roles[yong] = '용신'; roles[h2] = '희신'; roles[ex] = '기신'; if (g !== yong && g !== h2) roles[g] = '구신'; for (let e = 0; e < 5; e++) if (!roles[e]) roles[e] = '한신';
-            steps.push(`기후를 ${ex === 1 ? '뜨겁게' : '차갑게'} 만드는 ${elJ(ex, '을', '를')} 기신으로, 그것을 키우는 ${elJ(g, '을', '를')} 구신으로 둡니다. 이 사주의 짐이 ${ex === 1 ? '넘치는 열기' : '넘치는 한기'}이기 때문입니다.`); } } }
+          if (h2 !== ex) { const ct = controllerOf(yong), pw = ch.weights && ch.weights.pct || [], g = ct !== h2 && ct !== ex && (pw[ct] || 0) >= U.climateGiCtrl && (pw[ct] || 0) >= (pw[generatorOf(ex)] || 0) ? ct : generatorOf(ex);   // 2026-12-10 용신을 누르는 오행이 원국에 많으면(climateGiCtrl %↑) 그 오행을 구신으로(예: 여름 수 용신에 마른 토 50%)
+            roles = {}; roles[yong] = '용신'; roles[h2] = '희신'; roles[ex] = '기신'; if (g !== yong && g !== h2) roles[g] = '구신'; for (let e = 0; e < 5; e++) if (!roles[e]) roles[e] = '한신';
+            steps.push(`기후를 ${ex === 1 ? '뜨겁게' : '차갑게'} 만드는 ${elJ(ex, '을', '를')} 기신으로, ${g === generatorOf(ex) ? '그것을 키우는' : '원국에 많아 용신을 막는'} ${elJ(g, '을', '를')} 구신으로 둡니다. 이 사주의 짐이 ${ex === 1 ? '넘치는 열기' : '넘치는 한기'}이기 때문입니다.`); } } }
+    }
+    // 2026-12-10 용신 부재 바꾸기(UNIFIED_CFG.absentSwap): 억부가 주 기준인데 용신이 원국에 거의 없고, 같은 방향(신약이면 비겁·인성 / 신강이면 식재관)의 희신이 원국에 넉넉하면 쓸 수 있는 쪽을 용신으로
+    if (U.absentSwap !== false && primary === 'eokbu' && mode === 'single') {   // 억부만으로 정한 경우만(조후·겸용과 얽힌 경우는 그 규칙을 따른다)
+      const pw = ch.weights && ch.weights.pct || [], h0 = +Object.keys(roles).find(e => roles[e] === '희신'), helpG = e => { const g = mod(e - dEl, 5); return g === 0 || g === 4; };
+      const same = st.help < 50 ? helpG(yong) && helpG(h0) : !helpG(yong) && !helpG(h0);
+      if ((pw[yong] || 0) < U.absentPct && (pw[h0] || 0) >= U.absentHee && same) { const y0 = yong; yong = h0; roles = rolesFrom(yong, y0);
+        steps.push(`억부로 1순위인 ${elJ(y0, '이', '가')} 원국에 거의 없어, 같은 방향으로 이미 원국에 있는 ${elJ(yong, '을', '를')} 용신으로 앞세우고 ${elJ(y0, '은', '는')} 희신으로 둡니다. 운에서 ${elJ(y0, '이', '가')} 들어오면 힘이 더해집니다.`); }
     }
     const elOfRole = r => +Object.keys(roles).find(e => roles[e] === r);
     // ── 조건부 역할: 주 기준이 아닌 이론이 필요로 하거나 꺼리는 오행 ──
@@ -2035,6 +2053,8 @@ var MANSE_DATA={"y0":1899,"pastTerms":"-7u4rd4,-7u4ayo,-7u3uhk,-7u3dw7,-7u2x6b,-
     const theories = {};
     for (const key of Object.keys(T)) { const t = T[key]; theories[key] = { key, name: t.name, applicable: t.applicable, urgency: t.urgency, urgencyLabel: URGENCY[t.urgency], yong: t.yong, favor: t.favor, avoid: t.avoid || [], why: t.why, verdict: verdictOf(key), ...(key === 'gyeok' ? { kind: t.kind, status: t.status, harm: t.harm, sangEls: t.sangEls, rescueEls: t.rescueEls } : {}), ...(key === 'johu' ? { season: t.season, clim: t.clim } : {}) }; }
     const PNAME = { eokbu: '억부', johu: '조후', tonggwan: '통관', gyeok: '격국', jehwa: '제화', jong: '종격' };
+    // 2026-12-10 관살 과다(UNIFIED_CFG.gwanHeavy): 신약인데 관성이 원국에 많으면 역할과 별도로 부담 설명(점수·역할 그대로)
+    { const pw = ch.weights && ch.weights.pct || [], gw = mod(dEl + 3, 5); if (mode !== 'jong' && st.help < 50 && (pw[gw] || 0) >= U.gwanHeavy && roles[gw] !== '기신' && roles[gw] !== '구신') addCond(gw, `관성(일간을 누르는 기운)이 원국의 ${Math.round(pw[gw])}%로 많아 일간에 짐이 됩니다. 인성으로 풀어낼 때만 득이 되고, 운에서 더 들어오면 부담이 커질 수 있습니다.`); }
     const hee = elOfRole('희신'), gi = elOfRole('기신'), gu = elOfRole('구신'), han = elOfRole('한신');
     const headline = `${PNAME[primary]}${secondary ? ' 우선 · ' + PNAME[secondary] + ' 보조' : ' 기준'} — 용신 ${elName(yong)}, 희신 ${elName(hee)}`;
     const condEls = Object.keys(conditions).map(Number).filter(e => roles[e] === '기신' || roles[e] === '구신');

@@ -1,14 +1,14 @@
-전체 e2c311619668
+전체 34ddf62e3a33
   pillars   077b8bd01c31
   weights   3880d9677682
   strength  b163a7e67d2f
   yong      98ae812e2b5b
   climate   3420c7e3ee18
-  daeun     497348e1d5e6
-  seun      5c88386daa5e
-  wolun     09b65ea25044
-  ilun      5621536729b6
+  daeun     92eae9948def
+  seun      8e7cac704198
+  wolun     ec7ac30dc9e1
+  ilun      1827874c05a5
   samjae    651aab616fb5
-  domain    7b21c4008eeb
-  career    6e8081047414
+  domain    c2e3f686c221
+  career    f16ca9ad9f92
   root      f7299d8692de
