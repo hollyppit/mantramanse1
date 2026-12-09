@@ -94,7 +94,7 @@
       basis('일간 <b>' + esc(st + '(' + (sd.dayMaster.hanja || '') + EL_HJ[el] + ')') + '</b> — 태어난 날의 천간을 나 자신으로 보고, 그 오행 성질을 차종에 빗댔어요.'))));
     out.push(scene(sec('',cap('차체와 구동')+'<div class="dp-grid2"><div class="dp-card"><h4>기본 구조</h4><p>'+esc(trim)+'</p><p>같은 차종이라도 어떤 부품이 크고 작은지, 어떤 조건에서 달리는지는 사람마다 달라요.</p></div><div class="dp-card"><h4>힘의 세기와 버티는 바탕</h4><p>'+esc(BAND_LIFE[strong]?'힘의 세기는 '+BAND_LIFE[strong]:'힘의 세기: '+strong+'.')+'<br>'+esc(sd.roots&&ROOT_LIFE[sd.roots.level]?'버티는 바탕은 '+ROOT_LIFE[sd.roots.level]+'.':'버티는 바탕: '+(sd.roots?sd.roots.level:'자료가 부족해요')+'.')+'</p><p>힘의 세기는 나를 받쳐 주는 기운이 얼마나 많은지, 버티는 바탕은 그 힘이 땅에 얼마나 단단히 뿌리내렸는지를 따로 본 거예요. 체력·운전 실력·성공 가능성을 매기는 값은 아니에요.</p></div></div>'+
       basis(esc('일주 '+sd.dayPillar.ko+' · 일간 강약 '+strong+' · 통근 '+(sd.roots?sd.roots.level:'자료 없음'))+' — 힘의 세기(강약)와 뿌리(통근)는 서로 다른 기준이에요. 강약은 나를 돕는 기운의 양, 통근은 지지에 같은 기운의 뿌리가 있는지를 봐요.'))));
-    var pb = PARTS.map(function (p) { var v = g[p[0]] || 0; return '<div class="dp-part"><div class="dp-ph1"><b>' + esc(p[1]) + '</b><small>' + esc(p[2]) + '</small></div>' + bar(lv(v), v * 2, { text: Math.round(v) + '%', color: GL(v) === 'high' ? '#D9694F' : GL(v) === 'low' ? '#6B7A99' : '' }) + (GL(v) !== 'mid' ? '<p>' + esc(GL(v) === 'high' ? p[3] : p[4]) + '</p>' : '') + '</div>'; }).join('');   // 보통 항목엔 반복 면책 문장을 붙이지 않는다(2026-11-06)
+    var pb = PARTS.map(function (p) { var v = g[p[0]] || 0; return '<div class="dp-part"><div class="dp-ph1"><b>' + esc(p[1]) + '</b><small>' + esc(p[2]) + '</small></div>' + bar(lv(v), v * 2, { text: '', color: GL(v) === 'high' ? '#D9694F' : GL(v) === 'low' ? '#6B7A99' : '' }) + (GL(v) !== 'mid' ? '<p>' + esc(GL(v) === 'high' ? p[3] : p[4]) + '</p>' : '') + '</div>'; }).join('');   // 보통 항목엔 반복 면책 문장을 붙이지 않는다(2026-11-06)
     out.push(scene(sec('', cap('차량 사양 · 부품별 점검') + '<p class="dp-lead2">같은 차종이라도 부품 상태는 사람마다 달라요. 아래 막대가 길수록 그 부품이 <b>강하게</b> 달려 있다는 뜻이에요.</p><div class="dp-parts">' + pb + '</div>' +
       basis(esc(PARTS.map(function (p) { return p[1] + '=' + p[0] + ' ' + Math.round(g[p[0]] || 0) + '%'; }).join(' · ')) + ' — 십성 다섯 갈래의 비중이에요. 비겁은 나와 같은 기운, 식상은 내가 내보내는 기운, 재성은 내가 다루는 기운, 관성은 나를 다스리는 기운, 인성은 나를 돕는 기운이에요. 25% 이상이면 높음, 12% 미만이면 낮음으로 봐요.'))));
     var eng = strong === '신강' ? '내 편이 되어 주는 힘이 많아 스스로 밀고 가는 차예요. 힘이 모자란 적은 별로 없어요. 문제는 어디에 쓸지 안 정하고 일단 달린다는 거예요. 체력이나 성공 능력이 크다는 뜻은 아니에요.' : strong === '신약' ? '나를 받쳐 주는 힘보다 밖으로 쓰고 감당할 일이 많은 차예요. 혼자 다 싣고 가려다 길 한가운데서 퍼지는 타입이에요. 도움받을 곳과 맡을 책임부터 나눠야 오래 달려요. 체력이나 의지가 약하다는 뜻은 아니에요.' : '나를 받쳐 주는 힘과 밖으로 쓰는 힘이 크게 쏠리지 않은 차예요. 그래서 이 차는 차 탓을 할 수가 없어요. 얼마나 가느냐는 준비와 운전에 달렸어요.';
@@ -172,8 +172,8 @@
     var stemWhy = STEM_IMG[st] ? STEM_IMG[st] + ' 같은 타고난 기질' : '타고난 기질';
     (STEM_PC[st] || STEM_PC.갑).forEach(function (x) { pairs.push({ pro: x[0], con: x[1], why: stemWhy }); });
     var hi = order[0], lo = order[order.length - 1];
-    if (GRP_PC[hi]) pairs.push({ pro: GRP_PC[hi][0][0], con: GRP_PC[hi][0][1], why: GRP_EASY[hi] + ' 기운 ' + Math.round(g[hi]) + '% · 가장 많음' });
-    if (lo && lo !== hi && GRP_PC[lo]) pairs.push({ pro: GRP_PC[lo][1][0], con: GRP_PC[lo][1][1], why: GRP_EASY[lo] + ' 기운 ' + Math.round(g[lo]) + '% · 가장 적음' });
+    if (GRP_PC[hi]) pairs.push({ pro: GRP_PC[hi][0][0], con: GRP_PC[hi][0][1], why: GRP_EASY[hi] + ' 기운 · 가장 많음' });
+    if (lo && lo !== hi && GRP_PC[lo]) pairs.push({ pro: GRP_PC[lo][1][0], con: GRP_PC[lo][1][1], why: GRP_EASY[lo] + ' 기운 · 가장 적음' });
     var band = sd.strength && sd.strength.band;
     if (band === '신강') pairs.push({ pro: '내 편 기운이 많아 흔들려도 자기 기준을 끝까지 지켜요', con: '내 판단을 믿다가 꼭 들어야 할 조언까지 흘려들어요', why: '나를 돕는 힘이 큰 사주' });
     if (band === '신약') pairs.push({ pro: '도움을 주고받으며 부담을 나누는 데 익숙해요', con: '도움 없이 책임만 늘리면 금방 바닥나요', why: '나를 돕는 힘이 작은 사주' });
