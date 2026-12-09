@@ -10,7 +10,7 @@
    · 사용: MantraSajuHouseScene.svg(spec, {uid}) · .text(spec) · .legend(spec) — spec = MantraSajuHouse.fromChart(M, ch) */
 (function (G) {
   'use strict';
-  var VERSION = 'saju-house-scene-20261210-anim';
+  var VERSION = 'saju-house-scene-20261210-anim2';
   var HS = function () { return G.MantraSajuHouse || (typeof require === 'function' ? require('./saju-house.js') : null); };
   var W = 640, H = 360, GY = 270, HX = 330, PT = 180;   // 땅 높이 · 집 가운데 · 기둥 윗선
   var INK = '#2B2620', PAPER = '#F4EEDF', SEAL = '#B8382A', GREEN = '#3F7A3A';
@@ -287,7 +287,7 @@
     sc.parts.forEach(function (p, i) {
       var mark = S.over === i ? '넘침' : S.need === i ? '필요' : '', col = mark === '넘침' ? SEAL : mark === '필요' ? GREEN : '#6A6255';
       var rk = (P.plain ? { Y: '꼭 필요', H: '도움', K: '부담', G: '부담' } : { Y: '용신', H: '희신', K: '기신', G: '구신' })[p.role] || '', rc = p.role === 'Y' || p.role === 'H' ? '#A8700E' : '#5E5650';
-      var t1 = EASY[i] + ' ' + p.p + '%', t2 = PART_KO[i] + (P.plain ? '' : '·' + p.gn), tw = Math.max(t1.length * 11.5, (t2.length + (rk ? 3 : 0)) * 9.6) + 30 + (mark ? 30 : 0);
+      var t1 = EASY[i] + ' ' + AMT(p.p), t2 = PART_KO[i] + (P.plain ? '' : '·' + p.gn), tw = Math.max(t1.length * 11.5, (t2.length + (rk ? 3 : 0)) * 9.6) + 30 + (mark ? 30 : 0);
       var x = Math.max(8, Math.min(W - tw - 8, pos[i][0] - tw / 2)), y = Math.max(8, pos[i][1] - 16), lead = '';
       if (i === 3 && P.eaveR && x < P.eaveR[0] + 8 && y < P.eaveR[1] + 12 && y + 34 > P.ridge) {
         x = W - tw - 12; y = Math.max(78, P.eaveR[1] - 62);
@@ -326,14 +326,22 @@
     out += '<rect width="' + W + '" height="' + H + '" filter="' + url('grain') + '" opacity=".5" pointer-events="none"/><rect x="3" y="3" width="' + (W - 6) + '" height="' + (H - 6) + '" rx="13" fill="none" stroke="#8C7B5E" stroke-width="2" opacity=".55"/>';
     return out + '</svg>';
   }
+  // 2026-12-10 사용자 "숫자식 표현을 바꿔": % 숫자 대신 말로(다섯 칸 평균 20% 기준 많음·보통·적음·없음)
+  function AMT(v) { return v < 0.5 ? '없음' : v < 10 ? '적음' : v < 30 ? '보통' : '많음'; }
+  function words(t) {
+    return String(t || '').replace(/(이|가) (\d+(?:\.\d+)?)%로 가장 커요/g, '$1 가장 커요')
+      .replace(/은 (\d+(?:\.\d+)?)%이고, /g, function (m, v) { var w = AMT(+v); return w === '많음' ? '은 넉넉한 편이고, ' : w === '보통' ? '은 보통이고, ' : '은 적은 편이고, '; })
+      .replace(/(\d+(?:\.\d+)?)%/g, function (m, v) { return AMT(+v); });
+  }
   function text(spec, opt) {
     var H_ = HS(); if (!H_) return null; var S = H_.summary(spec); if (!S) return null;
+    S = { headline: words(S.headline), sub: words(S.sub), scenes: S.scenes };
     var sub = opt && opt.plain ? S.sub.replace(/\((비겁|식상|재성|관성|인성)\)/g, '').replace(/\((용신|희신)\)/g, '') : S.sub;   // 고객 화면: 명리 용어 괄호 빼기
     var sc = H_.scene(spec), keys = [];   // 그림 아래 '한눈에 읽기' 열쇠말(고객 화면에서 늘 보임)
     if (sc) { sc.parts.forEach(function (p, i) { if (!p.absent) keys.push(PART_KO[i] + ' = ' + EASY[i]); }); keys.push('물 = 재물');
       if (sc.parts.some(function (p) { return p.good && !p.absent; })) keys.push('금빛 별 = 꼭 필요한 기운');
       if (sc.parts.some(function (p) { return p.bad && !p.absent; })) keys.push('먹구름 = 부담이 되는 기운'); }
-    return { headline: S.headline, sub: sub, scene: S.scenes[0] ? S.scenes[0].s : '', keys: keys };
+    return { headline: S.headline, sub: sub, scene: S.scenes[0] ? words(S.scenes[0].s) : '', keys: keys };
   }
   function legend(spec) {
     var H_ = HS(), sc = H_ && H_.scene(spec); if (!sc) return [];

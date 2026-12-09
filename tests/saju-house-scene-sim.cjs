@@ -51,7 +51,7 @@ ok(!/\.hss \.hss-p\{/.test(SC.CSS) && /\.hss\.mss-live \.hss-p\{/.test(SC.CSS) &
 ok(SC.svg(null) === '' && SC.text(null) === null, '잘못된 명세는 빈 결과');
 // ── 화면·스위치 연결 ──
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-ok(/<script src="saju-house.js"><\/script>\s*<script src="saju-house-scene.js\?v=20261210-anim"><\/script>/.test(html), 'index.html 모듈 로드');
+ok(/<script src="saju-house.js"><\/script>\s*<script src="saju-house-scene.js\?v=20261210-anim2"><\/script>/.test(html), 'index.html 모듈 로드');
 ok(/\$\{sceneCard\(ch\)\}\s*\$\{houseSceneCard\(ch\)\}/.test(html), '원국 탭: 물상 풍경 아래 집 카드');
 ok(/hssOn = \(\) => [^\n]*houseScene === true/.test(html), '스위치가 켜졌을 때만');
 ok(/'houseScene', 'mulsangArt', 'sajuHouse', 'mulsangScene'\]/.test(html), '운영 스위치 받기');
