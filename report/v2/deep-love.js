@@ -139,6 +139,8 @@
   /* ═════ 연애 지도 (연애 성향 뒤) ═════ */
   S.deep_love = function (H) {
     var sd = H.sd, P = partnerOf(sd), out = [], tg = sd.pillars.day.branchTG, g = sd.gender === 'M' ? 'M' : 'F', ds = hasDohwa(sd);
+    // ⓪ 2026-12-09 이상형 vs 실제로 맞는 사람(pair-portrait.js)
+    if (R.PairPortrait) { var pp = R.PairPortrait.html(H, { noHead: true }); if (pp) out.push(scene(sec('', cap('이상형과 실제로 맞는 사람') + pp))); }
     // ① 만날 확률이 높은 장소 — 이미지 + 근거
     var keys = EL_PLACES[P.el] || EL_PLACES.토; keys = keys.slice(); if (ds && keys.indexOf('event') < 0) keys[2] = 'event';
     out.push(scene(sec('', cap('이런 곳에서 만날 확률이 높아요') + '<p class="lead">' + esc(who(H)) + '의 사주에서 ' + (P.male ? '아내를' : '남편을') + ' 뜻하는 기운은 <b>' + esc(elw(P.el)) + '</b>이에요. ' + esc(EL_WHY[P.el]) + ' 인연이 열리기 쉬워요.' + (ds ? ' 여기에 사람의 눈길을 끄는 매력까지 타고나서, 사람이 모이는 자리도 함께 추천해요.' : '') + '</p>' +

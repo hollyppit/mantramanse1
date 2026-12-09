@@ -46,6 +46,8 @@
   var PULL = { 비겁: '나처럼 자기주장이 강하고 당당한 사람', 식상: '재치 있고 말이 잘 통하는 사람', 재성: '현실 감각 있고 능력 있어 보이는 사람', 관성: '듬직하고 기준이 분명한 사람', 인성: '다정하고 나를 이해해 줄 것 같은 사람' };
   var PEL = { 목: '함께 배우고 새 계획을 세우는', 화: '표현이 풍부하고 밝은', 토: '말보다 행동으로 곁을 지키는', 금: '말과 행동이 같고 곁에서 긴장을 풀어 주는 담백한', 수: '눈치 빠르고 마음을 먼저 읽는' };
   FB.add('fx:pair', function (H) {
+    // 2026-12-09 이상형 vs 실제로 맞는 사람(pair-portrait.js)이 있으면 그걸 쓴다
+    if (R.PairPortrait) { var pp = R.PairPortrait.html(H); if (pp) return pp; }
     var sd = H.sd, b = FB.base(H), pull = PULL[sd.dominantGroup] || PULL.비겁;
     return '<section class="dp-embed dp fx">' + head('命簿 · 끌림과 맞음', '끌리는 사람과 실제 잘 맞는 사람', '끌림은 내가 이미 많이 가진 기운에서, 맞음은 내게 필요한 기운에서 와요. 그래서 자꾸 끌리는 사람과 잘 맞는 사람이 달라요.') +
       '<div class="fx-two"><div class="fx-side fx-worst"><p class="fx-sk">引 · 자꾸 끌리는 사람</p><h4>' + esc(pull) + '</h4><p class="fx-note">' + esc('가장 큰 기운 ' + sd.dominantGroup + '(' + (GRP_MEAN[sd.dominantGroup] || '') + ')' + jo(GRP_MEAN[sd.dominantGroup] || '기운', '이', '가').slice(-1) + ' 익숙한 결을 찾아요. 처음엔 편하지만, 같은 약점끼리 만나 같은 문제로 같이 넘어져요.') + '</p></div>' +
