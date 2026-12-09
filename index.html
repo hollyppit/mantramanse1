@@ -1260,7 +1260,7 @@ table.dt td.gz, table.dt td.num { white-space: nowrap; }
 <script src="mulsang.js"></script>
 <script src="mulsang-text.js?v=20261210-mst"></script>
 <script src="saju-house.js"></script>
-<script src="saju-house-scene.js"></script>
+<script src="saju-house-scene.js?v=20261210-flat"></script>
 <script src="aptitude-data.js"></script>
 <script src="aptitude.js"></script>
 <script src="aptitude-view.js?v=20261210-pct"></script>
@@ -5797,7 +5797,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     const note = n => `<li class="ss-${n.t}">${esc(n.s)}</li>`;
     const scene = c => `<li class="ss-sc-${c.t}"><span>${c.t === 'over' ? '넘칠 때' : c.t === 'need' ? '비어 있을 때' : '채워졌을 때'}</span>${esc(c.s)}</li>`;
     const s0 = S.scenes[0];
-    return `<section class="card sh-card" id="saju-house"><div class="card-h"><h2>사주의 집</h2><span class="note">물 = 재물로 보는 내 힘의 구조</span></div>
+    return `<section class="card sh-card" id="saju-house"><div class="card-h"><h2>사주의 집</h2><span class="note">다섯 힘을 집 한 채로 그렸어요</span></div>
       <p class="ss-head">${esc(S.headline)}</p><p class="small muted ss-sub">${esc(S.sub)}</p>
       <div class="sh-wrap">${HS.svg(spec, { sel: HSG.sel, focus: [S.over, S.need] })}</div>
       <p class="small muted ss-leg"><span class="nw"><span class="ss-dot over"></span>가장 넘치는 부분</span><span class="nw"><span class="ss-dot need"></span>이 사주에 필요한 부분</span><span class="nw">부분을 누르면 설명이 열려요</span></p>${infoBox}
@@ -5831,7 +5831,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       <p class="mst-row"><b>쓰임새</b> ${esc(T.use)}</p>
       <details class="ms-fold"><summary>근거</summary><ul class="mss-legend">${T.basis.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details></section>`;
   }
-  // ───────────── 사주의 집 애니메이션(2026-12-03, saju-house-scene.js): 십성을 한 채의 한옥으로 — 기둥(비겁)·창·물길(식상)·물독(재성)·담장(관성)·지붕(인성). 스위치 houseScene(기본 꺼짐) ─────────────
+  // ───────────── 사주의 집(2026-12-03, 2026-12-10 움직임 없는 쉬운 그림으로, saju-house-scene.js): 십성을 한 채의 한옥으로 — 기둥(비겁)·창·물길(식상)·물독(재성)·담장(관성)·지붕(인성). 스위치 houseScene(기본 꺼짐) ─────────────
   //  해석은 saju-house.js(ten-god-roles 판정), 그림은 SVG·CSS. svg 에 mss 클래스도 붙여 물상 풍경과 같이 등장 연출·화면 밖 멈춤.
   const hssOn = () => !!(window.MantraSajuHouse && window.MantraSajuHouseScene && window.MANTRA_FLAGS && window.MANTRA_FLAGS.houseScene === true);
   function houseSceneCard(ch) {
@@ -5839,7 +5839,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     const HS = window.MantraSajuHouse, SC = window.MantraSajuHouseScene; let spec, svg, T, L;
     try { spec = HS.fromChart(M, ch); svg = SC.svg(spec, { uid: 'w' }); T = SC.text(spec); L = SC.legend(spec); } catch (e) { return ''; }
     if (!spec || !svg || !T) return '';
-    return `<section class="card mss-card" id="wonguk-house"><div class="card-h"><h2>사주의 집</h2><span class="note">물 = 재물로 보는 내 힘의 구조</span></div>
+    return `<section class="card mss-card" id="wonguk-house"><div class="card-h"><h2>사주의 집</h2><span class="note">다섯 힘을 집 한 채로 그렸어요</span></div>
       <div class="mss-wrap">${svg}</div>
       <p class="mss-head">${esc(T.headline)}</p><p class="mss-line">${esc(T.sub)}</p>${T.scene ? `<p class="mss-line"><b>이런 적 있지 않나요?</b> ${esc(T.scene)}</p>` : ''}
       <details class="ms-fold"><summary>그림 읽는 법</summary><ul class="mss-legend">${L.map(x => `<li><b>${esc(x.k)}</b> ${esc(x.t)}</li>`).join('')}</ul></details></section>`;
