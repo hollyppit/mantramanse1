@@ -190,6 +190,10 @@ const assert = require('assert');
   const hw = await call(Hub, '/api/toss/hub', { p: 'worlds' });
   assert.deepEqual(hw.body.worlds.map(w => w.id), ['w2'], '꺼진 세계는 숨김'); assert.equal(hw.body.worlds[0].bgImage, '/api/toss/tarot-img?k=bg-w2.webp');
   assert.equal((await img('bg-w2.webp')).status, 200, '켜진 세계 배경 그림'); assert.equal((await img('bg-w9.webp')).status, 404, '꺼진 세계 그림은 404');
+  // 첫 안내 장면 그림(onboarding)도 내준다(2026-12-09 토스 앱 테스트에서 404)
+  await KV.put('free:onboard', JSON.stringify({ version: 'v1', intro: { bg: '/api/clipfile?k=onb-bg.webp' } }));
+  assert((await call(Hub, '/api/toss/hub', { p: 'onboarding' })).body.config, '첫 안내 공개본');
+  assert.equal((await img('onb-bg.webp')).status, 200, '첫 안내 그림');
   assert.equal(typeof (await call(Hub, '/api/toss/hub', { p: 'luck-flags' })).body.version, 'number');
   const ha = await call(Hub, '/api/toss/hub', { p: 'access' });
   assert.equal(ha.status, 200); assert.equal(ha.body.member.logged, false, '로그인 전'); assert.equal(ha.body.configured.pay, true, '웹 구매 창이 구매 버튼을 그리게'); assert(ha.body.worlds && Array.isArray(ha.body.products), '웹 구매 정보와 같은 모양');

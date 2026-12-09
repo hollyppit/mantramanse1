@@ -95,7 +95,8 @@ export async function hubAccess(env, { session, saju } = {}) {
 }
 
 // /api/toss/tarot-img 가 내줄 수 있는 그림·영상 키: 공개 GET 응답(주제 그림·미디어·자산·프롤로그·봉인 장면·온보딩 글)에 실린 것 + 일주 각성 포스터·영상(웹에서도 공개). 1분 보관.
-const KEY_SRC = ['worlds', 'media', 'assets', 'prologue', 'seal-scenes', 'story', 'report-content'];
+// 그림 키를 찾는 공개 응답. onboarding = 첫 안내 장면·안내자 선택 그림(2026-12-09 토스 앱 테스트에서 첫 화면 그림이 404 로 빠짐)
+const KEY_SRC = ['worlds', 'media', 'assets', 'prologue', 'seal-scenes', 'story', 'report-content', 'onboarding', 'newyear/entry', 'weapon-links', 'wish-spots', 'health-education'];
 const CLIP = /\/api\/(?:clipfile|toss\/tarot-img)\?k=([\w.-]{1,120})/g;
 let keyCache = { at: 0, keys: null };
 export async function hubImageKeys(env, now = Date.now()) {
