@@ -1260,7 +1260,7 @@ table.dt td.gz, table.dt td.num { white-space: nowrap; }
 <script src="mulsang.js"></script>
 <script src="mulsang-text.js?v=20261210-mst"></script>
 <script src="saju-house.js"></script>
-<script src="saju-house-scene.js?v=20261210-flat"></script>
+<script src="saju-house-scene.js?v=20261210-flow"></script>
 <script src="aptitude-data.js"></script>
 <script src="aptitude.js"></script>
 <script src="aptitude-view.js?v=20261210-pct"></script>
@@ -5841,7 +5841,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     if (!spec || !svg || !T) return '';
     return `<section class="card mss-card" id="wonguk-house"><div class="card-h"><h2>사주의 집</h2><span class="note">다섯 힘을 집 한 채로 그렸어요</span></div>
       <div class="mss-wrap">${svg}</div>
-      <p class="mss-head">${esc(T.headline)}</p><p class="mss-line">${esc(T.sub)}</p>${T.scene ? `<p class="mss-line"><b>이런 적 있지 않나요?</b> ${esc(T.scene)}</p>` : ''}
+      <p class="mss-head">${esc(T.headline)}</p><p class="mss-line">${esc(T.sub)}</p>${T.flow && T.flow.length ? `<ul class="mss-flow" style="list-style:none;margin:8px 0 0;padding:0">${T.flow.map(f => `<li style="margin:3px 0;padding-left:14px;position:relative"><i style="position:absolute;left:0;top:.55em;width:7px;height:7px;border-radius:50%;background:${({ cut: '#C0392B', leak: '#C77A1E', good: '#2E7D4F', ok: '#6A5F50' })[f.t] || '#6A5F50'}"></i>${esc(f.s)}</li>`).join('')}</ul>` : ''}${T.scene ? `<p class="mss-line"><b>이런 적 있지 않나요?</b> ${esc(T.scene)}</p>` : ''}
       <details class="ms-fold"><summary>그림 읽는 법</summary><ul class="mss-legend">${L.map(x => `<li><b>${esc(x.k)}</b> ${esc(x.t)}</li>`).join('')}</ul></details></section>`;
   }
   let mssIO = null, mssSeen = '';

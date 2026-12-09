@@ -10,7 +10,7 @@
 (function (root) {
   'use strict';
   var R = root.ReportV2 = root.ReportV2 || {};
-  var VERSION = 'scene-blocks-20261210-flat', V = '?v=20261210-flat', MST_V = '?v=20261210-mst2';
+  var VERSION = 'scene-blocks-20261210-flow', V = '?v=20261210-flow', MST_V = '?v=20261210-mst2';
   // 2026-12-10 사용자: 상세풀이의 사주 물상 풍경은 오히려 어렵다 → 상세풀이에서는 빼고 사주의 집만(만세력 원국 탭의 물상 풍경은 그대로)
   var KIND = { 'scene:house': 'house', 'scene:mst': 'mst' }, FLAG = { house: 'houseScene', mst: 'readingMulsang' };
   var on = { mulsang: false, house: false, mst: false };

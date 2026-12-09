@@ -39,7 +39,7 @@ for (let i = 0; i < 3000; i++) {
   ok(count(svg, /stroke-dasharray="5 5"/g) === P.filter(p => p.absent).length + (P[0].absent ? 1 : 0), `없는 부분은 점선 ${id}`);
   const svgP = SC.svg(spec, { uid: 'p' + i, plain: true }); ok(!/(비겁|식상|재성|관성|인성|용신|희신|기신|구신)/.test(svgP.replace(/<title>[\s\S]*?<\/title>/, '').replace(/aria-label="[^"]*"/, '')), `고객 그림에 명리 용어 없음 ${id}`);
   const tg = [...svg.matchAll(/<g class="hss-tag" data-part="\d"><rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)"/g)].map(m => m.slice(1).map(Number));
-  ok(tg.every((r, x) => r[0] >= 0 && r[0] + r[2] <= 560 && tg.every((q, y) => y <= x || Math.abs(r[1] - q[1]) >= 40 || r[0] >= q[0] + q[2] || q[0] >= r[0] + r[2])), `이름표 겹침 없음 ${id}`);
+  ok(tg.every((r, x) => r[0] >= 0 && r[0] + r[2] <= 640 && tg.every((q, y) => y <= x || Math.abs(r[1] - q[1]) >= 58 || r[0] >= q[0] + q[2] || q[0] >= r[0] + r[2])), `이름표 겹침 없음 ${id}`);
   const T = SC.text(spec); ok(T && T.headline && !/undefined|NaN/.test(T.headline + T.sub + T.scene), `문안 ${id}`);
   const L = SC.legend(spec); ok(L.length >= 6 && L.every(x => x.k && x.t && !/undefined/.test(x.t)), `읽는 법 ${id}`);
   sc.ix.forEach(o => seen.ix.add(o.k)); sc.pats.forEach(p => seen.pat.add(p)); P.forEach((p, k) => seen.f[k].add(p.f));
@@ -53,7 +53,7 @@ ok(!/animation|keyframes/.test(SC.CSS), '움직임 CSS 없음');
 ok(SC.svg(null) === '' && SC.text(null) === null, '잘못된 명세는 빈 결과');
 // ── 화면·스위치 연결 ──
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-ok(/<script src="saju-house.js"><\/script>\s*<script src="saju-house-scene.js\?v=20261210-flat"><\/script>/.test(html), 'index.html 모듈 로드');
+ok(/<script src="saju-house.js"><\/script>\s*<script src="saju-house-scene.js\?v=20261210-flow"><\/script>/.test(html), 'index.html 모듈 로드');
 ok(/\$\{sceneCard\(ch\)\}\s*\$\{houseSceneCard\(ch\)\}/.test(html), '원국 탭: 물상 풍경 아래 집 카드');
 ok(/hssOn = \(\) => [^\n]*houseScene === true/.test(html), '스위치가 켜졌을 때만');
 ok(/'houseScene', 'mulsangArt', 'sajuHouse', 'mulsangScene'\]/.test(html), '운영 스위치 받기');

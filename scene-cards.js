@@ -6,7 +6,7 @@
  */
 (function (G) {
   'use strict';
-  var VERSION = 'scene-cards-20261203-1';
+  var VERSION = 'scene-cards-20261210-flow';
   var DEPS = { mulsang: ['/mulsang.js', '/mulsang-scene.js'], house: ['/ten-god-roles.js', '/saju-house.js', '/saju-house-scene.js'] };
   var GLOB = { '/mulsang.js': 'MantraMulsang', '/mulsang-scene.js': 'MantraMulsangScene', '/ten-god-roles.js': 'MantraTenGodRoles', '/saju-house.js': 'MantraSajuHouse', '/saju-house-scene.js': 'MantraSajuHouseScene' };
   var ESC = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -25,6 +25,7 @@
     '.msc .msc-fig{margin:6px -4px 4px;border-radius:12px;overflow:hidden}.msc .msc-fig svg{display:block;width:100%;height:auto}' +
     '.msc .msc-keys{list-style:none;margin:8px 0 6px;padding:0;display:flex;flex-wrap:wrap;gap:6px}.msc .msc-keys li{font-size:.82rem;line-height:1.4;padding:4px 10px;border-radius:999px;background:#F6F0E2;color:#4A4238;border:1px solid rgba(60,50,30,.12)}' +
     '.msc .msc-head{margin:8px 0 4px;font-size:.98rem;font-weight:800;line-height:1.5;color:#2C2620}.msc .msc-line{margin:4px 0;font-size:.92rem;line-height:1.65;color:#3E372F}' +
+    '.msc .msc-flow{list-style:none;margin:8px 0 0;padding:0;font-size:.92rem;line-height:1.6}.msc .msc-flow li{position:relative;padding-left:14px;margin:3px 0}.msc .msc-flow li:before{content:"";position:absolute;left:0;top:.6em;width:7px;height:7px;border-radius:50%;background:#6A5F50}.msc .msc-f-cut:before{background:#C0392B!important}.msc .msc-f-leak:before{background:#C77A1E!important}.msc .msc-f-good:before{background:#2E7D4F!important}' +
     '.msc .msc-ask{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:#F8F2E4;font-size:.9rem;line-height:1.6;color:#3E372F}.msc .msc-ask b{color:#8A5A14}' +
     '.msc-two{display:grid;gap:12px}@media (min-width:900px){.msc-two{grid-template-columns:1fr 1fr}.msc-two .msc{margin:0}}';
   function injectCss(doc) {
@@ -57,6 +58,7 @@
         return '<section class="msc msc-house sg-skip"><h4>' + esc(title) + '</h4><p class="msc-note">' + esc(note) + '</p><div class="msc-fig">' + svg + '</div>' +
           (T.keys && T.keys.length ? '<ul class="msc-keys" aria-label="한눈에 읽기">' + T.keys.map(function (k) { return '<li>' + esc(k) + '</li>'; }).join('') + '</ul>' : '') +
           '<p class="msc-head">' + esc(T.headline) + '</p>' + (T.sub ? '<p class="msc-line">' + esc(T.sub) + '</p>' : '') +
+          (T.flow && T.flow.length ? '<ul class="msc-flow">' + T.flow.map(function (f) { return '<li class="msc-f-' + esc(f.t) + '">' + esc(f.s) + '</li>'; }).join('') + '</ul>' : '') +
           (T.scene ? '<p class="msc-ask"><b>이런 적 있지 않나요?</b> ' + esc(T.scene) + '</p>' : '') + '</section>';
       }
     } catch (e) { }
