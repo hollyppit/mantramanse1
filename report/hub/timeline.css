@@ -567,6 +567,8 @@ html.theme-mist #hub .tq-t-go{ box-shadow: none; }
 #hub .tq-t-pr.is-sm .tq-t-price{ font-size: inherit; font-weight: 600; color: inherit; }
 html.theme-mist #hub .tq-t-pr.is-sm, html.theme-mist #hub .tq-t-pr.is-sm .tq-t-price{ color: #6B6660; }
 @media (max-width: 960px){ #hub .tq-t-pr.is-sm{ font-size: .84rem; } #hub .tq-t-pr.is-sm .tq-t-price{ font-size: inherit; } }
+/* 2026-12-10 주제별 버튼 문구(9~10자)가 길어져 375px에서 가격 줄과 한 줄에 안 들어감 → 960px 이하(모바일·태블릿 2열 카드 320px)는 가격 줄 위·버튼 카드 폭 전체 */
+@media (max-width: 960px){ #hub .tq-t-f{ flex-direction: column; align-items: stretch; gap: 8px; } #hub .tq-t-f > :first-child{ align-self: flex-start; } #hub .tq-t-go{ width: 100%; } }
 @media (max-width: 360px){ #hub .tq-t{ grid-template-columns: 56px minmax(0, 1fr); column-gap: 10px; padding: 12px; } #hub .tq-t-img{ width: 56px; height: 56px; } #hub .tq-t-go{ flex: 1 1 auto; } }
 
 /* ═══ 2026-12-08 운 칸 → 만세력 '운세 흐름' 대운 카드식 글자 타일(무료 화면, NOG) ═══
