@@ -13,7 +13,7 @@
   var SPEC = {
     w1: { topic: 'life', q: '내 인생의 전성기는 언제일까요?', good: '힘이 크게 실리는 10년', big: '전성기 1순위', targets: ['timeline_self_peak', 'timeline_self_20', 'timeline_self_24'], hide: '정확한 나이와 해 · 그때 무엇이 열리는지' },
     w2: { topic: 'wealth', q: '큰돈이 들어오는 시기는 언제일까요?', good: '돈이 크게 모이는 10년', big: '큰돈 시기 1순위', targets: ['timeline_wealth_06', 'timeline_wealth_10', 'timeline_wealth_14'], hide: '정확한 해 · 돈이 들어오는 길' },
-    w7: { topic: 'career', q: '일에서 크게 올라서는 때는 언제일까요?', good: '일이 크게 풀리는 10년', big: '일이 올라서는 시기 1순위', targets: ['timeline_career_08', 'timeline_career_12', 'timeline_career_14'], hide: '정확한 해 · 무엇으로 바뀌는지' },
+    w7: { topic: 'career', q: '내 인생의 성공 시기는 언제?', good: '일이 크게 풀리는 10년', big: '성공 시기 1순위', targets: ['timeline_career_08', 'timeline_career_12', 'timeline_career_14'], hide: '정확한 해 · 무엇으로 바뀌는지' },
     w3: { topic: 'love', q: '인연이 가장 강하게 들어오는 때는 언제일까요?', good: '인연의 힘이 센 10년', big: '인연 시기 1순위', targets: ['timeline_love_08', 'timeline_love_14'], hide: '정확한 해 · 어떤 사람인지' }
   };
   var idOf = function (c) { return c && (c.editorialContractId || c.id); };
