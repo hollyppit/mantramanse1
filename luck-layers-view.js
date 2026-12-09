@@ -100,7 +100,7 @@
         if (rg.length) bits.push('타고난 ' + rg.map(function (x) { return EL_PL[x]; }).join('·') + ' 기운이 기댈 곳을 얻어 힘이 붙어요.');
         var hits = (l.relHits || []).filter(function (h) { return h.id === l.level; });
         if (hits.length && hits[0].f < 1) { var ks = []; hits[0].why.forEach(function (w) { REL_KIND_P.some(function (q) { if (q[0].test(w)) { if (ks.indexOf(q[1]) < 0) ks.push(q[1]); return true; } return false; }); });
-          bits.push('타고난 사주 글자와 ' + (ks.length ? ks.join('·') + '가 있어' : '어긋나는 곳이 있어') + ', 이 운의 힘이 ' + Math.max(1, Math.round((1 - hits[0].f) * 100)) + '%쯤 덜 들어와요.'); }
+          bits.push('타고난 사주 글자와 ' + (ks.length ? ks.join('·') + '가 있어' : '어긋나는 곳이 있어') + ', 이 운의 힘이 ' + (1 - hits[0].f >= 0.5 ? '크게' : 1 - hits[0].f >= 0.25 ? '꽤' : '조금') + ' 덜 들어와요.'); }
         if (!bits.length) bits.push('타고난 사주와 크게 엇갈리는 곳 없이 그대로 더해져요.');
         return '<li><b>' + E(LV_P[l.level] || l.levelK) + '</b> ' + E(bits.join(' ')) + '</li>';
       }).join('');
@@ -218,7 +218,7 @@
         var yg = oc.yong;
         try { out.olv = olVisual(oc, E, opt.secret, opt.reader); } catch (e2) { out.olv = ''; }
         out.ol = (opt.noFigure ? '' : out.olv || '') + '<ol class="lv-ol">' + ex.map(function (l) { return '<li class="lv-' + l.tone + '"><b>' + E(opt.reader && l.titlePlain ? l.titlePlain : l.title) + '</b> ' + E(opt.reader && l.plain ? l.plain : l.text) + '</li>'; }).join('') + '</ol>' +
-          (yg && yg.el != null && opt.reader ? '<p class="lv-sm">나에게 꼭 필요한 ' + E(EL_PL[yg.el]) + ' 기운: 타고난 ' + Math.round(yg.natal) + '% → 지금 ' + Math.round(yg.now) + '%</p>' : yg && yg.el != null ? '<p class="lv-sm">필요한 기운(용신) ' + E(EL_S[yg.el] + '(' + EL_HJ[yg.el] + ')') + ': 원국 ' + Math.round(yg.natal) + '% → 운을 겹친 뒤 ' + Math.round(yg.now) + '%</p>' : '');
+          (yg && yg.el != null && opt.reader ? '<p class="lv-sm">나에게 꼭 필요한 ' + E(EL_PL[yg.el]) + ' 기운: ' + (yg.now - yg.natal > 0.4 ? '이 시기에 채워져요' : yg.now - yg.natal < -0.4 ? '이 시기에 오히려 줄어요' : '타고난 만큼 거의 그대로예요') + '</p>' : yg && yg.el != null ? '<p class="lv-sm">필요한 기운(용신) ' + E(EL_S[yg.el] + '(' + EL_HJ[yg.el] + ')') + ': 원국 ' + Math.round(yg.natal) + '% → 운을 겹친 뒤 ' + Math.round(yg.now) + '%</p>' : '');
       } catch (e) { out.ol = ''; }
     }
     if (F.tenGodRoles && TG) {

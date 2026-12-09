@@ -25,7 +25,7 @@
     var text;
     if (s === 'good' && amount === 'absent') text = '이 사주에 필요한 ' + EL_K[el] + ' 기운이 원국에는 거의 없는데, 시대가 그 기운을 바깥에서 보태 주는 흐름이에요.';
     else if (s === 'good') text = '시대의 ' + EL_K[el] + ' 기운은 이 사주에 ' + role + '이라, 큰 흐름이 내게 필요한 쪽으로 부는 편이에요.';
-    else if (s === 'bad' && amount === 'heavy') text = '원국에 이미 많은 ' + EL_K[el] + ' 기운(' + Math.round(pct) + '%)이 시대 흐름으로 더 커지는 쪽이라, 넘치는 부분을 덜어 내는 생활이 중요해요.';
+    else if (s === 'bad' && amount === 'heavy') text = '원국에 이미 많은 ' + EL_K[el] + ' 기운이 시대 흐름으로 더 커지는 쪽이라, 넘치는 부분을 덜어 내는 생활이 중요해요.';
     else if (s === 'bad') text = '시대의 ' + EL_K[el] + ' 기운은 이 사주에 ' + role + '이라, 남들에게 순풍인 흐름이 내게는 부담으로 느껴질 수 있어요.';
     else text = '시대의 ' + EL_K[el] + ' 기운은 이 사주에 크게 돕지도 막지도 않는 쪽(' + (role || '중립') + ')이라, 시대보다 개인 대운의 영향이 더 크게 느껴지기 쉬워요.';
     return { el: el, elK: EL_K[el], role: role || '중립', side: s, group: g, groupK: GK[GN.indexOf(g)], groupPlain: GPLAIN[g], natalPct: Math.round(pct * 10) / 10, amount: amount, text: text };

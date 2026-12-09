@@ -27,6 +27,6 @@ for (const s of ['내 돈 그릇 확인하기', '나에게 맞는 일 보기', '
 assert.ok(!js.includes("'첫 장 무료로 읽기'") && !js.includes("'점수 무료로 보기'"), '공통 문구 제거');
 assert.ok(css.includes('#hub .tq-t-pr.is-sm{') && css.includes('html.theme-mist #hub .tq-t-pr.is-sm'), '작은 가격 두 테마');
 // 4) 캐시 꼬리표: 허브와 /report/(story.js) 둘 다
-assert.match(idx, /hub-timeline\.js\?v=20261210-tqm5/); assert.match(idx, /timeline\.css\?v=20261210-tqm5/); assert.match(idx, /theme-mist\.css\?v=20261208-topics/);
-assert.match(R('report/story/story.js'), /HV = '\?v=20261210-tqm5'/); assert.match(R('report/index.html'), /story\/story\.js\?v=20261210-tqm5/);
+assert.match(idx, /hub-timeline\.js\?v=20261210-pct/); assert.match(idx, /timeline\.css\?v=20261210-pct/); assert.match(idx, /theme-mist\.css\?v=20261208-topics/);
+assert.match(R('report/story/story.js'), /HV = '\?v=20261210-pct'/); assert.match(R('report/index.html'), /story\/story\.js\?v=20261210-pct/);
 console.log('timeline-topics-price-sim ok: 상세풀이 목록·가격·묶음·배치·바로가기·두 테마·꼬리표');

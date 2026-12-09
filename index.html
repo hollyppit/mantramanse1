@@ -1215,13 +1215,13 @@ table.dt td.gz, table.dt td.num { white-space: nowrap; }
 <body>
 <div id="app"></div>
 <script src="feature-flags.js"></script>
-<script src="compat-pair.js"></script>
+<script src="compat-pair.js?v=20261210-pct"></script>
 <script src="world-places.js"></script>
 <script src="engine.js"></script>
 <script src="samjae-copy.js"></script>
 <script src="tojeong-month-overlay.js"></script>
 <script src="compat-day.js"></script>
-<script src="unseong-cycle.js"></script>
+<script src="unseong-cycle.js?v=20261210-pct"></script>
 <script src="luck-interpret.js"></script>
 <script src="luck-cycle.js"></script>
 <script src="luck-overlay.js"></script>
@@ -1246,39 +1246,39 @@ table.dt td.gz, table.dt td.num { white-space: nowrap; }
 <script src="mansions-day-data.js"></script>
 <script src="mansions-day.js"></script>
 <script src="macro-era.js"></script>
-<script src="macro-era-bridge.js"></script>
+<script src="macro-era-bridge.js?v=20261210-pct"></script>
 <script src="wonhoe.js"></script>
-<script src="woon-gi.js"></script>
-<script src="health-body.js"></script>
+<script src="woon-gi.js?v=20261210-pct"></script>
+<script src="health-body.js?v=20261210-pct"></script>
 <script src="accident-hint.js"></script>
-<script src="byeongyak.js"></script>
-<script src="jonggyeok.js"></script>
+<script src="byeongyak.js?v=20261210-pct"></script>
+<script src="jonggyeok.js?v=20261210-pct"></script>
 <script src="gyeokguk.js"></script>
 <script src="gyeok-structure.js?v=20261206-nat"></script>
-<script src="natal-overview.js"></script>
+<script src="natal-overview.js?v=20261210-pct"></script>
 <script src="mulsang.js"></script>
 <script src="mulsang-scene.js"></script>
 <script src="saju-house.js"></script>
 <script src="saju-house-scene.js"></script>
 <script src="aptitude-data.js"></script>
 <script src="aptitude.js"></script>
-<script src="aptitude-view.js"></script>
-<script src="weapon-data.js?v=20261129-jt"></script>
+<script src="aptitude-view.js?v=20261210-pct"></script>
+<script src="weapon-data.js?v=20261210-pct"></script>
 <script src="weapon.js?v=20261129-jt"></script>
 <script src="job-weapon.js?v=20261206-gk3"></script>
-<script src="weapon-view.js?v=20261129-jt"></script>
+<script src="weapon-view.js?v=20261210-pct"></script>
 <script src="report/v2/saju-data.js?v=20261128-pk"></script><script src="report/v2/reading-peak.js?v=20261209-fb"></script><!-- 2026-11-28 전성기 순위: 유료 전성기 장과 같은 계산 -->
-<script src="psych-data.js?v=20261125-p6"></script>
+<script src="psych-data.js?v=20261210-pct"></script>
 <script src="psych.js?v=20261125-p6"></script>
-<script src="psych-view.js?v=20261125-p6"></script>
+<script src="psych-view.js?v=20261210-pct"></script>
 <script src="amhap.js"></script>
-<script src="ten-god-roles.js"></script>
+<script src="ten-god-roles.js?v=20261210-pct"></script>
 <script src="luck-env.js"></script>
 <script src="ten-god-luck.js"></script>
 <script src="luck-grade.js?v=20261125-strict"></script>
 <script src="luck-care.js?v=20261206-nat"></script>
-<script src="luck-element-theme.js"></script>
-<script src="compat-group.js"></script>
+<script src="luck-element-theme.js?v=20261210-pct"></script>
+<script src="compat-group.js?v=20261210-pct"></script>
 <script src="compat-flow.js"></script>
 <script src="compat-natal.js"></script>
 <script src="luck-alerts.js"></script>
@@ -5349,6 +5349,9 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
   const term = (t, label) => GL[t] ? `<button type="button" class="term" data-term="${esc(t)}">${esc(label ?? t)}</button>` : esc(label ?? t);
   const patTerm = n => GL[n] ? n : (/결핍/.test(n) ? '오행 결핍' : n);
   const elLabel = e => `${M.EL[e]} ${M.EL_K[e]}`;
+  // 풀이 문장 속 비율은 숫자 대신 말로(2026-12-10 사용자 요청, 평균 20% 기준). 그래프·판정표 숫자는 그대로.
+  const amtW = v => v < 0.5 ? '없음' : v < 10 ? '적음' : v < 30 ? '보통' : '많음';
+  const amtS = v => ({ 없음: '없어요', 적음: '적은 편이에요', 보통: '보통이에요', 많음: '많은 편이에요' })[amtW(v)];
   const yinyang = s => M.yang(s) ? '양' : '음';
   const signed = v => (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(Math.round(v));
   const pill = b => `<span class="pill b-${b}">${b}</span>`;
@@ -5408,7 +5411,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     const g = gyOf(Y); if (!g) return '';
     if (g.near) return `<div class="sj-banner"><div><b>${term('교운기')} 전후</b> <span class="muted small">${M.gzName(g.prev)} → ${M.gzName(g.next)} 대운</span></div><div class="small muted">대운이 바뀌기 1년 ${g.before ? '전' : '뒤'}라 두 대운의 기운이 섞이기 쉬운 때입니다. 큰 결정은 두 흐름을 함께 보고 서두르지 않는 편이 좋아요.</div></div>`;
     const se = M.seunRange(S.ch, Y, Y)[0];
-    return `<div class="sj-banner"><div><b>${term('교운기')}</b> <span class="muted small">${fmtKST(g.at)}부터 ${M.gzName(g.prev)} → ${M.gzName(g.next)} 대운</span></div><div class="small muted">이 해의 흐름 점수 ${se ? signed(se.combined) : ''}는 그해 중반의 ${M.gzName(g.used)} 대운을 기준으로 계산했어요. ${M.gzName(g.other)} 대운을 기준으로 보면 ${signed(g.otherFit)}(${esc(g.otherCondition)})입니다. 새 대운이 이 해의 약 ${g.newShare}%를 차지해요. 두 대운의 기운이 섞이는 해라, 큰 결정은 두 흐름을 함께 보고 서두르지 않는 편이 좋아요.</div></div>`;
+    return `<div class="sj-banner"><div><b>${term('교운기')}</b> <span class="muted small">${fmtKST(g.at)}부터 ${M.gzName(g.prev)} → ${M.gzName(g.next)} 대운</span></div><div class="small muted">이 해의 흐름 점수 ${se ? signed(se.combined) : ''}는 그해 중반의 ${M.gzName(g.used)} 대운을 기준으로 계산했어요. ${M.gzName(g.other)} 대운을 기준으로 보면 ${signed(g.otherFit)}(${esc(g.otherCondition)})입니다. 새 대운이 이 해의 ${g.newShare >= 65 ? '대부분을' : g.newShare >= 35 ? '절반쯤을' : '일부를'} 차지해요. 두 대운의 기운이 섞이는 해라, 큰 결정은 두 흐름을 함께 보고 서두르지 않는 편이 좋아요.</div></div>`;
   };
   const samjaeTag = sj => sj.active ? `<span class="term chip sj-chip sj-s" data-term="${sj.stage}">${sj.stage}</span>` : '';
   // 삼재 3년의 단계별 생활 조심 포인트(2026-11-24). 겁주는 말 대신 "이런 장면에서 한 번 더 확인"으로 쓴다. 점수·판정에는 쓰지 않는다
@@ -5690,7 +5693,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       <div><div class="eyebrow">${S.inp.name ? esc(S.inp.name) + ' · ' : ''}${S.inp.gender === 'M' ? '남' : '여'} · ${ch.solar.y}년생</div>
       <h2>${term(stemKey(d), `${M.STEM[d]}${M.EL[e]} 일간`)} · ${ch.strength.zone} 사주</h2></div>
       <div class="four">${cols.map(k => { const p = ch.pillars[k]; return `<div class="p4${k === 'day' ? ' me' : ''}"><span class="pl">${M.POS_K[k]}주</span><span class="pg">${p ? `<span class="eltxt ${ECLS[M.stemEl(p.s)]}">${M.STEM[p.s]}</span><span class="eltxt ${ECLS[M.BR_EL[p.b]]}">${M.BR[p.b]}</span>` : '<span class="muted">—</span>'}</span><span class="pk">${p ? gzBtn(p, k, M.gzNameK(p)) : '시간 미상'}</span></div>`; }).join('')}</div>
-      <div class="pills"><span class="hp">${term('일간')} ${term(stemKey(d), M.STEM_K[d] + M.EL_K[e])}</span><span class="hp">${term('신강신약', '강약')} ${ch.strength.zone} ${ch.strength.help.toFixed(0)}%</span><span class="hp">${term('용신')} ${elLabel(yongEl)} · ${M.SCHOOLS[y.school].split(' ')[0]}</span><span class="hp">${term('대운수')} ${ch.daeun.num} · ${ch.daeun.forward ? '순행' : '역행'}</span></div>
+      <div class="pills"><span class="hp">${term('일간')} ${term(stemKey(d), M.STEM_K[d] + M.EL_K[e])}</span><span class="hp">${term('신강신약', '강약')} ${ch.strength.zone}</span><span class="hp">${term('용신')} ${elLabel(yongEl)} · ${M.SCHOOLS[y.school].split(' ')[0]}</span><span class="hp">${term('대운수')} ${ch.daeun.num} · ${ch.daeun.forward ? '순행' : '역행'}</span></div>
     </section>`;
   }
   function adjustmentNotice(ch) { const a=ch.weights.adjustments,n=a.combinations.filter(r=>r.applied).length;return (a.options.combinationMode==='off'?'합에 따른 오행 변화는 끄고, ':n?'조건을 충족한 합 '+n+'건을 오행 비중에 일부 반영하고, ':'합은 확인했지만 반영 조건을 충족하지 않아 원래 오행을 유지하고, ')+(a.options.climatePalaceMode==='auto'?'태어난 계절과 글자의 자리에 따른 보정을 적용했어요.':'조후·궁성 보정은 껐어요.'); }
@@ -5719,9 +5722,9 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     const yongEl = +Object.keys(y.roles).find(k => y.roles[k] === '용신'), heeEl = +Object.keys(y.roles).find(k => y.roles[k] === '희신');
     const [metaphor, trait] = STEM_SIMPLE[d];
     const z = st.zone, pct = Math.round(st.help);
-    const power = /약/.test(z) ? `내 힘이 ${z === '태약' ? '많이 ' : ''}약한 편이에요(${pct}%). 혼자 밀어붙이기보다 도움을 받고 힘을 비축할 때 잘 풀려요.`
-      : /강/.test(z) ? `내 힘이 ${z === '태강' ? '매우 ' : ''}센 편이에요(${pct}%). 추진력은 좋지만 고집이 세질 수 있어서, 힘을 쓸 곳(일·표현·재물)을 만들어 주면 좋아요.`
-      : `내 힘이 균형 잡힌 편이에요(${pct}%). 상황에 맞게 힘을 조절하는 능력이 좋아요.`;
+    const power = /약/.test(z) ? `내 힘이 ${z === '태약' ? '많이 ' : ''}약한 편이에요. 혼자 밀어붙이기보다 도움을 받고 힘을 비축할 때 잘 풀려요.`
+      : /강/.test(z) ? `내 힘이 ${z === '태강' ? '매우 ' : ''}센 편이에요. 추진력은 좋지만 고집이 세질 수 있어서, 힘을 쓸 곳(일·표현·재물)을 만들어 주면 좋아요.`
+      : `내 힘이 균형 잡힌 편이에요. 상황에 맞게 힘을 조절하는 능력이 좋아요.`;
     return `<section class="card easy">
       <div class="card-h"><h2>한눈에 보는 나</h2><span class="note">어려운 용어 없이 먼저 요약해 드려요</span></div>
       <div class="easy-list">
@@ -6355,7 +6358,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     const tmp = document.createElement('div'); tmp.innerHTML = whoLine();
     el.innerHTML = `<div class="xc-top"><b>만트라 만세력</b><span>${esc(tmp.textContent)}</span></div>
       <div class="xc-title">${esc(S.inp.name || '나')}의 사주</div>
-      <div class="xc-sub">${M.STEM[d]}${M.EL[e]} 일간 · ${ch.strength.zone} 사주 (${ch.strength.help.toFixed(0)}%)${yongEl != null ? ` · 용신 ${elLabel(yongEl)}` : ''}</div>
+      <div class="xc-sub">${M.STEM[d]}${M.EL[e]} 일간 · ${ch.strength.zone} 사주${yongEl != null ? ` · 용신 ${elLabel(yongEl)}` : ''}</div>
       <div class="xc-four">${cols.map(pill).join('')}</div>
       <div class="xc-sec">오행 분포</div><div class="xc-bars">${bars}</div>
       <div class="xc-sec">주요 신살</div><div class="xc-chips">${picked.length ? picked.map(x => `<span class="${x.good ? 'g' : 'b'}">${x.name}</span>`).join('') : '<span>뚜렷한 신살 없음</span>'}</div>
@@ -6597,7 +6600,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
         <div class="cp-pills"><span class="pill ${r.score >= 62 ? 'good' : r.score < 38 ? 'bad' : ''}">${r.label}</span><span class="pill">${r.tenGodGroup} 기운</span></div>
         <div class="list">${rows.map(([l, v]) => `<div class="cp-line"><span>${l}</span><b class="${v > 0.4 ? 'pos' : v < -0.4 ? 'neg' : ''}">${cpPts(v)}</b></div>`).join('')}</div>
         <p class="cp-sum">${esc(r.reasons.join('. ') + '.')}</p>
-        <p class="small muted">${st.zone} 사주(돕는 힘 ${st.help.toFixed(0)}%)를 기준으로 계산했습니다. 절대적으로 "${M.EL_K[sel.i]} 기운의 사람이 최고의 배우자"라는 뜻이 아니라, 지금 원국에서 ${M.EL_K[sel.i]} 기운이 들어올 때 나타나는 상대적 효과입니다.</p>
+        <p class="small muted">${st.zone} 사주를 기준으로 계산했습니다. 절대적으로 "${M.EL_K[sel.i]} 기운의 사람이 최고의 배우자"라는 뜻이 아니라, 지금 원국에서 ${M.EL_K[sel.i]} 기운이 들어올 때 나타나는 상대적 효과입니다.</p>
         <button class="btn x" data-act="close">닫기</button>`;
     }
     const x = M.compatAttraction(ch, S.cpPartner || 'opposite').find(q => q.i === sel.i), at = x.attract;
@@ -6636,9 +6639,9 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     const stRow = s => `<div class="wc-st"><b>${esc(s.name)}</b><span class="wc-chip ${WC_ST[s.state]}">${s.label}</span><span class="small muted">${esc(s.plain || s.desc)}</span>${s.evidence.length || s.miss.length || s.notes.length ? `<ul class="small wc-ev">${s.evidence.map(t => `<li>${esc(t)}</li>`).join('')}${s.miss.map(t => `<li class="neg">부족: ${esc(t)}</li>`).join('')}${s.notes.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}</div>`;
     const yong = r.yong.map(y => y.el ? `<li><b>${y.name}</b> ${esc(y.el)}(${esc(y.group)}) — ${esc(y.role)}</li>` : `<li><b>${y.name}</b> 해당 없음</li>`).join('');
     return `<details class="wc-why"><summary>왜 이런 결과가 나왔나요?</summary>
-      <div class="small"><h4>일간의 힘과 용신</h4><p>${esc(r.zone.label)} 원국(나를 돕는 힘 ${r.zone.help}%)</p><ul class="pos-ul">${yong}</ul>${r.notes.map(n => `<p class="muted">${esc(n.text)}</p>`).join('')}
+      <div class="small"><h4>일간의 힘과 용신</h4><p>${esc(r.zone.label)} 원국</p><ul class="pos-ul">${yong}</ul>${r.notes.map(n => `<p class="muted">${esc(n.text)}</p>`).join('')}
       <h4>십성별 쓸 만한 힘 <span class="muted">투출=천간에 드러남 · 통근=지지 지장간에 뿌리</span></h4><div>${r.power.map(p => `<span class="chip">${p.tg} ${p.label}${p.touched ? ' · 투출' : ''}${p.rooted ? ' · 통근' : ''}</span>`).join('')}</div>
-      <p class="muted">십성 묶음 비율: ${r.pct.map(g => `${g.group} ${g.pct}%`).join(' · ')}</p>
+      <p class="muted">십성 묶음: ${r.pct.map(g => `${g.group} ${amtW(g.pct)}`).join(' · ')}</p>
       <h4>구조 판정 11가지 <span class="muted">있다는 사실과 구조가 성립한다는 사실은 다릅니다</span></h4>${r.structures.map(stRow).join('')}
       <h4>수익 유형 후보와 근거</h4>${r.s1.rows.map(t => `<div class="wc-st"><b>${esc(t.name)}</b><span class="wc-chip ${t.qualified ? 'good' : ''}">${t.qualified ? '근거 충족' : t.gate ? '관문 통과·점수 부족' : '관문 미충족'}</span><span></span><ul class="small wc-ev">${t.evidence.map(x => `<li>${esc(x)}</li>`).join('') || '<li class="muted">뚜렷한 근거 없음</li>'}</ul></div>`).join('')}</div></details>`;
   }
@@ -6651,7 +6654,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       ${n.expand.length ? `<div class="wc-kv"><b>확장 전략 — 희신 중심</b>${n.expand.map(x => `<p><span class="chip">${esc(x.elName)} · ${esc(x.type)}</span> ${esc(x.text)}</p>${modes(x.modes)}`).join('')}</div>` : ''}
       ${n.caution.length ? `<div class="wc-kv"><b>주의할 전략 — 기신·구신</b>${n.caution.map(x => `<p><span class="chip">${esc(x.elName)} · ${esc(x.role)}</span> ${esc(x.text)}</p>`).join('')}<p class="small muted">특정 일이나 직업을 피하라는 뜻이 아니라, 일하는 방식에서 조심할 점이에요.</p></div>` : ''}
       <details class="wc-why"><summary>부족·과다 오행 참고 · 판단 근거</summary><div class="small">
-        <p>${n.ref.lack.length ? '적은 오행: ' + n.ref.lack.map(x => `${esc(x.elName)} ${x.pct}%(${esc(x.role || '한신')})`).join(' · ') : '10% 미만인 오행은 없어요.'}${n.ref.over.length ? ' / 많은 오행: ' + n.ref.over.map(x => `${esc(x.elName)} ${x.pct}%(${esc(x.role || '한신')})`).join(' · ') : ''}</p>
+        <p>${n.ref.lack.length ? '적은 오행: ' + n.ref.lack.map(x => `${esc(x.elName)}(${esc(x.role || '한신')})`).join(' · ') : '아주 적은 오행은 없어요.'}${n.ref.over.length ? ' / 많은 오행: ' + n.ref.over.map(x => `${esc(x.elName)}(${esc(x.role || '한신')})`).join(' · ') : ''}</p>
         <p class="muted">${esc(n.ref.note)}</p><ul class="pos-ul">${n.basis.map(t => `<li>${esc(t)}</li>`).join('')}</ul><p class="muted">${esc(n.note)}</p></div></details>`;
   }
   function esJobRows(j) {
@@ -6856,7 +6859,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
   function rootAdviceHTML(ch, s) {
     const n = s.natal, help = ch.strength.help, cur = s.currentRootSupport;
     const side = help < 42 ? 'weak' : help > 58 ? 'strong' : 'mid', env = cur >= 50 ? 'strong' : cur < 30 ? 'weak' : 'mid';
-    const sideTxt = { weak: `신약 쪽(돕는 힘 ${help.toFixed(0)}%)`, strong: `신강 쪽(돕는 힘 ${help.toFixed(0)}%)`, mid: `균형 잡힌 쪽(돕는 힘 ${help.toFixed(0)}%)` }[side];
+    const sideTxt = { weak: `신약 쪽`, strong: `신강 쪽`, mid: `균형 잡힌 쪽` }[side];
     const roles = ch.yong && ch.yong.roles, elOf = r => roles ? Object.keys(roles).find(e => roles[e] === r) : undefined;
     const ye = elOf('용신'), he = elOf('희신');
     const yTxt = ye != null ? `내 용신 오행은 <b>${elLabel(+ye)}</b>${he != null ? `, 희신은 <b>${elLabel(+he)}</b>` : ''}입니다. ${side === 'strong' ? '힘을 바깥으로 쓸 때 이 오행의 활동·환경을 가까이하면 좋습니다.' : '부족한 힘을 채울 때 이 오행의 활동·환경(색·방향·직업 분위기)을 참고하세요.'}` : '';
@@ -6965,7 +6968,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
   ];
   function renderOhaengEasy() {
     const ch = S.ch, pct = ch.weights.pct, order = [0, 1, 2, 3, 4].sort((a, b) => pct[b] - pct[a]);
-    const tag = e => `<b class="eltxt ${ECLS[e]}">${M.EL[e]}(${M.EL_K[e]}) ${Math.round(pct[e])}%</b>`;
+    const tag = e => `<b class="eltxt ${ECLS[e]}">${M.EL[e]}(${M.EL_K[e]})</b>`;
     const strong = order.filter(e => pct[e] >= 25).slice(0, 2), lack = order.filter(e => pct[e] < 8);
     return `<section class="card easy">
       <div class="card-h"><h2>오행으로 보는 나</h2><span class="note">내 사주에 어떤 기운이 많고 적은지 쉽게 요약해요</span></div>
@@ -6984,7 +6987,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     const ch = S.ch, roles = ch.yong.roles, pct = ch.weights.pct;
     const rows = ['용신', '희신', '한신', '구신', '기신'].map(role => {
       const e = +Object.keys(roles).find(k => roles[k] === role); if (isNaN(e)) return '';
-      return `<div class="easy-row"><b>${role} · ${YONG_PLAIN[role][0]}</b><p><b class="eltxt ${ECLS[e]}">${M.EL[e]}(${M.EL_K[e]})</b> — ${YONG_PLAIN[role][1]}. <span class="muted">내 사주에는 ${Math.round(pct[e])}%</span></p></div>`;
+      return `<div class="easy-row"><b>${role} · ${YONG_PLAIN[role][0]}</b><p><b class="eltxt ${ECLS[e]}">${M.EL[e]}(${M.EL_K[e]})</b> — ${YONG_PLAIN[role][1]}. <span class="muted">내 사주에는 ${amtS(pct[e])}</span></p></div>`;
     }).join('');
     return `<section class="card easy">
       <div class="card-h"><h2>나에게 필요한 기운 쉽게 보기</h2><span class="note">용신·희신·기신이 무슨 뜻인지부터 알려 드려요</span></div>
@@ -7095,7 +7098,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     const rels = s.relations.map(r => `${posK[r.pos]}지 ${[...new Set(r.why.map(w => w.split(' ')[0]))].join('·')} ×${r.factor.toFixed(2)}`);
     return `<section class="card">
       <div class="card-h"><h2>계절·월령으로 본 오행 세력</h2></div>
-      <p class="lead">${esc(s.command.why)} → 월령 오행은 <b class="eltxt ${ECLS[s.command.el]}">${elLabel(s.command.el)}</b>. 일간은 ${st.deukryeong ? '<b>득령</b>(월지 본기가 일간을 도움)' : '<b>실령</b>(월지 본기가 일간을 돕지 않음)'}, 강약 판정은 ${term(st.zone)}(돕는 힘 ${f1(st.help)}%)입니다.</p>
+      <p class="lead">${esc(s.command.why)} → 월령 오행은 <b class="eltxt ${ECLS[s.command.el]}">${elLabel(s.command.el)}</b>. 일간은 ${st.deukryeong ? '<b>득령</b>(월지 본기가 일간을 도움)' : '<b>실령</b>(월지 본기가 일간을 돕지 않음)'}, 강약 판정은 ${term(st.zone)}입니다.</p>
       <div class="tbl-wrap"><table class="dt num"><thead><tr><th>오행</th><th>왕상휴수사</th><th>① 출현량</th><th>② 계절 세력</th><th>③ 최종 세력</th><th>③−①</th><th>통근</th><th>투간</th><th>나에게</th></tr></thead><tbody>${rows}</tbody></table></div>
       <p class="note">① 출현량: 여덟 글자와 지장간 비율만 센 값(계수 없음). ② 계절 세력: 월지 2배(월령)와 왕상휴수사만 반영. ③ 최종 세력: 여기에 뿌리 없는 천간·충형파해·합화·궁성까지 반영한 값으로, 강약·용신 판정에 씁니다. '나에게'는 통합 용신 판정(억부·조후 등)의 역할이고, 세력이 크다고 좋은 것은 아닙니다.</p>
       ${s.rootless.length || rels.length ? `<p class="note">${s.rootless.length ? '뿌리 없는 천간: ' + s.rootless.map(r => posK[r.pos] + '간 ' + r.ch).join(', ') + ` (×${s.cfg.rootless})` : ''}${s.rootless.length && rels.length ? ' · ' : ''}${rels.length ? '충형파해: ' + rels.join(', ') : ''}</p>` : ''}
@@ -7306,7 +7309,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       <div class="card-h"><h2>${term('용신')} · 희신 · 기신</h2>${seg('school', [['auto', '자동']].concat(Object.entries(M.SCHOOLS).map(([k, l]) => [k, l.split(' ')[0]])), ch.schoolAuto ? 'auto' : ch.school)}</div>
       ${ch.schoolAuto ? `<p class="small muted" style="margin:-4px 0 10px">자동 — 통합 판단 결과입니다: <b>${esc(ch.unified ? ch.unified.headline : '')}</b></p>` : ''}
       ${!chosen.applicable ? `<div class="warn"><b>${M.SCHOOLS[ch.school]} 해당 없음</b><span>${esc(chosen.log[chosen.log.length - 1])}</span><span>아래 역할과 운세 그래프는 억부 기준으로 표시합니다.</span></div>` : ''}
-      <div class="roles">${order.map(r => { const e = elOf(r); return `<div class="role ${ECLS[e]}${r === '용신' ? ' main' : ''}"><span class="rn">${term(r)}</span><span class="rg">${M.EL[e]}</span><span class="rp">${M.EL_K[e]} · ${M.TG_GROUP[(e - dEl + 5) % 5]}</span><span class="rp num">원국 ${ch.weights.pct[e].toFixed(0)}%</span></div>`; }).join('')}</div>
+      <div class="roles">${order.map(r => { const e = elOf(r); return `<div class="role ${ECLS[e]}${r === '용신' ? ' main' : ''}"><span class="rn">${term(r)}</span><span class="rg">${M.EL[e]}</span><span class="rp">${M.EL_K[e]} · ${M.TG_GROUP[(e - dEl + 5) % 5]}</span><span class="rp">원국 ${amtW(ch.weights.pct[e])}</span></div>`; }).join('')}</div>
       <div><h3 style="margin-bottom:8px">판단 근거 · ${y.unified ? '통합 판단' : M.SCHOOLS[y.school]}</h3><ol class="log">${y.log.map(l => `<li>${esc(jgLog(l))}</li>`).join('')}</ol></div>
       <p class="note">흐름 점수는 이 용신 배치(조건부 역할 포함)로 운의 천간·지지를 평가하고, 합충·십성 균형도 함께 반영합니다. 학파를 직접 고르면 그 학파가 주 기준이 되고 나머지 기준은 조건으로만 반영됩니다.</p>
     </section>
@@ -8431,7 +8434,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     const mix = `<div class="era-mix">${[0, 1, 2, 3, 4].map(e => `<span class="${ECLS[e]}${e === cur.el ? ' era-on' : ''}"><i style="width:${Math.min(100, ch.weights.pct[e] * 2)}%"></i><b>${M.EL_K[e]}</b><em class="num">${ch.weights.pct[e].toFixed(0)}%</em><small class="${sideCls(rside(rl(e)))}">${esc(rl(e))}</small></span>`).join('')}</div><p class="small muted">굵은 테두리 = 지금 시대 오행</p>`;
     const me = `<div class="ib era-me"><div class="ib-k">나와 시대 흐름 <span class="muted">(시대 = 모두에게 같은 바깥 환경 · 대운·세운 = 내 운)</span></div>${mix}
         <ol class="ib-ul era-steps">
-          <li><b>시대 오행과 내 명식</b> — 시대의 ${esc(nr.elK)}${'은는는은는'[nr.el]} 이 사주에 ${roleChip(nr.role, nr.side)}, 십성으로는 ${esc(nr.groupK)}(${esc(nr.groupPlain)}) · 원국 안 ${nr.natalPct}%. ${esc(nr.text)}</li>
+          <li><b>시대 오행과 내 명식</b> — 시대의 ${esc(nr.elK)}${'은는는은는'[nr.el]} 이 사주에 ${roleChip(nr.role, nr.side)}, 십성으로는 ${esc(nr.groupK)}(${esc(nr.groupPlain)}) · 원국 안 ${amtW(nr.natalPct)}. ${esc(nr.text)}</li>
           ${wg ? `<li><b>올해 오운육기와 나</b> — 한 해 바탕: <span class="${sideCls(wg.un.tone)}">${esc(wg.un.text)}</span> 지금 구간(${esc(QI[wg.cur.guest].k)}): <span class="${sideCls(wg.cur.read.tone)}">${esc(wg.cur.read.text)}</span></li>` : ''}
           ${wh ? '<li><b>원회운세와 나</b> — 오행을 붙이지 않는 체계라 내 용신과 직접 견주지 않아요. 지금이 긴 순환의 어디쯤인지 아는 배경으로만 봐요.</li>' : ''}
           ${dv ? `<li><b>지금 대운(${esc(dv.gz)})과 시대</b> — <span class="${sideCls(dv.side)}">${esc(dv.text)}</span></li>` : ''}
@@ -11758,7 +11761,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       const hw = v => v > 0.05 ? '도움' : v < -0.05 ? '부담' : '보통';
       if (g.eokbu != null) rs.push(g.johu == null ? `강약(억부) 기준으로 ${hw(g.eokbu)}입니다. 기후는 크게 치우치지 않아 조후는 따로 보지 않았습니다.` : `강약(억부) 기준으로는 ${hw(g.eokbu)}, 온도·습도(조후) 기준으로는 ${hw(g.johu)}입니다.${g.conflict ? ' 두 기준이 엇갈려 한쪽을 앞세우지 않고, 각 기준이 급한 정도만큼 나눠 반영했습니다.' : ''}`);
       const why = rs.length ? `<br><span class="small muted">${rs.map(esc).join(' ')}</span>` : '';
-      return `<li>${sj(other)} <b>${esc(who)}</b>에게 채워 주는 정도 <b class="num">${g.score}점</b> — ${t ? `${esc(who)}에게 필요한 ${esc(t.role)} ${elTxt(t.e)} 기운을 ${other === '나' ? '내가' : esc(other) + (jong(other) ? '이' : '가')} ${Math.round(t.pct)}% 가지고 있습니다.` : `${esc(who)}에게 필요한 기운을 ${tp(other)} 거의 가지고 있지 않습니다.`} ${esc(other)}의 일간은 ${elTxt(g.dayEl)} 기운으로, ${esc(who)}에게는 <b>${g.dayRole}</b>(${({ '용신': '가장 필요한', '희신': '도움이 되는', '한신': '돕지도 해치지도 않는', '구신': '부담이 되는', '기신': '부담이 되기 쉬운' })[g.dayRole] || ''} 기운)입니다.${why}</li>`;
+      return `<li>${sj(other)} <b>${esc(who)}</b>에게 채워 주는 정도 <b class="num">${g.score}점</b> — ${t ? `${esc(who)}에게 필요한 ${esc(t.role)} ${elTxt(t.e)} 기운을 ${other === '나' ? '내가' : esc(other) + (jong(other) ? '이' : '가')} ${t.pct >= 30 ? '넉넉히' : t.pct >= 10 ? '어느 정도' : '조금'} 가지고 있습니다.` : `${esc(who)}에게 필요한 기운을 ${tp(other)} 거의 가지고 있지 않습니다.`} ${esc(other)}의 일간은 ${elTxt(g.dayEl)} 기운으로, ${esc(who)}에게는 <b>${g.dayRole}</b>(${({ '용신': '가장 필요한', '희신': '도움이 되는', '한신': '돕지도 해치지도 않는', '구신': '부담이 되는', '기신': '부담이 되기 쉬운' })[g.dayRole] || ''} 기운)입니다.${why}</li>`;
     };
     const tgLine = (who, other, tg) => `<li><b>${esc(other)}</b>의 일간은 <b>${esc(who)}</b>에게 <b>${tg}</b> — ${TG_KW[tg] || ''}</li>`;
     const goods = R.relations.filter(x => x.tone === 'good'), bads = R.relations.filter(x => x.tone === 'bad');

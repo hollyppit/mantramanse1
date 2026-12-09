@@ -38,7 +38,7 @@ Object.keys(byEl).forEach(e => assert.ok(byEl[e].size >= 5, '오행 ' + e + ' �
 ['use', 'mixed', 'careful', 'steady', 'neutral'].forEach(k => assert.ok(states[k] > 0, '상태 ' + k + ' 가 한 번도 안 나옴'));
 // 3) 화면 연결
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-assert.ok(/<script src="luck-element-theme\.js"><\/script>/.test(html), '스크립트');
+assert.ok(/<script src="luck-element-theme\.js(\?v=[^"]*)?"><\/script>/.test(html), '스크립트');
 assert.ok(/el: elOf\(d\), v: luckV\(d\)/.test(html) && /el: elOf\(m\), v: luckV\(m\)/.test(html), '대운·월운 막대에 오행');
 assert.ok(/samjaeLayer\(/.test(html) && /tjOverlay\(/.test(html), '삼재·토정 보조 지표 유지');
 // 3-2) 분야 지표 그래프(만세력): 같은 주요 오행·같은 색, 말만 그 지표에 맞게

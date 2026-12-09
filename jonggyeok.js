@@ -31,7 +31,7 @@
     res.side = side;
     if (side === 'mid') {
       res.status = 'none'; res.headline = '종격 조건에 해당하지 않습니다';
-      res.text = { summary: '일간의 힘(나를 돕는 힘 ' + res.help + '%)이 극단적으로 약하거나 강하지 않아 종격·전왕격은 검토하지 않습니다. 이 사주는 억부·조후 같은 보통의 기준으로 읽는 것이 맞습니다.', relation: [], why: '' };
+      res.text = { summary: '일간의 힘이 극단적으로 약하거나 강하지 않아 종격·전왕격은 검토하지 않습니다. 이 사주는 억부·조후 같은 보통의 기준으로 읽는 것이 맞습니다.', relation: [], why: '' };
       res.table = null; cache.set(ch, res); return res;
     }
     var C = [], follow, kind;
@@ -48,7 +48,7 @@
       follow = top.k;
       var block = g[4] >= CFG.inBlock || g[0] >= CFG.biBlock || rs >= CFG.rootBlock;
       var S = C.reduce(function (a, c) { return a + c[1]; }, 0);
-      res.blockWhy = block ? (g[4] >= CFG.inBlock ? '인성이 ' + Math.round(g[4]) + '%로 뚜렷해 일간을 생해 주므로 종하기 어렵습니다' : g[0] >= CFG.biBlock ? '비겁이 ' + Math.round(g[0]) + '%로 뚜렷해 일간이 홀로 서 있으므로 종하기 어렵습니다' : '일간의 통근 점수가 ' + rs + '로 뿌리가 있어 종하기 어렵습니다') : '';
+      res.blockWhy = block ? (g[4] >= CFG.inBlock ? '인성이 뚜렷해 일간을 생해 주므로 종하기 어렵습니다' : g[0] >= CFG.biBlock ? '비겁이 뚜렷해 일간이 홀로 서 있으므로 종하기 어렵습니다' : '일간의 통근 점수가 ' + rs + '로 뿌리가 있어 종하기 어렵습니다') : '';
       var allFull = C.every(function (c) { return c[1] >= 0.5; }) && S >= 5.5;   // 미충족 없이 대부분 충족
       res.status = block ? 'none' : allFull ? 'jin' : (S >= 4.5 && C[0][1] >= 0.5 && C[5][1] >= 0.5 ? 'ga' : 'none');
     } else {
@@ -60,7 +60,7 @@
       C.push(['한 세력(' + GN[dom] + ')으로 크게 쏠림', lv(domV, CFG.domFull, CFG.domPart), GN[dom] + ' ' + Math.round(domV) + '% (기준 ' + CFG.domFull + '% 이상 충족)']);
       follow = dom;
       var S2 = C.reduce(function (a, c) { return a + c[1]; }, 0), block2 = leak >= 26;
-      res.blockWhy = block2 ? '식상·재성·관성이 합 ' + Math.round(leak) + '%로 뚜렷해 일간의 힘을 빼 줄 수 있으므로 전왕으로 보기 어렵습니다' : '';
+      res.blockWhy = block2 ? '식상·재성·관성이 뚜렷해 일간의 힘을 빼 줄 수 있으므로 전왕으로 보기 어렵습니다' : '';
       res.status = block2 ? 'none' : C.every(function (c) { return c[1] >= 0.5; }) && S2 >= 4.5 ? 'jin' : (S2 >= 4 && C[0][1] >= 0.5 && C[3][1] >= 0.5 ? 'ga' : 'none');
     }
     kind = PLAN[follow][0];
@@ -81,7 +81,7 @@
         relation: rel, why: '종격은 일간이 홀로 서기 어려워 가장 센 세력을 따라가는 것이 순리라고 보는 관점입니다. 이때는 일간을 돕는 인성·비겁이 오히려 흐름을 깨는 기신이 됩니다.' };
     } else {
       res.table = null; res.headline = '종격 조건에 해당하지 않습니다';
-      res.text = { summary: '일간의 힘은 극단적이지만(' + res.help + '%) 종격·전왕격 조건을 충족하지 않습니다. ' + (res.blockWhy ? res.blockWhy + '.' : '조건 ' + n + '개 중 ' + met + '개만 충족해 종격으로 보기 어렵습니다.') + ' 이런 사주는 보통의 억부 기준으로 읽되, 힘이 극단적이므로 억부 결과는 참고로 보세요.', relation: [], why: '' };
+      res.text = { summary: '일간의 힘은 극단적이지만 종격·전왕격 조건을 충족하지 않습니다. ' + (res.blockWhy ? res.blockWhy + '.' : '조건 ' + n + '개 중 ' + met + '개만 충족해 종격으로 보기 어렵습니다.') + ' 이런 사주는 보통의 억부 기준으로 읽되, 힘이 극단적이므로 억부 결과는 참고로 보세요.', relation: [], why: '' };
     }
     cache.set(ch, res); return res;
   }

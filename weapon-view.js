@@ -112,7 +112,7 @@
     if (d.statusNote[A.status]) out.push(d.statusNote[A.status]);
     if (A.label && d.labelNote[A.label] && A.status !== 'none') out.push(d.labelNote[A.label]);
     if (A.status === 'undetermined' && A.hourCheck) out.push('시진 12개를 넣어 보면 첫 후보가 주특기로 남는 경우가 ' + (A.hourCheck.keepFirst == null ? 0 : A.hourCheck.keepFirst) + '/' + A.hourCheck.variants + '이에요.');
-    if (A.strongest && !A.strongest.isWeapon && A.weapons.length) out.push(d.strongestRel.replace('{top}', EL_K[A.strongest.el] + '(' + A.strongest.pct + '%)').replace('{why}', d.strongestWhy[A.strongest.why] || ''));
+    if (A.strongest && !A.strongest.isWeapon && A.weapons.length) out.push(d.strongestRel.replace('{top}', EL_K[A.strongest.el]).replace('{why}', d.strongestWhy[A.strongest.why] || ''));
     if (A.near && A.near.length) out.push('그 뒤로 ' + A.near.map(function (e) { return EL_K[e]; }).join('·') + ' 기운도 같은 조건으로 서 있어요. 세력 %만으로 순서를 가르지 않아 보조 주특기는 두지 않았어요.');
     if (part !== 'apt' && A.dayPillar && A.dayPillar.ganyeo) out.push(d.dayGanyeo.replace('{gz}', A.dayPillar.gz).replace('{zone}', A.strength.zone));
     if (A.jong) out.push(d.jong);

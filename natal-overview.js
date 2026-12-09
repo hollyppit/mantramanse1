@@ -27,6 +27,8 @@
     opt = opt || {}; var E = opt.esc || esc0, T = opt.term || function (k, l) { return E(l || k); }, L = opt.link || function () { return ''; };
     var d; try { d = data(M, ch); } catch (e) { return ''; }
     var st = d.st, r = d.root, u = d.u, pct = ch.weights.pct, help = clamp(st.help), zone = st.zone, day = ch.pillars.day.s;
+    // 오행 비율은 숫자 대신 말로(평균 20% 기준): 없음·적음·보통·많음
+    var AMT = function (v) { return v < 0.5 ? '없음' : v < 10 ? '적음' : v < 30 ? '보통' : '많음'; };
     var tx = function (e, s) { return '<b class="ov-tx ov-e' + e + '">' + s + '</b>'; };
     var chip = function (cls, s) { return '<span class="ov-chip ' + (cls || '') + '">' + s + '</span>'; };
     var head = function (t, link) { return '<div class="ov-h"><div class="ov-ht">' + t + '</div>' + (link || '') + '</div>'; };
@@ -34,7 +36,7 @@
     var zoneEasy = /극약|태약/.test(zone) ? '나를 돕는 힘이 많이 부족해요' : zone === '신약' ? '나를 돕는 힘이 조금 부족해요' : zone === '중화' ? '돕는 힘과 쓰는 힘이 균형을 이뤄요' : zone === '신강' ? '나를 돕는 힘이 넉넉해요' : '나를 돕는 힘이 아주 강해요';
     var lamp = function (n, on) { return chip(on ? 'good' : '', T(n) + ' ' + (on ? 'O' : 'X')); };
     var bStr = '<div class="ov-b">' + head(T('신강신약'), L('ohaeng', '오행·강약 ›')) +
-      '<div class="ov-big">' + T(zone) + '<small>돕는 힘 ' + st.help.toFixed(1) + '%</small></div>' +
+      '<div class="ov-big">' + T(zone) + '</div>' +
       '<div class="ov-gauge">' + ZONES.map(function (z) { return '<span class="' + (z[2] === zone ? 'on' : z[2] === '중화' ? 'mid' : '') + '" style="flex:' + (z[1] - z[0]) + ' 0 0">' + (z[1] - z[0] >= 10 ? z[2] : '') + '</span>'; }).join('') + '<i style="left:' + help + '%"></i></div>' +
       '<div class="ov-scale"><span>← 약함</span><span>균형</span><span>강함 →</span></div>' +
       '<div class="ov-chips">' + lamp('득령', st.deukryeong) + lamp('득지', st.deukji) + lamp('득세', st.deukse) + '</div><p class="ov-easy">' + zoneEasy + '.</p></div>';
@@ -50,7 +52,7 @@
     var bYong = '';
     if (d.cells.length) {
       bYong = '<div class="ov-b">' + head(T('용신') + ' · ' + T('기신'), L('yong', '용신 ›')) +
-        '<div class="ov-roles">' + d.cells.map(function (c) { var cls = c.role === '용신' || c.role === '희신' ? 'good' : c.role === '기신' || c.role === '구신' ? 'bad' : ''; return '<div class="ov-role ' + cls + '"><span class="r">' + c.role + '</span><span class="el ov-e' + c.e + '">' + EL_HJ[c.e] + '</span><span class="p">' + EL_KO[c.e] + ' ' + pct[c.e].toFixed(0) + '%</span>' + (c.cond && cls === 'bad' ? '<span class="cond">조건부</span>' : '') + '</div>'; }).join('') + '</div>' +
+        '<div class="ov-roles">' + d.cells.map(function (c) { var cls = c.role === '용신' || c.role === '희신' ? 'good' : c.role === '기신' || c.role === '구신' ? 'bad' : ''; return '<div class="ov-role ' + cls + '"><span class="r">' + c.role + '</span><span class="el ov-e' + c.e + '">' + EL_HJ[c.e] + '</span><span class="p">' + EL_KO[c.e] + ' ' + AMT(pct[c.e]) + '</span>' + (c.cond && cls === 'bad' ? '<span class="cond">조건부</span>' : '') + '</div>'; }).join('') + '</div>' +
         '<p class="ov-easy">' + [d.yong ? '가장 필요한 기운 ' + tx(d.yong.e, EL_HJ[d.yong.e] + ' ' + EL_KO[d.yong.e]) : '', d.gi ? '가장 부담되는 기운 ' + tx(d.gi.e, EL_HJ[d.gi.e] + ' ' + EL_KO[d.gi.e]) : ''].filter(Boolean).join(' · ') +
         (u ? ' <span class="ov-mu">(' + E(u.primaryName) + (u.secondaryName ? '·' + E(u.secondaryName) : '') + ' 기준 통합 판단)</span>' : '') + '</p></div>';
     }
@@ -64,7 +66,7 @@
       bGy = '<div class="ov-b">' + head(T('격국'), opt.gyeokLink ? L('ohaeng', '격국 분석 ›') : '') + '<div class="ov-big">' + E(rep.name) + (rep.sub ? '<small>' + E(rep.sub) + '</small>' : '') + '</div>' +
         '<div class="ov-chips">' + chips + '</div><p class="ov-easy">' + E(rep.easy) + (g.major.length ? ' 함께 선 구조: ' + g.major.map(function (o) { return E(o.name) + '(' + E(o.txt.short) + ')'; }).join(', ') + '.' : '') + '</p></div>';
     } else if (u && u.gyeok && u.gyeok.kind) { gName = u.gyeok.kind; bGy = '<div class="ov-b">' + head(T('격국')) + '<div class="ov-big">' + E(u.gyeok.kind) + '</div></div>'; }
-    var top = [tx(d.dEl, M.STEM[day] + EL_HJ[d.dEl]) + ' 일간', E(zone) + ' ' + st.help.toFixed(0) + '%', r ? E(lvName(r)) + ' ' + r.natalRootScore + '점' : '', d.yong ? '용신 ' + EL_KO[d.yong.e] : '', d.gi ? '기신 ' + EL_KO[d.gi.e] : '', E(gName)].filter(Boolean).join('<span class="sep">·</span>');
+    var top = [tx(d.dEl, M.STEM[day] + EL_HJ[d.dEl]) + ' 일간', E(zone), r ? E(lvName(r)) + ' ' + r.natalRootScore + '점' : '', d.yong ? '용신 ' + EL_KO[d.yong.e] : '', d.gi ? '기신 ' + EL_KO[d.gi.e] : '', E(gName)].filter(Boolean).join('<span class="sep">·</span>');
     // 5. 계절·월령 세력(2026-11-20, engine season 모델): 월령·왕상휴수사, 출현량 → 최종 세력
     var bSea = '', sea = ch.weights && ch.weights.seasonal;
     if (sea) {
@@ -72,7 +74,7 @@
       var diffs = [0, 1, 2, 3, 4].map(function (e) { return { e: e, d: sea.finalPct[e] - sea.appearance[e] }; }).filter(function (x) { return Math.abs(x.d) >= 3; }).sort(function (a, b) { return Math.abs(b.d) - Math.abs(a.d); }).slice(0, 3);
       bSea = '<div class="ov-b">' + head('계절·월령으로 본 세력', L('ohaeng', '오행·강약 ›')) + '<div class="ov-big">' + E(sea.command.elK) + '<small>월령 · ' + E(M.BR[ch.pillars.month.b]) + '월</small></div>' +
         '<div class="ov-chips">' + sea.states.map(function (s) { return chip(WSC[s.state] || '', EL_HJ[s.el] + ' ' + T(s.state)); }).join('') + '</div>' +
-        '<p class="ov-easy">' + E(sea.command.why) + '. ' + (diffs.length ? '글자 수만 셀 때보다 ' + diffs.map(function (x) { return E(EL_KO[x.e]) + (x.d > 0 ? ' +' : ' ') + Math.round(x.d); }).join(' · ') + '%p로, 계절과 뿌리를 따지면 실제 세력이 달라져요.' : '글자 수로 본 분포와 계절을 따진 세력이 크게 다르지 않아요.') + '</p></div>';
+        '<p class="ov-easy">' + E(sea.command.why) + '. ' + (diffs.length ? '계절과 뿌리를 따지면 글자 수만 셀 때보다 ' + diffs.map(function (x) { return E(EL_KO[x.e]) + ' 기운이 ' + (x.d > 0 ? '더 세게' : '더 약하게'); }).join(', ') + ' 나와요.' : '글자 수로 본 분포와 계절을 따진 세력이 크게 다르지 않아요.') + '</p></div>';
     }
     // 6. 숨은 합(암합, amhap.js) — 있을 때만
     var bAm = '', AM = G.MantraAmhap;

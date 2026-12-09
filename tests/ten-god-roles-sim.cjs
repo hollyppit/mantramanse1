@@ -166,7 +166,7 @@ Object.entries(cmp).forEach(([k, v]) => console.log(' · ' + k + ': ' + (typeof 
   assert.ok(/tenGodRoles: false/.test(rd('feature-flags.js')), 'feature-flags.js tenGodRoles 기본 꺼짐');
   assert.ok(/'tenGodRoles'(, '[a-zA-Z]+')*\]\);/.test(rd('functions/api/luck-flags.js')), 'luck-flags NAMES 에 tenGodRoles');
   assert.ok(/'tenGodRoles'(, '[a-zA-Z]+')*\]\.forEach/.test(html), '사용자 화면이 관리자 스위치 tenGodRoles 를 읽음');
-  assert.ok(/<script src="ten-god-roles\.js"><\/script>/.test(html), 'index.html 이 모듈을 읽음');
+  assert.ok(/<script src="ten-god-roles\.js(\?v=[^"]*)?"><\/script>/.test(html), 'index.html 이 모듈을 읽음');
   assert.ok(/const tgrOn = \(\) => !!\(window\.MANTRA_FLAGS && window\.MANTRA_FLAGS\.tenGodRoles === true/.test(html), '화면은 스위치 뒤에');
   assert.ok(/\$\{renderTenGodRoles\(ch\)\}/.test(html) && /tgrBox\(x, kind\)/.test(html), '오행·강약 탭 카드·운세 상세 상자 연결');
   const adm = rd('report/admin/v2-luckenv.js'); assert.ok(/tenGodRoles/.test(adm) && /leTG/.test(adm), '관리자 화면 스위치 카드');

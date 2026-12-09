@@ -418,7 +418,7 @@
     const help = [], burden = [], advice = [];
     if (best) {
       const eff = best.effs.filter(x => x.v > 0).sort((a, b) => b.v - a.v)[0];
-      help.push(`${you}의 ${best.name} 기운(${EL(best.e)}, 상대 원국 세력의 ${Math.round(best.share * 100)}%)이 ${meTo} ${TG_TXT[best.g].good}이 됩니다. ${TG_TXT[best.g].rel[rel]}`);
+      help.push(`${you}의 ${best.name} 기운(${EL(best.e)})이 ${meTo} ${TG_TXT[best.g].good}이 됩니다. ${TG_TXT[best.g].rel[rel]}`);
       if (eff) help.push(eff.txt);
       const side = best.effs.find(x => x.v < 0);
       if (side) burden.push(`다만 같은 ${best.name} 기운이 ${side.txt}`);
@@ -430,7 +430,7 @@
       advice.push(TG_TXT[worst.g].tip);
     }
     if (el.conflict) burden.push(`억부(강약)로는 ${el.eok > 0 ? '도움' : '부담'}이지만 조후(온도·습도)로는 ${el.jo > 0 ? '도움' : '부담'}이라, 함께 있을 때 편한 면과 지치는 면이 같이 나타납니다.`);
-    else if (el.worst && el.worst.pct >= 25 && el.f < 0) burden.push(`${you}에게 많은 ${EL(el.worst.e)} 기운(${el.worst.pct.toFixed(0)}%)은 ${meTo} ${el.worst.role}이라 오래 붙어 있으면 기운이 새기 쉽습니다.`);
+    else if (el.worst && el.worst.pct >= 25 && el.f < 0) burden.push(`${you}에게 많은 ${EL(el.worst.e)} 기운은 ${meTo} ${el.worst.role}이라 오래 붙어 있으면 기운이 새기 쉽습니다.`);
     if (best && !advice.length) advice.push(`${you}의 ${TG_TXT[best.g].good}을 믿고 맡기는 영역을 정해 두면 도움이 더 커집니다.`);
     else if (best) advice.push(`${you}에게 ${M.josa(best.name === '인성' ? '조언과 지지' : best.name === '식상' ? '아이디어와 표현' : best.name === '재성' ? '현실 계획과 살림' : best.name === '관성' ? '기준과 마감' : '함께 버티는 일', '을/를')} 부탁하면 관계가 편해집니다.`);
     const score = Math.round(clamp(52 + 70 * (0.5 * el.f + 0.5 * tg.f), 8, 98));
@@ -514,7 +514,7 @@
     const ba = directionText(M, B, A, elBA, tBA, rel, nm.b, nm.a);   // A → B
     if (rel === 'lover') {
       const sp = (n, d, gender, who, other) => { const g = SPOUSE_G[gender]; if (g == null || n.v == null) return;
-        const s = d.groups[g].share; const line = s >= 0.4 ? `${other}에게 ${who}의 배우자 기운(${GROUP[g]})이 아주 많아, 끌림이 강한 만큼 집착·간섭으로 번지기 쉽습니다.` : s >= 0.12 ? `${other}에게는 ${who}의 배우자 기운(${GROUP[g]})이 ${Math.round(s * 100)}% 있어, 짝으로서 자연스럽게 끌립니다.` : `${other}에게는 ${who}의 배우자 기운(${GROUP[g]})이 적어, 설렘보다 편안함으로 이어지는 사이입니다.`;
+        const s = d.groups[g].share; const line = s >= 0.4 ? `${other}에게 ${who}의 배우자 기운(${GROUP[g]})이 아주 많아, 끌림이 강한 만큼 집착·간섭으로 번지기 쉽습니다.` : s >= 0.12 ? `${other}에게는 ${who}의 배우자 기운(${GROUP[g]})이 알맞게 있어, 짝으로서 자연스럽게 끌립니다.` : `${other}에게는 ${who}의 배우자 기운(${GROUP[g]})이 적어, 설렘보다 편안함으로 이어지는 사이입니다.`;
         (s >= 0.4 ? d === tAB ? ab.burden : ba.burden : d === tAB ? ab.help : ba.help).push(line);
         const ga = n => n === '나' ? '내가' : M.josa(n, '이/가'), D = d === tAB ? ab : ba;
         const pl = s >= 0.4 ? `${other}에게는 ${ga(who)} 배우자로 끌리는 기운이 아주 많아, 끌림이 강한 만큼 집착이나 간섭으로 번지기 쉬워요.` : s >= 0.12 ? `${other}에게는 ${ga(who)} 배우자로 끌리는 기운이 있어, 짝으로서 자연스럽게 끌려요.` : `${other}에게는 ${ga(who)} 배우자로 끌리는 기운이 적어, 설렘보다 편안함으로 이어지는 사이예요.`;

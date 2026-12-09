@@ -63,9 +63,9 @@
         : elJ(e, '은', '는') + ' 이 사주에서 크게 돕지도 누르지도 않는 기운(한신)이에요.');
     // ② 세력 변화
     if (natal != null) {
-      if (natal >= 30) { interact.push('원국에 이미 ' + EL_K[e] + ' 기운이 ' + natal + '%로 많아, 이 시기에 더 쏠리기 쉬워요.'); caution.push(T.over); }
-      else if (natal <= 8) interact.push('원국에 ' + EL_K[e] + ' 기운이 ' + natal + '%로 적어, 평소 덜 쓰던 쪽이 새로 채워지는 시기예요.');
-      else interact.push('원국의 ' + EL_K[e] + ' 기운은 ' + natal + '%로 보통이라, 이 시기에 그 쪽이 조금 더 살아나요.');
+      if (natal >= 30) { interact.push('원국에 이미 ' + EL_K[e] + ' 기운이 많아, 이 시기에 더 쏠리기 쉬워요.'); caution.push(T.over); }
+      else if (natal <= 8) interact.push('원국에 ' + EL_K[e] + ' 기운이 적어, 평소 덜 쓰던 쪽이 새로 채워지는 시기예요.');
+      else interact.push('원국의 ' + EL_K[e] + ' 기운은 보통이라, 이 시기에 그 쪽이 조금 더 살아나요.');
     }
     // ③ 합·충
     var group = function (list) { var g = {}; list.forEach(function (r) { var n = r.name || r.type; (g[n] = g[n] || []).push(where(r)); }); return Object.keys(g).map(function (n) { var w = g[n].filter(function (v, i, a) { return a.indexOf(v) === i; }).join('·'); return J(w, '과', '와') + ' ' + n; }); };

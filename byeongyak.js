@@ -65,7 +65,7 @@
       return { el: EL[y.el], elIdx: y.el, group: GN[g(y.el)], method: y.method, label: y.label, pct: pc, present: pct[y.el] >= CFG.present, absent: pct[y.el] < CFG.absent, eokRole: re, johuRole: rj, sideEffect: side_, score: Math.round(y.score * 100) / 100 };
     });
     // ── 문장(사전 제작) ──
-    var kindTxt = top.kind === '태과' ? EL[x] + ' 기운(' + GN[gx] + ')이 원국의 ' + res.byeong.pct + '%로 넘칩니다' : '일간을 받쳐 줄 ' + top.need + ' 기운이 원국의 ' + res.byeong.pct + '%뿐이라 모자랍니다';
+    var kindTxt = top.kind === '태과' ? EL[x] + ' 기운(' + GN[gx] + ')이 원국에 넘칩니다' : '일간을 받쳐 줄 ' + top.need + ' 기운이 원국에 적어 모자랍니다';
     var whyHarm = top.kind === '태과' ? (side === 'weak' ? '일간이 약한 사주에서 ' + GN[gx] + '이 넘치면 일간의 힘을 더 빼앗는 쪽이라 가장 큰 병으로 봅니다.' : side === 'strong' ? '일간이 이미 강한 사주에서 ' + GN[gx] + '이 넘치면 쏠림이 더 커지는 쪽이라 가장 큰 병으로 봅니다.' : '일간의 강약은 비슷하지만 한 오행이 크게 넘쳐 균형을 흔드는 가장 큰 병으로 봅니다.') : '이 모자람이 이 사주에서 가장 큰 병으로 읽힙니다.';
     var relation = [];
     if (res.status === 'ok') {
@@ -73,11 +73,11 @@
       var okEok = y1.eokRole === '용신' || y1.eokRole === '희신';
       relation.push(okEok ? '병약의 약(' + y1.el + ')은 억부 기준으로도 ' + y1.eokRole + '이라, 두 관점이 같은 방향을 가리킵니다.' : (y1.eokRole && ROLE[y1.eokRole] < 0 ? '병약의 약(' + y1.el + ')은 억부 기준으로는 ' + y1.eokRole + '입니다. 억부는 강약 전체의 균형, 병약은 가장 큰 한 가지 치우침을 고치는 관점이라 서로 다를 수 있으며, 이 경우 어느 쪽을 앞세울지는 해석자의 판단이 필요합니다.' : '병약의 약(' + y1.el + ')은 억부 기준으로는 ' + (y1.eokRole || '해당 없음') + '이고 억부 용신은 ' + eokYong + '입니다. 두 관점이 완전히 같지는 않습니다.'));
       if (jApp) { var jy = EL[jo.yong]; relation.push(y1.johuRole === '용신' || y1.johuRole === '희신' ? '조후 기준으로도 약(' + y1.el + ')이 ' + y1.johuRole + '이라 계절의 온도·습도에도 맞습니다.' : (y1.johuRole && ROLE[y1.johuRole] < 0 ? '조후 기준으로는 약(' + y1.el + ')이 ' + y1.johuRole + '입니다(조후 용신은 ' + jy + '). 병은 고치지만 계절의 치우침은 키울 수 있습니다.' : '조후 용신은 ' + jy + '이며 약(' + y1.el + ')과는 따로 봅니다.')); }
-      if (y1.absent || !y1.present) relation.push('약(' + y1.el + ')이 원국에 거의 없어(' + y1.pct + '%) 평소에는 병을 고치는 힘이 약하고, 운에서 이 오행이 들어올 때 약으로 작용한다고 봅니다.');
+      if (y1.absent || !y1.present) relation.push('약(' + y1.el + ')이 원국에 거의 없어 평소에는 병을 고치는 힘이 약하고, 운에서 이 오행이 들어올 때 약으로 작용한다고 봅니다.');
       res.yak.forEach(function (y) { if (y.sideEffect) relation.push(y.sideEffect + '.'); });
     }
     res.headline = '병은 ' + pname + ' ' + (top.kind === '태과' ? '과다' : '부족') + (res.yak && res.yak.length ? ', 약은 ' + res.yak.map(function (y) { return y.el + '(' + y.group + ')'; }).join('·') : ', 마땅한 약을 정하기 어렵습니다');
-    res.text = { byeong: kindTxt + '. ' + whyHarm, yak: res.status === 'ok' ? res.yak.map(function (y, i) { return (i === 0 ? '약1' : '약2') + ' ' + y.el + '(' + y.group + ') — ' + y.label + '. ' + (y.present ? '원국에 ' + y.pct + '% 있어 바로 쓸 수 있습니다.' : '원국에는 적어 운에서 도움을 받는 쪽입니다.'); }) : ['병을 다스릴 만한 오행이 원국에서 뚜렷하게 보이지 않아 약을 정하지 않습니다.'], relation: relation };
+    res.text = { byeong: kindTxt + '. ' + whyHarm, yak: res.status === 'ok' ? res.yak.map(function (y, i) { return (i === 0 ? '약1' : '약2') + ' ' + y.el + '(' + y.group + ') — ' + y.label + '. ' + (y.present ? '원국에 있어 바로 쓸 수 있습니다.' : '원국에는 적어 운에서 도움을 받는 쪽입니다.'); }) : ['병을 다스릴 만한 오행이 원국에서 뚜렷하게 보이지 않아 약을 정하지 않습니다.'], relation: relation };
     // 학파별 비교 표용: 용신=약1, 희신=약2, 기신=병(태과일 때), 구신=병을 낳는 오행
     res.table = { yong: res.yak && res.yak[0] ? res.yak[0].elIdx : null, hee: res.yak && res.yak[1] ? res.yak[1].elIdx : null, gi: top.kind === '태과' ? x : null, gu: top.kind === '태과' ? (x + 4) % 5 : null };
     cache.set(ch, res); return res;

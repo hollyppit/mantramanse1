@@ -482,7 +482,7 @@
     if (!ch.length && !gone.length) lines.push(TOPIC[st.level] + ' 원국 구조를 새로 만들거나 깨지는 않고, ' + (st.A.tone === 'good' ? '필요한 기운을 조금 더해 주는 정도예요.' : st.A.tone === 'bad' ? '부담 기운을 조금 더하는 정도라 속도만 조절하면 돼요.' : '잔잔하게 지나가는 편이에요.'));
     // ③ 감당 능력(일진은 생략) · 합충(문장이 짧을 때만)
     const cr = st.B.carry;
-    if (st.level !== 'ilun' && Math.abs(cr.delta) >= 3 && lines.length < 3) lines.push('버티는 힘(비겁+인성)이 ' + cr.before + '% → ' + cr.after + '%로 ' + (cr.delta > 0 ? '늘어, 밀어붙일 여력이 생겨요.' : '줄어, 일을 벌리기보다 고르는 게 나아요.'));
+    if (st.level !== 'ilun' && Math.abs(cr.delta) >= 3 && lines.length < 3) lines.push('버티는 힘(비겁+인성)이 ' + (cr.delta > 0 ? '늘어, 밀어붙일 여력이 생겨요.' : '줄어, 일을 벌리기보다 고르는 게 나아요.'));
     if (st.B.touched.length && lines.length < 3) lines.push(st.B.touched[0].text + '.');
     return lines.filter(t => !BANNED.test(t));
   }

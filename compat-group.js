@@ -156,11 +156,11 @@
       lines: [] };
     balance.lack.forEach(l => {
       const who = l.by.map(x => P[x.i].name);
-      balance.lines.push(`무리 전체에 ${elN(l.e)} 기운이 ${l.pct}%로 적어요. ${l.fill}이 부족해지기 쉬워요. ${who.length ? `${who.join('·')}${pick(who[who.length - 1], '이', '가')} 이 기운을 가장 많이 가지고 있어, 그 역할을 맡기면 무리가 한결 편해져요.` : l.tip}`);
+      balance.lines.push(`무리 전체에 ${elN(l.e)} 기운이 적어요. ${l.fill}이 부족해지기 쉬워요. ${who.length ? `${who.join('·')}${pick(who[who.length - 1], '이', '가')} 이 기운을 가장 많이 가지고 있어, 그 역할을 맡기면 무리가 한결 편해져요.` : l.tip}`);
     });
     balance.over.forEach(o => {
       const who = o.by.map(x => P[x.i].name);
-      balance.lines.push(`${elN(o.e)} 기운이 ${o.pct}%로 많아요. 모이면 ${o.flow}이 생기기 쉬워요.${who.length ? ` 특히 ${who.join('·')}${pick(who[who.length - 1], '이', '가')} 함께 있을 때 두드러져요.` : ''}`);
+      balance.lines.push(`${elN(o.e)} 기운이 많아요. 모이면 ${o.flow}이 생기기 쉬워요.${who.length ? ` 특히 ${who.join('·')}${pick(who[who.length - 1], '이', '가')} 함께 있을 때 두드러져요.` : ''}`);
     });
     if (!balance.lines.length) balance.lines.push('다섯 기운이 무리 안에 고르게 퍼져 있어요. 한쪽으로 쏠리지 않아 서로의 빈자리를 자연스럽게 채우는 무리예요.');
 
