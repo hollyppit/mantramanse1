@@ -134,8 +134,8 @@
   S.deep_seun = function (H) {
     var M = H.M, sd = H.sd, Y = sd.nowYear, list = M.seunRange(H.ch, Y, Y + 9), rows = list.map(function (x, i) { var r = row(H, x, x.year + '년 ' + M.gzNameK(x), '해'); var d; try { d = M.evaluateDomainLuck(H.ch, x, 'seun'); } catch (e) { } r.love = d && d.love && d.love.score; r.wealth = d && d.wealth && d.wealth.score; r.year = x.year; return r; });
     var out = [scene(sec('', cap('해마다 운 지도 · 앞으로 10년') + '<p class="lead">해마다 바뀌는 운은 <b>그해의 날씨</b> 같아요. 10년마다 바뀌는 큰 길 위에서, 올해부터 10년을 한 해씩 봐요. 밀어붙일 해와 버텨야 할 해를 나눠서 볼 수 있게 해마다 제목을 붙였어요.</p>' + line(rows, rows.map(function (r) { return String(r.year); }), 0))),
-      scene(sec('', cap('해마다 하게 될 일') + rows.map(function (r, i) { var c = card(Object.assign({}, r, { label: Y + i - sd.nowYear === 0 ? '올해' : i + '년 뒤' }), String(r.year), r.gz.replace(/^\d+년 /, '') + '년', i === 0); return c.replace('<div class="dp-tags">', '<div class="dp-tags">' + (r.love != null ? chip('연애 흐름 ' + r.love + '점') : '') + (r.wealth != null ? chip('돈 흐름 ' + r.wealth + '점') : '')); }).join('') +
-        '<p class="dp-note">연애·돈 흐름 점수는 100점에 가까울수록 그 분야가 잘 풀리기 쉬운 해예요.</p>' + basisLines(['세운: 해마다 바뀌는 운(그해 간지). 연애·돈 점수는 세운의 연애운·재물운 지표.'].concat(rows.map(function (r) { return termLine(r, r.year + '년 세운'); }))))),
+      scene(sec('', cap('해마다 하게 될 일') + rows.map(function (r, i) { var c = card(Object.assign({}, r, { label: Y + i - sd.nowYear === 0 ? '올해' : i + '년 뒤' }), String(r.year), r.gz.replace(/^\d+년 /, '') + '년', i === 0); return c.replace('<div class="dp-tags">', '<div class="dp-tags">' + '' /* 2026-12-10 점수 숫자 걷기: 연애·돈 흐름 점수 칩 뺌 */); }).join('') +
+        basisLines(['세운: 해마다 바뀌는 운(그해 간지). 연애·돈 점수는 세운의 연애운·재물운 지표.'].concat(rows.map(function (r) { return termLine(r, r.year + '년 세운'); }))))),
       scene(sec('', cap('해마다 보는 기회의 해 · 방어의 해') + cands(rows, function (r) { return r.year + '년'; }, '해')))];
     return { title: '해마다 운 지도', sub: '앞으로 10년, 해마다 하게 될 일', scenes: out, rows: rows };
   };
