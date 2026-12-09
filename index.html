@@ -1015,6 +1015,7 @@ g.sj { cursor: pointer; text-decoration: none; }
 .ms-lg { display: inline-block; width: 22px; height: 0; border-top: 4px dashed #3d7a4f; } .ms-lg.ke { border-top-color: #c9412d; }
 .ms-keys { list-style: none; margin: 12px 0 4px; padding: 0; display: grid; gap: 8px; } .ms-keys li { padding: 10px 12px; border-radius: 12px; background: var(--surface-2); border-left: 4px solid #b7b2a8; font-size: .9rem; line-height: 1.6; } .ms-keys li b { display: block; font-size: .76rem; color: var(--ink-3); margin-bottom: 2px; } .ms-keys li.good { border-left-color: #178a4a; } .ms-keys li.bad { border-left-color: #c9412d; } .ms-tag { display: inline-block; padding: 0 8px; border-radius: 999px; font-size: .72rem; font-weight: 800; color: #fff; background: #888; } .ms-tag.good { background: #178a4a; } .ms-tag.bad { background: #c9412d; }
 .mss-wrap { margin: 8px 0 4px; } .mss-keys { list-style: none; margin: 8px 0 4px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; } .mss-keys li { font-size: .84rem; line-height: 1.4; padding: 4px 10px; border-radius: 999px; background: var(--paper-2, #F6F0E2); color: var(--ink-2); border: 1px solid rgba(60,50,30,.12); } .mss-head { margin: 10px 0 2px; font-size: 1.08rem; font-weight: 800; line-height: 1.5; color: var(--ink); } .mss-line { margin: 0 0 8px; font-size: .94rem; line-height: 1.6; color: var(--ink-2); } .mss-legend { list-style: none; margin: 8px 0 2px; padding: 0; display: grid; gap: 6px; } .mss-legend li { font-size: .88rem; line-height: 1.55; } .mss-legend b { display: inline-block; min-width: 4.5em; color: var(--ink-3); font-size: .78rem; }
+.mst-head { margin: 4px 0 2px; font-size: 1.14rem; font-weight: 800; line-height: 1.5; color: var(--ink); } .mst-why { margin: 0 0 10px; font-size: .95rem; line-height: 1.6; color: var(--ink-2); } .mst-row { margin: 8px 0; font-size: .93rem; line-height: 1.65; } .mst-row > b { display: inline-block; min-width: 5.5em; color: var(--ink-3); font-size: .82rem; } .mst-combo { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 6px; } .mst-combo li { font-size: .93rem; line-height: 1.6; padding: 8px 12px; border-radius: 10px; background: var(--paper-2, #F6F0E2); } .mst-combo .hj { color: var(--ink-3); font-size: .82rem; } .mst-combo .muted { display: block; font-size: .88rem; }
 .ss-head { margin: 2px 0 4px; font-size: 1.12rem; font-weight: 800; line-height: 1.5; color: var(--ink); }
 .ss-sub { margin: 0 0 12px; }
 .ss-bars { display: grid; gap: 7px; } .ss-bar { display: grid; grid-template-columns: 9.5em 1fr 3em; align-items: center; gap: 8px; font-size: .86rem; }
@@ -1257,7 +1258,7 @@ table.dt td.gz, table.dt td.num { white-space: nowrap; }
 <script src="gyeok-structure.js?v=20261206-nat"></script>
 <script src="natal-overview.js?v=20261210-pct"></script>
 <script src="mulsang.js"></script>
-<script src="mulsang-scene.js"></script>
+<script src="mulsang-text.js?v=20261210-mst"></script>
 <script src="saju-house.js"></script>
 <script src="saju-house-scene.js"></script>
 <script src="aptitude-data.js"></script>
@@ -5814,19 +5815,21 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     let h = ''; try { h = O.html(M, ch, { esc, term: (k, l) => term(k, l), link: (tab, label) => `<button type="button" class="btn-link" data-tab="${tab}">${label}</button>`, gyeokLink: gxOn() }); } catch (e) { h = ''; }
     return h ? `<section class="card ov-card" id="wonguk-overview"><div class="card-h"><h2>원국 한눈에 보기</h2><span class="note">강약·뿌리·필요한 기운·격을 한 장에</span></div>${h.replace(/<p class="ov-note">[\s\S]*?<\/p>/, '')}</section>` : '';
   }
-  // ───────────── 사주 물상 장면(2026-12-03, mulsang-scene.js): AI 그림 없이 코드로 그리는 원국 풍경 애니메이션. 스위치 mulsangScene(기본 꺼짐) ─────────────
-  //  해석은 mulsang.js(엔진 값), 그림은 SVG·CSS. 일간 = 주인공, 월지 = 계절, 오행 비율 = 양, 합·충 = 움직임, 용신 = 들어오는 기운. 화면 밖이면 멈춘다.
-  const mssOn = () => !!(window.MantraMulsang && window.MantraMulsangScene && window.MANTRA_FLAGS && window.MANTRA_FLAGS.mulsangScene === true);
+  // ───────────── 사주 물상(2026-12-10, mulsang-text.js): 실무 통변처럼 글자를 사물로 읽은 한 장면을 문장으로. 스위치 mulsangScene(기존 물상 풍경 스위치 그대로) ─────────────
+  //  사용자: 물상 풍경 그림은 너무 계산적(오행 비율·자리를 그림으로 옮김) → 일간×계절 한 장면, 곁에 있는 글자, 조합 물상, 반기는 글자(궁통보감 조후 요지), 쓰임새. 표시 전용.
+  const mssOn = () => !!(window.MantraMulsangText && window.MANTRA_FLAGS && window.MANTRA_FLAGS.mulsangScene === true);
   function sceneCard(ch) {
     if (!mssOn()) return '';
-    const MM = window.MantraMulsang, SC = window.MantraMulsangScene; let spec, svg, T, L;
-    try { spec = MM.fromChart(M, ch); svg = SC.svg(spec, { uid: 'w' }); T = SC.text(spec); L = SC.legend(spec); } catch (e) { return ''; }
-    if (!spec || !svg || !T) return '';
-    return `<section class="card mss-card" id="wonguk-scene"><div class="card-h"><h2>사주 물상 풍경</h2><span class="note">여덟 글자를 한 장면으로</span></div>
-      <div class="mss-wrap">${svg}</div>
-      ${T.keys && T.keys.length ? `<ul class="mss-keys" aria-label="한눈에 읽기">${T.keys.map(k => `<li>${esc(k)}</li>`).join('')}</ul>` : ''}
-      <p class="mss-head">${esc(T.headline)}</p><p class="mss-line">${esc(T.line)}</p>
-      <details class="ms-fold"><summary>그림 읽는 법</summary><ul class="mss-legend">${L.map(x => `<li><b>${esc(x.k)}</b> ${esc(x.t)}</li>`).join('')}</ul></details></section>`;
+    let T; try { T = window.MantraMulsangText.read(M, ch); } catch (e) { return ''; }
+    if (!T) return '';
+    const N = T.need;
+    return `<section class="card mst-card" id="wonguk-scene"><div class="card-h"><h2>사주 물상</h2><span class="note">${esc(T.sub)}</span></div>
+      <p class="mst-head">${esc(T.head)}</p><p class="mst-why">${esc(T.sceneWhy)}</p>
+      ${T.with.length ? `<p class="mst-row"><b>곁에 있는 것</b> ${T.with.map(esc).join(' · ')}</p>` : ''}
+      ${T.combos.length ? `<ul class="mst-combo">${T.combos.map(c => `<li><b>${esc(c.name)}</b> <span class="hj">${esc(c.hj)}</span> — ${esc(c.scene)} <span class="muted">${esc(c.mean)}</span></li>`).join('')}</ul>` : ''}
+      <p class="mst-row"><b>반기는 것</b> ${N.glad.map(esc).join(' · ')}. ${esc(N.line)}${N.yong ? ` <span class="muted">${esc(N.yong)}</span>` : ''}</p>
+      <p class="mst-row"><b>쓰임새</b> ${esc(T.use)}</p>
+      <details class="ms-fold"><summary>근거</summary><ul class="mss-legend">${T.basis.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details></section>`;
   }
   // ───────────── 사주의 집 애니메이션(2026-12-03, saju-house-scene.js): 십성을 한 채의 한옥으로 — 기둥(비겁)·창·물길(식상)·물독(재성)·담장(관성)·지붕(인성). 스위치 houseScene(기본 꺼짐) ─────────────
   //  해석은 saju-house.js(ten-god-roles 판정), 그림은 SVG·CSS. svg 에 mss 클래스도 붙여 물상 풍경과 같이 등장 연출·화면 밖 멈춤.

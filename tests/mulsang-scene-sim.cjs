@@ -87,7 +87,8 @@ ok(SC.svg(null) === '' && SC.text(null) === null, '잘못된 명세는 빈 결�
 
 // ── 5. 화면·스위치 연결 ──
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-ok(/<script src="mulsang.js"><\/script>\s*<script src="mulsang-scene.js"><\/script>/.test(html), 'index.html 모듈 로드');
+// 2026-12-10: 원국 탭은 물상 풍경 그림 대신 물상 문장(mulsang-text.js, tests/mulsang-text-sim.cjs). mulsang-scene.js 는 공용 카드(scene-cards.js)용으로 남김
+ok(/<script src="mulsang.js"><\/script>\s*<script src="mulsang-text\.js\?v=[^"]*"><\/script>/.test(html) && !/<script src="mulsang-scene\.js/.test(html), 'index.html 모듈 로드(물상 문장)');
 ok(/\$\{renderOverview\(ch\)\}\s*\$\{sceneCard\(ch\)\}/.test(html), '원국 탭: 원국 한눈에 보기 아래 장면 카드');
 ok(/mssOn = \(\) => [^\n]*mulsangScene === true/.test(html), '스위치가 켜졌을 때만');
 ok(/'mulsangArt', 'sajuHouse', 'mulsangScene'\]/.test(html), '운영 스위치 받기');
