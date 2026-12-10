@@ -46,6 +46,7 @@ const POST = {
   ik: [ik, [], { a: 'deep' }], 'past-story': [pastStory], 'life-ai': [lifeAi], 'reading-answer': [readingAnswer],
   'deep-ai': [deepAi, ['device'], { a: 'tarot' }], iching: [iching, [], { a: 'detail' }],
 };
+const PER_DEVICE = new Set(['deep-ai', 'iching']);   // 기기·사람마다 다른 상태 — 가까운 서버에 두지 않는다
 export const tossClip = t => String(t).replace(/\/api\/clipfile\?k=/g, '/api/toss/tarot-img?k=');
 const MAX_BODY = 160000;
 
@@ -98,14 +99,28 @@ export async function hubAccess(env, { session, saju } = {}) {
 // 그림 키를 찾는 공개 응답. onboarding = 첫 안내 장면·안내자 선택 그림(2026-12-09 토스 앱 테스트에서 첫 화면 그림이 404 로 빠짐)
 const KEY_SRC = ['worlds', 'media', 'assets', 'prologue', 'seal-scenes', 'story', 'report-content', 'onboarding', 'newyear/entry', 'weapon-links', 'wish-spots', 'health-education'];
 const CLIP = /\/api\/(?:clipfile|toss\/tarot-img)\?k=([\w.-]{1,120})/g;
-let keyCache = { at: 0, keys: null };
-export async function hubImageKeys(env, now = Date.now()) {
-  if (keyCache.keys && now - keyCache.at < 60000 && keyCache.env === env) return keyCache.keys;
+// 2026-12-11 빠르게: 공개 응답을 한꺼번에(병렬) 모으고, 키 목록을 이 서버 메모리(10분)와 Cloudflare 가까운 서버(caches.default, 10분)에 둔다.
+//   목록에 없는 그림(want)을 찾으면 다시 모은다 — 같은 키로는 1분에 한 번만(없는 키를 계속 보내도 매번 모으지 않게).
+let keyCache = { at: 0, keys: null, kv: null };
+const missed = new Map();   // 목록에 없어서 다시 모은 키 → 시각
+const KEYS_TTL = 600000, KEYS_EDGE = 'https://toss-cache.invalid/hub-image-keys';
+const edge = () => { try { return typeof caches !== 'undefined' && caches.default || null; } catch { return null; } };
+export async function hubImageKeys(env, now = Date.now(), want = '') {
+  const retry = want && !(now - (missed.get(want) || 0) < 60000);
+  const fresh = c => c && c.keys && now - c.at < KEYS_TTL && (!want || c.keys.has(want) || !retry);
+  if (keyCache.kv === env.GLOSSARY_KV && fresh(keyCache)) return keyCache.keys;
+  const c = edge();
+  if (c) { try { const hit = await c.match(KEYS_EDGE); if (hit) { const j = await hit.json(); const e = { at: j.at, keys: new Set(j.keys), kv: env.GLOSSARY_KV }; if (fresh(e)) { keyCache = e; return e.keys; } } } catch { } }
+  if (retry) { missed.set(want, now); if (missed.size > 500) missed.clear(); }
   const out = new Set(), add = v => { for (const m of String(v || '').matchAll(CLIP)) out.add(m[1]); };
-  for (const y of NY_YEARS()) { try { const r = await callWeb({ env }, 'newyear/look', '?year=' + y); if (r && r.status === 200) add(JSON.stringify(r.data)); } catch { } }   // 신년운세 화면 꾸미기 그림
-  for (const p of KEY_SRC) { try { const r = await callWeb({ env }, p); if (r && r.status === 200) add(JSON.stringify(r.data)); } catch { } }
-  try { const a = env.GLOSSARY_KV && await env.GLOSSARY_KV.get('awakening:index', 'json'); const one = x => { if (x && x.enabled) [x.posterUrl, x.videoUrl, x.videoWebm].forEach(add); }; ((a && a.videos) || []).forEach(one); ((a && a.ilgan) || []).forEach(one); if (a && a.fallback) [a.fallback.posterUrl, a.fallback.videoUrl, a.fallback.videoWebm].forEach(add); } catch { }
-  keyCache = { at: now, keys: out, env };
+  const web = (p, q) => callWeb({ env }, p, q).then(r => { if (r && r.status === 200) add(JSON.stringify(r.data)); }).catch(() => { });
+  await Promise.all([
+    ...NY_YEARS().map(y => web('newyear/look', '?year=' + y)),   // 신년운세 화면
+    ...KEY_SRC.map(p => web(p)),
+    (async () => { try { const a = env.GLOSSARY_KV && await env.GLOSSARY_KV.get('awakening:index', 'json'); const one = x => { if (x && x.enabled) [x.posterUrl, x.videoUrl, x.videoWebm].forEach(add); }; ((a && a.videos) || []).forEach(one); ((a && a.ilgan) || []).forEach(one); if (a && a.fallback) [a.fallback.posterUrl, a.fallback.videoUrl, a.fallback.videoWebm].forEach(add); } catch { } })(),
+  ]);
+  keyCache = { at: now, keys: out, kv: env.GLOSSARY_KV };
+  if (c) { try { await c.put(KEYS_EDGE, new Response(JSON.stringify({ at: now, keys: [...out] }), { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=600' } })); } catch { } }
   return out;
 }
 
@@ -120,8 +135,13 @@ export async function onRequestPost(ctx) {
   try {
     if (p === 'access') return reply(request, env, await hubAccess(env, { session: typeof b.session === 'string' ? b.session : null, saju: b.saju && typeof b.saju === 'object' ? b.saju : null }));
     const method = b && b.method === 'POST' ? 'POST' : 'GET';
+    // 2026-12-11 빠르게: 누구에게나 같은 공개 GET 응답은 Cloudflare 가까운 서버에 60초 둔다(관리자 변경은 미니앱에 최대 1분 늦게)
+    const shareable = method === 'GET' && GET[p] && !PER_DEVICE.has(p), c = shareable ? edge() : null;
+    const ck = c ? 'https://toss-cache.invalid/hub/' + p + '?' + urlOf(p, GET[p], b && b.q).searchParams.toString() : '';
+    if (c) { try { const hit = await c.match(ck); if (hit) return reply(request, env, await hit.json(), 200); } catch { } }
     const r = await callWeb(ctx, p, b && b.q, method, b && b.body, request.headers.get('cf-connecting-ip') || '');
     if (!r) return reply(request, env, { ok: false, error: 'bad-p' }, 400);
+    if (c && r.status === 200 && r.data != null) { const put = c.put(ck, new Response(JSON.stringify(r.data), { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=60' } })).catch(() => { }); try { ctx.waitUntil ? ctx.waitUntil(put) : await put; } catch { } }
     return reply(request, env, r.data == null ? { ok: false } : r.data, r.status);
   } catch {
     return reply(request, env, { ok: false, error: 'hub-failed' }, 500);
