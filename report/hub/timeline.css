@@ -608,3 +608,21 @@ html:not(.theme-mist) #hub #tq .tq-gt.e-water{ box-shadow: inset 0 0 0 1px rgba(
 #hub .tq-t-f{ flex-direction: column; align-items: stretch; gap: 8px; min-width: 0; }
 #hub .tq-t-f > :first-child{ align-self: flex-start; max-width: 100%; white-space: normal; }
 #hub .tq-t-go{ width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; text-align: center; white-space: normal; min-height: 44px; }
+/* ═══ 2026-12-11 모바일 사용성(사용자 "모바일 환경에서 사용하기 편하게") — 휴대폰 폭·손가락 화면만, PC 모양 그대로 ═══
+   손가락 누름 영역: 용어 풀이(.tip)는 보이지 않는 ::before 로 위아래를 넓힌다(::after 는 풀이 말풍선 자리). 작은 링크·접기 줄·달 넘김 화살표는 높이·폭 44px.
+   글씨: 운 칸 타일의 9~10px 글씨를 11px 안팎으로(타일 폭 80px 안에서 줄 넘김 없이). */
+@media (pointer: coarse){
+  #hub .tip::before{ content: ''; position: absolute; left: -4px; right: -4px; top: -10px; bottom: -10px; }
+}
+@media (max-width: 600px){
+  #hub .tq-birth a{ min-height: 40px; }
+  #hub .tq-lnk{ min-height: 44px; display: inline-flex; align-items: center; }
+  #hub .tq-car > summary{ min-height: 44px; align-items: center; }
+  #hub .mc-nav button{ min-width: 44px; min-height: 44px; }
+  #hub #tq .tq-chart.tq-gcards .tq-bar > .tq-gc-h{ font-size: .68rem; }
+  #hub #tq .tq-chart.tq-gcards .tq-gt .tq-gt-k{ font-size: .72rem; }
+  #hub #tq .tq-chart.tq-gcards .tq-gt-tg small{ font-size: .7rem; }
+  #hub #tq .tq-chart.tq-gcards .tq-gc-rel i{ font-size: .7rem; }
+  #hub #tq .tq-chart.tq-gcards .tq-bar > .tq-gc-us{ font-size: .7rem; }
+  #hub .tq-fc small{ font-size: .72rem; }
+}

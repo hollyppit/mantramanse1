@@ -569,11 +569,7 @@
       if (skipped) return oldHome(q, ctx);
       return H.replace('#/begin');
     }
-    var shown = false; try { shown = sessionStorage.getItem('mt_onb_shown') === '1'; } catch (e) { }
-    if (!shown && !q.nogate) {
-      Ob.config().then(function () { if (!H.alive(ctx)) return; if (CFG.forceOnboarding) { if (H.embed) welcome({ replay: 1 }, ctx); else H.replace('#/welcome?replay=1'); } else goHome(q, ctx); });
-      return;
-    }
+    // 2026-12-11 사용자 "여전히 온보딩 나오는데": 관리자 '온보딩 강제'(forceOnboarding)로 사주가 있는 사람도 접속마다 온보딩이 먼저 나왔다 → 진입 때는 보이지 않는다(온보딩은 '다시 보기'로만)
     goHome(q, ctx);
   });
   // 2026-11-12: 사주가 저장된 방문자의 홈은 운명의 타임라인이다(무료 콘텐츠·오늘의 흐름·내 정보를 모두 담는다).
