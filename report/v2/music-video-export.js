@@ -14,6 +14,7 @@
   /* 고화질(사용자 요청 2026-12-03 '다운로드는 고화질로'): 1080×1920·30fps, H.264 High 프로파일 우선, 영상 목표 10Mbps(VBR, 유튜브 1080p 권장 8Mbps 이상)·화질 우선 인코딩, 소리 AAC 192kbps.
      영상 패널(Kling)도 매 프레임 새로 그린다. 실제 평균은 장면이 단순하면 더 낮게 나온다(VBR). */
   var VBPS = 10000000, ABPS = 192000;
+  var VBPS_LINK = 6000000;   // 링크로 받기: 휴대폰 데이터로 올리므로 조금 낮춘다(3분 ≈ 140MB, 화면에서는 차이가 거의 없다)
   var EL_BG = { 목: ['#17352a', '#3f7a52'], 화: ['#3a1416', '#a4462f'], 토: ['#33280f', '#9a7a3a'], 금: ['#25272c', '#8c929c'], 수: ['#0d1a2e', '#2f5d8c'] };
   var BRAND = '만트라 포춘';
   /* SNS 안전 영역(2026-11-21, 쇼츠·릴스·틱톡 공통): 위 260px 은 앱 머리줄, 아래 480px 은 설명·이름·음악 표시, 오른쪽 130px 은 좋아요·댓글 버튼이 덮는다.
@@ -272,22 +273,59 @@
   var lastPath = '';
   function fileName(song) { return ('만트라_뮤직비디오_' + (song.topicKo || '') + '_' + (song.title || '')).replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 80) + '.mp4'; }
 
+  /* ── 링크로 받기(2026-12-10): 만드는 동안 MP4 를 조각(part 바이트)으로 서버(/api/mv-share → R2)에 바로 올린다.
+     휴대폰이 3분 고화질 영상을 통째로 메모리에 들지 않게 — 1번 조각(맨 앞)만 끝까지 들고 있다(mp4-muxer 가 마지막에 mdat 크기를 고쳐 쓴다),
+     나머지는 꽉 차는 대로 올리고 놓는다. R2 여러 조각 올리기는 마지막 말고 모두 같은 크기여야 한다.
+     makeSink(code, part) → { write(u8, pos), wait(), finish() → [{ n, etag }] } */
+  function makeSink(code, PART) {
+    var head = new Uint8Array(PART), cur = new Uint8Array(PART), curStart = PART, curLen = 0, next = 2, total = 0, q = [], busy = null, err = null, tags = {};
+    function put(n, bytes, tries) {
+      return root.fetch('/api/mv-share?code=' + code + '&n=' + n, { method: 'PUT', headers: { 'content-type': 'application/octet-stream' }, body: bytes })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok || !d.etag) throw new Error(d.error || ('upload ' + r.status)); tags[n] = d.etag; }); })
+        .catch(function (e) { if ((tries || 0) < 3 && !/기한|형식|크기/.test(e.message)) return new Promise(function (ok) { setTimeout(ok, 1500 * ((tries || 0) + 1)); }).then(function () { return put(n, bytes, (tries || 0) + 1); }); throw e; });
+    }
+    function pump() { if (busy || !q.length || err) return; var j = q.shift(); busy = put(j.n, j.b).then(function () { busy = null; pump(); }, function (e) { err = e; busy = null; }); }
+    function idle() { return (function chk() { if (err) return Promise.reject(err); if (!busy && !q.length) return Promise.resolve(); return (busy || yieldNow()).then(chk, chk); })(); }
+    return {
+      write: function (d, pos) {
+        d = d instanceof Uint8Array ? d : new Uint8Array(d); total = Math.max(total, pos + d.length);
+        if (pos < PART) { var k = Math.min(d.length, PART - pos); head.set(d.subarray(0, k), pos); d = d.subarray(k); pos += k; }
+        while (d.length) {
+          if (pos < curStart) throw new Error('mp4-rewrite');   // 이미 올린 곳을 고쳐 쓰려 함(일어나지 않아야 한다)
+          var off = pos - curStart; if (off >= PART) throw new Error('mp4-gap');
+          var n = Math.min(PART - off, d.length); cur.set(d.subarray(0, n), off); curLen = Math.max(curLen, off + n); d = d.subarray(n); pos += n;
+          if (curLen === PART) { q.push({ n: next++, b: cur }); cur = new Uint8Array(PART); curStart += PART; curLen = 0; pump(); }
+        }
+      },
+      // 올릴 조각이 둘 넘게 밀리면 기다린다(메모리를 조각 3~4개로 묶어 둔다)
+      wait: function () { return (function chk() { if (err) return Promise.reject(err); if (q.length + (busy ? 1 : 0) <= 2) return Promise.resolve(); return busy.then(chk, chk); })(); },
+      finish: function () {
+        if (err) return Promise.reject(err);
+        if (total <= PART) q.push({ n: 1, b: head.subarray(0, total) });
+        else { if (curLen) q.push({ n: next++, b: cur.subarray(0, curLen) }); q.push({ n: 1, b: head }); }
+        var last = total <= PART ? 1 : next - 1; pump();
+        return idle().then(function () { var out = []; for (var i = 1; i <= last; i++) { if (!tags[i]) throw new Error('upload-missing'); out.push({ n: i, etag: tags[i] }); } return out; });
+      },
+      head: function () { return head; }
+    };
+  }
+
   /* ── 방법 ①: WebCodecs 로 프레임 단위 인코딩(재생보다 빠름) */
-  async function pickVideoCfg() {
+  async function pickVideoCfg(vbps) {
     var cs = ['avc1.640028', 'avc1.4d0028', 'avc1.42e028'];
     for (var i = 0; i < cs.length; i++) {
-      var c = { codec: cs[i], width: W, height: H, bitrate: VBPS, bitrateMode: 'variable', latencyMode: 'quality', framerate: FPS, avc: { format: 'avc' } };
+      var c = { codec: cs[i], width: W, height: H, bitrate: vbps, bitrateMode: 'variable', latencyMode: 'quality', framerate: FPS, avc: { format: 'avc' } };
       try { if ((await VideoEncoder.isConfigSupported(c)).supported) return c; } catch (e) { }
     }
     return null;
   }
   async function fast(o, a, progress, sig) {
-    var vCfg = await pickVideoCfg(), buf = a.buf, sr = buf.sampleRate, ch = Math.min(2, buf.numberOfChannels);
+    var sink = o.sink, vCfg = await pickVideoCfg(sink ? VBPS_LINK : VBPS), buf = a.buf, sr = buf.sampleRate, ch = Math.min(2, buf.numberOfChannels);
     var aCfg = { codec: 'mp4a.40.2', sampleRate: sr, numberOfChannels: ch, bitrate: ABPS };
     try { if (!(await AudioEncoder.isConfigSupported(aCfg)).supported) aCfg.bitrate = 160000; } catch (e) { aCfg.bitrate = 160000; }   // 192k 를 못 받는 인코더면 예전 값
     var aOk = false; try { aOk = (await AudioEncoder.isConfigSupported(aCfg)).supported; } catch (e) { }
     if (!vCfg || !aOk) return null;   // 이 브라우저는 H.264/AAC 인코딩을 못 함 → 방법 ②
-    var M = root.Mp4Muxer, muxer = new M.Muxer({ target: new M.ArrayBufferTarget(), fastStart: 'in-memory', firstTimestampBehavior: 'offset', video: { codec: 'avc', width: W, height: H, frameRate: FPS }, audio: { codec: 'aac', sampleRate: sr, numberOfChannels: ch } });
+    var M = root.Mp4Muxer, muxer = new M.Muxer({ target: sink ? new M.StreamTarget({ onData: function (d, pos) { try { sink.write(d, pos); } catch (e) { fail(e); } } }) : new M.ArrayBufferTarget(), fastStart: sink ? false : 'in-memory', firstTimestampBehavior: 'offset', video: { codec: 'avc', width: W, height: H, frameRate: FPS }, audio: { codec: 'aac', sampleRate: sr, numberOfChannels: ch } });
     var err = null, fail = function (e) { err = err || e; };
     // 소리
     var aenc = new AudioEncoder({ output: function (c, m) { muxer.addAudioChunk(c, m); }, error: fail }); aenc.configure(aCfg);
@@ -320,6 +358,7 @@
       var vf = new VideoFrame(cc.cv, { timestamp: Math.round(t * 1000), duration: Math.round(1e6 / FPS) });
       venc.encode(vf, { keyFrame: f % (FPS * 2) === 0 }); vf.close();
       if (venc.encodeQueueSize > 6) await drain(venc, 3, failed);
+      if (sink && f % 15 === 0) await sink.wait();
       if (f % 4 === 0) await yieldNow();   // 화면이 굳지 않게 잠깐 양보(타이머가 아니라 메시지라 숨긴 탭에서도 바로 돌아온다)
       if (f % 15 === 0) {
         var p = 0.05 + 0.93 * f / total, el = (Date.now() - t0) / 1000, left = f > FPS * 3 ? Math.round(el / f * (total - f)) : -1;
@@ -329,6 +368,8 @@
     if (!err) await venc.flush(); venc.close();
     if (err) throw err;
     muxer.finalize();
+    if (err) throw err;
+    if (sink) { progress(0.99, '마지막 조각 올리는 중…'); return { sent: await sink.finish() }; }
     var chk = verify(muxer.target.buffer); if (!chk.ok) throw new Error('bad-mp4: ' + chk.reason);
     return new File([muxer.target.buffer], fileName(o.song), { type: 'video/mp4' });
     } finally { clipOf.forEach(function (c) { if (c) c.close(); }); }
@@ -342,15 +383,21 @@
       var AC = root.AudioContext || root.webkitAudioContext, ac = new AC(), src = ac.createBufferSource(), dest = ac.createMediaStreamDestination();
       src.buffer = a.buf; src.connect(dest);
       var stream = new MediaStream(cv.captureStream(FPS).getVideoTracks().concat(dest.stream.getAudioTracks()));
-      var rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: VBPS, audioBitsPerSecond: ABPS }), parts = [];
+      var sink = o.sink, wpos = 0, wchain = Promise.resolve();
+      var rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: sink ? VBPS_LINK : VBPS, audioBitsPerSecond: ABPS }), parts = [];
       var durMs = a.buf.duration * 1000, draw = makeDrawer(ctx, o, a, durMs), t0 = 0, raf = 0, last = -1, stopped = false;
       a.vids.forEach(function (v) { if (v) { v.currentTime = 0; } });
       function finish(e) { if (stopped) return; stopped = true; cancelAnimationFrame(raf); try { src.stop(); } catch (x) { } a.vids.forEach(function (v) { if (v) v.pause(); }); if (rec.state !== 'inactive') rec.stop(); if (e) { try { ac.close(); } catch (x) { } no(e); } }
-      rec.ondataavailable = function (e) { if (e.data && e.data.size) parts.push(e.data); };
+      rec.ondataavailable = function (e) {
+        if (!(e.data && e.data.size)) return;
+        if (!sink) { parts.push(e.data); return; }
+        var bl = e.data; wchain = wchain.then(function () { return bl.arrayBuffer(); }).then(function (ab) { sink.write(new Uint8Array(ab), wpos); wpos += ab.byteLength; });   // 녹화 조각도 바로 올린다
+      };
       rec.onstop = function () {
         try { ac.close(); } catch (x) { } if (sig.cancel) return no(new Error('cancel'));
         // 녹화기가 실제로 고른 형식과 파일 속을 다시 본다 — 웹엠이거나 H.264/AAC 가 아니면 .mp4 로 내주지 않는다
         if (rec.mimeType && !/mp4/i.test(rec.mimeType)) return no(new Error('unsupported'));
+        if (sink) return wchain.then(function () { var h = sink.head(); if (String.fromCharCode(h[4], h[5], h[6], h[7]) !== 'ftyp') throw new Error('unsupported'); progress(0.99, '마지막 조각 올리는 중…'); return sink.finish(); }).then(function (t) { ok({ sent: t }); }, no);
         new Blob(parts).arrayBuffer().then(function (ab) { var c = verify(ab); if (!c.ok) return no(new Error('unsupported')); ok(new File([ab], fileName(o.song), { type: 'video/mp4' })); }, no);
       };
       function loop() {
@@ -374,11 +421,11 @@
     return prepare(o, progress).then(function (a) {
       vids = a.vids;
       if (sig.cancel) throw new Error('cancel');
-      var go = fastOk() ? fast(o, a, progress, sig).catch(function (e) { if (e && e.message === 'cancel') throw e; if (root.console) console.warn('[뮤직비디오 MP4] 빠른 방법 실패 → 실시간 녹화', e); return null; }) : Promise.resolve(null);
+      var go = fastOk() ? fast(o, a, progress, sig).catch(function (e) { if ((e && e.message === 'cancel') || o.sink) throw e; /* 링크로 받기는 이미 일부를 올렸으므로 녹화로 바꾸지 않는다 */ if (root.console) console.warn('[뮤직비디오 MP4] 빠른 방법 실패 → 실시간 녹화', e); return null; }) : Promise.resolve(null);
       return go.then(function (file) { if (file) { lastPath = 'webcodecs'; return file; } if (!recMime()) throw new Error('unsupported'); lastPath = 'record'; return realtime(o, a, progress, sig); })
         .then(function (file) { progress(1, '완성'); return file; });
     }).then(function (file) { cleanup(); return file; }, function (e) { cleanup(); throw e; });
   }
 
-  R.MusicVideoExport = { _makeClip: makeClip, VBPS: VBPS, ABPS: ABPS, make: make, canExport: canExport, plannedPath: plannedPath, lastPath: function () { return lastPath; }, W: W, H: H, FPS: FPS };
+  R.MusicVideoExport = { makeSink: makeSink, _makeClip: makeClip, VBPS: VBPS, ABPS: ABPS, make: make, canExport: canExport, plannedPath: plannedPath, lastPath: function () { return lastPath; }, W: W, H: H, FPS: FPS };
 })(typeof window !== 'undefined' ? window : globalThis);
