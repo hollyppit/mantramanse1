@@ -194,3 +194,6 @@
 .rk-when{display:inline-block;margin-left:auto;padding:.1em .6em;border-radius:999px;background:rgba(92,201,143,.14);color:#7fe0ab;font-size:.75em;font-weight:800;white-space:nowrap}
 .rk-howto{margin:.6em 0 0;padding:.55em .8em;border-radius:10px;background:rgba(92,201,143,.08);border:1px solid rgba(92,201,143,.35);font-size:.9em;line-height:1.7}
 .rk-howto b{color:#7fe0ab;margin-right:.4em}.rk-howto.is-fork{background:rgba(234,107,95,.06);border-color:rgba(234,107,95,.35)}.rk-howto.is-fork b{color:#ff8f84}
+/* 2026-12-11 겹침 수정(사용자 휴대폰 화면: "잘 맞음" 띠가 막대 위에 겹침): 띠(.rk-band)가 자리 없이 다음 줄 첫 칸(번호 칸 1.4em)에 밀려 막대를 덮었다 → 띠 칸을 따로 둔다 */
+.rk-row.has-b{grid-template-columns:1.6em minmax(0,11em) 1fr 3.2em auto}.rk-row.has-b>.rk-band{margin-left:0;justify-self:start}
+@media(max-width:560px){.rk-row.has-b{grid-template-columns:1.4em auto 1fr 2.8em}.rk-row.has-b>.rk-name{grid-column:2/4;grid-row:1}.rk-row.has-b>.rk-s{grid-column:4;grid-row:1}.rk-row.has-b>.rk-band{grid-column:2;grid-row:2;align-self:center}.rk-row.has-b>.rk-bar{grid-column:3/5;grid-row:2;align-self:center}}
