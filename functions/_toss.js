@@ -149,7 +149,8 @@ export async function grant(env, { userKey, orderId, sku, saju, productId }, now
   const st = await orderStatus(env, orderId, userKey);
   if (!st.ok) return { ok: false, error: 'order-check', detail: st.error };
   if (st.sku && st.sku !== sku) return { ok: false, error: 'sku-mismatch' };
-  if (st.purchaserMatched === false) return { ok: false, error: 'order-owner' };
+  // 토스 안내: 구매자 일치가 true 로 확인될 때만 지급(false·null·없음은 모두 거절)
+  if (st.purchaserMatched !== true) return { ok: false, error: 'order-owner' };
   if (!['PURCHASED', 'PAYMENT_COMPLETED'].includes(st.status)) return { ok: false, error: 'not-paid', status: st.status };
 
   await kv.put(orderKeyOf(orderId), JSON.stringify({ uk: String(userKey), at: now }));

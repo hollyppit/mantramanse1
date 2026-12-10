@@ -25,6 +25,7 @@ const assert = require('assert');
     if (path.endsWith('/get-order-status')) {
       const id = JSON.parse(init.body).orderId, o = orders[id];
       if (!o) return ok({ orderId: id, status: 'NOT_FOUND', purchaserMatched: null });
+      if (o.noMatch) return ok({ orderId: id, sku: o.sku, status: o.status });   // 일치 여부 없이 오는 응답
       return ok({ orderId: id, sku: o.sku, status: o.status, purchaserMatched: init.headers['x-toss-user-key'] === o.owner });
     }
     return new Response('{}', { status: 404 });
@@ -65,6 +66,9 @@ const assert = require('assert');
   // 남의 주문(아직 안 쓴 것)을 가로채려 하면 purchaserMatched=false 로 거절
   orders['ord-cccc-3333'] = { sku: SKU.w2, status: 'PURCHASED', owner: '42' };
   assert.equal((await call(Grant, '/api/toss/grant', { session: other, orderId: 'ord-cccc-3333', sku: SKU.w2, saju })).body.error, 'order-owner');
+  // 구매자 일치가 응답에 없으면(true 확인 안 됨) 내 주문이어도 지급 안 함
+  orders['ord-dddd-4444'] = { sku: SKU.w2, status: 'PURCHASED', owner: '42', noMatch: true };
+  assert.equal((await call(Grant, '/api/toss/grant', { session, orderId: 'ord-dddd-4444', sku: SKU.w2, saju })).body.error, 'order-owner');
 
   // 권한 조회·환불 반영(하루 지난 확인)
   assert.equal((await call(Access, '/api/toss/access', { session })).body.ents.length, 1);
