@@ -1277,6 +1277,7 @@ table.dt td.gz, table.dt td.num { white-space: nowrap; }
 <script src="psych-data.js?v=20261210-pct"></script>
 <script src="psych.js?v=20261125-p6"></script>
 <script src="psych-view.js?v=20261210-pct"></script>
+<script src="future-sim.js?v=20261211-fs1"></script><script src="future-sim-view.js?v=20261211-fs1"></script><!-- 2026-12-11 미래 시뮬레이션(천명감찰관): 엔진 읽기 전용 어댑터 + 대화 화면, 서버 /api/future-sim -->
 <script src="amhap.js"></script>
 <script src="ten-god-roles.js?v=20261210-pct"></script>
 <script src="luck-env.js"></script>
@@ -5561,7 +5562,9 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     return V[where](M, S.ch, Object.assign(mo, { esc, term: (k, l) => term(k, l), link: (tab, label) => `<button type="button" class="btn-link" data-tab="${tab}">${label}</button>`, now: NOW }, extra || {})); } catch (e) { return ''; } }
   const psyOn = () => !!(window.MANTRA_FLAGS && window.MANTRA_FLAGS.psych === true && window.MantraPsych && window.MantraPsychView);
   function renderPsych() { try { return window.MantraPsychView.html(M, S.ch, { esc, term: (k, l) => term(k, l) }); } catch (e) { return `<section class="card"><p class="err">심리 솔루션을 그리지 못했어요</p></section>`; } }
-  const tabList = () => [['wonguk', '원국'], ['ohaeng', '오행·강약'], ['yong', '용신'], ['luck', '운세 흐름'], ...(aptOn() ? [['apt', '특기·적성']] : []), ...(psyOn() ? [['psy', '심리 솔루션']] : []), ...(spOn() ? [['space', '공간·명당']] : []), ['pair', '궁합'], ['tk', '택일'], ...(S.ch && S.ch.ziwei ? [['zw', '자미두수']] : []), ['face', '관상'], ...(spOn() ? [] : [['fs', '풍수']]), ['tarot', '타로'], ['iching', '주역'], ['gl', '용어']];
+  // 미래 시뮬레이션(2026-12-11, future-sim.js·future-sim-view.js): 천명감찰관 AI 대화. 엔진 값은 어댑터로 읽기만 하고, 서버(/api/future-sim)가 꺼져 있으면 화면이 안내만 한다
+  const fsOn = () => !!(window.MantraFutureSim && window.MantraFutureSimView);
+  const tabList = () => [['wonguk', '원국'], ['ohaeng', '오행·강약'], ['yong', '용신'], ['luck', '운세 흐름'], ...(fsOn() ? [['sim', window.MantraFutureSimView.ICON + '미래 시뮬레이션']] : []), ...(aptOn() ? [['apt', '특기·적성']] : []), ...(psyOn() ? [['psy', '심리 솔루션']] : []), ...(spOn() ? [['space', '공간·명당']] : []), ['pair', '궁합'], ['tk', '택일'], ...(S.ch && S.ch.ziwei ? [['zw', '자미두수']] : []), ['face', '관상'], ...(spOn() ? [] : [['fs', '풍수']]), ['tarot', '타로'], ['iching', '주역'], ['gl', '용어']];
   function renderTop() {
     const tabs = tabList();
     return `<header class="top"><div class="top-in">
@@ -11439,7 +11442,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
   //  섹션 = 각 탭의 카드(section.card, 제목 h2). 제목 없는 안내 문구(p.note 등)는 바로 앞 섹션에 붙인다.
   //  창을 열 때 사주 탭을 하나씩 그려(운세 흐름은 xpLuckCards 로 현재 대운·세운·월운·일진 상세까지) 복제본을 모아 두고, 끝나면 원래 탭으로 되돌린다.
   //  고른 섹션은 탭 순서 → 화면 순서대로 이어 붙여 한 PDF로 만든다(쪽 나눔·details 펼침 규칙은 xpStage·xpRender 그대로).
-  const XP_PICK_SKIP = ['face', 'fs', 'tarot', 'iching', 'gl'];   // 사주와 무관하거나 입력형인 탭
+  const XP_PICK_SKIP = ['face', 'fs', 'tarot', 'iching', 'gl', 'sim'];   // 사주와 무관하거나 입력형인 탭
   const XP_PICK_DROP = /건물 풍수는 다릅니다/;   // xpStage 에서도 빼는 카드
   function xpTitle(el) {
     const h = el.querySelector('h2'); if (!h) return '';
@@ -12456,14 +12459,15 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     else if (S.tab === 'zw') body = S.ch.ziwei ? renderZiwei() : renderWonguk();
     else if (S.tab === 'apt') body = aptOn() ? wpBlock('apt') + renderAptitude() : renderWonguk();
     else if (S.tab === 'psy') body = psyOn() ? renderPsych() : renderWonguk();
+    else if (S.tab === 'sim') { try { body = fsOn() ? window.MantraFutureSimView.html(M, S.ch) : renderWonguk(); } catch (e) { body = `<section class="card"><p class="err">미래 시뮬레이션을 열지 못했어요</p></section>`; } }
     else body = renderGl();
-    root.innerHTML = renderTop() + `<main class="wrap" style="padding-top:16px">${renderAdminLogin()}${renderForm()}${S.ch && !['face', 'fs', 'space', 'tarot', 'iching'].includes(S.tab) ? alertBar() : ''}${body}${adminPw ? '' : '<div class="admin-link-row"><a class="admin-link" href="#admin" onclick="setTimeout(()=>scrollTo(0,0),0)">관리자</a></div>'}</main>`;
+    root.innerHTML = renderTop() + `<main class="wrap" style="padding-top:16px">${renderAdminLogin()}${renderForm()}${S.ch && !['face', 'fs', 'space', 'tarot', 'iching', 'sim'].includes(S.tab) ? alertBar() : ''}${body}${adminPw ? '' : '<div class="admin-link-row"><a class="admin-link" href="#admin" onclick="setTimeout(()=>scrollTo(0,0),0)">관리자</a></div>'}</main>`;
     enhanceFold();
     drawCharts();
     mssWatch();
     renderSheet();
     // 좋은 신호(초록)·주의할 신호(빨강) 글자 색 — 용어 사전 탭은 뺀다(signal-colors.js, 2026-11-18)
-    if (window.MantraSignalColors && S.tab !== 'gl') { try { window.MantraSignalColors.paint(root.querySelector('main')); } catch (e) { } }
+    if (window.MantraSignalColors && S.tab !== 'gl' && S.tab !== 'sim') { try { window.MantraSignalColors.paint(root.querySelector('main')); } catch (e) { } }
   }
   // ── 소제목 접고 펴기: 카드 제목(h2·.card-h)과 그 안의 소제목(h3·h4)을 눌러 아래 내용을 접는다. 상태는 탭·제목별로 기억한다 ──
   const FOLD = new Set(), FOLD_SEEN = new Set();
