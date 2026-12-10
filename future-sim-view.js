@@ -19,7 +19,37 @@
     'ai-invalid': '답을 가다듬지 못했습니다. 다시 물어 주십시오.', 'ai-failed': '답을 받아 오지 못했습니다. 다시 시도해 주십시오.',
     'bad-input': '명식 정보를 읽지 못했습니다. 사주 입력을 확인해 주십시오.', 'network': '연결이 끊겼습니다. 다시 시도해 주십시오.'
   };
-  var STAGES = ['명식을 펼치고 있습니다', '대운과 세운을 살피고 있습니다', '월운의 결을 읽고 있습니다', '갈래를 견주고 있습니다', '말을 고르고 있습니다'];
+  var STAGES = ['명반을 펼쳐 네 기둥을 세웁니다', '지금 걷는 대운의 물길을 짚습니다', '해마다 드는 세운을 겹쳐 봅니다', '달마다 바뀌는 월운의 결을 셉니다', '갈림길마다 앞날을 비추어 봅니다', '들려 드릴 말을 고르고 있습니다'];
+  // 로딩 단계 문구를 지금 명식에 맞춰 만든다(엔진 묶음에 있는 간지·연도만 씀)
+  function stagesOf(pack) {
+    try {
+      var cur = (pack.daeun || []).filter(function (d) { return d.current; })[0], ys = pack.years || [], ms = pack.months || [];
+      return [
+        '명반을 펼칩니다 · 일간 ' + pack.natal.dayMaster + (pack.natal.strength ? ', ' + pack.natal.strength : ''),
+        cur ? gzShort(cur.gz) + ' 대운의 물길을 짚습니다' : STAGES[1],
+        ys.length ? ys[0].year + (ys.length > 1 ? '~' + ys[ys.length - 1].year : '') + '년 세운을 겹쳐 봅니다' : STAGES[2],
+        ms.length ? '월운 ' + ms.length + '달의 결을 하나씩 셉니다' : STAGES[3],
+        STAGES[4], STAGES[5]];
+    } catch (e) { return STAGES; }
+  }
+  function waitHtml() {
+    var st = S.stages || STAGES, k = Math.min(S.stage, st.length - 1);
+    return '<div class="fs-wait" role="status" aria-live="polite"><p class="fs-wait-h"><span class="fs-spin" aria-hidden="true"></span>천명감찰관이 운을 살피고 있습니다</p><ol class="fs-steps">'
+      + st.map(function (t, i) { return '<li class="' + (i < k ? 'done' : i === k ? 'now' : '') + '">' + esc(t) + '</li>'; }).join('')
+      + '</ol><p class="fs-wait-f">보통 20초 안팎 걸립니다. 이 화면을 떠나지 말아 주십시오.</p></div>';
+  }
+  // 읽기 쉽게: 문장이 많은 문단은 두 문장씩 나누고, 등급 낱말·시점은 눈에 띄게
+  function paras(list) {
+    var out = []; (list || []).forEach(function (t) {
+      var ss = String(t || '').match(/[^.!?。]+[.!?。]+[\s]*|[^.!?。]+$/g) || [String(t || '')];
+      if (ss.length <= 3) { out.push(String(t)); return; }
+      for (var i = 0; i < ss.length; i += 2) out.push(ss.slice(i, i + 2).join('').trim());
+    }); return out.filter(Boolean);
+  }
+  function rich(t) {
+    return esc(t).replace(/(\d{4}년(?:\s?(?:상반기|하반기|\d{1,2}월))?|\d{1,2}월(?![가-힣]*일)|(?:상|하)반기)/g, '<b class="fs-when">$1</b>')
+      .replace(/(좋음|무난|조심)(?=[^가-힣]|[이의은을으로과와에입합]|$)/g, function (m, g) { return '<span class="fs-gw fs-gw-' + GC[g] + '">' + g + '</span>'; });
+  }
   var EXAMPLES = ['내년에 사업을 시작해도 될까요?', '퇴사를 고민하고 있습니다.', '새 인연이 들어올 흐름인가요?', '2027 하반기에는 어떤 변화가 있나요?', '6개월 뒤에 움직이는 편이 유리할까요?'];
   var FOLLOW = function (y) { return ['6개월 뒤에 시작하면?', '규모를 절반으로 줄이면?', y + ' 하반기만 자세히', '가장 위험한 시기는?']; };
   var ICON = '<svg class="fs-ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="8" r="2.2"/><path d="M6 7.2v9.6"/><path d="M18 10.2c0 4-5 3.6-10.6 7"/></svg>';
@@ -100,7 +130,7 @@
     var r = rows[sel.at], kind = /^\d{4}$/.test(sel.at) ? 'year' : 'month';
     var detail = p ? '<div class="fs-tl-d"><div class="fs-tl-dh"><b>' + LETTER[sel.s] + ' · ' + esc(s.title) + '</b> — ' + esc(atLabel(sel.at)) + '</div>'
       + '<div class="fs-tl-dg"><div><h5>운의 흐름 · 명리 근거</h5>' + rowDetail(r, kind) + '</div>'
-      + '<div><h5>예상 변화</h5><p>' + esc(p.change) + '</p><h5>주의할 점</h5><p>' + esc(p.caution) + '</p><h5>대응 방향</h5><p>' + esc(p.action) + '</p></div></div></div>' : '';
+      + '<div><h5>예상 변화</h5><p>' + rich(p.change) + '</p><h5>주의할 점</h5><p>' + rich(p.caution) + '</p><h5>대응 방향</h5><p>' + rich(p.action) + '</p></div></div></div>' : '';
     return '<div class="fs-tl"><div class="fs-tl-hd"><b>미래 타임라인</b><span class="fs-dim">점을 누르면 그 시점의 운과 대응이 열립니다' + (R.focus ? ' · 범위 ' + esc(R.focus.from) + ' ~ ' + esc(R.focus.to) : '') + '</span></div>'
       + '<div class="fs-tl-scroll"><div class="fs-tl-grid">' + head + luck + paths + '</div></div>' + detail
       + '<p class="fs-legend">' + gchip('좋음') + gchip('무난') + gchip('조심') + ' 운세 흐름 탭과 같은 기준의 등급입니다. 운은 모든 갈래에 같고, 갈래마다 달라지는 것은 선택의 결과입니다.</p></div>';
@@ -109,16 +139,16 @@
     var sc = R.scenarios || []; if (!sc.length) return '';
     return '<div class="fs-scs">' + sc.map(function (s, i) {
       return '<article class="fs-sc fs-p' + i + '"><div class="fs-sc-h" role="heading" aria-level="4"><b>' + LETTER[i] + '</b> ' + esc(s.title) + '</div><p class="fs-prem">' + esc(s.premise) + '</p>'
-        + '<dl><dt>초기 변화</dt><dd>' + esc(s.early) + '</dd><dt>기회</dt><dd>' + esc(s.chance) + '</dd><dt class="fs-risk">위험</dt><dd>' + esc(s.risk) + '</dd><dt>대응 전략</dt><dd>' + esc(s.strategy) + '</dd></dl></article>';
+        + '<dl><dt>초기 변화</dt><dd>' + rich(s.early) + '</dd><dt>기회</dt><dd>' + rich(s.chance) + '</dd><dt class="fs-risk">위험</dt><dd>' + rich(s.risk) + '</dd><dt>대응 전략</dt><dd>' + rich(s.strategy) + '</dd></dl></article>';
     }).join('') + '</div>';
   }
   function aiTurn(t, ti, last) {
-    var R = t.reply, say = R.say || [], open = S.more[ti] || say.length <= 3, shown = open ? say : say.slice(0, 3);
+    var R = t.reply, say = paras(R.say), open = S.more[ti] || say.length <= 5, shown = open ? say : say.slice(0, 4);
     var y = t.rows && Object.keys(t.rows).sort()[0]; y = y ? y.slice(0, 4) : String(new Date().getFullYear() + 1);
     return '<div class="fs-turn fs-ai">' + (R.changed ? '<p class="fs-chg">바뀐 조건 · ' + esc(R.changed) + '</p>' : '')
-      + shown.map(function (p) { return '<div class="fs-b fs-b-ai">' + esc(p) + '</div>'; }).join('')
-      + (open ? '' : '<button type="button" class="fs-more" data-fs="more" data-t="' + ti + '">이어서 듣기 (' + (say.length - 3) + ')</button>')
-      + (R.ask ? '<div class="fs-b fs-b-ask">' + esc(R.ask) + '</div>' : '')
+      + '<div class="fs-b fs-b-ai fs-ans">' + shown.map(function (p, i) { return '<p' + (i === 0 ? ' class="fs-lead"' : '') + '>' + rich(p) + '</p>'; }).join('') + '</div>'
+      + (open ? '' : '<button type="button" class="fs-more" data-fs="more" data-t="' + ti + '">이어서 듣기 (' + (say.length - 4) + ')</button>')
+      + (R.ask ? '<div class="fs-b fs-b-ask"><span class="fs-ask-k">되묻습니다</span>' + rich(R.ask) + '</div>' : '')
       + scenarioCards(R) + timeline(t, ti)
       + (last && (R.scenarios || []).length ? '<div class="fs-chips" aria-label="이어서 물어보기">' + FOLLOW(y).map(function (q) { return '<button type="button" data-fs="ask" data-q="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div>' : '')
       + '</div>';
@@ -134,7 +164,7 @@
       + (turns.length ? '' : '<div class="fs-b fs-b-ai">무엇을 고르려 하시는지, 언제쯤인지 함께 말씀해 주십시오. 두 갈래 이상의 길이 있다면 그 길을 모두 적어 주셔도 좋습니다.</div><div class="fs-chips">' + EXAMPLES.map(function (q) { return '<button type="button" data-fs="ask" data-q="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div>') + '</div>';
     var lastAi = -1; turns.forEach(function (t, i) { if (t.role === 'ai') lastAi = i; });
     turns.forEach(function (t, i) { log += t.role === 'user' ? '<div class="fs-turn fs-me-t"><div class="fs-b fs-b-me">' + esc(t.text) + '</div></div>' : aiTurn(t, i, i === lastAi); });
-    if (S.busy) log += '<div class="fs-turn fs-ai"><div class="fs-b fs-b-ai fs-wait" role="status"><span class="fs-spin" aria-hidden="true"></span>' + esc(STAGES[S.stage % STAGES.length]) + '…</div></div>';
+    if (S.busy) log += '<div class="fs-turn fs-ai"><div class="fs-b fs-b-ai fs-b-wait">' + waitHtml() + '</div></div>';
     if (S.err) log += '<div class="fs-turn fs-ai"><div class="fs-b fs-b-err" role="alert">' + esc(S.err) + (S.retry ? ' <button type="button" class="fs-retry" data-fs="retry">다시 시도</button>' : '') + '</div></div>';
     var left = st && st.enabled ? '<span class="fs-left">오늘 남은 질문 ' + st.left + '/' + st.limit + '</span>' : '';
     var form = off ? '<p class="fs-off">' + esc(st.unreachable ? '감찰 서버에 닿지 못했습니다. 잠시 뒤 다시 열어 주십시오.' : ERR['ai-off']) + '</p>'
@@ -177,8 +207,8 @@
     var pack; try { pack = FS.build(S.M, S.ch, { years: c.years, months: c.months, focus: r.focus }); } catch (e) { S.err = ERR['bad-input']; S.retry = null; paint(); return; }
     var hist = historyOf(c), prev = prevOf(c);
     if (!isRetry) { c.turns.push({ role: 'user', text: text, at: Date.now() }); if (!c.title) c.title = text.slice(0, 40); c.at = Date.now(); }
-    S.draft = ''; S.busy = true; S.err = null; S.retry = null; S.stage = 0; saveConvs(); paint(true);
-    clearInterval(timer); timer = setInterval(function () { S.stage++; var w = root.document.querySelector('#fsim .fs-wait'); if (w) w.lastChild.textContent = STAGES[S.stage % STAGES.length] + '…'; }, 2600);
+    S.draft = ''; S.busy = true; S.err = null; S.retry = null; S.stage = 0; S.stages = stagesOf(pack); saveConvs(); paint(true);
+    clearInterval(timer); timer = setInterval(function () { S.stage++; var w = root.document.querySelector('#fsim .fs-b-wait'); if (w) w.innerHTML = waitHtml(); }, 3200);
     var body = { message: text, pack: pack, history: hist, prev: prev, device: device(), consent: true };
     root.fetch('/api/future-sim', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (res) { return res.json().catch(function () { return { ok: false, error: res.status === 404 || res.status === 405 ? 'ai-off' : 'ai-failed' }; }); }, function () { return { ok: false, error: 'network' }; })
@@ -239,19 +269,30 @@
     '.fsim .fs-log{display:flex;flex-direction:column;gap:14px;padding:14px 0}',
     '.fsim .fs-turn{display:flex;flex-direction:column;gap:8px}.fsim .fs-me-t{align-items:flex-end}',
     '.fsim .fs-b{max-width:min(640px,92%);padding:11px 14px;border-radius:14px;line-height:1.72;font-size:.95rem;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}',
-    '.fsim .fs-b-ai{background:var(--fs-bg2);border:1px solid var(--fs-line);border-top-left-radius:4px;font-family:var(--f-display,serif)}.fsim .fs-greet{color:var(--fs-gold)}',
+    '.fsim .fs-b-ai{background:var(--fs-bg2);border:1px solid var(--fs-line);border-top-left-radius:4px}.fsim .fs-greet{color:var(--fs-gold);font-family:var(--f-display,serif)}',
+    '.fsim .fs-ans{max-width:min(680px,100%);padding:16px 18px;white-space:normal;font-size:1rem;line-height:1.85;letter-spacing:-.005em;color:#E4DFD2}',
+    '.fsim .fs-ans p{margin:0}.fsim .fs-ans p+p{margin-top:12px;padding-top:12px;border-top:1px dashed #262A36}',
+    '.fsim .fs-ans .fs-lead{font-family:var(--f-display,serif);font-size:1.08rem;line-height:1.75;color:var(--fs-ink)}',
+    '.fsim .fs-when{color:#E9CF94;font-weight:600}.fsim .fs-gw{font-weight:700}.fsim .fs-gw-good{color:#7FE3A6}.fsim .fs-gw-ok{color:#C6CEDC}.fsim .fs-gw-care{color:#FFA06E}',
+    '.fsim .fs-ask-k{display:block;font-size:.76rem;letter-spacing:.08em;color:#E8A58C;margin-bottom:4px}',
+    '.fsim .fs-b-wait{width:min(440px,100%);max-width:100%;padding:14px 16px}.fsim .fs-wait-h{display:flex;align-items:center;gap:10px;margin:0 0 10px;color:var(--fs-gold);font-family:var(--f-display,serif)}',
+    '.fsim .fs-steps{list-style:none;margin:0;padding:0 0 0 2px;display:flex;flex-direction:column;gap:7px;font-size:.88rem;line-height:1.5}',
+    '.fsim .fs-steps li{position:relative;padding-left:22px;color:#5E5A52;transition:color .4s}.fsim .fs-steps li::before{content:"";position:absolute;left:4px;top:.55em;width:7px;height:7px;border-radius:50%;border:1px solid #4A4640}',
+    '.fsim .fs-steps li.done{color:var(--fs-ink3)}.fsim .fs-steps li.done::before{background:var(--fs-gold);border-color:var(--fs-gold)}',
+    '.fsim .fs-steps li.now{color:var(--fs-ink)}.fsim .fs-steps li.now::before{border-color:var(--fs-gold);box-shadow:0 0 0 3px rgba(201,164,92,.18);animation:fs-pulse 1.4s ease-in-out infinite}@keyframes fs-pulse{50%{box-shadow:0 0 0 6px rgba(201,164,92,0)}}',
+    '.fsim .fs-wait-f{margin:10px 0 0;font-size:.76rem;color:var(--fs-ink3)}',
     '.fsim .fs-b-me{background:#2B2A24;border:1px solid #4A4434;color:#F3EEDF;border-top-right-radius:4px}',
     '.fsim .fs-b-ask{background:#221A16;border:1px solid #6A3A2E;color:#F0D9C8}.fsim .fs-b-err{background:#2A1515;border:1px solid #7A2E2A;color:#F4CFC9;font-size:.9rem}',
     '.fsim .fs-retry,.fsim .fs-more{background:transparent;border:1px solid currentColor;color:inherit;border-radius:999px;padding:4px 12px;margin-left:6px;cursor:pointer;font-size:.82rem;min-height:30px}.fsim .fs-more{align-self:flex-start;color:var(--fs-gold);margin:0}',
     '.fsim .fs-chg{margin:0;color:var(--fs-gold);font-size:.84rem}',
-    '.fsim .fs-wait{display:flex;align-items:center;gap:10px;color:var(--fs-ink2)}.fsim .fs-spin{width:14px;height:14px;border:2px solid var(--fs-line);border-top-color:var(--fs-gold);border-radius:50%;animation:fs-sp 1s linear infinite;flex:0 0 auto}@keyframes fs-sp{to{transform:rotate(360deg)}}',
-    '@media (prefers-reduced-motion:reduce){.fsim .fs-spin{animation:none}}',
+    '.fsim .fs-spin{width:14px;height:14px;border:2px solid var(--fs-line);border-top-color:var(--fs-gold);border-radius:50%;animation:fs-sp 1s linear infinite;flex:0 0 auto}@keyframes fs-sp{to{transform:rotate(360deg)}}',
+    '@media (prefers-reduced-motion:reduce){.fsim .fs-spin,.fsim .fs-steps li.now::before{animation:none}}',
     '.fsim .fs-me{display:flex;flex-wrap:wrap;gap:6px 12px;color:var(--fs-ink2);font-size:.82rem;padding-left:4px}.fsim .fs-me b{color:var(--fs-ink)}',
     '.fsim .fs-chips{display:flex;flex-wrap:wrap;gap:6px}.fsim .fs-chips button{background:transparent;border:1px solid var(--fs-line);color:var(--fs-ink2);border-radius:999px;padding:6px 12px;font-size:.84rem;cursor:pointer;min-height:34px}.fsim .fs-chips button:hover{border-color:var(--fs-gold);color:var(--fs-ink)}',
     '.fsim .fs-g{display:inline-block;font-size:.72rem;line-height:1;padding:3px 7px;border-radius:999px;font-family:var(--f-body,system-ui);vertical-align:1px}.fsim .fs-g-good{background:#5FDC8F;color:#06210f}.fsim .fs-g-ok{background:#B3BDCF;color:#10131a}.fsim .fs-g-care{background:#FF8A4C;color:#2b1205}',
     '.fsim .fs-scs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}',
     '.fsim .fs-sc{background:var(--fs-bg2);border:1px solid var(--fs-line);border-left:3px solid var(--pc);border-radius:12px;padding:12px 14px}.fsim .fs-sc-h{font-weight:700;margin:0 0 4px;font-size:1rem;font-family:var(--f-display,serif)}.fsim .fs-sc-h b{color:var(--pc);margin-right:4px}',
-    '.fsim .fs-prem{margin:0 0 8px;color:var(--fs-ink2);font-size:.86rem}.fsim .fs-sc dl{margin:0;display:grid;grid-template-columns:64px 1fr;gap:6px 8px;font-size:.88rem;line-height:1.6}.fsim .fs-sc dt{color:var(--fs-gold);font-size:.8rem;padding-top:2px}.fsim .fs-sc dt.fs-risk{color:#FF9B7A}.fsim .fs-sc dd{margin:0}',
+    '.fsim .fs-prem{margin:0 0 8px;color:var(--fs-ink2);font-size:.86rem}.fsim .fs-sc dl{margin:0;font-size:.93rem;line-height:1.75}.fsim .fs-sc dt{color:var(--fs-gold);font-size:.78rem;letter-spacing:.06em;margin-top:10px}.fsim .fs-sc dt:first-child{margin-top:2px}.fsim .fs-sc dt.fs-risk{color:#FF9B7A}.fsim .fs-sc dd{margin:0}',
     '.fsim .fs-p0{--pc:#C9A45C}.fsim .fs-p1{--pc:#7FA7E0}.fsim .fs-p2{--pc:#B58BD8}.fsim .fs-p3{--pc:#6CC3B4}',
     '.fsim .fs-tl{background:var(--fs-bg2);border:1px solid var(--fs-line);border-radius:12px;padding:12px}.fsim .fs-tl-hd{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-bottom:8px}.fsim .fs-dim{color:var(--fs-ink3);font-size:.8rem}',
     '.fsim .fs-tl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}.fsim .fs-tl-grid{min-width:max-content}',
