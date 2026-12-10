@@ -35,7 +35,7 @@
   function waitHtml() {
     var st = S.stages || STAGES, k = Math.min(S.stage, st.length - 1);
     return '<div class="fs-wait" role="status" aria-live="polite"><p class="fs-wait-h"><span class="fs-spin" aria-hidden="true"></span>천명감찰관이 운을 살피고 있습니다</p><ol class="fs-steps">'
-      + st.map(function (t, i) { return '<li class="' + (i < k ? 'done' : i === k ? 'now' : '') + '">' + esc(t) + '</li>'; }).join('')
+      + st.map(function (t, i) { return '<li class="' + (i < k ? 'fs-done' : i === k ? 'fs-now' : '') + '">' + esc(t) + '</li>'; }).join('')
       + '</ol><p class="fs-wait-f">보통 20초 안팎 걸립니다. 이 화면을 떠나지 말아 주십시오.</p></div>';
   }
   // 읽기 쉽게: 문장이 많은 문단은 두 문장씩 나누고, 등급 낱말·시점은 눈에 띄게
@@ -56,7 +56,7 @@
   var LETTER = 'ABCD';
 
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var S = { M: null, ch: null, key: null, convs: [], cur: null, draft: '', busy: false, stage: 0, err: null, retry: null, status: null, statusLoading: false, histOpen: false, sel: {}, more: {}, consent: LS.get(K_CONS) === '1' };
+  var S = { M: null, ch: null, key: null, convs: [], cur: null, draft: '', busy: false, stage: 0, err: null, retry: null, status: null, statusLoading: false, histOpen: false, sel: {}, more: {}, sct: {}, consent: LS.get(K_CONS) === '1' };
   var timer = null, bound = false;
 
   function device() {
@@ -107,6 +107,7 @@
       + (row.basis && row.basis.length ? '<ul class="fs-basis">' + row.basis.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>' : '')
       + (dom ? '<div class="fs-dms">' + dom + '</div>' : '') + '</div>';
   }
+  function narrow() { return !!(root.matchMedia && root.matchMedia('(max-width:640px)').matches); }
   // 갈래 비교 타임라인: 맨 윗줄 = 엔진 운 흐름(모든 갈래 공통), 아래 = 갈래별 선과 노드
   function timeline(t, ti) {
     var R = t.reply, sc = R.scenarios || [], rows = t.rows || {};
@@ -127,18 +128,35 @@
         }).join('') + '</div>';
     }).join('');
     var s = sc[sel.s], p = s && s.points.filter(function (x) { return x.at === sel.at; })[0];
+    if (narrow()) {   // 휴대폰: 시점을 세로로 내려 읽고, 갈래는 오른쪽 세로줄로
+      var spans = sc.map(function (s2) { var have = {}; s2.points.forEach(function (q) { have[q.at] = 1; }); var ix = cols.map(function (c, i) { return have[c] ? i : -1; }).filter(function (i) { return i >= 0; }); return { have: have, a: ix[0], b: ix[ix.length - 1] }; });
+      var gcv = 'style="grid-template-columns:1fr repeat(' + sc.length + ',44px)"';
+      var vhead = '<div class="fs-tlv-row fs-tlv-head" ' + gcv + '><span class="fs-tlv-when">시점 · 운의 흐름</span>' + sc.map(function (s2, si) { return '<span class="fs-tlv-k fs-p' + si + '">' + LETTER[si] + '</span>'; }).join('') + '</div>';
+      var vrows = cols.map(function (c, i) {
+        var r0 = rows[c];
+        return '<div class="fs-tlv-row" ' + gcv + '><span class="fs-tlv-when"><b>' + esc(atLabel(c)) + '</b>' + (r0 ? '<span>' + esc(gzShort(r0.gz)) + ' ' + gchip(r0.grade) + '</span>' : '') + '</span>'
+          + spans.map(function (sp, si) {
+            var line = sp.a !== sp.b && i >= sp.a && i <= sp.b ? (i === sp.a ? ' fs-l-r' : i === sp.b ? ' fs-l-l' : ' fs-l-b') : '';
+            return '<span class="fs-tlv-c fs-p' + si + line + '">' + (sp.have[c] ? '<button type="button" class="fs-node' + (sel.s === si && sel.at === c ? ' on' : '') + '" data-fs="node" data-t="' + ti + '" data-s="' + si + '" data-at="' + esc(c) + '" aria-label="' + esc(LETTER[si] + ' ' + sc[si].title + ', ' + atLabel(c)) + '"></button>' : '') + '</span>';
+          }).join('') + '</div>';
+      }).join('');
+      var names = '<ul class="fs-tlv-names">' + sc.map(function (s2, si) { return '<li class="fs-p' + si + '"><b>' + LETTER[si] + '</b> ' + esc(s2.title) + '</li>'; }).join('') + '</ul>';
+      head = ''; luck = ''; paths = names + '<div class="fs-tlv">' + vhead + vrows + '</div>';
+    }
     var r = rows[sel.at], kind = /^\d{4}$/.test(sel.at) ? 'year' : 'month';
     var detail = p ? '<div class="fs-tl-d"><div class="fs-tl-dh"><b>' + LETTER[sel.s] + ' · ' + esc(s.title) + '</b> — ' + esc(atLabel(sel.at)) + '</div>'
-      + '<div class="fs-tl-dg"><div><h5>운의 흐름 · 명리 근거</h5>' + rowDetail(r, kind) + '</div>'
-      + '<div><h5>예상 변화</h5><p>' + rich(p.change) + '</p><h5>주의할 점</h5><p>' + rich(p.caution) + '</p><h5>대응 방향</h5><p>' + rich(p.action) + '</p></div></div></div>' : '';
+      + '<div class="fs-tl-dg"><div><h5>예상 변화</h5><p>' + rich(p.change) + '</p><h5>주의할 점</h5><p>' + rich(p.caution) + '</p><h5>대응 방향</h5><p>' + rich(p.action) + '</p></div>'
+      + '<div class="fs-tl-eng"><h5>운의 흐름 · 명리 근거</h5>' + rowDetail(r, kind) + '</div></div></div>' : '';
     return '<div class="fs-tl"><div class="fs-tl-hd"><b>미래 타임라인</b><span class="fs-dim">점을 누르면 그 시점의 운과 대응이 열립니다' + (R.focus ? ' · 범위 ' + esc(R.focus.from) + ' ~ ' + esc(R.focus.to) : '') + '</span></div>'
-      + '<div class="fs-tl-scroll"><div class="fs-tl-grid">' + head + luck + paths + '</div></div>' + detail
+      + (narrow() ? paths : '<div class="fs-tl-scroll"><div class="fs-tl-grid">' + head + luck + paths + '</div></div>') + detail
       + '<p class="fs-legend">' + gchip('좋음') + gchip('무난') + gchip('조심') + ' 운세 흐름 탭과 같은 기준의 등급입니다. 운은 모든 갈래에 같고, 갈래마다 달라지는 것은 선택의 결과입니다.</p></div>';
   }
-  function scenarioCards(R) {
+  function scenarioCards(R, ti) {
     var sc = R.scenarios || []; if (!sc.length) return '';
-    return '<div class="fs-scs">' + sc.map(function (s, i) {
-      return '<article class="fs-sc fs-p' + i + '"><div class="fs-sc-h" role="heading" aria-level="4"><b>' + LETTER[i] + '</b> ' + esc(s.title) + '</div><p class="fs-prem">' + esc(s.premise) + '</p>'
+    var on = Math.min(S.sct[ti] || 0, sc.length - 1);
+    var tabs = sc.length > 1 ? '<div class="fs-sctabs" role="tablist" aria-label="갈래 고르기">' + sc.map(function (s, i) { return '<button type="button" role="tab" aria-selected="' + (i === on) + '" class="fs-p' + i + (i === on ? ' on' : '') + '" data-fs="sct" data-t="' + ti + '" data-s="' + i + '"><b>' + LETTER[i] + '</b> ' + esc(s.title) + '</button>'; }).join('') + '</div>' : '';
+    return tabs + '<div class="fs-scs">' + sc.map(function (s, i) {
+      return '<article class="fs-sc fs-p' + i + (i === on ? ' on' : '') + '"><div class="fs-sc-h" role="heading" aria-level="4"><b>' + LETTER[i] + '</b> ' + esc(s.title) + '</div><p class="fs-prem">' + esc(s.premise) + '</p>'
         + '<dl><dt>초기 변화</dt><dd>' + rich(s.early) + '</dd><dt>기회</dt><dd>' + rich(s.chance) + '</dd><dt class="fs-risk">위험</dt><dd>' + rich(s.risk) + '</dd><dt>대응 전략</dt><dd>' + rich(s.strategy) + '</dd></dl></article>';
     }).join('') + '</div>';
   }
@@ -149,7 +167,7 @@
       + '<div class="fs-b fs-b-ai fs-ans">' + shown.map(function (p, i) { return '<p' + (i === 0 ? ' class="fs-lead"' : '') + '>' + rich(p) + '</p>'; }).join('') + '</div>'
       + (open ? '' : '<button type="button" class="fs-more" data-fs="more" data-t="' + ti + '">이어서 듣기 (' + (say.length - 4) + ')</button>')
       + (R.ask ? '<div class="fs-b fs-b-ask"><span class="fs-ask-k">되묻습니다</span>' + rich(R.ask) + '</div>' : '')
-      + scenarioCards(R) + timeline(t, ti)
+      + scenarioCards(R, ti) + timeline(t, ti)
       + (last && (R.scenarios || []).length ? '<div class="fs-chips" aria-label="이어서 물어보기">' + FOLLOW(y).map(function (q) { return '<button type="button" data-fs="ask" data-q="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div>' : '')
       + '</div>';
   }
@@ -169,7 +187,7 @@
     var left = st && st.enabled ? '<span class="fs-left">오늘 남은 질문 ' + st.left + '/' + st.limit + '</span>' : '';
     var form = off ? '<p class="fs-off">' + esc(st.unreachable ? '감찰 서버에 닿지 못했습니다. 잠시 뒤 다시 열어 주십시오.' : ERR['ai-off']) + '</p>'
       : '<form class="fs-form" id="fs-form" autocomplete="off">' + (S.consent ? '' : '<label class="fs-cons"><input type="checkbox" id="fs-cons"> 질문과 명식 요약(간지·운 등급, 이름·생년월일 제외)을 AI 에 보내 분석하는 데 동의합니다. 대화는 이 기기에만 남습니다.</label>')
-      + '<div class="fs-inrow"><textarea id="fs-q" rows="2" maxlength="600" placeholder="천명감찰관에게 물어보십시오..." aria-label="천명감찰관에게 질문"' + (S.busy ? ' disabled' : '') + '>' + esc(S.draft) + '</textarea><button type="submit" class="fs-send"' + (S.busy ? ' disabled' : '') + '>묻기</button></div></form>';
+      + '<div class="fs-inrow"><textarea id="fs-q" rows="1" maxlength="600" placeholder="천명감찰관에게 물어보십시오..." aria-label="천명감찰관에게 질문"' + (S.busy ? ' disabled' : '') + '>' + esc(S.draft) + '</textarea><button type="submit" class="fs-send"' + (S.busy ? ' disabled' : '') + '>묻기</button></div></form>';
     return '<header class="fs-hd"><h2 class="fs-ttl">' + ICON + '미래 시뮬레이션</h2><p class="fs-who">천명감찰관 <span>天命監察官</span></p>'
       + '<p class="fs-intro">명식과 대운·세운·월운을 근거로, 선택에 따라 갈라지는 미래의 갈래를 비추어 봅니다. 운은 흐름을 만들고, 선택은 미래를 바꿉니다.</p>'
       + '<div class="fs-bar"><button type="button" class="fs-btn" data-fs="hist" aria-expanded="' + S.histOpen + '">이전 대화' + (S.convs.filter(function (x) { return x.turns.length; }).length ? ' ' + S.convs.filter(function (x) { return x.turns.length; }).length : '') + '</button><button type="button" class="fs-btn" data-fs="new">새 대화</button>' + left + '</div>' + hist + '</header>'
@@ -229,6 +247,7 @@
       });
   }
 
+  function grow(ta) { if (!ta || !ta.style) return; ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight + 2, 160) + 'px'; }
   function bind() {
     if (bound || !root.document) return; bound = true;
     var D = root.document;
@@ -238,14 +257,16 @@
       if (a === 'ask') { var q = b.getAttribute('data-q'); if (!S.consent) { S.draft = q; paint(); var ta = D.getElementById('fs-q'); if (ta) ta.focus(); return; } send(q); }
       else if (a === 'retry') send(S.retry, true);
       else if (a === 'more') { S.more[+b.getAttribute('data-t')] = true; paint(); }
-      else if (a === 'node') { S.sel[+b.getAttribute('data-t')] = { s: +b.getAttribute('data-s'), at: b.getAttribute('data-at') }; paint(); }
+      else if (a === 'node') { S.sel[+b.getAttribute('data-t')] = { s: +b.getAttribute('data-s'), at: b.getAttribute('data-at') }; S.sct[+b.getAttribute('data-t')] = +b.getAttribute('data-s'); paint(); var dd = D.querySelector('#fsim .fs-tl-d'); if (dd && narrow() && dd.scrollIntoView) dd.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+      else if (a === 'sct') { S.sct[+b.getAttribute('data-t')] = +b.getAttribute('data-s'); paint(); }
       else if (a === 'hist') { S.histOpen = !S.histOpen; paint(); }
       else if (a === 'new') { if (S.busy) return; var cc = S.convs.filter(function (x) { return x.id === S.cur; })[0]; if (!cc || cc.turns.length) newConv(); S.err = null; S.retry = null; S.histOpen = false; S.sel = {}; S.more = {}; paint(); }
       else if (a === 'open') { if (S.busy) return; S.cur = b.getAttribute('data-id'); S.histOpen = false; S.err = null; S.retry = null; S.sel = {}; S.more = {}; paint(true); }
       else if (a === 'del') { if (S.busy) return; var id = b.getAttribute('data-id'); if (root.confirm && !root.confirm('이 대화를 이 기기에서 지울까요?')) return; S.convs = S.convs.filter(function (x) { return x.id !== id; }); if (S.cur === id) S.cur = S.convs[0] ? S.convs[0].id : null; saveConvs(); paint(); }
     });
     D.addEventListener('change', function (ev) { if (ev.target && ev.target.id === 'fs-cons' && ev.target.checked) { S.consent = true; LS.set(K_CONS, '1'); if (S.err && /동의/.test(S.err)) S.err = null; paint(); var ta = D.getElementById('fs-q'); if (ta) ta.focus(); } });
-    D.addEventListener('input', function (ev) { if (ev.target && ev.target.id === 'fs-q') S.draft = ev.target.value; });
+    D.addEventListener('input', function (ev) { if (ev.target && ev.target.id === 'fs-q') { S.draft = ev.target.value; grow(ev.target); } });
+    var wasNarrow = narrow(); if (root.addEventListener) root.addEventListener('resize', function () { var n = narrow(); if (n !== wasNarrow) { wasNarrow = n; paint(); } });
     D.addEventListener('submit', function (ev) { if (ev.target && ev.target.id === 'fs-form') { ev.preventDefault(); send(S.draft); } });
     D.addEventListener('keydown', function (ev) {
       if (!ev.target || ev.target.id !== 'fs-q' || ev.key !== 'Enter' || ev.shiftKey || ev.isComposing) return;
@@ -278,15 +299,15 @@
     '.fsim .fs-b-wait{width:min(440px,100%);max-width:100%;padding:14px 16px}.fsim .fs-wait-h{display:flex;align-items:center;gap:10px;margin:0 0 10px;color:var(--fs-gold);font-family:var(--f-display,serif)}',
     '.fsim .fs-steps{list-style:none;margin:0;padding:0 0 0 2px;display:flex;flex-direction:column;gap:7px;font-size:.88rem;line-height:1.5}',
     '.fsim .fs-steps li{position:relative;padding-left:22px;color:#5E5A52;transition:color .4s}.fsim .fs-steps li::before{content:"";position:absolute;left:4px;top:.55em;width:7px;height:7px;border-radius:50%;border:1px solid #4A4640}',
-    '.fsim .fs-steps li.done{color:var(--fs-ink3)}.fsim .fs-steps li.done::before{background:var(--fs-gold);border-color:var(--fs-gold)}',
-    '.fsim .fs-steps li.now{color:var(--fs-ink)}.fsim .fs-steps li.now::before{border-color:var(--fs-gold);box-shadow:0 0 0 3px rgba(201,164,92,.18);animation:fs-pulse 1.4s ease-in-out infinite}@keyframes fs-pulse{50%{box-shadow:0 0 0 6px rgba(201,164,92,0)}}',
+    '.fsim .fs-steps li.fs-done{color:var(--fs-ink3)}.fsim .fs-steps li.fs-done::before{background:var(--fs-gold);border-color:var(--fs-gold)}',
+    '.fsim .fs-steps li.fs-now{color:var(--fs-ink)}.fsim .fs-steps li.fs-now::before{border-color:var(--fs-gold);box-shadow:0 0 0 3px rgba(201,164,92,.18);animation:fs-pulse 1.4s ease-in-out infinite}@keyframes fs-pulse{50%{box-shadow:0 0 0 6px rgba(201,164,92,0)}}',
     '.fsim .fs-wait-f{margin:10px 0 0;font-size:.76rem;color:var(--fs-ink3)}',
     '.fsim .fs-b-me{background:#2B2A24;border:1px solid #4A4434;color:#F3EEDF;border-top-right-radius:4px}',
     '.fsim .fs-b-ask{background:#221A16;border:1px solid #6A3A2E;color:#F0D9C8}.fsim .fs-b-err{background:#2A1515;border:1px solid #7A2E2A;color:#F4CFC9;font-size:.9rem}',
     '.fsim .fs-retry,.fsim .fs-more{background:transparent;border:1px solid currentColor;color:inherit;border-radius:999px;padding:4px 12px;margin-left:6px;cursor:pointer;font-size:.82rem;min-height:30px}.fsim .fs-more{align-self:flex-start;color:var(--fs-gold);margin:0}',
     '.fsim .fs-chg{margin:0;color:var(--fs-gold);font-size:.84rem}',
     '.fsim .fs-spin{width:14px;height:14px;border:2px solid var(--fs-line);border-top-color:var(--fs-gold);border-radius:50%;animation:fs-sp 1s linear infinite;flex:0 0 auto}@keyframes fs-sp{to{transform:rotate(360deg)}}',
-    '@media (prefers-reduced-motion:reduce){.fsim .fs-spin,.fsim .fs-steps li.now::before{animation:none}}',
+    '@media (prefers-reduced-motion:reduce){.fsim .fs-spin,.fsim .fs-steps li.fs-now::before{animation:none}}',
     '.fsim .fs-me{display:flex;flex-wrap:wrap;gap:6px 12px;color:var(--fs-ink2);font-size:.82rem;padding-left:4px}.fsim .fs-me b{color:var(--fs-ink)}',
     '.fsim .fs-chips{display:flex;flex-wrap:wrap;gap:6px}.fsim .fs-chips button{background:transparent;border:1px solid var(--fs-line);color:var(--fs-ink2);border-radius:999px;padding:6px 12px;font-size:.84rem;cursor:pointer;min-height:34px}.fsim .fs-chips button:hover{border-color:var(--fs-gold);color:var(--fs-ink)}',
     '.fsim .fs-g{display:inline-block;font-size:.72rem;line-height:1;padding:3px 7px;border-radius:999px;font-family:var(--f-body,system-ui);vertical-align:1px}.fsim .fs-g-good{background:#5FDC8F;color:#06210f}.fsim .fs-g-ok{background:#B3BDCF;color:#10131a}.fsim .fs-g-care{background:#FF8A4C;color:#2b1205}',
@@ -312,7 +333,28 @@
     '.fsim .fs-off{color:var(--fs-ink2);text-align:center;padding:14px;border:1px dashed var(--fs-line);border-radius:12px;margin:8px 0}',
     '.fsim .fs-foot{margin:8px 0 0;color:var(--fs-ink3);font-size:.74rem;line-height:1.5}',
     'body:has(#fsim) .to-top{display:none!important}',
-    '@media (max-width:640px){.fsim{padding:18px 12px 10px;margin:0 -6px;--fs-lab:96px}.fsim .fs-form{bottom:calc(56px + env(safe-area-inset-bottom,0px))}.fsim .fs-b{max-width:96%;font-size:.93rem}.fsim .fs-tl-dg{grid-template-columns:1fr}.fsim .fs-left{width:100%;margin-left:0}}'
+    '.fsim .fs-sctabs{display:none}',
+    '.fsim .fs-tlv-names{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:4px;font-size:.86rem;color:var(--fs-ink2)}.fsim .fs-tlv-names b{color:var(--pc);margin-right:4px}',
+    '.fsim .fs-tlv-row{display:grid;align-items:stretch;min-height:54px;border-bottom:1px dashed #232734}.fsim .fs-tlv-row:last-child{border-bottom:0}.fsim .fs-tlv-head{min-height:30px;align-items:end;border-bottom:1px solid var(--fs-line)}',
+    '.fsim .fs-tlv-when{display:flex;flex-direction:column;justify-content:center;gap:3px;font-size:.78rem;color:var(--fs-ink3);padding:6px 0}.fsim .fs-tlv-when b{font-size:.95rem;color:var(--fs-ink)}.fsim .fs-tlv-when>span{color:var(--fs-ink2)}',
+    '.fsim .fs-tlv-k{text-align:center;font-weight:700;color:var(--pc);padding-bottom:6px}',
+    '.fsim .fs-tlv-c{position:relative;display:flex;align-items:center;justify-content:center}.fsim .fs-tlv-c::before{content:"";position:absolute;left:calc(50% - 1px);width:2px;background:var(--pc);opacity:.75}',
+    '.fsim .fs-tlv-c.fs-l-b::before{top:0;bottom:-1px}.fsim .fs-tlv-c.fs-l-r::before{top:50%;bottom:-1px}.fsim .fs-tlv-c.fs-l-l::before{top:0;bottom:50%}.fsim .fs-tlv .fs-node{width:26px;height:26px}',
+    '.fsim .fs-tl-eng{color:var(--fs-ink2)}',
+    '@media (max-width:640px){',
+    '.fsim{padding:16px 12px 0;margin:0 -6px;--fs-lab:96px}.fsim .fs-ttl{font-size:1.2rem}.fsim .fs-intro{font-size:.84rem}.fsim .fs-bar{margin-top:10px}.fsim .fs-btn{padding:5px 12px}.fsim .fs-left{margin-left:auto}',
+    '.fsim .fs-b{max-width:100%;font-size:.95rem}.fsim .fs-b-me{max-width:88%}.fsim .fs-ans{padding:14px 15px;font-size:1rem;line-height:1.8}.fsim .fs-ans .fs-lead{font-size:1.04rem}',
+    '.fsim .fs-chips{flex-wrap:nowrap;overflow-x:auto;margin:0 -12px;padding:2px 12px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.fsim .fs-chips::-webkit-scrollbar{display:none}.fsim .fs-chips button{flex:0 0 auto}',
+    '.fsim .fs-sctabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:2px 0 -2px}.fsim .fs-sctabs::-webkit-scrollbar{display:none}',
+    '.fsim .fs-sctabs button{flex:1 1 0;min-width:0;background:transparent;border:1px solid var(--fs-line);color:var(--fs-ink2);border-radius:10px;padding:8px 10px;font-size:.84rem;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:40px;cursor:pointer}',
+    '.fsim .fs-sctabs button b{color:var(--pc);margin-right:3px}.fsim .fs-sctabs button.on{border-color:var(--pc);color:var(--fs-ink);background:var(--fs-bg2)}',
+    '.fsim .fs-form textarea{resize:none}.fsim .fs-scs>.fs-sc+.fs-sc{margin-top:10px}.fsim .fs-scs{display:block}.fsim .fs-sctabs~.fs-scs .fs-sc{display:none}.fsim .fs-sctabs~.fs-scs .fs-sc.on{display:block}',
+    '.fsim .fs-tl{padding:12px 12px 10px}.fsim .fs-tl-dg{grid-template-columns:1fr}',
+    '.fsim .fs-form{bottom:0;margin:0 -12px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:var(--fs-bg);border-top:1px solid var(--fs-line);box-shadow:0 -8px 18px rgba(0,0,0,.35)}',
+    'body:has(.bnav) .fsim .fs-form{bottom:calc(56px + env(safe-area-inset-bottom,0px));padding-bottom:8px}',
+    '.fsim .fs-inrow{gap:8px;align-items:flex-end}.fsim .fs-form textarea{min-height:44px;max-height:160px;padding:10px 12px;font-size:16px;line-height:1.45}.fsim .fs-send{min-height:44px;padding:0 16px}',
+    '.fsim .fs-foot{padding:10px 0 12px}',
+    '}'
   ].join('\n');
   function injectCss() { if (!root.document || root.document.getElementById('fsim-css')) return; var st = root.document.createElement('style'); st.id = 'fsim-css'; st.textContent = CSS; root.document.head.appendChild(st); }
 
