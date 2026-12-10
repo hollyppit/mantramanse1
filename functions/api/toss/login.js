@@ -14,7 +14,12 @@ export async function onRequestPost({ request, env }) {
     const t = await tossFetch(env, '/api-partner/v1/apps-in-toss/user/oauth2/generate-token', { method: 'POST', body: JSON.stringify({ authorizationCode: code, referrer }) });
     const td = t.data || {};
     const accessToken = (td.success && td.success.accessToken) || td.accessToken;
-    if (!accessToken) return reply(request, env, { ok: false, error: 'token' }, 401);
+    if (!accessToken) {
+      // 토스가 왜 거절했는지 짧은 코드만 붙인다(개인정보 없음) — 미니앱 오류 문구 끝 괄호에 그대로 보인다
+      const er = td.error || {}, why = String(er.reason || '').match(/invalid_[a-z_]+|unauthorized_client|unsupported_[a-z_]+/);
+      console.log('[toss-login] token fail', t.status, er.errorCode || '', String(er.reason || '').slice(0, 160));
+      return reply(request, env, { ok: false, error: 'token:' + ((why && why[0]) || er.errorCode || ('http' + t.status)) + ':' + referrer }, 401);
+    }
     const me = await tossFetch(env, '/api-partner/v1/apps-in-toss/user/oauth2/login-me', { headers: { authorization: 'Bearer ' + accessToken } });
     const md = me.data || {};
     const userKey = (md.success && md.success.userKey) ?? md.userKey;
