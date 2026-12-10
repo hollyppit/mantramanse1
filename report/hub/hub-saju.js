@@ -290,12 +290,28 @@
     // 영상이 늦게 오면 기다린다(2026-11-16): 장면 글은 그 장면 영상이 실제로 재생되기 시작한 뒤에 띄우고, 그때부터 장면 시간을 잰다.
     // 기다리지 않는 경우: 영상 정보가 없음·불러오기 실패·재생 거부(저전력 모드 등)·데이터 절약 모드 → 지금처럼 글만 진행. 기다리는 동안에도 건너뛰기는 된다.
     var clipState = navigator.connection && navigator.connection.saveData ? 'none' : 'loading', bad = {}, waiting = null;
-    var load = document.createElement('div'); load.className = 'aw-load'; load.setAttribute('role', 'status'); load.hidden = true; load.innerHTML = '<span class="aw-spin" aria-hidden="true"></span><p>영상을 불러오는 중이에요</p>'; host.appendChild(load);
+    var load = document.createElement('div'); load.className = 'aw-load'; load.setAttribute('role', 'status'); load.hidden = true; load.innerHTML = '<span class="aw-spin" aria-hidden="true"></span><p>영상을 불러오는 중이에요</p><button type="button" class="aw-play" hidden>▶ 영상과 함께 보기</button>'; host.appendChild(load);
+    // 2026-12-11 사용자 "일주 영상 로딩이 너무 오래 걸려서 그냥 텍스트만 보이고 끝난다. 영상 로딩 기다리게 해":
+    //   휴대폰(토스 앱·아이폰 저전력 모드 등)이 자동 재생을 막으면 예전엔 바로 영상을 포기하고 글만 넘겼다 → 이제 '영상과 함께 보기' 단추를 띄워 누르면 재생하고, 그동안 장면은 기다린다.
+    //   누를 때 두 영상(일간·일주)을 함께 깨워 두어 다음 영상도 다시 묻지 않는다. 건너뛰기는 그대로.
+    var playBtn = load.querySelector('.aw-play'), tapNeeded = {};
+    function needTap(kind) {
+      tapNeeded[kind] = true; H.track('ilju_video_tap_needed', { kind: kind });
+      load.querySelector('.aw-spin').hidden = true; load.querySelector('p').textContent = '화면을 누르면 영상이 시작돼요'; playBtn.hidden = false;
+    }
+    playBtn.onclick = function (e) {
+      e.stopPropagation(); playBtn.hidden = true; load.querySelector('.aw-spin').hidden = false; load.querySelector('p').textContent = '영상을 불러오는 중이에요';
+      Object.keys(vids).forEach(function (k) {
+        var v = vids[k]; if (!urlOf(k)) return; prepare(k);
+        var p = v.play(); if (!p || !p.then) return;
+        p.then(function () { if (want !== k) v.pause(); }, function (er) { if (er && er.name === 'NotAllowedError' && want === k) giveUp(k); });
+      });
+    };
     function wait(s) { waiting = s; stage.innerHTML = ''; load.hidden = false; host.classList.add('aw-wait'); }
     function ready(kind) { return clipState !== 'loading' && (clipState === 'none' || bad[kind] || !urlOf(kind) || cur === vids[kind]); }
     function render(s) { waiting = null; load.hidden = true; host.classList.remove('aw-wait'); stage.innerHTML = s.html; clearTimeout(timer); timer = setTimeout(show, s.ms); }
     function kick() { if (!done && waiting && ready(waiting.vid)) render(waiting); }
-    function giveUp(kind) { bad[kind] = true; kick(); }
+    function giveUp(kind) { bad[kind] = true; H.track('ilju_video_give_up', { kind: kind }); kick(); }
     // 영상이 없을 때(등록 전·불러오기 실패): 기록의 문 풍경 이미지와 안내를 보여 준다. 이미지 주소는 인터랙티브 스토리 설정(portal 에셋)을 따른다.
     function showFallback() {
       var fb = $('#awFb', host), n = $('#awFbn', host), Qt = root.Quest, url = Qt && Qt.assetUrl && H.Onboard && H.Onboard.cfg ? Qt.assetUrl(H.Onboard.cfg(), 'portal', (root.innerWidth || 1024) < 768) : '/report/hub/quest/portal.webp';
@@ -320,7 +336,7 @@
       prepare(kind); if (cur === v) return;
       var c = clipOf(kind); if (!cur && c.posterUrl && !v.poster) v.poster = c.posterUrl;
       var go = function () { if (done || want !== kind || cur === v) return; reveal(v); };
-      v.onplaying = go; var p = v.play(); if (p && p.catch) p.catch(function (e) { if (e && e.name === 'NotAllowedError') giveUp(kind); });   // 자동 재생이 막히면 영상을 기다리지 않는다
+      v.onplaying = go; var p = v.play(); if (p && p.catch) p.catch(function (e) { if (e && e.name === 'NotAllowedError' && !done && want === kind) needTap(kind); });   // 자동 재생이 막히면 누르면 재생(2026-12-11, 예전엔 바로 글만)
       if (!v.paused && v.readyState >= 3) go();
     }
     function show() {

@@ -178,6 +178,7 @@ body.hubpage{ margin: 0; background: var(--bg); color: var(--ink); font-family: 
 #awk .aw-load[hidden]{ display: none; }
 #awk .aw-load{ position: absolute; z-index: 2; left: 50%; top: 50%; transform: translate(-50%, -50%); width: max-content; max-width: 90vw; display: grid; justify-items: center; gap: 14px; color: rgba(251, 246, 234, .78); font-size: .88rem; letter-spacing: .04em; animation: awLoadIn .6s ease .4s both; }
 #awk .aw-load p{ margin: 0; }
+#awk .aw-play{ min-height: 48px; padding: 0 22px; border-radius: 999px; border: 1px solid rgba(232, 199, 128, .7); background: rgba(10, 10, 14, .55); color: #FBF6EA; font: inherit; font-size: 1rem; font-weight: 600; cursor: pointer; } #awk .aw-play[hidden], #awk .aw-spin[hidden]{ display: none; }   /* 2026-12-11 자동 재생이 막힐 때 누르면 재생 */
 #awk .aw-spin{ width: 30px; height: 30px; border-radius: 50%; border: 2px solid rgba(251, 246, 234, .18); border-top-color: rgba(232, 199, 128, .9); animation: awSpin 1s linear infinite; }
 @keyframes awSpin{ to{ transform: rotate(360deg); } }
 @keyframes awLoadIn{ from{ opacity: 0; } to{ opacity: 1; } }
