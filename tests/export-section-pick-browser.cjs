@@ -146,9 +146,9 @@ const pdfPages = buf => (buf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) ||
     assert.notEqual(await ip.evaluate(() => document.activeElement && document.activeElement.hasAttribute('data-xpm')), true, '휴대폰에서는 메일 칸에 바로 커서를 두지 않는다(키보드가 목록을 가림)');
     // 취소: 진행 표시의 취소를 누르면 멈추고 오류 창 없이 단추가 돌아온다
     await ip.tap('.xpp [data-xpp="all"]'); await ip.tap('.xpp [data-xpp="go"]');
-    await ip.waitForSelector('.xp-prog button:not([hidden])', { timeout: 60000 });
+    await ip.waitForSelector('.xp-prog [data-xpc]:not([hidden])', { timeout: 60000 });
     assert.match(await ip.$eval('.xp-prog', e => e.textContent), /쪽|준비/);
-    await ip.tap('.xp-prog button');
+    await ip.tap('.xp-prog [data-xpc]');
     await ip.waitForFunction(() => !document.querySelector('.xp-prog') && !document.querySelector('[data-export="pdf"]').disabled, null, { timeout: 60000 });
     assert.equal(await ip.$$eval('.sheet a[download]', e => e.length), 0, '취소하면 저장 창이 뜨지 않는다');
     assert.deepEqual(alerts, [], '취소는 오류 창 없음');
