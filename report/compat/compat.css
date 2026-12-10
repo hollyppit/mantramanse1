@@ -2,26 +2,64 @@
 :root{
   --bg:#0B0C0E; --bg2:#0D1120; --ink:#EDE8DC; --ink2:#BDB8AB; --ink3:#8A8678; --gold:#D5B97F; --red:#D9694F; --wood:#5E9E78;
   --line:rgba(205,178,122,.2); --line2:rgba(236,231,219,.1);
+  --seal:#A3302A; --seal-l:#CC4A3C; --rule:rgba(237,232,220,.3);
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans KR',system-ui,sans-serif;-webkit-text-size-adjust:100%}
-body{min-height:100vh;background:radial-gradient(120% 60% at 50% 0%,rgba(184,52,42,.16),transparent 60%),var(--bg)}
+body{min-height:100vh;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85 .35' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .8 0 0 0 0 .75 0 0 0 0 .65 0 0 0 .045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),var(--bg)}
 a{color:var(--gold)}
 .cp-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(16px,env(safe-area-inset-left));background:rgba(11,12,14,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line2)}
 .cp-back{color:var(--ink2);text-decoration:none;font-size:.92rem;min-height:44px;display:flex;align-items:center}
 .cp-brand{display:flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;font-family:'Noto Serif KR',serif;letter-spacing:.08em}
 .cp-brand img{width:28px;height:28px;border-radius:6px}
 .cp-main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
-.cp-head{text-align:center;padding:18px 0 14px}
+.cp-head{text-align:left;padding:28px 0 18px;margin-bottom:20px;border-bottom:1.5px solid var(--rule)}
 .cp-k{margin:0;font-size:.78rem;letter-spacing:.32em;color:var(--gold)}
-.cp-head h1{margin:6px 0 4px;font-family:'Noto Serif KR',serif;font-size:2.1rem;letter-spacing:.12em}
+.cp-head h1{display:flex;align-items:center;gap:14px;margin:0 0 10px;font-family:'Noto Serif KR',serif;font-size:2.4rem;font-weight:700;letter-spacing:.06em;line-height:1.1}
+.cp-seal{display:inline-grid;place-items:center;flex:none;width:46px;height:46px;border-radius:3px;background:var(--seal);color:#F7EEE1;font-size:1.55rem;letter-spacing:0;box-shadow:inset 0 0 0 2px var(--seal),inset 0 0 0 3px rgba(247,238,225,.6);transform:rotate(-3deg)}
 .cp-sub{margin:0;color:var(--ink2);line-height:1.6}
 .cp-who{margin:10px 0 0;color:var(--ink3);font-size:.88rem;min-height:1.4em}
 .cp-root{padding:4px 0}
-.cp-empty{text-align:center;padding:32px 12px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.03)}
+.cp-empty{text-align:center;padding:32px 12px;border:1px solid var(--line);border-radius:3px}
 .btn{font:inherit;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:10px 16px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .btn:hover{border-color:var(--gold)}
 .btn.lc-primary{background:#9b3b2a;border-color:#c8463b;color:#fff}
 .btn[disabled]{opacity:.55;cursor:default}
 .cp-foot{text-align:center;padding:24px 16px 40px;font-size:.8rem;color:var(--ink3)}
 .cp-foot a{color:var(--ink3)}
+/* 2026-12-11 '한지 봉투와 낙관' 겉모양(사용자 "AI가 만든 티가 난다"): 궁합 단독 화면 안에서만 love-compat.js 의 lc-* 모양을 덮어쓴다
+   (상세풀이 인연운 장의 같은 모듈은 그대로). 둥근 카드·알약 단추·도넛 점수 대신 먹선·여백·붉은 인장, 두 사람 일주는 세로쓰기로 마주 세운다 */
+.cp-root .lc-f>span{color:var(--ink2);font-size:.84rem}
+.cp-root .lc-seg{gap:0;padding:0;border-radius:0;background:none;border-bottom:1px solid var(--line2)}
+.cp-root .lc-seg button{border-radius:0;padding:10px 14px;color:var(--ink3)}
+.cp-root .lc-seg button[aria-pressed=true]{background:none;color:var(--ink);font-weight:700;box-shadow:inset 0 -2px 0 var(--seal-l)}
+.cp-root input[data-f=name],.cp-root select{border-radius:3px;border-color:rgba(237,232,220,.24)}
+.cp-root .btn{border-radius:3px}
+.cp-root .btn.lc-primary{padding:12px 24px;background:var(--seal);border-color:var(--seal)!important;color:#F7EEE1;font-family:'Noto Serif KR',serif;font-weight:700;letter-spacing:.04em;box-shadow:inset 0 0 0 2px var(--seal),inset 0 0 0 3px rgba(247,238,225,.55)}
+.cp-root .btn.lc-primary:hover{background:#8C2822;border-color:#8C2822!important}
+.cp-root .btn:focus-visible,.cp-root .lc-seg button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.cp-root .lc-chip,.cp-root .lc-badge,.cp-root .lc-qbuy{border-radius:2px}
+.cp-root .lc-pass{border-radius:2px;border-style:dashed;background:none}
+.cp-root .lc-lock,.cp-root .lc-offer{border-radius:3px;background:none}
+.cp-root .lc-hero{padding:26px 0 10px;border:0;border-top:1.5px solid var(--rule);border-radius:0;background:none}
+.cp-root .lc-names{align-items:flex-start;gap:clamp(22px,9vw,64px)}
+.cp-root .lc-names>div{align-items:center}
+.cp-root .lc-names span{font-size:.88rem;color:var(--ink2)}
+.cp-root .lc-names b{margin-top:10px;writing-mode:vertical-rl;text-orientation:upright;font-size:2.5rem;font-weight:700;letter-spacing:.14em;line-height:1}
+.cp-root .lc-names i{align-self:stretch;width:1px;margin:24px 0;font-size:0;background:var(--rule)}
+.cp-root .lc-ava{padding:1px;border-radius:3px;background:rgba(205,178,122,.55);box-shadow:none}
+.cp-root .lc-ava img{border-radius:2px;border:0}
+.cp-root .lc-ring{width:auto;height:auto;margin:22px auto 8px;border-radius:0;background:none;gap:4px}
+.cp-root .lc-ring>div{width:auto;height:auto;padding:0;border-radius:0;background:none;align-items:baseline;gap:4px}
+.cp-root .lc-ring b{font-family:'Noto Serif KR',serif;font-size:4.4rem;font-weight:600;line-height:1;letter-spacing:-.02em}
+.cp-root .lc-ring span{font-size:1rem;color:var(--ink2)}
+.cp-root .lc-ring::after{content:"";display:block;width:calc(var(--p) * 1.7px + 24px);height:11px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M1 7C30 3 80 1.5 140 3.5S192 5 199 4.5L197 8.5C160 10.5 96 11.5 40 10.5S6 9.5 1 7Z' fill='%23CC4A3C'/%3E%3C/svg%3E") no-repeat center/100% 100%}
+.cp-root .lc-gb{padding:3px 12px;border:1.5px solid currentColor;border-radius:2px;background:none;color:var(--gold);font-family:'Noto Serif KR',serif;transform:rotate(-2deg)}
+.cp-root .tone-bad .lc-gb,.cp-root .tone-warn .lc-gb{background:none;color:var(--seal-l)}
+.cp-root .lc-card{margin-top:30px;padding:20px 0 4px;border:0;border-top:1px solid var(--rule);border-radius:0;background:none}
+.cp-root .lc-card h3{font-family:'Noto Serif KR',serif;font-size:1.24rem;font-weight:600;letter-spacing:-.01em}
+.cp-root .lc-box{padding:2px 0 2px 14px;border-radius:0;background:none;border-left:2px solid var(--line2)}
+.cp-root .lc-box.good{background:none;border-left-color:var(--wood)}
+.cp-root .lc-box.bad{background:none;border-left-color:var(--seal-l)}
+.cp-root .lc-rel{padding:10px 0 10px 14px;border-radius:0;background:none;border-left:2px solid var(--line2)}
+.cp-root .lc-part i{height:3px;border-radius:0}
