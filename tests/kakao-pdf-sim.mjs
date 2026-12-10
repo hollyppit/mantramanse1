@@ -98,6 +98,18 @@ const g2 = await getPdf({ params: { code: pc + '-2' }, env });
 assert.strictEqual(g2.status, 200); assert.strictEqual(g2.headers.get('content-type'), 'application/pdf');
 assert.strictEqual((await getPdf({ params: { code: pc + '-9' }, env })).status, 404);
 assert.strictEqual((await getPdf({ params: { code: pc + '-0' }, env })).status, 404);
+// 몇 개인지 모른 채 먼저 보내기(more): 조각마다 저장만, 마지막(parts)에 알림톡 1건, 목록 쪽은 마지막 조각의 수
+{
+  const before = sent.length;
+  const o1 = await call({ ...good, part: 1, more: true });
+  assert.strictEqual(o1.status, 200); assert.strictEqual(sent.length, before, '중간 조각은 알림톡 안 보냄');
+  assert.strictEqual((await call({ ...good, part: 2, more: true, code: o1.body.code })).status, 200);
+  assert.strictEqual((await call({ ...good, part: 10, more: true, code: o1.body.code })).status, 400, '조각 수 상한');
+  const o3 = await call({ ...good, part: 3, parts: 3, code: o1.body.code });
+  assert.strictEqual(o3.status, 200); assert.strictEqual(sent.length, before + 1, '마지막에 1건');
+  const lp2 = await getPdf({ params: { code: o1.body.code }, env });
+  const html = await lp2.text(); assert.match(html, /3개로 나뉘어/); assert.match(html, new RegExp(o1.body.code + '-3'));
+}
 // 마지막 조각에서 알림톡이 실패하면 앞 조각까지 모두 지운다
 store.clear(); reply = { status: 400, body: { errorCode: 'X' } };
 const q1 = await call({ ...good, part: 1, parts: 2 });

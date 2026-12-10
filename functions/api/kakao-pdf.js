@@ -4,6 +4,7 @@
 //   → PDF 를 R2 'share-pdf/<코드>.pdf' 에 7일 보관 → 알림톡 버튼 링크 https://<사이트>/api/pdf/<코드>
 //   나눠 보내기(2026-12-10): 화면이 큰 PDF 를 여러 개로 나누면 { part, parts, code } 를 붙여 차례로 보낸다.
 //   1번 조각 응답의 code 를 다음 조각에 붙이고, 마지막 조각을 받을 때만 알림톡 1건을 보낸다 → 'share-pdf/<코드>-<번호>.pdf', 링크는 조각 목록 쪽
+//   몇 개가 될지 모른 채 다 만든 조각부터 보내기(2026-12-10 아이폰 메모리): { part, more: true, code } — 마지막 조각만 { part, parts: part }
 // GET /api/kakao-pdf?status=1 → 설정 상태(빠진 Secret 이름만, 값은 보이지 않음)
 import { json, isAdmin } from '../_lib.js';
 import { PDF_B64_MAX } from '../_mail.js';
@@ -42,9 +43,10 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const content = typeof b.content === 'string' ? b.content : '';
   if (content.length > PDF_B64_MAX) return tooBig();
   if (!content.startsWith('JVBERi0') || !/^[A-Za-z0-9+/]+={0,2}$/.test(content)) return json({ error: 'PDF 파일만 보낼 수 있습니다' }, 400);
-  const parts = Math.min(MAX_PARTS, Math.max(1, parseInt(b.parts, 10) || 1)), part = parseInt(b.part, 10) || 1;
-  if (part < 1 || part > parts) return json({ error: '요청 형식이 올바르지 않습니다' }, 400);
-  const last = part === parts;
+  const more = b.more === true, part = parseInt(b.part, 10) || 1;
+  const parts = more ? 0 : Math.min(MAX_PARTS, Math.max(1, parseInt(b.parts, 10) || 1));   // 0 = 아직 몇 개인지 모름
+  if (part < 1 || (more ? part >= MAX_PARTS : part > parts)) return json({ error: '요청 형식이 올바르지 않습니다' }, 400);
+  const last = !more && part === parts;
   if (last) {
     const n = await rateAdd(env, 'kakao-pdf:' + new Date().toISOString().slice(0, 10), 1, 2 * 86400);
     if (n != null && n > DAY_MAX) return json({ error: `오늘 보낼 수 있는 알림톡 수(${DAY_MAX}건)를 넘었습니다` }, 429);
@@ -55,14 +57,15 @@ export async function onRequestPost({ request, env, waitUntil }) {
   if (part > 1) {   // 앞 조각과 같은 묶음이어야 한다(코드 형식·1번 조각이 있는지). 기한은 1번과 같게
     code = String(b.code || '');
     const head = /^[0-9a-f]{32}$/.test(code) && await env.CLIPS_R2.head(`share-pdf/${code}-1.pdf`);
-    if (!head || +(head.customMetadata && head.customMetadata.parts) !== parts) return json({ error: '앞부분 PDF 를 찾지 못했습니다. 처음부터 다시 보내 주세요' }, 400);
+    const hp = head && head.customMetadata && head.customMetadata.parts;
+    if (!head || !(hp === 'open' || (!more && +hp === parts))) return json({ error: '앞부분 PDF 를 찾지 못했습니다. 처음부터 다시 보내 주세요' }, 400);
     exp = +head.customMetadata.exp || exp;
   }
-  const keyOf = i => parts > 1 ? `share-pdf/${code}-${i}.pdf` : `share-pdf/${code}.pdf`;
+  const multi = more || parts > 1, keyOf = i => multi ? `share-pdf/${code}-${i}.pdf` : `share-pdf/${code}.pdf`;
   const key = keyOf(part);
   const bin = atob(content), bytes = new Uint8Array(bin.length);   // Uint8Array.from(…, 함수)는 몇 MB 에서 CPU 를 많이 쓴다
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  await env.CLIPS_R2.put(key, bytes, { httpMetadata: { contentType: 'application/pdf' }, customMetadata: { exp: String(exp), filename, ...(parts > 1 ? { parts: String(parts) } : {}) } });
+  await env.CLIPS_R2.put(key, bytes, { httpMetadata: { contentType: 'application/pdf' }, customMetadata: { exp: String(exp), filename, ...(multi ? { parts: more ? 'open' : String(parts) } : {}) } });
   if (!last) return json({ ok: true, code, part });
   const until = new Date(exp).toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: 'long', day: 'numeric' });
   const r = await sendAlimtalk(env, to, { '#{이름}': clean(b.name, 20) || '고객', '#{내용}': clean(b.label, 40) || '만세력', '#{기한}': until, '#{코드}': code });

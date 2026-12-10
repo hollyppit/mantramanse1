@@ -140,7 +140,7 @@ const pdfPages = buf => (buf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) ||
     const ictx = await browser.newContext({ viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1' });
     const ip = await ictx.newPage(), ierr = [], alerts = [], posts = [];
     ip.on('pageerror', e => ierr.push(e.message)); ip.on('dialog', d => { if (d.type() === 'alert') alerts.push(d.message()); d.accept(); });
-    await ip.route('**/api/**', r => { const q = r.request(); if (/mail-pdf/.test(q.url()) && q.method() === 'POST') { const b = JSON.parse(q.postData()); posts.push({ len: b.content.length, part: b.part, parts: b.parts, filename: b.filename }); return r.fulfill({ json: { ok: true } }); } return r.fulfill({ json: {} }); });
+    await ip.route('**/api/**', r => { const q = r.request(); if (/mail-pdf/.test(q.url()) && q.method() === 'POST') { const b = JSON.parse(q.postData()); posts.push({ len: b.content.length, part: b.part, parts: b.parts, more: b.more, filename: b.filename }); return r.fulfill({ json: { ok: true } }); } return r.fulfill({ json: {} }); });
     await ip.goto(URL0); await ip.waitForSelector('[data-export="mail"]');
     await ip.tap('[data-export="mail"]'); await ip.waitForSelector('.xpp');
     assert.notEqual(await ip.evaluate(() => document.activeElement && document.activeElement.hasAttribute('data-xpm')), true, '휴대폰에서는 메일 칸에 바로 커서를 두지 않는다(키보드가 목록을 가림)');
@@ -156,9 +156,11 @@ const pdfPages = buf => (buf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) ||
     await ip.tap('[data-export="mail"]'); await ip.waitForSelector('.xpp');
     await ip.tap('.xpp [data-xpp="all"]'); await ip.fill('.xpp [data-xpm]', 'me@example.com'); await ip.tap('.xpp [data-xpp="mail"]');
     await ip.waitForFunction(() => !document.querySelector('[data-export="pdf"]').disabled, null, { timeout: 300000 });
-    assert(posts.length >= 2, '큰 PDF 는 나눠 보낸다: ' + posts.length);
-    posts.forEach((p, i) => { assert(p.len < 10.5 * 1024 * 1024, '조각 크기 ' + p.len); assert.equal(p.part, i + 1); assert.equal(p.parts, posts.length); assert(p.filename.endsWith(`_${i + 1}-${posts.length}.pdf`), p.filename); });
-    assert(alerts.some(a => /나눠 보냈어요/.test(a)), '나눠 보냈다는 안내: ' + alerts.join(' / '));
+    // 아이폰은 해상도를 낮춰(1.25배) 전체도 한 통에 들어갈 수 있다 — 한 통이면 7MB 안, 여러 통이면 조각마다 7MB 안(PC 숨긴 탭 시험이 여러 통을 확인)
+    assert(posts.length >= 1); posts.forEach(p => assert(p.len * 0.75 <= 7 * 1024 * 1024 + 4096, '조각 7MB 넘음 ' + p.len));
+    if (posts.length === 1) { assert.equal(posts[0].parts, 1); assert(!/_1\.pdf$/.test(posts[0].filename)); posts.length = 0; }
+    posts.forEach((p, i) => { assert(p.len < 10.5 * 1024 * 1024, '조각 크기 ' + p.len); assert.equal(p.part, i + 1); const last = i === posts.length - 1; assert.equal(p.parts, last ? posts.length : undefined); assert.equal(p.more, last ? undefined : true); assert(p.filename.endsWith(`_${i + 1}.pdf`), p.filename); });   // 다 찬 조각부터 바로 보낸다(몇 개인지는 마지막에)
+    assert(alerts.some(a => /나눠 보냈어요|보냈습니다/.test(a)), '보냈다는 안내: ' + alerts.join(' / '));
     console.log('아이폰 메일 나눠 보내기', posts.map(p => (p.len / 1048576).toFixed(1) + 'MB').join(' + '));
     assert.deepEqual(ierr, [], '아이폰 페이지 오류: ' + ierr.join(' / '));
     await ictx.close();

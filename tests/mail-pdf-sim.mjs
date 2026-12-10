@@ -32,6 +32,7 @@ assert.deepStrictEqual(sent[0].body.to, ['a@example.com']);
 assert.deepStrictEqual(sent[0].body.attachments, [{ filename: '만세력_원국_홍.pdf', content: pdf }]);
 assert.match(sent[0].body.subject, /만세력 PDF$/, '한 통이면 제목에 번호 없음');
 // 나눠 보내기(2026-12-10): 제목 끝에 (2/3)
+sent = []; assert.strictEqual(await call({ ...good, part: 1, more: true }), 200); assert.match(sent[0].body.subject, /만세력 PDF \(1\)$/, '몇 통인지 모를 때는 번호만');
 sent = []; assert.strictEqual(await call({ ...good, part: 2, parts: 3 }), 200);
 assert.match(sent[0].body.subject, /만세력 PDF \(2\/3\)$/);
 status = 403;

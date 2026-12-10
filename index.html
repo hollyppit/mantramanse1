@@ -11133,6 +11133,9 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
   // ───────────── 내보내기: 현재 탭을 A4(794×1123px @96dpi) PDF / PNG로 ─────────────
   const XP = { busy: false };
   const XP_MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/i.test(navigator.platform || ''));
+  // 아이폰·아이패드(사파리·크롬 모두 같은 엔진): 메모리 한도가 가장 빡빡하다 — 더 잘게 나누고, 묶음 사이에 버린 그림을 치울 틈을 더 준다(2026-12-10 아이폰 크롬 전체 선택 알림톡에서 새로고침)
+  const XP_IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/i.test(navigator.platform || ''));
+  const xpRest = ms => document.hidden ? xpTick() : new Promise(r => setTimeout(r, ms));
   const loadScript = src => new Promise((res, rej) => { const el = document.createElement('script'); el.src = src; el.onload = res; el.onerror = () => { el.remove(); rej(new Error('라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인하세요.')); }; document.head.appendChild(el); });
   const loadAny = async srcs => { let err; for (const u of srcs) { try { return await loadScript(u); } catch (e) { err = e; } } throw err; };
   async function xpLibs(needPdf) {
@@ -11350,7 +11353,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
   //  휴대폰에서 섹션을 고른 경우에는 약 16쪽 분량씩 펼쳐 그리고 바로 치운다(쪽 번호는 전체 쪽 수 없이 이어서 매긴다).
   async function xpRender(tabLabel, cards, onPage) {
     if (!(cards && XP_MOBILE && cards.length > 1)) return xpPaint(xpStage(tabLabel, cards || xpLuckCards()), tabLabel, onPage, 0, true);
-    const BATCH_H = 16000;
+    const BATCH_H = XP_IOS ? 9000 : 16000;
     let i = 0, n = 0, first = true;
     while (i < cards.length) {
       xpCheck();
@@ -11365,14 +11368,14 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       if (stage.children.length) n += await xpPaint(stage, tabLabel, onPage, n, first && i >= cards.length);
       else stage.remove();
       first = false;
-      await (document.hidden ? xpTick() : new Promise(r => setTimeout(r, 30)));
+      await xpRest(XP_IOS ? 300 : 30);
     }
     return n;
   }
   // stage 를 쪽으로 나눠 그린다. base: 앞서 만든 쪽 수, whole: 전체 쪽 수를 아는지(쪽 번호 '3 / 12')
   async function xpPaint(stage, tabLabel, onPage, base, whole) {
-    const PW = 794, PH = 1123, MX = 40, MT = 36, MB = 44, GAP = 12, SC = XP_MOBILE ? 1.5 : 2, UH = PH - MT - MB;
-    const AREA = XP_MOBILE ? 6e6 : 14e6, MAXH = XP_MOBILE ? 6000 : 15000;   // 묶음 캔버스 한도(아이폰 사파리 약 1,670만 화소·메모리). 넘는 묶음은 해상도를 낮춰 그린다
+    const PW = 794, PH = 1123, MX = 40, MT = 36, MB = 44, GAP = 12, SC = XP_IOS ? 1.25 : XP_MOBILE ? 1.5 : 2, UH = PH - MT - MB;
+    const AREA = XP_IOS ? 4e6 : XP_MOBILE ? 6e6 : 14e6, MAXH = XP_IOS ? 5000 : XP_MOBILE ? 6000 : 15000;   // 묶음 캔버스 한도(아이폰 사파리 약 1,670만 화소·메모리). 넘는 묶음은 해상도를 낮춰 그린다
     const extra = [];
     try {
       if (document.fonts && document.fonts.ready) await document.fonts.ready;
@@ -11405,7 +11408,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       plan.forEach((p, pi) => p.forEach(s => { items[s.ii].g.last = pi; }));
       const draw = async g => {
         if (g.c) return g.c;
-        if (XP_MOBILE && !document.hidden) await new Promise(r => setTimeout(r, 30));   // 휴대폰: 앞 묶음의 버린 그림을 치울 틈
+        if (XP_MOBILE) await xpRest(XP_IOS ? 120 : 30);   // 휴대폰: 앞 묶음의 버린 그림을 치울 틈
         const st = document.createElement('div'); st.className = 'wrap xs'; g.items.forEach(it => st.appendChild(it.el)); document.body.appendChild(st); extra.push(st);
         g.items.forEach(it => { it.off = it.el.offsetTop; });
         const hh = st.getBoundingClientRect().height || 1;
@@ -11667,25 +11670,29 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
         const mailTo = pick && pick.mailTo, telTo = pick && pick.telTo, send = !!(mailTo || telTo);
         // 보낼 때는 한 파일을 XP_PART_MAX 안으로 자동으로 나눈다(메일 첨부 한도·휴대폰 업로드). 내려받기는 한 파일
         const lim = send ? XP_PART_MAX : Infinity, q = send ? 0.8 : XP_MOBILE ? 0.85 : 0.92, parts = [];
-        let doc = null, bytes = 0;
-        const close = () => { if (doc) parts.push(doc.output('blob')); doc = null; };
+        let doc = null, bytes = 0, N = 0, r = null, code = '';
+        // 보낼 때는 조각이 다 차면 그 자리에서 바로 보내고 놓는다(2026-12-10 아이폰: 다 만든 뒤 한꺼번에 보내다 메모리가 넘쳐 새로 고쳐짐)
+        const ship = async (bl, last) => {
+          const i = N++, nm = base + (last && !i ? "" : `_${i + 1}`) + ".pdf";
+          xpCheck(); xpProg(last && !i ? '보내는 중…' : `보내는 중 ${i + 1}번째 파일`, false);
+          if (XP_MOBILE) await xpRest(200);
+          const content = await xpB64(bl); bl = null;
+          const more = last ? { parts: i + 1 } : { more: true };
+          if (telTo) { r = await api('/api/kakao-pdf', { method: 'POST', body: JSON.stringify({ to: telTo, name: S.inp && S.inp.name || '', label: pick.label, filename: nm, content, part: i + 1, code, ...more }) }); code = (r && r.code) || code; }
+          else await api('/api/mail-pdf', { method: 'POST', body: JSON.stringify({ to: mailTo, filename: nm, content, part: i + 1, ...more }) });
+        };
+        const close = async last => { if (!doc) return; const bl = doc.output('blob'); doc = null; if (send) await ship(bl, last); else parts.push(bl); };
         await xpRender(label, pick && pick.cards, async (cv, i, n) => {
           step(i, n);
           const url = cv.toDataURL('image/jpeg', q), b = url.length * 0.75;
-          if (doc && bytes + b > lim) close();
+          if (doc && bytes + b > lim) await close(false);
           if (!doc) { doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true }); bytes = 0; } else doc.addPage('a4', 'portrait');
           doc.addImage(url, 'JPEG', 0, 0, 210, 297); bytes += b;
         });
-        close();
-        const N = parts.length, nameOf = i => base + (N > 1 ? `_${i + 1}-${N}` : '') + '.pdf';
+        await close(true);
+        if (!send) N = parts.length;
+        const nameOf = i => base + (N > 1 ? `_${i + 1}-${N}` : '') + '.pdf';
         if (send) {
-          let r = null, code = '';
-          for (let i = 0; i < N; i++) {
-            xpCheck(); xpProg(N > 1 ? `보내는 중 ${i + 1} / ${N}` : '보내는 중…', false);
-            const content = await xpB64(parts[i]);
-            if (telTo) { r = await api('/api/kakao-pdf', { method: 'POST', body: JSON.stringify({ to: telTo, name: S.inp && S.inp.name || '', label: pick.label, filename: nameOf(i), content, part: i + 1, parts: N, code }) }); code = (r && r.code) || code; }
-            else await api('/api/mail-pdf', { method: 'POST', body: JSON.stringify({ to: mailTo, filename: nameOf(i), content, part: i + 1, parts: N }) });
-          }
           xpDone(telTo ? '알림톡을 보냈어요' : '메일을 보냈어요'); xpProg(null);
           if (telTo) alert('알림톡을 보냈습니다. 받는 분은 ' + (r && r.until ? r.until + '까지' : '7일 동안') + ' 링크로 PDF를 받을 수 있어요.' + (N > 1 ? `\n(용량이 커서 PDF ${N}개로 나눴어요)` : ''));
           else alert(mailTo + ' 주소로 보냈습니다.' + (N > 1 ? `\n(용량이 커서 메일 ${N}통으로 나눠 보냈어요)` : ''));

@@ -80,7 +80,7 @@ export async function mailPdf(env, to, filename, content, part = 1, parts = 1) {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST', signal: AbortSignal.timeout(45000),
       headers: { authorization: 'Bearer ' + env.RESEND_API_KEY, 'content-type': 'application/json' },
-      body: JSON.stringify({ from: env.MAIL_FROM || '만트라 사주 무빙툰 <noreply@mantrafortune.com>', to: [to], reply_to: BIZ.email, subject: `[${BIZ.name}] 만세력 PDF${parts > 1 ? ` (${part}/${parts})` : ''}`, html, text: `${line}\n\n${sign}`, attachments: [{ filename, content }], tags: [{ name: 'kind', value: 'saju-pdf' }] }),
+      body: JSON.stringify({ from: env.MAIL_FROM || '만트라 사주 무빙툰 <noreply@mantrafortune.com>', to: [to], reply_to: BIZ.email, subject: `[${BIZ.name}] 만세력 PDF${parts > 1 ? ` (${part}/${parts})` : parts === 0 ? ` (${part})` : ''}`, html, text: `${line}\n\n${sign}`, attachments: [{ filename, content }], tags: [{ name: 'kind', value: 'saju-pdf' }] }),
     });
     if (!r.ok) console.log('[mail] saju-pdf failed', r.status);
     return r.ok;

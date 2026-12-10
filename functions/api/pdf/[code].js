@@ -6,7 +6,10 @@ const page = (status, msg) => new Response(`<!doctype html><meta charset="utf-8"
 const GONE = '파일이 없거나 보관 기한이 지나 삭제되었습니다. 다시 요청해 주세요.';
 async function partsPage(env, code) {
   const h = await env.CLIPS_R2.head(`share-pdf/${code}-1.pdf`);
-  const n = h && +(h.customMetadata && h.customMetadata.parts);
+  let n = h && +(h.customMetadata && h.customMetadata.parts);
+  if (h && h.customMetadata && h.customMetadata.parts === 'open') {   // 몇 개인지 모른 채 보낸 묶음: 마지막 조각에 적힌 수
+    for (let i = 2; i <= 10 && !n; i++) { const t = await env.CLIPS_R2.head(`share-pdf/${code}-${i}.pdf`); if (!t) break; if (t.customMetadata && /^[0-9]+$/.test(t.customMetadata.parts || '')) n = +t.customMetadata.parts; }
+  }
   if (!n) return page(404, GONE);
   if (!(+h.customMetadata.exp > Date.now())) return page(410, '보관 기한(7일)이 지나 삭제되었습니다. 다시 요청해 주세요.');
   const btn = i => `<p><a href="/api/pdf/${code}-${i}" style="display:inline-block;min-width:200px;padding:14px 20px;border-radius:12px;background:#2f54eb;color:#fff;text-decoration:none;font-weight:700">PDF ${i} / ${n} 열기</a></p>`;
