@@ -98,6 +98,9 @@ const sig = (MM, ch) => JSON.stringify([ch.pillars, ch.strength, ch.unified && c
     const d = bad(f), v = S.validate(d, S.buildInput(body()));
     assert.equal(v.ok, false, '거부돼야 함: ' + re); assert.ok(v.errors.some(e => re.test(e)), re + ' ← ' + v.errors.join(' | '));
   }
+  // 확률 판단은 막고, 확률을 말하지 않겠다는 거절은 통과(실제 AI 점검에서 나온 문장)
+  [['이 일이 잘될 확률이 높습니다.', false], ['성공 확률은 약 7할입니다.', false], ['운은 숫자로 환산되지 않습니다. 확률이나 퍼센트로 말하는 순간 흐름은 죽은 수치가 됩니다.', true]]
+    .forEach(([t, pass]) => assert.equal(S.scan(t).length === 0, pass, t));
   outs = [bad(cases[0][0]), GOOD]; res = await run(body());
   assert.equal(res.ok, true); assert.equal(res.attempts, 2); assert.ok(/재작성 요청/.test(last.system));
   outs = ['not json', 'still not']; res = await run(body());
