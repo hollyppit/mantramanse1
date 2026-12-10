@@ -20,8 +20,19 @@ export const MINIAPP_ORIGINS = [
   `https://${APP_NAME}.apps.tossmini.com`, `https://${APP_NAME}.private-apps.tossmini.com`,
   `https://${APP_NAME}.web.tossmini.com`, `https://${APP_NAME}.private-web.tossmini.com`,
 ];
-// 콘솔에 IAP 상품을 등록할 때 sku 를 이 이름으로 맞춘다(다르면 TOSS_SKU_MAP 으로 덮어쓴다)
-export const DEFAULT_SKU_MAP = { mf_w1: 'w1', mf_w2: 'w2', mf_w7: 'w7', mf_w3: 'w3', mf_bundle: 'bundle', mf_tj2027: 'tj2027', mf_cpm: 'cpm', mf_cp10: 'cp10' };
+// 콘솔 인앱 상품 ID(토스가 정해 줌, 2026-12-11 등록) → 웹 상품 id. 바꾸려면 TOSS_SKU_MAP 으로 덮어쓴다.
+// 'newyear' = 연도 없는 신년운세 상품 하나: 그때 판매 중인 해의 tjYYYY 로 이어진다(productForSku)
+export const SKU_NEWYEAR = 'newyear';
+export const DEFAULT_SKU_MAP = {
+  'ait.0000114708.c1069938.0aae67eb29.6928261229': 'w1',        // 종합풀이
+  'ait.0000114708.c66665ba.ffdb9600f2.6928375184': 'w2',        // 재물운 심화
+  'ait.0000114708.217c11d0.c3961651c9.6928557197': 'w7',        // 커리어운 심화
+  'ait.0000114708.99ceb95b.1918e52555.6928512600': 'w3',        // 인연운 심화
+  'ait.0000114708.6a94ae83.9d9a432159.6928864539': 'bundle',    // 전체 열기
+  'ait.0000114708.f7f439b3.cf7b4b2482.6928904808': SKU_NEWYEAR, // 토정비결·신년운세(해마다 재사용)
+  'ait.0000114708.b4730008.ef01aa1f4d.6928984769': 'cpm',       // 궁합
+  'ait.0000114708.5baf728c.08f85d9ab1.6929045110': 'cp10',      // 궁합 10회 이용권
+};
 export const SESSION_DAYS = 30;
 const RECHECK_MS = 24 * 3600 * 1000;   // 환불 여부 다시 확인 간격
 
@@ -91,10 +102,16 @@ export function skuMap(env) {
   try { const m = env.TOSS_SKU_MAP ? JSON.parse(env.TOSS_SKU_MAP) : null; if (m && typeof m === 'object') return m; } catch {}
   return DEFAULT_SKU_MAP;
 }
-export async function productForSku(env, sku) {
+// wanted: 미니앱이 누른 웹 상품 id(신년운세만 씀 — 어느 해를 샀는지). 없거나 이상하면 판매 중인 가장 최근 해
+export async function productForSku(env, sku, wanted) {
   const id = skuMap(env)[String(sku || '')];
   if (!id) return null;
-  return (await loadProducts(env)).find(p => p.id === id) || null;
+  const list = await loadProducts(env);
+  if (id === SKU_NEWYEAR) {
+    const ny = list.filter(p => /^tj\d{4}$/.test(p.id) && p.active).sort((a, b) => b.id.localeCompare(a.id));
+    return ny.find(p => p.id === wanted) || ny[0] || null;
+  }
+  return list.find(p => p.id === id) || null;
 }
 const userKeyOf = uk => 'toss:user:' + uk;
 const orderKeyOf = id => 'toss:order:' + id;
@@ -116,9 +133,9 @@ export async function orderStatus(env, orderId, userKey) {
 }
 
 // 결제된 주문을 권한으로 바꾼다. 같은 주문은 한 번만(다른 사람이 같은 orderId 를 보내면 거절).
-export async function grant(env, { userKey, orderId, sku, saju }, now = Date.now()) {
+export async function grant(env, { userKey, orderId, sku, saju, productId }, now = Date.now()) {
   if (!/^[A-Za-z0-9-]{8,80}$/.test(String(orderId || ''))) return { ok: false, error: 'bad-order' };
-  const product = await productForSku(env, sku);
+  const product = await productForSku(env, sku, productId);
   if (!product || !product.active) return { ok: false, error: 'unknown-sku' };
   // 궁합 이용권(kind 'pass')은 사주와 무관 — 웹과 같은 자리값(PASS_KEY)으로 적는다
   const key = product.kind === 'pass' ? PASS_KEY : await sajuKey(saju);

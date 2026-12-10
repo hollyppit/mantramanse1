@@ -10,7 +10,7 @@ export async function onRequestPost({ request, env }) {
   const s = await readSession(env, b && b.session);
   if (!s) return reply(request, env, { ok: false, error: 'login' }, 401);
   try {
-    const r = await grant(env, { userKey: s.userKey, orderId: b.orderId, sku: b.sku, saju: b.saju });
+    const r = await grant(env, { userKey: s.userKey, orderId: b.orderId, sku: b.sku, saju: b.saju, productId: b.productId });
     return reply(request, env, r, r.ok ? 200 : r.error === 'order-check' ? 502 : 400);
   } catch (e) {
     return reply(request, env, { ok: false, error: 'grant-failed' }, 500);

@@ -8,13 +8,14 @@ const assert = require('assert');
   const Access = await import('../functions/api/toss/access.js');
   const Unlink = await import('../functions/api/toss/unlink.js');
   const Gate = await import('../functions/_site-gate.js');
+  const SKU = Object.fromEntries(Object.entries(T.DEFAULT_SKU_MAP).map(([k, v]) => [v, k]));   // 웹 상품 id → 토스 상품 ID
 
   const store = new Map();
   const KV = {
     get: async (k, t) => { const v = store.get(k); return v == null ? null : t === 'json' ? JSON.parse(v) : v; },
     put: async (k, v) => { store.set(k, v); }, delete: async k => { store.delete(k); },
   };
-  const orders = { 'ord-aaaa-1111': { sku: 'mf_w2', status: 'PURCHASED', owner: '42' }, 'ord-bbbb-2222': { sku: 'mf_w2', status: 'FAILED', owner: '42' } };
+  const orders = { 'ord-aaaa-1111': { sku: SKU.w2, status: 'PURCHASED', owner: '42' }, 'ord-bbbb-2222': { sku: SKU.w2, status: 'FAILED', owner: '42' } };
   const calls = [];
   const MTLS = { fetch: async (url, init) => {
     const path = new URL(url).pathname; calls.push(path);
@@ -49,21 +50,21 @@ const assert = require('assert');
 
   // 지급
   const saju = { pillars: { year: { hanja: '壬申' }, month: { hanja: '丙午' }, day: { hanja: '庚午' }, hour: { hanja: '丙子' } }, gender: 'F' };
-  assert.equal((await call(Grant, '/api/toss/grant', { orderId: 'ord-aaaa-1111', sku: 'mf_w2', saju })).status, 401, '세션 없으면 거절');
+  assert.equal((await call(Grant, '/api/toss/grant', { orderId: 'ord-aaaa-1111', sku: SKU.w2, saju })).status, 401, '세션 없으면 거절');
   assert.equal((await call(Grant, '/api/toss/grant', { session, orderId: 'ord-aaaa-1111', sku: 'nope', saju })).body.error, 'unknown-sku');
-  assert.equal((await call(Grant, '/api/toss/grant', { session, orderId: 'ord-bbbb-2222', sku: 'mf_w2', saju })).body.error, 'not-paid');
-  assert.equal((await call(Grant, '/api/toss/grant', { session, orderId: 'ord-aaaa-1111', sku: 'mf_w3', saju })).body.error, 'sku-mismatch');
-  const g = await call(Grant, '/api/toss/grant', { session, orderId: 'ord-aaaa-1111', sku: 'mf_w2', saju });
+  assert.equal((await call(Grant, '/api/toss/grant', { session, orderId: 'ord-bbbb-2222', sku: SKU.w2, saju })).body.error, 'not-paid');
+  assert.equal((await call(Grant, '/api/toss/grant', { session, orderId: 'ord-aaaa-1111', sku: SKU.w3, saju })).body.error, 'sku-mismatch');
+  const g = await call(Grant, '/api/toss/grant', { session, orderId: 'ord-aaaa-1111', sku: SKU.w2, saju });
   assert.equal(g.status, 200, JSON.stringify(g.body)); assert.equal(g.body.ents.length, 1); assert.equal(g.body.ents[0].w, 'w2');
   const yr = (g.body.ents[0].until - g.body.ents[0].at) / 864e5; assert(yr > 360 && yr < 370, '12개월 열림');
-  const again = await call(Grant, '/api/toss/grant', { session, orderId: 'ord-aaaa-1111', sku: 'mf_w2', saju });
+  const again = await call(Grant, '/api/toss/grant', { session, orderId: 'ord-aaaa-1111', sku: SKU.w2, saju });
   assert.equal(again.body.already, true); assert.equal(again.body.ents.length, 1, '같은 주문 두 번 지급 안 함');
   // 다른 사람이 같은 주문 번호
   const other = await T.makeSession(env, 77);
-  assert.equal((await call(Grant, '/api/toss/grant', { session: other, orderId: 'ord-aaaa-1111', sku: 'mf_w2', saju })).body.error, 'order-owner');
+  assert.equal((await call(Grant, '/api/toss/grant', { session: other, orderId: 'ord-aaaa-1111', sku: SKU.w2, saju })).body.error, 'order-owner');
   // 남의 주문(아직 안 쓴 것)을 가로채려 하면 purchaserMatched=false 로 거절
-  orders['ord-cccc-3333'] = { sku: 'mf_w2', status: 'PURCHASED', owner: '42' };
-  assert.equal((await call(Grant, '/api/toss/grant', { session: other, orderId: 'ord-cccc-3333', sku: 'mf_w2', saju })).body.error, 'order-owner');
+  orders['ord-cccc-3333'] = { sku: SKU.w2, status: 'PURCHASED', owner: '42' };
+  assert.equal((await call(Grant, '/api/toss/grant', { session: other, orderId: 'ord-cccc-3333', sku: SKU.w2, saju })).body.error, 'order-owner');
 
   // 권한 조회·환불 반영(하루 지난 확인)
   assert.equal((await call(Access, '/api/toss/access', { session })).body.ents.length, 1);
@@ -109,7 +110,7 @@ const assert = require('assert');
   const ny1 = await call(NewYear, '/api/toss/newyear', { session, birth: nyBirth, year: 2027 });
   assert.deepEqual(ny1.body.access, { state: 'teaser', reason: 'purchase' }, '로그인했지만 안 산 사람');
   const nyKey = await NYG.sajuKeyOfBirth(globalThis.Manse, nyBirth), urec = JSON.parse(store.get('toss:user:42'));
-  urec.ents.push({ sk: nyKey, w: 'tj2027', o: 'ord-ny', sku: 'mf_tj2027', p: 4900, at: Date.now(), until: Date.now() + 864e5 * 365, chk: Date.now() });
+  urec.ents.push({ sk: nyKey, w: 'tj2027', o: 'ord-ny', sku: SKU.newyear, p: 4900, at: Date.now(), until: Date.now() + 864e5 * 365, chk: Date.now() });
   store.set('toss:user:42', JSON.stringify(urec));
   const ny2 = await call(NewYear, '/api/toss/newyear', { session, birth: nyBirth, year: 2027 });
   assert.deepEqual(ny2.body.access, { state: 'open', reason: 'owned' }, '토스로 산 사람은 전체');
@@ -132,7 +133,7 @@ const assert = require('assert');
   const tz = await cp({ a: 'teaser', partner, partnerName: '그 사람' }, session);
   assert.equal(tz.body.ok, true); assert.equal(tz.body.teaser, true);
   const myKey = await CM.sajuKey(LC.sdOf(LC.chartOf(LC.cleanBirth(me), {}))), crec = JSON.parse(store.get('toss:user:42'));
-  crec.ents.push({ sk: myKey, w: 'cpm', o: 'ord-cpm-0001', sku: 'mf_cpm', p: 'cpm', at: Date.now() - 1000, until: Date.now() + 864e5 * 365, chk: Date.now() });
+  crec.ents.push({ sk: myKey, w: 'cpm', o: 'ord-cpm-0001', sku: SKU.cpm, p: 'cpm', at: Date.now() - 1000, until: Date.now() + 864e5 * 365, chk: Date.now() });
   store.set('toss:user:42', JSON.stringify(crec));
   const c1 = await cp({ a: 'status' }, session);
   assert.equal(c1.body.access.ok, true); assert.equal(c1.body.access.via, 'compat'); assert.equal(c1.body.quota.left, 25, '궁합 상품 25회(기본 3회 없음)');
@@ -140,11 +141,20 @@ const assert = require('assert');
   assert.equal(r1.body.ok, true); assert(r1.body.result); assert.equal(r1.body.quota.left, 24); assert.equal(r1.body.quota.cpmId, undefined, '주문번호는 응답에 없음');
   assert.equal((await cp({ a: 'status' })).body.access.ok, false, '로그인 안 하면 다시 잠김');
   // 이용권 지급: 사주 없이도 받고(PASS_KEY), 횟수에 10회 더함
-  orders['ord-pass-0001'] = { sku: 'mf_cp10', status: 'PURCHASED', owner: '42' };
-  const gp = await call(Grant, '/api/toss/grant', { session, orderId: 'ord-pass-0001', sku: 'mf_cp10' });
+  orders['ord-pass-0001'] = { sku: SKU.cp10, status: 'PURCHASED', owner: '42' };
+  const gp = await call(Grant, '/api/toss/grant', { session, orderId: 'ord-pass-0001', sku: SKU.cp10 });
   assert.equal(gp.body.ok, true, JSON.stringify(gp.body));
   assert.equal((await cp({ a: 'status' }, session)).body.quota.left, 34, '이용권 10회 더함');
   const crec2 = JSON.parse(store.get('toss:user:42')); crec2.ents = crec2.ents.filter(e => e.w !== 'cpm' && e.w !== 'cp10'); store.set('toss:user:42', JSON.stringify(crec2));
+  // 신년운세: 토스 상품 하나(연도 없음)를 해마다 재사용 — 누른 해(productId)로, 없으면 판매 중인 가장 최근 해로 지급
+  store.set(CM.PRODUCTS_KEY, JSON.stringify({ products: [{ id: 'tj2027', price: 4900, active: true }] }));   // 상품 종류는 코드(DEFAULT_PRODUCTS)가 정함 — 2028 은 내년에 코드에 추가
+  orders['ord-ny27-0001'] = { sku: SKU.newyear, status: 'PURCHASED', owner: '42' };
+  orders['ord-ny28-0001'] = { sku: SKU.newyear, status: 'PURCHASED', owner: '42' };
+  const gy1 = await call(Grant, '/api/toss/grant', { session, orderId: 'ord-ny27-0001', sku: SKU.newyear, saju, productId: 'tj2027' });
+  assert.equal(gy1.body.ok, true, JSON.stringify(gy1.body)); assert(gy1.body.ents.some(e => e.o === 'ord-ny27-0001' && e.w === 'tj2027'), '누른 해(2027)');
+  const gy2 = await call(Grant, '/api/toss/grant', { session, orderId: 'ord-ny28-0001', sku: SKU.newyear, saju, productId: 'tj2030' });
+  assert(gy2.body.ents.some(e => e.o === 'ord-ny28-0001' && e.w === 'tj2027'), '없는 해는 무시하고 판매 중인 최근 해');
+  const crec3 = JSON.parse(store.get('toss:user:42')); crec3.ents = crec3.ents.filter(e => !/^ord-ny2/.test(e.o)); store.set('toss:user:42', JSON.stringify(crec3));
   for (const p of ['reading', 'catalog', 'newyear', 'compat']) assert.equal(await Gate.siteGate(new Request('https://mantrafortune.com/api/toss/' + p, { method: 'POST' }), { SITE_GATE_PASSWORD: 'pw' }), null, p);
   orders['ord-aaaa-1111'].status = 'REFUNDED';
   const rec = JSON.parse(store.get('toss:user:42')); rec.ents.forEach(e => { e.chk = 0; }); store.set('toss:user:42', JSON.stringify(rec));
