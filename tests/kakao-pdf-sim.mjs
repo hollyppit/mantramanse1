@@ -10,6 +10,7 @@ const store = new Map();
 const R2 = {
   async put(k, v, o) { store.set(k, { body: v, size: v.byteLength, customMetadata: o.customMetadata, uploaded: new Date() }); },
   async get(k) { const o = store.get(k); return o ? { body: o.body, size: o.size, customMetadata: o.customMetadata } : null; },
+  async head(k) { const o = store.get(k); return o ? { size: o.size, customMetadata: o.customMetadata } : null; },
   async delete(k) { [].concat(k).forEach(x => store.delete(x)); },
   async list({ prefix }) { return { objects: [...store].filter(([k]) => k.startsWith(prefix)).map(([key, o]) => ({ key, customMetadata: o.customMetadata, uploaded: o.uploaded })) }; },
 };
@@ -77,4 +78,29 @@ assert.strictEqual(store.size, before);
 reply = { status: 200, body: { statusCode: '2000' } };
 store.set('share-pdf/' + 'a'.repeat(32) + '.pdf', { body: new Uint8Array(1), size: 1, customMetadata: { exp: '1' }, uploaded: new Date() });
 await call(good); assert.ok(!store.has('share-pdf/' + 'a'.repeat(32) + '.pdf'));
+// 나눠 보내기(2026-12-10): 조각 1·2 는 보관만, 마지막 조각에서 알림톡 1건, 링크는 조각 목록
+sent = []; store.clear();
+const p1 = await call({ ...good, part: 1, parts: 3 });
+assert.strictEqual(p1.status, 200); assert.match(p1.body.code, /^[0-9a-f]{32}$/); assert.strictEqual(sent.length, 0, '중간 조각은 알림톡을 보내지 않는다');
+assert.strictEqual((await call({ ...good, part: 2, parts: 3, code: 'f'.repeat(32) })).status, 400, '모르는 코드는 거절');
+assert.strictEqual((await call({ ...good, part: 2, parts: 4, code: p1.body.code })).status, 400, '조각 수가 다르면 거절');
+assert.strictEqual((await call({ ...good, part: 4, parts: 3, code: p1.body.code })).status, 400);
+assert.strictEqual((await call({ ...good, part: 2, parts: 3, code: p1.body.code })).status, 200);
+const p3 = await call({ ...good, part: 3, parts: 3, code: p1.body.code });
+assert.strictEqual(p3.status, 200); assert.strictEqual(sent.length, 1, '마지막 조각에서 알림톡 1건');
+const pc = sent[0].body.message.kakaoOptions.variables['#{코드}'];
+assert.strictEqual(pc, p1.body.code);
+assert.deepStrictEqual([...store.keys()].sort(), [1, 2, 3].map(i => `share-pdf/${pc}-${i}.pdf`));
+const lp = await getPdf({ params: { code: pc }, env }), lh = await lp.text();
+assert.strictEqual(lp.status, 200); assert.match(lp.headers.get('content-type'), /text\/html/);
+for (const i of [1, 2, 3]) assert.ok(lh.includes(`/api/pdf/${pc}-${i}`), '목록에 조각 링크 ' + i);
+const g2 = await getPdf({ params: { code: pc + '-2' }, env });
+assert.strictEqual(g2.status, 200); assert.strictEqual(g2.headers.get('content-type'), 'application/pdf');
+assert.strictEqual((await getPdf({ params: { code: pc + '-9' }, env })).status, 404);
+assert.strictEqual((await getPdf({ params: { code: pc + '-0' }, env })).status, 404);
+// 마지막 조각에서 알림톡이 실패하면 앞 조각까지 모두 지운다
+store.clear(); reply = { status: 400, body: { errorCode: 'X' } };
+const q1 = await call({ ...good, part: 1, parts: 2 });
+assert.strictEqual((await call({ ...good, part: 2, parts: 2, code: q1.body.code })).status, 502);
+assert.strictEqual(store.size, 0, '실패하면 조각 모두 삭제');
 console.log('kakao-pdf-sim 통과');

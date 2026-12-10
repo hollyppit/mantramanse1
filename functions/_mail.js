@@ -71,7 +71,8 @@ async function send(env, to, mail, tag, replyTo) {
 }
 // ── 만세력 PDF 첨부 메일(사이트에 입장한 본인만, functions/api/mail-pdf.js) 2026-11-26
 export const PDF_B64_MAX = 20 * 1024 * 1024;   // base64 글자 수(원본 약 15MB). Resend 한도(40MB)보다 낮게
-export async function mailPdf(env, to, filename, content) {
+// part/parts: 용량이 커서 화면이 PDF 를 여러 개로 나눠 보낼 때(2026-12-10) 제목 끝에 (1/3) 을 붙인다
+export async function mailPdf(env, to, filename, content, part = 1, parts = 1) {
   const line = '요청하신 만세력 PDF를 첨부해 보내 드립니다.';
   const sign = `${BIZ.name} · ${BIZ.phone} · ${BIZ.email}`;
   const html = `<!doctype html><html lang="ko"><body style="font-family:-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:#1c1b18;font-size:14px;line-height:1.7"><p>${esc(line)}</p><p style="color:#8a8577;font-size:12px">${esc(sign)}</p></body></html>`;
@@ -79,7 +80,7 @@ export async function mailPdf(env, to, filename, content) {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST', signal: AbortSignal.timeout(45000),
       headers: { authorization: 'Bearer ' + env.RESEND_API_KEY, 'content-type': 'application/json' },
-      body: JSON.stringify({ from: env.MAIL_FROM || '만트라 사주 무빙툰 <noreply@mantrafortune.com>', to: [to], reply_to: BIZ.email, subject: `[${BIZ.name}] 만세력 PDF`, html, text: `${line}\n\n${sign}`, attachments: [{ filename, content }], tags: [{ name: 'kind', value: 'saju-pdf' }] }),
+      body: JSON.stringify({ from: env.MAIL_FROM || '만트라 사주 무빙툰 <noreply@mantrafortune.com>', to: [to], reply_to: BIZ.email, subject: `[${BIZ.name}] 만세력 PDF${parts > 1 ? ` (${part}/${parts})` : ''}`, html, text: `${line}\n\n${sign}`, attachments: [{ filename, content }], tags: [{ name: 'kind', value: 'saju-pdf' }] }),
     });
     if (!r.ok) console.log('[mail] saju-pdf failed', r.status);
     return r.ok;

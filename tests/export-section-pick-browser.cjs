@@ -136,6 +136,32 @@ const pdfPages = buf => (buf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) ||
     console.log('모바일 PDF', m.name, m.pages + '쪽');
     assert.deepEqual(merr, [], '모바일 페이지 오류: ' + merr.join(' / '));
     await mctx.close();
+    // ── 모바일(아이폰): 메일 단추로 열면 키보드가 바로 올라오지 않는다, 진행 표시·취소, 큰 PDF 는 나눠 보낸다(2026-12-10) ──
+    const ictx = await browser.newContext({ viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1' });
+    const ip = await ictx.newPage(), ierr = [], alerts = [], posts = [];
+    ip.on('pageerror', e => ierr.push(e.message)); ip.on('dialog', d => { if (d.type() === 'alert') alerts.push(d.message()); d.accept(); });
+    await ip.route('**/api/**', r => { const q = r.request(); if (/mail-pdf/.test(q.url()) && q.method() === 'POST') { const b = JSON.parse(q.postData()); posts.push({ len: b.content.length, part: b.part, parts: b.parts, filename: b.filename }); return r.fulfill({ json: { ok: true } }); } return r.fulfill({ json: {} }); });
+    await ip.goto(URL0); await ip.waitForSelector('[data-export="mail"]');
+    await ip.tap('[data-export="mail"]'); await ip.waitForSelector('.xpp');
+    assert.notEqual(await ip.evaluate(() => document.activeElement && document.activeElement.hasAttribute('data-xpm')), true, '휴대폰에서는 메일 칸에 바로 커서를 두지 않는다(키보드가 목록을 가림)');
+    // 취소: 진행 표시의 취소를 누르면 멈추고 오류 창 없이 단추가 돌아온다
+    await ip.tap('.xpp [data-xpp="all"]'); await ip.tap('.xpp [data-xpp="go"]');
+    await ip.waitForSelector('.xp-prog button:not([hidden])', { timeout: 60000 });
+    assert.match(await ip.$eval('.xp-prog', e => e.textContent), /쪽|준비/);
+    await ip.tap('.xp-prog button');
+    await ip.waitForFunction(() => !document.querySelector('.xp-prog') && !document.querySelector('[data-export="pdf"]').disabled, null, { timeout: 60000 });
+    assert.equal(await ip.$$eval('.sheet a[download]', e => e.length), 0, '취소하면 저장 창이 뜨지 않는다');
+    assert.deepEqual(alerts, [], '취소는 오류 창 없음');
+    // 전체 선택 메일 → 7MB 넘으면 여러 통으로
+    await ip.tap('[data-export="mail"]'); await ip.waitForSelector('.xpp');
+    await ip.tap('.xpp [data-xpp="all"]'); await ip.fill('.xpp [data-xpm]', 'me@example.com'); await ip.tap('.xpp [data-xpp="mail"]');
+    await ip.waitForFunction(() => !document.querySelector('[data-export="pdf"]').disabled, null, { timeout: 300000 });
+    assert(posts.length >= 2, '큰 PDF 는 나눠 보낸다: ' + posts.length);
+    posts.forEach((p, i) => { assert(p.len < 10.5 * 1024 * 1024, '조각 크기 ' + p.len); assert.equal(p.part, i + 1); assert.equal(p.parts, posts.length); assert(p.filename.endsWith(`_${i + 1}-${posts.length}.pdf`), p.filename); });
+    assert(alerts.some(a => /나눠 보냈어요/.test(a)), '나눠 보냈다는 안내: ' + alerts.join(' / '));
+    console.log('아이폰 메일 나눠 보내기', posts.map(p => (p.len / 1048576).toFixed(1) + 'MB').join(' + '));
+    assert.deepEqual(ierr, [], '아이폰 페이지 오류: ' + ierr.join(' / '));
+    await ictx.close();
     console.log('export-section-pick-browser: 통과');
   } finally { if (browser) await browser.close(); server.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

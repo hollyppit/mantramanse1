@@ -92,6 +92,10 @@ button { font: inherit; color: inherit; }
 .xpp-m { display: flex; flex-wrap: wrap; gap: 8px; }
 .xpp-m input { flex: 1 1 200px; min-width: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: inherit; font: inherit; font-size: 16px; }
 .xpp-m .btn[disabled] { opacity: .45; cursor: not-allowed; }
+.xp-prog { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 24px); padding: 8px 8px 8px 16px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 0.88rem; box-shadow: 0 10px 30px -10px rgba(18,21,31,.5); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.xp-prog .btn { background: rgba(255,255,255,.14); color: #fff; border-color: transparent; min-height: 32px; }
+.xp-prog .btn[hidden] { display: none; }
+.xp-prog:has(.btn[hidden]) { padding-right: 16px; }
 
 /* 공유용 사주 카드 */
 .xc { width: 1080px; box-sizing: border-box; padding: 64px; background: linear-gradient(160deg, #fff 55%, #eef2ff); color: var(--ink); font-size: 28px; display: grid; gap: 28px; }
@@ -11285,40 +11289,84 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     } catch (e) { return null; }
     finally { S.sel = keep.sel; S.selYear = keep.selYear; S.selYM = keep.selYM; render(); window.scrollTo(sx, sy); }
   }
-  async function xpRender(tabLabel, cards) {
+  // 진행 표시(2026-12-10): 몇 초~몇 분 걸리는 동안 화면 아래에 몇 쪽째인지와 취소 단추를 띄운다(모바일에서는 위쪽 단추가 화면 밖이라 멈춘 것처럼 보였다)
+  function xpProg(text, cancelable) {
+    let el = document.querySelector('.xp-prog');
+    if (text == null) { if (el) el.remove(); return; }
+    if (!el) {
+      el = document.createElement('div'); el.className = 'xp-prog'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
+      el.innerHTML = '<span></span><button type="button" class="btn sm">취소</button>';
+      el.querySelector('button').onclick = () => { XP.cancel = true; el.querySelector('span').textContent = '멈추는 중…'; };
+      document.body.appendChild(el);
+    }
+    el.querySelector('span').textContent = text; el.querySelector('button').hidden = !cancelable;
+  }
+  const xpTick = () => new Promise(r => setTimeout(r, 0));   // 진행 표시가 그려지고 취소 단추가 눌리게 한 박자 쉰다
+  const xpCheck = () => { if (XP.cancel) { const e = new Error('취소했습니다.'); e.cancel = true; throw e; } };
+  // 쪽을 하나씩 만들어 onPage(canvas, 번호, 전체 쪽 수)로 넘긴다. canvas 는 한 장을 다시 쓰므로 onPage 안에서 바로 JPEG·PNG 로 바꿔야 한다.
+  // 2026-12-10: 예전에는 카드마다 html2canvas 를 불러 화면 전체(요소 1만 개 이상)를 카드 수만큼 복제해 '전체 선택'이 PC 3분·휴대폰 10분 이상 걸렸고,
+  //  모든 카드 그림과 모든 쪽 그림을 한꺼번에 메모리에 들고 있어 휴대폰(특히 아이폰 캔버스 한도)에서 멈추거나 빈 쪽이 나왔다.
+  //  → 쪽 나눔은 DOM 높이로 먼저 계산하고, 카드 여러 장을 묶음(캔버스 한도 안)으로 한 번에 그리며 본문 화면은 복제하지 않는다. 다 쓴 묶음은 바로 버린다.
+  async function xpRender(tabLabel, cards, onPage) {
     const PW = 794, PH = 1123, MX = 40, MT = 36, MB = 44, GAP = 12, SC = XP_MOBILE ? 1.5 : 2, UH = PH - MT - MB;
-    const stage = xpStage(tabLabel, cards || xpLuckCards());
+    const AREA = 14e6, MAXH = 15000;   // 묶음 캔버스 한도(아이폰 사파리 약 1,670만 화소). 넘는 묶음은 해상도를 낮춰 그린다
+    const stage = xpStage(tabLabel, cards || xpLuckCards()), extra = [];
     try {
       if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      const W = stage.getBoundingClientRect().width || 714;
+      const items = [...stage.children].map(el => ({ el, H: el.getBoundingClientRect().height, keep: xpKeepOut(el) }));
       // 2026-11-21: 자연스럽게 이어 읽히도록 — 카드를 통째로 다음 쪽으로 넘겨 빈 쪽을 만들지 않고, 남은 자리까지 채운 뒤
       // 글줄·표 행·그래프·작은 상자(타일·칩·강조 상자)를 가로지르지 않는 '줄 사이'에서만 자른다.
-      const items = [];
-      for (const el of [...stage.children]) {
-        const c = await window.html2canvas(el, { scale: SC, backgroundColor: '#ffffff', useCORS: true, logging: false });
-        items.push({ c, keep: xpKeepOut(el) });
-      }
-      const pages = []; let cv = null, y = 0;
-      const newPage = () => { cv = document.createElement('canvas'); cv.width = PW * SC; cv.height = PH * SC; const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); pages.push(cv); y = 0; };
+      const plan = []; let pg = null, y = 0;
+      const newPage = () => { pg = []; plan.push(pg); y = 0; };
       const MIN_ROOM = 90, MIN_PIECE = 60; // 남은 자리가 이보다 작으면 새 쪽에서, 자르고 남는 조각이 이보다 작으면 자르지 않는다
       newPage();
-      items.forEach(({ c, keep }) => {
-        const H = c.height / SC; let sy = 0;
+      items.forEach((it, ii) => {
+        const { H, keep } = it; let sy = 0;
         while (sy < H - 0.5) {
           const rest = H - sy, room = UH - y;
-          if (rest <= room) { cv.getContext('2d').drawImage(c, 0, sy * SC, c.width, rest * SC, MX * SC, (MT + y) * SC, c.width, rest * SC); y += rest + GAP; break; }
+          if (rest <= room) { pg.push({ ii, sy, h: rest, dy: y }); y += rest + GAP; break; }
           const lim = Math.min(sy + room, H - MIN_PIECE); // 다음 쪽에 아주 짧은 꼬리만 남지 않게, 꼬리를 최소 길이 이상 남기는 자리까지만 본다
           let cut = room >= MIN_ROOM && lim > sy ? xpSafeCut(keep.all, sy, lim) : sy;
           if (room >= MIN_ROOM && lim > sy && cut - sy < room * 0.75) { const c2 = xpSafeCut(keep.hard, sy, lim); if (c2 > cut) cut = c2; } // 쪽이 많이 비면 넓은 상자는 줄 사이에서 나눈다
           if (cut - sy < MIN_PIECE || H - cut < MIN_PIECE) cut = sy; // 너무 작은 조각은 만들지 않는다
           if (cut <= sy) { if (y > 0) { newPage(); continue; } cut = xpSafeCut(keep.hard, sy, sy + UH); if (cut - sy < UH * 0.5) cut = sy + UH; } // 빈 쪽인데도 안전한 자리가 없으면 그대로 자른다
-          cv.getContext('2d').drawImage(c, 0, sy * SC, c.width, (cut - sy) * SC, MX * SC, (MT + y) * SC, c.width, (cut - sy) * SC);
+          pg.push({ ii, sy, h: cut - sy, dy: y });
           sy = cut; newPage();
         }
       });
-      if (pages.length > 1 && y === 0) pages.pop();
-      pages.forEach((pc, i) => { const g = pc.getContext('2d'); g.fillStyle = '#8089A0'; g.font = `${11 * SC}px sans-serif`; g.textAlign = 'center'; g.fillText(`만트라 만세력 · ${tabLabel} · ${i + 1} / ${pages.length}`, PW * SC / 2, (PH - 20) * SC); });
-      return pages;
-    } finally { stage.remove(); }
+      if (plan.length > 1 && !pg.length) plan.pop();
+      // 카드를 묶음으로 나눈다(묶음 높이 ≤ 캔버스 한도). 묶음마다 마지막으로 쓰는 쪽을 기억해 그 쪽을 넘기면 버린다.
+      const CH = Math.min(AREA / (W * SC * SC), MAXH / SC), groups = []; let gcur = null;
+      items.forEach(it => { if (!gcur || gcur.H + it.H > CH) { gcur = { items: [], H: 0, last: -1 }; groups.push(gcur); } gcur.items.push(it); gcur.H += it.H + GAP; it.g = gcur; });
+      plan.forEach((p, pi) => p.forEach(s => { items[s.ii].g.last = pi; }));
+      const draw = async g => {
+        if (g.c) return g.c;
+        const st = document.createElement('div'); st.className = 'wrap xs'; g.items.forEach(it => st.appendChild(it.el)); document.body.appendChild(st); extra.push(st);
+        g.items.forEach(it => { it.off = it.el.offsetTop; });
+        const hh = st.getBoundingClientRect().height || 1;
+        g.k = Math.min(SC, Math.sqrt(AREA / (W * hh)), MAXH / hh);
+        g.c = await window.html2canvas(st, { scale: g.k, backgroundColor: '#ffffff', useCORS: true, logging: false, ignoreElements: e => e.parentNode === document.body && e !== st && !/^(STYLE|LINK)$/.test(e.tagName) });
+        st.remove();
+        return g.c;
+      };
+      const cv = document.createElement('canvas'); cv.width = PW * SC; cv.height = PH * SC; const ctx = cv.getContext('2d');
+      try {
+        for (let pi = 0; pi < plan.length; pi++) {
+          xpCheck();
+          ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+          for (const s of plan[pi]) {
+            const it = items[s.ii], c = await draw(it.g), k = it.g.k;
+            ctx.drawImage(c, 0, (it.off + s.sy) * k, c.width, s.h * k, MX * SC, (MT + s.dy) * SC, c.width * SC / k, s.h * SC);
+          }
+          ctx.fillStyle = '#8089A0'; ctx.font = `${11 * SC}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText(`만트라 만세력 · ${tabLabel} · ${pi + 1} / ${plan.length}`, PW * SC / 2, (PH - 20) * SC);
+          await onPage(cv, pi, plan.length);
+          groups.forEach(g => { if (g.c && g.last <= pi) { g.c.width = g.c.height = 0; g.c = null; } });
+          await xpTick();
+        }
+      } finally { cv.width = cv.height = 0; groups.forEach(g => { if (g.c) g.c.width = g.c.height = 0; }); }
+      return plan.length;
+    } finally { stage.remove(); extra.forEach(x => x.remove()); }
   }
   // ── PDF 섹션 골라 내보내기(2026-11-25 사용자 요청: 탭 통째로는 너무 길다 → 필요한 섹션만, 여러 탭에서 여러 개) ──
   //  섹션 = 각 탭의 카드(section.card, 제목 h2). 제목 없는 안내 문구(p.note 등)는 바로 앞 섹션에 붙인다.
@@ -11415,14 +11463,14 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
   }
   function xpPicker(btn) {
     if (XP.busy) return;
-    XP.busy = true; const old = btn.textContent; btn.textContent = '목록 만드는 중…'; btn.disabled = true;
+    XP.busy = true; const old = btn.textContent; btn.textContent = '목록 만드는 중…'; btn.disabled = true; xpProg('목록 만드는 중…', false);
     // 운세 흐름의 토정비결 보조선은 서버에서 받아 온다: 받기 전에 복제하면 '불러오는 중' 상태로 찍히므로 최대 6초 기다린다
     try { if (S.ch) tjEnsure(M.yearPillarAt(NOW).sajuYear); } catch (e) { }
     const t0 = Date.now(), whenReady = fn => (TJM.st === 'busy' && Date.now() - t0 < 6000) ? setTimeout(() => whenReady(fn), 150) : fn();
     setTimeout(() => whenReady(() => {
       let groups = [];
       try { groups = xpCollectAll(); } catch (e) { groups = []; }
-      finally { XP.busy = false; document.querySelectorAll('[data-export]').forEach(b => { b.disabled = false; }); const nb = document.querySelector('[data-export="' + btn.dataset.export + '"]'); if (nb) nb.textContent = old; }
+      finally { xpProg(null); XP.busy = false; document.querySelectorAll('[data-export]').forEach(b => { b.disabled = false; }); const nb = document.querySelector('[data-export="' + btn.dataset.export + '"]'); if (nb) nb.textContent = old; }
       if (!groups.length) { alert('내보낼 섹션이 없습니다. 사주를 먼저 입력하세요.'); return; }
       xpPickSheet(groups);
     }), 30);
@@ -11519,60 +11567,81 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     bg.addEventListener('click', ev => { if (ev.target === bg) close(); });
     document.addEventListener('keydown', onKey);
     paint(); document.body.appendChild(bg);
-    if (XP.focusMail) { XP.focusMail = false; const m = sh.querySelector('[data-xpm]'); if (m) { m.focus(); return; } }
+    // 휴대폰 키보드가 올라오면 창을 보이는 영역(visualViewport) 안으로 줄여 입력 칸·보내기 단추가 키보드에 가리지 않게 한다(2026-12-10)
+    const vv = window.visualViewport;
+    if (vv) { const fit = () => { if (!bg.isConnected) return vv.removeEventListener('resize', fit), vv.removeEventListener('scroll', fit); const kb = window.innerHeight - vv.height > 80; bg.style.top = kb ? vv.offsetTop + 'px' : ''; bg.style.height = kb ? vv.height + 'px' : ''; bg.style.bottom = kb ? 'auto' : ''; sh.style.maxHeight = kb ? (vv.height - 8) + 'px' : ''; if (kb && document.activeElement && sh.contains(document.activeElement)) document.activeElement.scrollIntoView({ block: 'nearest' }); }; vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
+    // 휴대폰에서는 열자마자 키보드가 올라와 목록을 가리므로 입력 칸에 바로 커서를 두지 않고 보이게만 한다
+    if (XP.focusMail) { XP.focusMail = false; const m = sh.querySelector('[data-xpm]'); if (m) { if (XP_MOBILE) m.scrollIntoView({ block: 'nearest' }); else m.focus(); return; } }
     const go = sh.querySelector('[data-xpp="go"]'); if (go && !XP_MOBILE) go.focus();
   }
   async function xpExport(kind, btn, pick) {
     if (XP.busy) return;
     if (kind === 'mail') { XP.focusMail = true; return xpPicker(btn); }
     if (kind === 'pdf' && !pick) return xpPicker(btn);
-    XP.busy = true;
+    XP.busy = true; XP.cancel = false;
     const btns = document.querySelectorAll('[data-export]'), old = btn.textContent;
     btns.forEach(b => b.disabled = true); btn.textContent = '만드는 중…';
+    xpProg('준비하는 중…', kind !== 'card');
     try {
       const sel = document.querySelector('.tab[aria-selected="true"]');
       const label = kind === 'card' ? '사주카드' : pick ? pick.label : sel ? sel.textContent.trim() : '만세력';
       await xpLibs(kind === 'pdf');
-      const pages = kind === 'card' ? [await xpCardRender()] : await xpRender(label, pick && pick.cards);
       const who = (S.inp && S.inp.name ? S.inp.name : '') || new Date().toISOString().slice(0, 10);
       const base = `만세력_${pick ? pick.file : label}_${who}`.replace(/[\\/:*?"<>|\s]+/g, '_');
+      const what = kind === 'pdf' ? 'PDF' : '이미지';
+      const step = (i, n) => xpProg(`${what} 만드는 중 ${i + 1} / ${n}쪽`, true);
       if (kind === 'pdf') {
-        const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
-        const mailTo = pick && pick.mailTo, telTo = pick && pick.telTo;
-        pages.forEach((pc, i) => { if (i) pdf.addPage('a4', 'portrait'); pdf.addImage(pc.toDataURL('image/jpeg', mailTo || telTo ? 0.8 : XP_MOBILE ? 0.85 : 0.92), 'JPEG', 0, 0, 210, 297); });
-        if (telTo) {
-          btn.textContent = '보내는 중…';
-          const content = pdf.output('datauristring').split('base64,')[1];
-          if (content.length > 20 * 1024 * 1024) throw new Error('PDF가 너무 큽니다. 섹션을 나눠 보내 주세요.');   // functions/_mail.js PDF_B64_MAX 와 같다
-          const r = await api('/api/kakao-pdf', { method: 'POST', body: JSON.stringify({ to: telTo, name: S.inp && S.inp.name || '', label: pick.label, filename: base + '.pdf', content }) });
-          alert('알림톡을 보냈습니다. 받는 분은 ' + (r && r.until ? r.until + '까지' : '7일 동안') + ' 링크로 PDF를 받을 수 있어요.');
-        } else if (mailTo) {
-          btn.textContent = '보내는 중…';
-          const content = pdf.output('datauristring').split('base64,')[1];
-          if (content.length > 20 * 1024 * 1024) throw new Error('PDF가 너무 큽니다. 섹션을 나눠 보내 주세요.');   // functions/_mail.js PDF_B64_MAX 와 같다
-          await api('/api/mail-pdf', { method: 'POST', body: JSON.stringify({ to: mailTo, filename: base + '.pdf', content }) });
-          alert(mailTo + ' 주소로 보냈습니다.');
-        } else if (XP_MOBILE) xpSheet([new File([pdf.output('blob')], base + '.pdf', { type: 'application/pdf' })], 'pdf');
-        else pdf.save(base + '.pdf');
-      } else if (XP_MOBILE) {
-        const files = [];
-        for (let i = 0; i < pages.length; i++) {
-          const bl = await new Promise(res => pages[i].toBlob(res, 'image/png'));
-          if (!bl) throw new Error('이미지를 만들지 못했습니다. 화면이 너무 길면 다른 탭으로 나누어 시도하세요.');
-          files.push(new File([bl], pages.length > 1 ? `${base}_${i + 1}.png` : base + '.png', { type: 'image/png' }));
+        const mailTo = pick && pick.mailTo, telTo = pick && pick.telTo, send = !!(mailTo || telTo);
+        // 보낼 때는 한 파일을 XP_PART_MAX 안으로 자동으로 나눈다(메일 첨부 한도·휴대폰 업로드). 내려받기는 한 파일
+        const lim = send ? XP_PART_MAX : Infinity, q = send ? 0.8 : XP_MOBILE ? 0.85 : 0.92, parts = [];
+        let doc = null, bytes = 0;
+        const close = () => { if (doc) parts.push(doc.output('blob')); doc = null; };
+        await xpRender(label, pick && pick.cards, async (cv, i, n) => {
+          step(i, n);
+          const url = cv.toDataURL('image/jpeg', q), b = url.length * 0.75;
+          if (doc && bytes + b > lim) close();
+          if (!doc) { doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true }); bytes = 0; } else doc.addPage('a4', 'portrait');
+          doc.addImage(url, 'JPEG', 0, 0, 210, 297); bytes += b;
+        });
+        close();
+        const N = parts.length, nameOf = i => base + (N > 1 ? `_${i + 1}-${N}` : '') + '.pdf';
+        if (send) {
+          let r = null, code = '';
+          for (let i = 0; i < N; i++) {
+            xpCheck(); xpProg(N > 1 ? `보내는 중 ${i + 1} / ${N}` : '보내는 중…', false);
+            const content = await xpB64(parts[i]);
+            if (telTo) { r = await api('/api/kakao-pdf', { method: 'POST', body: JSON.stringify({ to: telTo, name: S.inp && S.inp.name || '', label: pick.label, filename: nameOf(i), content, part: i + 1, parts: N, code }) }); code = (r && r.code) || code; }
+            else await api('/api/mail-pdf', { method: 'POST', body: JSON.stringify({ to: mailTo, filename: nameOf(i), content, part: i + 1, parts: N }) });
+          }
+          xpProg(null);
+          if (telTo) alert('알림톡을 보냈습니다. 받는 분은 ' + (r && r.until ? r.until + '까지' : '7일 동안') + ' 링크로 PDF를 받을 수 있어요.' + (N > 1 ? `\n(용량이 커서 PDF ${N}개로 나눴어요)` : ''));
+          else alert(mailTo + ' 주소로 보냈습니다.' + (N > 1 ? `\n(용량이 커서 메일 ${N}통으로 나눠 보냈어요)` : ''));
+        } else {
+          const files = parts.map((bl, i) => new File([bl], nameOf(i), { type: 'application/pdf' }));
+          xpProg(null);
+          if (XP_MOBILE) xpSheet(files, 'pdf');
+          else for (const f of files) { xpSave(f); await new Promise(r => setTimeout(r, 350)); }
         }
-        xpSheet(files, 'png');
       } else {
-        for (let i = 0; i < pages.length; i++) {
-          await new Promise(res => pages[i].toBlob(bl => {
-            const a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = pages.length > 1 ? `${base}_${i + 1}.png` : base + '.png';
-            document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); setTimeout(res, 350);
-          }, 'image/png'));
-        }
+        const files = [], png = c => new Promise(res => c.toBlob(res, 'image/png'));
+        if (kind === 'card') { const c = await xpCardRender(); const bl = await png(c); if (bl) files.push(new File([bl], base + '.png', { type: 'image/png' })); }
+        else await xpRender(label, null, async (cv, i, n) => {
+          step(i, n);
+          const bl = await png(cv);
+          if (!bl) throw new Error('이미지를 만들지 못했습니다. 화면이 너무 길면 다른 탭으로 나누어 시도하세요.');
+          files.push(new File([bl], n > 1 ? `${base}_${i + 1}.png` : base + '.png', { type: 'image/png' }));
+        });
+        if (!files.length) throw new Error('이미지를 만들지 못했습니다.');
+        xpProg(null);
+        if (XP_MOBILE) xpSheet(files, 'png');
+        else for (const f of files) { xpSave(f); await new Promise(r => setTimeout(r, 350)); }
       }
-    } catch (e) { alert('내보내기에 실패했습니다: ' + (e && e.message ? e.message : e)); }
-    finally { XP.busy = false; btns.forEach(b => b.disabled = false); btn.textContent = old; }
+    } catch (e) { xpProg(null); if (!(e && e.cancel)) alert('내보내기에 실패했습니다: ' + (e && e.message ? e.message : e)); }
+    finally { xpProg(null); XP.busy = false; XP.cancel = false; btns.forEach(b => b.disabled = false); btn.textContent = old; }
   }
+  const XP_PART_MAX = 7 * 1024 * 1024;   // 보낼 때 PDF 한 개 최대 크기(바이트). 메일 첨부 한도(네이버 일반 첨부 등)·휴대폰 업로드에 맞춰 넘으면 여러 개로 나눈다
+  const xpSave = f => { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+  const xpB64 = bl => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split('base64,')[1] || ''); r.onerror = () => rej(new Error('PDF를 읽지 못했습니다.')); r.readAsDataURL(bl); });
   document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-export]'); if (b) xpExport(b.dataset.export, b); });
 
   // ───────────── 툴팁 ─────────────

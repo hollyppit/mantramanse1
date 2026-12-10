@@ -19,6 +19,7 @@ export async function onRequestPost({ request, env }) {
   // 'JVBERi0' = base64('%PDF-'): PDF 만 붙인다
   if (!content.startsWith('JVBERi0') || !/^[A-Za-z0-9+/]+={0,2}$/.test(content)) return json({ error: 'PDF 파일만 보낼 수 있습니다' }, 400);
   const filename = (String(b.filename || '').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '_').replace(/\.pdf$/i, '').slice(0, 80) || '만세력') + '.pdf';
-  const ok = await mailPdf(env, to, filename, content);
+  const parts = Math.min(20, Math.max(1, parseInt(b.parts, 10) || 1)), part = Math.min(parts, Math.max(1, parseInt(b.part, 10) || 1));   // 나눠 보내기(2026-12-10)
+  const ok = await mailPdf(env, to, filename, content, part, parts);
   return ok ? json({ ok: true }) : json({ error: '메일 발송에 실패했습니다. Resend 대시보드에서 도메인 인증과 발송 기록을 확인해 주세요' }, 502);
 }

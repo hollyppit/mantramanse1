@@ -30,6 +30,10 @@ assert.strictEqual(sent.length, 0, '거절한 요청은 Resend 를 부르지 않
 assert.strictEqual(await call(good), 200);
 assert.deepStrictEqual(sent[0].body.to, ['a@example.com']);
 assert.deepStrictEqual(sent[0].body.attachments, [{ filename: '만세력_원국_홍.pdf', content: pdf }]);
+assert.match(sent[0].body.subject, /만세력 PDF$/, '한 통이면 제목에 번호 없음');
+// 나눠 보내기(2026-12-10): 제목 끝에 (2/3)
+sent = []; assert.strictEqual(await call({ ...good, part: 2, parts: 3 }), 200);
+assert.match(sent[0].body.subject, /만세력 PDF \(2\/3\)$/);
 status = 403;
 assert.strictEqual(await call(good), 502);
 console.log('mail-pdf-sim 통과');

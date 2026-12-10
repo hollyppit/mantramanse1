@@ -2,6 +2,8 @@
 // 보낼 수 있는 사람: 사이트 입장 비밀번호로 들어온 브라우저(쿠키) 또는 관리자 — /api/mail-pdf 와 같다(누구나 보내면 문자 요금·스팸에 쓰인다).
 // POST /api/kakao-pdf  { to: 휴대폰 번호, name?: 받는 분 이름, label?: 내용(탭 이름), filename, content: PDF base64 }
 //   → PDF 를 R2 'share-pdf/<코드>.pdf' 에 7일 보관 → 알림톡 버튼 링크 https://<사이트>/api/pdf/<코드>
+//   나눠 보내기(2026-12-10): 화면이 큰 PDF 를 여러 개로 나누면 { part, parts, code } 를 붙여 차례로 보낸다.
+//   1번 조각 응답의 code 를 다음 조각에 붙이고, 마지막 조각을 받을 때만 알림톡 1건을 보낸다 → 'share-pdf/<코드>-<번호>.pdf', 링크는 조각 목록 쪽
 // GET /api/kakao-pdf?status=1 → 설정 상태(빠진 Secret 이름만, 값은 보이지 않음)
 import { json, isAdmin } from '../_lib.js';
 import { PDF_B64_MAX } from '../_mail.js';
@@ -9,7 +11,8 @@ import { gatePassed } from '../_site-gate.js';
 import { rateAdd } from '../_rate.js';
 import { solapiReady, solapiMissing, normPhone, randomHex, sendAlimtalk, SHARE_DAYS } from '../_solapi.js';
 
-const DAY_MAX = 200;   // 하루 발송 상한(전체). 실수·악용으로 요금이 쌓이지 않게
+const DAY_MAX = 200;
+const MAX_PARTS = 10;   // 한 번에 나눠 보낼 수 있는 PDF 조각 수   // 하루 발송 상한(전체). 실수·악용으로 요금이 쌓이지 않게
 const allowed = async (request, env) => isAdmin(request, env) || await gatePassed(request, env);
 const clean = (s, n) => String(s || '').replace(/[\u0000-\u001f<>#{}]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 
@@ -39,19 +42,34 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const content = typeof b.content === 'string' ? b.content : '';
   if (content.length > PDF_B64_MAX) return tooBig();
   if (!content.startsWith('JVBERi0') || !/^[A-Za-z0-9+/]+={0,2}$/.test(content)) return json({ error: 'PDF 파일만 보낼 수 있습니다' }, 400);
-  const n = await rateAdd(env, 'kakao-pdf:' + new Date().toISOString().slice(0, 10), 1, 2 * 86400);
-  if (n != null && n > DAY_MAX) return json({ error: `오늘 보낼 수 있는 알림톡 수(${DAY_MAX}건)를 넘었습니다` }, 429);
+  const parts = Math.min(MAX_PARTS, Math.max(1, parseInt(b.parts, 10) || 1)), part = parseInt(b.part, 10) || 1;
+  if (part < 1 || part > parts) return json({ error: '요청 형식이 올바르지 않습니다' }, 400);
+  const last = part === parts;
+  if (last) {
+    const n = await rateAdd(env, 'kakao-pdf:' + new Date().toISOString().slice(0, 10), 1, 2 * 86400);
+    if (n != null && n > DAY_MAX) return json({ error: `오늘 보낼 수 있는 알림톡 수(${DAY_MAX}건)를 넘었습니다` }, 429);
+  }
 
   const filename = (String(b.filename || '').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '_').replace(/\.pdf$/i, '').slice(0, 80) || '만세력') + '.pdf';
-  const code = randomHex(16), key = 'share-pdf/' + code + '.pdf', exp = Date.now() + SHARE_DAYS * 864e5;
-  const bytes = Uint8Array.from(atob(content), c => c.charCodeAt(0));
-  await env.CLIPS_R2.put(key, bytes, { httpMetadata: { contentType: 'application/pdf' }, customMetadata: { exp: String(exp), filename } });
+  let code = randomHex(16), exp = Date.now() + SHARE_DAYS * 864e5;
+  if (part > 1) {   // 앞 조각과 같은 묶음이어야 한다(코드 형식·1번 조각이 있는지). 기한은 1번과 같게
+    code = String(b.code || '');
+    const head = /^[0-9a-f]{32}$/.test(code) && await env.CLIPS_R2.head(`share-pdf/${code}-1.pdf`);
+    if (!head || +(head.customMetadata && head.customMetadata.parts) !== parts) return json({ error: '앞부분 PDF 를 찾지 못했습니다. 처음부터 다시 보내 주세요' }, 400);
+    exp = +head.customMetadata.exp || exp;
+  }
+  const keyOf = i => parts > 1 ? `share-pdf/${code}-${i}.pdf` : `share-pdf/${code}.pdf`;
+  const key = keyOf(part);
+  const bin = atob(content), bytes = new Uint8Array(bin.length);   // Uint8Array.from(…, 함수)는 몇 MB 에서 CPU 를 많이 쓴다
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  await env.CLIPS_R2.put(key, bytes, { httpMetadata: { contentType: 'application/pdf' }, customMetadata: { exp: String(exp), filename, ...(parts > 1 ? { parts: String(parts) } : {}) } });
+  if (!last) return json({ ok: true, code, part });
   const until = new Date(exp).toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: 'long', day: 'numeric' });
   const r = await sendAlimtalk(env, to, { '#{이름}': clean(b.name, 20) || '고객', '#{내용}': clean(b.label, 40) || '만세력', '#{기한}': until, '#{코드}': code });
   if (!r.ok) {
-    try { await env.CLIPS_R2.delete(key); } catch { }
+    try { await env.CLIPS_R2.delete(Array.from({ length: parts }, (_, i) => keyOf(i + 1))); } catch { }
     return json({ error: `알림톡 발송에 실패했습니다(${r.code}${r.message ? ': ' + r.message : ''}). 솔라피 콘솔의 발송 내역·템플릿 변수를 확인해 주세요` }, 502);
   }
   if (waitUntil) waitUntil(sweep(env)); else await sweep(env);
-  return json({ ok: true, until });
+  return json({ ok: true, until, code });
 }
