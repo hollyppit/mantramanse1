@@ -26,6 +26,13 @@
     if (STATUS || loading) return; loading = true;
     root.fetch('/api/deep-ai?a=status&device=' + device()).then(function (r) { return r.json(); }).then(function (d) { STATUS = d || null; }).catch(function () { STATUS = { tarot: { enabled: false }, iching: { ai: false }, left: 0, limit: 0 }; });
   }
+  // 2026-12-11 카드 그림: 무료 타로와 같은 관리자 '패널 이미지 › 타로 카드 이미지'(/api/free-content 의 tarot.images). 못 받으면 글자 카드 그대로
+  var IMGS = null, imgLoading = false;
+  function loadImgs() {
+    if (IMGS || imgLoading) return; imgLoading = true;
+    root.fetch('/api/free-content').then(function (r) { return r.json(); }).then(function (d) { var t = d && d.content && d.content.tarot; IMGS = (t && t.images) || {}; }).catch(function () { IMGS = {}; });
+  }
+  function cardImg(card) { var u = IMGS && card && IMGS[card.id]; return u && /^(\/(?!\/)|https:\/\/)[^\s"'<>]+$/.test(u) ? '<img class="dk-img" src="' + esc(u) + '" alt="' + esc(card.nameKo) + '" loading="lazy" decoding="async">' : ''; }
   function quota() { return STATUS ? { left: STATUS.left, limit: STATUS.limit } : { left: 0, limit: 0 }; }
   function setQuota(q) { if (STATUS && q && q.limit) { STATUS.left = q.left; STATUS.limit = q.limit; } }
   function tarotOn() { return !!(STATUS && STATUS.tarot && STATUS.tarot.enabled && root.MantraCore && root.MantraCore.Tarot); }
@@ -66,7 +73,7 @@
     }
     var rs = spreadOf(wid, s); if (!rs) { ST[wid] = { phase: 'offer', q: s.q }; return tarotView(wid); }
     var d = s.ai && s.ai.detail;
-    var cards = '<div class="dk-cards">' + rs.rows.map(function (r, i) { return '<div class="dk-card' + (r.rev ? ' rev' : '') + '"><small>' + esc(r.label) + '</small><b>' + esc(r.card.nameKo) + '</b><span>' + (r.rev ? '역방향' : '정방향') + '</span><em>' + esc(r.kw) + '</em>' + (d && d.cards[i] ? '<p>' + esc(d.cards[i]) + '</p>' : '') + '</div>'; }).join('') + '</div>';
+    var cards = '<div class="dk-cards">' + rs.rows.map(function (r, i) { var im = cardImg(r.card); return '<div class="dk-card' + (r.rev ? ' rev' : '') + (im ? ' has-img' : '') + '">' + im + '<small>' + esc(r.label) + '</small><b>' + esc(r.card.nameKo) + '</b><span>' + (r.rev ? '역방향' : '정방향') + '</span><em>' + esc(r.kw) + '</em>' + (d && d.cards[i] ? '<p>' + esc(d.cards[i]) + '</p>' : '') + '</div>'; }).join('') + '</div>';
     var basic = '<h5>카드가 말하는 흐름</h5><p><span class="rdic-tag">' + esc(rs.band) + '</span> ' + esc(rs.oneLine) + '</p>' + (rs.trend ? '<p>' + esc(rs.trend) + '</p>' : '') + ul(rs.notes) + '<p><b>조언</b> ' + esc(rs.advice) + '</p>';
     var ai = '';
     if (s.ai && s.ai.phase === 'loading') ai = '<div class="rdic-ai"><b>깊이 읽기</b><p class="rdic-small">질문과 사주에 맞춰 풀이를 쓰는 중이에요… (10~30초)</p></div>';
@@ -115,7 +122,7 @@
     if (btn.hasAttribute('data-dk-skip') && o.onTrack) o.onTrack('deep_ask_skipped', { world: wid });
     done(box, o); return true;
   }
-  function init() { device(); loadStatus(); }
+  function init() { device(); loadStatus(); loadImgs(); }
   R.DeepAsk = { init: init, offered: offered, anchorFor: anchorFor, html: html, handleClick: handleClick, device: device, quota: quota, setQuota: setQuota, aiButton: aiButton, ERR: ERR, _state: ST, _setStatus: function (s) { STATUS = s; } };
   if (typeof module !== 'undefined' && module.exports) module.exports = R.DeepAsk;
 })(typeof window !== 'undefined' ? window : globalThis);

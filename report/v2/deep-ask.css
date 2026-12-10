@@ -13,7 +13,11 @@
 .dk-card span { font-size: .74rem; color: var(--ink3, #8A8678); }
 .dk-card.rev span { color: #E7A08F; }
 .dk-card em { font-style: normal; font-size: .84rem; line-height: 1.5; color: var(--ink, #EDE8DC); }
+/* 카드 그림(관리자 타로 카드 이미지). 역방향은 그림만 뒤집는다(무료 타로와 같게) */
+.dk-img { display: block; width: 100%; aspect-ratio: 2 / 3.4; object-fit: cover; border-radius: 8px; margin: 0 0 6px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(213, 185, 127, .25); }
+.dk-card.rev .dk-img { transform: rotate(180deg); }
 .dk-card p { margin: 6px 0 0; font-size: .84rem; line-height: 1.6; color: var(--ink2, #BDB8AB); }
 .rd-deep .dk-ai { margin-top: 10px; }
-@media (max-width: 560px) { .dk-cards { grid-template-columns: 1fr; } .dk-card { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 8px; } .dk-card em, .dk-card p { flex-basis: 100%; } }
+@media (max-width: 560px) { .dk-card.has-img { display: grid; grid-template-columns: 72px 1fr; column-gap: 12px; align-items: start; } .dk-card.has-img .dk-img { grid-row: span 4; margin: 0; } .dk-card.has-img > :not(.dk-img) { grid-column: 2; }
+  .dk-cards { grid-template-columns: 1fr; } .dk-card { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 8px; } .dk-card em, .dk-card p { flex-basis: 100%; } }
 .rd-deep ul { margin: 4px 0 8px 18px; padding: 0; } .rd-deep h5 { margin: 12px 0 4px; font-size: .84rem; color: var(--ink2, #BDB8AB); }
