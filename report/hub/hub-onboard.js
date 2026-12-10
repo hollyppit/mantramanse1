@@ -541,7 +541,7 @@
 
   /* ═════════ 일간·일주 공개 ═════════ */
   H.route('reveal', function (q, ctx) {
-    if (!P.has()) return H.replace('#/welcome');
+    if (!P.has()) return H.replace('#/begin');
     H.view('<p class="pend">당신의 명식을 펼치는 중…</p>');
     Ob.config().then(function () { return H.sajuKit(); }).then(function (kit) { return H.chart().then(function (ch) { return { kit: kit, ch: ch }; }); }).then(function (o) {
       if (!H.alive(ctx)) return;
@@ -562,10 +562,12 @@
     if (PREVIEW) return welcome({ preview: 1 }, ctx); // 관리자 미리보기는 항상 랜딩 아래 흐름을 보여 준다
     if (!P.has()) {
       if (q.skip) { try { sessionStorage.setItem('mt_onb_skip', '1'); } catch (e) { } return oldHome(q, ctx); }
-      if (H.embed) return welcome({}, ctx);
+      // 2026-12-11 사용자 "처음 진입시에 온보딩 빼고 바로 생년월일시 입력 전 안내자 선택으로": 첫 방문은 온보딩(#/welcome) 대신 입력(#/begin — 맨 앞이 안내자 선택).
+      //   온보딩은 '온보딩 다시 보기'(#/welcome?replay=1)로만 열린다.
+      if (H.embed) return H.routes.begin({}, ctx);
       var skipped = false; try { skipped = sessionStorage.getItem('mt_onb_skip') === '1'; } catch (e) { }
       if (skipped) return oldHome(q, ctx);
-      return H.replace('#/welcome');
+      return H.replace('#/begin');
     }
     var shown = false; try { shown = sessionStorage.getItem('mt_onb_shown') === '1'; } catch (e) { }
     if (!shown && !q.nogate) {

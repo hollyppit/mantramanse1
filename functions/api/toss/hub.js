@@ -33,6 +33,7 @@ import * as ik from '../ik.js';
 import * as pastStory from '../past-story.js';
 import * as lifeAi from '../life-ai.js';
 import * as readingAnswer from '../reading-answer.js';
+import * as review from '../review.js';
 
 // 이름 → [모듈, 넘길 물음표 키, 고정 물음표 값]
 const GET = {
@@ -45,6 +46,7 @@ const GET = {
 const POST = {
   ik: [ik, [], { a: 'deep' }], 'past-story': [pastStory], 'life-ai': [lifeAi], 'reading-answer': [readingAnswer],
   'deep-ai': [deepAi, ['device'], { a: 'tarot' }], iching: [iching, [], { a: 'detail' }],
+  review: [review],   // 2026-12-11 주제 끝 후기(별점·글): 웹 비회원 후기와 같게 저장(IP 하루 한도 그대로). 전엔 미니앱이 보내지 않아 저장 안 됨
 };
 const PER_DEVICE = new Set(['deep-ai', 'iching']);   // 기기·사람마다 다른 상태 — 가까운 서버에 두지 않는다
 export const tossClip = t => String(t).replace(/\/api\/clipfile\?k=/g, '/api/toss/tarot-img?k=');

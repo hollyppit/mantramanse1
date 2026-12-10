@@ -94,7 +94,7 @@
   }
   H.route('timeline', function (q, ctx) {
     var PREVIEW = !!Ob.preview;
-    if (!P.has() && !PREVIEW) return H.replace('#/welcome');
+    if (!P.has() && !PREVIEW) return H.replace('#/begin');   // 2026-12-11 첫 방문은 온보딩 없이 안내자 선택·입력으로
     // 들어올 때 일주 각성 영상(#/awaken)을 먼저 보여 준다. 탭(세션)마다 한 번: 풀이를 보고 돌아올 때는 다시 틀지 않는다. 각성이 끝나면 이 화면(같은 z)으로 돌아온다.
     if (!PREVIEW && !q.aw) {
       var awk = 'mt_tl_awk', seen = false; try { seen = sessionStorage.getItem(awk) === P.sig(); sessionStorage.setItem(awk, P.sig()); } catch (e) { seen = true; }
