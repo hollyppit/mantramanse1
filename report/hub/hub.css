@@ -28,7 +28,7 @@ body.hubpage{ margin: 0; background: var(--bg); color: var(--ink); font-family: 
 @keyframes sc{ from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
 #hub .kick{ font-family: var(--f-serif); color: var(--gold); letter-spacing: .3em; font-size: .72rem; margin-bottom: 14px; }
-.top .brand{ display: inline-flex; align-items: center; gap: 9px; } .top .brand-mark{ display: block; height: 30px; width: auto; flex: none; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .5)); }
+.top .brand{ display: inline-flex; align-items: center; gap: 9px; } #hub .top .brand{ grid-column: 2; justify-self: center; white-space: nowrap; min-width: 0; } #hub .top .tb.tr{ grid-column: 3; }   /* 2026-12-11 사용자 "로고 옆 만트라 포춘이 2열": 뒤로(‹)가 숨으면 로고가 76px 왼쪽 칸으로 밀려 두 줄이 됨 → 늘 가운데 칸 한 줄 */ .top .brand-mark{ display: block; height: 30px; width: auto; flex: none; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .5)); }
 #hub .h1{ font-size: clamp(1.6rem, 6.4vw, 2.1rem); margin-bottom: 10px; }
 #hub .h2{ font-size: clamp(1.3rem, 5.2vw, 1.6rem); }
 #hub .sub{ color: var(--ink-2); font-size: 1rem; }
