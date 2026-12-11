@@ -80,7 +80,10 @@ export async function onRequestPost({ request, env, waitUntil }) {
     const ok = await mailFileLink(env, mail, { what: '만세력 PDF', name: clean(b.label, 40) || '만세력', link: `https://mantrafortune.com/api/pdf/${code}`, until, button: 'PDF 보기·저장하기' });
     if (!ok) { try { await env.CLIPS_R2.delete(Array.from({ length: parts }, (_, i) => keyOf(i + 1))); } catch { } return json({ error: '메일을 보내지 못했습니다. 잠시 뒤 다시 보내 주세요' }, 502); }
   } else {
-    const r = await sendAlimtalk(env, to, { '#{이름}': clean(b.name, 20) || '고객', '#{내용}': clean(b.label, 40) || '만세력', '#{기한}': until, '#{코드}': code });
+    // 2026-12-11: 검수 통과한 '파일 전달 안내'(SOLAPI_TPL_FILE, 뮤직비디오와 같은 템플릿 — 버튼 /api/mv/<코드> → PDF 쪽으로 넘김)가 있으면 그것으로, 없으면 예전 만세력 PDF 템플릿
+    const r = env.SOLAPI_TPL_FILE
+      ? await sendAlimtalk(env, to, { '#{이름}': clean(b.name, 20) || '고객', '#{파일}': clean('만세력 PDF 「' + (clean(b.label, 30) || '만세력') + '」', 40), '#{만료일}': until, '#{코드}': code }, env.SOLAPI_TPL_FILE)
+      : await sendAlimtalk(env, to, { '#{이름}': clean(b.name, 20) || '고객', '#{내용}': clean(b.label, 40) || '만세력', '#{기한}': until, '#{코드}': code });
     if (!r.ok) {
       try { await env.CLIPS_R2.delete(Array.from({ length: parts }, (_, i) => keyOf(i + 1))); } catch { }
       return json({ error: `알림톡 발송에 실패했습니다(${r.code}${r.message ? ': ' + r.message : ''}). 솔라피 콘솔의 발송 내역·템플릿 변수를 확인해 주세요` }, 502);

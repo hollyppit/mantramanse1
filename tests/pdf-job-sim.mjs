@@ -2,6 +2,7 @@
 import assert from 'node:assert';
 import { onRequestPost as job, onRequestGet as jobGet } from '../functions/api/pdf-job.js';
 import { onRequestPost as kpdf } from '../functions/api/kakao-pdf.js';
+import { onRequestGet as mvGet } from '../functions/api/mv/[code].js';
 import { siteGate, gatePassed, tokenFor } from '../functions/_site-gate.js';
 
 const store = new Map(), kv = new Map();
@@ -106,4 +107,15 @@ assert.strictEqual(kv.size, before, '작업 표시를 남기지 않음'); queueO
 // 메일 링크: 주소 확인
 assert.strictEqual((await send({ mail: 'nope', filename: 'a.pdf', content: pdf })).status, 400);
 assert.strictEqual((await send({ mail: 'me@example.com', filename: 'a.pdf', content: pdf }, {})).status, 401, '입장 안 하면 거절');
+// 알림톡은 '파일 전달 안내'(SOLAPI_TPL_FILE)가 있으면 그것으로, 버튼 /api/mv/<코드> 는 PDF 쪽으로 넘긴다
+out = [];
+const envF = { ...env, SOLAPI_TPL_FILE: 'tplfile' };
+const f1 = await kpdf({ env: envF, request: req('/api/kakao-pdf', { to: '01012345678', label: '원국 · 용신', filename: 'a.pdf', content: pdf, part: 1, parts: 1 }, rk) });
+const fc = (await f1.json()).code, sm = out.find(o => o.url.includes('solapi'));
+assert.strictEqual(sm.body.message.kakaoOptions.templateId, 'tplfile');
+assert.strictEqual(sm.body.message.kakaoOptions.variables['#{파일}'], '만세력 PDF 「원국 · 용신」');
+assert(sm.body.message.kakaoOptions.variables['#{만료일}'] && sm.body.message.kakaoOptions.variables['#{코드}'] === fc);
+const mv = await mvGet({ env, params: { code: fc }, request: new Request('https://mantrafortune.com/api/mv/' + fc) });
+assert.strictEqual(mv.status, 302); assert.strictEqual(mv.headers.get('location'), '/api/pdf/' + fc);
+assert.strictEqual((await mvGet({ env, params: { code: '9'.repeat(32) }, request: new Request('https://mantrafortune.com/api/mv/' + '9'.repeat(32)) })).status, 404, '없는 코드는 그대로 404');
 console.log('pdf-job-sim 통과');

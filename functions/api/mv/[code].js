@@ -13,6 +13,8 @@ export async function onRequestGet({ request, params, env }) {
   const key = `share-mv/${code}.mp4`;
   if (!file) {
     const h = await env.CLIPS_R2.head(key);
+    // 만세력 PDF 도 '파일 전달 안내' 알림톡(버튼 링크가 /api/mv/#{코드} 로 고정)으로 보낸다(2026-12-11) → 그 코드의 PDF 쪽으로
+    if (!h && (await env.CLIPS_R2.head(`share-pdf/${code}.pdf`) || await env.CLIPS_R2.head(`share-pdf/${code}-1.pdf`))) return new Response(null, { status: 302, headers: { ...H, location: '/api/pdf/' + code } });
     if (!h || !(+(h.customMetadata && h.customMetadata.exp) > Date.now())) return page(h ? 410 : 404, GONE);
     const t = esc((h.customMetadata && h.customMetadata.title) || '내 사주 뮤직비디오'), mb = (h.size / 1048576).toFixed(0);
     const until = new Date(+h.customMetadata.exp).toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric' });
