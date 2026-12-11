@@ -23,8 +23,8 @@ for (const s of ["@media (max-width: 960px){", 'grid-template-areas: "img h" "im
 { const tm = js.slice(js.indexOf('function topicMe('), js.indexOf('function themesHtml(')); assert.ok(tm.length > 100 && !/%[예로]/.test(tm) && !tm.includes("+ '%"), 'topicMe % 없음'); assert.ok(tm.includes('센 편이에요') && tm.includes('가장 두드러져요')); }
 // 3-3) 2026-12-10 중간안 + 주제별 버튼 문구: 버튼은 주제마다 알게 되는 것, '첫 장 무료 · 전체 N원'은 작은 글씨
 assert.ok(js.includes(`(trial ? '<span class="tq-t-pr is-sm">첫 장 무료 · 전체 ' + tag + '</span>' : tag)`) && js.includes("(p && p.owned && paid ? '바로 읽기' : topicGo(w))"), '주제별 버튼·가격 작게');
-for (const s of ['내 돈 그릇 확인하기', '나에게 맞는 일 보기', '나와 맞는 사람 보기', '내 인생 전성기 보기', '내 풀이 펼쳐 보기', '그 사람과 점수 보기']) assert.ok(js.includes("'" + s + "'"), s);
-assert.ok(!js.includes("'첫 장 무료로 읽기'") && !js.includes("'점수 무료로 보기'"), '공통 문구 제거');
+for (const s of ['내 돈 그릇 확인하기', '나에게 맞는 일 보기', '나와 맞는 사람 보기', '내 인생 전성기 보기', '내 풀이 펼쳐 보기', '그 사람과 궁합 보기']) assert.ok(js.includes("'" + s + "'"), s);
+assert.ok(!js.includes("'첫 장 무료로 읽기'") && !js.includes("'점수 무료로 보기'") && !js.includes('점수 무료') && !js.includes('점수는 먼저 무료'), '공통 문구 제거·궁합 점수 무료 문구 없음(2026-12-11 미구매자 점수 가림)');
 assert.ok(css.includes('#hub .tq-t-pr.is-sm{') && css.includes('html.theme-mist #hub .tq-t-pr.is-sm'), '작은 가격 두 테마');
 // 4) 캐시 꼬리표: 허브와 /report/(story.js) 둘 다
 assert.match(idx, /hub-timeline\.js\?v=20261210-num/); assert.match(idx, /timeline\.css\?v=20261210-num/); assert.match(idx, /theme-mist\.css\?v=20261208-topics/);

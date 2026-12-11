@@ -162,7 +162,7 @@ export async function passUsageForRefund(kv, ctx, orderId, now) {
 }
 // 이 장으로 쓴 횟수(이용권 키만). 환불하며 권한을 거둔 뒤 다시 읽어, 그 사이에 쓴 횟수까지 반영한다
 export async function passOwnUsed(kv, orderId) { return Math.min(PASS_SIZE, await rd(kv, passKey(orderId))); }
-// 무료 미리보기(2026-12-08, 궁합 단독 상품): 아직 못 여는 사람에게 점수·등급만 한 번 보여 준다(사용자당 평생 TEASER_MAX 회, 같은 IP 하루 IP_LIMIT 회와 함께 센다).
+// 무료 미리보기(2026-12-08, 궁합 단독 상품): 아직 못 여는 사람에게 한 번 미리보기(2026-12-11부터 점수·등급 없이 이름·간지만, teaserOf)(사용자당 평생 TEASER_MAX 회, 같은 IP 하루 IP_LIMIT 회와 함께 센다).
 //   본문(서로 주는 것·갈등·간지 관계·암합·일주 적합도)은 내려보내지 않는다.
 export const TEASER_MAX = 1;
 export async function teaserCheck(kv, ctx, now) {

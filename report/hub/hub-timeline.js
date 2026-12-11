@@ -728,8 +728,8 @@
       if (!img) { var w3 = worlds.filter(function (x) { return x.id === 'w3'; })[0]; try { img = w3 ? R.Explore.artOf(w3) : ''; } catch (e) { img = ''; } }
       var tag = c.owned ? '<span class="tq-t-own">구매함</span>' : '<b class="tq-t-price">' + won(c.price) + '</b>';
       return '<a class="tq-t tq-t-cpm" href="/report/compat/" style="--wa:#C8463B" data-track="timeline_topic_click" data-p="compat">' + (img ? '<span class="tq-t-img"><img src="' + esc(img) + '" alt="" loading="lazy" decoding="async"></span>' : '') +
-        '<span class="tq-t-b"><span class="tq-t-h"><span class="tq-ic" aria-hidden="true">合</span>궁합</span><span class="tq-t-l">두 사람·여러 명 · 연인·직장·친구·가족</span><span class="tq-t-me">' + esc(whoW + ' 그 사람, 몇 점일까요? 점수는 먼저 무료로 볼 수 있어요.') + '</span>' +
-        '<span class="tq-t-f">' + (c.owned ? tag : '<span class="tq-t-pr is-sm">점수 무료 · ' + tag + ' · ' + (+c.uses || 25) + '회 포함</span>') + '<span class="tq-t-go">' + (c.owned ? '바로 보기' : '그 사람과 점수 보기') + ' ›</span></span></span></a>';
+        '<span class="tq-t-b"><span class="tq-t-h"><span class="tq-ic" aria-hidden="true">合</span>궁합</span><span class="tq-t-l">두 사람·여러 명 · 연인·직장·친구·가족</span><span class="tq-t-me">' + esc(whoW + ' 그 사람, 몇 점일까요? 궁합을 열면 점수와 이유까지 볼 수 있어요.') + '</span>' +
+        '<span class="tq-t-f">' + (c.owned ? tag : '<span class="tq-t-pr is-sm">' + tag + ' · ' + (+c.uses || 25) + '회 포함</span>') + '<span class="tq-t-go">' + (c.owned ? '바로 보기' : '그 사람과 궁합 보기') + ' ›</span></span></span></a>';
     }
     // 한눈에 보는 나 아래 작은 안내: 아래쪽 '주제별 상세풀이'로 바로 내려간다(가격을 받으면 'N원부터')
     function themePromoHtml() {
