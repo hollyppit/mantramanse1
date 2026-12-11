@@ -96,7 +96,7 @@
     return Promise.all([imgs, vids, audio, fonts]).then(function (r) { return { imgs: r[0], vids: r[1], buf: r[2] }; });
   }
 
-  /* 가사 자막 글꼴(2026-12-11 "흰 글씨에 검은 테두리, 나눔고딕"): 나눔고딕(Nanum Gothic) 700 을 불러 두고 기다린다(최대 5초).
+  /* 가사 자막 글꼴(2026-12-11 "흰 글씨에 검은 테두리, 나눔고딕"): 나눔고딕(Nanum Gothic) 400(보통) 을 불러 두고 기다린다(최대 5초).
      서버 제작 컨테이너엔 fonts-noto-cjk(Noto Sans CJK KR)가 있어 웹 글꼴을 못 받아도 고딕(본고딕)으로 나온다 */
   var LYRIC_FONT = '"Nanum Gothic", "NanumGothic", "Noto Sans KR", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
   var serifReady = null, serifText = '';
@@ -107,10 +107,10 @@
     {
       var sheet = new Promise(function (ok) {   // 글꼴 CSS 가 읽혀야 @font-face 가 생긴다 — 먼저 그걸 기다린다
         var l = d.querySelector('link[data-mv-sans]'); if (l && l.sheet) return ok();
-        if (!l) { l = d.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@700&display=block'; l.setAttribute('data-mv-sans', '1'); (d.head || d.documentElement).appendChild(l); }
+        if (!l) { l = d.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400&display=block'; l.setAttribute('data-mv-sans', '1'); (d.head || d.documentElement).appendChild(l); }
         l.addEventListener('load', ok); l.addEventListener('error', ok);
       });
-      serifReady = sheet.then(function () { return Promise.all([d.fonts.load('700 64px "Nanum Gothic"', text)]); }).catch(function () { });
+      serifReady = sheet.then(function () { return Promise.all([d.fonts.load('400 64px "Nanum Gothic"', text)]); }).catch(function () { });
     }
     return Promise.race([serifReady, new Promise(function (ok) { setTimeout(ok, 5000); })]);
   }
@@ -168,11 +168,11 @@
        ease(0~1): 들어오는 정도 — 흐림이 걷히고 자간이 넓은 데서 제자리로 좁혀진다 */
     function lyric(text, x, y, size, hook, ease) {
       ctx.save();
-      ctx.font = '700 ' + size + 'px ' + LYRIC_FONT; ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.miterLimit = 2;
+      ctx.font = '400 ' + size + 'px ' + LYRIC_FONT; ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.miterLimit = 2;
       if ('letterSpacing' in ctx) ctx.letterSpacing = ((1 - ease) * 10).toFixed(1) + 'px';
       if (ease < 1 && 'filter' in ctx) ctx.filter = 'blur(' + ((1 - ease) * 8).toFixed(1) + 'px)';
       ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 2;
-      ctx.strokeStyle = '#000'; ctx.lineWidth = Math.max(6, size * (hook ? 0.12 : 0.11)); ctx.strokeText(text, x, y);
+      ctx.strokeStyle = '#000'; ctx.lineWidth = Math.max(5, size * (hook ? 0.09 : 0.085)); ctx.strokeText(text, x, y);
       ctx.shadowColor = 'transparent'; ctx.fillStyle = '#fff'; ctx.fillText(text, x, y);
       ctx.restore();
     }
@@ -214,11 +214,11 @@
       if (mainA > 0) {
         ctx.globalAlpha = mainA;
         /* 가사(2026-12-11 "색 바뀌는 것 말고 가사만 등장, 검은 상자 말고 감각적으로"): 상자·노래방 차오름·다음 줄 미리보기 없이
-           부르는 줄만 크게. 들어올 때 흐림이 걷히며 살짝 떠오르고 자간이 좁혀진다. 글자는 흰 나눔고딕 700 + 검은 테두리(800 은 너무 굵다고 해 700)(사용자 지정, 명조→나눔고딕).
+           부르는 줄만 크게. 들어올 때 흐림이 걷히며 살짝 떠오르고 자간이 좁혀진다. 글자는 흰 나눔고딕 보통(400) + 얇은 검은 테두리(800·700 은 굵다고 해서)(사용자 지정, 명조→나눔고딕).
            훅은 한 치수 크게. 가사 위에 이퀄라이저 */
-        var hookSec = /hook/.test(secs[si].id), size = hookSec ? 74 : 64; ctx.font = '700 ' + size + 'px ' + LYRIC_FONT;
+        var hookSec = /hook/.test(secs[si].id), size = hookSec ? 74 : 64; ctx.font = '400 ' + size + 'px ' + LYRIC_FONT;
         var raw = lib.stripAdlibs(cue.line || '').trim(), lines = balance(raw, maxW - 40);
-        if (lines.length > 2) { size = hookSec ? 60 : 54; ctx.font = '700 ' + size + 'px ' + LYRIC_FONT; lines = balance(raw, maxW - 40); }
+        if (lines.length > 2) { size = hookSec ? 60 : 54; ctx.font = '400 ' + size + 'px ' + LYRIC_FONT; lines = balance(raw, maxW - 40); }
         var key = si + '|' + cue.lineIndex + '|' + raw; if (key !== st.lineKey) { st.lineKey = key; st.lineAt = tMs; }
         var inA = Math.min(1, (tMs - st.lineAt) / 320), ease = 1 - Math.pow(1 - inA, 3), lift = (1 - ease) * 26;
         var lh = Math.round(size * 1.3), y = SAFE.bottom - 40;
