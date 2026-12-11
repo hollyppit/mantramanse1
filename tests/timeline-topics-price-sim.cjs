@@ -27,6 +27,8 @@ for (const s of ['내 돈 그릇 확인하기', '나에게 맞는 일 보기', '
 assert.ok(!js.includes("'첫 장 무료로 읽기'") && !js.includes("'점수 무료로 보기'") && !js.includes('점수 무료') && !js.includes('점수는 먼저 무료'), '공통 문구 제거·궁합 점수 무료 문구 없음(2026-12-11 미구매자 점수 가림)');
 assert.ok(css.includes('#hub .tq-t-pr.is-sm{') && css.includes('html.theme-mist #hub .tq-t-pr.is-sm'), '작은 가격 두 테마');
 // 4) 캐시 꼬리표: 허브와 /report/(story.js) 둘 다
-assert.match(idx, /hub-timeline\.js\?v=20261210-num/); assert.match(idx, /timeline\.css\?v=20261210-num/); assert.match(idx, /theme-mist\.css\?v=20261208-topics/);
-assert.match(R('report/story/story.js'), /HV = '\?v=20261210-num'/); assert.match(R('report/index.html'), /story\/story\.js\?v=20261210-num/);
+//   고정 값 대신 서로 같은지 본다(2026-12-11: 꼬리표를 올릴 때마다 이 시험이 깨지던 것)
+{ const tv = (idx.match(/hub-timeline\.js\?v=([\w-]+)/) || [])[1];
+  assert.ok(tv && idx.includes('timeline.css?v=' + tv), 'hub-timeline·timeline.css 같은 꼬리표'); assert.match(idx, /theme-mist\.css\?v=\d{8}-/);
+  assert.ok(R('report/story/story.js').includes("HV = '?v=" + tv + "'"), 'story.js HV = 허브 꼬리표'); assert.match(R('report/index.html'), /story\/story\.js\?v=\d{8}-[\w-]+/); }
 console.log('timeline-topics-price-sim ok: 상세풀이 목록·가격·묶음·배치·바로가기·두 테마·꼬리표');
