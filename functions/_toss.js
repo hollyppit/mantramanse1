@@ -119,8 +119,17 @@ export async function loadUser(env, uk) {
   const v = await kvOf(env).get(userKeyOf(uk), 'json');
   return v && Array.isArray(v.ents) ? v : { ents: [] };
 }
-const saveUser = (env, uk, rec) => kvOf(env).put(userKeyOf(uk), JSON.stringify(rec));
+export const saveUser = (env, uk, rec) => kvOf(env).put(userKeyOf(uk), JSON.stringify(rec));
 export const activeEnts = (rec, now = Date.now()) => rec.ents.filter(e => !e.refunded && e.until > now);
+// 산 사주의 출생 정보(2026-12-11 사용자 "토스용 마이페이지에서도 구매한 상품은 바로 열람", "사주 정보도 계정에 저장"):
+//   rec.sajus[사주 식별값] = { birth, label, at } (api/toss/sajus.js 가 저장·삭제). 유효한 구매가 있는 사주만 돌려준다.
+//   다른 기기·앱을 다시 깔아도 마이페이지에서 바로 열 수 있다. 연결 끊기(forgetUser)는 기록 전체를 지운다.
+export const MAX_SAJUS = 30;
+export function ownedSajus(rec, now = Date.now()) {
+  const live = new Set(activeEnts(rec, now).map(e => e.sk)), out = {};
+  for (const [k, v] of Object.entries(rec.sajus || {})) if (live.has(k) && v && v.birth) out[k] = { birth: v.birth, label: v.label || '' };
+  return out;
+}
 
 // 주문 상태 조회(mTLS). x-toss-user-key 를 보내 구매자 일치(purchaserMatched)도 본다.
 export async function orderStatus(env, orderId, userKey) {

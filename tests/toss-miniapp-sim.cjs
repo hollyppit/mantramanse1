@@ -6,6 +6,7 @@ const assert = require('assert');
   const Login = await import('../functions/api/toss/login.js');
   const Grant = await import('../functions/api/toss/grant.js');
   const Access = await import('../functions/api/toss/access.js');
+  const C0 = await import('../functions/_commerce.js');
   const Unlink = await import('../functions/api/toss/unlink.js');
   const Gate = await import('../functions/_site-gate.js');
   const SKU = Object.fromEntries(Object.entries(T.DEFAULT_SKU_MAP).map(([k, v]) => [v, k]));   // 웹 상품 id → 토스 상품 ID
@@ -74,6 +75,32 @@ const assert = require('assert');
   assert.equal((await call(Access, '/api/toss/access', { session })).body.ents.length, 1);
   assert.deepEqual((await call(Access, '/api/toss/access', { session, saju })).body.worlds, ['w2'], '이 사주로 열린 세계');
   assert.deepEqual((await call(Access, '/api/toss/access', { session, saju: { ...saju, gender: 'M' } })).body.worlds, [], '다른 사주는 안 열림');
+
+  // 계정에 산 사주의 출생 정보 저장(마이페이지 바로 열기, 2026-12-11): 서버가 직접 계산한 사주로 산 주제가 있을 때만
+  {
+    const Sajus = await import('../functions/api/toss/sajus.js'), NYK = await import('../functions/_newyear.js');
+    const birth = { year: 1990, month: 5, day: 3, hour: 14, minute: 30, calendar: 'solar', leap: false, gender: 'M', lon: 126.98, jasi: 'jeong', timeMode: 'lmt' };
+    const ch = globalThis.Manse.compute(birth), hz = p => (p ? { hanja: globalThis.Manse.gzName(p) } : null);
+    const bs = { pillars: { year: hz(ch.pillars.year), month: hz(ch.pillars.month), day: hz(ch.pillars.day), hour: hz(ch.pillars.hour) }, gender: 'M' };
+    const sk = await NYK.sajuKeyOfBirth(globalThis.Manse, birth);
+    assert.equal(sk, await C0.sajuKey(bs), '출생 정보 → 사주 식별값이 구매 때 값과 같음');
+    assert.equal((await call(Sajus, '/api/toss/sajus', { action: 'save', birth })).status, 401, '세션 없으면 거절');
+    assert.equal((await call(Sajus, '/api/toss/sajus', { session, action: 'save', birth })).body.error, 'not-owned', '산 적 없는 사주는 저장 안 함');
+    orders['ord-eeee-5555'] = { sku: SKU.w2, status: 'PURCHASED', owner: '42' };
+    assert.equal((await call(Grant, '/api/toss/grant', { session, orderId: 'ord-eeee-5555', sku: SKU.w2, saju: bs })).status, 200);
+    assert.equal((await call(Sajus, '/api/toss/sajus', { session, action: 'save', birth: { ...birth, year: 'x' } })).body.error, 'invalid-birth');
+    const sv = await call(Sajus, '/api/toss/sajus', { session, action: 'save', birth, label: '<b>나</b>' });
+    assert.equal(sv.body.ok, true, JSON.stringify(sv.body)); assert.equal(sv.body.sk, sk);
+    const ac = await call(Access, '/api/toss/access', { session });
+    assert.equal(ac.body.sajus[sk].birth.year, 1990, '권한 조회에 출생 정보'); assert.equal(ac.body.sajus[sk].label, 'b나/b', '이름 꺾쇠 제거');
+    assert.equal(Object.keys(ac.body.sajus).length, 1, '산 사주만');
+    assert.deepEqual((await call(Access, '/api/toss/access', { session: other })).body.sajus, {}, '다른 사람에게 안 보임');
+    assert.equal((await call(Sajus, '/api/toss/sajus', { session, action: 'delete', sk: 'nope' })).status, 400);
+    assert.equal((await call(Sajus, '/api/toss/sajus', { session, action: 'delete', sk })).body.ok, true);
+    assert.deepEqual((await call(Access, '/api/toss/access', { session })).body.sajus, {}, '지우면 사라짐');
+    assert.equal((await call(Access, '/api/toss/access', { session, saju: bs })).body.worlds[0], 'w2', '지워도 구매 권한은 그대로');
+    await call(Sajus, '/api/toss/sajus', { session, action: 'save', birth });
+  }
 
   // 유료 장 잠금(chapterGate): 토스 권한은 서버가 붙인 request.tossUserKey 로만 인정
   const C = await import('../functions/_commerce.js');
@@ -160,9 +187,10 @@ const assert = require('assert');
   assert(gy2.body.ents.some(e => e.o === 'ord-ny28-0001' && e.w === 'tj2027'), '없는 해는 무시하고 판매 중인 최근 해');
   const crec3 = JSON.parse(store.get('toss:user:42')); crec3.ents = crec3.ents.filter(e => !/^ord-ny2/.test(e.o)); store.set('toss:user:42', JSON.stringify(crec3));
   for (const p of ['reading', 'catalog', 'newyear', 'compat']) assert.equal(await Gate.siteGate(new Request('https://mantrafortune.com/api/toss/' + p, { method: 'POST' }), { SITE_GATE_PASSWORD: 'pw' }), null, p);
-  orders['ord-aaaa-1111'].status = 'REFUNDED';
+  orders['ord-aaaa-1111'].status = 'REFUNDED'; orders['ord-eeee-5555'].status = 'REFUNDED';
   const rec = JSON.parse(store.get('toss:user:42')); rec.ents.forEach(e => { e.chk = 0; }); store.set('toss:user:42', JSON.stringify(rec));
   assert.equal((await call(Access, '/api/toss/access', { session })).body.ents.length, 0, '환불되면 권한 닫힘');
+  assert.deepEqual((await call(Access, '/api/toss/access', { session })).body.sajus, {}, '환불된 사주의 출생 정보는 안 돌려줌');
 
   // 연결 끊기 콜백
   const ul = (auth, body) => Unlink.onRequestPost({ request: new Request('https://mantrafortune.com/api/toss/unlink', { method: 'POST', headers: { 'content-type': 'application/json', ...(auth ? { authorization: auth } : {}) }, body: JSON.stringify(body) }), env });
