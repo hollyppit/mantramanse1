@@ -1,5 +1,5 @@
 /* 내 사주 뮤직비디오 → SNS 업로드용 MP4(세로 9:16, 1080×1920, 30fps, H.264 + AAC) — 브라우저 안에서 만든다(서버 비용 없음)
-   · 화면: 플레이어와 같은 패널(그림 또는 Kling 영상) + 천천히 확대(켄 번스) + 구간 바뀔 때 1초 겹쳐 넘기기 + SNS 안전 영역 배치(글자는 가사뿐 — 아래쪽 안전 경계 위에 흰 명조·검은 테두리, 흐림이 걷히며 떠오름, 오른쪽 버튼 자리 비움).
+   · 화면: 플레이어와 같은 패널(그림 또는 Kling 영상) + 천천히 확대(켄 번스) + 구간 바뀔 때 1초 겹쳐 넘기기 + SNS 안전 영역 배치(글자는 가사뿐 — 아래쪽 안전 경계 위에 흰 고딕·검은 테두리, 흐림이 걷히며 떠오름, 오른쪽 버튼 자리 비움).
    · 방법 ①(빠름): WebCodecs(VideoEncoder·AudioEncoder) + mp4-muxer — 실제 재생보다 빠르게 프레임을 하나씩 그려 인코딩한다.
      방법 ②(대신): ①이 안 되는 브라우저(일부 사파리 등)는 MediaRecorder 로 MP4 를 실시간 녹화한다(곡 길이만큼 걸림, 화면을 켜 둬야 함).
      둘 다 안 되면 지원하지 않는다고 알린다(웹엠 등 다른 형식은 만들지 않는다 — SNS 업로드용 MP4 로 통일).
@@ -96,9 +96,9 @@
     return Promise.all([imgs, vids, audio, fonts]).then(function (r) { return { imgs: r[0], vids: r[1], buf: r[2] }; });
   }
 
-  /* 가사 자막 글꼴(2026-12-11 "흰 글씨에 검은 테두리, 명조체"): 본명조(Noto Serif KR) 900·700 을 불러 두고 기다린다(최대 4초).
-     서버 제작 컨테이너엔 fonts-noto-cjk(Noto Serif CJK KR)가 있어 웹 글꼴을 못 받아도 명조로 나온다 */
-  var SERIF = '"Noto Serif KR", "Noto Serif CJK KR", "Nanum Myeongjo", "AppleMyungjo", serif';
+  /* 가사 자막 글꼴(2026-12-11 "흰 글씨에 검은 테두리, 나눔고딕"): 나눔고딕(Nanum Gothic) 800 을 불러 두고 기다린다(최대 5초).
+     서버 제작 컨테이너엔 fonts-noto-cjk(Noto Sans CJK KR)가 있어 웹 글꼴을 못 받아도 고딕(본고딕)으로 나온다 */
+  var LYRIC_FONT = '"Nanum Gothic", "NanumGothic", "Noto Sans KR", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
   var serifReady = null, serifText = '';
   /* 구글 한글 글꼴은 글자 범위별로 쪼개진 파일이라, 실제로 그릴 글자(곡 가사 전체)를 넘겨 그 조각들을 모두 받아 둔다 — 안 받은 글자는 캔버스에서 고딕으로 빠진다 */
   function lyricFont(text) {
@@ -106,11 +106,11 @@
     text = String(text || '') + '0123456789'; if (serifReady && text === serifText) return serifReady; serifText = text;
     {
       var sheet = new Promise(function (ok) {   // 글꼴 CSS 가 읽혀야 @font-face 가 생긴다 — 먼저 그걸 기다린다
-        var l = d.querySelector('link[data-mv-serif]'); if (l && l.sheet) return ok();
-        if (!l) { l = d.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&display=block'; l.setAttribute('data-mv-serif', '1'); (d.head || d.documentElement).appendChild(l); }
+        var l = d.querySelector('link[data-mv-sans]'); if (l && l.sheet) return ok();
+        if (!l) { l = d.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@700;800&display=block'; l.setAttribute('data-mv-sans', '1'); (d.head || d.documentElement).appendChild(l); }
         l.addEventListener('load', ok); l.addEventListener('error', ok);
       });
-      serifReady = sheet.then(function () { return Promise.all([d.fonts.load('900 64px "Noto Serif KR"', text), d.fonts.load('700 26px "Noto Serif KR"', text)]); }).catch(function () { });
+      serifReady = sheet.then(function () { return Promise.all([d.fonts.load('800 64px "Nanum Gothic"', text), d.fonts.load('700 64px "Nanum Gothic"', text)]); }).catch(function () { });
     }
     return Promise.race([serifReady, new Promise(function (ok) { setTimeout(ok, 5000); })]);
   }
@@ -134,7 +134,7 @@
     ctx.globalAlpha = alpha; ctx.drawImage(src, (W - dw) / 2, (H - dh) / 2, dw, dh); ctx.globalAlpha = 1;
   }
   /* 화면 연출 2판(2026-11-21 "더 멋있게"): 박자에 맞춰 숨 쉬는 배경(켄 번스 + 비트 펄스) + 일간 색감·비네트(필름 그레인은 파일이 커져 뺐다) →
-     구간 바뀔 때 빛 번짐 → 상자 없이 떠오르는 흰 명조 가사(12-11) + 소리에 맞춰 움직이는 이퀄라이저 → 마지막 1.2초 검게 닫힘.
+     구간 바뀔 때 빛 번짐 → 상자 없이 떠오르는 흰 고딕 가사(12-11) + 소리에 맞춰 움직이는 이퀄라이저 → 마지막 1.2초 검게 닫힘.
      글자는 모두 SNS 안전 영역(SAFE) 안쪽. 소리 크기는 디코딩한 노래(assets.buf)에서 프레임마다 미리 계산한다. */
   function envelope(buf, durMs) {
     var n = Math.ceil(durMs / 1000 * FPS), out = new Float32Array(n), d0 = buf.getChannelData(0), d1 = buf.numberOfChannels > 1 ? buf.getChannelData(1) : d0, step = buf.sampleRate / FPS, mx = 1e-6;
@@ -164,11 +164,11 @@
       for (var i = 1; i < ws.length; i++) { var a = ws.slice(0, i).join(' '), b = ws.slice(i).join(' '), m = Math.max(ctx.measureText(a).width, ctx.measureText(b).width); if (m <= mw && m < bw) { bw = m; best = [a, b]; } }
       return best || wrap(ctx, text, mw);
     }
-    /* 가사 한 줄(상자 없음): 흰 명조 글자 + 검은 테두리(테두리를 먼저 굵게 그리고 그 위에 흰 글자).
+    /* 가사 한 줄(상자 없음): 흰 고딕 글자 + 검은 테두리(테두리를 먼저 굵게 그리고 그 위에 흰 글자).
        ease(0~1): 들어오는 정도 — 흐림이 걷히고 자간이 넓은 데서 제자리로 좁혀진다 */
     function lyric(text, x, y, size, hook, ease) {
       ctx.save();
-      ctx.font = '900 ' + size + 'px ' + SERIF; ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.miterLimit = 2;
+      ctx.font = '800 ' + size + 'px ' + LYRIC_FONT; ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.miterLimit = 2;
       if ('letterSpacing' in ctx) ctx.letterSpacing = ((1 - ease) * 10).toFixed(1) + 'px';
       if (ease < 1 && 'filter' in ctx) ctx.filter = 'blur(' + ((1 - ease) * 8).toFixed(1) + 'px)';
       ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 2;
@@ -214,11 +214,11 @@
       if (mainA > 0) {
         ctx.globalAlpha = mainA;
         /* 가사(2026-12-11 "색 바뀌는 것 말고 가사만 등장, 검은 상자 말고 감각적으로"): 상자·노래방 차오름·다음 줄 미리보기 없이
-           부르는 줄만 크게. 들어올 때 흐림이 걷히며 살짝 떠오르고 자간이 좁혀진다. 글자는 흰 명조 + 검은 테두리(사용자 지정).
+           부르는 줄만 크게. 들어올 때 흐림이 걷히며 살짝 떠오르고 자간이 좁혀진다. 글자는 흰 나눔고딕 800 + 검은 테두리(사용자 지정, 명조→나눔고딕).
            훅은 한 치수 크게. 가사 위에 이퀄라이저 */
-        var hookSec = /hook/.test(secs[si].id), size = hookSec ? 74 : 64; ctx.font = '900 ' + size + 'px ' + SERIF;
+        var hookSec = /hook/.test(secs[si].id), size = hookSec ? 74 : 64; ctx.font = '800 ' + size + 'px ' + LYRIC_FONT;
         var raw = lib.stripAdlibs(cue.line || '').trim(), lines = balance(raw, maxW - 40);
-        if (lines.length > 2) { size = hookSec ? 60 : 54; ctx.font = '900 ' + size + 'px ' + SERIF; lines = balance(raw, maxW - 40); }
+        if (lines.length > 2) { size = hookSec ? 60 : 54; ctx.font = '800 ' + size + 'px ' + LYRIC_FONT; lines = balance(raw, maxW - 40); }
         var key = si + '|' + cue.lineIndex + '|' + raw; if (key !== st.lineKey) { st.lineKey = key; st.lineAt = tMs; }
         var inA = Math.min(1, (tMs - st.lineAt) / 320), ease = 1 - Math.pow(1 - inA, 3), lift = (1 - ease) * 26;
         var lh = Math.round(size * 1.3), y = SAFE.bottom - 40;
