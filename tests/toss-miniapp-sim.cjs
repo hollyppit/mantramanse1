@@ -158,7 +158,7 @@ const assert = require('assert');
   const cp = (body, sess) => call(Compat, '/api/toss/compat', { device: 'dev0123456789abcdef', me, name: '나', ...body }, ORIGIN, sess ? { 'x-toss-session': sess } : {});
   assert.equal((await call(Compat, '/api/toss/compat', { a: 'status', me }, 'https://evil.example')).status, 403);
   const c0 = await cp({ a: 'status' });
-  assert.equal(c0.status, 200); assert.equal(c0.body.access.ok, false); assert.equal(c0.body.compat.product.id, 'cpm'); assert.equal(c0.body.compat.teaser, 1, '못 산 사람: 점수 미리보기 1회');
+  assert.equal(c0.status, 200); assert.equal(c0.body.access.ok, false); assert.equal(c0.body.compat.product.id, 'cpm'); assert.ok(c0.body.compat.teaser > 0, '못 산 사람: 미리보기 가능(2026-12-11부터 횟수 제한 없음, 점수 없음)');
   assert.equal(c0.headers.get('access-control-allow-origin'), ORIGIN);
   assert.equal((await cp({ a: 'run', partner, partnerName: '그 사람' }, session)).status, 402, '안 산 사람은 잠김');
   const tz = await cp({ a: 'teaser', partner, partnerName: '그 사람' }, session);

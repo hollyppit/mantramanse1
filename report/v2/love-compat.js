@@ -144,7 +144,7 @@
   }
   // ───────── 궁합 단독 상품(2026-12-08, report/compat/) ─────────
   //   인연운 심화 없이 '궁합'만 산다: 처음 살 때 N회(관리자 설정) + 더 필요하면 10회 이용권. 두 사람·여러 명, 연인·직장·친구·가족.
-  //   아직 못 여는 사람은 상대 한 명으로 결과 화면을 한 번 미리 본다(서버 a:'teaser'). 2026-12-11부터 점수·등급도 내려오지 않아
+  //   아직 못 여는 사람은 상대를 바꿔 가며 결과 화면을 미리 본다(서버 a:'teaser', 2026-12-11부터 횟수 제한 없음). 2026-12-11부터 점수·등급도 내려오지 않아
   //   흐린 자리표시(늘 같은 가짜 글자, 진짜 숫자 아님)와 '궁합을 열면 점수가 보여요' 안내만 그린다.
   var won = function (n) { return (+n || 0).toLocaleString('ko-KR') + '원'; };
   function cpmProd() { return S.status && S.status.compat && S.status.compat.product || null; }
@@ -170,13 +170,13 @@
     return '<div class="lc-hero lc-veiled"><div class="lc-names"><div>' + avaHtml(res.gz.a, S.me && S.me.gender, a) + '<span>' + esc(a) + '</span><b>' + esc(res.gz.a) + '</b></div><i aria-hidden="true">♡</i><div>' + avaHtml(res.gz.b, S.resInp && S.resInp.gender, b) + '<span>' + esc(b) + '</span><b>' + esc(res.gz.b) + '</b></div></div>' +
       '<div class="lc-veil-wrap"><div class="lc-veil" aria-hidden="true"><div class="lc-ring" style="--p:62"><div><b>??</b><span>점</span></div></div><div class="lc-grade"><span class="lc-gb">○○○</span></div></div>' +
       '<div class="lc-veil-msg"><b>🔒 궁합 점수는 가려져 있어요</b><span>궁합을 열면 두 사람의 점수와 등급이 선명하게 보여요</span>' + go + '</div></div>' +
-      '<div class="lc-grade"><span class="lc-muted">' + esc(Rr.relLabel) + ' 기준</span></div><div class="lc-acts">' + relSeg + '</div></div>' +
+      '<div class="lc-grade"><span class="lc-muted">' + esc(Rr.relLabel) + ' 기준</span></div><div class="lc-acts"><button type="button" class="btn lc-btn" data-lc="edit">다른 사람 넣기</button>' + relSeg + '</div></div>' +
       '<div class="lc-card"><h3>한눈에 정리</h3><p class="lc-lead lc-veil" aria-hidden="true">두 사람은 서로 다른 속도를 가졌지만 맞춰 가는 힘이 있는 사이예요. 어디서 부딪히고 어디서 채워 주는지 알면 훨씬 편해져요.</p><p class="lc-muted">점수와 한눈에 정리, 왜 이런 결과가 나왔는지(서로에게 주는 것·갈등이 생기는 이유·간지 관계·숨은 인연)는 궁합을 열면 볼 수 있어요.</p></div>';
   }
   function standaloneLocked() {
     if (S.tres && !S.editing) return teaserHtml() + offerHtml();
     var t = S.status && S.status.compat ? S.status.compat.teaser : 0;
-    return offerHtml() + (t > 0 && cpmProd() ? '<div class="lc-card lc-try"><h3>먼저 무료로 미리 보기</h3><p class="lc-sub">한 번만 · 상대 생년월일을 넣으면 두 사람의 궁합 결과 화면을 미리 보여 드려요. 점수와 등급은 궁합을 열면 보여요</p>' + formHtml() + '</div>' : '');
+    return offerHtml() + (t > 0 && cpmProd() ? '<div class="lc-card lc-try"><h3>먼저 무료로 미리 보기</h3><p class="lc-sub">상대 생년월일을 넣으면 두 사람의 궁합 결과 화면을 미리 보여 드려요. 점수와 등급은 궁합을 열면 보여요</p>' + formHtml() + '</div>' : '');
   }
   function teaserSubmit() {
     if (S.busy) return;
@@ -185,8 +185,8 @@
     S.err = ''; S.busy = true; paint();
     post({ a: 'teaser', partner: i, partnerName: i.name }).then(function (d) {
       S.busy = false;
-      if (d && d.ok && d.result) { S.tres = d.result; S.resInp = Object.assign({}, i); S.rel = REL[i.rel] ? i.rel : 'lover'; S.editing = false; if (S.status && S.status.compat) S.status.compat.teaser = 0; track('compat_teaser_view'); }
-      else { S.err = (d && d.message) || '궁합을 보지 못했어요. 잠시 후 다시 시도해 주세요.'; if (d && d.error === 'teaser-used' && S.status && S.status.compat) S.status.compat.teaser = 0; }
+      if (d && d.ok && d.result) { S.tres = d.result; S.resInp = Object.assign({}, i); S.rel = REL[i.rel] ? i.rel : 'lover'; S.editing = false; track('compat_teaser_view'); }
+      else { S.err = (d && d.message) || '궁합을 보지 못했어요. 잠시 후 다시 시도해 주세요.';  }
       paint(); scrollTop();
     }).catch(function () { S.busy = false; S.err = '연결이 불안정해요. 잠시 후 다시 시도해 주세요.'; paint(); });
   }

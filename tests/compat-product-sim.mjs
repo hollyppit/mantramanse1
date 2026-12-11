@@ -84,14 +84,17 @@ ok(r.status === 200 && d.ok && d.result && d.result.views && d.quota.left === 9 
 r = await call(api, { a: 'group', me: meIn, name: '나', includeMe: true, people: [pIn, { ...pIn, name: '셋째', year: 1988 }], device: 'dev-aaaaaaaaaaaaaaaa' }, A); d = await r.json();
 ok(r.status === 200 && d.ok && d.quota.left === 8, '궁합 상품으로 여러 명 궁합(스위치 꺼짐)이 안 열림 ' + r.status + JSON.stringify(d).slice(0, 200));
 r = await call(api, { a: 'status', me: meIn, name: '나', device: 'dev-bbbbbbbbbbbbbbbb' }, B); d = await r.json();
-ok(d.ok && !d.access.ok && d.access.reason === 'purchase' && d.compat.product && d.compat.product.price === 4900 && d.compat.teaser === 1, '못 산 회원 상태(상품·미리보기) 오류 ' + JSON.stringify(d));
+ok(d.ok && !d.access.ok && d.access.reason === 'purchase' && d.compat.product && d.compat.product.price === 4900 && d.compat.teaser > 0, '못 산 회원 상태(상품·미리보기) 오류 ' + JSON.stringify(d));
 r = await call(api, { a: 'run', me: meIn, name: '나', partner: pIn, device: 'dev-bbbbbbbbbbbbbbbb' }, B); ok(r.status === 402, '못 산 회원이 궁합을 봄 ' + r.status);
 r = await call(api, { a: 'teaser', me: meIn, name: '나', partner: pIn, partnerName: '상대', device: 'dev-bbbbbbbbbbbbbbbb' }, B); d = await r.json();
 const tv = d.result && d.result.views && d.result.views.lover;
 ok(r.status === 200 && d.teaser && tv && tv.names && tv.relLabel && !('score' in tv) && !tv.grade && !tv.parts && !tv.directions && !d.result.amhap && !d.result.day, '미리보기에 점수·등급이 실려 나감(미구매자는 이름·간지만) ' + r.status + JSON.stringify(d).slice(0, 300));
 ok(!/"score"|"grade"|"tone"/.test(JSON.stringify(d)), '미리보기 응답 어딘가에 점수·등급 값이 남음');
 r = await call(api, { a: 'teaser', me: meIn, name: '나', partner: pIn, device: 'dev-bbbbbbbbbbbbbbbb' }, B); d = await r.json();
-ok(r.status === 429 && d.error === 'teaser-used', '미리보기가 두 번 됨 ' + r.status);
+ok(r.status === 200 && d.teaser, '미리보기 두 번째가 막힘(2026-12-11부터 횟수 제한 없음) ' + r.status);
+{ const tk = [...kvRows.keys()].find(k => k.includes(':teaser-ip:')); ok(tk && String(kvRows.get(tk).value) === '2' && ![...kvRows.keys()].some(k => k.includes(':teaser:u:')), '미리보기는 IP 하루 키에만 세어야 함 ' + tk);
+  kvRows.set(tk, { ...kvRows.get(tk), value: '200' }); r = await call(api, { a: 'teaser', me: meIn, name: '나', partner: pIn, device: 'dev-bbbbbbbbbbbbbbbb' }, B); d = await r.json(); ok(r.status === 429 && d.error === 'ip-limit', '미리보기 IP 하루 남용 방지가 없음 ' + r.status);
+  r = await call(api, { a: 'status', me: meIn, name: '나', device: 'dev-bbbbbbbbbbbbbbbb' }, B); d = await r.json(); ok(d.compat.teaser === 0, '미리보기 IP 한도 뒤 상태 ' + d.compat.teaser); kvRows.delete(tk); }
 r = await call(api, { a: 'teaser', me: meIn, name: '나', partner: pIn, device: 'dev-aaaaaaaaaaaaaaaa' }, A); ok(r.status === 400, '이미 열린 회원에게 미리보기를 줌 ' + r.status);
 store.set(C.PRODUCTS_KEY, JSON.stringify({ products: [{ id: 'cpm', price: 0 }, { id: 'w3', price: 6900, active: true }] }));
 r = await call(api, { a: 'teaser', me: meIn, name: '나', partner: pIn, device: 'dev-cccccccccccccccc' }, B); ok(r.status === 403, '판매 안 할 때 미리보기가 열림 ' + r.status);
@@ -111,4 +114,4 @@ ok(/LoveCompat\.mount\(/.test(APP) && /paywall\.js\?v=/.test(IDX) && /love-compa
 ok(/cpm: '궁합'/.test(R('functions/_mail.js')), '구매 메일에 궁합 이름 없음');
 
 if (fails.length) { console.error('실패 ' + fails.length + '건\n - ' + fails.join('\n - ')); process.exit(1); }
-console.log('✓ compat-product-sim 통과 — 궁합 상품표·결제 정보 분리·주문·횟수 장부·잠금/열림·여러 명·미리보기 1회·화면 연결');
+console.log('✓ compat-product-sim 통과 — 궁합 상품표·결제 정보 분리·주문·횟수 장부·잠금/열림·여러 명·미리보기(횟수 제한 없음·IP 하루 한도)·화면 연결');

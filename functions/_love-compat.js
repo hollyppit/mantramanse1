@@ -162,17 +162,19 @@ export async function passUsageForRefund(kv, ctx, orderId, now) {
 }
 // 이 장으로 쓴 횟수(이용권 키만). 환불하며 권한을 거둔 뒤 다시 읽어, 그 사이에 쓴 횟수까지 반영한다
 export async function passOwnUsed(kv, orderId) { return Math.min(PASS_SIZE, await rd(kv, passKey(orderId))); }
-// 무료 미리보기(2026-12-08, 궁합 단독 상품): 아직 못 여는 사람에게 한 번 미리보기(2026-12-11부터 점수·등급 없이 이름·간지만, teaserOf)(사용자당 평생 TEASER_MAX 회, 같은 IP 하루 IP_LIMIT 회와 함께 센다).
+// 무료 미리보기(2026-12-08, 궁합 단독 상품): 아직 못 여는 사람에게 미리보기. 2026-12-11부터 점수·등급 없이 이름·간지만(teaserOf).
 //   본문(서로 주는 것·갈등·간지 관계·암합·일주 적합도)은 내려보내지 않는다.
-export const TEASER_MAX = 1;
+//   횟수(2026-12-11, 사용자 "어차피 블러 처리 됐으니 횟수 제한은 풀어도"): 사용자당 평생 1회 제한을 없앴다. 서버를 마구 두드리는 것만 막게
+//   같은 IP 하루 TEASER_IP_LIMIT 회(실제 궁합 보기의 IP 하루 IP_LIMIT 과는 따로 센다 — 같은 와이파이의 구매자 횟수를 깎지 않게).
+export const TEASER_IP_LIMIT = 200;
+const teaserIpKey = k => k.ip.replace(':ip:', ':teaser-ip:');
 export async function teaserCheck(kv, ctx, now) {
-  const k = await quotaKeys(ctx, now), key = k.user.replace(':life:u:', ':teaser:u:'), n = await rd(kv, key), ipN = await rd(kv, k.ip);
-  if (n >= TEASER_MAX) return { ok: false, error: 'teaser-used' };
-  if (ipN >= IP_LIMIT) return { ok: false, error: 'ip-limit' };
-  return { ok: true, key, n, k, ipN };
+  const k = await quotaKeys(ctx, now), key = teaserIpKey(k), ipN = await rd(kv, key);
+  if (ipN >= TEASER_IP_LIMIT) return { ok: false, error: 'ip-limit' };
+  return { ok: true, key, ipN };
 }
-export async function teaserLeft(kv, ctx, now) { const k = await quotaKeys(ctx, now); return Math.max(0, TEASER_MAX - await rd(kv, k.user.replace(':life:u:', ':teaser:u:'))); }
-export async function teaserCommit(kv, t) { await kv.put(t.key, String(t.n + 1), LIFE_TTL); await kv.put(t.k.ip, String(t.ipN + 1), TTL); }
+export async function teaserLeft(kv, ctx, now) { const k = await quotaKeys(ctx, now); return Math.max(0, TEASER_IP_LIMIT - await rd(kv, teaserIpKey(k))); }
+export async function teaserCommit(kv, t) { await kv.put(t.key, String(t.ipN + 1), TTL); }
 // 미리보기(2026-12-11, 사용자 "구매 안 한 사람은 점수를 알 수 없게"): 점수·등급·톤도 싣지 않는다(개발자 도구로도 못 보게).
 //   이름·간지·관계 이름만 내려가고, 화면은 흐린 자리표시 + 구매 안내로 그린다(report/v2/love-compat.js teaserHtml).
 export function teaserOf(res) {

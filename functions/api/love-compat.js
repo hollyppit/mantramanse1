@@ -8,7 +8,7 @@ import { kvOf } from '../_store.js';
 import { chapterGate, lockedResponse, memberOf, passList, markPassUsed, compatList, sajuKey, loadProducts, markViewed, COMPAT_WORLD, PASS_KEY, PASS_WORLD } from '../_commerce.js';
 //   궁합 단독 상품(2026-12-08, _commerce.js cpm): 인연운 심화가 없어도 이 사주로 산 궁합 상품이 있으면 연다(기본 3회 없이 상품 횟수 → 이용권 순).
 //     궁합 상품을 가지면 여러 명 궁합도 스위치(loveGroup)와 상관없이 연다.
-//   { a: 'teaser', me, name, partner, partnerName, device } → 잠긴 사람에게 한 번, 두 사람 이름·간지만(궁합 상품을 팔 때만). 점수·등급·본문 없음(2026-12-11)
+//   { a: 'teaser', me, name, partner, partnerName, device } → 잠긴 사람에게 두 사람 이름·간지만(궁합 상품을 팔 때만, 횟수 제한 없음·IP 하루 남용 방지만). 점수·등급·본문 없음(2026-12-11)
 //   { a: 'group', me, name, includeMe, people: [{ ...출생 입력, name, role }], device } → { ok, result, quota }   (여러 명 궁합, 스위치 loveGroup — 꺼져 있으면 403)
 //     나를 넣으면(includeMe) 나 + 다른 사람 2~5명, 빼면 3~6명. 한 번 보면 하루 횟수 1회만 줄어든다. 관계 네 가지를 한 번에 계산해 돌려준다.
 import { CHAPTER_ID, TOPIC_ID, cleanBirth, settingsOf, chartOf, sdOf, evaluateAll, evaluateGroup, cleanGroupMeta, GROUP_MIN, GROUP_MAX, quotaLeft, quotaCheck, quotaCommit, teaserCheck, teaserCommit, teaserLeft, teaserOf } from '../_love-compat.js';
@@ -65,7 +65,7 @@ export async function onRequestPost({ request, env }) {
     const partner = cleanBirth(b.partner);
     if (partner.error) return json({ ok: false, error: partner.error, message: ERR[partner.error] || ERR['bad-input'] }, 400);
     const t = await teaserCheck(kv, { memberId: member0 && member0.id, device: b.device, ip: ipOf(request) });
-    if (!t.ok) return json({ ok: false, error: t.error, message: t.error === 'teaser-used' ? '무료 미리보기는 한 번만 볼 수 있어요. 궁합을 열면 자세한 풀이까지 볼 수 있어요.' : '이 네트워크에서 오늘 볼 수 있는 궁합을 모두 썼어요. 내일 다시 열려요.' }, 429);
+    if (!t.ok) return json({ ok: false, error: t.error, message: '이 네트워크에서 오늘 볼 수 있는 미리보기를 모두 썼어요. 내일 다시 열려요.' }, 429);
     let result;
     try { result = teaserOf(evaluateAll(chA, chartOf(partner, settingsOf(b.me)), { a: b.name, b: b.partnerName })); } catch (e) { return json({ ok: false, error: 'compute-failed', message: '궁합을 계산하지 못했어요. 입력을 확인해 주세요.' }, 400); }
     await teaserCommit(kv, t);
