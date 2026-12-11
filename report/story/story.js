@@ -761,12 +761,8 @@
       };
       skipSync(); if (!skip.bound) { skip.bound = true; root.addEventListener('hashchange', skipSync); }
     }
-    if (S1.pageTitle) {
-      // 관리자에서 저장된 제목에 앞머리 "·"나 같은 조각이 겹쳐 들어간 경우("· A· B · A")를 정리한다.
-      var seenT = {}, cleanT = String(S1.pageTitle).split(/\s*·\s*/).map(function (x) { return x.trim(); }).reverse().filter(function (x) { if (!x || seenT[x]) return false; seenT[x] = 1; return true; }).reverse().join(' · ');
-      if (cleanT) S1 = Object.assign({}, S1, { pageTitle: cleanT });
-      document.title = S1.pageTitle; var t = document.querySelector('meta[property="og:title"]'); if (t) t.setAttribute('content', S1.pageTitle); }
-    if (S1.pageDesc) { ['meta[name=description]', 'meta[property="og:description"]'].forEach(function (q) { var m = document.querySelector(q); if (m) m.setAttribute('content', S1.pageDesc); }); }
+    // 탭 제목·검색 설명은 report/index.html 원문 그대로 둔다(구글·네이버 검색 문구).
+    // 관리자에 저장된 pageTitle·pageDesc 로 덮어쓰면 검색 로봇이 옛 문구를 가져가서 더는 쓰지 않는다(2026-12-12).
   }
 
   // ───────── 콘텐츠 점검 (개발·테스트용) ─────────
