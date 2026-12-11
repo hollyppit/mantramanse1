@@ -18,6 +18,8 @@
 <meta name="description" content="알기 쉬운 만세력, 만트라 포춘. 생년월일만 넣으면 내 사주 원국표와 타고난 기질, 재물·인연·직업운, 인생의 흐름과 2027년 신년운세를 쉬운 말로 풀어 드려요.">
 <meta property="og:title" content="만트라 포춘 · 알기 쉬운 만세력과 사주 풀이">
 <meta property="og:site_name" content="만트라 포춘">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mantrafortune.com/report/">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"만트라 포춘","alternateName":["MANTRA FORTUNE","만트라"],"url":"https://mantrafortune.com/"}</script>
 <meta property="og:description" content="사람마다 잘되는 시기가 다릅니다. 나의 기질과 올해의 흐름을 확인해 보세요.">
 <meta name="theme-color" content="#080A11">
@@ -46,7 +48,12 @@ em { font-style: normal; background: linear-gradient(180deg, var(--gold-l), var(
 
 /* 배경 분위기 효과 (불씨·빛·연기) */
 #amb { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
-#story, footer { position: relative; z-index: 1; }
+#story, footer, .about { position: relative; z-index: 1; }
+.about { max-width: 640px; margin: 0 auto; padding: 56px 24px 0; color: var(--ink-3); font-size: .84rem; line-height: 1.75; text-align: center; }
+.about h1 { margin: 0 0 10px; color: var(--ink-2, var(--ink-3)); font-size: 1rem; font-weight: 600; letter-spacing: .02em; }
+.about p { margin: 0 0 14px; }
+.about ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.about b { font-weight: 600; margin-right: 6px; }
 html.hub-on #story { display: none; }
 
 /* 상단 */
@@ -379,7 +386,7 @@ html.hub-on .top { background: rgba(8, 10, 17, .82); -webkit-backdrop-filter: bl
 @keyframes ldBar { from { background-position: -100% 0, 0 0; } to { background-position: 200% 0, 0 0; } }
 #intro { visibility: visible; z-index: 2100; } /* 관리자 입장 영상(켜 둔 경우)은 로딩 화면 위에서 재생 */
 @media (prefers-reduced-motion: reduce) { #bootLd > * { opacity: 1; } }
-footer { padding: 70px 0 60px; color: var(--ink-3); font-size: .76rem; text-align: center; }
+footer { padding: 40px 0 60px; color: var(--ink-3); font-size: .76rem; text-align: center; }
 
 @keyframes drop { 0% { transform: scaleY(0); transform-origin: top; } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
 @media (max-width: 480px) { #story { padding: 0 20px 40px; } .fig.full { margin: 0 -20px; } .f.seg { grid-template-columns: auto 1fr 1fr; } .hl-xl { font-size: clamp(1.7rem, 8vw, 2.4rem); } }
@@ -414,6 +421,17 @@ footer { padding: 70px 0 60px; color: var(--ink-3); font-size: .76rem; text-alig
 <section id="hub" data-embed hidden aria-label="무료 운세 콘텐츠"><main id="screen" tabindex="-1" aria-live="polite"></main><div id="toast" class="toast" role="status" hidden></div></section>
 <section id="productGuide" aria-label="사주 무빙툰 안내" hidden></section>
 <main id="story" aria-live="polite"><noscript><p class="body" style="padding:30vh 0">이 페이지는 자바스크립트가 필요합니다.</p></noscript></main>
+<!-- 검색 로봇(네이버·구글)도 읽는 서비스 소개: 자바스크립트 없이도 보이는 진짜 글. 숨기지 말 것 -->
+<section id="about" class="about" aria-labelledby="aboutTitle">
+  <h1 id="aboutTitle">알기 쉬운 만세력, 만트라 포춘</h1>
+  <p>생년월일과 태어난 시간만 넣으면 내 사주 원국표를 바로 보여 드려요. 어려운 명리 용어는 쉬운 말로 풀어서, 타고난 기질과 재물·인연·직업운, 인생의 흐름을 한눈에 읽을 수 있게 정리했어요.</p>
+  <ul>
+    <li><b>만세력·원국표</b> 사주팔자와 오행, 대운·세운을 쉬운 말로</li>
+    <li><b>오늘의 운세·타로</b> 일진 캘린더와 타로 카드 한 장</li>
+    <li><b>주제별 상세풀이</b> 종합풀이와 재물·인연·커리어 심화</li>
+    <li><b>궁합·신년운세</b> 두 사람의 궁합과 2027년 토정비결 신년운세</li>
+  </ul>
+</section>
 <footer><p>© 만트라 포춘 · 사주는 참고용 콘텐츠이며 미래를 단정하지 않습니다.</p></footer>
 <script src="/world-places.js?v=20261125-wp"></script>
 <script src="/engine.js"></script>
