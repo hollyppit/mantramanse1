@@ -1,5 +1,5 @@
 /* 내 사주 뮤직비디오 → SNS 업로드용 MP4(세로 9:16, 1080×1920, 30fps, H.264 + AAC) — 브라우저 안에서 만든다(서버 비용 없음)
-   · 화면: 플레이어와 같은 패널(그림 또는 Kling 영상) + 천천히 확대(켄 번스) + 구간 바뀔 때 1초 겹쳐 넘기기 + SNS 안전 영역 배치(위쪽 띠에 색 상자 제목, 아래쪽 안전 경계 위에 글자 상자 가사, 오른쪽 버튼 자리 비움) + 만트라 포춘 표시.
+   · 화면: 플레이어와 같은 패널(그림 또는 Kling 영상) + 천천히 확대(켄 번스) + 구간 바뀔 때 1초 겹쳐 넘기기 + SNS 안전 영역 배치(글자는 가사뿐 — 아래쪽 안전 경계 위에 흰 명조·검은 테두리, 흐림이 걷히며 떠오름, 오른쪽 버튼 자리 비움).
    · 방법 ①(빠름): WebCodecs(VideoEncoder·AudioEncoder) + mp4-muxer — 실제 재생보다 빠르게 프레임을 하나씩 그려 인코딩한다.
      방법 ②(대신): ①이 안 되는 브라우저(일부 사파리 등)는 MediaRecorder 로 MP4 를 실시간 녹화한다(곡 길이만큼 걸림, 화면을 켜 둬야 함).
      둘 다 안 되면 지원하지 않는다고 알린다(웹엠 등 다른 형식은 만들지 않는다 — SNS 업로드용 MP4 로 통일).
@@ -16,9 +16,8 @@
   var VBPS = 10000000, ABPS = 192000;
   var VBPS_LINK = 6000000;   // 링크로 받기: 휴대폰 데이터로 올리므로 조금 낮춘다(3분 ≈ 140MB, 화면에서는 차이가 거의 없다)
   var EL_BG = { 목: ['#17352a', '#3f7a52'], 화: ['#3a1416', '#a4462f'], 토: ['#33280f', '#9a7a3a'], 금: ['#25272c', '#8c929c'], 수: ['#0d1a2e', '#2f5d8c'] };
-  var BRAND = '만트라 포춘';
   /* SNS 안전 영역(2026-11-21, 쇼츠·릴스·틱톡 공통): 위 260px 은 앱 머리줄, 아래 480px 은 설명·이름·음악 표시, 오른쪽 130px 은 좋아요·댓글 버튼이 덮는다.
-     글자는 모두 이 안쪽에 둔다 — 제목은 위쪽 안전 띠에 색 상자, 가사는 아래쪽 안전 경계 위에 글자 상자(쇼츠 자막 스타일). 그림은 화면 전체를 채운다. */
+     글자는 모두 이 안쪽에 둔다 — 글자는 가사뿐(제목·상표·주제 이름 없음, 12-11), 아래쪽 안전 경계 위. 그림은 화면 전체를 채운다. */
   var SAFE = { top: 260, bottom: 1440, left: 90, right: 950 }, ACCENT = { 목: '#2f9e5f', 화: '#d64535', 토: '#c9922a', 금: '#5e6d82', 수: '#2f6fd6' };
 
   function fastOk() { return !!(root.VideoEncoder && root.AudioEncoder && root.VideoFrame && root.AudioData && root.Mp4Muxer); }
@@ -93,9 +92,29 @@
       var AC = root.AudioContext || root.webkitAudioContext, ac = new AC();
       return new Promise(function (ok, no) { var p = ac.decodeAudioData(ab, ok, no); if (p && p.then) p.then(ok, no); }).then(function (buf) { try { ac.close(); } catch (e) { } return buf; });
     });
-    var fonts = root.document && document.fonts && document.fonts.ready ? document.fonts.ready.catch(function () { }) : null;
+    var fonts = root.document && document.fonts && document.fonts.ready ? lyricFont(secs.map(function (s) { return (s.name || '') + ' ' + s.lines.join(' '); }).join(' ')).then(function () { return document.fonts.ready; }).catch(function () { }) : null;
     return Promise.all([imgs, vids, audio, fonts]).then(function (r) { return { imgs: r[0], vids: r[1], buf: r[2] }; });
   }
+
+  /* 가사 자막 글꼴(2026-12-11 "흰 글씨에 검은 테두리, 명조체"): 본명조(Noto Serif KR) 900·700 을 불러 두고 기다린다(최대 4초).
+     서버 제작 컨테이너엔 fonts-noto-cjk(Noto Serif CJK KR)가 있어 웹 글꼴을 못 받아도 명조로 나온다 */
+  var SERIF = '"Noto Serif KR", "Noto Serif CJK KR", "Nanum Myeongjo", "AppleMyungjo", serif';
+  var serifReady = null, serifText = '';
+  /* 구글 한글 글꼴은 글자 범위별로 쪼개진 파일이라, 실제로 그릴 글자(곡 가사 전체)를 넘겨 그 조각들을 모두 받아 둔다 — 안 받은 글자는 캔버스에서 고딕으로 빠진다 */
+  function lyricFont(text) {
+    var d = root.document; if (!d || !d.fonts || !d.fonts.load) return Promise.resolve();
+    text = String(text || '') + '0123456789'; if (serifReady && text === serifText) return serifReady; serifText = text;
+    {
+      var sheet = new Promise(function (ok) {   // 글꼴 CSS 가 읽혀야 @font-face 가 생긴다 — 먼저 그걸 기다린다
+        var l = d.querySelector('link[data-mv-serif]'); if (l && l.sheet) return ok();
+        if (!l) { l = d.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&display=block'; l.setAttribute('data-mv-serif', '1'); (d.head || d.documentElement).appendChild(l); }
+        l.addEventListener('load', ok); l.addEventListener('error', ok);
+      });
+      serifReady = sheet.then(function () { return Promise.all([d.fonts.load('900 64px "Noto Serif KR"', text), d.fonts.load('700 26px "Noto Serif KR"', text)]); }).catch(function () { });
+    }
+    return Promise.race([serifReady, new Promise(function (ok) { setTimeout(ok, 5000); })]);
+  }
+
 
   /* ── 한 프레임 그리기(두 방법 공통). st: 구간 전환 상태(프레임은 늘 앞으로만 간다) */
   function fontFamily() { try { return getComputedStyle(document.body).fontFamily || 'sans-serif'; } catch (e) { return 'sans-serif'; } }
@@ -114,8 +133,8 @@
     var r = Math.max(W / sw, H / sh) * scale, dw = sw * r, dh = sh * r;
     ctx.globalAlpha = alpha; ctx.drawImage(src, (W - dw) / 2, (H - dh) / 2, dw, dh); ctx.globalAlpha = 1;
   }
-  /* 화면 연출 2판(2026-11-21 "더 멋있게"): 여는 제목 카드 → 박자에 맞춰 숨 쉬는 배경(켄 번스 + 비트 펄스) + 일간 색감·비네트(필름 그레인은 파일이 커져 뺐다) →
-     구간 바뀔 때 빛 번짐 → 노래방처럼 차오르는 가사(훅은 일간 색 상자) + 소리에 맞춰 움직이는 이퀄라이저 → 마지막 4.5초 닫는 카드.
+  /* 화면 연출 2판(2026-11-21 "더 멋있게"): 박자에 맞춰 숨 쉬는 배경(켄 번스 + 비트 펄스) + 일간 색감·비네트(필름 그레인은 파일이 커져 뺐다) →
+     구간 바뀔 때 빛 번짐 → 상자 없이 떠오르는 흰 명조 가사(12-11) + 소리에 맞춰 움직이는 이퀄라이저 → 마지막 1.2초 검게 닫힘.
      글자는 모두 SNS 안전 영역(SAFE) 안쪽. 소리 크기는 디코딩한 노래(assets.buf)에서 프레임마다 미리 계산한다. */
   function envelope(buf, durMs) {
     var n = Math.ceil(durMs / 1000 * FPS), out = new Float32Array(n), d0 = buf.getChannelData(0), d1 = buf.numberOfChannels > 1 ? buf.getChannelData(1) : d0, step = buf.sampleRate / FPS, mx = 1e-6;
@@ -129,8 +148,6 @@
     var env = assets.buf ? envelope(assets.buf, durMs) : null;
     var bpmM = /(\d{2,3}) bpm/.exec((song.style || []).join(' ')), bpm = bpmM ? +bpmM[1] : 100;
     var accent = ACCENT[(secs[0] && secs[0].el) || '토'] || ACCENT.토, cx = (SAFE.left + SAFE.right) / 2, maxW = SAFE.right - SAFE.left;
-    var timingOf = {}; (song.timing || []).forEach(function (x) { timingOf[x.s + '|' + x.l] = x; });
-    var INTRO = 2800, OUTRO = 4500;
     function bg(i, localMs, alpha, vidReady, pulse) {
       var s = secs[i], kb = 1.04 + 0.1 * Math.min(1, Math.max(0, localMs / Math.max(4000, s.durationMs))) + 0.012 * pulse;
       var v = assets.vids[i], im = assets.imgs[i];
@@ -139,20 +156,25 @@
       else if (im) cover(ctx, im, im.width, im.height, kb, alpha);
       else { var c = EL_BG[s.el] || EL_BG.토, g = ctx.createRadialGradient(W / 2, H * 0.2, 0, W / 2, H * 0.2, H); g.addColorStop(0, c[1]); g.addColorStop(0.7, c[0]); ctx.globalAlpha = alpha; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
     }
-    /* 큰 제목은 쉼표에서 끊어 두 줄로(경오 일주, / 하얀빛 바람) */
-    function titleLines(font) { ctx.font = font; var parts = String(song.title || '').split(', '); if (parts.length === 2) return [parts[0] + ',', wrap(ctx, parts[1], maxW - 40)[0]]; return wrap(ctx, song.title, maxW - 40).slice(0, 2); }
     function rr(x, y, w, h, r) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); }
-    /* 글자 상자 하나(줄마다 꼭 맞는 상자). fill(0~1) 만큼 글자를 hi 색으로 차오르게(노래방) */
-    function box(text, x, y, font, fg, bgc, padX, h, align, fill, hi) {
-      ctx.font = font; var w = ctx.measureText(text).width, left = align === 'left' ? x : x - w / 2 - padX;
-      ctx.fillStyle = bgc; rr(left, y - h / 2, w + padX * 2, h, 12); ctx.fill();
-      ctx.textAlign = 'left'; ctx.fillStyle = fg; ctx.fillText(text, left + padX, y + 2);
-      if (fill > 0 && hi) { ctx.save(); ctx.beginPath(); ctx.rect(left + padX, y - h / 2, w * Math.min(1, fill), h); ctx.clip(); ctx.fillStyle = hi; ctx.fillText(text, left + padX, y + 2); ctx.restore(); }
-      return w;
+    /* 두 줄로 넘칠 때 한 단어만 덩그러니 남지 않게 두 줄 길이를 고르게(띄어쓰기 자리 중 더 긴 줄이 가장 짧은 곳). 안 되면 보통 줄바꿈 */
+    function balance(text, mw) {
+      var ws = String(text || '').split(/\s+/).filter(Boolean); if (!ws.length || ctx.measureText(ws.join(' ')).width <= mw) return ws.length ? [ws.join(' ')] : [];
+      var best = null, bw = Infinity;
+      for (var i = 1; i < ws.length; i++) { var a = ws.slice(0, i).join(' '), b = ws.slice(i).join(' '), m = Math.max(ctx.measureText(a).width, ctx.measureText(b).width); if (m <= mw && m < bw) { bw = m; best = [a, b]; } }
+      return best || wrap(ctx, text, mw);
     }
-    function lineSpan(si, li, cue) {
-      var tm = timingOf[si + '|' + li]; if (tm) return [tm.t, tm.e];
-      var s = cue.section, n = s.lines.length, d = s.durationMs / n; return [s.startMs + li * d, s.startMs + (li + 1) * d];
+    /* 가사 한 줄(상자 없음): 흰 명조 글자 + 검은 테두리(테두리를 먼저 굵게 그리고 그 위에 흰 글자).
+       ease(0~1): 들어오는 정도 — 흐림이 걷히고 자간이 넓은 데서 제자리로 좁혀진다 */
+    function lyric(text, x, y, size, hook, ease) {
+      ctx.save();
+      ctx.font = '900 ' + size + 'px ' + SERIF; ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.miterLimit = 2;
+      if ('letterSpacing' in ctx) ctx.letterSpacing = ((1 - ease) * 10).toFixed(1) + 'px';
+      if (ease < 1 && 'filter' in ctx) ctx.filter = 'blur(' + ((1 - ease) * 8).toFixed(1) + 'px)';
+      ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 2;
+      ctx.strokeStyle = '#000'; ctx.lineWidth = Math.max(8, size * (hook ? 0.16 : 0.14)); ctx.strokeText(text, x, y);
+      ctx.shadowColor = 'transparent'; ctx.fillStyle = '#fff'; ctx.fillText(text, x, y);
+      ctx.restore();
     }
     function eq(y, f, pulse) {
       if (!env) return;
@@ -186,54 +208,27 @@
         lg.addColorStop(0, 'rgba(255,236,200,' + a0 + ')'); lg.addColorStop(1, 'rgba(255,236,200,0)'); ctx.fillStyle = lg; ctx.fillRect(0, 0, W, H);
       }
       ctx.textBaseline = 'middle'; ctx.shadowBlur = 0;
-      var introA = tMs < INTRO ? 1 : Math.max(0, 1 - (tMs - INTRO) / 600), outroA = Math.max(0, Math.min(1, (tMs - (durMs - OUTRO)) / 700)), mainA = Math.max(0, 1 - introA) * (1 - outroA);
-      /* 여는 제목 카드(가운데) */
-      if (introA > 0) {
-        ctx.globalAlpha = introA; ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(0, 0, W, H);
-        ctx.textAlign = 'center'; ctx.font = '600 32px ' + ff; ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillText(BRAND + ' · 내 사주 뮤직비디오', cx, 720);
-        var tl0 = titleLines('900 88px ' + ff), rise = Math.min(1, tMs / 700);
-        tl0.forEach(function (l, i) { var yy = 830 + i * 120 + (1 - rise) * 40; box(l, cx, yy, '900 88px ' + ff, '#fff', accent, 28, 112, 'center'); });
-        ctx.font = '600 34px ' + ff; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText((song.topicKo || '') + (song.optKo ? ' · ' + song.optKo : ''), cx, 830 + tl0.length * 120 + 30);
-        ctx.globalAlpha = 1;
-      }
+      /* 2026-12-11 "SNS 에 올리기 편하게": 일주 제목·만트라 포춘·주제 이름·여는/닫는 카드·구간 이름을 모두 뺐다 — 화면엔 그림과 가사(+이퀄라이저)만.
+         처음 0.6초에 가사가 스며 나오고, 마지막 1.2초에 검게 닫힌다 */
+      var mainA = Math.min(1, tMs / 600), endA = Math.max(0, Math.min(1, (tMs - (durMs - 1200)) / 1200));
       if (mainA > 0) {
         ctx.globalAlpha = mainA;
-        /* 제목: 위쪽 안전 띠, 색 상자 + 작은 설명 줄 */
-        ctx.font = '800 60px ' + ff;
-        var tl = wrap(ctx, song.title, maxW - 44).slice(0, 2), ty = SAFE.top + 44;
-        tl.forEach(function (l, i) { box(l, SAFE.left, ty + i * 86, '800 60px ' + ff, '#fff', accent, 20, 78, 'left'); });
-        ctx.font = '600 28px ' + ff; ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.textAlign = 'left'; ctx.shadowColor = 'rgba(0,0,0,.8)'; ctx.shadowBlur = 10;
-        ctx.fillText(BRAND + ' · ' + (song.topicKo || '') + (song.optKo ? ' · ' + song.optKo : ''), SAFE.left + 4, ty + tl.length * 86 + 4);
-        ctx.shadowBlur = 0;
-        /* 가사: 아래쪽 안전 경계 위에 쌓는다 — 다음 줄 → 부르는 줄(노래방처럼 차오름, 들어올 때 살짝 떠오름) → 이퀄라이저 → 구간 이름 */
-        var hookSec = /hook/.test(secs[si].id), size = hookSec ? 66 : 60; ctx.font = '800 ' + size + 'px ' + ff;
-        var raw = lib.stripAdlibs(cue.line || '').trim(), lines = wrap(ctx, raw, maxW - 40);
-        if (lines.length > 2) { size = 52; ctx.font = '800 ' + size + 'px ' + ff; lines = wrap(ctx, raw, maxW - 40); }
+        /* 가사(2026-12-11 "색 바뀌는 것 말고 가사만 등장, 검은 상자 말고 감각적으로"): 상자·노래방 차오름·다음 줄 미리보기 없이
+           부르는 줄만 크게. 들어올 때 흐림이 걷히며 살짝 떠오르고 자간이 좁혀진다. 글자는 흰 명조 + 검은 테두리(사용자 지정).
+           훅은 한 치수 크게. 가사 위에 이퀄라이저 */
+        var hookSec = /hook/.test(secs[si].id), size = hookSec ? 74 : 64; ctx.font = '900 ' + size + 'px ' + SERIF;
+        var raw = lib.stripAdlibs(cue.line || '').trim(), lines = balance(raw, maxW - 40);
+        if (lines.length > 2) { size = hookSec ? 60 : 54; ctx.font = '900 ' + size + 'px ' + SERIF; lines = balance(raw, maxW - 40); }
         var key = si + '|' + cue.lineIndex + '|' + raw; if (key !== st.lineKey) { st.lineKey = key; st.lineAt = tMs; }
-        var inA = Math.min(1, (tMs - st.lineAt) / 220), lift = (1 - inA) * 18;
-        var span = cue.lineIndex >= 0 && raw ? lineSpan(si, cue.lineIndex, cue) : null, prog = span ? Math.max(0, Math.min(1, (sm - span[0]) / Math.max(400, span[1] - span[0]))) : 0;
-        var lh = Math.round(size * 1.42), nx = cue.next != null ? cue.next : (cue.section.lines[cue.lineIndex + 1] || ''), y = SAFE.bottom - 30;
-        if (nx) { ctx.font = '500 32px ' + ff; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.shadowColor = 'rgba(0,0,0,.9)'; ctx.shadowBlur = 12; ctx.fillText(wrap(ctx, lib.stripAdlibs(nx).trim(), maxW)[0] || '', cx, y); ctx.shadowBlur = 0; y -= 70; }
-        var chars = lines.reduce(function (s0, l) { return s0 + l.length; }, 0), done = prog * chars;
-        ctx.globalAlpha = mainA * inA;
-        for (var li = lines.length - 1; li >= 0; li--) {
-          var before = lines.slice(0, li).reduce(function (s0, l) { return s0 + l.length; }, 0), fl = Math.max(0, Math.min(1, (done - before) / Math.max(1, lines[li].length)));
-          box(lines[li], cx, y + lift, '800 ' + size + 'px ' + ff, '#fff', hookSec ? accent : 'rgba(0,0,0,.66)', 20, lh - 10, 'center', fl, hookSec ? '#1a1206' : '#FFE27A'); y -= lh;
-        }
+        var inA = Math.min(1, (tMs - st.lineAt) / 320), ease = 1 - Math.pow(1 - inA, 3), lift = (1 - ease) * 26;
+        var lh = Math.round(size * 1.3), y = SAFE.bottom - 40;
+        ctx.globalAlpha = mainA * ease;
+        for (var li = lines.length - 1; li >= 0; li--) { lyric(lines[li], cx, y + lift, size, hookSec, ease); y -= lh; }
         ctx.globalAlpha = mainA;
-        eq(y - 20, f, pulse); y -= 92;
-        var name = cue.section.name || ''; if (name) box(name, cx, y, '700 28px ' + ff, '#fff', 'rgba(0,0,0,.55)', 18, 46, 'center');
+        eq(y - 10, f, pulse);
         ctx.globalAlpha = 1;
       }
-      /* 닫는 카드(마지막 4.5초): 가운데 안전 영역에 */
-      if (outroA > 0) {
-        ctx.globalAlpha = outroA; ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(0, 0, W, H); ctx.textAlign = 'center';
-        titleLines('900 72px ' + ff).forEach(function (l, i) { box(l, cx, 760 + i * 100, '900 72px ' + ff, '#fff', accent, 24, 92, 'center'); });
-        ctx.font = '700 40px ' + ff; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText('내 사주로 만든 3분 랩', cx, 1010);
-        box('나도 만들기 · mantrafortune.com', cx, 1110, '700 34px ' + ff, '#111', '#fff', 26, 66, 'center');
-        ctx.font = '600 28px ' + ff; ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.fillText(BRAND, cx, 1200);
-        ctx.globalAlpha = 1;
-      }
+      if (endA > 0) { ctx.globalAlpha = endA; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
       return si;
     };
   }

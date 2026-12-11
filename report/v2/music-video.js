@@ -259,7 +259,7 @@
   function loadScript(src) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { no(new Error('스크립트를 불러오지 못했습니다')); }; document.head.appendChild(s); }); }
   var exportLibs = null;
   function loadExport() {
-    if (!exportLibs) exportLibs = Promise.all([root.Mp4Muxer ? 0 : loadScript(BASE + 'vendor/mp4-muxer-5.1.5.js'), R.MusicVideoMp4Check ? 0 : loadScript(BASE + 'music-video-mp4check.js?v=20261203a-mv'), R.MusicVideoExport ? 0 : loadScript(BASE + 'music-video-export.js?v=20261211-srv')]).catch(function (e) { exportLibs = null; throw e; });
+    if (!exportLibs) exportLibs = Promise.all([root.Mp4Muxer ? 0 : loadScript(BASE + 'vendor/mp4-muxer-5.1.5.js'), R.MusicVideoMp4Check ? 0 : loadScript(BASE + 'music-video-mp4check.js?v=20261203a-mv'), R.MusicVideoExport ? 0 : loadScript(BASE + 'music-video-export.js?v=20261211-lyr')]).catch(function (e) { exportLibs = null; throw e; });
     return exportLibs;
   }
   /* MP4 만들기 작업(2026-12-03 "오래 걸리면 백그라운드에서, 다 되면 알림"): 한 번에 하나. 플레이어를 닫거나 다른 탭으로 가도 계속 만들고,
