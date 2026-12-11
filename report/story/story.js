@@ -695,11 +695,15 @@
     function loadHubScript(src, n) { return new Promise(function (ok, no) { var sc = document.createElement('script'); sc.src = n ? src + (src.indexOf('?') < 0 ? '?' : '&') + 'retry=' + n : src; sc.onload = ok; sc.onerror = function () { sc.remove(); if (n >= 2) return no(new Error('hub-load ' + src)); setTimeout(function () { loadHubScript(src, n + 1).then(ok, no); }, 600 * (n + 1)); }; document.head.appendChild(sc); }); }
     /* 스타일 파일이 연결 끊김으로 실패하면(카드가 파란 밑줄 링크로 보이던 원인) 두 번 더 받는다 */
     function cssRetry(link, n) { if (n > 2) return; setTimeout(function () { var nl = document.createElement('link'); nl.rel = 'stylesheet'; nl.href = link.href.replace(/([?&])retry=\d+/, '$1').replace(/[?&]$/, '') + (link.href.indexOf('?') < 0 ? '?' : '&') + 'retry=' + n; nl.onerror = function () { cssRetry(nl, n + 1); }; link.replaceWith(nl); }, 600 * n); }
-    function hubFailed(host) { document.documentElement.classList.remove('hub-on'); host.hidden = false; host.innerHTML = '<p style="text-align:center;padding:40px 16px;color:#cfc6b4">화면을 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.<br><br><button type="button" style="min-height:44px;padding:10px 20px;border:1px solid #cdb27a;border-radius:10px;background:transparent;color:#e9e4d8;font:inherit;cursor:pointer" onclick="location.reload()">다시 시도</button></p>'; }
+    function hubFailed(host) { showPage(); document.documentElement.classList.remove('hub-on'); host.hidden = false; host.innerHTML = '<p style="text-align:center;padding:40px 16px;color:#cfc6b4">화면을 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.<br><br><button type="button" style="min-height:44px;padding:10px 20px;border:1px solid #cdb27a;border-radius:10px;background:transparent;color:#e9e4d8;font:inherit;cursor:pointer" onclick="location.reload()">다시 시도</button></p>'; }
   }
+  // 2026-12-11 사용자 "처음 들어오면 소개 화면 건너뛰고 바로 안내자 선택": 허브를 이 페이지에 끼워 넣는 운영 모드에서는 커버(소개 화면)와 그 배경 연출을 그리지 않는다.
+  //   허브 첫 화면(사주 없음 → 안내자 선택, 사주 있음 → 운명의 타임라인)이 맨 위에 바로 온다. 관리자 미리보기·?story=1·허브 끔은 예전 그대로.
+  function hubFirst() { return !!hubUrl() && !PREVIEW; }
   function cover() {
     var el = document.getElementById('cover'); if (!el) return;
     var cv = (C.settings && C.settings.cover) || {};
+    if (hubFirst()) { coverFx({ show: false }); el.hidden = true; el.innerHTML = ''; return; }
     coverFx(cv);
     if (!cv || cv.show === false) { el.hidden = true; el.innerHTML = ''; return; }
     var url = media(cv.src), alt = pick(cv.alt) || '';
@@ -745,7 +749,7 @@
       var skipSync = function () {
         var hub = hubUrl() && !PREVIEW, H = root.Hub, path = (location.hash.replace(/^#\/?/, '').split('?')[0] || '');
         var saved = hub && H && H.profile && H.profile.has();
-        if (!sl.text || (hub && /^(begin|input)$/.test(path)) || (saved && path === 'timeline')) { skip.hidden = true; return; }
+        if (!sl.text || (hub && /^(begin|input)$/.test(path)) || (hub && !saved && !path) || (saved && path === 'timeline')) { skip.hidden = true; return; } // 사주 없는 첫 화면(#/)은 이미 안내자 선택·입력이다(2026-12-11)
         skip.hidden = false; skip.textContent = saved ? '내 사주 보기' : sl.text;
       };
       skip.onclick = function () {
@@ -896,13 +900,42 @@
     gate(); meta(); setupObservers();
     if (PREVIEW) { host.querySelectorAll('.blk').forEach(function (el) { el.classList.add('in'); }); root.scrollTo(0, y); }
   }
+  // 2026-12-11 사용자 "처음 열 때 다른 페이지들이 휙휙 지나간 뒤에 뜬다": 허브 파일 28개를 받는 동안 빈 머리줄·바닥글·커버가 먼저 보였다가
+  //   허브 화면이 뒤늦게 바뀌어 들어왔다. 허브 첫 화면이 실제로 그려지고(‘불러오는 중’ 글만 있는 화면은 제외) 그 안 그림이 받아질 때까지
+  //   페이지는 숨기고 로딩 화면(#bootLd) 한 장만 보인다. 안전장치: 12초가 지나면 그대로 보인다.
+  function showPage() {
+    var de = document.documentElement; if (de.classList.contains('ready')) return; de.classList.add('ready');
+    var ld = document.getElementById('bootLd'); if (ld) { ld.classList.add('out'); setTimeout(function () { if (ld.parentNode) ld.parentNode.removeChild(ld); }, 600); }
+  }
+  function waitHubPaint() {
+    var scr = document.getElementById('screen'), done = false, mo = null, cap = setTimeout(fin, 12000);
+    function fin() { if (done) return; done = true; clearTimeout(cap); if (mo) mo.disconnect(); showPage(); }
+    function painted() {
+      if (document.getElementById('awk') || document.getElementById('qs') || document.getElementById('obFs')) return true; // 전체 화면 연출(일주 각성·퀘스트 입력·무빙툰 장면)
+      if (!scr || !scr.firstElementChild) return false;
+      var t = scr.textContent; scr.querySelectorAll('.pend, .homebar, .homebtn').forEach(function (n) { t = t.split(n.textContent).join(''); });
+      return !!(t.trim() || scr.querySelector('img, video, canvas, svg'));
+    }
+    function imgsReady() { // 첫 화면 그림(안내자 카드 등)이 빈 칸으로 먼저 보였다가 채워지지 않게 — 그림당 최대 2.5초
+      var ims = scr ? [].slice.call(scr.querySelectorAll('img')).filter(function (i) { return !i.complete; }) : [];
+      if (!ims.length) return Promise.resolve();
+      return Promise.race([Promise.all(ims.map(function (i) { return new Promise(function (ok) { i.addEventListener('load', ok, { once: true }); i.addEventListener('error', ok, { once: true }); }); })), new Promise(function (ok) { setTimeout(ok, 2500); })]);
+    }
+    var checking = false;
+    function check() {
+      if (done || checking || !painted()) return; checking = true; if (mo) mo.disconnect();
+      imgsReady().then(function () { requestAnimationFrame(function () { requestAnimationFrame(fin); }); });
+    }
+    if (root.MutationObserver) { mo = new MutationObserver(check); mo.observe(document.body, { childList: true, subtree: true }); }
+    check();
+  }
   var bound = false;
   function bind0(host) { if (!bound) { bound = true; bind(host); } }
   function saveDataOn() { return !!(root.navigator && navigator.connection && navigator.connection.saveData); }
   function start() {
     if (started) return; started = true;
     render(); chrome(); Auto.init(); hubMount();
-    document.documentElement.classList.add('ready');
+    if (hubFirst()) waitHubPaint(); else showPage();
     var problems = validate(); if (DEV && problems.length && root.console) console.warn('[story] 콘텐츠 점검:\n' + problems.join('\n'));
     if (!PREVIEW) { track('onboarding_started', { dev: DEV ? 1 : 0 }, true); track('landing_view', null, true); }
   }
