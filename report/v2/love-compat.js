@@ -148,6 +148,7 @@
   //   흐린 자리표시(늘 같은 가짜 글자, 진짜 숫자 아님)와 '궁합을 열면 점수가 보여요' 안내만 그린다.
   var won = function (n) { return (+n || 0).toLocaleString('ko-KR') + '원'; };
   function cpmProd() { return S.status && S.status.compat && S.status.compat.product || null; }
+  // 2026-12-11: 로그인 안 한 사람에게도 '로그인하고 …' 대신 같은 '궁합 열기' 단추를 보인다 — 로그인은 결제창(Paywall)이 첫 단계에서 묻는다
   function showCpm() {
     var P = R.Paywall; if (!P) return;
     try { P.show({ id: 'cpm_main', title: '궁합', readingLocked: { world: 'cpm' } }, { worldName: '궁합', who: S.name || '내 사주' }); } catch (e) { }
@@ -159,13 +160,13 @@
     if (!p) return '<div class="lc-lock"><p><b>지금은 궁합 상품을 판매하지 않아요.</b></p><p class="lc-muted">인연운 심화를 보유하면 그 안에서 궁합을 볼 수 있어요.</p></div>';
     return '<div class="lc-lock lc-offer"><p class="lc-offer-k">궁합 · ' + esc(S.name || '내 사주') + ' 사주로 12개월</p><p class="lc-offer-p"><b>' + won(p.price) + '</b><span>궁합 보기 ' + p.uses + '회 포함</span></p>' +
       '<ul class="lc-offer-l"><li>두 사람 궁합, 또는 3~6명을 한 번에 보는 여러 명 궁합</li><li>연인·부부 / 직장·동업 / 친구 / 가족, 관계마다 다르게</li><li>점수·서로에게 주는 것·갈등 이유·간지 관계·숨은 인연(암합)까지</li><li>' + p.uses + '회를 다 쓰면 10회 이용권' + (pass && pass.price ? '(' + won(pass.price) + ')' : '') + '으로 더 볼 수 있어요</li></ul>' +
-      (R.Paywall ? '<button type="button" class="btn lc-btn lc-primary lc-offer-go" data-lc="buycpm">' + (r === 'login' ? '로그인하고 궁합 열기' : '궁합 열기 · ' + won(p.price)) + '</button>' : '') +
+      (R.Paywall ? '<button type="button" class="btn lc-btn lc-primary lc-offer-go" data-lc="buycpm">' + '궁합 열기 · ' + won(p.price) + '</button>' : '') +
       '<p class="lc-muted">결제 후 7일 이내·한 번도 안 봤으면 전액 환불. <a href="/report/legal/products.html" target="_blank" rel="noopener">상품 안내</a> · <a href="/report/legal/refund.html" target="_blank" rel="noopener">환불정책</a></p></div>';
   }
   function teaserHtml() {
     var res = S.tres, Rr = res.views[S.rel] || res.views.lover, a = Rr.names.a, b = Rr.names.b, p = cpmProd();
     var relSeg = '<div class="lc-seg" role="group" aria-label="관계">' + Object.keys(REL).map(function (k) { return '<button type="button" data-lc-rel="' + k + '" aria-pressed="' + (S.rel === k) + '">' + REL[k] + '</button>'; }).join('') + '</div>';
-    var go = R.Paywall && p ? '<button type="button" class="btn lc-btn lc-primary lc-veil-go" data-lc="buycpm">' + (S.locked === 'login' ? '로그인하고 점수 보기' : '궁합 열고 점수 보기 · ' + won(p.price)) + '</button>' : '';
+    var go = R.Paywall && p ? '<button type="button" class="btn lc-btn lc-primary lc-veil-go" data-lc="buycpm">' + '궁합 열고 점수 보기 · ' + won(p.price) + '</button>' : '';
     // 흐린 자리표시: 진짜 점수가 아니라 늘 같은 가짜 글자(서버도 점수를 보내지 않는다)
     return '<div class="lc-hero lc-veiled"><div class="lc-names"><div>' + avaHtml(res.gz.a, S.me && S.me.gender, a) + '<span>' + esc(a) + '</span><b>' + esc(res.gz.a) + '</b></div><i aria-hidden="true">♡</i><div>' + avaHtml(res.gz.b, S.resInp && S.resInp.gender, b) + '<span>' + esc(b) + '</span><b>' + esc(res.gz.b) + '</b></div></div>' +
       '<div class="lc-veil-wrap"><div class="lc-veil" aria-hidden="true"><div class="lc-ring" style="--p:62"><div><b>??</b><span>점</span></div></div><div class="lc-grade"><span class="lc-gb">○○○</span></div></div>' +
