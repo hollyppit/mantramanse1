@@ -1,0 +1,89 @@
+/* 마이페이지 '명부(命簿) 장부' 겉모양(2026-12-11). hub-me.js 가 이 파일을 불러온다(허브 단독·/report/ 끼워 넣기 둘 다).
+   동작·문구 그대로, 둥근 카드·알약 단추 대신 괘선 장부·칸 머리 한자·붉은 낙관. 밝은 안개 테마(html.theme-mist)에서는 쓰지 않는다.
+   색: 먹 바탕(허브 그대로) · 괘선 금 #8E7849 · 흐린 괘선 rgba(205,178,122,.2) · 낙관 #A3322A(테두리 #C9503F, 글씨 #F6E9D8) */
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl){ --lg-rule: #8E7849; --lg-faint: rgba(205,178,122,.2); --lg-seal: #A3322A; --lg-seal-l: #C9503F; --lg-seal-ink: #F6E9D8; }
+
+/* 머리: 命簿 낙관 + 큰 제목 */
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-head{ display: flex; align-items: flex-end; gap: 14px; margin: 10px 0 22px; padding-bottom: 14px; border-bottom: 3px double var(--lg-rule); }
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-head .kick{ order: -1; flex: none; margin: 0; width: 46px; padding: 6px 0; writing-mode: vertical-rl; text-orientation: upright; display: grid; place-items: center; font-family: var(--f-serif); font-size: 1rem; font-weight: 700; letter-spacing: .12em; color: var(--lg-seal-ink); background: var(--lg-seal); border: 1px solid var(--lg-seal-l); box-shadow: inset 0 0 0 3px var(--lg-seal), inset 0 0 0 4px rgba(246,233,216,.45); transform: rotate(-2deg); }
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-head h1{ font-size: 2.1rem; letter-spacing: .04em; line-height: 1.2; }
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-head .me-sub{ flex-basis: 100%; }
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-head:has(.me-sub){ flex-wrap: wrap; }
+
+/* 칸(장부 한 책): 둥근 카드 대신 괘선. 왼쪽 여백 칸에 그 칸의 한자 머리 */
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-card{ position: relative; border: 0; border-top: 1px solid var(--lg-rule); border-radius: 0; background: none; padding: 16px 0 20px 58px; margin: 0; }
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-card[data-han]::before{ content: attr(data-han); position: absolute; left: 0; top: 16px; width: 38px; height: 38px; display: grid; place-items: center; font-family: var(--f-serif); font-size: 1.15rem; color: var(--gold-l); border: 1px solid var(--lg-rule); box-shadow: inset 0 0 0 2px #0b0e16, inset 0 0 0 3px var(--lg-faint); }
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-card h2{ font-size: 1.15rem; letter-spacing: .03em; margin: 6px 0 12px; color: var(--ink); }
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-card + .me-card, html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) #meProfile + .me-card, html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-card + #meProfile{ border-top: 1px solid var(--lg-rule); }
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-head + .me-card{ border-top: 0; }
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) > .me-card:last-of-type{ border-bottom: 3px double var(--lg-rule); }
+
+/* 本: 호적 첫 장 — 이름 낙관 + 적힌 줄 */
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-profile{ display: grid; grid-template-columns: auto 1fr; align-items: start; gap: 18px; padding-left: 0; border-top: 0; }
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-ava{ width: auto; height: auto; min-width: 58px; min-height: 58px; padding: 8px 6px; border-radius: 0; writing-mode: vertical-rl; text-orientation: upright; letter-spacing: .08em; font-family: var(--f-serif); font-weight: 700; font-size: 1.45rem; line-height: 1; color: var(--lg-seal-ink); background: var(--lg-seal); border: 1px solid var(--lg-seal-l); box-shadow: inset 0 0 0 4px var(--lg-seal), inset 0 0 0 5px rgba(246,233,216,.5); transform: rotate(-3deg); }
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-id{ display: grid; gap: 0; }
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-id b{ font-family: var(--f-serif); font-size: 1.35rem; letter-spacing: .03em; margin-bottom: 6px; }
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-reg{ display: grid; grid-template-columns: 6.5em 1fr; margin: 0; font-size: .88rem; }
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-reg dt, html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-reg dd{ margin: 0; padding: 7px 0; border-top: 1px dashed var(--lg-faint); }
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-reg dt{ color: var(--ink-3); font-family: var(--f-serif); }
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-reg dd{ color: var(--ink); overflow-wrap: anywhere; }
+
+/* 줄: 회색 상자 대신 점선 괘선 */
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-list{ gap: 0; border-top: 1px solid var(--lg-faint); }
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-row{ border-radius: 0; background: none; padding: 12px 0; border-bottom: 1px dashed var(--lg-faint); }
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-row b{ font-family: var(--f-serif); font-size: 1rem; letter-spacing: .02em; }
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-amt{ font-family: var(--f-serif); color: var(--ink); font-size: .98rem; }
+
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-row > div{ flex: 1 1 auto; }
+
+/* 開: 사주마다 주제 목록, 주제 줄 끝에 붉은 '열기' 낙관 */
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-chips{ display: grid; gap: 0; margin-top: 8px; }
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-chips > span{ display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 0 0 14px; border: 0; border-radius: 0; border-left: 1px solid var(--lg-faint); font-size: .92rem; color: var(--ink-3); }
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-chips .me-chip-go{ display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 0 0 0 14px; border: 0; border-radius: 0; border-left: 2px solid var(--lg-seal); background: none; color: var(--ink); font-family: var(--f-serif); font-size: 1rem; font-weight: 600; text-align: left; cursor: pointer; }
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-chips .me-chip-go + .me-chip-go, html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-chips > * + *{ border-top: 1px dashed var(--lg-faint); }
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-chips .me-chip-go span{ border: 0; border-radius: 0; padding: 0; font-size: inherit; color: inherit; }
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-chips .me-chip-go i{ flex: none; font-style: normal; font-size: .82rem; font-weight: 700; letter-spacing: .16em; padding: 5px 7px 5px 9px; color: var(--lg-seal-ink); background: var(--lg-seal); border: 1px solid var(--lg-seal-l); box-shadow: inset 0 0 0 2px var(--lg-seal), inset 0 0 0 3px rgba(246,233,216,.45); transform: rotate(-2deg); transition: transform .15s; }
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-chips .me-chip-go:hover{ filter: none; background: rgba(163,50,42,.08); }
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-chips .me-chip-go:hover i{ transform: rotate(0) scale(1.06); }
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-chips .me-chip-go:focus-visible{ outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* 단추: 알약 대신 각진 단추. 주 단추 = 금 이중 테두리, 보조 = 금 괘선(붉은 낙관은 '열기'·이름 도장에만) */
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .btn{ border-radius: 2px; background: rgba(205,178,122,.12); border-color: var(--gold); color: var(--gold-l); box-shadow: inset 0 0 0 2px #0b0e16, inset 0 0 0 3px rgba(205,178,122,.35); font-family: var(--f-serif); letter-spacing: .04em; }
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .btn:hover{ filter: none; background: rgba(205,178,122,.2); }
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .btn.ghost{ background: transparent; color: var(--gold-l); border-color: var(--lg-rule); box-shadow: none; font-family: inherit; letter-spacing: 0; }
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .btn.ghost:hover{ background: rgba(205,178,122,.07); filter: none; }
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-danger{ border-color: rgba(201,80,63,.55) !important; }
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-row .btn{ min-height: 40px; }
+
+/* 메모·안내·폼 */
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-note{ border-left: 2px solid var(--lg-faint); padding-left: 10px; }
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-form input, html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-form select, html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-form textarea, html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-wd-row input{ border-radius: 2px; border-color: var(--lg-faint); background: rgba(8,10,17,.6); }
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-form .me-opt{ border-radius: 0; background: none; border-bottom: 1px dashed var(--lg-faint); padding: 12px 2px; }
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-form .me-opt input{ accent-color: var(--lg-seal); }
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-sent{ border-radius: 2px; border-color: var(--lg-rule); }
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-st{ border-radius: 2px; font-family: var(--f-serif); }
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-st.answered{ border-color: var(--lg-seal-l); color: #E9A898; }
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-new{ border-radius: 2px; background: var(--lg-seal); }
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-inq.is-new > summary{ border: 0; border-left: 2px solid var(--lg-seal); padding-left: 10px; }
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-inq[open] > summary{ border-radius: 0; }
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-qa{ border-radius: 0; background: none; border-top: 0; padding: 4px 0 14px 12px; border-left: 1px solid var(--lg-faint); }
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-a{ border-radius: 0; border-left-color: var(--lg-seal); background: rgba(163,50,42,.07); }
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-a small{ color: #E9A898; font-family: var(--f-serif); }
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-wd{ border-top: 1px dashed var(--lg-faint); }
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-lb{ border-radius: 2px; font-family: inherit; }
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-why{ list-style: none; padding-left: 0; }
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-why li{ padding-left: 1.2em; position: relative; }
+html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-why li::before{ content: ''; position: absolute; left: 0; top: .75em; width: 6px; height: 6px; background: var(--lg-seal); transform: rotate(45deg); }
+
+@media (max-width: 520px){
+  html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-head h1{ font-size: 1.75rem; }
+  html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-head .kick{ width: 40px; font-size: .9rem; }
+  html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-card{ padding: 14px 0 18px 46px; }
+  html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-card[data-han]::before{ width: 32px; height: 32px; font-size: 1rem; top: 14px; }
+  html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-profile{ padding-left: 0; gap: 14px; }
+  html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-ava{ min-width: 50px; font-size: 1.25rem; }
+  html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-reg{ grid-template-columns: 5.6em 1fr; font-size: .85rem; }
+  html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-row:has(.btn){ flex-wrap: wrap; }
+  html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-row:has(.btn) > .btn, html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-row > .me-acts{ flex: 1 1 100%; margin-top: 4px; }
+}
+@media (prefers-reduced-motion: reduce){ html:not(.theme-mist) #hub .me:not(.tq-nt-c):not(.tq-pl) .me-chips .me-chip-go i{ transition: none; } }

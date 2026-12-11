@@ -52,7 +52,7 @@ console.log('open-review-20261207-sim ok: 무료 화면 판정 문장·깨진 �
 // 9. 신년운세: 둘째 장부터 본문 없이 로그인·결제(서버 맛보기는 여는 장만), 마이페이지 저장 사주에 산 해마다 신년운세 보기 버튼
 assert.match(R('functions/_newyear.js'), /export const TEASER_ALLOWED = \['open'\];/); assert.match(R('functions/_newyear.js'), /teaser: \['open'\], intro/);
 assert.match(R('report/hub/hub-me.js'), /tj\.map\(function \(w\) \{ return '<button type="button" class="btn sm' \+ \(v2 \? ' ghost' : ''\)/);
-assert.match(R('report/hub/index.html'), /hub-me\.js\?v=20261208-cpm/);
+assert.match(R('report/hub/index.html'), /hub-me\.js\?v=20261211-ledger/);
 console.log('open-review-20261207-sim ok(9): 신년운세 둘째 장 잠금·마이페이지 신년운세 보기');
 // 10. 신년운세 결제 흐름을 상세풀이와 같게: 잠긴 장으로는 넘어가지 않고 같은 구매 창(paywall.show), 연도 상품(annual)도 그 창에서 판다
 { const na2 = R('report/newyear/newyear-app.js'), pw = R('report/v2/paywall.js');

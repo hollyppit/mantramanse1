@@ -9,6 +9,8 @@
   'use strict';
   var H = root.Hub; if (!H) return;
   var esc = H.esc, $ = H.$, $$ = H.$$, P = H.profile;
+  // 마이페이지 겉모양 '명부(命簿) 장부'(2026-12-11 사용자 "마이페이지 너무 구리다"): 이 파일 옆의 me-ledger.css 를 한 번 붙인다(허브 단독·/report/ 끼워 넣기 공통)
+  (function () { try { var d = root.document; if (d.querySelector('link[data-me-ledger]')) return; var cs = d.currentScript, base = cs && cs.src ? cs.src.split('?')[0].replace(/[^/]*$/, '') : '/report/hub/'; var l = d.createElement('link'); l.rel = 'stylesheet'; l.href = base + 'me-ledger.css?v=20261211-ledger'; l.setAttribute('data-me-ledger', ''); d.head.appendChild(l); } catch (e) { } })();
   var SB_SDK = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
   var LN = { kakao: '카카오', google: '구글', naver: '네이버' };
   var WORLD = { w1: '종합풀이', w2: '재물운 심화', w7: '커리어운 심화', w3: '인연운 심화', cpm: '궁합' };
@@ -134,7 +136,7 @@
     t += s.hourUnknown || s.hour == null || s.hour === '' ? ' · 시각 모름' : ' ' + s.hour + '시' + (+s.minute ? ' ' + s.minute + '분' : '');
     return t + ' · ' + (s.gender === 'F' ? '여' : '남');
   }
-  function head(sub) { return '<header class="me-head"><p class="kick">MY PAGE</p><h1>마이페이지</h1>' + (sub ? '<p class="me-sub">' + sub + '</p>' : '') + '</header>'; }
+  function head(sub) { return '<header class="me-head"><p class="kick" aria-hidden="true">命簿</p><h1>마이페이지</h1>' + (sub ? '<p class="me-sub">' + sub + '</p>' : '') + '</header>'; }
   // 이 기기에 저장된 사주: 로그인과 상관없이 보여 준다(수정·삭제는 언제나 할 수 있어야 한다)
   function deviceHtml(full) {
     var s = P.get();
@@ -144,7 +146,7 @@
         (full ? '<button type="button" class="btn ghost sm" data-guide-open data-track="guide_change" data-p="mypage">안내자 변경 <small>' + esc(guideName()) + '</small></button><a class="btn ghost sm" href="#/welcome?replay=1" data-track="onboarding_replay" data-p="mypage">온보딩 다시 보기</a>' : '') +
         '<button type="button" class="btn ghost sm me-danger" data-me="del">이 기기에서 삭제</button></div>'
       : '<p class="me-muted">이 기기에 저장된 사주가 없습니다.</p><div class="me-acts"><a class="btn sm" href="#/begin" data-track="saju_input_start" data-p="mypage">내 사주 입력하기</a></div>';
-    return '<section class="me-card"><h2>이 기기의 사주</h2>' + body + '<p class="me-note">출생정보는 이 기기에 저장돼요. 주제를 구매한 사주만 계정에 함께 저장돼 다른 기기·마이페이지에서 바로 열 수 있어요(구매 내역에서 삭제).</p></section>';
+    return '<section class="me-card" data-han="器"><h2>이 기기의 사주</h2>' + body + '<p class="me-note">출생정보는 이 기기에 저장돼요. 주제를 구매한 사주만 계정에 함께 저장돼 다른 기기·마이페이지에서 바로 열 수 있어요(구매 내역에서 삭제).</p></section>';
   }
   function loginButtons(d) {
     var list = ['kakao', 'google'].concat(d && d.configured && d.configured.naver ? ['naver'] : []), last = lastLogin();
@@ -153,7 +155,7 @@
   // 비회원 1:1 문의(2026-11-26): 로그인 없이 남기고, 회신 받을 메일은 필수. 서버는 운영자 메일로만 보낸다(functions/api/account/inquiry.js)
   function guestInquiryHtml() {
     var opts = Object.keys(CAT).map(function (k) { return '<option value="' + k + '">' + CAT[k] + '</option>'; }).join('');
-    return '<section class="me-card" id="meInq"><h2>1:1 문의</h2>' +
+    return '<section class="me-card" id="meInq" data-han="問"><h2>1:1 문의</h2>' +
       '<p class="me-muted">로그인하지 않아도 문의할 수 있어요. 답변은 적어 주신 메일로 보내 드립니다(영업일 기준 1~2일).</p>' +
       '<div class="me-acts"><button type="button" class="btn sm" data-me="inq-open" aria-expanded="false" aria-controls="meInqForm">문의하기</button></div>' +
       '<form class="me-form" id="meInqForm" data-guest hidden novalidate>' +
@@ -198,7 +200,7 @@
   }
   function guestHtml(d, off) {
     return head('구매 내역은 로그인하면 볼 수 있어요. 1:1 문의는 로그인 없이 남길 수 있습니다.') +
-      '<section class="me-card me-guest"><h2>로그인하고 마이페이지 열기</h2>' +
+      '<section class="me-card me-guest" data-han="門"><h2>로그인하고 마이페이지 열기</h2>' +
       '<ul class="me-why"><li>구매한 주제를 <b>어느 기기에서든</b> 다시 열기</li><li>결제 기록·영수증·환불을 <b>한 곳에서</b> 확인</li><li>계정에 저장한 사주를 <b>출생정보 입력 없이</b> 바로 읽기</li></ul>' +
       (off ? '<p class="me-muted">지금은 로그인을 준비하고 있습니다. 잠시 후 다시 열어 주세요.</p>' : loginButtons(d) + '<p class="me-note">구매한 적이 있다면 그때 쓴 로그인 방법을 골라 주세요. 로그인하지 않아도 운명의 타임라인과 무료 콘텐츠는 그대로 볼 수 있어요.</p>') +
       '</section>' + guestInquiryHtml() + deviceHtml(false);
@@ -225,7 +227,7 @@
       if (!x.ok || !x.j.ok) { btn.disabled = false; if (msg) msg.textContent = x.status === 401 ? '로그인이 만료됐습니다. 다시 로그인한 뒤 시도해 주세요.' : '탈퇴하지 못했습니다. 잠시 후 다시 시도하거나 고객센터로 알려 주세요.'; return; }
       A.setUnread(0); H.track('account_withdraw', {});
       return A.logout().then(function () {
-        H.view('<div class="me">' + head('') + '<section class="me-card"><h2>탈퇴가 완료되었습니다</h2><p class="me-muted">그동안 이용해 주셔서 감사합니다. 로그인 정보는 삭제되었고, 결제 기록은 법정 기간 동안 분리 보관한 뒤 파기합니다.</p>' +
+        H.view('<div class="me">' + head('') + '<section class="me-card" data-han="籍"><h2>탈퇴가 완료되었습니다</h2><p class="me-muted">그동안 이용해 주셔서 감사합니다. 로그인 정보는 삭제되었고, 결제 기록은 법정 기간 동안 분리 보관한 뒤 파기합니다.</p>' +
           '<div class="me-acts"><a class="btn ghost sm" href="#/timeline">운명의 타임라인으로</a></div></section>' + deviceHtml(false) + '</div>');
       });
     }).catch(function () { btn.disabled = false; if (msg) msg.textContent = '연결이 끊겼습니다. 잠시 후 다시 시도해 주세요.'; });
@@ -236,9 +238,10 @@
     var orders = (mine && mine.orders) || [], saved = (mine && mine.sajus) || [];
     var linked = (logins && logins.linked) || [], via = linked.length ? linked.map(function (p) { return LN[p] || p; }).join(' · ') : (LN[lastLogin()] || '');
     var initial = (s && s.name ? s.name : email || '나').trim().charAt(0).toUpperCase();
+    var seal = s && s.name ? Array.from(s.name.replace(/s+/g, '')).slice(0, 3).join('') : initial;   // 이름 낙관(세 글자까지)
     var h = head('') +
-      '<section class="me-card me-profile"><div class="me-ava" aria-hidden="true">' + esc(initial) + '</div><div class="me-id"><b>' + esc(s && s.name ? s.name + '님' : '회원님') + '</b><small>' + esc(email) + '</small>' +
-      (via ? '<span class="me-tag">' + esc(via) + ' 로그인</span>' : '') + '<span class="me-tag">안내자 · ' + esc(guideName()) + '</span></div></section>';
+      '<section class="me-card me-profile"><div class="me-ava" aria-hidden="true">' + esc(seal) + '</div><div class="me-id"><b>' + esc(s && s.name ? s.name + '님' : '회원님') + '</b><dl class="me-reg">' +
+      '<dt>메일</dt><dd>' + esc(email) + '</dd>' + (via ? '<dt>로그인</dt><dd>' + esc(via) + '</dd>' : '') + '<dt>안내자</dt><dd>' + esc(guideName()) + '</dd></dl></div></section>';
     // 열린 주제: 결제 완료 · 이용 기간(결제일부터 12개월) 안의 주문을 사주별로 모은다(2026-12-07).
     //   사주는 이름표가 아니라 ref(서버가 주는 사주 식별값 앞 8자리, 저장한 사주의 ref 와 같은 값)로 짝짓는다 — 이름이 같은 다른 사주를 열지 않게.
     //   궁합 보기 이용권(cp10, 사주와 무관)은 주제 목록에서 빼고 장수만 따로 보여 준다
@@ -251,17 +254,17 @@
       if (!groups[key]) { groups[key] = { ref: o.ref || null, label: o.saju_label || '이름 없는 사주', worlds: {} }; keys.push(key); }
       (o.worlds || []).forEach(function (x) { groups[key].worlds[x] = 1; });
     });
-    h += '<section class="me-card"><h2>이용 중인 주제</h2>' + (keys.length
+    h += '<section class="me-card" data-han="開"><h2>이용 중인 주제</h2>' + (keys.length
       ? '<div class="me-list">' + keys.map(function (key) {
         /* 2026-12-07 사용자 요청 "구매한 주제는 마이페이지에서 바로 열 수 있게": 계정에 저장된 그 사주(출생 입력)가 있으면 주제 칩이 바로 열기 버튼 */
         var g = groups[key], w = g.label, j = -1;
         saved.forEach(function (x, k) { if (j < 0 && !x.expired && x.birth && (g.ref ? x.ref === g.ref : (x.label || '이름 없는 사주') === w)) j = k; });
         var here = j < 0 && s && P.name && (P.name() || '이름 없는 사주') === w;   // 계정 저장본이 없을 때만: 이 기기의 내 사주가 같은 이름이면 그 사주로 연다
-        return '<div class="me-row"><div><b>' + esc(w) + '</b><div class="me-chips">' + Object.keys(g.worlds).map(function (x) { var ok = here || (j >= 0 && (saved[j].worlds || []).indexOf(x) >= 0); return ok ? '<button type="button" class="me-chip-go" data-open="' + (here ? 'here' : j) + '" data-world="' + esc(x) + '" data-track="mypage_click" data-p="open_world">' + esc(nm(x)) + ' 바로 열기 ›</button>' : '<span>' + esc(nm(x)) + '</span>'; }).join('') + '</div></div></div>'; }).join('') + '</div><p class="me-note">주제를 누르면 그 사주로 바로 열려요. 버튼이 없는 주제는 같은 계정으로 로그인하고 <b>그 사주</b>로 열면 잠금 없이 보입니다.</p>'
+        return '<div class="me-row"><div><b>' + esc(w) + '</b><div class="me-chips">' + Object.keys(g.worlds).map(function (x) { var ok = here || (j >= 0 && (saved[j].worlds || []).indexOf(x) >= 0); return ok ? '<button type="button" class="me-chip-go" data-open="' + (here ? 'here' : j) + '" data-world="' + esc(x) + '" data-track="mypage_click" data-p="open_world" aria-label="' + esc(nm(x)) + ' 바로 열기"><span>' + esc(nm(x)) + '</span><i aria-hidden="true">열기</i></button>' : '<span>' + esc(nm(x)) + '</span>'; }).join('') + '</div></div></div>'; }).join('') + '</div><p class="me-note">주제를 누르면 그 사주로 바로 열려요. 버튼이 없는 주제는 같은 계정으로 로그인하고 <b>그 사주</b>로 열면 잠금 없이 보입니다.</p>'
       : '<p class="me-muted">' + (passN ? '이용 중인 주제가 없습니다.' : '아직 구매한 주제가 없습니다. 각 주제의 첫 장은 무료로 읽어 볼 수 있어요.') + '</p><div class="me-acts"><a class="btn ghost sm" href="#/timeline?z=themes" data-track="mypage_click" data-p="themes">주제별 풀이 둘러보기</a></div>') +
       (passN ? '<p class="me-note"><b>궁합 보기 10회 이용권 ' + passN + '장</b>을 가지고 있어요. 이용권은 사주가 아니라 계정에 붙고, 남은 횟수는 인연운 심화의 궁합 화면에서 볼 수 있어요.</p>' : '') + '</section>';
     // 계정에 저장한 사주: 출생정보 입력 없이 바로 읽기
-    if (saved.length) h += '<section class="me-card"><h2>계정에 저장한 사주</h2><div class="me-list">' + saved.map(function (x, i) {
+    if (saved.length) h += '<section class="me-card" data-han="簿"><h2>계정에 저장한 사주</h2><div class="me-list">' + saved.map(function (x, i) {
       var b = x.birth || {}, t = b.year ? b.year + '년 ' + b.month + '월 ' + b.day + '일' + (b.calendar === 'lunar' ? '(음력)' : '') + (Number.isInteger(b.hour) ? ' ' + b.hour + '시' : ' · 시각 모름') + (b.gender ? ' · ' + (b.gender === 'F' ? '여' : '남') : '') : '';
       // 2026-12-07: 이용 기간이 끝났거나 환불한 사주(expired)는 열기 버튼 없이 표시만(저장 삭제는 구매 내역에서). 신년운세만 산 사주는 신년운세로 연다
       var ws = x.worlds || [], tj = ws.filter(function (w) { return /^tj\d{4}$/.test(w); }), v2 = ws.some(function (w) { return !/^tj\d{4}$/.test(w) && w !== 'cp10' && w !== 'cpm'; }), cp = ws.indexOf('cpm') >= 0;
@@ -275,16 +278,16 @@
     }).join('') + '</div><p class="me-note">구매한 사주는 계정에 자동으로 저장돼요. 저장을 지우려면 <a href="/report/my/">구매 내역</a>에서 ‘저장 삭제’를 눌러 주세요.</p></section>';
     // 최근 결제 3건
     var pend = orders.filter(function (o) { return o.status === 'pending'; }).length;
-    h += '<section class="me-card"><h2>최근 결제</h2>' + (orders.length
+    h += '<section class="me-card" data-han="錢"><h2>최근 결제</h2>' + (orders.length
       ? '<div class="me-list">' + orders.slice(0, 3).map(function (o) { return '<div class="me-row"><div><b>' + esc(o.product_name || '') + '</b><small>' + esc(day(o.paid_at || o.created_at)) + ' · ' + esc(ST[o.status] || o.status) + '</small></div><span class="me-amt">' + won(o.amount) + '</span></div>'; }).join('') + '</div>' +
         (pend ? '<p class="me-note">‘결제 확인 중’ 주문은 결제가 끝나지 않은 것입니다. 실제로 결제했다면 잠시 후 결제 완료로 바뀌고, 그렇지 않으면 자동으로 정리됩니다.</p>' : '')
       : '<p class="me-muted">결제 기록이 없습니다.</p>') +
       '<div class="me-acts"><a class="btn ghost sm" href="/report/my/" data-track="mypage_click" data-p="orders">전체 구매 내역 · 영수증 · 환불 →</a></div></section>';
-    h += '<section class="me-card" id="meNotify" aria-live="polite" hidden></section>';   // 카카오톡 거래 알림(2026-11-27) — 서버 설정이 켜져야 보인다
-    h += '<section class="me-card" id="meConsent" aria-live="polite"><h2>혜택·소식 받기 설정</h2><p class="me-muted">불러오는 중입니다…</p></section><div id="meProfile"></div>';
+    h += '<section class="me-card" id="meNotify" data-han="信" aria-live="polite" hidden></section>';   // 카카오톡 거래 알림(2026-11-27) — 서버 설정이 켜져야 보인다
+    h += '<section class="me-card" id="meConsent" data-han="告" aria-live="polite"><h2>혜택·소식 받기 설정</h2><p class="me-muted">불러오는 중입니다…</p></section><div id="meProfile"></div>';
     h += inquiryHtml(email, orders);
     h += deviceHtml(true);
-    h += '<section class="me-card"><h2>계정</h2><div class="me-acts"><a class="btn ghost sm" href="/report/my/" data-track="mypage_click" data-p="logins">로그인 방법 연결</a><button type="button" class="btn ghost sm" data-me="logout">로그아웃</button></div>' +
+    h += '<section class="me-card" data-han="籍"><h2>계정</h2><div class="me-acts"><a class="btn ghost sm" href="/report/my/" data-track="mypage_click" data-p="logins">로그인 방법 연결</a><button type="button" class="btn ghost sm" data-me="logout">로그아웃</button></div>' +
       withdrawHtml(orders) + '</section>';
     return h;
   }
@@ -293,7 +296,7 @@
   function inquiryHtml(email, orders) {
     var opts = Object.keys(CAT).map(function (k) { return '<option value="' + k + '">' + CAT[k] + '</option>'; }).join('');
     var ord = orders.filter(function (o) { return o.status !== 'pending'; }).slice(0, 10);
-    return '<section class="me-card" id="meInq"><h2>1:1 문의</h2>' +
+    return '<section class="me-card" id="meInq" data-han="問"><h2>1:1 문의</h2>' +
       '<p class="me-muted">결제·환불·풀이 내용 등 궁금한 점을 남겨 주세요. 답변은 메일과 문의 내역으로 보내 드립니다(받는 주소 <b>' + esc(email || '로그인한 계정 이메일') + '</b> · 영업일 기준 1~2일).</p>' +
       '<div class="me-acts"><button type="button" class="btn sm" data-me="inq-open" aria-expanded="false" aria-controls="meInqForm">문의하기</button></div>' +
       '<form class="me-form" id="meInqForm" hidden novalidate>' +
@@ -410,8 +413,8 @@
    *  · 로그인하면 같은 화면(#/today 등)으로 돌아온다(A.login 의 돌아올 주소). 로그인 기능 자체가 꺼진 운영 상태면 막지 않는다. */
   var GATED = { today: '일진 캘린더', tarot: '타로 카드', 'tarot/play': '타로 카드' };
   function gateHtml(d, title) {
-    return '<div class="me me-gate">' + head('') .replace('<h1>마이페이지</h1>', '<h1>' + esc(title) + '</h1>').replace('MY PAGE', 'MEMBERS ONLY') +
-      '<section class="me-card"><h2>로그인하고 무료로 보기</h2><p class="me-muted">' + esc(title) + '는 무료예요. 회원만 볼 수 있어서 간단히 로그인해 주세요. 로그인하면 지금 보던 화면으로 바로 돌아와요.</p>' +
+    return '<div class="me me-gate">' + head('') .replace('<h1>마이페이지</h1>', '<h1>' + esc(title) + '</h1>').replace('>命簿<', '>會員<') +
+      '<section class="me-card" data-han="門"><h2>로그인하고 무료로 보기</h2><p class="me-muted">' + esc(title) + '는 무료예요. 회원만 볼 수 있어서 간단히 로그인해 주세요. 로그인하면 지금 보던 화면으로 바로 돌아와요.</p>' +
       loginButtons(d) + '<p class="me-note">로그인만 하면 결제 없이 계속 무료로 볼 수 있어요.</p></section>' +
       '</div>';   // 아래 '운명의 타임라인으로' 버튼은 허브가 이 화면에 자동으로 붙인다
   }
@@ -473,7 +476,7 @@
   }
   function profileHtml(p) {
     var x = p.profile || {};
-    return '<section class="me-card" id="meProfileCard"><h2>인연의 광장 프로필</h2>' +
+    return '<section class="me-card" id="meProfileCard" data-han="緣"><h2>인연의 광장 프로필</h2>' +
       (p.requiredOk ? '' : '<p class="me-muted">인연의 광장에 처음 들어가실 때 이용 동의를 받은 뒤 프로필을 만들 수 있습니다.</p>') +
       '<form class="me-form" id="meProfileForm"' + (p.requiredOk ? '' : ' hidden') + '>' +
       '<label><span>닉네임 <small>2~12자 · 한글·영문·숫자·밑줄</small></span><input name="nickname" maxlength="12" autocomplete="nickname" value="' + esc(x.nickname) + '" required></label>' +
