@@ -366,6 +366,16 @@ html.hub-on .top { background: rgba(8, 10, 17, .82); -webkit-backdrop-filter: bl
 .preview .blk.sel { outline: 1px dashed var(--gold); outline-offset: -2px; }
 .blk.is-hidden { opacity: .3 !important; }
 
+/* 2026-12-11 첫 진입 로딩 화면: 허브 첫 화면(안내자 선택·타임라인)이 다 그려질 때까지 이 한 장만 보인다(story.js showPage 가 걷어 냄). 0.35초 안에 끝나면 아무것도 안 보임 */
+#bootLd { position: fixed; inset: 0; z-index: 2000; display: grid; place-content: center; justify-items: center; gap: 20px; background: var(--bg); visibility: visible; opacity: 1; transition: opacity .45s ease; pointer-events: none; }
+#bootLd.out { opacity: 0; }
+#bootLd > * { opacity: 0; animation: ldIn .6s ease .35s forwards; }
+#bootLd img { display: block; width: 56px; height: 56px; filter: drop-shadow(0 0 18px rgba(205, 178, 122, .25)); }
+#bootLd i { display: block; width: 120px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent) 0 0 / 50% 100% no-repeat, rgba(205, 178, 122, .15); animation: ldIn .6s ease .35s forwards, ldBar 1.5s ease-in-out infinite; }
+@keyframes ldIn { to { opacity: 1; } }
+@keyframes ldBar { from { background-position: -100% 0, 0 0; } to { background-position: 200% 0, 0 0; } }
+#intro { visibility: visible; z-index: 2100; } /* 관리자 입장 영상(켜 둔 경우)은 로딩 화면 위에서 재생 */
+@media (prefers-reduced-motion: reduce) { #bootLd > * { opacity: 1; } }
 footer { padding: 70px 0 60px; color: var(--ink-3); font-size: .76rem; text-align: center; }
 
 @keyframes drop { 0% { transform: scaleY(0); transform-origin: top; } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
@@ -382,7 +392,8 @@ footer { padding: 70px 0 60px; color: var(--ink-3); font-size: .76rem; text-alig
 <link rel="stylesheet" href="/report/occult-theme.css">
 </head>
 <body>
-<noscript><style>html:not(.ready) body { visibility: visible; }</style></noscript>
+<noscript><style>html:not(.ready) body { visibility: visible; } #bootLd { display: none; }</style></noscript>
+<div id="bootLd" aria-hidden="true"><img src="/report/brand/logo-320.webp?v=20261120-sq" alt="" width="56" height="56" fetchpriority="high"><i></i></div>
 <canvas id="amb" aria-hidden="true"></canvas>
 <div id="prog" aria-hidden="true"></div>
 <header class="top">
@@ -409,7 +420,7 @@ footer { padding: 70px 0 60px; color: var(--ink-3); font-size: .76rem; text-alig
 <script src="story/fonts.js"></script>
 <script src="story/content.js"></script>
 <script src="/report/hanja-read.js?v=20261205-hj"></script>
-<script src="story/story.js?v=20261211-awv"></script>
+<script src="story/story.js?v=20261211-entry"></script>
 <script src="story/ambient.js"></script>
 <script src="story/intro.js"></script>
 <script src="story/product-guide.js"></script>
