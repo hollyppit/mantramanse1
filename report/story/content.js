@@ -94,8 +94,8 @@
       titleFont: 'serif', titleWeight: '400', titleSize: 17, titleSpacing: 4, titleColor: '#E9E4D8', titleAnim: '', coverBottom: 25, coverBottomM: 30, subAnim: '', textAnimSpeed: 6, subColor: '#7C786C', subFont: 'sans', subSize: 14, buttonFont: 'sans', buttonSize: 15 },
     autoSpeed: 1,                                  // 자동 스크롤 속도 (1=기본, 2=두 배 빠르게, 0.5=절반 속도)
     brandName: '만트라 포춘',                       // 위쪽 가운데 이름
-    pageTitle: '만트라 포춘 · 사주 풀이와 운세, 나의 운명 이야기',  // 브라우저 탭 제목
-    pageDesc: '만트라 포춘에서 생년월일로 내 사주를 풀어 보세요. 타고난 기질과 재물·인연·직업운, 인생의 흐름과 2027년 신년운세를 쉬운 말과 무빙툰으로 보여 드려요.',
+    pageTitle: '만트라 포춘 · 알기 쉬운 만세력과 사주 풀이',  // 브라우저 탭 제목
+    pageDesc: '알기 쉬운 만세력, 만트라 포춘. 생년월일만 넣으면 내 사주 원국표와 타고난 기질, 재물·인연·직업운, 인생의 흐름과 2027년 신년운세를 쉬운 말로 풀어 드려요.',
     skipLink: { text: '바로 사주 분석하기', target: 'sajuInput' },
     // 무료 콘텐츠 허브(/report/hub/): "둘러보기"는 긴 스토리 대신 허브(타로·오늘의 운세·일주 소개·인생 흐름)로, 위쪽 "바로 사주 분석하기"는 허브의 사주 입력으로 보냅니다.
     // enabled:false 로 끄면 예전처럼 이 페이지의 스토리가 자동으로 내려갑니다. (주소 뒤에 ?story=1 을 붙여도 임시로 예전 방식이 됩니다)
