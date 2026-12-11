@@ -8,6 +8,7 @@ import { json } from '../../_lib.js';
 import { memberCheck, sbRest, supabaseReady, worldAccess, viewedByOrder, cancelOrder, refundCheck, portoneCall, portoneReady, PORTONE_PREFIX, accessUntil, accessSince, isPassOrder, passRefund, passList, revokeOrder, unrevokeOrder } from '../../_commerce.js';
 import { safeHttps } from '../../_mail.js';
 import { kvOf } from '../../_store.js';
+import { memberCoupons } from '../../_review-coupon.js';
 import { passUsages, passUsageForRefund, passOwnUsed } from '../../_love-compat.js';
 
 const SHOWN = ['paid', 'canceled', 'partial_canceled'];
@@ -109,5 +110,7 @@ export async function onRequestPost({ request, env }) {
     sajus = (saved || []).filter(s => s && typeof s.saju_key === 'string').map(s => ({ ref: s.saju_key.slice(3, 11), label: s.label || null, birth: s.birth || null, worlds: worldsBy[s.saju_key] ? [...worldsBy[s.saju_key]].sort() : [], expired: !worldsBy[s.saju_key] }));
   } catch { sajus = []; }
   let names = {}; try { const a = await worldAccess(env); for (const [id, w] of Object.entries(a)) if (w.name) names[id] = w.name; } catch { names = {}; }
-  return json({ member: { email: member.email, provider: member.provider }, orders, sajus, worldNames: names }, 200);
+  // 내 쿠폰(2026-12-11): 이 회원 전용 쿠폰(후기 보상 등). 표·칸이 없으면 빈 목록
+  let coupons = []; try { coupons = await memberCoupons(env, member.id); } catch { coupons = []; }
+  return json({ member: { email: member.email, provider: member.provider }, orders, sajus, worldNames: names, coupons }, 200);
 }

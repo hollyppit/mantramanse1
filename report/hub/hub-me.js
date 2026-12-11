@@ -276,6 +276,18 @@
       if (act && act.indexOf('</button><button') > 0) act = '<div class="me-acts">' + act + '</div>';
       return '<div class="me-row"><div><b>' + esc(x.label || '이름 없는 사주') + '</b><small>' + esc(t) + '</small></div>' + act + '</div>';
     }).join('') + '</div><p class="me-note">구매한 사주는 계정에 자동으로 저장돼요. 저장을 지우려면 <a href="/report/my/">구매 내역</a>에서 ‘저장 삭제’를 눌러 주세요.</p></section>';
+    // 내 쿠폰(2026-12-11): 후기 보상 등 이 회원 전용 쿠폰. 아직 쓸 수 있는 후기 쿠폰은 이 기기에 남겨 구매 창 쿠폰 칸에 자동으로 채운다
+    var cps = (mine && mine.coupons) || [];
+    if (cps.length) {
+      var live1 = cps.filter(function (c) { return c.review && !c.used && !c.expired && c.active !== false; })[0];
+      try { if (live1) localStorage.setItem('mt_review_coupon', JSON.stringify({ code: live1.code, product_id: live1.products && live1.products.length === 1 ? live1.products[0].id : null, ends_at: live1.ends_at || null })); } catch (e) { }
+      h += '<section class="me-card" data-han="券"><h2>내 쿠폰</h2><div class="me-list">' + cps.map(function (c) {
+        var what = c.kind === 'free' ? '무료' : c.kind === 'percent' ? c.value + '% 할인' : won(c.value) + ' 할인';
+        var on = (c.products || []).map(function (p) { return p.name; }).join(' · ');
+        var st = c.used ? '사용함' : c.expired ? '기간 끝남' : c.active === false ? '사용 중지' : (c.ends_at ? day(c.ends_at) + '까지' : '사용 가능');
+        return '<div class="me-row"' + (c.used || c.expired ? ' style="opacity:.55"' : '') + '><div><b style="letter-spacing:.06em">' + esc(c.code) + '</b><small>' + esc(what) + (on ? ' · 「' + esc(on) + '」' : '') + (c.review ? ' · 후기 선물' : '') + '</small></div><span class="me-amt">' + esc(st) + '</span></div>';
+      }).join('') + '</div><p class="me-note">쿠폰은 그 주제를 살 때 구매 창의 쿠폰 칸에 넣으면 돼요(이 기기에서는 자동으로 들어가요). 한 번 쓰면 끝나요.</p></section>';
+    }
     // 최근 결제 3건
     var pend = orders.filter(function (o) { return o.status === 'pending'; }).length;
     h += '<section class="me-card" data-han="錢"><h2>최근 결제</h2>' + (orders.length

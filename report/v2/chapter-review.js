@@ -6,7 +6,24 @@
 (function (root) {
   'use strict';
   var R = root.ReportV2 = root.ReportV2 || {};
-  var LAST = {}, SD = null, KEY = 'mt_review_done';
+  var LAST = {}, SD = null, KEY = 'mt_review_done', CKEY = 'mt_review_coupon', RC = null, rcAsked = false;
+  // 쿠폰 안내 설정(한 번만 묻는다). 받으면 이미 그려진 상자의 안내 줄을 채운다
+  function rcLoad() {
+    if (rcAsked || !root.fetch) return; rcAsked = true;
+    root.fetch('/api/review').then(function (r) { return r.json(); }).then(function (d) { RC = d && d.coupon || null; fillNote(); }).catch(function () { });
+  }
+  function rcText() { return RC && RC.on ? '글을 ' + (RC.minChars || 0) + '자 이상 남기면 무작위로 고른 주제 하나를 ' + RC.percent + '% 할인받는 쿠폰을 드려요' + (RC.ownedOnly ? '(이 주제를 산 회원, 1인 1회)' : '(회원 1인 1회)') + '.' : ''; }
+  function fillNote() { if (!root.document) return; var t = rcText(); root.document.querySelectorAll('.cr-box .cr-cpn').forEach(function (p) { p.textContent = t; p.hidden = !t; }); }
+  var esc0 = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var day = function (t) { var d = new Date(Date.parse(t) + 9 * 3600000); return isNaN(d) ? '' : d.toISOString().slice(0, 10).replace(/-/g, '.'); };
+  function couponHtml(c) {
+    if (!c || !c.code) return '';
+    var gone = c.used ? '이미 사용한 쿠폰이에요.' : c.expired ? '사용 기간이 끝난 쿠폰이에요.' : '';
+    return '<div class="cr-coupon"><p class="cr-ck">' + (gone ? '받은 쿠폰' : '선물: ' + esc0(c.percent) + '% 할인 쿠폰') + '</p>' +
+      '<p class="cr-code"><b>' + esc0(c.code) + '</b> <button type="button" class="cr-copy" data-cr-copy="' + esc0(c.code) + '">복사</button></p>' +
+      '<p class="cr-cs">' + (gone ? esc0(gone) : '「' + esc0(c.product_name || '상세풀이 주제') + '」 살 때 ' + esc0(c.percent) + '% 할인' + (c.ends_at ? ' · ' + esc0(day(c.ends_at)) + '까지' : '') + '. 구매 창 쿠폰 칸에 자동으로 들어가요. 마이페이지에서도 볼 수 있어요.') + '</p></div>';
+  }
+  function keepCoupon(c) { try { if (c && c.code && !c.used && !c.expired) root.localStorage.setItem(CKEY, JSON.stringify({ code: c.code, product_id: c.product_id || null, ends_at: c.ends_at || null })); } catch (e) { } }
   var done = function () { try { return JSON.parse(root.localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } };
   var mark = function (w) { try { var d = done(); d[w] = Date.now(); root.localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { } };
   var STYLE = '#cr-style{}' +
@@ -17,18 +34,22 @@
     '.cr-box textarea{width:100%;box-sizing:border-box;min-height:84px;padding:10px 12px;border-radius:10px;border:1px solid rgba(214,182,120,.3);background:rgba(0,0,0,.2);color:#f1e6cf;font:inherit;font-size:16px;resize:vertical}' +
     '.cr-row{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}.cr-send{min-height:44px;padding:0 20px;border:0;border-radius:10px;background:#dcc08a;color:#1b1710;font-weight:700;font-size:.95rem;cursor:pointer}' +
     '.cr-send:disabled{opacity:.45;cursor:default}.cr-note{font-size:.8rem;color:rgba(241,230,207,.55)}.cr-msg{font-size:.85rem;color:#e88}.cr-thanks{margin:0;color:#f1e6cf}' +
-    '.cr-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}';
+    '.cr-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}' +
+    '.cr-cpn{margin:-4px 0 12px;font-size:.86rem;color:#e8b85c}.cr-coupon{margin-top:12px;padding:14px 16px;border:1px dashed #e8b85c;border-radius:12px;background:rgba(232,184,92,.08)}' +
+    '.cr-ck{margin:0 0 6px;font-size:.85rem;color:#e8b85c;font-weight:700}.cr-code{margin:0 0 6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.cr-code b{font-size:1.2rem;letter-spacing:.08em;color:#f1e6cf}' +
+    '.cr-copy{min-height:36px;padding:0 14px;border:1px solid #e8b85c;border-radius:8px;background:transparent;color:#e8b85c;cursor:pointer}.cr-cs{margin:0;font-size:.84rem;color:rgba(241,230,207,.75)}';
   function style() { if (!root.document || root.document.getElementById('cr-style')) return; var s = root.document.createElement('style'); s.id = 'cr-style'; s.textContent = STYLE; root.document.head.appendChild(s); }
   // viewer.js: 주제별 마지막 장 { 장 id: { world, name } }, 산 주제 확인용 사주(서버로만 보내고 저장 안 함)
   function setLast(map, sd) { LAST = map || {}; if (sd) SD = sd; }
   function html(c, esc) {
     var m = c && LAST[c.id]; if (!m) return '';
-    style();
+    style(); rcLoad();
     var w = esc(m.world), name = esc(m.name || '이 주제');
     if (done()[m.world]) return '<aside class="cr-box" data-cr-world="' + w + '"><p class="cr-thanks">「' + name + '」 후기를 남겨 주셔서 고마워요.</p></aside>';
     var stars = [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" data-cr-star="' + n + '" aria-label="별 ' + n + '개">★</button>'; }).join('');
     return '<aside class="cr-box" data-cr-world="' + w + '" data-cr-name="' + name + '">' +
       '<h3>「' + name + '」를 끝까지 읽으셨어요</h3><p class="cr-sub">어떠셨는지 남겨 주시면 더 나은 풀이를 만드는 데 써요. 쓰지 않아도 괜찮아요.</p>' +
+      '<p class="cr-cpn"' + (rcText() ? '' : ' hidden') + '>' + esc0(rcText()) + '</p>' +
       '<div class="cr-stars" role="group" aria-label="별점">' + stars + '</div>' +
       '<textarea maxlength="1000" placeholder="와닿은 부분이나 아쉬운 점을 적어 주세요 (선택)" aria-label="후기 내용"></textarea>' +
       '<input class="cr-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">' +
@@ -43,9 +64,11 @@
     var sd = SD && SD.pillars ? { pillars: SD.pillars, gender: SD.gender } : null;
     root.fetch('/api/review', { method: 'POST', headers: h, body: JSON.stringify({ world: w, worldName: box.getAttribute('data-cr-name') || '', rating: rating, body: box.querySelector('textarea').value, website: box.querySelector('.cr-hp').value, sd: sd }) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw new Error(d.error || 'x'); return d; }); })
-      .then(function () {
-        mark(w); try { if (root.mtGa) root.mtGa('review_send', { world: w, rating: rating }); } catch (e) { }
-        root.document.querySelectorAll('.cr-box[data-cr-world="' + w + '"]').forEach(function (b) { b.innerHTML = '<p class="cr-thanks">후기를 남겨 주셔서 고마워요. 잘 읽어 볼게요.</p>'; });
+      .then(function (d) {
+        mark(w); try { if (root.mtGa) root.mtGa('review_send', { world: w, rating: rating, coupon: d && d.couponGranted ? 1 : 0 }); } catch (e) { }
+        var c = d && d.coupon; keepCoupon(c);
+        var why = !c && d && RC && RC.on ? ({ guest: '로그인하고 후기를 남기면 할인 쿠폰을 드려요.', short: '글을 ' + (RC.minChars || 0) + '자 이상 남기면 할인 쿠폰을 드려요. 다른 주제 끝에서 다시 남겨 보세요.', 'not-owned': '할인 쿠폰은 이 주제를 산 회원이 남긴 후기에 드려요.' })[d.couponReason] || '' : '';
+        root.document.querySelectorAll('.cr-box[data-cr-world="' + w + '"]').forEach(function (b) { b.innerHTML = '<p class="cr-thanks">후기를 남겨 주셔서 고마워요. 잘 읽어 볼게요.</p>' + couponHtml(c) + (why ? '<p class="cr-cs" style="margin-top:8px">' + esc0(why) + '</p>' : ''); });
       })
       .catch(function (e) {
         btn.disabled = false; btn.textContent = '후기 보내기'; msg.hidden = false;
@@ -56,8 +79,9 @@
     var t = e.target && e.target.closest ? e.target : null; if (!t) return;
     var st = t.closest('[data-cr-star]');
     if (st) { var box = st.closest('.cr-box'), n = +st.getAttribute('data-cr-star'); box.setAttribute('data-cr-rating', n); box.querySelectorAll('[data-cr-star]').forEach(function (b) { b.classList.toggle('on', +b.getAttribute('data-cr-star') <= n); b.setAttribute('aria-pressed', +b.getAttribute('data-cr-star') === n ? 'true' : 'false'); }); box.querySelector('.cr-send').disabled = false; var nt = box.querySelector('.cr-note'); if (nt) nt.textContent = '글은 쓰지 않아도 돼요'; return; }
+    var cb = t.closest('[data-cr-copy]'); if (cb) { var code = cb.getAttribute('data-cr-copy'); try { root.navigator.clipboard.writeText(code).then(function () { cb.textContent = '복사됨'; }, function () { cb.textContent = code; }); } catch (e2) { cb.textContent = code; } return; }
     var sb = t.closest('.cr-send'); if (sb) send(sb.closest('.cr-box'));
   });
-  R.ChapterReview = { html: html, setLast: setLast };
+  R.ChapterReview = { html: html, setLast: setLast, couponHtml: couponHtml, _rc: function (v) { RC = v; rcAsked = true; } };
   if (typeof module !== 'undefined' && module.exports) module.exports = R.ChapterReview;
 })(typeof window !== 'undefined' ? window : globalThis);

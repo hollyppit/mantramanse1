@@ -32,7 +32,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     if (await badCount(env, member.id) >= BAD_LIMIT) return couponErr('too-many', 429);
     let c; try { c = await loadCoupon(env, code); } catch { return json({ error: 'commerce-unavailable' }, 503); }
     if (!c) { await noteBad(env, member.id); return couponErr('not-found'); }
-    const r = priceWith(c, product, await loadCouponSettings(env)); if (!r.ok) return couponErr(r.reason);
+    const r = priceWith(c, product, await loadCouponSettings(env), member.id); if (!r.ok) return couponErr(r.reason);
     let res; try { res = await reserveCoupon(env, code, member.id, orderId); } catch { return json({ error: 'commerce-unavailable' }, 503); }
     if (res !== 'ok') return couponErr(res);
     price = r; couponOn = true;

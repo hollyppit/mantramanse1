@@ -3,12 +3,21 @@
 //   회원(x-member-token)이면 user_id 와 '산 주제였는지(owned)'를 서버가 확인해 남긴다. 비회원도 남길 수 있다.
 //   한도: 회원 하루 10건, 비회원 접속 주소 하루 3건 · 비회원 전체 하루 200건(KV). 표: supabase/migrations/20261209_reading_reviews.sql
 //   관리자 화면(결제·상품 → 후기, report/admin/v2-reviews.js)이 functions/api/commerce/review-admin.js 로 읽는다.
+// 후기 쿠폰(2026-12-11): 저장에 성공하면 조건(회원·글 길이·산 주제·회원당 1회)을 보고 그 회원 전용 할인 쿠폰을 만든다(functions/_review-coupon.js)
+//   응답에 coupon: { code, percent, ends_at } 또는 couponReason(off·guest·short·not-owned·already·error). 쿠폰이 실패해도 후기 저장은 성공으로 답한다
+// GET /api/review → { coupon: { on, percent, minChars, ownedOnly } } 후기 상자 안내 문구용(공개 설정만)
 import { json } from '../_lib.js';
 import { memberOf, supabaseReady, sbRest, sajuKey, ownedWorlds } from '../_commerce.js';
+import { grantReviewCoupon, loadRcSettings } from '../_review-coupon.js';
 
 const MEMBER_DAY = 10, GUEST_DAY = 3, GUEST_TOTAL = 200;
 const clean = (s, max) => String(s == null ? '' : s).replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, max);
 const sha = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].slice(0, 16).map(x => x.toString(16).padStart(2, '0')).join('');
+
+export async function onRequestGet({ env }) {
+  const s = await loadRcSettings(env);
+  return json({ coupon: { on: s.on && supabaseReady(env), percent: s.percent, minChars: s.minChars, ownedOnly: s.ownedOnly } });
+}
 
 export async function onRequestPost({ request, env }) {
   if (!supabaseReady(env)) return json({ error: 'not-configured' }, 503);
@@ -22,12 +31,12 @@ export async function onRequestPost({ request, env }) {
 
   const member = request.headers.get('x-member-token') ? await memberOf(request, env) : null;
   const kv = env.GLOSSARY_KV, day = new Date().toISOString().slice(0, 10);
-  let owned = false;
+  let owned = false, ownedList = [];
   if (member) {
     const since = new Date(Date.now() - 86400000).toISOString();
     let recent = 0; try { recent = ((await sbRest(env, `reading_reviews?select=id&user_id=eq.${encodeURIComponent(member.id)}&created_at=gt.${encodeURIComponent(since)}&limit=${MEMBER_DAY + 1}`)) || []).length; } catch { }
     if (recent >= MEMBER_DAY) return json({ error: 'too-many' }, 429);
-    try { const key = await sajuKey(b.sd); if (key) owned = (await ownedWorlds(env, member.id, key)).includes(world); } catch { owned = false; }
+    try { const key = await sajuKey(b.sd); if (key) { ownedList = await ownedWorlds(env, member.id, key); owned = ownedList.includes(world); } } catch { owned = false; }
   } else {
     if (!kv) return json({ error: 'login-required' }, 401);   // 횟수를 셀 곳이 없으면 비회원은 받지 않는다
     const ipKey = 'review:guest:' + day + ':' + await sha('rv:' + (request.headers.get('cf-connecting-ip') || 'unknown')), allKey = 'review:guest:' + day + ':all';
@@ -36,8 +45,13 @@ export async function onRequestPost({ request, env }) {
     await kv.put(ipKey, String(mine + 1), { expirationTtl: 86400 });
     await kv.put(allKey, String(all + 1), { expirationTtl: 86400 });
   }
+  let id = null;
   try {
     const r = await sbRest(env, 'reading_reviews', { method: 'POST', headers: { prefer: 'return=representation' }, body: JSON.stringify([{ user_id: member ? member.id : null, world, world_name: worldName, rating, body, owned }]) });
-    return json({ ok: true, id: r && r[0] && r[0].id || null });
+    id = r && r[0] && r[0].id || null;
   } catch (e) { console.log('[review] store failed', String(e && e.message || e).slice(0, 120)); return json({ error: 'not-saved' }, 503); }
+  let cp;
+  try { cp = await grantReviewCoupon(env, { member, reviewId: id, world, body, owned, ownedList }); }
+  catch (e) { console.log('[review] coupon failed', String(e && e.message || e).slice(0, 120)); cp = { granted: false, reason: 'error' }; }
+  return json({ ok: true, id, ...(cp.coupon ? { coupon: cp.coupon } : {}), couponGranted: !!cp.granted, ...(cp.granted ? {} : { couponReason: cp.reason }) });
 }

@@ -294,6 +294,10 @@
   //   쿠폰(2026-12-08): 상품 가격이 서버 설정의 최소 가격(P.info.coupon.minPrice) 이상이면 '쿠폰 코드' 칸을 보인다. [적용] 은 서버 미리보기(/api/commerce/coupon),
   //   쿠폰 칸은 상품·금액 줄 바로 아래(결제 방법 위): 작은 휴대폰에서 결제 방법 아래에 두면 고정 결제 버튼에 가려 안 보였다(2026-12-08).
   //   실제 금액은 주문 만들 때 서버가 다시 정한다. 무료 쿠폰이면 결제 방법·구매자 정보 없이 '무료로 열기' → 반환 { coupon, free: true }
+  // 후기 쿠폰(2026-12-11): localStorage mt_review_coupon = { code, product_id, ends_at } (report/v2/chapter-review.js·report/hub/hub-me.js 가 남긴다)
+  function reviewCouponFor(pid) {
+    try { var c = JSON.parse(ls('mt_review_coupon') || 'null'); if (!c || !c.code || c.used) return null; if (c.ends_at && Date.parse(c.ends_at) <= Date.now()) return null; return !c.product_id || c.product_id === pid ? String(c.code) : null; } catch (e) { return null; }
+  }
   function askPay(chs, prod) {
     var last = ls(CH_KEY), pick0 = chs.filter(function (c) { return c.id === last; })[0] || chs[0];
     var cpOn = !!(prod && P.info && P.info.coupon && prod.price >= (P.info.coupon.minPrice || 0));
@@ -336,6 +340,8 @@
         cpIn.addEventListener('input', function () { if (cp) { cp = null; cpMsg.textContent = ''; cpView(); } });
         cpIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); applyCoupon(); } });
         el.querySelector('[data-pw-capply]').addEventListener('click', function () { applyCoupon(); });
+        // 후기 쿠폰(2026-12-11): 후기 상자·마이페이지가 이 기기에 남긴 '내 쿠폰'이 이 상품용이면 칸에 채우고 바로 적용한다
+        var rc = reviewCouponFor(prod && prod.id); if (rc && !cpIn.value) { cpIn.value = rc; applyCoupon(); }
       }
       var cur = function () { var r = f.querySelector('input[name=ch]:checked'); return r ? chs.filter(function (c) { return c.id === r.value; })[0] || pick0 : pick0; };
       var sync = function () {

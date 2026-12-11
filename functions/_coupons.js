@@ -25,9 +25,11 @@ export async function loadCouponSettings(env) {
 
 // 쿠폰 한 장 + 상품 → 결제 금액. 기간·한도는 여기서 보지 않는다(예약 함수가 잠근 채 본다). 화면 미리보기는 checkCoupon 이 함께 본다
 // 반환: { ok, amount, discount, list } | { ok:false, reason }
-export function priceWith(coupon, product, settings = COUPON_DEFAULTS) {
+// userId 를 주면 '그 회원 전용' 쿠폰(owner_id, 후기 보상 2026-12-11)인지도 본다
+export function priceWith(coupon, product, settings = COUPON_DEFAULTS, userId) {
   if (!coupon) return { ok: false, reason: 'not-found' };
   if (!coupon.active) return { ok: false, reason: 'inactive' };
+  if (coupon.owner_id && userId !== undefined && coupon.owner_id !== userId) return { ok: false, reason: 'not-yours' };
   const list = +product.price;
   if (Array.isArray(coupon.products) && coupon.products.length && !coupon.products.includes(product.id)) return { ok: false, reason: 'not-for-product' };
   if (list < settings.minPrice) return { ok: false, reason: 'too-cheap' };
@@ -48,7 +50,7 @@ export async function loadCoupon(env, code) {
 // 구매 창 미리보기: 기간·한도·내 사용 횟수까지 본다(예약은 하지 않음)
 export async function checkCoupon(env, code, product, userId, now = Date.now()) {
   const c = await loadCoupon(env, code);
-  const r = priceWith(c, product, await loadCouponSettings(env));
+  const r = priceWith(c, product, await loadCouponSettings(env), userId);
   if (!r.ok) return r;
   if (c.starts_at && now < Date.parse(c.starts_at)) return { ok: false, reason: 'not-started' };
   if (c.ends_at && now >= Date.parse(c.ends_at)) return { ok: false, reason: 'expired' };
@@ -94,6 +96,7 @@ export const COUPON_MSG = {
   'sold-out': '준비된 수량이 모두 사용된 쿠폰이에요.',
   'not-for-product': '이 상품에는 쓸 수 없는 쿠폰이에요.',
   'too-cheap': '이 상품에는 쿠폰을 쓸 수 없어요.',
+  'not-yours': '다른 회원에게 드린 쿠폰이라 쓸 수 없어요.',
   'below-min-pay': '이 상품에는 쓸 수 없는 쿠폰이에요.',
   'too-many': '쿠폰 코드를 여러 번 잘못 넣었어요. 1시간 뒤 다시 시도해 주세요.',
 };
