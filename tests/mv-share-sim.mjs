@@ -104,6 +104,9 @@ sent = []; d = await spost('done', { code: sc, k: sk, parts: [{ n: 1, etag: 'e1'
 assert.strictEqual(d.status, 200, JSON.stringify(d.body)); assert.match(sent[0].url, /solapi/);
 let st = (await get('code=' + sc)).body; assert.strictEqual(st.state, 'sent'); assert.strictEqual(st.p, 100); assert.ok(st.until);
 assert.ok(!store.has(`share-mv-job/${sc}.json`), '곡 정보 파일은 지움');
+// 늦게 도착한 진행 알림이 읽기-쓰기 사이에 끼어 'run' 을 다시 써도 sent 유지(2026-12-11 만세력 PDF 운영 사고와 같은 경우)
+{ const raw = JSON.parse(kv.get('mvjob:' + sc)); kv.set('mvjob:' + sc, JSON.stringify({ ...raw, state: 'run', p: 88 })); }
+st = (await get('code=' + sc)).body; assert.strictEqual(st.state, 'sent', '늦은 진행 알림이 덮어도 sent'); assert.strictEqual(st.p, 100);
 assert.deepStrictEqual((await spost('job', { code: sc, k: sk })).body, { ok: true, sent: true }, '다시 맡겨도 다시 만들지 않음');
 // 실패: Worker 만 알릴 수 있고, 관리자 메일·조각 버림·상태 failed
 s = await post('start', { ...tok2, to: { mail: 'me@example.com' }, server: true, job }, senv);

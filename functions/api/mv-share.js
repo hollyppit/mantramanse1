@@ -35,18 +35,29 @@ export const mvServerReady = env => !!(env.MV_RENDER_URL && env.MV_RENDER_SECRET
 function same(a, b) { a = new TextEncoder().encode(String(a || '')); b = new TextEncoder().encode(String(b || '')); let d = a.length ^ b.length; for (let i = 0; i < b.length; i++) d |= (a[i] ?? 0) ^ b[i]; return d === 0 && b.length > 0; }
 const fromWorker = (request, env) => !!env.MV_RENDER_SECRET && same(request.headers.get('x-mv-secret'), env.MV_RENDER_SECRET);
 const ENDED = st => st === 'sent' || st === 'cancelled' || st === 'failed';
+// 끝난 상태(sent·failed·cancelled)는 'mvjob:<코드>:end' 에 따로 쓴다(2026-12-11 만세력 PDF 운영 사고와 같은 경우 막기:
+//   늦게 도착한 진행 알림이 읽고-쓰기 사이에 끼어 'sent' 를 'run' 으로 덮으면 화면이 멈춘다). 진행 알림은 이 열쇠를 건드리지 않는다.
+const END = c => 'mvjob:' + c + ':end';
 async function setJob(env, code, patch, force) {
+  const end = await env.GLOSSARY_KV.get(END(code), 'json');
+  if (end && !force) return end;
   const cur = (await env.GLOSSARY_KV.get(JOB(code), 'json')) || {};
   if (ENDED(cur.state) && !force) return cur;
   const next = Object.assign(cur, patch, { at: Date.now() });
+  if (ENDED(next.state)) await env.GLOSSARY_KV.put(END(code), JSON.stringify({ state: next.state, until: next.until || '', at: next.at }), { expirationTtl: SHARE_DAYS * 86400 });
   await env.GLOSSARY_KV.put(JOB(code), JSON.stringify(next), { expirationTtl: SHARE_DAYS * 86400 });
   return next;
+}
+// 지금 상태: 끝난 표시가 있으면 그것이 우선
+async function readJob(env, code) {
+  const [cur, end] = await Promise.all([env.GLOSSARY_KV.get(JOB(code), 'json'), env.GLOSSARY_KV.get(END(code), 'json')]);
+  return cur ? Object.assign(cur, end ? { state: end.state, until: end.until || cur.until, p: end.state === 'sent' ? 100 : cur.p } : {}) : null;
 }
 
 export async function onRequestGet({ request, env }) {
   const q = new URL(request.url).searchParams, code = q.get('code') || '';
   if (CODE_RE.test(code) && ready(env)) {
-    const j = await env.GLOSSARY_KV.get(JOB(code), 'json');
+    const j = await readJob(env, code);
     if (!j) return json({ error: 'not found' }, 404);
     return json({ ok: true, state: j.state, p: j.p || 0, until: j.until || '', retry: j.retry || 0 });
   }
@@ -129,7 +140,7 @@ async function jobGet(env, b) {
   const code = String(b && b.code || '');
   if (!CODE_RE.test(code)) return json({ error: '요청 형식이 올바르지 않습니다' }, 400);
   const s = await env.GLOSSARY_KV.get(SES(code), 'json');
-  if (!s) { const j = await env.GLOSSARY_KV.get(JOB(code), 'json'); return j && (j.state === 'sent' || j.state === 'cancelled') ? json({ ok: true, sent: true }) : json({ error: '작업이 없습니다' }, 404); }
+  if (!s) { const j = await readJob(env, code); return j && (j.state === 'sent' || j.state === 'cancelled') ? json({ ok: true, sent: true }) : json({ error: '작업이 없습니다' }, 404); }
   if (!s.k || !same(b.k, s.k)) return json({ error: 'forbidden' }, 403);
   const o = await env.CLIPS_R2.get(JOBFILE(code));
   if (!o) return json({ error: '곡 정보가 없습니다' }, 404);
@@ -150,7 +161,7 @@ async function failJob(request, env, b) {
   const s = await env.GLOSSARY_KV.get(SES(code), 'json');
   if (s) { try { await env.CLIPS_R2.resumeMultipartUpload(KEY(code), s.uploadId).abort(); } catch { } await env.GLOSSARY_KV.delete(SES(code)); }
   try { await env.CLIPS_R2.delete(JOBFILE(code)); } catch { }
-  const before = await env.GLOSSARY_KV.get(JOB(code), 'json');
+  const before = await readJob(env, code);
   if (before && ENDED(before.state)) return json({ ok: true, state: before.state });
   await setJob(env, code, { state: 'failed' });
   try { await mailAdminNote(env, '⚠ 뮤직비디오 서버 제작 실패', [['작업 코드', code.slice(0, 8) + '…'], ['곡', (s && s.title) || '-'], ['받는 곳', s ? (s.mail ? '메일' : '카카오톡') : '-'], ['오류', String(b.err || '').slice(0, 300)]]); } catch { }
