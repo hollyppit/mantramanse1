@@ -16,25 +16,35 @@ import { rateAdd } from '../_rate.js';
 import { normPhone, randomHex, SHARE_DAYS } from '../_solapi.js';
 import { mailReady, mailAdminNote } from '../_mail.js';
 
-const JOB = c => 'pdfjob:' + c, FILE = c => `share-pdf-job/${c}.json`, CODE_RE = /^[0-9a-f]{32}$/, JOB_MAX = 512 * 1024, DAY_MAX = 300;
+const JOB = c => 'pdfjob:' + c, END = c => 'pdfjob:' + c + ':end', FILE = c => `share-pdf-job/${c}.json`, CODE_RE = /^[0-9a-f]{32}$/, JOB_MAX = 512 * 1024, DAY_MAX = 300;
 const MAIL_RE = /^[^\s@<>"']{1,64}@[^\s@<>"']{1,190}\.[a-z]{2,}$/i;
 const ready = env => !!(env.CLIPS_R2 && env.GLOSSARY_KV && env.MV_RENDER_URL && env.MV_RENDER_SECRET);
 const allowed = async (request, env) => isAdmin(request, env) || await gatePassed(request, env);
 function same(a, b) { a = new TextEncoder().encode(String(a || '')); b = new TextEncoder().encode(String(b || '')); let d = a.length ^ b.length; for (let i = 0; i < b.length; i++) d |= (a[i] ?? 0) ^ b[i]; return d === 0 && b.length > 0; }
 const fromWorker = (request, env) => !!env.MV_RENDER_SECRET && same(request.headers.get('x-mv-secret'), env.MV_RENDER_SECRET);
 const ENDED = st => st === 'sent' || st === 'cancelled' || st === 'failed';
+// 끝난 상태(sent·failed·cancelled)는 따로 'pdfjob:<코드>:end' 에 쓴다(2026-12-11 운영: 늦게 도착한 진행 알림이 읽고-쓰기 사이에 'sent' 를 'run 90%' 로 덮어 화면이 멈춤).
+//   진행 알림은 이 열쇠를 건드리지 않으므로 한 번 끝나면 되돌아가지 않는다.
+const getEnd = (env, code) => env.GLOSSARY_KV.get(END(code), 'json');
 async function setJob(env, code, patch, force) {
+  const end = await getEnd(env, code);
+  if (end && !force) return end;
   const cur = (await env.GLOSSARY_KV.get(JOB(code), 'json')) || {};
   if (!cur.k && !patch.k) return null;
-  if (ENDED(cur.state) && !force) return cur;
   const next = Object.assign(cur, patch, { at: Date.now() });
+  if (ENDED(next.state)) await env.GLOSSARY_KV.put(END(code), JSON.stringify({ state: next.state, until: next.until || '', at: next.at }), { expirationTtl: SHARE_DAYS * 86400 });
   await env.GLOSSARY_KV.put(JOB(code), JSON.stringify(next), { expirationTtl: SHARE_DAYS * 86400 });
   return next;
+}
+// 지금 상태: 끝난 표시가 있으면 그것이 우선
+async function readJob(env, code) {
+  const [cur, end] = await Promise.all([env.GLOSSARY_KV.get(JOB(code), 'json'), getEnd(env, code)]);
+  return cur ? Object.assign(cur, end ? { state: end.state, until: end.until || cur.until, p: end.state === 'sent' ? 100 : cur.p } : {}) : null;
 }
 // /api/kakao-pdf 가 마지막 조각을 보낸 뒤 부른다
 export async function markPdfJobSent(env, code, k, until) {
   if (!CODE_RE.test(code) || !env.GLOSSARY_KV) return;
-  const cur = await env.GLOSSARY_KV.get(JOB(code), 'json');
+  const cur = await readJob(env, code);
   if (!cur || !same(k, cur.k)) return;
   await setJob(env, code, { state: 'sent', p: 100, until });
   try { await env.CLIPS_R2.delete(FILE(code)); } catch { }
@@ -43,7 +53,7 @@ export async function markPdfJobSent(env, code, k, until) {
 export async function onRequestGet({ request, env }) {
   const q = new URL(request.url).searchParams, code = q.get('code') || '';
   if (CODE_RE.test(code) && env.GLOSSARY_KV) {
-    const j = await env.GLOSSARY_KV.get(JOB(code), 'json');
+    const j = await readJob(env, code);
     if (!j) return json({ error: 'not found' }, 404);
     return json({ ok: true, state: j.state, p: j.p || 0, until: j.until || '', retry: j.retry || 0 });
   }
@@ -60,7 +70,7 @@ export async function onRequestPost({ request, env }) {
   const code = String(b && b.code || '');
   if (op === 'start') return start(request, env, b);
   if (!CODE_RE.test(code)) return json({ error: '요청 형식이 올바르지 않습니다' }, 400);
-  const cur = await env.GLOSSARY_KV.get(JOB(code), 'json');
+  const cur = await readJob(env, code);
   if (!cur) return json({ error: '작업이 없습니다' }, 404);
   if (op === 'job') {
     if (ENDED(cur.state)) return json({ ok: true, sent: true });

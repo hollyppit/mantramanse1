@@ -75,6 +75,10 @@ assert(!out.some(o => o.url.includes('solapi')), '메일로 보낼 때 알림톡
 assert(store.has(`share-pdf/${m1.body.code}.pdf`), 'PDF 는 보관함에');
 const done = await state(); assert.strictEqual(done.state, 'sent'); assert.strictEqual(done.p, 100); assert(done.until);
 assert(!store.has(`share-pdf-job/${code}.json`), '작업 내용은 지움');
+// 운영 사고(2026-12-11): 늦은 진행 알림이 읽기-쓰기 사이에 끼어 'run 90%' 를 다시 써도 sent 가 유지돼야 한다
+{ const raw = JSON.parse(kv.get('pdfjob:' + code)); kv.set('pdfjob:' + code, JSON.stringify({ ...raw, state: 'run', p: 90 })); }
+assert.strictEqual((await state()).state, 'sent', '늦은 진행 알림이 덮어도 sent'); assert.strictEqual((await state()).p, 100);
+await post('progress', { code, k, p: 95 }); assert.strictEqual((await state()).state, 'sent');
 // 끝난 뒤 다시 받으면 sent(다시 만들지 않음), 실패 표시도 덮지 않음
 assert.deepStrictEqual((await post('job', { code, k })).body, { ok: true, sent: true });
 await post('fail', { code, err: 'x' }, worker); assert.strictEqual((await state()).state, 'sent');
