@@ -173,9 +173,11 @@ export async function teaserCheck(kv, ctx, now) {
 }
 export async function teaserLeft(kv, ctx, now) { const k = await quotaKeys(ctx, now); return Math.max(0, TEASER_MAX - await rd(kv, k.user.replace(':life:u:', ':teaser:u:'))); }
 export async function teaserCommit(kv, t) { await kv.put(t.key, String(t.n + 1), LIFE_TTL); await kv.put(t.k.ip, String(t.ipN + 1), TTL); }
+// 미리보기(2026-12-11, 사용자 "구매 안 한 사람은 점수를 알 수 없게"): 점수·등급·톤도 싣지 않는다(개발자 도구로도 못 보게).
+//   이름·간지·관계 이름만 내려가고, 화면은 흐린 자리표시 + 구매 안내로 그린다(report/v2/love-compat.js teaserHtml).
 export function teaserOf(res) {
   const views = {};
-  RELS.forEach(r => { const v = res && res.views && res.views[r]; if (v) views[r] = { rel: v.rel, relLabel: v.relLabel, names: v.names, score: v.score, grade: v.grade }; });
+  RELS.forEach(r => { const v = res && res.views && res.views[r]; if (v) views[r] = { rel: v.rel, relLabel: v.relLabel, names: v.names }; });
   return { teaser: true, names: res.names, gz: res.gz, hourKnown: res.hourKnown, views };
 }
 export async function quotaCommit(kv, slot) {

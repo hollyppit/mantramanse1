@@ -144,7 +144,8 @@
   }
   // ───────── 궁합 단독 상품(2026-12-08, report/compat/) ─────────
   //   인연운 심화 없이 '궁합'만 산다: 처음 살 때 N회(관리자 설정) + 더 필요하면 10회 이용권. 두 사람·여러 명, 연인·직장·친구·가족.
-  //   아직 못 여는 사람은 상대 한 명으로 점수·등급만 한 번 무료로 본다(서버 a:'teaser', 본문은 내려오지 않음).
+  //   아직 못 여는 사람은 상대 한 명으로 결과 화면을 한 번 미리 본다(서버 a:'teaser'). 2026-12-11부터 점수·등급도 내려오지 않아
+  //   흐린 자리표시(늘 같은 가짜 글자, 진짜 숫자 아님)와 '궁합을 열면 점수가 보여요' 안내만 그린다.
   var won = function (n) { return (+n || 0).toLocaleString('ko-KR') + '원'; };
   function cpmProd() { return S.status && S.status.compat && S.status.compat.product || null; }
   function showCpm() {
@@ -162,16 +163,20 @@
       '<p class="lc-muted">결제 후 7일 이내·한 번도 안 봤으면 전액 환불. <a href="/report/legal/products.html" target="_blank" rel="noopener">상품 안내</a> · <a href="/report/legal/refund.html" target="_blank" rel="noopener">환불정책</a></p></div>';
   }
   function teaserHtml() {
-    var res = S.tres, Rr = res.views[S.rel] || res.views.lover, a = Rr.names.a, b = Rr.names.b, sc = Rr.score, gi = gradeIdx(sc);
+    var res = S.tres, Rr = res.views[S.rel] || res.views.lover, a = Rr.names.a, b = Rr.names.b, p = cpmProd();
     var relSeg = '<div class="lc-seg" role="group" aria-label="관계">' + Object.keys(REL).map(function (k) { return '<button type="button" data-lc-rel="' + k + '" aria-pressed="' + (S.rel === k) + '">' + REL[k] + '</button>'; }).join('') + '</div>';
-    return '<div class="lc-hero tone-' + esc(Rr.grade.tone) + '"><div class="lc-names"><div>' + avaHtml(res.gz.a, S.me && S.me.gender, a) + '<span>' + esc(a) + '</span><b>' + esc(res.gz.a) + '</b></div><i aria-hidden="true">♡</i><div>' + avaHtml(res.gz.b, S.resInp && S.resInp.gender, b) + '<span>' + esc(b) + '</span><b>' + esc(res.gz.b) + '</b></div></div>' +
-      '<div class="lc-ring" style="--p:' + sc + '"><div><b>' + sc + '</b><span>점</span></div></div><div class="lc-grade"><span class="lc-gb">' + esc(Rr.grade.name) + '</span><span class="lc-muted">' + esc(Rr.relLabel) + ' 기준</span></div><div class="lc-acts">' + relSeg + '</div></div>' +
-      '<div class="lc-card"><h3>한눈에 정리</h3><p class="lc-lead">' + esc((SUMMARY[Rr.rel] || SUMMARY.lover)[gi]) + '</p><p class="lc-muted">왜 이런 점수가 나왔는지(서로에게 주는 것·갈등이 생기는 이유·간지 관계·숨은 인연)는 궁합을 열면 볼 수 있어요.</p></div>';
+    var go = R.Paywall && p ? '<button type="button" class="btn lc-btn lc-primary lc-veil-go" data-lc="buycpm">' + (S.locked === 'login' ? '로그인하고 점수 보기' : '궁합 열고 점수 보기 · ' + won(p.price)) + '</button>' : '';
+    // 흐린 자리표시: 진짜 점수가 아니라 늘 같은 가짜 글자(서버도 점수를 보내지 않는다)
+    return '<div class="lc-hero lc-veiled"><div class="lc-names"><div>' + avaHtml(res.gz.a, S.me && S.me.gender, a) + '<span>' + esc(a) + '</span><b>' + esc(res.gz.a) + '</b></div><i aria-hidden="true">♡</i><div>' + avaHtml(res.gz.b, S.resInp && S.resInp.gender, b) + '<span>' + esc(b) + '</span><b>' + esc(res.gz.b) + '</b></div></div>' +
+      '<div class="lc-veil-wrap"><div class="lc-veil" aria-hidden="true"><div class="lc-ring" style="--p:62"><div><b>??</b><span>점</span></div></div><div class="lc-grade"><span class="lc-gb">○○○</span></div></div>' +
+      '<div class="lc-veil-msg"><b>🔒 궁합 점수는 가려져 있어요</b><span>궁합을 열면 두 사람의 점수와 등급이 선명하게 보여요</span>' + go + '</div></div>' +
+      '<div class="lc-grade"><span class="lc-muted">' + esc(Rr.relLabel) + ' 기준</span></div><div class="lc-acts">' + relSeg + '</div></div>' +
+      '<div class="lc-card"><h3>한눈에 정리</h3><p class="lc-lead lc-veil" aria-hidden="true">두 사람은 서로 다른 속도를 가졌지만 맞춰 가는 힘이 있는 사이예요. 어디서 부딪히고 어디서 채워 주는지 알면 훨씬 편해져요.</p><p class="lc-muted">점수와 한눈에 정리, 왜 이런 결과가 나왔는지(서로에게 주는 것·갈등이 생기는 이유·간지 관계·숨은 인연)는 궁합을 열면 볼 수 있어요.</p></div>';
   }
   function standaloneLocked() {
     if (S.tres && !S.editing) return teaserHtml() + offerHtml();
     var t = S.status && S.status.compat ? S.status.compat.teaser : 0;
-    return offerHtml() + (t > 0 && cpmProd() ? '<div class="lc-card lc-try"><h3>먼저 점수만 무료로 보기</h3><p class="lc-sub">한 번만 · 상대 생년월일을 넣으면 두 사람의 궁합 점수와 등급을 보여 드려요</p>' + formHtml() + '</div>' : '');
+    return offerHtml() + (t > 0 && cpmProd() ? '<div class="lc-card lc-try"><h3>먼저 무료로 미리 보기</h3><p class="lc-sub">한 번만 · 상대 생년월일을 넣으면 두 사람의 궁합 결과 화면을 미리 보여 드려요. 점수와 등급은 궁합을 열면 보여요</p>' + formHtml() + '</div>' : '');
   }
   function teaserSubmit() {
     if (S.busy) return;
@@ -560,6 +565,7 @@
       '.lc-lock{padding:16px;border:1px solid var(--line,rgba(205,178,122,.2));border-radius:14px;background:rgba(255,255,255,.03)}' +
       '.lc-hero{text-align:center;padding:18px 12px;border:1px solid var(--line,rgba(205,178,122,.2));border-radius:16px;background:rgba(255,255,255,.03)}.lc-names{display:flex;justify-content:center;align-items:center;gap:22px}.lc-names div{display:flex;flex-direction:column}.lc-names span{font-size:.8rem;color:var(--ink3,#8A8678)}.lc-names b{font-family:var(--f-serif,serif);font-size:1.5rem}.lc-names i{color:var(--red,#D9694F);font-style:normal}' +
       '.lc-ava{display:block;box-sizing:border-box;width:clamp(88px,26vw,118px);height:clamp(88px,26vw,118px);flex:none;margin:0 auto 8px;padding:3px;border-radius:18%;background:conic-gradient(from 210deg,#cdb27a,#f3e3b8,#8a6f3d,#cdb27a);box-shadow:0 0 24px rgba(205,178,122,.22);opacity:.25;transition:opacity .5s}.lc-ava.on{opacity:1}.lc-ava img{display:block;width:100%;height:100%;border-radius:15%;object-fit:cover;object-position:50% 18%;background:#0b0e17;border:2px solid #0b0e17}.lc-ava img:not([src]){visibility:hidden}' +
+      '.lc-veil-wrap{margin:4px 0}.lc-veil{filter:blur(7px);-webkit-user-select:none;user-select:none;pointer-events:none}p.lc-veil{filter:blur(5px);opacity:.6}.lc-veil-msg{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:6px;padding:0 8px;text-align:center}.lc-veil-msg b{font-size:1.02rem}.lc-veil-msg span{font-size:.86rem;color:var(--ink2,#BDB8AB)}.lc-veil-go{margin-top:6px}' +
       '.lc-offer{border-color:rgba(213,185,127,.45)}.lc-offer-k{font-size:.82rem;letter-spacing:.04em;color:var(--gold,#D5B97F)}.lc-offer-p{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.lc-offer-p b{font-size:1.6rem}.lc-offer-p span{color:var(--ink2,#BDB8AB)}.lc-offer-l{margin:8px 0 12px;padding-left:1.1em;font-size:.92rem}.lc-offer-l li{margin:3px 0}.lc-offer-go{width:100%;margin:4px 0 6px}.lc-offer a{color:inherit}.lc-try{margin-top:16px}' +
       '.lc-ring{--p:0;width:118px;height:118px;margin:14px auto;border-radius:50%;background:conic-gradient(var(--gold,#D5B97F) calc(var(--p)*1%),rgba(255,255,255,.1) 0);display:grid;place-items:center}.lc-ring>div{width:92px;height:92px;border-radius:50%;background:var(--bg2,#0D1120);display:flex;align-items:baseline;justify-content:center;padding-top:26px;box-sizing:border-box;gap:2px}.lc-ring b{font-size:2rem}.lc-ring span{font-size:.8rem;color:var(--ink3,#8A8678)}' +
       '.lc-grade{display:flex;justify-content:center;gap:8px;align-items:center}.lc-gb{background:var(--gold,#D5B97F);color:#1a1408;font-weight:700;border-radius:99px;padding:4px 14px}.tone-bad .lc-gb,.tone-warn .lc-gb{background:var(--red,#D9694F);color:#fff}.lc-acts{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:12px}' +

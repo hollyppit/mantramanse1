@@ -88,7 +88,8 @@ ok(d.ok && !d.access.ok && d.access.reason === 'purchase' && d.compat.product &&
 r = await call(api, { a: 'run', me: meIn, name: '나', partner: pIn, device: 'dev-bbbbbbbbbbbbbbbb' }, B); ok(r.status === 402, '못 산 회원이 궁합을 봄 ' + r.status);
 r = await call(api, { a: 'teaser', me: meIn, name: '나', partner: pIn, partnerName: '상대', device: 'dev-bbbbbbbbbbbbbbbb' }, B); d = await r.json();
 const tv = d.result && d.result.views && d.result.views.lover;
-ok(r.status === 200 && d.teaser && tv && typeof tv.score === 'number' && tv.grade && !tv.parts && !tv.directions && !d.result.amhap && !d.result.day, '미리보기는 점수·등급만 ' + r.status + JSON.stringify(d).slice(0, 300));
+ok(r.status === 200 && d.teaser && tv && tv.names && tv.relLabel && !('score' in tv) && !tv.grade && !tv.parts && !tv.directions && !d.result.amhap && !d.result.day, '미리보기에 점수·등급이 실려 나감(미구매자는 이름·간지만) ' + r.status + JSON.stringify(d).slice(0, 300));
+ok(!/"score"|"grade"|"tone"/.test(JSON.stringify(d)), '미리보기 응답 어딘가에 점수·등급 값이 남음');
 r = await call(api, { a: 'teaser', me: meIn, name: '나', partner: pIn, device: 'dev-bbbbbbbbbbbbbbbb' }, B); d = await r.json();
 ok(r.status === 429 && d.error === 'teaser-used', '미리보기가 두 번 됨 ' + r.status);
 r = await call(api, { a: 'teaser', me: meIn, name: '나', partner: pIn, device: 'dev-aaaaaaaaaaaaaaaa' }, A); ok(r.status === 400, '이미 열린 회원에게 미리보기를 줌 ' + r.status);
@@ -99,6 +100,7 @@ r = await call(api, { a: 'status', me: meIn, name: '나', device: 'dev-ccccccccc
 // ── 5. 화면 연결
 const LC = R('report/v2/love-compat.js'), PW = R('report/v2/paywall.js'), TLs = R('report/hub/hub-timeline.js'), ME = R('report/hub/hub-me.js'), ADM = R('report/admin/v2-commerce.js'), APP = R('report/compat/compat-app.js'), IDX = R('report/compat/index.html');
 ok(/mount: mount, refresh: refresh/.test(LC) && /a: 'teaser'/.test(LC) && /readingLocked: \{ world: 'cpm' \}/.test(LC), '궁합 모듈 단독 화면·미리보기·구매 창 연결');
+{ const th = LC.slice(LC.indexOf('function teaserHtml'), LC.indexOf('function standaloneLocked')); ok(th && !/Rr\.score|Rr\.grade|\bsc\b|SUMMARY/.test(th) && /lc-veil/.test(th) && /data-lc="buycpm"/.test(th), '미리보기 화면이 점수·등급을 그림(흐린 자리표시·구매 단추여야)'); }
 ok(/lk\.world === 'cpm'/.test(PW) && /\(d && d\.compat\) \|\| \[\]/.test(PW), '구매 창이 궁합 상품을 모름');
 ok(/compatCardHtml\(\)/.test(TLs) && /href="\/report\/compat\/"/.test(TLs) && /compat: \(d\.compat \|\| \[\]\)\[0\]/.test(TLs), '타임라인 궁합 카드 없음');
 ok(/data-world="cpm"/.test(ME) && /mt_cp_input/.test(ME) && /mt_cp_input/.test(APP) && /data-compat=/.test(R('report/my/index.html')), '마이페이지 궁합 열기 없음');

@@ -8,7 +8,7 @@ import { kvOf } from '../_store.js';
 import { chapterGate, lockedResponse, memberOf, passList, markPassUsed, compatList, sajuKey, loadProducts, markViewed, COMPAT_WORLD, PASS_KEY, PASS_WORLD } from '../_commerce.js';
 //   궁합 단독 상품(2026-12-08, _commerce.js cpm): 인연운 심화가 없어도 이 사주로 산 궁합 상품이 있으면 연다(기본 3회 없이 상품 횟수 → 이용권 순).
 //     궁합 상품을 가지면 여러 명 궁합도 스위치(loveGroup)와 상관없이 연다.
-//   { a: 'teaser', me, name, partner, partnerName, device } → 잠긴 사람에게 점수·등급만 한 번(궁합 상품을 팔 때만). 본문 없음
+//   { a: 'teaser', me, name, partner, partnerName, device } → 잠긴 사람에게 한 번, 두 사람 이름·간지만(궁합 상품을 팔 때만). 점수·등급·본문 없음(2026-12-11)
 //   { a: 'group', me, name, includeMe, people: [{ ...출생 입력, name, role }], device } → { ok, result, quota }   (여러 명 궁합, 스위치 loveGroup — 꺼져 있으면 403)
 //     나를 넣으면(includeMe) 나 + 다른 사람 2~5명, 빼면 3~6명. 한 번 보면 하루 횟수 1회만 줄어든다. 관계 네 가지를 한 번에 계산해 돌려준다.
 import { CHAPTER_ID, TOPIC_ID, cleanBirth, settingsOf, chartOf, sdOf, evaluateAll, evaluateGroup, cleanGroupMeta, GROUP_MIN, GROUP_MAX, quotaLeft, quotaCheck, quotaCommit, teaserCheck, teaserCommit, teaserLeft, teaserOf } from '../_love-compat.js';
