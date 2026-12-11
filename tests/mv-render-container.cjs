@@ -7,7 +7,7 @@
 const fs = require('fs'), path = require('path'), http = require('http'), assert = require('assert/strict'), { execFileSync, spawn } = require('child_process');
 const ROOT = process.env.ROOT || '/src', SEC = +(process.env.SEC || 20), PORT = 9100, PART = 8 * 1024 * 1024;
 const { inspectMp4 } = require(ROOT + '/report/v2/music-video-mp4check.js');
-const { chromium } = require('/app/node_modules/playwright');
+const { chromium } = require('/app/node_modules/playwright-core');
 const CODE = 'c'.repeat(32), K = 'd'.repeat(32);
 (async () => {
   execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'lavfi', '-i', `sine=frequency=220:duration=${SEC}`, '-ac', '2', '-b:a', '128k', '/tmp/song.mp3']);

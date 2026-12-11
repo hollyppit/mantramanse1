@@ -4,7 +4,7 @@
 //  2) 머리 없는 크롬으로 /report/v2/mv-render.html 을 열어 화면과 같은 코드로 영상(H.264)만 그린다 → 조각을 파일에 받는다
 //  3) ffmpeg 로 노래(mp3)를 AAC 로 붙이고 앞쪽에 목차(faststart) — 아이폰·인스타 그대로 재생
 //  4) 8MB 조각으로 R2 에 올리고(PUT) op=done → 사이트가 메일·알림톡으로 링크를 보낸다
-const http = require('http'), fs = require('fs'), fsp = fs.promises, path = require('path'), os = require('os'), { spawn } = require('child_process'), { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), fsp = fs.promises, path = require('path'), os = require('os'), { spawn } = require('child_process'), { chromium } = (() => { try { return require('playwright-core'); } catch { return require('playwright'); } })();
 const ORIGIN = process.env.MV_ORIGIN || 'https://mantrafortune.com';
 const LIMIT_MS = +(process.env.MV_LIMIT_MS || 13 * 60e3);
 let busy = false;
