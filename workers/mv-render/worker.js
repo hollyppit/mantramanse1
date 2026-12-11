@@ -14,8 +14,10 @@ const CODE_RE = /^[0-9a-f]{32}$/, KEY_RE = /^[0-9a-f]{32}$/;
 function same(a, b) { a = new TextEncoder().encode(String(a || '')); b = new TextEncoder().encode(String(b || '')); let d = a.length ^ b.length; for (let i = 0; i < b.length; i++) d |= (a[i] ?? 0) ^ b[i]; return d === 0 && b.length > 0; }
 const origin = env => env.MV_ORIGIN || 'https://mantrafortune.com';
 
-async function tellSite(env, op, body) {
-  try { await fetch(origin(env) + '/api/mv-share?op=' + op, { method: 'POST', headers: { 'content-type': 'application/json', 'x-mv-secret': env.MV_RENDER_SECRET }, body: JSON.stringify(body) }); } catch { }
+// type: 'mv'(뮤직비디오, /api/mv-share) | 'pdf'(만세력 PDF, /api/pdf-job — 2026-12-11)
+const TYPES = { mv: '/api/mv-share', pdf: '/api/pdf-job' };
+async function tellSite(env, type, op, body) {
+  try { await fetch(origin(env) + TYPES[type] + '?op=' + op, { method: 'POST', headers: { 'content-type': 'application/json', 'x-mv-secret': env.MV_RENDER_SECRET }, body: JSON.stringify(body) }); } catch { }
 }
 
 export default {
@@ -25,17 +27,18 @@ export default {
     if (!same(req.headers.get('x-mv-secret'), env.MV_RENDER_SECRET)) return new Response('forbidden', { status: 403 });
     let b; try { b = await req.json(); } catch { return new Response('bad', { status: 400 }); }
     if (!CODE_RE.test(b && b.code) || !KEY_RE.test(b && b.k)) return new Response('bad', { status: 400 });
-    await env.MV_QUEUE.send({ code: b.code, k: b.k, at: Date.now() });
+    const type = b.type === 'pdf' ? 'pdf' : 'mv';
+    await env.MV_QUEUE.send({ type, code: b.code, k: b.k, at: Date.now() });
     return Response.json({ ok: true });
   },
   async queue(batch, env) {
     for (const m of batch.messages) {
-      const { code, k } = m.body || {};
+      const { code, k } = m.body || {}, type = (m.body && m.body.type) === 'pdf' ? 'pdf' : 'mv';
       if (!CODE_RE.test(code) || !KEY_RE.test(k)) { m.ack(); continue; }
       let r = null, err = '';
       try {
         const c = getContainer(env.MV_RENDER, code);
-        const res = await c.fetch(new Request('http://mv/render', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code, k }) }));
+        const res = await c.fetch(new Request('http://mv/render', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type, code, k, rk: type === 'pdf' ? env.MV_RENDER_SECRET : undefined }) }));   // rk: 컨테이너가 만세력 화면(사이트 잠금)을 열 열쇠 — 우리 사이트 요청에만 쓴다
         r = await res.json().catch(() => null);
         if (!r) err = 'http-' + res.status;
       } catch (e) { err = String(e && e.message || e).slice(0, 200); }
@@ -43,8 +46,8 @@ export default {
       err = err || (r && r.err) || 'unknown';
       // 컨테이너 자리가 없거나 아직 켜지는 중이면 실패로 세지 않고 조금 뒤 다시(최대 max_retries)
       const busy = /busy|capacity|max.?instances|not.?ready|starting|no container/i.test(err);
-      if (m.attempts >= (busy ? 12 : 3)) { await tellSite(env, 'fail', { code, k, err }); m.ack(); continue; }
-      await tellSite(env, 'progress', { code, k, retry: m.attempts, err });
+      if (m.attempts >= (busy ? 12 : 3)) { await tellSite(env, type, 'fail', { code, k, err }); m.ack(); continue; }
+      await tellSite(env, type, 'progress', { code, k, retry: m.attempts, err });
       m.retry({ delaySeconds: busy ? 30 : 15 });
     }
   },

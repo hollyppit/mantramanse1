@@ -37,7 +37,7 @@ const LIMIT = +process.env.XP_LIMIT_SEC || 300;
     await ev(`(() => {
       window.__xp = { posts: [], alerts: [], vis: [], hidPages: 0, pages: 0, titles: [] };
       window.confirm = () => true; window.alert = m => __xp.alerts.push(m);
-      const of = window.fetch; window.fetch = (u, o) => { if (/mail-pdf/.test(String(u))) { const b = JSON.parse(o.body); __xp.posts.push({ len: b.content.length, part: b.part, parts: b.parts, hidden: document.hidden }); return Promise.resolve(new Response('{"ok":true}', { status: 200, headers: { 'content-type': 'application/json' } })); } return of(u, o); };
+      const of = window.fetch; window.fetch = (u, o) => { if (/mail-pdf|kakao-pdf/.test(String(u))) { const b = JSON.parse(o.body); __xp.posts.push({ len: b.content.length, part: b.part, parts: b.parts, hidden: document.hidden }); return Promise.resolve(new Response('{"ok":true}', { status: 200, headers: { 'content-type': 'application/json' } })); } return of(u, o); };
       document.addEventListener('visibilitychange', () => __xp.vis.push(document.visibilityState));
       new MutationObserver(() => { const s = document.querySelector('.xp-prog span'); if (s && /쪽/.test(s.textContent)) { __xp.pages++; if (document.hidden) __xp.hidPages++; } }).observe(document.body, { subtree: true, childList: true, characterData: true });
       new MutationObserver(() => __xp.titles.push(document.title)).observe(document.querySelector('title'), { childList: true, characterData: true, subtree: true });

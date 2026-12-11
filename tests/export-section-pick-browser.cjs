@@ -140,7 +140,7 @@ const pdfPages = buf => (buf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) ||
     const ictx = await browser.newContext({ viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1' });
     const ip = await ictx.newPage(), ierr = [], alerts = [], posts = [];
     ip.on('pageerror', e => ierr.push(e.message)); ip.on('dialog', d => { if (d.type() === 'alert') alerts.push(d.message()); d.accept(); });
-    await ip.route('**/api/**', r => { const q = r.request(); if (/mail-pdf/.test(q.url()) && q.method() === 'POST') { const b = JSON.parse(q.postData()); posts.push({ len: b.content.length, part: b.part, parts: b.parts, more: b.more, filename: b.filename }); return r.fulfill({ json: { ok: true } }); } return r.fulfill({ json: {} }); });
+    await ip.route('**/api/**', r => { const q = r.request(); if (/mail-pdf|kakao-pdf/.test(q.url()) && q.method() === 'POST') { const b = JSON.parse(q.postData()); posts.push({ len: b.content.length, part: b.part, parts: b.parts, more: b.more, filename: b.filename }); return r.fulfill({ json: { ok: true, code: "c".repeat(32) } }); } return r.fulfill({ json: {} }); });
     await ip.goto(URL0); await ip.waitForSelector('[data-export="mail"]');
     await ip.tap('[data-export="mail"]'); await ip.waitForSelector('.xpp');
     assert.notEqual(await ip.evaluate(() => document.activeElement && document.activeElement.hasAttribute('data-xpm')), true, '휴대폰에서는 메일 칸에 바로 커서를 두지 않는다(키보드가 목록을 가림)');

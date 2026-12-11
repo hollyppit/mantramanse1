@@ -11316,6 +11316,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       el.querySelector('[data-xpn]').onclick = ev => { ev.currentTarget.hidden = true; try { Promise.resolve(Notification.requestPermission()).catch(() => { }); } catch (e) { } };
       document.body.appendChild(el);
     }
+    if (XP.onProg) { try { XP.onProg(text); } catch (e) { } }
     el.querySelector('span').textContent = text; el.querySelector('[data-xpc]').hidden = !cancelable;
     el.querySelector('[data-xpn]').hidden = !(cancelable && XP_NOTE() && Notification.permission === 'default');
     const m = /(\d+) \/ (\d+)/.exec(text); xpTabMark('⏳' + (m ? ` ${m[1]}/${m[2]}` : ''));
@@ -11538,6 +11539,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
   }
   function xpPicker(btn) {
     if (XP.busy) return;
+    if (XP.srv == null) fetch('/api/pdf-job?status=1', { cache: 'no-store' }).then(r => r.json()).then(d => { XP.srv = !!(d && d.server); }).catch(() => { XP.srv = false; });
     XP.busy = true; const old = btn.textContent; btn.textContent = '목록 만드는 중…'; btn.disabled = true; xpProg('목록 만드는 중…', false);
     // 운세 흐름의 토정비결 보조선은 서버에서 받아 온다: 받기 전에 복제하면 '불러오는 중' 상태로 찍히므로 최대 6초 기다린다
     try { if (S.ch) tjEnsure(M.yearPillarAt(NOW).sajuYear); } catch (e) { }
@@ -11550,6 +11552,69 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       xpPickSheet(groups);
     }), 30);
   }
+  function xpBuildCards(groups, pick, off) {
+    const used = groups.map(g => ({ g, secs: g.secs.filter(s => pick.has(s.key)) })).filter(x => x.secs.length);
+    const multi = used.length > 1, cards = [];
+    used.forEach(({ g, secs }) => secs.forEach((s, i) => s.nodes.forEach((nd, j) => {
+      const tp = document.createElement('template'); tp.innerHTML = nd; const c = tp.content.firstElementChild;
+      if (j === 0 && s.subs.length) c.querySelectorAll('[data-xps]').forEach(e => { if (off.has(s.key + '#' + e.getAttribute('data-xps'))) e.remove(); else if (e.tagName === 'DETAILS') { e.open = true; e.setAttribute('open', ''); } });   // 뺀 세부 항목은 지우고, 고른 접는 상자는 펼친다
+      if (multi && i === 0 && j === 0) { const d = document.createElement('div'); d.className = 'xs-tab'; d.textContent = g.label; c.prepend(d); }   // 탭이 바뀌는 첫 섹션 위에 탭 이름(카드 안에 넣어 다음 쪽으로 떨어지지 않게)
+      cards.push(c);
+    })));
+    const labels = used.map(x => x.g.label);
+    const label = !multi ? labels[0] : labels.length <= 3 ? labels.join(' · ') : `${labels.slice(0, 2).join(' · ')} 외 ${labels.length - 2}개 탭`;
+    return { cards, label, file: multi ? '섹션모음' : labels[0] };
+  }
+  /* ── 서버에서 만들어 보내기(2026-12-11): 입력값·고른 섹션·받는 곳만 /api/pdf-job 에 맡긴다. 서버 컨테이너가 이 화면을 열어 같은 코드로 만들고 링크를 보낸다.
+     이 화면은 닫아도 된다 — 열려 있는 동안만 진행을 보여 준다 */
+  async function xpServerStart(o) {
+    if (XP.busy) return;
+    XP.busy = true; XP.doneMark = false;
+    try {
+      const r = await api('/api/pdf-job?op=start', { method: 'POST', body: JSON.stringify({
+        to: o.mailTo ? { mail: o.mailTo } : { tel: o.telTo }, name: S.inp && S.inp.name || '', label: o.label, file: o.file,
+        state: { inp: S.inp, selYear: S.selYear, selYM: S.selYM, sel: S.sel, ohP4: ohP4() }, pick: o.pick, off: o.off }) });
+      const via = o.mailTo ? '메일' : '카카오톡', code = r.code;
+      xpProg('서버에서 만드는 중이에요 · 이 화면을 닫아도 돼요', false);
+      alert(`서버에 맡겼어요. 다 되면 ${via}으로 PDF 링크를 보내 드려요(보통 1~3분).\n이 화면은 닫아도 돼요.`);
+      XP.busy = false;
+      for (let i = 0; i < 150; i++) {   // 최대 약 10분 진행 보기
+        await new Promise(ok => setTimeout(ok, 4000));
+        let x = null; try { x = await fetch('/api/pdf-job?code=' + code, { cache: 'no-store' }).then(res => res.json()); } catch (e) { continue; }
+        if (!x || !x.state) continue;
+        if (x.state === 'sent') { xpProg(null); xpDone(`${via}으로 PDF 링크를 보냈어요`); return; }
+        if (x.state === 'failed') { xpProg(null); alert('서버에서 PDF를 만들지 못했어요. 잠시 뒤 다시 보내 주세요.'); return; }
+        if (x.state === 'cancelled') { xpProg(null); return; }
+        if (!document.querySelector('.xp-prog')) return;
+        xpProg(x.state === 'queued' ? '서버 차례를 기다리는 중 · 이 화면을 닫아도 돼요' : `서버에서 만드는 중 ${x.p || 0}% · 이 화면을 닫아도 돼요`, false);
+      }
+      xpProg(null);
+    } catch (e) { xpProg(null); alert('보내지 못했어요: ' + (e && e.message ? e.message : e)); }
+    finally { XP.busy = false; }
+  }
+  // 서버 컨테이너가 부른다(workers/mv-render/server.cjs): 맡긴 입력값으로 화면을 다시 그리고, 같은 방법으로 섹션을 모아 PDF 를 만들어 /api/kakao-pdf 로 보낸다
+  window.__xpServerJob = async function (job) {
+    const st = job.state || {};
+    S.inp = Object.assign({}, EXAMPLE, st.inp || {}); S.isExample = false; S.editing = false;
+    if (st.selYear != null) S.selYear = st.selYear; if (Array.isArray(st.selYM)) S.selYM = st.selYM; S.sel = st.sel ?? null;
+    try { localStorage.setItem('mantra-oh-p4', st.ohP4 ? '1' : '0'); } catch (e) { }
+    run(); render();
+    if (S.err) return { ok: false, err: 'input: ' + S.err };
+    try { if (S.ch) tjEnsure(M.yearPillarAt(NOW).sajuYear); } catch (e) { }
+    for (let t = 0; TJM.st === 'busy' && t < 80; t++) await new Promise(ok => setTimeout(ok, 150));   // 토정비결 보조선(서버에서 받음)을 기다린다 — 화면 고르기와 같게
+    const groups = await xpCollectAll();
+    const all = new Set(groups.flatMap(g => g.secs.map(x => x.key)));
+    const pick = new Set((job.pick || []).filter(k => all.has(k))), off = new Set(job.off || []);
+    if (!pick.size) return { ok: false, err: 'no-sections' };
+    const built = xpBuildCards(groups, pick, off);
+    let err = '', parts = 0;
+    const al = window.alert; window.alert = m => { if (/실패|못했|확인해/.test(String(m))) err = err || String(m); };
+    XP.onProg = t => { const m = /(\d+) \/ (\d+)쪽/.exec(t) || /(\d+)쪽/.exec(t); if (m && window.__xpJobProgress) window.__xpJobProgress(m[2] ? 90 * m[1] / m[2] : Math.min(85, 5 + 3 * m[1])); const q = /보내는 중 (\d+)번째/.exec(t); if (q) parts = +q[1]; };
+    try {
+      await xpExport('pdf', document.createElement('button'), Object.assign(built, { label: job.label || built.label, file: job.file || built.file, mailTo: job.to && job.to.mail || '', telTo: job.to && job.to.tel || '', job: job.code, k: job.k }));
+    } finally { window.alert = al; XP.onProg = null; }
+    return err ? { ok: false, err } : { ok: true, parts: parts || 1 };
+  };
   function xpPickSheet(groups) {
     const all = groups.flatMap(g => g.secs.map(s => s.key)), secOf = {};
     groups.forEach(g => g.secs.forEach(s => { secOf[s.key] = s; }));
@@ -11624,19 +11689,12 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
           if (!confirm(telTo.replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3') + ' 번호로 만세력 PDF 알림톡을 보낼까요?\n(PDF는 7일 동안 링크로 받을 수 있어요)')) return;
         }
         XP.pick = { pick: new Set(pick), off: new Set(off) };
-        const used = groups.map(g => ({ g, secs: g.secs.filter(s => pick.has(s.key)) })).filter(x => x.secs.length);
-        const multi = used.length > 1, cards = [];
-        used.forEach(({ g, secs }) => secs.forEach((s, i) => s.nodes.forEach((nd, j) => {
-          const tp = document.createElement('template'); tp.innerHTML = nd; const c = tp.content.firstElementChild;
-          if (j === 0 && s.subs.length) c.querySelectorAll('[data-xps]').forEach(e => { if (off.has(s.key + '#' + e.getAttribute('data-xps'))) e.remove(); else if (e.tagName === 'DETAILS') { e.open = true; e.setAttribute('open', ''); } });   // 뺀 세부 항목은 지우고, 고른 접는 상자는 펼친다
-          if (multi && i === 0 && j === 0) { const d = document.createElement('div'); d.className = 'xs-tab'; d.textContent = g.label; c.prepend(d); }   // 탭이 바뀌는 첫 섹션 위에 탭 이름(카드 안에 넣어 다음 쪽으로 떨어지지 않게)
-          cards.push(c);
-        })));
-        const labels = used.map(x => x.g.label);
-        const label = !multi ? labels[0] : labels.length <= 3 ? labels.join(' · ') : `${labels.slice(0, 2).join(' · ')} 외 ${labels.length - 2}개 탭`;
+        const built = xpBuildCards(groups, pick, off);
         close();
         const pb = document.querySelector('[data-export="pdf"]');
-        xpExport('pdf', pb || b, { cards, label, file: multi ? '섹션모음' : labels[0], mailTo, telTo });
+        // 보내기는 서버에 맡긴다(2026-12-11 "만세력 pdf도 링크로"): 휴대폰은 입력값·고른 섹션만 보내고 닫아도 된다. 서버 제작이 꺼져 있으면 예전처럼 이 기기에서
+        if ((mailTo || telTo) && XP.srv) { xpServerStart({ pick: [...pick], off: [...off], label: built.label, file: built.file, mailTo, telTo }); return; }
+        xpExport('pdf', pb || b, Object.assign(built, { mailTo, telTo }));
       }
     });
     bg.addEventListener('click', ev => { if (ev.target === bg) close(); });
@@ -11681,8 +11739,9 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
           if (XP_MOBILE) await xpRest(200);
           const content = await xpB64(bl); bl = null;
           const more = last ? { parts: i + 1 } : { more: true };
-          if (telTo) { r = await api('/api/kakao-pdf', { method: 'POST', body: JSON.stringify({ to: telTo, name: S.inp && S.inp.name || '', label: pick.label, filename: nm, content, part: i + 1, code, ...more }) }); code = (r && r.code) || code; }
-          else await api('/api/mail-pdf', { method: 'POST', body: JSON.stringify({ to: mailTo, filename: nm, content, part: i + 1, ...more }) });
+          // 메일도 링크로(2026-12-11): 첨부 대신 보관함(/api/kakao-pdf)에 올리고 메일로 링크를 보낸다
+          const dest = telTo ? { to: telTo } : { mail: mailTo }, jb = pick.job ? { job: pick.job, k: pick.k } : {};
+          r = await api('/api/kakao-pdf', { method: 'POST', body: JSON.stringify({ ...dest, name: S.inp && S.inp.name || '', label: pick.label, filename: nm, content, part: i + 1, code, ...more, ...jb }) }); code = (r && r.code) || code;
         };
         const close = async last => { if (!doc) return; const bl = doc.output('blob'); doc = null; if (send) await ship(bl, last); else parts.push(bl); };
         await xpRender(label, pick && pick.cards, async (cv, i, n) => {
@@ -11698,7 +11757,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
         if (send) {
           xpDone(telTo ? '알림톡을 보냈어요' : '메일을 보냈어요'); xpProg(null);
           if (telTo) alert('알림톡을 보냈습니다. 받는 분은 ' + (r && r.until ? r.until + '까지' : '7일 동안') + ' 링크로 PDF를 받을 수 있어요.' + (N > 1 ? `\n(용량이 커서 PDF ${N}개로 나눴어요)` : ''));
-          else alert(mailTo + ' 주소로 보냈습니다.' + (N > 1 ? `\n(용량이 커서 메일 ${N}통으로 나눠 보냈어요)` : ''));
+          else alert(mailTo + ' 주소로 PDF 링크를 보냈습니다. 받는 분은 ' + (r && r.until ? r.until + '까지' : '7일 동안') + ' 링크로 받을 수 있어요.' + (N > 1 ? `\n(용량이 커서 PDF ${N}개로 나눴어요)` : ''));
         } else {
           const files = parts.map((bl, i) => new File([bl], nameOf(i), { type: 'application/pdf' }));
           xpDone('PDF가 준비됐어요'); xpProg(null);

@@ -60,7 +60,13 @@ export function publicPath(pathname) {
 // 사이트 비밀번호로 들어온 브라우저인지(입장 쿠키 확인). 잠금이 꺼져 있으면 false — 열린 사이트에서는 쿠키가 증명이 되지 않는다.
 export async function gatePassed(request, env) {
   const pw = env && typeof env.SITE_GATE_PASSWORD === 'string' ? env.SITE_GATE_PASSWORD : '';
-  return !!pw && same(getCookie(request, COOKIE), await tokenFor(pw));
+  return !!pw && (renderKeyOk(request, env) || same(getCookie(request, COOKIE), await tokenFor(pw)));
+}
+// 서버 제작 컨테이너(workers/mv-render)의 크롬이 만세력 화면을 열 때(2026-12-11 만세력 PDF 서버 제작): 머리글 x-render-key = MV_RENDER_SECRET.
+//   컨테이너는 이 머리글을 우리 사이트 요청에만 붙인다(글꼴·CDN 등 다른 곳에는 안 보냄).
+export function renderKeyOk(request, env) {
+  const k = env && typeof env.MV_RENDER_SECRET === 'string' ? env.MV_RENDER_SECRET : '', got = request.headers.get('x-render-key') || '';
+  return k.length >= 16 && same(got, k);
 }
 
 // 잠금 대상이 아니면 null, 막아야 하면 Response 를 돌려준다.
@@ -68,6 +74,7 @@ export async function siteGate(request, env) {
   const pw = env && typeof env.SITE_GATE_PASSWORD === 'string' ? env.SITE_GATE_PASSWORD : '';
   if (!pw) return null;
   const url = new URL(request.url);
+  if (renderKeyOk(request, env)) return null;
   const token = await tokenFor(pw);
   const reportPublic = reportPublicOn(env);
   // 약관·개인정보처리방침·환불정책(/report/legal/)은 사이트가 잠겨 있어도 언제나 공개(결제사·로그인 심사가 볼 수 있게)

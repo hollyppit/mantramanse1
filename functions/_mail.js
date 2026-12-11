@@ -88,11 +88,11 @@ export async function mailPdf(env, to, filename, content, part = 1, parts = 1) {
 }
 
 // 파일 링크 메일(2026-12-10 뮤직비디오): 첨부 대신 보관 링크. { what: '내 사주 뮤직비디오', name, link(https), until }
-export async function mailFileLink(env, to, { what, name, link, until }) {
+export async function mailFileLink(env, to, { what, name, link, until, button }) {
   if (!mailReady(env) || !safeHttps(link)) return false;
   const line = `요청하신 ${what}${name ? ` 「${name}」` : ''}을(를) 보내 드립니다.`, sign = `${BIZ.name} · ${BIZ.phone} · ${BIZ.email}`;
   const html = `<!doctype html><html lang="ko"><body style="font-family:-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:#1c1b18;font-size:14px;line-height:1.7"><p>${esc(line)}</p>`
-    + `<p><a href="${esc(link)}" style="display:inline-block;background:#9b3b2a;color:#fff;text-decoration:none;padding:12px 18px;border-radius:10px;font-weight:700">영상 보기·저장하기</a></p>`
+    + `<p><a href="${esc(link)}" style="display:inline-block;background:#9b3b2a;color:#fff;text-decoration:none;padding:12px 18px;border-radius:10px;font-weight:700">${esc(button || '영상 보기·저장하기')}</a></p>`
     + `<p style="color:#6b6b6b">받을 수 있는 기간: ${esc(until)}까지 · 기간이 지나면 파일이 자동으로 삭제됩니다.</p><p style="color:#8a8577;font-size:12px">${esc(sign)}</p></body></html>`;
   try {
     const r = await fetch('https://api.resend.com/emails', {

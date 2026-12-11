@@ -9,8 +9,8 @@ const ORIGIN = process.env.MV_ORIGIN || 'https://mantrafortune.com';
 const LIMIT_MS = +(process.env.MV_LIMIT_MS || 13 * 60e3);
 let busy = false;
 
-async function api(op, body) {
-  const r = await fetch(ORIGIN + '/api/mv-share?op=' + op, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(60e3) });
+async function api(op, body, base = '/api/mv-share') {
+  const r = await fetch(ORIGIN + base + '?op=' + op, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(60e3) });
   const d = await r.json().catch(() => ({}));
   if (!r.ok || !d.ok) throw Object.assign(new Error(op + ': ' + (d.error || r.status)), { status: r.status });
   return d;
@@ -84,6 +84,31 @@ async function render(code, k) {
   }
 }
 
+// ── 만세력 PDF(2026-12-11 "만세력 pdf도 링크로"): 만세력 화면(/)을 열어 고른 섹션을 화면과 같은 코드로 PDF 로 만들고
+//    /api/kakao-pdf 로 올려 메일·알림톡 링크를 보낸다(그 API 가 작업을 '보냄'으로 표시). 사이트 잠금은 x-render-key 머리글로 — 우리 사이트 요청에만 붙인다.
+async function renderPdf(code, k, rk) {
+  const t0 = Date.now(), pdfApi = (op, body) => api(op, body, '/api/pdf-job');
+  const job = await pdfApi('job', { code, k });
+  if (job.sent) return { ok: true, already: true };
+  let browser = null, lastP = -1;
+  try {
+    browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--disable-dev-shm-usage'] });
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
+    await ctx.route(u => u.origin === ORIGIN, route => route.continue({ headers: Object.assign({}, route.request().headers(), rk ? { 'x-render-key': rk } : {}) }));
+    const page = await ctx.newPage();
+    page.on('dialog', d => d.dismiss().catch(() => { }));
+    await page.exposeFunction('__xpJobProgress', p => { const q = Math.floor(p); if (q >= lastP + 5) { lastP = q; pdfApi('progress', { code, k, p: q }).catch(() => { }); } });
+    await page.goto(ORIGIN + '/?xpjob=1', { waitUntil: 'load', timeout: 60e3 });
+    await page.waitForFunction(() => typeof window.__xpServerJob === 'function', null, { timeout: 60e3 });
+    const r = await Promise.race([
+      page.evaluate(j => window.__xpServerJob(j), Object.assign({}, job, { code, k })),
+      new Promise((_, no) => setTimeout(() => no(new Error('timeout')), LIMIT_MS)),
+    ]);
+    if (!r || !r.ok) throw new Error('pdf: ' + (r && r.err));
+    return { ok: true, ms: Date.now() - t0, parts: r.parts };
+  } finally { if (browser) await browser.close().catch(() => { }); }
+}
+
 http.createServer((req, res) => {
   const send = (code, o) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)); };
   if (req.url === '/health') return send(200, { ok: true, busy });
@@ -94,7 +119,7 @@ http.createServer((req, res) => {
     if (!/^[0-9a-f]{32}$/.test(b.code || '') || !/^[0-9a-f]{32}$/.test(b.k || '')) return send(400, { ok: false, err: 'bad-args' });
     if (busy) return send(409, { ok: false, err: 'busy' });
     busy = true;
-    try { send(200, await render(b.code, b.k)); }
+    try { send(200, b.type === 'pdf' ? await renderPdf(b.code, b.k, b.rk || '') : await render(b.code, b.k)); }
     catch (e) { send(200, { ok: false, err: String(e && e.message || e).slice(0, 300), gone: e.status === 404 }); }
     finally { busy = false; }
   });
