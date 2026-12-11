@@ -259,7 +259,7 @@
   function loadScript(src) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { no(new Error('스크립트를 불러오지 못했습니다')); }; document.head.appendChild(s); }); }
   var exportLibs = null;
   function loadExport() {
-    if (!exportLibs) exportLibs = Promise.all([root.Mp4Muxer ? 0 : loadScript(BASE + 'vendor/mp4-muxer-5.1.5.js'), R.MusicVideoMp4Check ? 0 : loadScript(BASE + 'music-video-mp4check.js?v=20261203a-mv'), R.MusicVideoExport ? 0 : loadScript(BASE + 'music-video-export.js?v=20261210-link')]).catch(function (e) { exportLibs = null; throw e; });
+    if (!exportLibs) exportLibs = Promise.all([root.Mp4Muxer ? 0 : loadScript(BASE + 'vendor/mp4-muxer-5.1.5.js'), R.MusicVideoMp4Check ? 0 : loadScript(BASE + 'music-video-mp4check.js?v=20261203a-mv'), R.MusicVideoExport ? 0 : loadScript(BASE + 'music-video-export.js?v=20261211-srv')]).catch(function (e) { exportLibs = null; throw e; });
     return exportLibs;
   }
   /* MP4 만들기 작업(2026-12-03 "오래 걸리면 백그라운드에서, 다 되면 알림"): 한 번에 하나. 플레이어를 닫거나 다른 탭으로 가도 계속 만들고,
@@ -280,8 +280,9 @@
     if (job && job.state === 'run') return job;
     if (job && job.url) { try { URL.revokeObjectURL(job.url); } catch (e) { } }
     var my = job = { state: 'run', p: 0, msg: to ? '보낼 준비 중…' : 'MP4 준비 중…', sig: { cancel: false }, song: d.song, path: '', file: null, url: '', err: '', to: to || null, code: '', notify: notifyOk() && root.Notification.permission === 'granted' };
+    track(to ? 'mv_share_start' : 'mv_export_start', { topic: d.song.topic, via: to ? (to.mail ? 'mail' : 'tel') : 'file', srv: to && to.srv ? 1 : 0 });
+    if (to && to.srv) { my.server = true; my.to = to.mail ? { mail: to.mail } : { tel: to.tel }; serverJob(my, d, track); jobEmit(); return my; }
     root.addEventListener('beforeunload', onUnload);
-    track(to ? 'mv_share_start' : 'mv_export_start', { topic: d.song.topic, via: to ? (to.mail ? 'mail' : 'tel') : 'file' });
     loadExport().then(function () {
       var E = R.MusicVideoExport;
       if (!E.canExport()) throw new Error('unsupported');
@@ -329,6 +330,31 @@
     }).then(function () { root.removeEventListener('beforeunload', onUnload); });
     jobEmit(); return my;
   }
+  /* 서버 제작(2026-12-11 "휴대폰을 닫아도, 구매자가 많아도"): 곡 정보를 서버에 맡기면 서버(컨테이너)가 영상을 만들어 링크를 보낸다.
+     이 화면은 닫아도 된다 — 열려 있는 동안만 진행을 보여 준다(GET /api/mv-share?code=) */
+  function serverJob(my, d, track) {
+    var q = {}, ap = '';
+    try { var au = new URL(d.audio, root.location.href); au.searchParams.forEach(function (v, k) { q[k] = v; }); ap = au.pathname + au.search; } catch (e) { }
+    my.msg = '서버에 맡기는 중…';
+    postJson('/api/mv-share?op=start', { a: q.a, e: q.e, t: q.t, to: my.to, title: d.song.title, topic: d.song.topicKo, server: true, job: { song: d.song, panels: d.panels || {}, audio: ap } }).then(function (s) {
+      if (job !== my) { postJson('/api/mv-share?op=abort', { code: s.code }).catch(function () { }); return; }
+      my.code = s.code; my.msg = '차례를 기다리는 중…'; jobEmit();
+      (function tick() {
+        if (job !== my || my.state !== 'run') return;
+        root.fetch('/api/mv-share?code=' + my.code, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (x) {
+          if (job !== my || my.state !== 'run') return;
+          if (x.state === 'sent') { track('mv_share_done', { topic: d.song.topic, path: 'server' }); my.state = 'done'; my.sentUntil = x.until || ''; my.p = 1; jobEmit(); return; }
+          if (x.state === 'failed') { my.state = 'fail'; my.err = 'fail'; my.errMsg = '서버에서 영상을 만들지 못했어요. 잠시 뒤 다시 해 주세요'; track('mv_export_fail', { topic: d.song.topic, reason: 'server' }); jobEmit(); return; }
+          if (x.state === 'cancelled') { job = null; jobEmit(); return; }
+          my.p = (x.p || 0) / 100; my.msg = x.state === 'queued' ? '차례를 기다리는 중…' : '서버에서 만드는 중… ' + (x.p || 0) + '%'; jobEmit();
+          root.setTimeout(tick, 4000);
+        }).catch(function () { root.setTimeout(tick, 8000); });
+      })();
+    }).catch(function (err) {
+      if (job !== my) return;
+      my.state = 'fail'; my.err = 'fail'; my.errMsg = err && err.message || '맡기지 못했어요'; track('mv_export_fail', { topic: d.song.topic, reason: 'server-start' }); jobEmit();
+    });
+  }
   function askNotify() {
     if (!notifyOk() || !job) return;
     var my = job;
@@ -337,8 +363,8 @@
   /* 진행·완성·실패 조각(플레이어 끝 화면과 닫은 뒤 진행 표시가 같이 쓴다) */
   function jobHtml(j, compact) {
     if (j.state === 'run') {
-      var hint = j.path === 'record' ? '이 브라우저는 실시간 녹화라 곡 길이만큼 걸려요 · 이 화면을 켜 두세요' : MOBILE ? '다 될 때까지 이 화면을 켜 두세요(다른 앱으로 가면 멈춰요)' : '창을 닫거나 다른 탭에 가도 계속 만들어요 · 다 되면 알려 드려요';
-      var ask = j.path !== 'record' && !j.notify && notifyOk() && root.Notification.permission === 'default' ? '<button type="button" class="mv-b2" data-a="notify">🔔 완성되면 알림 받기</button>' : '';
+      var hint = j.server ? '이 화면을 닫아도 돼요 · 다 되면 ' + (j.to && j.to.mail ? '메일' : '카카오톡') + '으로 링크를 보내 드려요(보통 몇 분)' : j.path === 'record' ? '이 브라우저는 실시간 녹화라 곡 길이만큼 걸려요 · 이 화면을 켜 두세요' : MOBILE ? '다 될 때까지 이 화면을 켜 두세요(다른 앱으로 가면 멈춰요)' : '창을 닫거나 다른 탭에 가도 계속 만들어요 · 다 되면 알려 드려요';
+      var ask = !j.server && j.path !== 'record' && !j.notify && notifyOk() && root.Notification.permission === 'default' ? '<button type="button" class="mv-b2" data-a="notify">🔔 완성되면 알림 받기</button>' : '';
       return '<small class="mv-st">' + escH(j.msg) + '</small><div class="mv-prog"><span style="width:' + Math.round(j.p * 100) + '%"></span></div>' +
         (compact ? '' : '<small>' + hint + '</small>' + ask) + '<button type="button" class="mv-b2" data-a="cancel">그만두기</button>';
     }
@@ -357,7 +383,7 @@
   }
   function jobClick(a) {
     if (!job) return false;
-    if (a === 'cancel') { job.sig.cancel = true; return true; }
+    if (a === 'cancel') { if (job.server) { if (job.code) postJson('/api/mv-share?op=abort', { code: job.code }).catch(function () { }); job = null; jobEmit(); return true; } job.sig.cancel = true; return true; }
     if (a === 'notify') { askNotify(); return true; }
     if (a === 'share' && job.file) { root.navigator.share({ files: [job.file], title: job.song.title }).catch(function () { }); return true; }
     return false;
@@ -383,11 +409,11 @@
   var MOBILE = /Android|iPhone|iPad|iPod/i.test(root.navigator ? navigator.userAgent : '') || (root.navigator && navigator.maxTouchPoints > 1 && /Mac/i.test(navigator.platform || ''));
   function linkForm(box, d, track) {
     var last = ''; try { last = root.localStorage.getItem('mv-to') || ''; } catch (e) { }
-    box.innerHTML = '<small>영상을 만들면서 바로 올려 두고, 다 되면 링크를 보내 드려요(7일 보관).</small>' +
+    box.innerHTML = '<small>영상을 만들어 다 되면 링크를 보내 드려요(7일 보관).</small>' +
       '<input data-to type="text" inputmode="email" autocomplete="email" placeholder="메일 주소" value="' + escH(last) + '" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:0;font:inherit;font-size:16px">' +
       '<small class="mv-to-msg" style="color:#ffb4a8"></small><button type="button" class="mv-b1" data-a="send">보내기</button><button type="button" class="mv-b2" data-a="back">취소</button>';
     shareStatus().then(function (s) {
-      box._tel = !!s.tel; var inp = box.querySelector('[data-to]'); if (!inp) return;
+      box._tel = !!s.tel; box._srv = !!s.server; var inp = box.querySelector('[data-to]'); if (!inp) return;
       if (s.tel) inp.placeholder = '메일 주소 또는 휴대폰 번호(카카오톡)';
       if (!s.mail && !s.tel) { var m = box.querySelector('.mv-to-msg'); if (m) m.textContent = '지금은 보낼 수 없어요. 잠시 뒤 다시 해 주세요.'; }
     });
@@ -416,6 +442,7 @@
         var to = /@/.test(v) ? { mail: v } : /^01[016789][0-9]{7,8}$/.test(digits) && box._tel ? { tel: digits } : null;
         if (!to) { if (msg) msg.textContent = box._tel ? '메일 주소나 010으로 시작하는 휴대폰 번호를 넣어 주세요.' : '메일 주소를 넣어 주세요.'; if (inp) inp.focus(); return; }
         try { root.localStorage.setItem('mv-to', v); } catch (x) { }
+        if (box._srv) to.srv = true;
         startJob(d, track, to); return;
       }
       jobClick(a);

@@ -1,0 +1,16 @@
+// 배포: 이 폴더에서 npx wrangler deploy (Docker 필요). 비밀값: npx wrangler secret put MV_RENDER_SECRET
+// 사이트(Pages) 쪽에도 같은 MV_RENDER_SECRET 과 MV_RENDER_URL(이 Worker 주소 + /enqueue) 을 넣는다.
+{
+  "name": "mantra-mv-render",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "containers": [{ "class_name": "MvRender", "image": "./Dockerfile", "instance_type": "standard-4", "max_instances": 10 }],
+  "durable_objects": { "bindings": [{ "name": "MV_RENDER", "class_name": "MvRender" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["MvRender"] }],
+  "queues": {
+    "producers": [{ "binding": "MV_QUEUE", "queue": "mantra-mv-render" }],
+    "consumers": [{ "queue": "mantra-mv-render", "max_batch_size": 1, "max_concurrency": 10, "max_retries": 12 }]
+  },
+  "observability": { "enabled": true }
+}

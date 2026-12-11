@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<title>mv-render</title>
+<!-- 뮤직비디오 서버 제작(2026-12-11): 서버 컨테이너(workers/mv-render/server.cjs)의 머리 없는 크롬이 여는 페이지. 사람이 열 일은 없다.
+     컨테이너가 window.mvRender(job) 을 부르면 화면과 같은 코드(music-video-export.js)로 영상(H.264)만 그려
+     조각을 컨테이너에 넘긴다(__mvWrite). 소리(AAC)는 컨테이너가 ffmpeg 로 붙인다 — 리눅스 크롬은 AAC 인코딩이 안 된다. -->
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=block" rel="stylesheet">
+<style>body{font-family:'Noto Sans KR',sans-serif;background:#000;color:#fff}</style>
+</head><body>
+<script src="music-video-lyrics-topics.js?v=20261121c-mv"></script>
+<script src="music-video-lyrics.js?v=20261121c-mv"></script>
+<script src="vendor/mp4-muxer-5.1.5.js"></script>
+<script src="music-video-mp4check.js?v=20261211-srv"></script>
+<script src="music-video-export.js?v=20261211-srv"></script>
+<script>
+(function () {
+  function b64(u8) { var s = '', N = 0x8000; for (var i = 0; i < u8.length; i += N) s += String.fromCharCode.apply(null, u8.subarray(i, i + N)); return btoa(s); }
+  // 컨테이너로 넘기는 조각 통로(mp4-muxer StreamTarget 의 onData 를 받는다). 밀리면 기다린다
+  function nodeSink() {
+    var pending = [], err = null;
+    function track(p) { pending.push(p); p.then(function () { pending.splice(pending.indexOf(p), 1); }, function (e) { err = err || e; }); }
+    return {
+      write: function (d, pos) { if (err) throw err; track(window.__mvWrite(pos, b64(d instanceof Uint8Array ? d : new Uint8Array(d)))); },
+      wait: function () { if (err) return Promise.reject(err); return pending.length > 32 ? Promise.all(pending.slice()).then(function () { }) : Promise.resolve(); },
+      finish: function () { return Promise.all(pending.slice()).then(function () { if (err) throw err; return []; }); }
+    };
+  }
+  window.mvRender = function (job) {
+    var E = window.ReportV2 && ReportV2.MusicVideoExport;
+    if (!E || !E.canExport()) return Promise.reject(new Error('unsupported'));
+    return Promise.all([document.fonts.load('700 40px "Noto Sans KR"'), document.fonts.load('500 32px "Noto Sans KR"')]).catch(function () { }).then(function () {
+      return E.make({
+        videoOnly: true, song: job.song, panels: job.panels || {}, audio: job.audio, signal: {}, sink: nodeSink(),
+        onProgress: function (p) { if (window.__mvProgress) window.__mvProgress(p); }
+      });
+    }).then(function () { return { ok: true, path: E.lastPath && E.lastPath() }; });
+  };
+  window.__mvReady = true;
+})();
+</script>
+</body></html>

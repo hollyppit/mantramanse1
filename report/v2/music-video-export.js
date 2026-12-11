@@ -324,13 +324,16 @@
     var aCfg = { codec: 'mp4a.40.2', sampleRate: sr, numberOfChannels: ch, bitrate: ABPS };
     try { if (!(await AudioEncoder.isConfigSupported(aCfg)).supported) aCfg.bitrate = 160000; } catch (e) { aCfg.bitrate = 160000; }   // 192k 를 못 받는 인코더면 예전 값
     var aOk = false; try { aOk = (await AudioEncoder.isConfigSupported(aCfg)).supported; } catch (e) { }
-    if (!vCfg || !aOk) return null;   // 이 브라우저는 H.264/AAC 인코딩을 못 함 → 방법 ②
-    var M = root.Mp4Muxer, muxer = new M.Muxer({ target: sink ? new M.StreamTarget({ onData: function (d, pos) { try { sink.write(d, pos); } catch (e) { fail(e); } } }) : new M.ArrayBufferTarget(), fastStart: sink ? false : 'in-memory', firstTimestampBehavior: 'offset', video: { codec: 'avc', width: W, height: H, frameRate: FPS }, audio: { codec: 'aac', sampleRate: sr, numberOfChannels: ch } });
+    // videoOnly(서버 제작 2026-12-11): 리눅스 크롬은 AAC 인코딩이 안 돼 영상만 만들고, 소리는 서버(ffmpeg)가 AAC 로 붙인다
+    var vo = !!o.videoOnly;
+    if (!vCfg || (!aOk && !vo)) return null;   // 이 브라우저는 H.264/AAC 인코딩을 못 함 → 방법 ②
+    var M = root.Mp4Muxer, muxer = new M.Muxer({ target: sink ? new M.StreamTarget({ onData: function (d, pos) { try { sink.write(d, pos); } catch (e) { fail(e); } } }) : new M.ArrayBufferTarget(), fastStart: sink ? false : 'in-memory', firstTimestampBehavior: 'offset', video: { codec: 'avc', width: W, height: H, frameRate: FPS }, audio: vo ? undefined : { codec: 'aac', sampleRate: sr, numberOfChannels: ch } });
     var err = null, fail = function (e) { err = err || e; };
     // 소리
+    var failed = function () { return !!err; };
+    if (!vo) {
     var aenc = new AudioEncoder({ output: function (c, m) { muxer.addAudioChunk(c, m); }, error: fail }); aenc.configure(aCfg);
     var planes = []; for (var k = 0; k < ch; k++) planes.push(buf.getChannelData(k));
-    var failed = function () { return !!err; };
     for (var off = 0, N = 1024 * 16; off < buf.length && !err; off += N) {
       var n = Math.min(N, buf.length - off), data = new Float32Array(n * ch);
       for (k = 0; k < ch; k++) data.set(planes[k].subarray(off, off + n), k * n);
@@ -339,6 +342,7 @@
       if (aenc.encodeQueueSize > 8) await drain(aenc, 4, failed);
     }
     if (!err) await aenc.flush(); aenc.close();
+    }
     if (err) throw err;
     progress(0.05, '영상 그리는 중…');
     // 영상: 프레임을 하나씩 그려 바로 인코딩(재생 시계·타이머·rAF 를 쓰지 않으니 탭이 뒤로 가도 같은 속도)
@@ -422,7 +426,7 @@
       vids = a.vids;
       if (sig.cancel) throw new Error('cancel');
       var go = fastOk() ? fast(o, a, progress, sig).catch(function (e) { if ((e && e.message === 'cancel') || o.sink) throw e; /* 링크로 받기는 이미 일부를 올렸으므로 녹화로 바꾸지 않는다 */ if (root.console) console.warn('[뮤직비디오 MP4] 빠른 방법 실패 → 실시간 녹화', e); return null; }) : Promise.resolve(null);
-      return go.then(function (file) { if (file) { lastPath = 'webcodecs'; return file; } if (!recMime()) throw new Error('unsupported'); lastPath = 'record'; return realtime(o, a, progress, sig); })
+      return go.then(function (file) { if (file) { lastPath = 'webcodecs'; return file; } if (o.videoOnly || !recMime()) throw new Error('unsupported'); lastPath = 'record'; return realtime(o, a, progress, sig); })
         .then(function (file) { progress(1, '완성'); return file; });
     }).then(function (file) { cleanup(); return file; }, function (e) { cleanup(); throw e; });
   }

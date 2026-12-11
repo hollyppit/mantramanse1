@@ -143,6 +143,14 @@ export function adminAlertMail(kind, order, extra = {}) {
   const text = `${a.title}${test}\n상품: ${order.product_name}\n금액: ${won(order.amount)}\n주문번호: ${order.order_id}${extra.reason ? '\n사유: ' + extra.reason : ''}${extra.detail ? '\n자세히: ' + extra.detail : ''}${a.todo ? '\n\n할 일: ' + a.todo : ''}\n\n${SITE}/report/admin/`;
   return { subject: `[관리자]${test} ${a.title} · ${order.product_name} ${won(order.amount)}`, html, text };
 }
+// 주문과 상관없는 운영 경보(예: 뮤직비디오 서버 제작 실패 2026-12-11). rows: [[항목, 값(글자)]]. 고객 연락처·출생 정보는 넣지 않는다.
+export async function mailAdminNote(env, title, rows) {
+  if (!alertReady(env)) return false;
+  const html = layout(title, rows.map(([k, v]) => [k, esc(v)]), '').replace(`${SITE}/report/my/" style="display:inline-block`, `${SITE}/report/admin/" style="display:inline-block`).replace('내 구매 내역 보기', '관리자 화면 열기');
+  const mail = { subject: '[관리자] ' + title, html, text: title + '\n' + rows.map(([k, v]) => k + ': ' + v).join('\n') };
+  let ok = true; for (const to of adminAlertTo(env)) ok = (await send(env, to, mail, 'admin-note')) && ok;
+  return ok;
+}
 export async function mailAdmin(env, kind, order, extra = {}) {
   if (!alertReady(env) || !order) return false;
   if (ALERT[kind] && ALERT[kind].urgent && env.GLOSSARY_KV) {   // 실패 경보는 주문마다 하루 한 번
