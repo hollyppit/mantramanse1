@@ -212,7 +212,7 @@
       '<div class="lc-row"><label class="lc-f"><span>출생지</span><select data-f="city">' + CITIES.map(function (c) { return '<option value="' + c[0] + '"' + (c[0] === i.city ? ' selected' : '') + '>' + c[0] + '</option>'; }).join('') + '</select></label></div>' +
       '<p class="lc-note">시간 계산 기준(진태양시·자시 등)은 내 사주와 같은 설정을 씁니다. 시간을 모르면 시주 없이 비교합니다. 상대 정보는 이 기기에만 저장돼요.</p>' +
       (GS.adding ? '<div class="lc-go"><button type="submit" class="btn lc-btn lc-primary">목록에 추가</button><button type="button" class="btn lc-btn" data-lc="gcancel">취소</button><span class="lc-muted">추가만 하고 횟수는 쓰지 않아요</span></div></form>' :
-      '<div class="lc-go"><button type="submit" class="btn lc-btn lc-primary"' + (S.busy || out ? ' disabled' : '') + '>' + (S.busy ? '두 사주를 맞대어 보는 중…' : S.locked && S.standalone ? '무료로 점수 보기' : '궁합 보기') + '</button>' + (S.err || out ? '<span class="lc-err" role="alert">' + esc(S.err || ERR['quota-out']) + '</span>' : '') + '</div>' + (out ? passBox() : '') + '</form>');
+      '<div class="lc-go"><button type="submit" class="btn lc-btn lc-primary"' + (S.busy || out ? ' disabled' : '') + '>' + (S.busy ? '두 사주를 맞대어 보는 중…' : S.locked && S.standalone ? '무료로 미리 보기' : '궁합 보기') + '</button>' + (S.err || out ? '<span class="lc-err" role="alert">' + esc(S.err || ERR['quota-out']) + '</span>' : '') + '</div>' + (out ? passBox() : '') + '</form>');
   }
   function readForm(form) {
     var i = S.inp || (S.inp = defaults()), g = function (k) { return form.querySelector('[data-f="' + k + '"]'); };
