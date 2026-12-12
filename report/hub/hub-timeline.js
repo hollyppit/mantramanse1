@@ -83,7 +83,7 @@
       var F = root.MANTRA_FLAGS || {}, f = r[1] || {}, lc = F.luckCycle === true || f.luckCycle === true, ef = F.elementFlow === true || f.elementFlow === true;
       // 운 분석 층(2026-11-18, 만세력 운세 흐름과 같은 계산): 외부 환경·전환·상하위(luckEnv) · 오행 겹쳐 보기(luckOverlay) · 십성 작용(tenGodRoles)
       // 시대 흐름(삼원구운·원회운세·오운육기)은 2026-11-20부터 타임라인에서 빼고 만세력 운세 흐름의 시대 흐름 카드에만 둔다(개인 인생 흐름에 집중)
-      var on = function (k) { return F[k] === true || f[k] === true; }, lv = { luckEnv: on('luckEnv'), luckOverlay: on('luckOverlay'), tenGodRoles: on('tenGodRoles') }, LV_V = '?v=20261210-num';
+      var on = function (k) { return F[k] === true || f[k] === true; }, lv = { luckEnv: on('luckEnv'), luckOverlay: on('luckOverlay'), tenGodRoles: on('tenGodRoles') }, LV_V = '?v=20261213-ovp';
       var need = [].concat(lv.luckOverlay ? ['/luck-overlay.js'] : [], lv.tenGodRoles || lv.luckEnv ? ['/ten-god-roles.js'] : [], lv.luckEnv ? ['/luck-env.js'] : [], ['/amhap.js', '/element-strategy.js', '/luck-layers-view.js']);   // 암합·오행 전략(2026-11-20, 만세력과 같은 공용 모듈)
       var seq = function (list) { return list.reduce(function (pr, u) { return pr.then(function () { return H.load(u + LV_V).catch(function () { }); }); }, Promise.resolve()); };
       // 원국 한눈에 보기(2026-11-20, 만세력 원국 탭과 같은 natal-overview.js): 격국 판정(gyeok-structure.js)을 함께 읽는다. 스위치 없이 늘 보인다
@@ -577,6 +577,9 @@
       cols = cols.replace(/<p class="tq-sub">(글자 색은 다섯 가지 기운[\s\S]*?)<\/p>/, '<details class="tq-fold tq-more tq-readhow"><summary>표 읽는 법 <span>글자 색 · 지장간 · 12운성 · 십성</span></summary><p class="tq-sub">$1</p></details>');
       var fold = function (title, sub, inner) { return inner ? '<details class="tq-fold tq-more tq-bfold"><summary>' + title + ' <span>' + sub + '</span></summary>' + inner + '</details>' : ''; };
       var ovBox = ovw ? '<div class="tq-box tq-ov" style="display:block">' + ovw + '</div>' : '';
+      // 2026-12-13 사용자: 원국표 아래 신강신약·통근·용신 카드(쉬운 말) — 간단 보기에서도 바로 보이게
+      var ovPlain = ''; try { var NP = root.MantraNatalOverview; if (NP && NP.plainHtml) { NP.injectCss(DOC); ovPlain = NP.plainHtml(M, ch, { esc: esc }); } } catch (e) { ovPlain = ''; }
+      if (ovPlain) cols += '<div class="tq-ovp">' + ovPlain + '</div>';
       var pc = (ch.weights && ch.weights.pct) || [], gr = (ch.weights && ch.weights.groups) || [], mi = 0; for (var i = 1; i < gr.length; i++) if (gr[i] > gr[mi]) mi = i;
       var AMT = function (v) { return v < 0.5 ? '없음' : v < 10 ? '적음' : v < 30 ? '보통' : '많음'; };   // 2026-12-10 사용자: % 대신 많음·보통·적음
       var els = G.elements ? '<div class="tq-box"><h4>오행 · 십성</h4><div class="tq-els">' + M.EL_K.map(function (e, i) { var v = Math.round(pc[i] || 0); return '<div class="tq-el"><span style="color:' + EL_COL[i] + '">' + EL_HJ[i] + ' ' + e + '</span><div class="tq-eb"><i style="width:' + Math.max(2, Math.min(100, v * 2)) + '%;background:' + EL_COL[i] + '"></i></div><b>' + AMT(v) + '</b></div>'; }).join('') + '</div>' +
