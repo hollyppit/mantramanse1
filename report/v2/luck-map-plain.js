@@ -8,7 +8,7 @@
 (function (root) {
   'use strict';
   var R = root.ReportV2 = root.ReportV2 || {};
-  var VERSION = 'luck-map-plain-1-2026-12-12';
+  var VERSION = 'luck-map-plain-2-2026-12-12';
   var POS = ['hour', 'day', 'month', 'year'];
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var bat = function (w) { var c = String(w).charCodeAt(String(w).length - 1) - 0xAC00; return c >= 0 && c <= 11171 && c % 28 !== 0; };
@@ -17,12 +17,19 @@
   var TOPIC = {
     career: { unit: '일', kind: 'career', head: '일터', key: '일터 자리' },
     love: { unit: '인연', kind: 'love', head: '배우자', key: '배우자 자리' },
-    wealth: { unit: '재물', kind: 'wealth', head: '돈', key: '돈 자리' }
+    wealth: { unit: '재물', kind: 'wealth', head: '돈', key: '돈 자리' },
+    // 종합(2026-12-12): 움직이기 좋은 달(self_24) · 말년 대운(self_33) · 몸 챙길 해(self_35)
+    move: { unit: '움직임', kind: 'career', key: '내 자리', scope: 'month' },
+    late: { unit: '말년', key: '말년 자리', scope: 'daeun' },
+    health: { unit: '건강', key: '몸 자리', scope: 'health' }
   };
   // 자리 이름(주제별)
   var PLACE = {
     career: { 'month.branch': '일터 자리', 'month.stem': '일의 방향', 'day.stem': '나', 'day.branch': '생활 기반', 'year.stem': '바깥 평판', 'year.branch': '윗사람·바깥 환경', 'hour.stem': '앞으로의 계획', 'hour.branch': '아랫사람·후배' },
     love: { 'day.branch': '배우자 자리', 'day.stem': '내 마음', 'month.branch': '집안·가족', 'month.stem': '주변 사람들', 'year.stem': '부모·윗사람', 'year.branch': '부모·윗사람', 'hour.stem': '앞날의 계획', 'hour.branch': '자녀·미래' },
+    move: { 'day.stem': '나', 'day.branch': '내 생활', 'month.branch': '일터', 'month.stem': '주변 사람들', 'year.stem': '바깥', 'year.branch': '바깥 환경', 'hour.stem': '앞날의 계획', 'hour.branch': '아랫사람·후배' },
+    late: { 'hour.stem': '앞날의 계획', 'hour.branch': '말년 자리', 'day.stem': '나', 'day.branch': '배우자·집', 'month.branch': '생활 기반', 'month.stem': '형제·동료', 'year.stem': '바깥', 'year.branch': '바깥 환경' },
+    health: { 'day.stem': '내 기운', 'day.branch': '몸', 'month.branch': '생활 리듬', 'month.stem': '바깥 일', 'year.stem': '바깥', 'year.branch': '바깥 환경', 'hour.stem': '앞날의 계획', 'hour.branch': '자녀·아랫사람' },
     wealth: { 'month.branch': '수입 기반', 'month.stem': '일의 방향', 'day.stem': '나', 'day.branch': '살림', 'year.stem': '바깥', 'year.branch': '바깥 환경', 'hour.stem': '앞날의 계획', 'hour.branch': '저축·미래' }
   };
   // 핵심 자리에 닿는 작용의 뜻: [손잡음, 부딪침, 마찰]
@@ -41,6 +48,20 @@
       '수입 기반': ['수입의 바탕(일터)이 단단해져요.', '수입의 바탕이 바뀌어요. 일이 바뀌면 들어오는 돈도 바뀌어요.', '일터의 마찰이 수입에도 영향을 줘요.']
     }
   };
+  TXT.move = {
+    '나': ['나에게 손잡는 기운이 바로 들어와요. 사람·제안이 붙어서, 움직이면 일이 쉽게 풀리는 달이에요.', '내 판단과 계획이 흔들리는 달이에요. 크게 벌이기보다 방향을 바꾸거나 정리하는 데 쓰기 좋아요.', '나를 몰아붙이는 기운이 들어와요. 무리한 약속은 줄이고 할 일을 추리세요.'],
+    '내 생활': ['생활 터전에 반가운 기운이 들어와요. 이사·정리·새 습관을 시작하기 좋은 달이에요.', '생활 터전이 흔들려요. 이사·이동·일정 변화가 생기기 쉬운 달이에요.', '집과 생활에 잔마찰이 생기기 쉬워요. 가까운 사람과 말을 아끼세요.']
+  };
+  TXT.late = {
+    '말년 자리': ['말년 자리에 손잡는 기운이 들어와요. 자녀·후배와 가까워지고 기댈 곳이 생기는 10년이에요.', '말년 자리가 흔들려요. 사는 곳·하는 일·자녀와의 관계에 큰 변화가 오는 10년이에요.', '말년 자리에 마찰이 생겨요. 자녀·아랫사람 일로 마음 쓸 일이 생기기 쉬워요.'],
+    '앞날의 계획': ['앞날 계획에 힘이 실려요. 미뤄 둔 일을 시작하기 좋은 10년이에요.', '앞날 계획이 크게 바뀌어요. 은퇴·이사 같은 결정을 다시 하게 돼요.', '계획이 자주 어긋나요. 큰돈 드는 결정은 천천히 하세요.'],
+    '나': ['나를 도와주는 사람과 손잡게 되는 10년이에요.', '내 생각과 생활 방식이 크게 바뀌는 10년이에요.', '스스로를 다그치기 쉬워요. 쉬는 법을 익혀 두세요.']
+  };
+  TXT.health = {
+    '몸': ['몸 자리에 손잡는 기운이 들어와요. 무리만 안 하면 회복이 빠른 해예요.', '몸 자리가 흔들려요. 다치거나 생활 리듬이 크게 바뀌기 쉬운 해예요. 건강검진을 미루지 마세요.', '몸에 잔고장이 나기 쉬워요. 잠과 식사부터 챙기세요.'],
+    '내 기운': ['기운을 보태 주는 흐름이 들어와요. 운동을 새로 붙이기 좋아요.', '내 기운이 흔들려요. 과로와 밤샘을 줄이세요.', '스트레스가 몸으로 오기 쉬워요. 화를 오래 담아 두지 마세요.']
+  };
+  var LUCK_TXT_M = ['그달 운이 큰 운과 손을 잡아요. 흐름이 한 방향으로 힘 있게 밀어 줘요.', '그달 운이 큰 운과 부딪쳐요. 계획이 바뀌기 쉬운 달이에요.', '운끼리 삐걱여요. 일정이 자주 꼬일 수 있어요.'];
   var LUCK_TXT = ['그해 운과 그때의 10년 운이 손을 잡아요. 그해 흐름이 한 방향으로 힘 있게 밀어 줘요.', '그해 운이 그때의 10년 운과 부딪쳐요. 그해에 큰 방향 전환이 오기 쉬워요.', '그해 운과 10년 운이 삐걱여요. 계획이 자주 꼬일 수 있어요.'];
   var actOf = function (r) { return r.tone === 'good' ? 0 : r.type === '형' || r.type === '원진' ? 2 : 1; };
   var JUDGE = {
@@ -56,6 +77,9 @@
   function focusOf(M, ch, topic) {
     if (topic === 'career') return { f: { 'month.branch': 1 }, posL: { month: '일터' } };
     if (topic === 'love') return { f: { 'day.branch': 1 }, posL: { day: '배우자' } };
+    if (topic === 'move') return { f: { 'day.stem': 1, 'day.branch': 1 }, posL: { day: '나' } };
+    if (topic === 'health') return { f: { 'day.stem': 1, 'day.branch': 1 }, posL: { day: '몸' } };
+    if (topic === 'late') return ch.pillars.hour ? { f: { 'hour.stem': 1, 'hour.branch': 1 }, posL: { hour: '말년' } } : { f: { 'day.stem': 1, 'day.branch': 1 }, posL: { day: '나' }, noHour: true };
     var d = ch.pillars.day.s, f = {}, posL = {}, isJ = function (t) { return t === '정재' || t === '편재'; };
     POS.forEach(function (k) {
       var p = ch.pillars[k]; if (!p) return;
@@ -68,18 +92,33 @@
   function placeName(topic, fo, key) { return topic === 'wealth' && fo.f[key] && !fo.noJ ? '돈 자리' : PLACE[topic][key] || '그 자리'; }
   function ageOf(ch, now) { var by = ch.input && ch.input.year ? +ch.input.year : null; return by ? new Date(now).getUTCFullYear() - by : 30; }
 
-  function yearPanel(M, ch, topic, Y, fo, n, open) {
-    var L = root.MantraLuckNatalMap, T = TOPIC[topic];
+  // 시기 하나(P): { luck, cols, colL, when(요약 문장 머리), whoOf(r), luckTxt, head }
+  function yearP(M, ch, Y) {
     var w0 = M.wolun(ch, Y)[0], du = M.daeunAt(ch, w0 ? w0.startMs : Date.UTC(Y, 2, 1)), se = M.seunRange(ch, Y, Y)[0];
-    var luck = { daeun: du || null, seun: se || null };
+    return { luck: { daeun: du || null, seun: se || null }, cols: ['daeun', 'seun'], colL: { daeun: '10년 운', seun: Y + '년' }, when: Y + '년에는 ', whoOf: function (r) { return r.l.indexOf('seun') >= 0 ? Y + '년 운' : '그때의 10년 운'; }, luckTxt: LUCK_TXT };
+  }
+  function monthP(M, ch, row) {
+    var key = row.y + '-' + row.m + '-' + row.d, ws = M.wolun(ch, row.y - 1).concat(M.wolun(ch, row.y));
+    var wo = ws.filter(function (x) { var dt = new Date(x.startMs + 9 * 3600e3); return dt.getUTCFullYear() + '-' + (dt.getUTCMonth() + 1) + '-' + dt.getUTCDate() === key; })[0];
+    if (!wo) return null;
+    var Y = M.yearPillarAt(wo.startMs + 864e5).sajuYear, se = M.seunRange(ch, Y, Y)[0], du = M.daeunAt(ch, wo.startMs), lb = row.y + '년 ' + row.m + '월';
+    return { luck: { daeun: du || null, seun: se || null, wolun: wo }, cols: ['daeun', 'seun', 'wolun'], colL: { daeun: '10년 운', seun: Y + '년', wolun: row.m + '월' }, when: lb + '에는 ', whoOf: function (r) { return r.l.indexOf('wolun') >= 0 ? row.m + '월 운' : r.l.indexOf('seun') >= 0 ? Y + '년 운' : '그때의 10년 운'; }, luckTxt: LUCK_TXT_M };
+  }
+  function daeunP(M, ch, dw) {
+    var du = M.daeunAt(ch, Date.UTC(dw.startYear, 6, 1)); if (!du) return null;
+    return { luck: { daeun: du }, cols: ['daeun'], colL: { daeun: dw.startAge + '세~' }, when: dw.startAge + '세부터 10년은 ', whoOf: function () { return dw.startAge + '세부터의 10년 운'; }, luckTxt: LUCK_TXT };
+  }
+  function yearPanel(M, ch, topic, P, fo, n, open) {
+    var L = root.MantraLuckNatalMap, T = TOPIC[topic];
+    var luck = P.luck;
     var R0 = L.relsOf(M, ch, luck), main = R0.filter(function (r) { return r.tone !== 'other' && (r.luckOnly || L.touches(r, fo.f)); });
     var restN = R0.filter(function (r) { return r.tone !== 'other' && !r.luckOnly && !L.touches(r, fo.f); }).length;
     main.sort(function (a, b) { return (a.luckOnly ? 1 : 0) - (b.luckOnly ? 1 : 0) || b.w - a.w; });
-    var pic = L.svg(M, ch, luck, R0, {}, ['daeun', 'seun'], { plain: true, tg: true, focus: fo.f, posL: fo.posL, heads: { n: '타고난 사주', l: '그때 운' }, colL: { daeun: '10년 운', seun: Y + '년' } });
+    var pic = L.svg(M, ch, luck, R0, {}, P.cols, { plain: true, tg: true, focus: fo.f, posL: fo.posL, heads: { n: '타고난 사주', l: '그때 운' }, colL: P.colL });
     var line = function (r) {
-      var a = actOf(r), who = r.luckOnly ? '' : (r.l.indexOf('seun') >= 0 ? Y + '년 운' : '그때의 10년 운');
+      var a = actOf(r), who = r.luckOnly ? '' : P.whoOf(r);
       var txt;
-      if (r.luckOnly) txt = LUCK_TXT[a];
+      if (r.luckOnly) txt = P.luckTxt[a];
       else {
         var key = r.n.map(function (k) { return k + '.' + r.kind; }).filter(function (k) { return fo.f[k]; })[0] || (r.n[0] + '.' + r.kind), nm = placeName(topic, fo, key);
         var tt = TXT[topic][nm] || (topic === 'wealth' && nm === '돈 자리' ? TXT.wealth['돈 자리'] : null);
@@ -91,11 +130,13 @@
         + '<div class="lnp-tx">' + esc(txt) + (jt ? ' <span class="lnp-j">' + esc(jt) + '</span>' : '') + '</div></div>';
     };
     var sumTxt;
-    if (!main.length) sumTxt = Y + '년에는 ' + T.key + '에 직접 닿는 작용이 없어요. 이 해가 순위에 오른 건 그해 들어오는 기운의 종류 덕분이에요.';
+    var NONE = { year: '이 해가 순위에 오른 건 그해 들어오는 기운의 종류 덕분이에요.', month: '이 달이 순위에 오른 건 그달 들어오는 기운의 종류 덕분이에요.', daeun: '이 10년은 큰 부딪침 없이 들어오는 기운의 종류대로 흘러가요.', health: '이 해에 몸 안정도가 낮게 나온 건 자리끼리 부딪침보다 그해 기운이 한쪽으로 치우친 탓이 커요.' };
+    if (!main.length) sumTxt = P.when + T.key + '에 직접 닿는 작용이 없어요. ' + NONE[T.scope === 'month' ? 'month' : T.scope === 'daeun' ? 'daeun' : T.scope === 'health' ? 'health' : 'year'];
     else {
       var acts = main.filter(function (r) { return !r.luckOnly; }).map(actOf);
-      sumTxt = Y + '년에는 ' + T.key + (acts.indexOf(1) >= 0 ? '가 흔들려요. 바뀌는 해예요.' : acts.indexOf(0) >= 0 ? '에 손잡는 기운이 들어와요.' : acts.indexOf(2) >= 0 ? '에 마찰이 생겨요.' : '보다 운끼리의 움직임이 커요.');
+      sumTxt = P.when + T.key + (acts.indexOf(1) >= 0 ? '가 흔들려요. 바뀌는 ' + (T.scope === 'month' ? '달이에요.' : T.scope === 'daeun' ? '10년이에요.' : '해예요.') : acts.indexOf(0) >= 0 && acts.indexOf(2) >= 0 ? '에 손잡는 기운과 마찰이 함께 들어와요.' : acts.indexOf(0) >= 0 ? '에 손잡는 기운이 들어와요.' : acts.indexOf(2) >= 0 ? '에 마찰이 생겨요.' : '보다 운끼리의 움직임이 커요.');
     }
+    if (T.scope === 'health' && main.length && acts.indexOf(1) < 0 && acts.indexOf(2) < 0) sumTxt += ' 자리가 흔들리지는 않아요. ' + NONE.health;
     var basis = R0.filter(function (r) { return r.tone !== 'other'; }).map(function (r) {
       return '<div>' + esc((r.luckOnly ? r.l.map(function (k) { return L.LUCK_L[k]; }).join('↔') + '(운끼리)' : r.l.map(function (k) { return L.LUCK_L[k]; }).join('·') + ' ↔ 원국 ' + r.n.map(function (k) { return ({ hour: '시', day: '일', month: '월', year: '년' })[k] + (r.kind === 'stem' ? '간' : '지'); }).join('·')) + ' · ' + r.name + (r.j && r.j.t ? ' — ' + r.j.t : '')) + '</div>';
     }).join('');
@@ -114,20 +155,32 @@
     if (!M || !ch || !T || !L || !L.svg || !M.relationsAmong) return null;
     if (root.MANTRA_FLAGS && root.MANTRA_FLAGS.luckMapPlain === false) return null;
     var now = H.now || Date.now();
-    if (ageOf(ch, now) < 20 && topic !== 'career') return null;
-    // 해 고르기: 같은 장 위 순위와 같은 식 — 인연(결혼운 장)은 결혼 지수(deep-love periodRows 'mar'), 커리어·재물은 ReadingFeature.rank
-    var RF = R.ReadingFeature, rk = null;
+    if (ageOf(ch, now) < 20 && (topic === 'love' || topic === 'wealth')) return null;
+    // 시기 고르기: 같은 장 위 순위·목록과 같은 식
+    //  인연(결혼운 장) = 결혼 지수(deep-love periodRows 'mar') · 커리어·재물 = ReadingFeature.rank 해 · 움직이는 달 = 같은 rank 달(self_24 위 TOP 3)
+    //  말년 = 50~75세에 시작하는 대운 4개(self_33 lateLuck 과 같은 목록) · 건강 = 앞으로 10년 중 몸 안정도(엔진 evaluateDomainLuck health)가 가장 낮은 해 3개
+    var RF = R.ReadingFeature, list = null, Y0 = M.yearPillarAt(now).sajuYear;
     try {
-      if (topic === 'love') rk = R.DeepLove && R.DeepLove.periodRows ? R.DeepLove.periodRows(H, 'seun', 'mar').sort(function (a, b) { return b.v - a.v; }).map(function (r) { return { y: r.year, v: r.v }; }) : null;
-      else rk = RF && RF.rank ? RF.rank(M, ch, now, T.kind, 'year') : null;
-    } catch (e) { rk = null; }
-    if (!rk || !rk.length) return null;
-    var top = rk.slice(0, 3), fo = focusOf(M, ch, topic), uid = 'lnp-' + topic;
-    var panels = top.map(function (r, n) { try { return yearPanel(M, ch, topic, r.y, fo, n, n === 0); } catch (e) { return ''; } });
+      if (topic === 'love') list = R.DeepLove && R.DeepLove.periodRows ? R.DeepLove.periodRows(H, 'seun', 'mar').sort(function (a, b) { return b.v - a.v; }).slice(0, 3).map(function (r, n) { return { tab: (n + 1) + '위 ' + r.year + '년', P: yearP(M, ch, r.year) }; }) : null;
+      else if (topic === 'move') list = (RF && RF.rank ? RF.rank(M, ch, now, 'career', 'month') || [] : []).slice(0, 3).map(function (r, n) { return { tab: (n + 1) + '위 ' + r.y + '년 ' + r.m + '월', P: monthP(M, ch, r) }; });
+      else if (topic === 'late') list = ((H.sd && H.sd.daewoon) || []).filter(function (x) { return x.startAge >= 50 && x.startAge <= 75; }).slice(0, 4).map(function (dw) { return { tab: dw.startAge + '세부터', P: daeunP(M, ch, dw) }; });
+      else if (topic === 'health') list = M.seunRange(ch, Y0, Y0 + 9).map(function (se, i) { var d = null; try { d = M.evaluateDomainLuck(ch, se, 'seun', {}); } catch (e) { } return { y: Y0 + i, s: d && d.health ? d.health.score : null }; }).filter(function (r) { return r.s != null; }).sort(function (a, b) { return a.s - b.s || a.y - b.y; }).slice(0, 3).sort(function (a, b) { return a.y - b.y; }).map(function (r) { return { tab: r.y + '년', P: yearP(M, ch, r.y) }; });
+      else list = (RF && RF.rank ? RF.rank(M, ch, now, T.kind, 'year') || [] : []).slice(0, 3).map(function (r, n) { return { tab: (n + 1) + '위 ' + r.y + '년', P: yearP(M, ch, r.y) }; });
+    } catch (e) { list = null; }
+    list = (list || []).filter(function (x) { return x.P; });
+    if (!list.length) return null;
+    var fo = focusOf(M, ch, topic), uid = 'lnp-' + topic;
+    var panels = list.map(function (x, n) { try { return yearPanel(M, ch, topic, x.P, fo, n, n === 0); } catch (e) { return ''; } });
     if (!panels[0]) return null;
-    return '<section class="dp-embed dp lnp nc-dark ln-card" id="' + uid + '"><div class="cap">왜 이 해일까? 타고난 사주와 그해 운이 만나는 자리</div>'
-      + '<p class="dp-lead2">' + esc('위 순위에 오른 해에 들어오는 기운이 타고난 사주의 어느 자리와 손잡거나 부딪치는지 그림으로 보여 드려요. ' + T.unit + ' 운에서는 ' + jo(T.key, '이', '가') + ' 가장 중요해서 굵게 표시했어요.' + (fo.noJ ? ' 사주에 돈 글자가 드러나 있지 않아, 수입 기반(일터)을 돈 자리로 봐요.' : '')) + '</p>'
-      + '<div class="lnp-tabs" role="tablist">' + top.map(function (r, n) { return '<button type="button" role="tab" class="lnp-tab' + (n === 0 ? ' on' : '') + '" data-lnp="' + uid + ':' + n + '" aria-selected="' + (n === 0) + '">' + (n + 1) + '위 ' + r.y + '년</button>'; }).join('') + '</div>'
+    var CAP = { move: '왜 이 달일까? 타고난 사주와 그달 운이 만나는 자리', late: '말년의 10년 운이 타고난 사주와 만나는 자리', health: '왜 이 해에 몸을 챙겨야 할까? 타고난 사주와 그해 운이 만나는 자리' };
+    var LEAD = {
+      move: '위 순위에 오른 달에 들어오는 기운이 타고난 사주의 어느 자리와 손잡거나 부딪치는지 그림으로 보여 드려요. 움직이는 달은 나 자신(일주)이 가장 중요해서 굵게 표시했어요.',
+      late: '50대 이후 10년 운마다 타고난 사주의 어느 자리와 손잡거나 부딪치는지 그림으로 보여 드려요. ' + (fo.noHour ? '태어난 시를 몰라 말년 자리 대신 나 자신(일주)을 굵게 표시했어요.' : '말년은 태어난 시 자리(시주)가 말년·자녀 자리라 굵게 표시했어요.'),
+      health: '앞으로 10년 중 몸의 안정도가 가장 낮게 나온 해를 골라, 그해 기운이 타고난 사주의 어느 자리와 부딪치는지 보여 드려요. 몸은 나 자신(일주)이 가장 중요해서 굵게 표시했어요.'
+    };
+    return '<section class="dp-embed dp lnp nc-dark ln-card" id="' + uid + '"><div class="cap">' + esc(CAP[topic] || '왜 이 해일까? 타고난 사주와 그해 운이 만나는 자리') + '</div>'
+      + '<p class="dp-lead2">' + esc(LEAD[topic] || ('위 순위에 오른 해에 들어오는 기운이 타고난 사주의 어느 자리와 손잡거나 부딪치는지 그림으로 보여 드려요. ' + T.unit + ' 운에서는 ' + jo(T.key, '이', '가') + ' 가장 중요해서 굵게 표시했어요.' + (fo.noJ ? ' 사주에 돈 글자가 드러나 있지 않아, 수입 기반(일터)을 돈 자리로 봐요.' : ''))) + '</p>'
+      + '<div class="lnp-tabs" role="tablist">' + list.map(function (x, n) { return '<button type="button" role="tab" class="lnp-tab' + (n === 0 ? ' on' : '') + '" data-lnp="' + uid + ':' + n + '" aria-selected="' + (n === 0) + '">' + esc(x.tab) + '</button>'; }).join('') + '</div>'
       + panels.join('') + '</section>';
   }
 

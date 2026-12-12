@@ -18,7 +18,7 @@ var SPEC={
  timeline_self_31:{title:'내 재물 그릇 자세히 보기',parts:[{sec:'deep_wealth',match:/② 재물의 성질|④ 재물 인연/}]},
  timeline_self_32:{title:'돈 버는 방식 · 점수표',parts:[{sec:'deep_wealth',match:/나에게 유리한 돈 버는 방식/}]},
  timeline_self_34:{title:'내 자식 자리 자세히 보기',lead:1,parts:[{sec:'deep_children',take:[0,1,2]}]},
- timeline_self_35:{title:'몸과 일상을 챙길 타이밍',parts:[{custom:'healthmap'},{sec:'deep_health',skip:/내 생활에 해당하는 예방 행동/}]},
+ timeline_self_35:{title:'몸과 일상을 챙길 타이밍',parts:[{custom:'healthmap'},{custom:'lnmap',topic:'health'},{sec:'deep_health',skip:/내 생활에 해당하는 예방 행동/}]},
  // 2026-12-06 건강·스트레스·사고·삼재 장 타이밍 그래프(healthTiming — 엔진 evaluateDomainLuck 값)
  timeline_self_h2:{title:'언제 쉽게 지칠까 · 타이밍',parts:[{custom:'htime',metric:'load',scope:'month'},{custom:'htime',metric:'load',scope:'year'}]},
  timeline_self_h3:{title:'긴장이 쌓이기 쉬운 때 · 타이밍',parts:[{custom:'htime',metric:'stress',scope:'month'},{custom:'htime',metric:'stress',scope:'year'}]},
@@ -26,8 +26,8 @@ var SPEC={
  timeline_self_h5:{title:'사고 조심 신호 · 타이밍',parts:[{custom:'htime',metric:'caution',scope:'month'}]},   // 10년 그래프는 다음 장(h6, 삼재와 함께)
  timeline_self_h6:{title:'앞으로 10년 안전 흐름 · 삼재',parts:[{custom:'htime',metric:'caution',scope:'year',samjae:true}]},
  timeline_self_37:{title:'생활 속 개운법 · 근거',parts:[{sec:'deep_remedy'}]},
- timeline_self_24:{title:'움직이기 좋은 달 TOP 3',parts:[{custom:'timing',kind:'career',scope:'month'}]},
- timeline_self_33:{title:'50대 이후 대운 · 말년의 흐름',parts:[{custom:'late'}]},
+ timeline_self_24:{title:'움직이기 좋은 달 TOP 3',parts:[{custom:'timing',kind:'career',scope:'month'},{custom:'lnmap',topic:'move'}]},
+ timeline_self_33:{title:'50대 이후 대운 · 말년의 흐름',parts:[{custom:'late'},{custom:'lnmap',topic:'late'}]},
  // ───── 재물운·커리어운·인연운 심화: 그 장의 질문에 해당하는 조각만. 같은 조각은 한 장에만 둔다.
  timeline_wealth_01:{title:'그릇의 힘과 사양표',parts:[{sec:'deep_wealth',match:/① 그릇의 힘|그릇 사양/}]},
  timeline_wealth_02:{title:'이렇게 벌면 편해요',parts:[{sec:'deep_wealth',match:/이렇게 벌면 편(?:합니다|해요)/},{custom:'es',lens:'wealth'}]},
