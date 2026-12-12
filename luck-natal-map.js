@@ -8,7 +8,7 @@
  */
 (function (root) {
   'use strict';
-  var VERSION = 'luck-natal-map-2-2026-12-12';
+  var VERSION = 'luck-natal-map-3-2026-12-12';
   var POS = ['hour', 'day', 'month', 'year'], POS_L = { hour: '시', day: '일', month: '월', year: '년' };
   var LUCK = ['daeun', 'seun', 'wolun'], LUCK_L = { daeun: '대운', seun: '세운', wolun: '월운' };
   var GOOD = { '천간합': 1, '육합': 1, '삼합': 1, '반합': 1, '방합': 1 }, BAD = { '충': 1, '형': 1, '원진': 1, '천간충': 1 };
@@ -210,7 +210,79 @@
       + '</section>';
   }
   var J_L = { help: '도움', ease: '좋은 쪽', care: '조심', soft: '조심(약함)' };
-  function item(M, r) {
+  // ── 상담자용 명리 풀이(2026-12-12 사용자: 기계적이라 이해가 안 됨 → 어떤 작용이 일어나는지 명리적으로 쉽게) ──
+  //  한 작용 = 머리(운 글자·십신 → 원국 글자·십신 · 작용 이름) + 작용 · 궁위 · 십신 · 판단 네 줄
+  var GRP = { 비견: '비겁', 겁재: '비겁', 식신: '식상', 상관: '식상', 편재: '재성', 정재: '재성', 편관: '관성', 정관: '관성', 편인: '인성', 정인: '인성' };
+  function gMean(g, sex) {
+    return { 비겁: '형제·동료·경쟁자·내 고집', 식상: '표현·기술·활동' + (sex === 'F' ? '·자녀' : ''), 재성: '돈·거래·현실' + (sex === 'M' ? '·아내' : '') + '·아버지', 관성: '직장·명예·규칙' + (sex === 'F' ? '·남편' : sex === 'M' ? '·자녀' : ''), 인성: '문서·자격·공부·어머니' }[g] || '';
+  }
+  var GUNG = { 'year.stem': '연간 — 조상·윗사람·사회적 평판', 'year.branch': '연지 — 조상·윗사람·바깥 환경(근묘화실의 뿌리)', 'month.stem': '월간 — 사회 활동·일의 방향이 드러나는 자리', 'month.branch': '월지 — 월령·격국의 자리. 부모·직장·생활 기반(사주의 중심)', 'day.stem': '일간 — 나 자신', 'day.branch': '일지 — 배우자궁. 내 몸·집·생활 터전', 'hour.stem': '시간 — 자녀·결과·말년의 계획', 'hour.branch': '시지 — 자녀·아랫사람·말년' };
+  function relMech(r) {
+    var n = r.name || '', t = r.type;
+    if (t === '형') {
+      if (/무례/.test(n)) return '무례지형(예의 없는 형). 가까워서 생기는 무례·구설, 체면·성(性) 문제로 번지기 쉽습니다.';
+      if (/지세|세력/.test(n)) return '지세지형(세력을 믿는 형). 힘겨루기·관재·사고·수술 쪽으로 드러나기 쉽습니다.';
+      if (/무은|은혜/.test(n)) return '무은지형(은혜를 모르는 형). 도와준 사람과 틀어지고 배신감이 남기 쉽습니다.';
+      if (/자형/.test(n)) return '자형(같은 글자끼리의 형). 스스로 만든 문제, 자책·같은 실수의 반복으로 드러납니다.';
+      return '형. 눌리고 시달리는 작용으로 다툼·관재·수술 같은 마찰이 생깁니다.';
+    }
+    return {
+      '충': '지지충. 두 글자가 정면으로 부딪쳐 그 궁이 움직입니다(動). 사람·장소·몸의 변동, 이동·이별·새 출발로 나타납니다.',
+      '천간충': '천간충. 겉으로 드러난 뜻이 맞부딪쳐 결정·방침이 뒤집힙니다. 지지충보다 빨리 드러나고 빨리 지나갑니다.',
+      '원진': '원진. 서로 꺼리고 미워하는 사이라 애증·불만이 쌓이고 신경이 예민해집니다.',
+      '파': '파(破). 깨뜨리는 작용으로 약속·계획이 틀어집니다. 힘은 약한 편입니다.',
+      '해': '해(害·穿). 뒤에서 해치는 작용으로 가까운 사이에 오해·방해가 생깁니다. 힘은 약한 편입니다.',
+      '귀문관': '귀문관. 신경이 예민해지고 잠을 설치기 쉽지만 직감·영감은 날카로워집니다.',
+      '육합': '육합. 두 글자가 정(情)으로 묶여 인연·계약·협력이 생깁니다. 대신 묶인 글자는 본래 작용이 줄어듭니다(합거).',
+      '천간합': '천간합. 드러난 뜻이 정으로 묶여 협력·계약이 생깁니다. 대신 묶인 천간은 제 역할이 약해집니다.',
+      '삼합': '삼합. 세 글자의 세력이 한 오행 국(局)으로 모여 그 오행이 크게 강해집니다.',
+      '반합': '반합. 삼합의 두 글자가 만나 세력이 한 오행으로 모이기 시작합니다.',
+      '방합': '방합. 같은 계절 글자가 뭉쳐 그 오행이 아주 세집니다.'
+    }[t] || (t + '.');
+  }
+  // 오행 a 기준 b 의 십신 묶음(일간 오행 기준)
+  function elGroup(dEl, el) { var d = (el - dEl + 5) % 5; return ['비겁', '식상', '재성', '관성', '인성'][d]; }
+  function shengKe(a, b) { if (a == null || b == null) return ''; if (a === b) return '같은 오행'; if ((a + 1) % 5 === b) return EL_K[a] + '생' + EL_K[b]; if ((b + 1) % 5 === a) return EL_K[b] + '생' + EL_K[a]; if ((a + 2) % 5 === b) return EL_K[a] + '극' + EL_K[b]; return EL_K[b] + '극' + EL_K[a]; }
+  function consult(M, ch, luck, r) {
+    var d = ch.pillars.day.s, dEl = M.stemEl(d), sex = ch.gender || (ch.input && ch.input.gender);
+    var gl = function (m) {
+      var k = m.slice(2), p = m[0] === 'n' ? ch.pillars[k] : luck[k]; if (!p) return null;
+      var st = r.kind === 'stem', tg = st ? (m === 'n.day' ? '일간' : M.tenGod(d, p.s)) : M.tenGod(d, M.mainHidden(p.b));
+      return { m: m, side: m[0], k: k, c: st ? M.STEM[p.s] : M.BR[p.b], el: st ? M.stemEl(p.s) : M.BR_EL[p.b], tg: tg, g: tg === '일간' ? '나' : GRP[tg] || '' };
+    };
+    var G = r.members.map(gl).filter(Boolean), Ls = G.filter(function (x) { return x.side === 'l'; }), Ns = G.filter(function (x) { return x.side === 'n'; });
+    var lab = function (x) { return (x.side === 'l' ? LUCK_L[x.k] : POS_L[x.k] + (r.kind === 'stem' ? '간' : '지')) + ' ' + x.c + '(' + x.tg + ')'; };
+    var head = Ls.map(lab).join('·') + (r.luckOnly ? '' : ' → ' + Ns.map(lab).join('·'));
+    var lines = [{ k: '작용', t: relMech(r) }];
+    if (!r.luckOnly) lines.push({ k: '궁위', t: Ns.map(function (x) { return GUNG[x.k + '.' + r.kind]; }).join(' / ') });
+    // 십신: 누가 누구를 — 생극 관계와 각 십신의 뜻
+    var a = Ls[0], b = r.luckOnly ? Ls[1] : Ns.slice().sort(function (x, y) { return (WEIGHT[y.k + '.' + r.kind] || 0) - (WEIGHT[x.k + '.' + r.kind] || 0); })[0];
+    if (a && b) {
+      var nm = function (x) { return x.g === '나' ? '나 자신(일간)' : x.g + '(' + gMean(x.g, sex) + ')'; }, sk = shengKe(a.el, b.el), t;
+      if (r.tone === 'good') {
+        t = (r.luckOnly ? '' : '들어오는 ') + nm(a) + (r.luckOnly ? '과 ' : '이 원국의 ') + nm(b) + '과 묶여, 두 일이 한데 엮입니다.';
+        if (r.el != null) { var hg = elGroup(dEl, r.el); t += ' 합으로 생기는 ' + EL_K[r.el] + ' 기운은 일간에게 ' + hg + '(' + gMean(hg, sex) + ')이라 그 일이 커집니다.'; }
+        if (b.g === '나') t += ' 일간이 합되면 내가 그 일·사람에 매이기 쉽습니다.';
+      } else if (r.tone === 'bad') {
+        var hit = r.type === '충' || r.type === '천간충', vb = hit ? '치고' : r.type === '형' ? '누르고' : '건드리고';
+        t = (r.luckOnly ? LUCK_L[a.k] + '의 ' : '들어오는 ') + nm(a) + ' 운이 ' + (r.luckOnly ? LUCK_L[b.k] + '의 ' : '원국의 ') + nm(b) + '을 ' + vb + ' 있습니다' + (sk ? '(' + sk + ')' : '') + '.';
+        if (sk && sk.indexOf('극') > 0) { var aw = sk.charAt(0) === EL_K[a.el], an = r.luckOnly ? LUCK_L[a.k] : '들어오는 운', bn = r.luckOnly ? LUCK_L[b.k] : '원국'; t += aw ? ' ' + an + ' 쪽이 이기는 구조라 ' + (b.g === '나' ? '내가' : b.g + '의 일이') + ' 손상을 받습니다.' : ' ' + bn + ' 쪽이 이기는 구조라 ' + (r.luckOnly ? LUCK_L[a.k] + '의 ' : '들어오는 ') + a.g + '의 일이 들어오다 깨지기 쉽습니다.'; }
+        else if (sk && sk.indexOf('생') > 0) t += ' 원래 생해 주는 사이라 도움이 간섭·잔소리로 바뀌는 식으로 나타납니다.';
+      } else t = nm(a) + '과 ' + nm(b) + ' 사이의 약한 작용입니다.';
+      lines.push({ k: '십신', t: t });
+    }
+    if (r.j && r.j.t) lines.push({ k: '판단', t: (r.j.k ? J_L[r.j.k] + ' — ' : '') + r.j.t, j: r.j.k });
+    return { head: head, lines: lines };
+  }
+  function item(M, r, ch, luck) {
+    if (ch && luck) {
+      var cs = null; try { cs = consult(M, ch, luck, r); } catch (e) { cs = null; }
+      if (cs) {
+        var key2 = r.w >= 3 ? '<span class="ln-key">핵심 자리</span>' : '';
+        return '<li class="ln-cs ' + (r.luckOnly ? 'ln-lo-li' : r.w <= 1 ? 'ln-w1-li' : '') + '"><div class="ln-cs-h"><span class="nc-dot nc-' + r.tone + 'b"></span><b>' + esc(r.name) + '</b>' + (r.luckOnly ? ' <span class="muted">(운끼리)</span>' : '') + key2 + '</div><div class="ln-cs-w">' + esc(cs.head) + '</div>'
+          + '<dl class="ln-cs-l">' + cs.lines.map(function (x) { return '<div' + (x.j ? ' class="ln-j-' + x.j + '"' : '') + '><dt>' + x.k + '</dt><dd>' + esc(x.t) + '</dd></div>'; }).join('') + '</dl></li>';
+      }
+    }
     var key = r.w >= 3 ? '<span class="ln-key">핵심 자리</span>' : '';
     var jj = r.j && r.j.t ? '<span class="ln-j ln-j-' + (r.j.k || 'none') + '">' + (r.j.k ? '<b>' + J_L[r.j.k] + '</b> ' : '') + esc(r.j.t) + '</span>' : '';
     var head = r.luckOnly ? esc(r.l.map(function (k) { return LUCK_L[k]; }).join(' ↔ ')) + ' <span class="muted">(운끼리)</span>' : esc(r.l.map(function (k) { return LUCK_L[k]; }).join('·')) + ' → ' + esc(r.n.map(function (k) { return placeTxt(k, r.kind); }).join('·'));
@@ -231,14 +303,14 @@
     return '<' + tag + ' class="' + (opt.inner ? 'ln-inner' : 'card') + ' nc-card ln-card" id="' + esc(opt.id || 'luckNatalMap') + '"><div class="card-h"><' + hh + '>' + esc(opt.title || '원국 ↔ 운 작용') + '</' + hh + '>' + (opt.note ? '<span class="note">' + esc(opt.note) + '</span>' : '') + '</div>'
       + '<div class="nc-scroll">' + svg(M, ch, lk, R, opt.sub, cols) + '</div>'
       + '<div class="nc-keys small muted"><span><i class="nc-k nc-goodb"></i>합</span><span><i class="nc-k nc-badb"></i>충</span><span><i class="nc-k nc-badb nc-kd"></i>형·원진</span>' + (cols.length > 1 ? '<span><i class="nc-k ln-klo"></i>운끼리</span>' : '') + '<span>굵은 선 = 월지·일지·일간(핵심 자리) · 흐린 선 = 연주·시주</span><span>위 선 = 천간 · 아래 선 = 지지</span></div>'
-      + (shown.length ? '<ul class="nc-rels small">' + shown.map(function (r) { return item(M, r); }).join('') + '</ul>' : '<p class="small muted">합·충·형·원진으로 이어지는 글자가 없습니다.</p>')
-      + (others.length ? '<details class="nc-det ln-oth"><summary class="small">그 밖의 작용 ' + others.length + '개(파·해·귀문)</summary><ul class="nc-rels small">' + others.map(function (r) { return item(M, r); }).join('') + '</ul></details>' : '')
+      + (shown.length ? '<ul class="nc-rels small">' + shown.map(function (r) { return item(M, r, ch, lk); }).join('') + '</ul>' : '<p class="small muted">합·충·형·원진으로 이어지는 글자가 없습니다.</p>')
+      + (others.length ? '<details class="nc-det ln-oth"><summary class="small">그 밖의 작용 ' + others.length + '개(파·해·귀문)</summary><ul class="nc-rels small">' + others.map(function (r) { return item(M, r, ch, lk); }).join('') + '</ul></details>' : '')
       + '</' + tag + '>';
   }
 
   if (typeof document !== 'undefined') {
     var st = document.createElement('style');
-    st.textContent = '.ln-card .ln-svg{min-width:0;max-width:560px;margin:0 auto}.ln-card .ln-ch{font-size:24px}.ln-card .ln-luck{stroke:var(--ink-2);stroke-width:1.2;stroke-dasharray:3 2}.ln-sub{font-size:10px}.ln-sep{stroke:var(--line);stroke-width:1}.ln-oth{margin-top:8px}.ln-inner{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}.ln-inner .card-h h3{margin:0;font-size:1rem}.ln-card .ln-w3{stroke-width:3.4}.ln-card .ln-w1{opacity:.42;stroke-width:1.6}.ln-card .nc-lt.ln-w3{stroke-width:4px;font-size:11.5px}.ln-card .nc-lt.ln-w1{opacity:.55;stroke-width:4px}.ln-card .ln-lo{stroke-dasharray:1 3;stroke-linecap:round;stroke-width:2.6}.ln-card .ln-dim{opacity:.18}.ln-card .nc-c.ln-focus{stroke:var(--accent);stroke-width:3}.ln-posf{fill:var(--accent);font-weight:800}.ln-simple{--wood:#2FA866;--fire:#E8402F;--earth:#F5B921;--metal:#D9DDE5;--water:#2B303C;--wood-on:#fff;--fire-on:#fff;--earth-on:#2A2100;--metal-on:#1D2230;--water-on:#fff;--surface:#131827}.ln-simple .nc-nm{fill:#EFEAE0}.ln-simple .nc-scroll{margin-top:10px}.ln-simple .ln-svg{max-width:440px;margin:0 auto}.ln-simple .nc-c{stroke:rgba(255,255,255,.1)}.ln-simple .nc-c.nc-day{stroke:#EBD9AA}.theme-mist .ln-simple{--surface:#fff;--surface-2:rgba(0,0,0,.04);--ink-2:#4a4f55;--ink-3:#6f747b;--line:rgba(0,0,0,.12);--accent:#4f6fd8;--bad:#d4583a;--gold:#a8834a}.theme-mist .ln-simple .nc-nm{fill:#20272b}.theme-mist .ln-simple .nc-c{stroke:rgba(0,0,0,.12)}.theme-mist .ln-simple .nc-c.nc-day{stroke:#a8834a}.ln-sl{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}.ln-sl li{line-height:1.65;font-size:.93rem}.ln-si{--ln-rw:#9db6ff;border-radius:12px;padding:10px 12px 11px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-left:3px solid #7FA2FF}.ln-si-bad{--ln-rw:#ff9c84;border-left-color:#FF8A6E}.ln-simple .ln-sh{font:inherit;font-weight:400;letter-spacing:0;text-transform:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:4px}.ln-simple .ln-si .ln-rw{font-size:.9rem;font-weight:700;color:#9db6ff}.ln-simple .ln-si-bad .ln-rw{color:#ff9c84}.ln-st{color:inherit}.theme-mist .ln-simple .nc-keys{color:#5b6168}.theme-mist .ln-si{--ln-rw:#3f5fc8;background:#f8f6f1;border-color:#ebe5d8;border-left-color:#4f6fd8}.theme-mist .ln-simple .ln-si-bad{--ln-rw:#c24e31;border-left-color:#d4583a}.theme-mist .ln-simple .ln-si .ln-rw{color:#3f5fc8}.theme-mist .ln-simple .ln-si-bad .ln-rw{color:#c24e31}.theme-mist .ln-st{color:#2b3136}.theme-mist .ln-simple .ln-sl-rest{color:#6f747b}.ln-sl-rest{margin:8px 0 0}.ln-klo{border-top:3px dotted var(--ink-2)}.ln-key{display:inline-block;margin-left:6px;padding:0 6px;border-radius:999px;font-size:.78em;font-weight:700;background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line)}.ln-w1-li{opacity:.75}.ln-j{display:block;margin:2px 0 0 14px;font-size:.9em;line-height:1.45;color:var(--ink-2)}.ln-j b{margin-right:4px}.ln-j-help b,.ln-j-ease b{color:var(--good,#2e7d4f)}.ln-j-care b{color:var(--bad)}.ln-j-soft b{color:var(--ink-2)}';
+    st.textContent = '.ln-card .ln-svg{min-width:0;max-width:560px;margin:0 auto}.ln-card .ln-ch{font-size:24px}.ln-card .ln-luck{stroke:var(--ink-2);stroke-width:1.2;stroke-dasharray:3 2}.ln-sub{font-size:10px}.ln-sep{stroke:var(--line);stroke-width:1}.ln-oth{margin-top:8px}.ln-inner{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}.ln-inner .card-h h3{margin:0;font-size:1rem}.ln-card .ln-w3{stroke-width:3.4}.ln-card .ln-w1{opacity:.42;stroke-width:1.6}.ln-card .nc-lt.ln-w3{stroke-width:4px;font-size:11.5px}.ln-card .nc-lt.ln-w1{opacity:.55;stroke-width:4px}.ln-card .ln-lo{stroke-dasharray:1 3;stroke-linecap:round;stroke-width:2.6}.ln-card .ln-dim{opacity:.18}.ln-card .nc-c.ln-focus{stroke:var(--accent);stroke-width:3}.ln-posf{fill:var(--accent);font-weight:800}.ln-simple{--wood:#2FA866;--fire:#E8402F;--earth:#F5B921;--metal:#D9DDE5;--water:#2B303C;--wood-on:#fff;--fire-on:#fff;--earth-on:#2A2100;--metal-on:#1D2230;--water-on:#fff;--surface:#131827}.ln-simple .nc-nm{fill:#EFEAE0}.ln-simple .nc-scroll{margin-top:10px}.ln-simple .ln-svg{max-width:440px;margin:0 auto}.ln-simple .nc-c{stroke:rgba(255,255,255,.1)}.ln-simple .nc-c.nc-day{stroke:#EBD9AA}.theme-mist .ln-simple{--surface:#fff;--surface-2:rgba(0,0,0,.04);--ink-2:#4a4f55;--ink-3:#6f747b;--line:rgba(0,0,0,.12);--accent:#4f6fd8;--bad:#d4583a;--gold:#a8834a}.theme-mist .ln-simple .nc-nm{fill:#20272b}.theme-mist .ln-simple .nc-c{stroke:rgba(0,0,0,.12)}.theme-mist .ln-simple .nc-c.nc-day{stroke:#a8834a}.ln-cs{padding:10px 0;border-bottom:1px solid var(--line,rgba(0,0,0,.08));list-style:none}.ln-cs:last-child{border-bottom:0}.ln-cs-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.95rem}.ln-cs-w{margin:2px 0 6px 14px;font-size:.84rem;color:var(--ink-2)}.ln-cs-l{margin:0 0 0 14px;display:grid;gap:4px}.ln-cs-l>div{display:grid;grid-template-columns:2.6em 1fr;gap:6px;line-height:1.6}.ln-cs-l dt{font-weight:700;font-size:.8rem;color:var(--ink-3);padding-top:1px}.ln-cs-l dd{margin:0;font-size:.88rem}.ln-cs-l .ln-j-care dd{color:var(--bad,#c24e31)}.ln-cs-l .ln-j-help dd,.ln-cs-l .ln-j-ease dd{color:var(--good,#2f8a5b)}.ln-sl{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}.ln-sl li{line-height:1.65;font-size:.93rem}.ln-si{--ln-rw:#9db6ff;border-radius:12px;padding:10px 12px 11px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-left:3px solid #7FA2FF}.ln-si-bad{--ln-rw:#ff9c84;border-left-color:#FF8A6E}.ln-simple .ln-sh{font:inherit;font-weight:400;letter-spacing:0;text-transform:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:4px}.ln-simple .ln-si .ln-rw{font-size:.9rem;font-weight:700;color:#9db6ff}.ln-simple .ln-si-bad .ln-rw{color:#ff9c84}.ln-st{color:inherit}.theme-mist .ln-simple .nc-keys{color:#5b6168}.theme-mist .ln-si{--ln-rw:#3f5fc8;background:#f8f6f1;border-color:#ebe5d8;border-left-color:#4f6fd8}.theme-mist .ln-simple .ln-si-bad{--ln-rw:#c24e31;border-left-color:#d4583a}.theme-mist .ln-simple .ln-si .ln-rw{color:#3f5fc8}.theme-mist .ln-simple .ln-si-bad .ln-rw{color:#c24e31}.theme-mist .ln-st{color:#2b3136}.theme-mist .ln-simple .ln-sl-rest{color:#6f747b}.ln-sl-rest{margin:8px 0 0}.ln-klo{border-top:3px dotted var(--ink-2)}.ln-key{display:inline-block;margin-left:6px;padding:0 6px;border-radius:999px;font-size:.78em;font-weight:700;background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line)}.ln-w1-li{opacity:.75}.ln-j{display:block;margin:2px 0 0 14px;font-size:.9em;line-height:1.45;color:var(--ink-2)}.ln-j b{margin-right:4px}.ln-j-help b,.ln-j-ease b{color:var(--good,#2e7d4f)}.ln-j-care b{color:var(--bad)}.ln-j-soft b{color:var(--ink-2)}';
     (document.head || document.documentElement).appendChild(st);
   }
 
