@@ -48,7 +48,7 @@ for (let k = 0; k < N; k++) {
     ok(hh && !BAD.test(hh), `칸 ${cols} 글자 이상 #${k}`);
     const sub = {}; cols.forEach(c => { sub[c] = luck[c]; });
     const want = L.relsOf(M, ch, sub).filter(r => r.tone !== 'other').length;
-    const got = (hh.match(/<li[ >]/g) || []).length;
+    const got = (hh.replace(/<details class="nc-det ln-hid">[\s\S]*?<\/details>/, '').match(/<li[ >]/g) || []).length;   // 숨은 작용(지장간) 목록은 따로 센다
     ok(got === L.relsOf(M, ch, sub).length, `칸 ${cols} 작용 수 #${k}: ${got} vs ${L.relsOf(M, ch, sub).length}`);
     ok(!hh.includes('월운') || cols.includes('wolun'), `칸 ${cols} 월운 섞임 #${k}`);
     ok(want >= 0, '');

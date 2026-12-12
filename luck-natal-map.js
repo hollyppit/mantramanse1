@@ -8,7 +8,7 @@
  */
 (function (root) {
   'use strict';
-  var VERSION = 'luck-natal-map-3-2026-12-12';
+  var VERSION = 'luck-natal-map-4-2026-12-13';
   var POS = ['hour', 'day', 'month', 'year'], POS_L = { hour: '시', day: '일', month: '월', year: '년' };
   var LUCK = ['daeun', 'seun', 'wolun'], LUCK_L = { daeun: '대운', seun: '세운', wolun: '월운' };
   var GOOD = { '천간합': 1, '육합': 1, '삼합': 1, '반합': 1, '방합': 1 }, BAD = { '충': 1, '형': 1, '원진': 1, '천간충': 1 };
@@ -101,6 +101,76 @@
     });
     return out;
   }
+  // ── 숨은 작용(지장간, 2026-12-13 사용자 요청) ── 통근·투출·명암합·암합. 여기(餘氣)는 힘이 약해 뺀다. 지장간끼리 충은 지지충과 겹쳐 뺀다.
+  //  핵심(일간·월지·일지가 낀 것)만 그림·목록, 나머지는 개수만. 판단·점수에는 넣지 않는다(표시 전용).
+  var STEM_JONG = { 甲: 1, 乙: 1, 丙: 1, 丁: 1, 庚: 1, 辛: 1, 壬: 1 };   // 갑·을·병·정·경·신·임은 받침 있음
+  var sj = function (w, a, b) { var m = String(w).match(/^(.)/); return w + (m && STEM_JONG[m[1]] ? a : b); };
+  var HID_CORE = { 'day.stem': 1, 'month.branch': 1, 'day.branch': 1 };
+  var HAP2 = { '0-5': 1, '1-6': 1, '2-7': 1, '3-8': 1, '4-9': 1 };
+  function hidStems(M, b) { var L = M.hiddenLabels(b); return M.JIJANGGAN[b].map(function (s, i) { return { s: s, d: L[i] }; }).filter(function (x) { return x.d !== '여기'; }); }
+  function hiddenRels(M, ch, luck) {
+    var d = ch.pillars.day.s, out = [], seen = {}, tgOf = function (s) { return M.tenGod(d, s); }, sex = ch.gender || (ch.input && ch.input.gender);
+    var grp = function (s) { var g = GRP[tgOf(s)]; return g ? g + '(' + gMean(g, sex) + ')' : ''; };
+    var add = function (o) { var k = o.type + '|' + o.n.join() + '|' + o.l.join() + '|' + o.name; if (seen[k]) return; seen[k] = 1; o.kind = 'hidden'; o.tone = 'hid'; o.w = 2; o.members = o.n.map(function (x) { return 'n.' + x; }).concat(o.l.map(function (x) { return 'l.' + x; })); o.core = !!HID_CORE[o.key]; out.push(o); };
+    LUCK.forEach(function (lk) {
+      var p = luck && luck[lk]; if (!p || p.s == null) return; var LN = LUCK_L[lk];
+      POS.forEach(function (k) {
+        var q = ch.pillars[k]; if (!q) return; var pk = POS_L[k];
+        hidStems(M, q.b).forEach(function (h) {
+          var S = M.STEM[p.s], X = M.STEM[h.s], B = M.BR[q.b];
+          var head = LN + ' ' + S + '(' + tgOf(p.s) + ') → ' + pk + '지 ' + B + ' 속 ' + X + '(' + h.d + ')';
+          if (h.s === p.s) add({ type: '투출', name: '투출 ' + X, n: [k], l: [lk], key: k + '.branch', g: GRP[tgOf(h.s)], head: head, mech: '투출. 원국 ' + pk + '지 ' + B + ' 속에 숨어 있던 ' + sj(X + '(' + tgOf(h.s) + ')', '이', '가') + ' ' + LN + ' 천간으로 드러납니다. 속에 있던 ' + grp(h.s) + ' 일이 겉으로 튀어나와 실제 사건이 됩니다.' });
+          else if (M.stemEl(h.s) === M.stemEl(p.s)) add({ type: '통근', name: '통근 ' + S, n: [k], l: [lk], key: k + '.branch', g: GRP[tgOf(p.s)], head: head, mech: '통근. 들어오는 ' + sj(S + '(' + tgOf(p.s) + ')', '이', '가') + ' 원국 ' + pk + '지 ' + B + '에 뿌리를 둡니다. 뿌리가 있어 이 운의 ' + grp(p.s) + ' 작용이 말로 끝나지 않고 실제 힘을 씁니다.' });
+          var hk = Math.min(h.s, p.s) + '-' + Math.max(h.s, p.s);
+          if (HAP2[hk]) add({ type: '명암합', name: S + X + '명암합', n: [k], l: [lk], key: k + '.branch', head: head, mech: '명암합. 드러난 ' + sj(S + '(' + tgOf(p.s) + ')', '과', '와') + ' 원국 ' + pk + '지 ' + B + ' 속 ' + sj(X + '(' + tgOf(h.s) + ')', '이', '가') + ' 몰래 합합니다. 겉으로 안 보이는 인연·이면 계약·속마음의 끌림으로 나타납니다.' });
+        });
+        hidStems(M, p.b).forEach(function (h) {
+          var S = M.STEM[q.s], X = M.STEM[h.s], B = M.BR[p.b], tg = k === 'day' ? '일간' : tgOf(q.s);
+          var head = pk + '간 ' + S + '(' + tg + ') ← ' + LN + ' ' + B + ' 속 ' + X + '(' + h.d + ')';
+          if (M.stemEl(h.s) === M.stemEl(q.s)) add({ type: '통근', name: '통근 ' + S, n: [k], l: [lk], key: k + '.stem', g: k === 'day' ? '나' : GRP[tgOf(q.s)], head: head, mech: '통근. 원국 ' + pk + '간 ' + sj(S + '(' + tg + ')', '이', '가') + ' 들어오는 ' + B + ' 속 ' + X + '에 뿌리를 얻습니다. ' + (k === 'day' ? '일간이 뿌리를 얻어 버티는 힘이 커집니다(신강 쪽으로).' : '그 ' + grp(q.s) + ' 기운이 힘을 받아 살아납니다.') });
+          var hk = Math.min(h.s, q.s) + '-' + Math.max(h.s, q.s);
+          if (HAP2[hk]) add({ type: '명암합', name: S + X + '명암합', n: [k], l: [lk], key: k + '.stem', head: head, mech: '명암합. 원국 ' + pk + '간 ' + sj(S + '(' + tg + ')', '과', '와') + ' ' + LN + ' ' + B + ' 속 ' + sj(X + '(' + tgOf(h.s) + ')', '이', '가') + ' 몰래 합합니다. ' + (k === 'day' ? '내가 겉으로 드러나지 않는 인연·제안에 끌리기 쉽습니다.' : '겉으로 안 보이는 인연·이면 계약으로 나타납니다.') });
+        });
+      });
+    });
+    var A = root.MantraAmhap;
+    if (A && A.luck) {
+      try {
+        var lay = LUCK.filter(function (k) { return luck && luck[k] && luck[k].s != null; }).map(function (k) { return { level: k, s: luck[k].s, b: luck[k].b, label: LUCK_L[k] }; });
+        A.luck(M, ch, lay).forEach(function (r) {
+          if (r.source === 'luck-luck' || !r.positions || !r.positions[0]) return; var lv = r.positions[0][0], pos = r.positions[0][1]; if (!POS_L[pos] || !LUCK_L[lv]) return;
+          add({ type: '암합', name: r.branchA + r.branchB + '암합', n: [pos], l: [lv], key: pos + '.branch', head: LUCK_L[lv] + ' ' + r.branchA + ' 속 ' + r.hiddenStemA + ' ↔ ' + POS_L[pos] + '지 ' + r.branchB + ' 속 ' + r.hiddenStemB,
+            mech: '암합. ' + r.branchA + ' 속 ' + sj(r.hiddenStemA, '과', '와') + ' ' + r.branchB + ' 속 ' + sj(r.hiddenStemB, '이', '가') + ' 지장간끼리 합합니다(' + r.combination + '). 비밀스러운 관계나 뒤에서 오가는 일로, 겉으로는 잘 드러나지 않습니다.' });
+        });
+      } catch (e) { }
+    }
+    return out;
+  }
+  // ── 종합 판단(2026-12-13 사용자: 현실에서 어떻게 드러나는지 종합) ── 작용별 판단(용신 기준)·현실 줄을 모아 한 상자로
+  var HID_REAL = { 투출: function (g) { return { 나: '', 비겁: '숨어 있던 경쟁·동료 문제가 겉으로 드러나요', 식상: '속으로만 품던 재주·하고 싶던 일이 실제로 시작돼요', 재성: '숨어 있던 돈 문제·기회가 실제 거래로 드러나요', 관성: '미뤄 두던 직장·책임 문제가 겉으로 드러나요', 인성: '준비해 둔 문서·자격·도움이 실제로 쓰여요' }[g] || ''; } };
+  function synth(M, ch, luck, R, HR) {
+    var sc = 0, items = [], move = 0, bind = 0;
+    R.forEach(function (r) {
+      if (r.tone === 'other' || r.luckOnly && r.w < 2) return;
+      if ((r.type === '충' || r.type === '천간충') && r.w >= 3) move++;
+      if (r.tone === 'good' && r.w >= 3) bind++;
+      var k = r.j && r.j.k; if (!k) return;
+      var v = k === 'help' || k === 'ease' ? 1 : k === 'soft' ? -0.5 : -1; sc += v * r.w;
+      var cs = null; try { cs = consult(M, ch, luck, r); } catch (e) { cs = null; }
+      var real = cs && cs.lines.filter(function (x) { return x.k === '현실'; })[0];
+      if (real) items.push({ w: r.w * (r.luckOnly ? 0.6 : 1), good: v > 0, t: real.t });
+    });
+    var seen = {}; items = items.sort(function (a, b) { return b.w - a.w; }).filter(function (x) { var k = x.t.split('.')[0]; if (seen[k]) return false; seen[k] = 1; return true; });
+    var lead = sc >= 2 ? '도움이 되는 작용이 더 큰 시기입니다.' : sc <= -2 ? '조심할 작용이 더 큰 시기입니다.' : '도움과 조심이 섞여 있는 시기입니다.';
+    var mood = move && bind ? ' 핵심 자리가 흔들리면서 동시에 새로 묶이는 일도 있어, 자리를 옮기며 새 인연·계약을 맺는 모양으로 나타나기 쉽습니다.' : move ? ' 핵심 자리가 흔들려 이동·변동이 먼저 눈에 띕니다.' : bind ? ' 핵심 자리에 합이 들어 사람·계약으로 묶이는 일이 먼저 눈에 띕니다.' : '';
+    var good = items.filter(function (x) { return x.good; }).slice(0, 2), bad = items.filter(function (x) { return !x.good; }).slice(0, 2);
+    var hid = (HR || []).filter(function (r) { return r.core; }), tu = hid.filter(function (r) { return r.type === '투출' && HID_REAL.투출(r.g); })[0], root0 = hid.filter(function (r) { return r.type === '통근' && r.key === 'day.stem'; })[0], am = hid.filter(function (r) { return r.type === '암합' || r.type === '명암합'; })[0];
+    var hl = []; if (tu) hl.push(HID_REAL.투출(tu.g)); if (root0) hl.push('일간이 운에 뿌리를 얻어 버티는 힘이 붙어요'); if (am) hl.push('겉으로 안 보이는 인연·제안이 뒤에서 오가요');
+    if (!good.length && !bad.length && !hl.length && !mood) return '';
+    var li = function (lab, arr, cls) { return arr.length ? '<div class="' + cls + '"><dt>' + lab + '</dt><dd>' + arr.map(function (x) { return '<span>' + esc(x.t || x) + '</span>'; }).join('') + '</dd></div>' : ''; };
+    return '<div class="ln-syn"><div class="ln-syn-h"><b>종합 판단</b> · 현실에서 이렇게 드러나요</div><p class="ln-syn-lead">' + esc(lead + mood) + '</p><dl class="ln-syn-l">'
+      + li('조심', bad, 'ln-syn-bad') + li('도움', good, 'ln-syn-good') + li('숨은 흐름', hl.map(function (t) { return t + '.'; }), 'ln-syn-hid') + '</dl></div>';
+  }
   function natalCells(M, ch) {
     var d = ch.pillars.day.s;
     return POS.map(function (k) {
@@ -130,6 +200,7 @@
       L.forEach(function (l, i) { l.lv = i; }); return L;
     };
     var LS = lines('stem'), LB = lines('branch'), STEP = 13;
+    (o.hid || []).forEach(function (r) { var xs = r.n.map(function (a) { return cx('n', a); }).concat(r.l.map(function (b) { return cx('l', b); })).sort(function (p, q) { return p - q; }); LB.push({ r: r, xs: xs, x1: xs[0], x2: xs[xs.length - 1], lv: LB.length }); });
     var top = 46, AT = LS.length ? 18 + LS.length * STEP : 8, sy = top + AT, by = sy + CH + 4, AB = LB.length ? 18 + LB.length * STEP : 8, H = by + CH + AB + 4;
     var s = '<svg class="nc-svg ln-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" style="max-width:' + Math.round(W * 1.25) + 'px" role="img" aria-label="원국과 ' + cols.map(function (k) { return LUCK_L[k]; }).join('·') + ' 사이 작용">';
     s += '<text x="' + (LM + NW / 2) + '" y="14" text-anchor="middle" class="nc-nm">' + esc(o.heads && o.heads.n || '원국') + '</text>';
@@ -153,7 +224,7 @@
     var gx = LM + NW + MG / 2; s += '<line x1="' + gx + '" y1="' + (sy - 4) + '" x2="' + gx + '" y2="' + (by + CH + 4) + '" class="ln-sep"/>';
     var arc = function (l, up) {
       var y0 = up ? sy : by + CH, h = 16 + l.lv * STEP, ym = up ? y0 - h : y0 + h, mx = (l.x1 + l.x2) / 2;
-      var wc = l.r.w >= 3 ? ' ln-w3' : l.r.w <= 1 ? ' ln-w1' : '', cls = 'nc-l nc-' + l.r.tone + (l.r.type === '형' || l.r.type === '원진' ? ' nc-dash' : '') + wc + (l.r.luckOnly ? ' ln-lo' : '') + (touches(l.r, o.focus) ? '' : ' ln-dim');
+      var wc = l.r.w >= 3 ? ' ln-w3' : l.r.w <= 1 ? ' ln-w1' : '', cls = 'nc-l nc-' + l.r.tone + (l.r.type === '형' || l.r.type === '원진' ? ' nc-dash' : '') + wc + (l.r.luckOnly ? ' ln-lo' : '') + (l.r.kind === 'hidden' ? ' ln-hidl' : '') + (touches(l.r, o.focus) ? '' : ' ln-dim');
       var d = 'M' + l.x1 + ' ' + y0 + ' C' + l.x1 + ' ' + ym + ' ' + l.x1 + ' ' + ym + ' ' + (l.x1 + 10) + ' ' + ym + ' L' + (l.x2 - 10) + ' ' + ym + ' C' + l.x2 + ' ' + ym + ' ' + l.x2 + ' ' + ym + ' ' + l.x2 + ' ' + y0;
       l.xs.slice(1, -1).forEach(function (x) { d += ' M' + x + ' ' + ym + ' L' + x + ' ' + y0; });
       return '<path d="' + d + '" class="' + cls + '"><title>' + esc(l.r.name) + '</title></path>'
@@ -267,7 +338,7 @@
       if ((r.type === '천간합' || r.type === '육합') && tie && (!hr || hr.k !== 'good')) t = (t ? t + '. 또 ' : '') + REAL.tied[gk(tie)];
     }
     if (!t) return '';
-    if (pick && !r.luckOnly) t += '. ' + PL_SHORT[pick.k + '.' + r.kind] + '에서' + ' 먼저 드러나요';
+    if (pick && !r.luckOnly && !(pick.k === 'day' && r.kind === 'stem')) t += '. ' + PL_SHORT[pick.k + '.' + r.kind] + '에서' + ' 먼저 드러나요';
     if (r.j.k === 'soft') t += '. 다만 다른 합에 묶여 있어 약하게 지나가요';
     return t + '.';
   }
@@ -324,22 +395,26 @@
     if (!ch || !ch.pillars || !luck) return '';
     var cols = (opt.cols || LUCK).filter(function (k) { return LUCK.indexOf(k) >= 0; }), lk = {};
     cols.forEach(function (k) { lk[k] = luck[k] || null; });
-    var R = relsOf(M, ch, lk);
+    var R = relsOf(M, ch, lk), HR = []; try { HR = hiddenRels(M, ch, lk); } catch (e) { HR = []; }
+    var HC = HR.filter(function (r) { return r.core; }), HO = HR.length - HC.length, SY = ''; try { SY = synth(M, ch, lk, R, HR); } catch (e) { SY = ''; }
     var order = { bad: 0, good: 1, other: 2 };
     var sorted = R.slice().sort(function (a, b) { return (b.w - a.w) || (order[a.tone] - order[b.tone]); });
     var shown = sorted.filter(function (r) { return r.tone !== 'other'; }), others = sorted.filter(function (r) { return r.tone === 'other'; });
     var tag = opt.inner ? 'div' : 'section', hh = opt.inner ? 'h3' : 'h2';
     return '<' + tag + ' class="' + (opt.inner ? 'ln-inner' : 'card') + ' nc-card ln-card" id="' + esc(opt.id || 'luckNatalMap') + '"><div class="card-h"><' + hh + '>' + esc(opt.title || '원국 ↔ 운 작용') + '</' + hh + '>' + (opt.note ? '<span class="note">' + esc(opt.note) + '</span>' : '') + '</div>'
-      + '<div class="nc-scroll">' + svg(M, ch, lk, R, opt.sub, cols) + '</div>'
-      + '<div class="nc-keys small muted"><span><i class="nc-k nc-goodb"></i>합</span><span><i class="nc-k nc-badb"></i>충</span><span><i class="nc-k nc-badb nc-kd"></i>형·원진</span>' + (cols.length > 1 ? '<span><i class="nc-k ln-klo"></i>운끼리</span>' : '') + '<span>굵은 선 = 월지·일지·일간(핵심 자리) · 흐린 선 = 연주·시주</span><span>위 선 = 천간 · 아래 선 = 지지</span></div>'
+      + '<div class="nc-scroll">' + svg(M, ch, lk, R, opt.sub, cols, { hid: HC }) + '</div>'
+      + '<div class="nc-keys small muted"><span><i class="nc-k nc-goodb"></i>합</span><span><i class="nc-k nc-badb"></i>충</span><span><i class="nc-k nc-badb nc-kd"></i>형·원진</span>' + (cols.length > 1 ? '<span><i class="nc-k ln-klo"></i>운끼리</span>' : '') + (HC.length ? '<span><i class="nc-k ln-khid"></i>숨은 작용(지장간)</span>' : '') + '<span>굵은 선 = 월지·일지·일간(핵심 자리) · 흐린 선 = 연주·시주</span><span>위 선 = 천간 · 아래 선 = 지지</span></div>' + SY
       + (shown.length ? '<ul class="nc-rels small">' + shown.map(function (r) { return item(M, r, ch, lk); }).join('') + '</ul>' : '<p class="small muted">합·충·형·원진으로 이어지는 글자가 없습니다.</p>')
       + (others.length ? '<details class="nc-det ln-oth"><summary class="small">그 밖의 작용 ' + others.length + '개(파·해·귀문)</summary><ul class="nc-rels small">' + others.map(function (r) { return item(M, r, ch, lk); }).join('') + '</ul></details>' : '')
+      + (HR.length ? '<details class="nc-det ln-hid"><summary class="small">숨은 작용(지장간) ' + HC.length + '개' + (HO ? ' · 그 밖 ' + HO + '개' : '') + '</summary><p class="small muted">일간·월지·일지가 낀 통근·투출·명암합·암합만 보여 줍니다(여기 제외). 그림에서는 아래쪽 금색 점선입니다.</p>'
+        + (HC.length ? '<ul class="nc-rels small">' + HC.map(function (r) { return '<li class="ln-cs"><div class="ln-cs-h"><span class="nc-dot ln-hiddot"></span><b>' + esc(r.name) + '</b></div><div class="ln-cs-w">' + esc(r.head) + '</div><dl class="ln-cs-l"><div><dt>작용</dt><dd>' + esc(r.mech) + '</dd></div></dl></li>'; }).join('') + '</ul>' : '<p class="small muted">핵심 자리(일간·월지·일지)에 닿는 숨은 작용은 없습니다.</p>')
+        + (HO ? '<p class="small muted">연주·시주·월간 쪽 숨은 작용 ' + HO + '개는 목록에서 뺐습니다.</p>' : '') + '</details>' : '')
       + '</' + tag + '>';
   }
 
   if (typeof document !== 'undefined') {
     var st = document.createElement('style');
-    st.textContent = '.ln-card .ln-svg{min-width:0;max-width:560px;margin:0 auto}.ln-card .ln-ch{font-size:24px}.ln-card .ln-luck{stroke:var(--ink-2);stroke-width:1.2;stroke-dasharray:3 2}.ln-sub{font-size:10px}.ln-sep{stroke:var(--line);stroke-width:1}.ln-oth{margin-top:8px}.ln-inner{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}.ln-inner .card-h h3{margin:0;font-size:1rem}.ln-card .ln-w3{stroke-width:3.4}.ln-card .ln-w1{opacity:.42;stroke-width:1.6}.ln-card .nc-lt.ln-w3{stroke-width:4px;font-size:11.5px}.ln-card .nc-lt.ln-w1{opacity:.55;stroke-width:4px}.ln-card .ln-lo{stroke-dasharray:1 3;stroke-linecap:round;stroke-width:2.6}.ln-card .ln-dim{opacity:.18}.ln-card .nc-c.ln-focus{stroke:var(--accent);stroke-width:3}.ln-posf{fill:var(--accent);font-weight:800}.ln-simple{--wood:#2FA866;--fire:#E8402F;--earth:#F5B921;--metal:#D9DDE5;--water:#2B303C;--wood-on:#fff;--fire-on:#fff;--earth-on:#2A2100;--metal-on:#1D2230;--water-on:#fff;--surface:#131827}.ln-simple .nc-nm{fill:#EFEAE0}.ln-simple .nc-scroll{margin-top:10px}.ln-simple .ln-svg{max-width:440px;margin:0 auto}.ln-simple .nc-c{stroke:rgba(255,255,255,.1)}.ln-simple .nc-c.nc-day{stroke:#EBD9AA}.theme-mist .ln-simple{--surface:#fff;--surface-2:rgba(0,0,0,.04);--ink-2:#4a4f55;--ink-3:#6f747b;--line:rgba(0,0,0,.12);--accent:#4f6fd8;--bad:#d4583a;--gold:#a8834a}.theme-mist .ln-simple .nc-nm{fill:#20272b}.theme-mist .ln-simple .nc-c{stroke:rgba(0,0,0,.12)}.theme-mist .ln-simple .nc-c.nc-day{stroke:#a8834a}.ln-cs{padding:10px 0;border-bottom:1px solid var(--line,rgba(0,0,0,.08));list-style:none}.ln-cs:last-child{border-bottom:0}.ln-cs-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.95rem}.ln-cs-w{margin:2px 0 6px 14px;font-size:.84rem;color:var(--ink-2)}.ln-cs-l{margin:0 0 0 14px;display:grid;gap:4px}.ln-cs-l>div{display:grid;grid-template-columns:2.6em 1fr;gap:6px;line-height:1.6}.ln-cs-l dt{font-weight:700;font-size:.8rem;color:var(--ink-3);padding-top:1px}.ln-cs-l dd{margin:0;font-size:.88rem}.ln-cs-l .ln-cs-real{background:rgba(201,160,90,.12);border-radius:8px;padding:6px 8px;margin-top:2px}.ln-cs-l .ln-cs-real dt{color:var(--ink-2)}.ln-cs-l .ln-cs-real dd{font-weight:600}.ln-cs-l .ln-j-care dd{color:var(--bad,#c24e31)}.ln-cs-l .ln-j-help dd,.ln-cs-l .ln-j-ease dd{color:var(--good,#2f8a5b)}.ln-sl{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}.ln-sl li{line-height:1.65;font-size:.93rem}.ln-si{--ln-rw:#9db6ff;border-radius:12px;padding:10px 12px 11px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-left:3px solid #7FA2FF}.ln-si-bad{--ln-rw:#ff9c84;border-left-color:#FF8A6E}.ln-simple .ln-sh{font:inherit;font-weight:400;letter-spacing:0;text-transform:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:4px}.ln-simple .ln-si .ln-rw{font-size:.9rem;font-weight:700;color:#9db6ff}.ln-simple .ln-si-bad .ln-rw{color:#ff9c84}.ln-st{color:inherit}.theme-mist .ln-simple .nc-keys{color:#5b6168}.theme-mist .ln-si{--ln-rw:#3f5fc8;background:#f8f6f1;border-color:#ebe5d8;border-left-color:#4f6fd8}.theme-mist .ln-simple .ln-si-bad{--ln-rw:#c24e31;border-left-color:#d4583a}.theme-mist .ln-simple .ln-si .ln-rw{color:#3f5fc8}.theme-mist .ln-simple .ln-si-bad .ln-rw{color:#c24e31}.theme-mist .ln-st{color:#2b3136}.theme-mist .ln-simple .ln-sl-rest{color:#6f747b}.ln-sl-rest{margin:8px 0 0}.ln-klo{border-top:3px dotted var(--ink-2)}.ln-key{display:inline-block;margin-left:6px;padding:0 6px;border-radius:999px;font-size:.78em;font-weight:700;background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line)}.ln-w1-li{opacity:.75}.ln-j{display:block;margin:2px 0 0 14px;font-size:.9em;line-height:1.45;color:var(--ink-2)}.ln-j b{margin-right:4px}.ln-j-help b,.ln-j-ease b{color:var(--good,#2e7d4f)}.ln-j-care b{color:var(--bad)}.ln-j-soft b{color:var(--ink-2)}';
+    st.textContent = '.ln-card .ln-svg{min-width:0;max-width:560px;margin:0 auto}.ln-card .ln-ch{font-size:24px}.ln-card .ln-luck{stroke:var(--ink-2);stroke-width:1.2;stroke-dasharray:3 2}.ln-sub{font-size:10px}.ln-sep{stroke:var(--line);stroke-width:1}.ln-oth{margin-top:8px}.ln-inner{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}.ln-inner .card-h h3{margin:0;font-size:1rem}.ln-card .ln-w3{stroke-width:3.4}.ln-card .ln-w1{opacity:.42;stroke-width:1.6}.ln-card .nc-lt.ln-w3{stroke-width:4px;font-size:11.5px}.ln-card .nc-lt.ln-w1{opacity:.55;stroke-width:4px}.ln-card .ln-lo{stroke-dasharray:1 3;stroke-linecap:round;stroke-width:2.6}.ln-card .ln-dim{opacity:.18}.ln-card .nc-c.ln-focus{stroke:var(--accent);stroke-width:3}.ln-posf{fill:var(--accent);font-weight:800}.ln-simple{--wood:#2FA866;--fire:#E8402F;--earth:#F5B921;--metal:#D9DDE5;--water:#2B303C;--wood-on:#fff;--fire-on:#fff;--earth-on:#2A2100;--metal-on:#1D2230;--water-on:#fff;--surface:#131827}.ln-simple .nc-nm{fill:#EFEAE0}.ln-simple .nc-scroll{margin-top:10px}.ln-simple .ln-svg{max-width:440px;margin:0 auto}.ln-simple .nc-c{stroke:rgba(255,255,255,.1)}.ln-simple .nc-c.nc-day{stroke:#EBD9AA}.theme-mist .ln-simple{--surface:#fff;--surface-2:rgba(0,0,0,.04);--ink-2:#4a4f55;--ink-3:#6f747b;--line:rgba(0,0,0,.12);--accent:#4f6fd8;--bad:#d4583a;--gold:#a8834a}.theme-mist .ln-simple .nc-nm{fill:#20272b}.theme-mist .ln-simple .nc-c{stroke:rgba(0,0,0,.12)}.theme-mist .ln-simple .nc-c.nc-day{stroke:#a8834a}.ln-hidl{stroke:#b08a3e!important;stroke-dasharray:2 3;stroke-width:1.3!important;opacity:.9}.nc-hidt{fill:#9a7a35}.ln-khid{border-top:2px dotted #b08a3e!important;background:none!important}.ln-hiddot{background:#b08a3e!important}.ln-hid{margin-top:8px}.ln-syn{margin:10px 0 6px;padding:10px 12px;border-radius:10px;background:rgba(201,160,90,.12);border:1px solid rgba(176,138,62,.3)}.ln-syn-h{font-size:.92rem;margin-bottom:4px}.ln-syn-lead{margin:0 0 6px;font-size:.9rem;line-height:1.6;font-weight:600}.ln-syn-l{margin:0;display:grid;gap:4px}.ln-syn-l>div{display:grid;grid-template-columns:4.2em 1fr;gap:6px;line-height:1.6;font-size:.88rem}.ln-syn-l dt{font-weight:700}.ln-syn-l dd{margin:0}.ln-syn-l dd span{display:block}.ln-syn-bad dt{color:var(--bad,#c24e31)}.ln-syn-good dt{color:var(--good,#2f8a5b)}.ln-syn-hid dt{color:#9a7a35}.ln-cs{padding:10px 0;border-bottom:1px solid var(--line,rgba(0,0,0,.08));list-style:none}.ln-cs:last-child{border-bottom:0}.ln-cs-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.95rem}.ln-cs-w{margin:2px 0 6px 14px;font-size:.84rem;color:var(--ink-2)}.ln-cs-l{margin:0 0 0 14px;display:grid;gap:4px}.ln-cs-l>div{display:grid;grid-template-columns:2.6em 1fr;gap:6px;line-height:1.6}.ln-cs-l dt{font-weight:700;font-size:.8rem;color:var(--ink-3);padding-top:1px}.ln-cs-l dd{margin:0;font-size:.88rem}.ln-cs-l .ln-cs-real{background:rgba(201,160,90,.12);border-radius:8px;padding:6px 8px;margin-top:2px}.ln-cs-l .ln-cs-real dt{color:var(--ink-2)}.ln-cs-l .ln-cs-real dd{font-weight:600}.ln-cs-l .ln-j-care dd{color:var(--bad,#c24e31)}.ln-cs-l .ln-j-help dd,.ln-cs-l .ln-j-ease dd{color:var(--good,#2f8a5b)}.ln-sl{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}.ln-sl li{line-height:1.65;font-size:.93rem}.ln-si{--ln-rw:#9db6ff;border-radius:12px;padding:10px 12px 11px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-left:3px solid #7FA2FF}.ln-si-bad{--ln-rw:#ff9c84;border-left-color:#FF8A6E}.ln-simple .ln-sh{font:inherit;font-weight:400;letter-spacing:0;text-transform:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:4px}.ln-simple .ln-si .ln-rw{font-size:.9rem;font-weight:700;color:#9db6ff}.ln-simple .ln-si-bad .ln-rw{color:#ff9c84}.ln-st{color:inherit}.theme-mist .ln-simple .nc-keys{color:#5b6168}.theme-mist .ln-si{--ln-rw:#3f5fc8;background:#f8f6f1;border-color:#ebe5d8;border-left-color:#4f6fd8}.theme-mist .ln-simple .ln-si-bad{--ln-rw:#c24e31;border-left-color:#d4583a}.theme-mist .ln-simple .ln-si .ln-rw{color:#3f5fc8}.theme-mist .ln-simple .ln-si-bad .ln-rw{color:#c24e31}.theme-mist .ln-st{color:#2b3136}.theme-mist .ln-simple .ln-sl-rest{color:#6f747b}.ln-sl-rest{margin:8px 0 0}.ln-klo{border-top:3px dotted var(--ink-2)}.ln-key{display:inline-block;margin-left:6px;padding:0 6px;border-radius:999px;font-size:.78em;font-weight:700;background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line)}.ln-w1-li{opacity:.75}.ln-j{display:block;margin:2px 0 0 14px;font-size:.9em;line-height:1.45;color:var(--ink-2)}.ln-j b{margin-right:4px}.ln-j-help b,.ln-j-ease b{color:var(--good,#2e7d4f)}.ln-j-care b{color:var(--bad)}.ln-j-soft b{color:var(--ink-2)}';
     (document.head || document.documentElement).appendChild(st);
   }
 
