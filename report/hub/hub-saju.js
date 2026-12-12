@@ -125,7 +125,9 @@
     LVP = Promise.resolve(fl).then(function (r) {
       var f = (r && (r.data || r.d || r)) || {}, on = function (k) { return F[k] === true || f[k] === true; };
       LVF = { flags: { luckEnv: on('luckEnv'), luckOverlay: on('luckOverlay'), tenGodRoles: on('tenGodRoles') }, ow: f.overlayWeights || null };
-      if (!LVF.flags.luckEnv && !LVF.flags.luckOverlay) return null;
+      /* 작용 지도(2026-12-12): 일진 캘린더 월운 카드 아래 — 스위치와 상관없이 불러온다 */
+      var mine = ['/compat-natal.js', '/luck-natal-map.js'].reduce(function (pr, u) { return pr.then(function () { if (document.querySelector('script[src^="' + u + '"]')) return; return H.load(u + '?v=20261212-cal').catch(function () { }); }); }, Promise.resolve());
+      if (!LVF.flags.luckEnv && !LVF.flags.luckOverlay) return mine.then(function () { return null; });
       var V = '?v=20261210-num', need = [].concat(LVF.flags.luckOverlay ? ['/luck-overlay.js'] : [], ['/ten-god-roles.js'], LVF.flags.luckEnv ? ['/luck-env.js'] : [], ['/amhap.js', '/element-strategy.js', '/luck-layers-view.js']);   /* 암합·오행 전략(2026-11-20, 만세력과 같은 공용 모듈) */
       return need.reduce(function (pr, u) { return pr.then(function () { if (document.querySelector('script[src^="' + u + '"]')) return; return H.load(u + V).catch(function () { }); }); }, Promise.resolve()).then(function () {
         if (root.MantraLuckView && !document.getElementById('lv-css')) { var st = document.createElement('style'); st.id = 'lv-css'; st.textContent = root.MantraLuckView.CSS; document.head.appendChild(st); }
@@ -143,6 +145,15 @@
     if (!q && !fig && !ext) return '';
     var more = fig + ext; if (NOG && q) more = '';   /* 2026-12-04 사용자 결정: 일진 캘린더 월운·일진의 '자세히 보기'(오행 겹쳐 보기·숨은 합·시기 전략)는 빼고 한눈에 보기만 */
     return '<section class="fortune-panel lv-cal"' + (id ? ' id="' + id + '"' : '') + '><p class="kick">' + (kind === 'wolun' ? 'MONTH · 월운' : 'DAY · 일진') + '</p><h2 class="lv-cal-h">' + esc(title) + '</h2>' + q + more + '</section>';
+  }
+  // 타고난 사주 ↔ 운 작용 지도(2026-12-12, /luck-natal-map.js simple): 원국 + 그달의 대운·세운·월운. 그림과 쉬운 한 줄만, 좋음·조심 없음
+  function lnCal(ch, lm) {
+    var L = root.MantraLuckNatalMap, M = root.Manse; if (!L || !L.simple || !lm) return '';
+    if (root.MANTRA_FLAGS && root.MANTRA_FLAGS.luckNatalMap === false) return '';
+    try {
+      var Y = M.yearPillarAt(lm.startMs + 864e5).sajuYear, du = M.daeunAt(ch, lm.startMs), se = M.seunRange(ch, Y, Y)[0], mo = new Date(lm.startMs + 9 * 3600e3).getUTCMonth() + 1;
+      return L.simple(M, ch, { daeun: du || null, seun: se || null, wolun: lm }, { id: 'mc-lnmap', title: '이달 운과 타고난 사주가 만나는 자리', colL: { daeun: '10년 운', seun: Y + '년', wolun: mo + '월' }, nm: { daeun: '10년 운', seun: Y === M.yearPillarAt(Date.now()).sajuYear ? '올해 운' : Y + '년 운', wolun: mo + '월 운' } });
+    } catch (e) { return ''; }
   }
   function calendar(ch, ctx) {
     var M = root.Manse, today = Saju.todayData(ch), y = today.y, m = today.mo, d = today.d, purpose = '', range = 30, weekday = 'all', generation = 0, searchY = y, searchM = m;
@@ -190,6 +201,7 @@
       else if (activeMonth) h += '<p class="mc-month-note">선택한 날의 월운:' + esc(activeMonth.termName) + ' · ' + esc(tgn(activeMonth)) + ' · ' + esc(assess(activeMonth).grade.n) + ' · 적합도 ' + score(activeMonth) + ' · 부담도 ' + assess(activeMonth).burden + '<br>' + esc((!assess(activeMonth).cautious && root.MantraTenGodLuck && root.MantraTenGodLuck.copy(activeMonth.stemTG, 'wolun') ? root.MantraTenGodLuck.copy(activeMonth.stemTG, 'wolun').do : '') || {opportunity:'새로운 연락과 작은 시도를 시작해 보세요.',expansion:'하던 일을 넓히되 감당할 수 있는 범위를 정하세요.',harvest:'결과를 정리하고 마무리할 일을 챙겨 보세요.',accumulation:'배우고 준비하면서 다음 단계의 기반을 다져 보세요.',defense:'새로운 확장보다 일정의 여유, 지출과 약속의 재확인을 우선하세요.'}[assess(activeMonth).key]) + '</p>';
       var pm = picked ? M.wolun(ch,y-1).concat(months, M.wolun(ch,y+1)).filter(function (x) { var dt = new Date(x.startMs+9*3600e3); return dt.getUTCFullYear()+'-'+(dt.getUTCMonth()+1) === picked; })[0] : null, lm = pm || activeMonth;
       var mlv = lm ? lvBlock(ch, lm, 'wolun', (pm ? '' : '선택한 날의 ') + '월운 ' + M.gzName(lm) + ' · ' + lm.termName + ' 이후', '', 'mc-lv-month') : '';
+      if (lm) mlv += lnCal(ch, lm);   /* 월운 카드 아래: 타고난 사주 ↔ 10년·올해·이달 운 작용 지도(간단 풀이) */
       if (!NOG) { h += mlv; mlv = ''; }
       h += '<section class="fortune-panel" id="mc-cal"><div class="mc-nav"><button type="button" data-nav="-1" aria-label="이전 달">‹</button><h2>'+y+'년 '+m+'월 일진 캘린더</h2><button type="button" data-nav="1" aria-label="다음 달">›</button></div>'+'<div class="fc-controls"><label>보기<select id="mc-purpose"><option value="">일상 흐름</option>'+['move','wedding','contract','trip','exam'].map(function (k) { return '<option value="'+k+'"'+(purpose===k?' selected':'')+'>'+esc(M.TAEK_PURPOSE[k].label)+' 택일</option>'; }).join('')+'</select></label>';
       if (purpose) h += '<label>검색 기간<select id="mc-range">'+[30,60,90].map(function (n) { return '<option value="'+n+'"'+(range===n?' selected':'')+'>'+n+'일</option>'; }).join('')+'</select></label><label>요일<select id="mc-weekday">'+[['all','전체'],['weekday','평일'],['weekend','주말']].map(function (x) { return '<option value="'+x[0]+'"'+(weekday===x[0]?' selected':'')+'>'+x[1]+'</option>'; }).join('')+'</select></label>';

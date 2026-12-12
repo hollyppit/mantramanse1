@@ -64,21 +64,21 @@
       var tg = r.n.length ? r.n.map(function (k) { return glyphEl(M, ch.pillars[k], r.kind); }) : [glyphEl(M, luck[r.l[0]], r.kind)];
       var ro = tg.map(function (e) { return { e: e, r: roleOf(ch, e) }; });
       var g = ro.filter(function (x) { return x.r && x.r.k === 'good'; })[0], b = ro.filter(function (x) { return x.r && x.r.k === 'bad'; })[0];
-      var who = r.n.length ? '' : (LUCK_L[r.l[0]] + '의 ');
+      var who = r.n.length ? '' : (LUCK_L[r.l[0]] + ' 쪽 ');
       var hit = r.type === '충' || r.type === '천간충';
-      if (g) out = { k: 'care', t: who + '필요한 기운(' + EL_K[g.e] + '·' + g.r.t + ') 글자가 ' + (hit ? '흔들림' : '시달림') + ' — 조심' };
-      else if (b && ro.every(function (x) { return !x.r || x.r.k === 'bad'; })) out = { k: 'ease', t: who + '해로운 기운(' + EL_K[b.e] + '·' + b.r.t + ') 글자를 ' + (hit ? '쳐서 막힌 것이 풀리는 쪽' : '건드려 부담이 덜한 쪽') };
+      if (g) out = { k: 'care', t: who + (hit ? '깨지는' : '시달리는') + ' 글자가 필요한 기운(' + EL_K[g.e] + '·' + g.r.t + ')이라 손해 보기 쉬워요' };
+      else if (b && ro.every(function (x) { return !x.r || x.r.k === 'bad'; })) out = { k: 'ease', t: who + (hit ? '깨지는' : '건드려지는') + ' 글자가 해로운 기운(' + EL_K[b.e] + '·' + b.r.t + ')이라, 흔들려도 결과는 좋은 쪽이에요' };
       if (r.type === '충' && r.kind === 'branch') {
         var mem = r.members, tie = all.filter(function (x) { return x !== r.raw && HAP_T[x.type] && x.members.some(function (m) { return mem.indexOf(m) >= 0; }); })[0];
-        if (tie) out = { k: out.k === 'care' ? 'soft' : out.k, t: (out.t ? out.t + ' · ' : '') + tie.name + '에 함께 묶여 충이 약해짐(탐합망충)' };
+        if (tie) out = { k: out.k === 'care' ? 'soft' : out.k, t: (out.t ? out.t + '. ' : '') + '다만 ' + tie.name + '에 함께 묶여 있어 흔들림은 약해요(탐합망충)' };
       }
     } else if (r.el != null && r.tone === 'good') {
       var re = roleOf(ch, r.el);
-      if (re && re.k === 'good') out = { k: 'help', t: '합하면 ' + EL_K[r.el] + ' 기운 — 필요한 기운(' + re.t + ')이라 도움' };
-      else if (re && re.k === 'bad') out = { k: 'care', t: '합하면 ' + EL_K[r.el] + ' 기운 — 해로운 기운(' + re.t + ')이 커짐, 조심' };
+      if (re && re.k === 'good') out = { k: 'help', t: '합해서 생기는 ' + EL_K[r.el] + ' 기운이 필요한 기운(' + re.t + ')이라 도움이 돼요' };
+      else if (re && re.k === 'bad') out = { k: 'care', t: '합해서 생기는 ' + EL_K[r.el] + ' 기운이 해로운 기운(' + re.t + ')이라, 좋아 보여도 부담이 커요' };
       if ((r.type === '천간합' || r.type === '육합') && r.n.length && (!re || re.k !== 'good')) {
         var nb = r.n.map(function (k) { return glyphEl(M, ch.pillars[k], r.kind); }).filter(function (e) { var x = roleOf(ch, e); return x && x.k === 'good'; })[0];
-        if (nb != null) out = { k: out.k || 'care', t: (out.t ? out.t + ' · ' : '') + '원국의 필요한 기운(' + EL_K[nb] + ') 글자가 묶임' };
+        if (nb != null) out = { k: out.k || 'care', t: (out.t ? out.t + '. ' : '') + '필요한 기운(' + EL_K[nb] + ') 글자가 합에 묶여 제 역할을 덜 해요' };
       }
     }
     return out;
@@ -116,7 +116,11 @@
     });
   }
 
-  function svg(M, ch, luck, R, sub, cols) {
+  // o(쉬운 보기, 상세풀이용 2026-12-12): heads{n,l} 머리 · colL{daeun,seun,wolun} 운 칸 이름 · posL{hour..} 원국 칸 이름 · focus{'month.branch':1} 강조 글자 · plain 선 이름 쉬운 말·십성 숨김
+  var PLAIN_REL = function (r) { return r.tone === 'good' ? '손잡음' : r.type === '형' ? '마찰' : r.type === '원진' ? '거슬림' : r.tone === 'bad' ? '부딪침' : r.type; };
+  var touches = function (r, focus) { return !focus || r.luckOnly || r.n.some(function (k) { return focus[k + '.' + r.kind]; }); };
+  function svg(M, ch, luck, R, sub, cols, o) {
+    o = o || {};
     var CW = 44, CH = 54, GP = 5, MG = 30, LM = 6;
     var NW = 4 * CW + 3 * GP, LW = cols.length * CW + (cols.length - 1) * GP, W = LM * 2 + NW + MG + LW;
     var cx = function (side, k) { return side === 'n' ? LM + POS.indexOf(k) * (CW + GP) + CW / 2 : LM + NW + MG + cols.indexOf(k) * (CW + GP) + CW / 2; };
@@ -128,20 +132,20 @@
     var LS = lines('stem'), LB = lines('branch'), STEP = 13;
     var top = 46, AT = LS.length ? 18 + LS.length * STEP : 8, sy = top + AT, by = sy + CH + 4, AB = LB.length ? 18 + LB.length * STEP : 8, H = by + CH + AB + 4;
     var s = '<svg class="nc-svg ln-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" style="max-width:' + Math.round(W * 1.25) + 'px" role="img" aria-label="원국과 ' + cols.map(function (k) { return LUCK_L[k]; }).join('·') + ' 사이 작용">';
-    s += '<text x="' + (LM + NW / 2) + '" y="14" text-anchor="middle" class="nc-nm">원국</text>';
-    s += '<text x="' + (LM + NW + MG + LW / 2) + '" y="14" text-anchor="middle" class="nc-nm">운</text>';
-    POS.forEach(function (k) { s += '<text x="' + cx('n', k) + '" y="32" text-anchor="middle" class="nc-pl">' + POS_L[k] + '주</text>'; });
-    cols.forEach(function (k) { s += '<text x="' + cx('l', k) + '" y="30" text-anchor="middle" class="nc-pl">' + LUCK_L[k] + '</text>' + (sub && sub[k] ? '<text x="' + cx('l', k) + '" y="42" text-anchor="middle" class="nc-pl ln-sub">' + esc(sub[k]) + '</text>' : ''); });
+    s += '<text x="' + (LM + NW / 2) + '" y="14" text-anchor="middle" class="nc-nm">' + esc(o.heads && o.heads.n || '원국') + '</text>';
+    s += '<text x="' + (LM + NW + MG + LW / 2) + '" y="14" text-anchor="middle" class="nc-nm">' + esc(o.heads && o.heads.l || '운') + '</text>';
+    POS.forEach(function (k) { var pl = o.posL && o.posL[k]; s += '<text x="' + cx('n', k) + '" y="32" text-anchor="middle" class="nc-pl' + (pl ? ' ln-posf' : '') + '">' + esc(pl || POS_L[k] + '주') + '</text>'; });
+    cols.forEach(function (k) { s += '<text x="' + cx('l', k) + '" y="30" text-anchor="middle" class="nc-pl">' + esc(o.colL && o.colL[k] || LUCK_L[k]) + '</text>' + (sub && sub[k] ? '<text x="' + cx('l', k) + '" y="42" text-anchor="middle" class="nc-pl ln-sub">' + esc(sub[k]) + '</text>' : ''); });
     var box = function (side, c, isDay) {
       var x = cx(side, c.k) - CW / 2;
       if (c.none) return '<rect x="' + x + '" y="' + sy + '" width="' + CW + '" height="' + (CH * 2 + 4) + '" rx="9" class="nc-none"/><text x="' + (x + CW / 2) + '" y="' + (by + 2) + '" text-anchor="middle" class="nc-pl">' + (side === 'n' ? '시 모름' : c.k === 'daeun' ? '대운 전' : '없음') + '</text>';
-      var day = isDay ? ' nc-day' : '', lk = side === 'l' ? ' ln-luck' : '';
-      return '<rect x="' + x + '" y="' + sy + '" width="' + CW + '" height="' + CH + '" rx="9" class="nc-c' + day + lk + '" style="fill:var(--' + EV[c.se] + ')"/>'
-        + '<text x="' + (x + CW / 2) + '" y="' + (sy + 14) + '" text-anchor="middle" class="nc-tg" style="fill:var(--' + EV[c.se] + '-on)">' + esc(c.stg) + '</text>'
+      var day = isDay ? ' nc-day' : '', lk = side === 'l' ? ' ln-luck' : '', fs = side === 'n' && o.focus && o.focus[c.k + '.stem'] ? ' ln-focus' : '', fb = side === 'n' && o.focus && o.focus[c.k + '.branch'] ? ' ln-focus' : '', stg = o.plain ? '' : c.stg, btg = o.plain ? '' : c.btg;
+      return '<rect x="' + x + '" y="' + sy + '" width="' + CW + '" height="' + CH + '" rx="9" class="nc-c' + day + lk + fs + '" style="fill:var(--' + EV[c.se] + ')"/>'
+        + '<text x="' + (x + CW / 2) + '" y="' + (sy + 14) + '" text-anchor="middle" class="nc-tg" style="fill:var(--' + EV[c.se] + '-on)">' + esc(stg) + '</text>'
         + '<text x="' + (x + CW / 2) + '" y="' + (sy + 43) + '" text-anchor="middle" class="nc-ch ln-ch" style="fill:var(--' + EV[c.se] + '-on)">' + esc(c.sc) + '</text>'
-        + '<rect x="' + x + '" y="' + by + '" width="' + CW + '" height="' + CH + '" rx="9" class="nc-c' + day + lk + '" style="fill:var(--' + EV[c.be] + ')"/>'
+        + '<rect x="' + x + '" y="' + by + '" width="' + CW + '" height="' + CH + '" rx="9" class="nc-c' + day + lk + fb + '" style="fill:var(--' + EV[c.be] + ')"/>'
         + '<text x="' + (x + CW / 2) + '" y="' + (by + 31) + '" text-anchor="middle" class="nc-ch ln-ch" style="fill:var(--' + EV[c.be] + '-on)">' + esc(c.bc) + '</text>'
-        + '<text x="' + (x + CW / 2) + '" y="' + (by + 48) + '" text-anchor="middle" class="nc-tg" style="fill:var(--' + EV[c.be] + '-on)">' + esc(c.btg) + '</text>';
+        + '<text x="' + (x + CW / 2) + '" y="' + (by + 48) + '" text-anchor="middle" class="nc-tg" style="fill:var(--' + EV[c.be] + '-on)">' + esc(btg) + '</text>';
     };
     natalCells(M, ch).forEach(function (c) { s += box('n', c, c.k === 'day'); });
     luckCells(M, ch, luck, cols).forEach(function (c) { s += box('l', c, false); });
@@ -149,27 +153,69 @@
     var gx = LM + NW + MG / 2; s += '<line x1="' + gx + '" y1="' + (sy - 4) + '" x2="' + gx + '" y2="' + (by + CH + 4) + '" class="ln-sep"/>';
     var arc = function (l, up) {
       var y0 = up ? sy : by + CH, h = 16 + l.lv * STEP, ym = up ? y0 - h : y0 + h, mx = (l.x1 + l.x2) / 2;
-      var wc = l.r.w >= 3 ? ' ln-w3' : l.r.w <= 1 ? ' ln-w1' : '', cls = 'nc-l nc-' + l.r.tone + (l.r.type === '형' || l.r.type === '원진' ? ' nc-dash' : '') + wc + (l.r.luckOnly ? ' ln-lo' : '');
+      var wc = l.r.w >= 3 ? ' ln-w3' : l.r.w <= 1 ? ' ln-w1' : '', cls = 'nc-l nc-' + l.r.tone + (l.r.type === '형' || l.r.type === '원진' ? ' nc-dash' : '') + wc + (l.r.luckOnly ? ' ln-lo' : '') + (touches(l.r, o.focus) ? '' : ' ln-dim');
       var d = 'M' + l.x1 + ' ' + y0 + ' C' + l.x1 + ' ' + ym + ' ' + l.x1 + ' ' + ym + ' ' + (l.x1 + 10) + ' ' + ym + ' L' + (l.x2 - 10) + ' ' + ym + ' C' + l.x2 + ' ' + ym + ' ' + l.x2 + ' ' + ym + ' ' + l.x2 + ' ' + y0;
       l.xs.slice(1, -1).forEach(function (x) { d += ' M' + x + ' ' + ym + ' L' + x + ' ' + y0; });
       return '<path d="' + d + '" class="' + cls + '"><title>' + esc(l.r.name) + '</title></path>'
-        + '<text x="' + mx + '" y="' + (ym + 4) + '" text-anchor="middle" class="nc-lt nc-' + l.r.tone + 't' + wc + '">' + esc(l.r.name) + '</text>';
+        + '<text x="' + mx + '" y="' + (ym + 4) + '" text-anchor="middle" class="nc-lt nc-' + l.r.tone + 't' + wc + (touches(l.r, o.focus) ? '' : ' ln-dim') + '">' + esc(o.plain ? PLAIN_REL(l.r) : l.r.name) + '</text>';
     };
     LS.forEach(function (l) { s += arc(l, true); }); LB.forEach(function (l) { s += arc(l, false); });
     return s + '</svg>';
   }
 
   var placeTxt = function (k, kind) { return POS_L[k] + (kind === 'stem' ? '간' : '지'); };
-  var J_L = { help: '도움', ease: '풀림', care: '조심', soft: '조심(약함)' };
+  // 작용 한 줄을 쉬운 문장으로(2026-12-12 사용자 요청 "작용별 풀이 알아듣기 쉽게"): 누가 · 어느 자리를 · 어떻게 → 생기기 쉬운 일
+  var PL_SHORT = { 'hour.stem': '자녀·앞날 계획 자리', 'hour.branch': '자녀·아랫사람 자리', 'day.stem': '나 자신', 'day.branch': '배우자·집·몸 자리', 'month.stem': '일·사회 활동 자리', 'month.branch': '일터·부모·생활 기반 자리', 'year.stem': '윗사람·평판 자리', 'year.branch': '윗사람·바깥 환경 자리' };
+  var VERB = { '충': '정면으로 쳐요', '천간충': '맞받아쳐요', '형': '눌러서 시달리게 해요', '원진': '건드려요', '파': '틀어지게 해요', '해': '슬며시 방해해요', '귀문관': '예민하게 건드려요', '육합': '끌어당겨 묶어요', '천간합': '손잡아 묶어요' };
+  var EVENT = {
+    clash: { 'month.branch': '이사·직장 이동이나 부모·생활 기반 쪽 변화가 생기기 쉬워요.', 'day.branch': '연인·배우자 관계나 집·몸에 변화가 오기 쉬워요.', 'day.stem': '내 생각과 결정이 흔들리기 쉬워요.', 'month.stem': '일의 방향·계획이 바뀌기 쉬워요.', 'year.stem': '윗사람·바깥 평판 쪽에 변화가 생겨요.', 'year.branch': '윗사람·바깥 환경 쪽에 변화가 생겨요.', 'hour.stem': '앞날 계획이 바뀌기 쉬워요.', 'hour.branch': '자녀·아랫사람 쪽에 변화가 생겨요.' },
+    hap: { 'month.branch': '일터에서 새 사람·계약·협력이 붙기 쉬워요.', 'day.branch': '연애·결혼처럼 가까운 인연이 붙기 쉬워요.', 'day.stem': '누군가와 뜻이 맞아 손잡기 쉬워요.', 'month.stem': '일에서 뜻이 맞는 제안을 받기 쉬워요.', 'year.stem': '윗사람·바깥에서 도움이 오기 쉬워요.', 'year.branch': '윗사람·바깥에서 도움이 오기 쉬워요.', 'hour.stem': '앞날 계획에 힘이 실려요.', 'hour.branch': '자녀·아랫사람 쪽 일이 잘 맞물려요.' },
+    '형': '다툼·규정·서류·건강 문제가 생기기 쉬워요.', '원진': '그 자리 사람과 괜히 서로 거슬리고 짜증이 늘기 쉬워요.', '파': '약속·계획이 어긋나기 쉬워요.', '해': '오해·서운함이 쌓이기 쉬워요.', '귀문관': '신경이 날카로워지고 잠을 설치기 쉬워요. 대신 직감은 예리해요.'
+  };
+  var jo2 = function (w, a, b) { var c = String(w).charCodeAt(String(w).length - 1) - 0xAC00; return w + (c >= 0 && c <= 11171 && c % 28 !== 0 ? a : b); };
+  var LUCK_EV = { '충': '그 시기에 큰 방향 전환·변동이 오기 쉬워요.', '천간충': '계획이 자주 바뀌기 쉬워요.', '형': '일이 꼬이고 다투기 쉬워요.', '원진': '괜한 짜증이 늘기 쉬워요.', '파': '약속·계획이 어긋나기 쉬워요.', '해': '오해가 쌓이기 쉬워요.', '귀문관': '신경이 예민해지기 쉬워요.', '육합': '두 운의 힘이 한 방향으로 모여요.' };
+  var EL_PLAIN = ['나무(목)', '불(화)', '흙(토)', '쇠(금)', '물(수)'];
+  function explain(r, nm) {
+    var EK = nm ? EL_PLAIN : EL_K;
+    nm = nm || LUCK_L;
+    var who = r.l.map(function (k) { return nm[k]; }).join('·');
+    if (r.luckOnly) {
+      var a = nm[r.l[0]], b = r.l.slice(1).map(function (k) { return nm[k]; }).join('·');
+      var v = r.tone === 'good' ? (r.el != null ? '함께 ' + EK[r.el] + ' 기운으로 뭉쳐요' : '손잡아요') : (VERB[r.type] || '부딪쳐요');
+      return jo2(a, '과', '와') + ' ' + jo2(b, '이', '가') + (r.tone === 'good' ? ' ' : ' 서로 ') + v + '. ' + (LUCK_EV[r.type] || (r.tone === 'good' ? LUCK_EV['육합'] : ''));
+    }
+    var keys = r.n.map(function (k) { return k + '.' + r.kind; }), main = keys.slice().sort(function (x, y) { return (WEIGHT[y] || 0) - (WEIGHT[x] || 0); })[0];
+    var pl = keys.map(function (k) { return PL_SHORT[k]; }), place = pl.length > 1 ? pl.slice(0, -1).map(function (p) { return jo2(p, '과', '와'); }).join(' ') + ' ' + pl[pl.length - 1] : pl[0];
+    var verb = r.tone === 'good' && !VERB[r.type] ? '끌어들여 ' + (r.el != null ? EK[r.el] + ' 기운으로 ' : '') + '함께 뭉쳐요' : VERB[r.type] || '건드려요';
+    var ev = r.type === '충' || r.type === '천간충' ? EVENT.clash[main] : r.tone === 'good' ? EVENT.hap[main] : EVENT[r.type];
+    var tail = (r.type === '육합' || r.type === '천간합') ? ' 다만 묶인 글자는 제 역할을 덜 해요.' : '';
+    return jo2(who, '이', '가') + ' ' + jo2(place, '을', '를') + ' ' + verb + '. ' + (ev || '') + tail;
+  }
+  // 간단 카드(운명의 타임라인 일진 캘린더 월운 카드 아래, 2026-12-12): 그림 + 쉬운 한 줄. 좋음·조심 판단은 넣지 않는다(무료 화면 규칙)
+  //  opt: { title, colL{daeun,seun,wolun}, nm{같은 키 → 문장 속 이름}, id, max }
+  function simple(M, ch, luck, opt) {
+    opt = opt || {};
+    if (!ch || !ch.pillars || !luck) return '';
+    var cols = LUCK.filter(function (k) { return luck[k]; }), lk = {}; cols.forEach(function (k) { lk[k] = luck[k]; });
+    var R = relsOf(M, ch, lk), seen = {}, main = [];
+    R.forEach(function (r) { if (r.tone === 'other') return; var k = r.name + '|' + r.l.join(','); if (seen[k] && !r.luckOnly) { var m = seen[k]; r.n.forEach(function (p) { if (m.n.indexOf(p) < 0) m.n.push(p); }); m.w = Math.max(m.w, r.w); return; } var c = Object.assign({}, r, { n: r.n.slice() }); seen[k] = c; main.push(c); });
+    main = main.sort(function (a, b) { return b.w - a.w || (a.tone === 'bad' ? -1 : 1); });
+    var top = main.filter(function (r) { return r.w >= 2; }).slice(0, opt.max || 4), rest = main.length - top.length;
+    var pic = svg(M, ch, lk, R, {}, cols, { plain: true, heads: { n: '타고난 사주', l: '들어오는 운' }, colL: opt.colL });
+    return '<section class="fortune-panel nc-card ln-card ln-simple nc-dark"' + (opt.id ? ' id="' + esc(opt.id) + '"' : '') + '><h2 class="lv-cal-h">' + esc(opt.title || '타고난 사주와 운이 만나는 자리') + '</h2>'
+      + '<div class="nc-scroll">' + pic + '</div>'
+      + '<div class="nc-keys small muted"><span><i class="nc-k nc-goodb"></i>손잡음</span><span><i class="nc-k nc-badb"></i>부딪침</span><span><i class="nc-k nc-badb nc-kd"></i>마찰</span>' + (cols.length > 1 ? '<span><i class="nc-k ln-klo"></i>운끼리</span>' : '') + '</div>'
+      + (top.length ? '<ul class="ln-sl">' + top.map(function (r) { return '<li><span class="nc-dot nc-' + r.tone + 'b"></span>' + esc(explain(r, opt.nm)) + '</li>'; }).join('') + '</ul>' : '<p class="small muted">이달에는 중요한 자리에 닿는 작용이 없어요.</p>')
+      + (rest > 0 ? '<p class="small muted ln-sl-rest">그 밖의 작용 ' + rest + '개는 그림에 선으로만 표시했어요.</p>' : '')
+      + '</section>';
+  }
+  var J_L = { help: '도움', ease: '좋은 쪽', care: '조심', soft: '조심(약함)' };
   function item(M, r) {
     var key = r.w >= 3 ? '<span class="ln-key">핵심 자리</span>' : '';
     var jj = r.j && r.j.t ? '<span class="ln-j ln-j-' + (r.j.k || 'none') + '">' + (r.j.k ? '<b>' + J_L[r.j.k] + '</b> ' : '') + esc(r.j.t) + '</span>' : '';
-    if (r.luckOnly) return '<li class="ln-lo-li"><span class="nc-dot nc-' + r.tone + 'b"></span>' + esc(r.l.map(function (k) { return LUCK_L[k]; }).join(' ↔ ')) + ' <span class="muted">(운끼리)</span> · <b>' + esc(r.name) + '</b>'
-      + '<span class="nc-note">' + esc(NOTE_LUCK[r.type] || NOTE[r.type] || r.type) + '</span>' + jj + '</li>';
-    var places = r.n.map(function (k) { return PLACE[k + '.' + r.kind]; }).filter(Boolean);
-    var lhs = r.l.map(function (k) { return LUCK_L[k]; }).join('·'), rhs = r.n.map(function (k) { return placeTxt(k, r.kind); }).join('·');
-    return '<li' + (r.w <= 1 ? ' class="ln-w1-li"' : '') + '><span class="nc-dot nc-' + r.tone + 'b"></span>' + esc(lhs) + ' ↔ 원국 ' + esc(rhs) + ' · <b>' + esc(r.name) + '</b>' + key
-      + '<span class="nc-note">' + (places.length ? '<b>' + esc(places.join(' / ')) + '</b> 자리에 ' : '') + esc(NOTE[r.type] || r.type) + '</span>' + jj + '</li>';
+    var head = r.luckOnly ? esc(r.l.map(function (k) { return LUCK_L[k]; }).join(' ↔ ')) + ' <span class="muted">(운끼리)</span>' : esc(r.l.map(function (k) { return LUCK_L[k]; }).join('·')) + ' → ' + esc(r.n.map(function (k) { return placeTxt(k, r.kind); }).join('·'));
+    return '<li class="' + (r.luckOnly ? 'ln-lo-li' : r.w <= 1 ? 'ln-w1-li' : '') + '"><span class="nc-dot nc-' + r.tone + 'b"></span>' + head + ' · <b>' + esc(r.name) + '</b>' + key
+      + '<span class="nc-note">' + esc(explain(r)) + '</span>' + jj + '</li>';
   }
   // opt: { title, note, id, sub:{daeun,seun,wolun 열 머리 글자}, esc }
   function html(M, ch, luck, opt) {
@@ -192,11 +238,11 @@
 
   if (typeof document !== 'undefined') {
     var st = document.createElement('style');
-    st.textContent = '.ln-card .ln-svg{min-width:0;max-width:560px;margin:0 auto}.ln-card .ln-ch{font-size:24px}.ln-card .ln-luck{stroke:var(--ink-2);stroke-width:1.2;stroke-dasharray:3 2}.ln-sub{font-size:10px}.ln-sep{stroke:var(--line);stroke-width:1}.ln-oth{margin-top:8px}.ln-inner{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}.ln-inner .card-h h3{margin:0;font-size:1rem}.ln-card .ln-w3{stroke-width:3.4}.ln-card .ln-w1{opacity:.42;stroke-width:1.6}.ln-card .nc-lt.ln-w3{stroke-width:4px;font-size:11.5px}.ln-card .nc-lt.ln-w1{opacity:.55;stroke-width:4px}.ln-card .ln-lo{stroke-dasharray:1 3;stroke-linecap:round;stroke-width:2.6}.ln-klo{border-top:3px dotted var(--ink-2)}.ln-key{display:inline-block;margin-left:6px;padding:0 6px;border-radius:999px;font-size:.78em;font-weight:700;background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line)}.ln-w1-li{opacity:.75}.ln-j{display:block;margin:2px 0 0 14px;font-size:.9em;line-height:1.45;color:var(--ink-2)}.ln-j b{margin-right:4px}.ln-j-help b,.ln-j-ease b{color:var(--good,#2e7d4f)}.ln-j-care b{color:var(--bad)}.ln-j-soft b{color:var(--ink-2)}';
+    st.textContent = '.ln-card .ln-svg{min-width:0;max-width:560px;margin:0 auto}.ln-card .ln-ch{font-size:24px}.ln-card .ln-luck{stroke:var(--ink-2);stroke-width:1.2;stroke-dasharray:3 2}.ln-sub{font-size:10px}.ln-sep{stroke:var(--line);stroke-width:1}.ln-oth{margin-top:8px}.ln-inner{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}.ln-inner .card-h h3{margin:0;font-size:1rem}.ln-card .ln-w3{stroke-width:3.4}.ln-card .ln-w1{opacity:.42;stroke-width:1.6}.ln-card .nc-lt.ln-w3{stroke-width:4px;font-size:11.5px}.ln-card .nc-lt.ln-w1{opacity:.55;stroke-width:4px}.ln-card .ln-lo{stroke-dasharray:1 3;stroke-linecap:round;stroke-width:2.6}.ln-card .ln-dim{opacity:.18}.ln-card .nc-c.ln-focus{stroke:var(--accent);stroke-width:3}.ln-posf{fill:var(--accent);font-weight:800}.ln-simple{--wood:#2FA866;--fire:#E8402F;--earth:#F5B921;--metal:#D9DDE5;--water:#2B303C;--wood-on:#fff;--fire-on:#fff;--earth-on:#2A2100;--metal-on:#1D2230;--water-on:#fff;--surface:#131827}.ln-simple .nc-nm{fill:#EFEAE0}.ln-simple .nc-scroll{margin-top:10px}.ln-simple .ln-svg{max-width:440px;margin:0 auto}.ln-simple .nc-c{stroke:rgba(255,255,255,.1)}.ln-simple .nc-c.nc-day{stroke:#EBD9AA}.ln-sl{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}.ln-sl li{line-height:1.65;font-size:.93rem}.ln-sl-rest{margin:8px 0 0}.ln-klo{border-top:3px dotted var(--ink-2)}.ln-key{display:inline-block;margin-left:6px;padding:0 6px;border-radius:999px;font-size:.78em;font-weight:700;background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line)}.ln-w1-li{opacity:.75}.ln-j{display:block;margin:2px 0 0 14px;font-size:.9em;line-height:1.45;color:var(--ink-2)}.ln-j b{margin-right:4px}.ln-j-help b,.ln-j-ease b{color:var(--good,#2e7d4f)}.ln-j-care b{color:var(--bad)}.ln-j-soft b{color:var(--ink-2)}';
     (document.head || document.documentElement).appendChild(st);
   }
 
-  var api = { VERSION: VERSION, NOTE: NOTE, NOTE_LUCK: NOTE_LUCK, PLACE: PLACE, WEIGHT: WEIGHT, roleOf: roleOf, relsOf: relsOf, html: html, toneOf: toneOf };
+  var api = { simple: simple, explain: explain, svg: svg, judge: judge, PLAIN_REL: PLAIN_REL, touches: touches, LUCK_L: LUCK_L, VERSION: VERSION, NOTE: NOTE, NOTE_LUCK: NOTE_LUCK, PLACE: PLACE, WEIGHT: WEIGHT, roleOf: roleOf, relsOf: relsOf, html: html, toneOf: toneOf };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.MantraLuckNatalMap = api;
 })(typeof window !== 'undefined' ? window : globalThis);

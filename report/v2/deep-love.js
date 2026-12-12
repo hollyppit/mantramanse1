@@ -233,7 +233,7 @@
     return { title: '결혼 지도', sub: '결혼 기준 시기 · 드러날 위험 · 예방', scenes: out };
   };
 
-  R.DeepLove = { partnerOf: partnerOf, loveIdx: loveIdx, marIdx: marIdx, rel: rel, risks: risks, PLACES: PLACES, STYLE: STYLE };
+  R.DeepLove = { periodRows: periodRows, partnerOf: partnerOf, loveIdx: loveIdx, marIdx: marIdx, rel: rel, risks: risks, PLACES: PLACES, STYLE: STYLE };
   // 연애 성향(c09) 뒤 · 결혼과 배우자(c10)의 배우자 풀이(deep_spouse) 뒤에 끼운다.
   if (D.PLACEMENT) [['c09', 'deep_love'], ['deep_spouse', 'deep_marriage']].forEach(function (pl) { if (!D.PLACEMENT.some(function (x) { return x[1] === pl[1]; })) D.PLACEMENT.push(pl); });
 })(typeof window !== 'undefined' ? window : globalThis);
