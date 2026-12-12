@@ -367,6 +367,24 @@
     if (r.j.k === 'soft') t += '. 다만 다른 합에 묶여 있어 약하게 지나가요';
     return t + '.';
   }
+  var BR_JONG = { 丑: 1, 寅: 1, 辰: 1, 申: 1, 戌: 1 };   // 축·인·진·신·술은 받침 있음
+  var gj = function (c, a, b) { return c + (STEM_JONG[c] || BR_JONG[c] ? a : b); };
+  var G_SHORT = { 비겁: '동료·경쟁·내 고집', 식상: '표현·기술·활동', 재성: '돈·거래', 관성: '직장·책임', 인성: '문서·공부·윗사람 도움' };
+  function hapMech(ch, r, a, b, sex) {
+    if (!a || !b) return '';
+    var head = r.type === '육합' ? '육합' : '천간합';
+    if (r.luckOnly) {
+      return head + '. ' + LUCK_L[a.k] + ' ' + gj(a.c, '과', '와') + ' ' + LUCK_L[b.k] + ' ' + gj(b.c, '이', '가') + ' 서로 끌려 손잡습니다. 두 운의 힘이 한 방향으로 모이는 대신, ' + b.c + '(' + b.tg + ')' + (STEM_JONG[b.c] || BR_JONG[b.c] ? '이' : '가') + ' 맡던 ' + (G_SHORT[b.g] ? G_SHORT[b.g] + ' 쪽' : '') + ' 일은 이 기간에 덜 움직입니다(합거).';
+    }
+    var nl = POS_L[b.k] + (r.kind === 'stem' ? '간' : '지');
+    var s = head + '. ' + LUCK_L[a.k] + ' ' + gj(a.c, '과', '와') + ' 원국 ' + nl + ' ' + gj(b.c, '이', '가') + ' 서로 끌려 손잡습니다. ';
+    if (b.g === '나') s += '그 대신 일간 ' + gj(b.c, '이', '가') + ' 합에 붙잡혀, 내가 이 일·사람에 매여 다른 일에 마음을 덜 쓰게 됩니다(합거).';
+    if (b.g !== '나') s = head + '. ' + LUCK_L[a.k] + ' ' + gj(a.c, '과', '와') + ' 원국 ' + nl + ' ' + gj(b.c, '이', '가') + ' 서로 끌려 손잡습니다. 그 대신 ' + b.c + '(' + b.tg + ')' + (STEM_JONG[b.c] || BR_JONG[b.c] ? '이' : '가') + ' 합에 붙잡혀, 평소 하던 ' + (G_SHORT[b.g] ? G_SHORT[b.g] + ' 쪽' : '') + ' 일이 이 기간에는 덜 움직입니다(합거).';
+    var ro = b.g === '나' ? null : roleOf(ch, b.el);   // 일간 자체는 용신·기신으로 따지지 않는다
+    if (ro && ro.k === 'good') s += ' 필요한 기운(' + ro.t + ')이 붙잡히는 셈이라 아쉬운 합입니다.';
+    else if (ro && ro.k === 'bad') s += ' 해로운 기운(' + ro.t + ')이 붙잡혀 조용해지는 셈이라 오히려 반가운 합입니다.';
+    return s;
+  }
   function consult(M, ch, luck, r) {
     var d = ch.pillars.day.s, dEl = M.stemEl(d), sex = ch.gender || (ch.input && ch.input.gender);
     var gl = function (m) {
@@ -394,6 +412,8 @@
         else if (sk && sk.indexOf('생') > 0) t += ' 원래 생해 주는 사이라 도움이 간섭·잔소리로 바뀌는 식으로 나타납니다.';
       } else t = nm(a) + '과 ' + nm(b) + ' 사이의 약한 작용입니다.';
       lines.push({ k: '십신', t: t });
+      // 육합·천간합 작용 줄: '묶인 글자는 제 역할이 약해짐' 대신 어느 글자가 붙잡혀 무슨 일이 덜 움직이는지(2026-12-13 사용자 선택: 글자·십신 맞춤)
+      if (r.type === '육합' || r.type === '천간합') { var hm = hapMech(ch, r, a, b, sex); if (hm) lines[0].t = hm; }
     }
     if (r.j && r.j.t) lines.push({ k: '판단', t: (r.j.k ? J_L[r.j.k] + ' — ' : '') + r.j.t, j: r.j.k });
     var rl = realLine(ch, r, Ls, Ns, dEl); if (rl) lines.push({ k: '현실', t: rl, j: r.j.k, real: 1 });
