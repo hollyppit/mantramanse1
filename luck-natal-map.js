@@ -8,7 +8,7 @@
  */
 (function (root) {
   'use strict';
-  var VERSION = 'luck-natal-map-1-2026-12-12';
+  var VERSION = 'luck-natal-map-2-2026-12-12';
   var POS = ['hour', 'day', 'month', 'year'], POS_L = { hour: '시', day: '일', month: '월', year: '년' };
   var LUCK = ['daeun', 'seun', 'wolun'], LUCK_L = { daeun: '대운', seun: '세운', wolun: '월운' };
   var GOOD = { '천간합': 1, '육합': 1, '삼합': 1, '반합': 1, '방합': 1 }, BAD = { '충': 1, '형': 1, '원진': 1, '천간충': 1 };
@@ -38,17 +38,66 @@
     'year.stem': '윗사람·바깥 평판', 'year.branch': '조상·윗사람·바깥 환경'
   };
 
-  // 원국 + 운 기둥(luck: {daeun, seun, wolun} 중 있는 것)의 작용 — 원국 글자와 운 글자가 둘 다 들어간 것만
+  // 자리 무게(2026-12-12): 월지(격·계절) > 일지(배우자·몸)·일간(나) > 월간 > 연주·시주. 운끼리 작용은 2
+  var WEIGHT = { 'month.branch': 4, 'day.branch': 3, 'day.stem': 3, 'month.stem': 2, 'year.stem': 1, 'year.branch': 1, 'hour.stem': 1, 'hour.branch': 1 };
+  var HAP_T = { '육합': 1, '삼합': 1, '반합': 1, '방합': 1 };
+  var EL_K = ['목', '화', '토', '금', '수'];
+  var NOTE_LUCK = {
+    '충': '운끼리 부딪침 — 그 시기에 큰 방향 전환·변동', '천간충': '운끼리 생각이 맞섬 — 계획이 자주 바뀜',
+    '형': '운끼리 마찰 — 일이 꼬이고 다툼', '원진': '운끼리 거슬림 — 괜한 짜증·애증',
+    '육합': '운끼리 손잡음 — 두 운의 힘이 한 방향으로', '천간합': '운끼리 뜻이 맞음 — 두 운의 힘이 한 방향으로',
+    '삼합': '운끼리 힘이 한 오행으로 모임', '반합': '운끼리 힘이 한쪽으로 모이기 시작', '방합': '운끼리 같은 계절 기운이 뭉침'
+  };
+  // 오행의 통합 용신 역할(엔진 ch.unified): good=용신·희신, bad=기신·구신, null=한신·모름
+  function roleOf(ch, el) {
+    var u = ch.unified; if (!u || el == null) return null;
+    if (el === u.yong) return { k: 'good', t: '용신' }; if (el === u.hee) return { k: 'good', t: '희신' };
+    if (el === u.gi) return { k: 'bad', t: '기신' }; if (el === u.gu) return { k: 'bad', t: '구신' };
+    return null;
+  }
+  function glyphEl(M, p, kind) { return !p ? null : kind === 'stem' ? M.stemEl(p.s) : M.BR_EL[p.b]; }
+  // 좋고 나쁨 판단: 충·형은 '무엇이 깨지는가'(필요한 기운이면 조심, 해로운 기운이면 오히려 풀림), 합은 '합해서 무슨 기운이 되는가'
+  //  충이 다른 합에 함께 묶여 있으면 탐합망충(합을 탐해 충을 잊음)으로 약해짐을 붙인다. 엔진 판정은 그대로, 표시용 해석만.
+  function judge(M, ch, luck, r, all) {
+    var bad = r.type === '충' || r.type === '천간충' || r.type === '형' || r.type === '원진', out = { k: null, t: '' };
+    if (bad) {
+      var tg = r.n.length ? r.n.map(function (k) { return glyphEl(M, ch.pillars[k], r.kind); }) : [glyphEl(M, luck[r.l[0]], r.kind)];
+      var ro = tg.map(function (e) { return { e: e, r: roleOf(ch, e) }; });
+      var g = ro.filter(function (x) { return x.r && x.r.k === 'good'; })[0], b = ro.filter(function (x) { return x.r && x.r.k === 'bad'; })[0];
+      var who = r.n.length ? '' : (LUCK_L[r.l[0]] + '의 ');
+      var hit = r.type === '충' || r.type === '천간충';
+      if (g) out = { k: 'care', t: who + '필요한 기운(' + EL_K[g.e] + '·' + g.r.t + ') 글자가 ' + (hit ? '흔들림' : '시달림') + ' — 조심' };
+      else if (b && ro.every(function (x) { return !x.r || x.r.k === 'bad'; })) out = { k: 'ease', t: who + '해로운 기운(' + EL_K[b.e] + '·' + b.r.t + ') 글자를 ' + (hit ? '쳐서 막힌 것이 풀리는 쪽' : '건드려 부담이 덜한 쪽') };
+      if (r.type === '충' && r.kind === 'branch') {
+        var mem = r.members, tie = all.filter(function (x) { return x !== r.raw && HAP_T[x.type] && x.members.some(function (m) { return mem.indexOf(m) >= 0; }); })[0];
+        if (tie) out = { k: out.k === 'care' ? 'soft' : out.k, t: (out.t ? out.t + ' · ' : '') + tie.name + '에 함께 묶여 충이 약해짐(탐합망충)' };
+      }
+    } else if (r.el != null && r.tone === 'good') {
+      var re = roleOf(ch, r.el);
+      if (re && re.k === 'good') out = { k: 'help', t: '합하면 ' + EL_K[r.el] + ' 기운 — 필요한 기운(' + re.t + ')이라 도움' };
+      else if (re && re.k === 'bad') out = { k: 'care', t: '합하면 ' + EL_K[r.el] + ' 기운 — 해로운 기운(' + re.t + ')이 커짐, 조심' };
+      if ((r.type === '천간합' || r.type === '육합') && r.n.length && (!re || re.k !== 'good')) {
+        var nb = r.n.map(function (k) { return glyphEl(M, ch.pillars[k], r.kind); }).filter(function (e) { var x = roleOf(ch, e); return x && x.k === 'good'; })[0];
+        if (nb != null) out = { k: out.k || 'care', t: (out.t ? out.t + ' · ' : '') + '원국의 필요한 기운(' + EL_K[nb] + ') 글자가 묶임' };
+      }
+    }
+    return out;
+  }
+  // 원국 + 운 기둥(luck: {daeun, seun, wolun} 중 있는 것)의 작용 — 원국 글자와 운 글자가 함께 든 것 + 운끼리(원국 글자 없이 운 둘 이상) 작용
   function relsOf(M, ch, luck) {
     var items = [];
     POS.forEach(function (k) { if (ch.pillars[k]) items.push({ id: 'n.' + k, s: ch.pillars[k].s, b: ch.pillars[k].b }); });
     LUCK.forEach(function (k) { var p = luck && luck[k]; if (p && p.s != null) items.push({ id: 'l.' + k, s: p.s, b: p.b }); });
-    var out = [];
-    (M.relationsAmong(items) || []).forEach(function (r) {
+    var out = [], all = M.relationsAmong(items) || [];
+    all.forEach(function (r) {
       var n = r.members.filter(function (m) { return m[0] === 'n'; }).map(function (m) { return m.slice(2); });
       var l = r.members.filter(function (m) { return m[0] === 'l'; }).map(function (m) { return m.slice(2); });
-      if (!n.length || !l.length) return;
-      out.push({ type: r.type, name: r.name, kind: r.kind, tone: toneOf(r.type), n: n, l: l, el: r.el });
+      var luckOnly = !n.length && l.length >= 2;
+      if (!luckOnly && (!n.length || !l.length)) return;
+      var o = { type: r.type, name: r.name, kind: r.kind, tone: toneOf(r.type), n: n, l: l, el: r.el, members: r.members, raw: r, luckOnly: luckOnly };
+      o.w = luckOnly ? 2 : Math.max.apply(null, n.map(function (k) { return WEIGHT[k + '.' + r.kind] || 1; }));
+      o.j = judge(M, ch, luck || {}, o, all);
+      out.push(o);
     });
     return out;
   }
@@ -100,22 +149,27 @@
     var gx = LM + NW + MG / 2; s += '<line x1="' + gx + '" y1="' + (sy - 4) + '" x2="' + gx + '" y2="' + (by + CH + 4) + '" class="ln-sep"/>';
     var arc = function (l, up) {
       var y0 = up ? sy : by + CH, h = 16 + l.lv * STEP, ym = up ? y0 - h : y0 + h, mx = (l.x1 + l.x2) / 2;
-      var cls = 'nc-l nc-' + l.r.tone + (l.r.type === '형' || l.r.type === '원진' ? ' nc-dash' : '');
+      var wc = l.r.w >= 3 ? ' ln-w3' : l.r.w <= 1 ? ' ln-w1' : '', cls = 'nc-l nc-' + l.r.tone + (l.r.type === '형' || l.r.type === '원진' ? ' nc-dash' : '') + wc + (l.r.luckOnly ? ' ln-lo' : '');
       var d = 'M' + l.x1 + ' ' + y0 + ' C' + l.x1 + ' ' + ym + ' ' + l.x1 + ' ' + ym + ' ' + (l.x1 + 10) + ' ' + ym + ' L' + (l.x2 - 10) + ' ' + ym + ' C' + l.x2 + ' ' + ym + ' ' + l.x2 + ' ' + ym + ' ' + l.x2 + ' ' + y0;
       l.xs.slice(1, -1).forEach(function (x) { d += ' M' + x + ' ' + ym + ' L' + x + ' ' + y0; });
       return '<path d="' + d + '" class="' + cls + '"><title>' + esc(l.r.name) + '</title></path>'
-        + '<text x="' + mx + '" y="' + (ym + 4) + '" text-anchor="middle" class="nc-lt nc-' + l.r.tone + 't">' + esc(l.r.name) + '</text>';
+        + '<text x="' + mx + '" y="' + (ym + 4) + '" text-anchor="middle" class="nc-lt nc-' + l.r.tone + 't' + wc + '">' + esc(l.r.name) + '</text>';
     };
     LS.forEach(function (l) { s += arc(l, true); }); LB.forEach(function (l) { s += arc(l, false); });
     return s + '</svg>';
   }
 
   var placeTxt = function (k, kind) { return POS_L[k] + (kind === 'stem' ? '간' : '지'); };
+  var J_L = { help: '도움', ease: '풀림', care: '조심', soft: '조심(약함)' };
   function item(M, r) {
+    var key = r.w >= 3 ? '<span class="ln-key">핵심 자리</span>' : '';
+    var jj = r.j && r.j.t ? '<span class="ln-j ln-j-' + (r.j.k || 'none') + '">' + (r.j.k ? '<b>' + J_L[r.j.k] + '</b> ' : '') + esc(r.j.t) + '</span>' : '';
+    if (r.luckOnly) return '<li class="ln-lo-li"><span class="nc-dot nc-' + r.tone + 'b"></span>' + esc(r.l.map(function (k) { return LUCK_L[k]; }).join(' ↔ ')) + ' <span class="muted">(운끼리)</span> · <b>' + esc(r.name) + '</b>'
+      + '<span class="nc-note">' + esc(NOTE_LUCK[r.type] || NOTE[r.type] || r.type) + '</span>' + jj + '</li>';
     var places = r.n.map(function (k) { return PLACE[k + '.' + r.kind]; }).filter(Boolean);
     var lhs = r.l.map(function (k) { return LUCK_L[k]; }).join('·'), rhs = r.n.map(function (k) { return placeTxt(k, r.kind); }).join('·');
-    return '<li><span class="nc-dot nc-' + r.tone + 'b"></span>' + esc(lhs) + ' ↔ 원국 ' + esc(rhs) + ' · <b>' + esc(r.name) + '</b>'
-      + '<span class="nc-note">' + (places.length ? '<b>' + esc(places.join(' / ')) + '</b> 자리에 ' : '') + esc(NOTE[r.type] || r.type) + '</span></li>';
+    return '<li' + (r.w <= 1 ? ' class="ln-w1-li"' : '') + '><span class="nc-dot nc-' + r.tone + 'b"></span>' + esc(lhs) + ' ↔ 원국 ' + esc(rhs) + ' · <b>' + esc(r.name) + '</b>' + key
+      + '<span class="nc-note">' + (places.length ? '<b>' + esc(places.join(' / ')) + '</b> 자리에 ' : '') + esc(NOTE[r.type] || r.type) + '</span>' + jj + '</li>';
   }
   // opt: { title, note, id, sub:{daeun,seun,wolun 열 머리 글자}, esc }
   function html(M, ch, luck, opt) {
@@ -125,24 +179,24 @@
     cols.forEach(function (k) { lk[k] = luck[k] || null; });
     var R = relsOf(M, ch, lk);
     var order = { bad: 0, good: 1, other: 2 };
-    var sorted = R.slice().sort(function (a, b) { return order[a.tone] - order[b.tone]; });
+    var sorted = R.slice().sort(function (a, b) { return (b.w - a.w) || (order[a.tone] - order[b.tone]); });
     var shown = sorted.filter(function (r) { return r.tone !== 'other'; }), others = sorted.filter(function (r) { return r.tone === 'other'; });
     var tag = opt.inner ? 'div' : 'section', hh = opt.inner ? 'h3' : 'h2';
     return '<' + tag + ' class="' + (opt.inner ? 'ln-inner' : 'card') + ' nc-card ln-card" id="' + esc(opt.id || 'luckNatalMap') + '"><div class="card-h"><' + hh + '>' + esc(opt.title || '원국 ↔ 운 작용') + '</' + hh + '>' + (opt.note ? '<span class="note">' + esc(opt.note) + '</span>' : '') + '</div>'
       + '<div class="nc-scroll">' + svg(M, ch, lk, R, opt.sub, cols) + '</div>'
-      + '<div class="nc-keys small muted"><span><i class="nc-k nc-goodb"></i>합</span><span><i class="nc-k nc-badb"></i>충</span><span><i class="nc-k nc-badb nc-kd"></i>형·원진</span><span>위 선 = 천간 · 아래 선 = 지지</span></div>'
-      + (shown.length ? '<ul class="nc-rels small">' + shown.map(function (r) { return item(M, r); }).join('') + '</ul>' : '<p class="small muted">원국과 합·충·형·원진으로 이어지는 운 글자가 없습니다.</p>')
+      + '<div class="nc-keys small muted"><span><i class="nc-k nc-goodb"></i>합</span><span><i class="nc-k nc-badb"></i>충</span><span><i class="nc-k nc-badb nc-kd"></i>형·원진</span>' + (cols.length > 1 ? '<span><i class="nc-k ln-klo"></i>운끼리</span>' : '') + '<span>굵은 선 = 월지·일지·일간(핵심 자리) · 흐린 선 = 연주·시주</span><span>위 선 = 천간 · 아래 선 = 지지</span></div>'
+      + (shown.length ? '<ul class="nc-rels small">' + shown.map(function (r) { return item(M, r); }).join('') + '</ul>' : '<p class="small muted">합·충·형·원진으로 이어지는 글자가 없습니다.</p>')
       + (others.length ? '<details class="nc-det ln-oth"><summary class="small">그 밖의 작용 ' + others.length + '개(파·해·귀문)</summary><ul class="nc-rels small">' + others.map(function (r) { return item(M, r); }).join('') + '</ul></details>' : '')
       + '</' + tag + '>';
   }
 
   if (typeof document !== 'undefined') {
     var st = document.createElement('style');
-    st.textContent = '.ln-card .ln-svg{min-width:0;max-width:560px;margin:0 auto}.ln-card .ln-ch{font-size:24px}.ln-card .ln-luck{stroke:var(--ink-2);stroke-width:1.2;stroke-dasharray:3 2}.ln-sub{font-size:10px}.ln-sep{stroke:var(--line);stroke-width:1}.ln-oth{margin-top:8px}.ln-inner{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}.ln-inner .card-h h3{margin:0;font-size:1rem}';
+    st.textContent = '.ln-card .ln-svg{min-width:0;max-width:560px;margin:0 auto}.ln-card .ln-ch{font-size:24px}.ln-card .ln-luck{stroke:var(--ink-2);stroke-width:1.2;stroke-dasharray:3 2}.ln-sub{font-size:10px}.ln-sep{stroke:var(--line);stroke-width:1}.ln-oth{margin-top:8px}.ln-inner{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}.ln-inner .card-h h3{margin:0;font-size:1rem}.ln-card .ln-w3{stroke-width:3.4}.ln-card .ln-w1{opacity:.42;stroke-width:1.6}.ln-card .nc-lt.ln-w3{stroke-width:4px;font-size:11.5px}.ln-card .nc-lt.ln-w1{opacity:.55;stroke-width:4px}.ln-card .ln-lo{stroke-dasharray:1 3;stroke-linecap:round;stroke-width:2.6}.ln-klo{border-top:3px dotted var(--ink-2)}.ln-key{display:inline-block;margin-left:6px;padding:0 6px;border-radius:999px;font-size:.78em;font-weight:700;background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line)}.ln-w1-li{opacity:.75}.ln-j{display:block;margin:2px 0 0 14px;font-size:.9em;line-height:1.45;color:var(--ink-2)}.ln-j b{margin-right:4px}.ln-j-help b,.ln-j-ease b{color:var(--good,#2e7d4f)}.ln-j-care b{color:var(--bad)}.ln-j-soft b{color:var(--ink-2)}';
     (document.head || document.documentElement).appendChild(st);
   }
 
-  var api = { VERSION: VERSION, NOTE: NOTE, PLACE: PLACE, relsOf: relsOf, html: html, toneOf: toneOf };
+  var api = { VERSION: VERSION, NOTE: NOTE, NOTE_LUCK: NOTE_LUCK, PLACE: PLACE, WEIGHT: WEIGHT, roleOf: roleOf, relsOf: relsOf, html: html, toneOf: toneOf };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.MantraLuckNatalMap = api;
 })(typeof window !== 'undefined' ? window : globalThis);
