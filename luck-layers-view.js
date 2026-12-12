@@ -46,7 +46,7 @@
 
 
   // ── 오행 겹쳐 보기 그림(만세력 운세 흐름과 같은 그림): 오각형 고리 + 층 색 막대 ──
-  var EL_COL = ['#5fae6e', '#e0705a', '#d9b25c', '#b9bec7', '#5a7fbf'], EL_INK = ['#2f6b3b', '#9b3422', '#8a6a1c', '#5d636e', '#2d4f8f'];
+  var EL_COL = ['#5fae6e', '#e0705a', '#d9b25c', '#b9bec7', '#2B303C'], EL_INK = ['#2f6b3b', '#9b3422', '#8a6a1c', '#5d636e', '#1f2430'];
   var LV_COL = { daeun: '#3D7BD9', seun: '#E0832F', wolun: '#8E5BD6', ilun: '#2E9E8F' };
   var GOOD = function (r) { return r === '용신' || r === '희신'; }, BAD = function (r) { return r === '기신' || r === '구신'; };
   // secret(2026-11-24, 타임라인): 세력 계산 공식·충형 배수·소수점 변화량은 숨기고 월령·충형합해 이름·비율만 남긴다
