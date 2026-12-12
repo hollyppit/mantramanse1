@@ -111,25 +111,30 @@
   function hiddenRels(M, ch, luck) {
     var d = ch.pillars.day.s, out = [], seen = {}, tgOf = function (s) { return M.tenGod(d, s); }, sex = ch.gender || (ch.input && ch.input.gender);
     var grp = function (s) { var g = GRP[tgOf(s)]; return g ? g + '(' + gMean(g, sex) + ')' : ''; };
-    var add = function (o) { var k = o.type + '|' + o.n.join() + '|' + o.l.join() + '|' + o.name; if (seen[k]) return; seen[k] = 1; o.kind = 'hidden'; o.tone = 'hid'; o.w = 2; o.members = o.n.map(function (x) { return 'n.' + x; }).concat(o.l.map(function (x) { return 'l.' + x; })); o.core = !!HID_CORE[o.key]; out.push(o); };
+    var add = function (o) {
+      // 같은 운·같은 작용·같은 원국 글자(예: 월지·일지가 둘 다 卯)는 한 줄로 묶는다(2026-12-13 사용자: 겹침 정리)
+      if (o.hf) { var mk = o.type + '|' + o.l.join() + '|' + o.name + '|' + o.glyph + '|' + o.key.split('.')[1], m = seen['m:' + mk];
+        if (m) { if (m.n.indexOf(o.n[0]) < 0) { m.n.push(o.n[0]); m.n.sort(function (a, b) { return POS.indexOf(b) - POS.indexOf(a); }); m.members = m.n.map(function (x) { return 'n.' + x; }).concat(m.l.map(function (x) { return 'l.' + x; })); m.core = m.core || !!HID_CORE[o.key]; var pkS = m.n.map(function (x) { return POS_L[x]; }).join('·'); m.head = m.hf(pkS); m.mech = m.mf(pkS); } return; }
+        seen['m:' + mk] = o; o.head = o.hf(POS_L[o.n[0]]); o.mech = o.mf(POS_L[o.n[0]]); }
+      var k = o.type + '|' + o.n.join() + '|' + o.l.join() + '|' + o.name; if (seen[k]) return; seen[k] = 1; o.kind = 'hidden'; o.tone = 'hid'; o.w = 2; o.members = o.n.map(function (x) { return 'n.' + x; }).concat(o.l.map(function (x) { return 'l.' + x; })); o.core = !!HID_CORE[o.key]; out.push(o); };
     LUCK.forEach(function (lk) {
       var p = luck && luck[lk]; if (!p || p.s == null) return; var LN = LUCK_L[lk];
       POS.forEach(function (k) {
         var q = ch.pillars[k]; if (!q) return; var pk = POS_L[k];
         hidStems(M, q.b).forEach(function (h) {
-          var S = M.STEM[p.s], X = M.STEM[h.s], B = M.BR[q.b];
-          var head = LN + ' ' + S + '(' + tgOf(p.s) + ') → ' + pk + '지 ' + B + ' 속 ' + X + '(' + h.d + ')';
-          if (h.s === p.s) add({ type: '투출', name: '투출 ' + X, n: [k], l: [lk], key: k + '.branch', g: GRP[tgOf(h.s)], head: head, mech: '투출. 원국 ' + pk + '지 ' + B + ' 속에 숨어 있던 ' + sj(X + '(' + tgOf(h.s) + ')', '이', '가') + ' ' + LN + ' 천간으로 드러납니다. 속에 있던 ' + grp(h.s) + ' 일이 겉으로 튀어나와 실제 사건이 됩니다.' });
-          else if (M.stemEl(h.s) === M.stemEl(p.s)) add({ type: '통근', name: '통근 ' + S, n: [k], l: [lk], key: k + '.branch', g: GRP[tgOf(p.s)], head: head, mech: '통근. 들어오는 ' + sj(S + '(' + tgOf(p.s) + ')', '이', '가') + ' 원국 ' + pk + '지 ' + B + '에 뿌리를 둡니다. 뿌리가 있어 이 운의 ' + grp(p.s) + ' 작용이 말로 끝나지 않고 실제 힘을 씁니다.' });
+          var S = M.STEM[p.s], X = M.STEM[h.s], B = M.BR[q.b], GL = B;
+          var hf = function (pk) { return LN + ' ' + S + '(' + tgOf(p.s) + ') → ' + pk + '지 ' + B + ' 속 ' + X + '(' + h.d + ')'; };
+          if (h.s === p.s) add({ type: '투출', name: '투출 ' + X, n: [k], l: [lk], key: k + '.branch', g: GRP[tgOf(h.s)], glyph: GL, hf: hf, mf: function (pk) { return '투출. 원국 ' + pk + '지 ' + B + ' 속에 숨어 있던 ' + sj(X + '(' + tgOf(h.s) + ')', '이', '가') + ' ' + LN + ' 천간으로 드러납니다. 속에 있던 ' + grp(h.s) + ' 일이 겉으로 튀어나와 실제 사건이 됩니다.'; } });
+          else if (M.stemEl(h.s) === M.stemEl(p.s)) add({ type: '통근', name: '통근 ' + S, n: [k], l: [lk], key: k + '.branch', g: GRP[tgOf(p.s)], glyph: GL, hf: hf, mf: function (pk) { return '통근. 들어오는 ' + sj(S + '(' + tgOf(p.s) + ')', '이', '가') + ' 원국 ' + pk + '지 ' + B + '에 뿌리를 둡니다. 뿌리가 있어 이 운의 ' + grp(p.s) + ' 작용이 말로 끝나지 않고 실제 힘을 씁니다.'; } });
           var hk = Math.min(h.s, p.s) + '-' + Math.max(h.s, p.s);
-          if (HAP2[hk]) add({ type: '명암합', name: S + X + '명암합', n: [k], l: [lk], key: k + '.branch', head: head, mech: '명암합. 드러난 ' + sj(S + '(' + tgOf(p.s) + ')', '과', '와') + ' 원국 ' + pk + '지 ' + B + ' 속 ' + sj(X + '(' + tgOf(h.s) + ')', '이', '가') + ' 몰래 합합니다. 겉으로 안 보이는 인연·이면 계약·속마음의 끌림으로 나타납니다.' });
+          if (HAP2[hk]) add({ type: '명암합', name: S + X + '명암합', n: [k], l: [lk], key: k + '.branch', glyph: GL, hf: hf, mf: function (pk) { return '명암합. 드러난 ' + sj(S + '(' + tgOf(p.s) + ')', '과', '와') + ' 원국 ' + pk + '지 ' + B + ' 속 ' + sj(X + '(' + tgOf(h.s) + ')', '이', '가') + ' 몰래 합합니다. 겉으로 안 보이는 인연·이면 계약·속마음의 끌림으로 나타납니다.'; } });
         });
         hidStems(M, p.b).forEach(function (h) {
-          var S = M.STEM[q.s], X = M.STEM[h.s], B = M.BR[p.b], tg = k === 'day' ? '일간' : tgOf(q.s);
-          var head = pk + '간 ' + S + '(' + tg + ') ← ' + LN + ' ' + B + ' 속 ' + X + '(' + h.d + ')';
-          if (M.stemEl(h.s) === M.stemEl(q.s)) add({ type: '통근', name: '통근 ' + S, n: [k], l: [lk], key: k + '.stem', g: k === 'day' ? '나' : GRP[tgOf(q.s)], head: head, mech: '통근. 원국 ' + pk + '간 ' + sj(S + '(' + tg + ')', '이', '가') + ' 들어오는 ' + B + ' 속 ' + X + '에 뿌리를 얻습니다. ' + (k === 'day' ? '일간이 뿌리를 얻어 버티는 힘이 커집니다(신강 쪽으로).' : '그 ' + grp(q.s) + ' 기운이 힘을 받아 살아납니다.') });
+          var S = M.STEM[q.s], X = M.STEM[h.s], B = M.BR[p.b], tg = k === 'day' ? '일간' : tgOf(q.s), GL = S + tg;   // 일간과 월간이 같은 글자여도 따로(십신이 다름)
+          var hf = function (pk) { return pk + '간 ' + S + '(' + tg + ') ← ' + LN + ' ' + B + ' 속 ' + X + '(' + h.d + ')'; };
+          if (M.stemEl(h.s) === M.stemEl(q.s)) add({ type: '통근', name: '통근 ' + S, n: [k], l: [lk], key: k + '.stem', g: k === 'day' ? '나' : GRP[tgOf(q.s)], glyph: GL, hf: hf, mf: function (pk) { return '통근. 원국 ' + pk + '간 ' + sj(S + '(' + tg + ')', '이', '가') + ' 들어오는 ' + B + ' 속 ' + X + '에 뿌리를 얻습니다. ' + (k === 'day' ? '일간이 뿌리를 얻어 버티는 힘이 커집니다(신강 쪽으로).' : '그 ' + grp(q.s) + ' 기운이 힘을 받아 살아납니다.'); } });
           var hk = Math.min(h.s, q.s) + '-' + Math.max(h.s, q.s);
-          if (HAP2[hk]) add({ type: '명암합', name: S + X + '명암합', n: [k], l: [lk], key: k + '.stem', head: head, mech: '명암합. 원국 ' + pk + '간 ' + sj(S + '(' + tg + ')', '과', '와') + ' ' + LN + ' ' + B + ' 속 ' + sj(X + '(' + tgOf(h.s) + ')', '이', '가') + ' 몰래 합합니다. ' + (k === 'day' ? '내가 겉으로 드러나지 않는 인연·제안에 끌리기 쉽습니다.' : '겉으로 안 보이는 인연·이면 계약으로 나타납니다.') });
+          if (HAP2[hk]) add({ type: '명암합', name: S + X + '명암합', n: [k], l: [lk], key: k + '.stem', glyph: GL, hf: hf, mf: function (pk) { return '명암합. 원국 ' + pk + '간 ' + sj(S + '(' + tg + ')', '과', '와') + ' ' + LN + ' ' + B + ' 속 ' + sj(X + '(' + tgOf(h.s) + ')', '이', '가') + ' 몰래 합합니다. ' + (k === 'day' ? '내가 겉으로 드러나지 않는 인연·제안에 끌리기 쉽습니다.' : '겉으로 안 보이는 인연·이면 계약으로 나타납니다.'); } });
         });
       });
     });
@@ -200,8 +205,8 @@
       L.forEach(function (l, i) { l.lv = i; }); return L;
     };
     var LS = lines('stem'), LB = lines('branch'), STEP = 13;
-    (o.hid || []).forEach(function (r) { var xs = r.n.map(function (a) { return cx('n', a); }).concat(r.l.map(function (b) { return cx('l', b); })).sort(function (p, q) { return p - q; }); LB.push({ r: r, xs: xs, x1: xs[0], x2: xs[xs.length - 1], lv: LB.length }); });
-    var top = 46, AT = LS.length ? 18 + LS.length * STEP : 8, sy = top + AT, by = sy + CH + 4, AB = LB.length ? 18 + LB.length * STEP : 8, H = by + CH + AB + 4;
+    var LB0 = LB.length; (o.hid || []).forEach(function (r, i) { var xs = r.n.map(function (a) { return cx('n', a); }).concat(r.l.map(function (b) { return cx('l', b); })).sort(function (p, q) { return p - q; }); LB.push({ r: r, xs: xs, x1: xs[0], x2: xs[xs.length - 1], lv: LB0 + i * 0.5 }); });   // 숨은 작용 선은 이름표 없이 촘촘히
+    var top = 46, AT = LS.length ? 18 + LS.length * STEP : 8, sy = top + AT, by = sy + CH + 4, AB = LB.length ? 18 + (LB0 + (LB.length - LB0) * 0.5) * STEP : 8, H = by + CH + AB + 4;
     var s = '<svg class="nc-svg ln-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" style="max-width:' + Math.round(W * 1.25) + 'px" role="img" aria-label="원국과 ' + cols.map(function (k) { return LUCK_L[k]; }).join('·') + ' 사이 작용">';
     s += '<text x="' + (LM + NW / 2) + '" y="14" text-anchor="middle" class="nc-nm">' + esc(o.heads && o.heads.n || '원국') + '</text>';
     s += '<text x="' + (LM + NW + MG + LW / 2) + '" y="14" text-anchor="middle" class="nc-nm">' + esc(o.heads && o.heads.l || '운') + '</text>';
@@ -227,6 +232,7 @@
       var wc = l.r.w >= 3 ? ' ln-w3' : l.r.w <= 1 ? ' ln-w1' : '', cls = 'nc-l nc-' + l.r.tone + (l.r.type === '형' || l.r.type === '원진' ? ' nc-dash' : '') + wc + (l.r.luckOnly ? ' ln-lo' : '') + (l.r.kind === 'hidden' ? ' ln-hidl' : '') + (touches(l.r, o.focus) ? '' : ' ln-dim');
       var d = 'M' + l.x1 + ' ' + y0 + ' C' + l.x1 + ' ' + ym + ' ' + l.x1 + ' ' + ym + ' ' + (l.x1 + 10) + ' ' + ym + ' L' + (l.x2 - 10) + ' ' + ym + ' C' + l.x2 + ' ' + ym + ' ' + l.x2 + ' ' + ym + ' ' + l.x2 + ' ' + y0;
       l.xs.slice(1, -1).forEach(function (x) { d += ' M' + x + ' ' + ym + ' L' + x + ' ' + y0; });
+      if (l.r.kind === 'hidden') return '<path d="' + d + '" class="' + cls + '"><title>' + esc(l.r.name) + '</title></path>';
       return '<path d="' + d + '" class="' + cls + '"><title>' + esc(l.r.name) + '</title></path>'
         + '<text x="' + mx + '" y="' + (ym + 4) + '" text-anchor="middle" class="nc-lt nc-' + l.r.tone + 't' + wc + (touches(l.r, o.focus) ? '' : ' ln-dim') + '">' + esc(o.plain ? PLAIN_REL(l.r) : l.r.name) + '</text>';
     };
