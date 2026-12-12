@@ -124,7 +124,7 @@
       var tx2 = !r.hasNatalRoot ? '일간과 같은 기운의 뿌리가 지지에 없어요. 그래서 사람·소속·제도 같은 바깥의 버팀목이 뿌리 역할을 해요.'
         : '일간이 지지에 뿌리를 ' + r.roots.length + '곳 내리고 있어요. ' + (lv === '깊음' ? '뿌리가 깊어 힘든 때에도 쉽게 무너지지 않아요.' : lv === '보통' ? '어느 정도 버팀목이 있어 쉽게 흔들리지 않아요.' : '뿌리가 얕아 환경이 바뀌면 흔들리기 쉬워요. 꾸준한 습관과 소속이 버팀목이 돼요.');
       b2 = '<div class="ov-b"><div class="ov-h"><div class="ov-ht">통근 <span class="ov-mu">· 내 뿌리</span></div></div>'
-        + '<div class="ov-big">' + E(lvName(r)) + '<small>뿌리 ' + lv + '</small></div><div class="ov-bar"><i style="width:' + sc + '%"></i></div>'
+        + '<div class="ov-big">' + E(lvName(r)) + '<small>' + r.natalRootScore + ' / 100 · 뿌리 ' + lv + '</small></div><div class="ov-bar"><i style="width:' + sc + '%"></i></div>'
         + (r.roots.length ? '<div class="ov-chips">' + r.roots.slice().sort(function (a, b) { return b.strength - a.strength; }).slice(0, 4).map(function (x) { return '<span class="ov-chip ' + (x.strength >= 50 ? 'good' : '') + '">' + E(M.POS_K[x.pillar]) + '지 ' + E(x.branch) + ' · ' + E(x.hiddenStem) + ' ' + E(x.depthK) + '</span>'; }).join('') + '</div>' : '')
         + '</div>';   /* 2026-12-13 사용자: 보충 설명 문장 뺌 */
     }
