@@ -75,21 +75,7 @@
     var R0 = L.relsOf(M, ch, luck), main = R0.filter(function (r) { return r.tone !== 'other' && (r.luckOnly || L.touches(r, fo.f)); });
     var restN = R0.filter(function (r) { return r.tone !== 'other' && !r.luckOnly && !L.touches(r, fo.f); }).length;
     main.sort(function (a, b) { return (a.luckOnly ? 1 : 0) - (b.luckOnly ? 1 : 0) || b.w - a.w; });
-    var pic = L.svg(M, ch, luck, R0, {}, ['daeun', 'seun'], { plain: true, focus: fo.f, posL: fo.posL, heads: { n: '타고난 사주', l: '그때 운' }, colL: { daeun: '10년 운', seun: Y + '년' } });
-    // 십신 이름(2026-12-12 사용자: 작용 카드에 십신 정도는 나와도 됨) — 운 글자 → 내 글자. 지지는 본기 기준, 일간 자신은 '나'
-    var D = ch.pillars.day.s, uniq = function (a) { return a.filter(function (x, i) { return a.indexOf(x) === i; }); };
-    var tgM = function (m, kind) {
-      var src = m[0] === 'n' ? ch.pillars[m.slice(2)] : luck[m.slice(2)]; if (!src) return '';
-      if (kind === 'stem') return m === 'n.day' ? '나' : M.tenGod(D, src.s) || '';
-      return M.tenGod(D, M.mainHidden(src.b)) || '';
-    };
-    var tgLine = function (r) {
-      var mem = r.members || [], ls = mem.filter(function (m) { return m[0] === 'l'; }), ns = mem.filter(function (m) { return m[0] === 'n'; });
-      var lt = uniq(ls.map(function (m) { return tgM(m, r.kind); }).filter(Boolean)), nt = uniq(ns.map(function (m) { return tgM(m, r.kind); }).filter(Boolean));
-      if (r.luckOnly) return lt.length ? lt.join(' ↔ ') : '';
-      if (!lt.length || !nt.length) return '';
-      return lt.join('·') + ' 운 → 내 ' + nt.join('·');
-    };
+    var pic = L.svg(M, ch, luck, R0, {}, ['daeun', 'seun'], { plain: true, tg: true, focus: fo.f, posL: fo.posL, heads: { n: '타고난 사주', l: '그때 운' }, colL: { daeun: '10년 운', seun: Y + '년' } });
     var line = function (r) {
       var a = actOf(r), who = r.luckOnly ? '' : (r.l.indexOf('seun') >= 0 ? Y + '년 운' : '그때의 10년 운');
       var txt;
@@ -101,7 +87,7 @@
         if (topic === 'wealth' && nm === '돈 자리' && fo.noJ) txt = TXT.wealth['수입 기반'][a];
       }
       var j = r.j && r.j.k, jt = j === 'care' && r.tone === 'good' ? JUDGE.careHap : j ? JUDGE[j] : '', tag = j ? J_TAG[j] : null;
-      return '<div class="lnp-it lnp-' + (r.tone === 'good' ? 'good' : 'bad') + '"><div class="lnp-h"><i class="lnp-dot"></i>' + (who ? '<span class="lnp-who">' + esc(who) + '</span>' : '<span class="lnp-who">운끼리</span>') + '<b>' + esc(L.PLAIN_REL(r)) + '</b>' + (tgLine(r) ? '<span class="lnp-tg plain-keep">' + esc(tgLine(r)) + '</span>' : '') + (tag ? '<span class="lnp-tag lnp-t-' + tag[1] + '">' + tag[0] + '</span>' : '') + '</div>'
+      return '<div class="lnp-it lnp-' + (r.tone === 'good' ? 'good' : 'bad') + '"><div class="lnp-h"><i class="lnp-dot"></i>' + (who ? '<span class="lnp-who">' + esc(who) + '</span>' : '<span class="lnp-who">운끼리</span>') + '<b>' + esc(L.PLAIN_REL(r)) + '</b>' + (tag ? '<span class="lnp-tag lnp-t-' + tag[1] + '">' + tag[0] + '</span>' : '') + '</div>'
         + '<div class="lnp-tx">' + esc(txt) + (jt ? ' <span class="lnp-j">' + esc(jt) + '</span>' : '') + '</div></div>';
     };
     var sumTxt;
@@ -156,7 +142,7 @@
     st.textContent = '.lnp .ln-svg{min-width:0;width:100%;max-width:420px;margin:0 auto;display:block}.lnp .ln-ch{font-size:24px}.lnp .nc-c.ln-focus{stroke:#F2C76B;stroke-width:3.2}.lnp .ln-posf{fill:#F2C76B}'
       + '.lnp-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}.lnp-tab{border:1px solid rgba(213,185,127,.35);background:transparent;color:inherit;border-radius:999px;padding:6px 12px;font-size:.88rem;cursor:pointer}.lnp-tab.on{background:rgba(242,199,107,.16);border-color:#F2C76B;color:#F2C76B;font-weight:700}'
       + '.lnp-sum{font-weight:700;line-height:1.6;margin:2px 0 8px}.lnp-key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.8rem;opacity:.8;margin:6px 0 10px}.lnp-k{display:inline-block;width:18px;border-top:3px solid;vertical-align:middle;margin-right:5px}.lnp-kg{border-color:#7FA2FF}.lnp-kb{border-color:#FF8A6E}.lnp-kd{border-top-style:dashed}'
-      + '.lnp-list{display:grid;gap:8px}.lnp-it{border:1px solid rgba(213,185,127,.22);border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.04)}.lnp-tg{font-size:.78rem;color:#d5b97f;border:1px solid rgba(213,185,127,.35);border-radius:999px;padding:1px 8px;line-height:1.5}.lnp-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px}.lnp-dot{width:8px;height:8px;border-radius:50%;display:inline-block}.lnp-good .lnp-dot{background:#7FA2FF}.lnp-bad .lnp-dot{background:#FF8A6E}.lnp-who{font-size:.8rem;opacity:.75}'
+      + '.lnp-list{display:grid;gap:8px}.lnp-it{border:1px solid rgba(213,185,127,.22);border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.04)}.lnp-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px}.lnp-dot{width:8px;height:8px;border-radius:50%;display:inline-block}.lnp-good .lnp-dot{background:#7FA2FF}.lnp-bad .lnp-dot{background:#FF8A6E}.lnp-who{font-size:.8rem;opacity:.75}'
       + '.lnp-tag{font-size:.74rem;font-weight:700;border-radius:999px;padding:1px 8px}.lnp-t-good{background:rgba(92,201,143,.18);color:#7fdca8}.lnp-t-bad{background:rgba(255,138,110,.18);color:#FF9F86}.lnp-t-mid{background:rgba(255,255,255,.1)}'
       + '.lnp-tx{line-height:1.7;font-size:.94rem}.lnp-j{opacity:.85}.lnp-rest{font-size:.82rem;opacity:.7;margin:8px 0 0}.lnp-basis{margin-top:10px;font-size:.82rem;opacity:.8}.lnp-basis summary{cursor:pointer}.lnp-basis div{margin:4px 0;line-height:1.5}';
     (document.head || document.documentElement).appendChild(st);
