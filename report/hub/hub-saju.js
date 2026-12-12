@@ -129,7 +129,7 @@
       var mine = ['/compat-natal.js', '/luck-natal-map.js'].reduce(function (pr, u) { return pr.then(function () { if (document.querySelector('script[src^="' + u + '"]')) return; return H.load(u + '?v=20261212-cal5').catch(function () { }); }); }, Promise.resolve());
       if (!LVF.flags.luckEnv && !LVF.flags.luckOverlay) return mine.then(function () { return null; });
       var V = '?v=20261210-num', need = [].concat(LVF.flags.luckOverlay ? ['/luck-overlay.js'] : [], ['/ten-god-roles.js'], LVF.flags.luckEnv ? ['/luck-env.js'] : [], ['/amhap.js', '/element-strategy.js', '/luck-layers-view.js']);   /* 암합·오행 전략(2026-11-20, 만세력과 같은 공용 모듈) */
-      return need.reduce(function (pr, u) { return pr.then(function () { if (document.querySelector('script[src^="' + u + '"]')) return; return H.load(u + V).catch(function () { }); }); }, Promise.resolve()).then(function () {
+      return need.reduce(function (pr, u) { return pr.then(function () { if (document.querySelector('script[src^="' + u + '"]')) return; return H.load(u + V).catch(function () { }); }); }, mine).then(function () {
         if (root.MantraLuckView && !document.getElementById('lv-css')) { var st = document.createElement('style'); st.id = 'lv-css'; st.textContent = root.MantraLuckView.CSS; document.head.appendChild(st); }
         return root.MantraLuckView || null;
       });
@@ -152,7 +152,7 @@
     if (root.MANTRA_FLAGS && root.MANTRA_FLAGS.luckNatalMap === false) return '';
     try {
       var Y = M.yearPillarAt(lm.startMs + 864e5).sajuYear, du = M.daeunAt(ch, lm.startMs), se = M.seunRange(ch, Y, Y)[0], mo = new Date(lm.startMs + 9 * 3600e3).getUTCMonth() + 1;
-      return L.simple(M, ch, { daeun: du || null, seun: se || null, wolun: lm }, { id: 'mc-lnmap', title: '이달 운과 타고난 사주가 만나는 자리', colL: { daeun: '10년 운', seun: Y + '년', wolun: mo + '월' }, nm: { daeun: '10년 운', seun: Y === M.yearPillarAt(Date.now()).sajuYear ? '올해 운' : Y + '년 운', wolun: mo + '월 운' } });
+      return L.simple(M, ch, { daeun: du || null, seun: se || null, wolun: lm }, { id: 'mc-lnmap', title: mo + '월 운과 타고난 사주가 만나는 자리', colL: { daeun: '10년 운', seun: Y + '년', wolun: mo + '월' }, nm: { daeun: '10년 운', seun: Y === M.yearPillarAt(Date.now()).sajuYear ? '올해 운' : Y + '년 운', wolun: mo + '월 운' } });
     } catch (e) { return ''; }
   }
   function calendar(ch, ctx) {
@@ -201,7 +201,7 @@
       else if (activeMonth) h += '<p class="mc-month-note">선택한 날의 월운:' + esc(activeMonth.termName) + ' · ' + esc(tgn(activeMonth)) + ' · ' + esc(assess(activeMonth).grade.n) + ' · 적합도 ' + score(activeMonth) + ' · 부담도 ' + assess(activeMonth).burden + '<br>' + esc((!assess(activeMonth).cautious && root.MantraTenGodLuck && root.MantraTenGodLuck.copy(activeMonth.stemTG, 'wolun') ? root.MantraTenGodLuck.copy(activeMonth.stemTG, 'wolun').do : '') || {opportunity:'새로운 연락과 작은 시도를 시작해 보세요.',expansion:'하던 일을 넓히되 감당할 수 있는 범위를 정하세요.',harvest:'결과를 정리하고 마무리할 일을 챙겨 보세요.',accumulation:'배우고 준비하면서 다음 단계의 기반을 다져 보세요.',defense:'새로운 확장보다 일정의 여유, 지출과 약속의 재확인을 우선하세요.'}[assess(activeMonth).key]) + '</p>';
       var pm = picked ? M.wolun(ch,y-1).concat(months, M.wolun(ch,y+1)).filter(function (x) { var dt = new Date(x.startMs+9*3600e3); return dt.getUTCFullYear()+'-'+(dt.getUTCMonth()+1) === picked; })[0] : null, lm = pm || activeMonth;
       var mlv = lm ? lvBlock(ch, lm, 'wolun', (pm ? '' : '선택한 날의 ') + '월운 ' + M.gzName(lm) + ' · ' + lm.termName + ' 이후', '', 'mc-lv-month') : '';
-      if (lm) mlv += lnCal(ch, lm);   /* 월운 카드 아래: 타고난 사주 ↔ 10년·올해·이달 운 작용 지도(간단 풀이) */
+      if (lm) h += lnCal(ch, lm);   /* 2026-12-12 사용자: '달마다 들어오는 운' 카드 바로 아래 — 타고난 사주 ↔ 10년·올해·그달 운 작용 지도(간단 풀이), 고른 달 따라 바뀜 */
       if (!NOG) { h += mlv; mlv = ''; }
       h += '<section class="fortune-panel" id="mc-cal"><div class="mc-nav"><button type="button" data-nav="-1" aria-label="이전 달">‹</button><h2>'+y+'년 '+m+'월 일진 캘린더</h2><button type="button" data-nav="1" aria-label="다음 달">›</button></div>'+'<div class="fc-controls"><label>보기<select id="mc-purpose"><option value="">일상 흐름</option>'+['move','wedding','contract','trip','exam'].map(function (k) { return '<option value="'+k+'"'+(purpose===k?' selected':'')+'>'+esc(M.TAEK_PURPOSE[k].label)+' 택일</option>'; }).join('')+'</select></label>';
       if (purpose) h += '<label>검색 기간<select id="mc-range">'+[30,60,90].map(function (n) { return '<option value="'+n+'"'+(range===n?' selected':'')+'>'+n+'일</option>'; }).join('')+'</select></label><label>요일<select id="mc-weekday">'+[['all','전체'],['weekday','평일'],['weekend','주말']].map(function (x) { return '<option value="'+x[0]+'"'+(weekday===x[0]?' selected':'')+'>'+x[1]+'</option>'; }).join('')+'</select></label>';
@@ -275,7 +275,7 @@
         if (q.f && cal.draws === 1) { var tg = $('#dd-' + q.f, el) || $('#d-' + q.f, el); if (tg && tg.scrollIntoView) setTimeout(function () { tg.scrollIntoView({ block: 'center', behavior: H.reduce ? 'auto' : 'smooth' }); }, 120); }
       };
       cal.refresh();
-      lvReady().then(function (V) { if (V && H.alive(ctx)) cal.refresh(); });   // 운 분석 층 모듈이 늦게 오면 다시 그린다
+      lvReady().then(function (V) { if ((V || root.MantraLuckNatalMap) && H.alive(ctx)) cal.refresh(); });   /* 작용 지도만 늦게 와도 다시 그린다 */   // 운 분석 층 모듈이 늦게 오면 다시 그린다
     });
   });
 
