@@ -309,7 +309,7 @@
       if (cs) {
         var key2 = r.w >= 3 ? '<span class="ln-key">핵심 자리</span>' : '';
         return '<li class="ln-cs ' + (r.luckOnly ? 'ln-lo-li' : r.w <= 1 ? 'ln-w1-li' : '') + '"><div class="ln-cs-h"><span class="nc-dot nc-' + r.tone + 'b"></span><b>' + esc(r.name) + '</b>' + (r.luckOnly ? ' <span class="muted">(운끼리)</span>' : '') + key2 + '</div><div class="ln-cs-w">' + esc(cs.head) + '</div>'
-          + '<dl class="ln-cs-l">' + cs.lines.map(function (x) { return '<div' + (x.real ? ' class="ln-cs-real"' : x.j ? ' class="ln-j-' + x.j + '"' : '') + '><dt>' + x.k + '</dt><dd>' + esc(x.t) + '</dd></div>'; }).join('') + '</dl></li>';
+          + '<dl class="ln-cs-l">' + cs.lines.filter(function (x) { return x.k === '작용' || x.k === '현실'; }).map(function (x) { return '<div' + (x.real ? ' class="ln-cs-real"' : x.j ? ' class="ln-j-' + x.j + '"' : '') + '><dt>' + x.k + '</dt><dd>' + esc(x.t) + '</dd></div>'; }).join('') + '</dl></li>';
       }
     }
     var key = r.w >= 3 ? '<span class="ln-key">핵심 자리</span>' : '';
