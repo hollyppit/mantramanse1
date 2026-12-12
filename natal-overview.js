@@ -133,8 +133,7 @@
     if (d.cells.length) {
       b3 = '<div class="ov-b"><div class="ov-h"><div class="ov-ht">용신 <span class="ov-mu">· 나에게 필요한 기운</span></div></div>'
         + '<div class="ov-roles">' + d.cells.map(function (c) { var cls = c.role === '용신' || c.role === '희신' ? 'good' : c.role === '기신' || c.role === '구신' ? 'bad' : ''; return '<div class="ov-role ' + cls + '"><span class="r">' + c.role + '</span><span class="el ov-e' + c.e + '">' + EL_HJ[c.e] + '</span><span class="p">' + EL_KO[c.e] + ' · ' + tgOf(c.e) + '</span></div>'; }).join('') + '</div>'
-        + (d.yong ? '<p class="ov-easy">용신은 <b class="ov-tx ov-e' + d.yong.e + '">' + elT(d.yong.e) + '</b> · ' + tgOf(d.yong.e) + '(' + GMEAN[tgOf(d.yong.e)] + ') 기운이에요. ' + E(EL_NEED[d.yong.e]) + '.</p>' : '')
-        + (d.gi ? '<p class="ov-easy">기신은 <b class="ov-tx ov-e' + d.gi.e + '">' + elT(d.gi.e) + '</b> · ' + tgOf(d.gi.e) + '(' + GMEAN[tgOf(d.gi.e)] + ') 기운이에요. 넘치면 ' + E(EL_OVER[d.gi.e]).replace(/^./, function (c) { return c; }) + '.</p>' : '')
+        /* 2026-12-13 사용자: 용신·기신 설명 문장은 뺀다(칸만) */
         + '</div>';
     }
     return '<div class="ov ov-plain"><div class="ov-grid ov-grid3">' + b1 + b2 + b3 + '</div></div>';
