@@ -243,6 +243,34 @@
   // 오행 a 기준 b 의 십신 묶음(일간 오행 기준)
   function elGroup(dEl, el) { var d = (el - dEl + 5) % 5; return ['비겁', '식상', '재성', '관성', '인성'][d]; }
   function shengKe(a, b) { if (a == null || b == null) return ''; if (a === b) return '같은 오행'; if ((a + 1) % 5 === b) return EL_K[a] + '생' + EL_K[b]; if ((b + 1) % 5 === a) return EL_K[b] + '생' + EL_K[a]; if ((a + 2) % 5 === b) return EL_K[a] + '극' + EL_K[b]; return EL_K[b] + '극' + EL_K[a]; }
+  // 판단을 현실 장면으로(2026-12-12 사용자: 판단이 현실에서 어떻게 된다는 건지 쉽게)
+  var REAL = {
+    loss: { 나: '몸과 마음이 지치고 내 판단이 흔들리기 쉬워요', 비겁: '도와주던 동료·형제와 멀어지거나 버티던 체력·자신감이 꺾이기 쉬워요', 식상: '하던 활동·표현이 막히거나 일감·수입 통로가 끊기기 쉬워요', 재성: '돈이 새거나 거래·투자가 틀어지기 쉬워요', 관성: '직장·직위가 흔들리거나 맡은 자리·평판에 금이 가기 쉬워요', 인성: '서류·계약·시험·자격 일에서 차질이 생기거나 기대던 윗사람·어머니의 도움이 끊기기 쉬워요' },
+    ease: { 나: '고집이 꺾이면서 오히려 일이 풀려요', 비겁: '내 몫을 나눠 가져가던 경쟁자·동업자가 떨어져 나가요', 식상: '말실수·과하게 벌이던 일 같은 새는 힘이 정리돼요', 재성: '부담이던 돈 욕심·무리한 거래가 정리돼요', 관성: '짓누르던 윗사람·규정·업무 압박이 풀려요', 인성: '간섭·걱정·미루는 습관이 줄어 움직이기 쉬워져요' },
+    gain: { 비겁: '함께할 사람·동료가 생기고 버틸 힘이 붙어요', 식상: '실력·아이디어를 펼칠 기회와 일감이 들어와요', 재성: '돈이 들어오는 거래·계약이 생겨요', 관성: '자리·직책·승진처럼 인정받을 일이 생겨요', 인성: '문서·자격이 풀리고 도와주는 윗사람이 생겨요' },
+    burden: { 비겁: '사람은 모이지만 돈을 나누거나 경쟁이 붙어요', 식상: '일은 벌어지는데 힘이 새고 말이 많아져요', 재성: '돈 기회처럼 보여도 감당하기 버거운 거래·지출이 따라와요', 관성: '자리·책임이 늘어 압박과 스트레스가 커져요', 인성: '도움·문서가 오지만 간섭이 늘고 몸이 무거워져요' },
+    tied: { 나: '내가 다른 일·사람에 매여 정작 해야 할 일을 미루기 쉬워요', 비겁: '기대던 동료가 다른 일에 매여 정작 필요할 때 도움을 못 받기 쉬워요', 식상: '내 실력이 엉뚱한 데 묶여 정작 성과로 이어지지 않기 쉬워요', 재성: '들어올 돈이 다른 데 묶여 손에 쥐기까지 늦어지기 쉬워요', 관성: '자리·인정이 다른 일에 묶여 기다리던 결정이 미뤄지기 쉬워요', 인성: '기대던 문서·윗사람 도움이 다른 데 묶여 늦어지기 쉬워요' }
+  };
+  function realLine(ch, r, Ls, Ns, dEl) {
+    if (!r.j || !r.j.k) return '';
+    var gk = function (x) { return x && (x.g || null); }, role = function (x) { var q = roleOf(ch, x.el); return q && q.k; };
+    var bad = r.type === '충' || r.type === '천간충' || r.type === '형' || r.type === '원진', t = '', pick;
+    var tg = r.luckOnly ? Ls.slice(0, 1) : Ns;
+    if (bad) {
+      if (r.j.k === 'care' || r.j.k === 'soft') { pick = tg.filter(function (x) { return role(x) === 'good'; })[0]; if (pick) t = REAL.loss[gk(pick)]; }
+      else if (r.j.k === 'ease') { pick = tg.filter(function (x) { return role(x) === 'bad'; })[0]; if (pick) t = REAL.ease[gk(pick)]; }
+    } else {
+      var hg = r.el != null ? elGroup(dEl, r.el) : null, hr = r.el != null ? roleOf(ch, r.el) : null;
+      if (r.j.k === 'help' && hg) t = REAL.gain[hg];
+      else if (hr && hr.k === 'bad' && hg) t = REAL.burden[hg];
+      var tie = tg.filter(function (x) { return role(x) === 'good'; })[0];
+      if ((r.type === '천간합' || r.type === '육합') && tie && (!hr || hr.k !== 'good')) t = (t ? t + '. 또 ' : '') + REAL.tied[gk(tie)];
+    }
+    if (!t) return '';
+    if (pick && !r.luckOnly) t += '. ' + PL_SHORT[pick.k + '.' + r.kind] + '에서' + ' 먼저 드러나요';
+    if (r.j.k === 'soft') t += '. 다만 다른 합에 묶여 있어 약하게 지나가요';
+    return t + '.';
+  }
   function consult(M, ch, luck, r) {
     var d = ch.pillars.day.s, dEl = M.stemEl(d), sex = ch.gender || (ch.input && ch.input.gender);
     var gl = function (m) {
@@ -272,6 +300,7 @@
       lines.push({ k: '십신', t: t });
     }
     if (r.j && r.j.t) lines.push({ k: '판단', t: (r.j.k ? J_L[r.j.k] + ' — ' : '') + r.j.t, j: r.j.k });
+    var rl = realLine(ch, r, Ls, Ns, dEl); if (rl) lines.push({ k: '현실', t: rl, j: r.j.k, real: 1 });
     return { head: head, lines: lines };
   }
   function item(M, r, ch, luck) {
@@ -280,7 +309,7 @@
       if (cs) {
         var key2 = r.w >= 3 ? '<span class="ln-key">핵심 자리</span>' : '';
         return '<li class="ln-cs ' + (r.luckOnly ? 'ln-lo-li' : r.w <= 1 ? 'ln-w1-li' : '') + '"><div class="ln-cs-h"><span class="nc-dot nc-' + r.tone + 'b"></span><b>' + esc(r.name) + '</b>' + (r.luckOnly ? ' <span class="muted">(운끼리)</span>' : '') + key2 + '</div><div class="ln-cs-w">' + esc(cs.head) + '</div>'
-          + '<dl class="ln-cs-l">' + cs.lines.map(function (x) { return '<div' + (x.j ? ' class="ln-j-' + x.j + '"' : '') + '><dt>' + x.k + '</dt><dd>' + esc(x.t) + '</dd></div>'; }).join('') + '</dl></li>';
+          + '<dl class="ln-cs-l">' + cs.lines.map(function (x) { return '<div' + (x.real ? ' class="ln-cs-real"' : x.j ? ' class="ln-j-' + x.j + '"' : '') + '><dt>' + x.k + '</dt><dd>' + esc(x.t) + '</dd></div>'; }).join('') + '</dl></li>';
       }
     }
     var key = r.w >= 3 ? '<span class="ln-key">핵심 자리</span>' : '';
@@ -310,7 +339,7 @@
 
   if (typeof document !== 'undefined') {
     var st = document.createElement('style');
-    st.textContent = '.ln-card .ln-svg{min-width:0;max-width:560px;margin:0 auto}.ln-card .ln-ch{font-size:24px}.ln-card .ln-luck{stroke:var(--ink-2);stroke-width:1.2;stroke-dasharray:3 2}.ln-sub{font-size:10px}.ln-sep{stroke:var(--line);stroke-width:1}.ln-oth{margin-top:8px}.ln-inner{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}.ln-inner .card-h h3{margin:0;font-size:1rem}.ln-card .ln-w3{stroke-width:3.4}.ln-card .ln-w1{opacity:.42;stroke-width:1.6}.ln-card .nc-lt.ln-w3{stroke-width:4px;font-size:11.5px}.ln-card .nc-lt.ln-w1{opacity:.55;stroke-width:4px}.ln-card .ln-lo{stroke-dasharray:1 3;stroke-linecap:round;stroke-width:2.6}.ln-card .ln-dim{opacity:.18}.ln-card .nc-c.ln-focus{stroke:var(--accent);stroke-width:3}.ln-posf{fill:var(--accent);font-weight:800}.ln-simple{--wood:#2FA866;--fire:#E8402F;--earth:#F5B921;--metal:#D9DDE5;--water:#2B303C;--wood-on:#fff;--fire-on:#fff;--earth-on:#2A2100;--metal-on:#1D2230;--water-on:#fff;--surface:#131827}.ln-simple .nc-nm{fill:#EFEAE0}.ln-simple .nc-scroll{margin-top:10px}.ln-simple .ln-svg{max-width:440px;margin:0 auto}.ln-simple .nc-c{stroke:rgba(255,255,255,.1)}.ln-simple .nc-c.nc-day{stroke:#EBD9AA}.theme-mist .ln-simple{--surface:#fff;--surface-2:rgba(0,0,0,.04);--ink-2:#4a4f55;--ink-3:#6f747b;--line:rgba(0,0,0,.12);--accent:#4f6fd8;--bad:#d4583a;--gold:#a8834a}.theme-mist .ln-simple .nc-nm{fill:#20272b}.theme-mist .ln-simple .nc-c{stroke:rgba(0,0,0,.12)}.theme-mist .ln-simple .nc-c.nc-day{stroke:#a8834a}.ln-cs{padding:10px 0;border-bottom:1px solid var(--line,rgba(0,0,0,.08));list-style:none}.ln-cs:last-child{border-bottom:0}.ln-cs-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.95rem}.ln-cs-w{margin:2px 0 6px 14px;font-size:.84rem;color:var(--ink-2)}.ln-cs-l{margin:0 0 0 14px;display:grid;gap:4px}.ln-cs-l>div{display:grid;grid-template-columns:2.6em 1fr;gap:6px;line-height:1.6}.ln-cs-l dt{font-weight:700;font-size:.8rem;color:var(--ink-3);padding-top:1px}.ln-cs-l dd{margin:0;font-size:.88rem}.ln-cs-l .ln-j-care dd{color:var(--bad,#c24e31)}.ln-cs-l .ln-j-help dd,.ln-cs-l .ln-j-ease dd{color:var(--good,#2f8a5b)}.ln-sl{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}.ln-sl li{line-height:1.65;font-size:.93rem}.ln-si{--ln-rw:#9db6ff;border-radius:12px;padding:10px 12px 11px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-left:3px solid #7FA2FF}.ln-si-bad{--ln-rw:#ff9c84;border-left-color:#FF8A6E}.ln-simple .ln-sh{font:inherit;font-weight:400;letter-spacing:0;text-transform:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:4px}.ln-simple .ln-si .ln-rw{font-size:.9rem;font-weight:700;color:#9db6ff}.ln-simple .ln-si-bad .ln-rw{color:#ff9c84}.ln-st{color:inherit}.theme-mist .ln-simple .nc-keys{color:#5b6168}.theme-mist .ln-si{--ln-rw:#3f5fc8;background:#f8f6f1;border-color:#ebe5d8;border-left-color:#4f6fd8}.theme-mist .ln-simple .ln-si-bad{--ln-rw:#c24e31;border-left-color:#d4583a}.theme-mist .ln-simple .ln-si .ln-rw{color:#3f5fc8}.theme-mist .ln-simple .ln-si-bad .ln-rw{color:#c24e31}.theme-mist .ln-st{color:#2b3136}.theme-mist .ln-simple .ln-sl-rest{color:#6f747b}.ln-sl-rest{margin:8px 0 0}.ln-klo{border-top:3px dotted var(--ink-2)}.ln-key{display:inline-block;margin-left:6px;padding:0 6px;border-radius:999px;font-size:.78em;font-weight:700;background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line)}.ln-w1-li{opacity:.75}.ln-j{display:block;margin:2px 0 0 14px;font-size:.9em;line-height:1.45;color:var(--ink-2)}.ln-j b{margin-right:4px}.ln-j-help b,.ln-j-ease b{color:var(--good,#2e7d4f)}.ln-j-care b{color:var(--bad)}.ln-j-soft b{color:var(--ink-2)}';
+    st.textContent = '.ln-card .ln-svg{min-width:0;max-width:560px;margin:0 auto}.ln-card .ln-ch{font-size:24px}.ln-card .ln-luck{stroke:var(--ink-2);stroke-width:1.2;stroke-dasharray:3 2}.ln-sub{font-size:10px}.ln-sep{stroke:var(--line);stroke-width:1}.ln-oth{margin-top:8px}.ln-inner{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}.ln-inner .card-h h3{margin:0;font-size:1rem}.ln-card .ln-w3{stroke-width:3.4}.ln-card .ln-w1{opacity:.42;stroke-width:1.6}.ln-card .nc-lt.ln-w3{stroke-width:4px;font-size:11.5px}.ln-card .nc-lt.ln-w1{opacity:.55;stroke-width:4px}.ln-card .ln-lo{stroke-dasharray:1 3;stroke-linecap:round;stroke-width:2.6}.ln-card .ln-dim{opacity:.18}.ln-card .nc-c.ln-focus{stroke:var(--accent);stroke-width:3}.ln-posf{fill:var(--accent);font-weight:800}.ln-simple{--wood:#2FA866;--fire:#E8402F;--earth:#F5B921;--metal:#D9DDE5;--water:#2B303C;--wood-on:#fff;--fire-on:#fff;--earth-on:#2A2100;--metal-on:#1D2230;--water-on:#fff;--surface:#131827}.ln-simple .nc-nm{fill:#EFEAE0}.ln-simple .nc-scroll{margin-top:10px}.ln-simple .ln-svg{max-width:440px;margin:0 auto}.ln-simple .nc-c{stroke:rgba(255,255,255,.1)}.ln-simple .nc-c.nc-day{stroke:#EBD9AA}.theme-mist .ln-simple{--surface:#fff;--surface-2:rgba(0,0,0,.04);--ink-2:#4a4f55;--ink-3:#6f747b;--line:rgba(0,0,0,.12);--accent:#4f6fd8;--bad:#d4583a;--gold:#a8834a}.theme-mist .ln-simple .nc-nm{fill:#20272b}.theme-mist .ln-simple .nc-c{stroke:rgba(0,0,0,.12)}.theme-mist .ln-simple .nc-c.nc-day{stroke:#a8834a}.ln-cs{padding:10px 0;border-bottom:1px solid var(--line,rgba(0,0,0,.08));list-style:none}.ln-cs:last-child{border-bottom:0}.ln-cs-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.95rem}.ln-cs-w{margin:2px 0 6px 14px;font-size:.84rem;color:var(--ink-2)}.ln-cs-l{margin:0 0 0 14px;display:grid;gap:4px}.ln-cs-l>div{display:grid;grid-template-columns:2.6em 1fr;gap:6px;line-height:1.6}.ln-cs-l dt{font-weight:700;font-size:.8rem;color:var(--ink-3);padding-top:1px}.ln-cs-l dd{margin:0;font-size:.88rem}.ln-cs-l .ln-cs-real{background:rgba(201,160,90,.12);border-radius:8px;padding:6px 8px;margin-top:2px}.ln-cs-l .ln-cs-real dt{color:var(--ink-2)}.ln-cs-l .ln-cs-real dd{font-weight:600}.ln-cs-l .ln-j-care dd{color:var(--bad,#c24e31)}.ln-cs-l .ln-j-help dd,.ln-cs-l .ln-j-ease dd{color:var(--good,#2f8a5b)}.ln-sl{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}.ln-sl li{line-height:1.65;font-size:.93rem}.ln-si{--ln-rw:#9db6ff;border-radius:12px;padding:10px 12px 11px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-left:3px solid #7FA2FF}.ln-si-bad{--ln-rw:#ff9c84;border-left-color:#FF8A6E}.ln-simple .ln-sh{font:inherit;font-weight:400;letter-spacing:0;text-transform:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:4px}.ln-simple .ln-si .ln-rw{font-size:.9rem;font-weight:700;color:#9db6ff}.ln-simple .ln-si-bad .ln-rw{color:#ff9c84}.ln-st{color:inherit}.theme-mist .ln-simple .nc-keys{color:#5b6168}.theme-mist .ln-si{--ln-rw:#3f5fc8;background:#f8f6f1;border-color:#ebe5d8;border-left-color:#4f6fd8}.theme-mist .ln-simple .ln-si-bad{--ln-rw:#c24e31;border-left-color:#d4583a}.theme-mist .ln-simple .ln-si .ln-rw{color:#3f5fc8}.theme-mist .ln-simple .ln-si-bad .ln-rw{color:#c24e31}.theme-mist .ln-st{color:#2b3136}.theme-mist .ln-simple .ln-sl-rest{color:#6f747b}.ln-sl-rest{margin:8px 0 0}.ln-klo{border-top:3px dotted var(--ink-2)}.ln-key{display:inline-block;margin-left:6px;padding:0 6px;border-radius:999px;font-size:.78em;font-weight:700;background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line)}.ln-w1-li{opacity:.75}.ln-j{display:block;margin:2px 0 0 14px;font-size:.9em;line-height:1.45;color:var(--ink-2)}.ln-j b{margin-right:4px}.ln-j-help b,.ln-j-ease b{color:var(--good,#2e7d4f)}.ln-j-care b{color:var(--bad)}.ln-j-soft b{color:var(--ink-2)}';
     (document.head || document.documentElement).appendChild(st);
   }
 
