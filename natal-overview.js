@@ -112,11 +112,11 @@
     var st = d.st, r = d.root, zone = st && st.zone; if (!zone) return '';
     var help = clamp(st.help), elw = function (e) { return EL_PL[e] + '(' + EL_KO[e] + ')'; };
     var kz = /극약|태약/.test(zone) ? '약' : zone === '신약' ? '조금약' : zone === '중화' ? '균형' : zone === '신강' ? '조금강' : '강';
-    var ck = function (on, t) { return '<span class="ov-chip ' + (on ? 'good' : '') + '">' + (on ? '○ ' + t + ' 도움' : '✕ ' + t + ' 돕지 않음') + '</span>'; };
+    var ck = function (on, t, k) { return '<span class="ov-chip ' + (on ? 'good' : '') + '">' + (on ? '○ ' + t + ' 도움' : '✕ ' + t + ' 돕지 않음') + '(' + k + ')</span>'; };
     var b1 = '<div class="ov-b"><div class="ov-h"><div class="ov-ht">신강신약 <span class="ov-mu">· 내 기운의 세기</span></div></div>'
       + '<div class="ov-big">' + E(zone) + '<small>' + E(ZONE_PL[zone] || '') + '</small></div>'
       + '<div class="ov-bar ov-bar2"><i style="left:' + help + '%"></i></div><div class="ov-scale"><span>← 약함</span><span>균형</span><span>강함 →</span></div>'
-      + '<div class="ov-chips">' + ck(st.deukryeong, '태어난 계절이 나를') + ck(st.deukji, '앉은 자리가 나를') + ck(st.deukse, '주변 글자가 나를') + '</div>'
+      + '<div class="ov-chips">' + ck(st.deukryeong, '태어난 계절이 나를', '득령') + ck(st.deukji, '앉은 자리가 나를', '득지') + ck(st.deukse, '주변 글자가 나를', '득세') + '</div>'
       + '</div>';   /* 2026-12-13 사용자: 보충 설명 문장 뺌 */
     var b2 = '';
     if (r) {
