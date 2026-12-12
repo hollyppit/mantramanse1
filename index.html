@@ -1217,6 +1217,8 @@ table.dt td.gz, table.dt td.num { white-space: nowrap; }
 .gx-chk .why { color: var(--ink-2); font-size: .8rem; margin-top: 3px; line-height: 1.55; }
 .gx-ok { color: var(--good); font-weight: 700; } .gx-no { color: var(--ink-3); }
 @media (max-width: 600px) { .gx-body, .gx-gc { grid-template-columns: 1fr; } .gx-name { font-size: 1.45rem; } .gx-hero { padding: 14px; } }
+.lnp-pick { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 0 6px; }
+.lnp-pick select { padding: 6px 8px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: .86rem; max-width: 100%; }
 </style>
 </head>
 <body>
@@ -5838,34 +5840,52 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       return L.html(M, ch, { daeun: du || null, seun: se || null, wolun: wo || null }, { id: inner ? 'luckNatalMapSel' : sel === undefined ? 'wonguk-luckmap' : 'luckNatalMap', inner: !!inner, sub, note: picked ? '고른 운 기준' : '지금 운 기준', title: sel === undefined ? undefined : '지금의 운 ↔ 원국 작용' });
     } catch (e) { return ''; }
   }
-  // 운세 흐름 탭 시기별 지도(2026-12-12 사용자 요청): 대운 칸 = 원국+대운, 세운 칸 = 원국+대운+세운, 월운 칸 = 원국+대운+세운+월운.
-  //  고른 운이 있으면 그 시기(세운·월운은 그 해·달에 걸린 대운까지 같이), 없으면 지금. 각 흐름 카드 안에 한 장씩.
-  function lnLevelMap(ch, level, sel) {
+  // 운세 흐름 탭 '지금의 운' 아래 작용 지도의 시기 고르기(2026-12-12 사용자: 운별 카드는 너무 길어 빼고, 한 장에서 시기를 골라 보기)
+  //  지금 = 지금의 대운·세운·월운 · 대운 = 원국+고른 대운 · 세운 = 원국+그해 대운+고른 세운 · 월운 = 원국+그달 대운·세운+고른 월운
+  const LNP = { lv: 'now', di: null, Y: null, mi: null };
+  let lnPickCh = null;
+  function lnPickCard(ch) {
     const L = window.MantraLuckNatalMap; if (!L || (window.MANTRA_FLAGS && window.MANTRA_FLAGS.luckNatalMap === false)) return '';
+    lnPickCh = ch;
     try {
-      const curY = M.yearPillarAt(NOW).sajuYear, ageOf = d => d ? `${d.startAge}세~` : '';
-      let du, se = null, wo = null, picked = false, Y, sub = {};
-      if (level === 'daeun') {
-        if (sel.kind === 'daeun' && ch.daeun.list[sel.i]) { du = ch.daeun.list[sel.i]; picked = true; } else du = M.daeunAt(ch, NOW);
-        sub = { daeun: du ? `${du.startAge}세 · ${du.startYear}` : '' };
-      } else if (level === 'seun') {
-        Y = sel.kind === 'seun' ? sel.Y : curY; picked = sel.kind === 'seun';
-        const t = Y === curY ? NOW : M.wolun(ch, Y)[0].startMs;   // 그해 입춘(올해는 오늘)에 걸린 대운
-        du = M.daeunAt(ch, t); se = M.seunRange(ch, Y, Y)[0];
-        sub = { daeun: ageOf(du), seun: `${Y}년` };
+      const curY = M.yearPillarAt(NOW).sajuYear, list = (ch.daeun && ch.daeun.list) || [], ageOf = d => d ? `${d.startAge}세~` : '';
+      const curDu = M.daeunAt(ch, NOW), curWm = M.wolun(ch, curY); let curMi = 0; curWm.forEach((m, i) => { if (m.startMs <= NOW) curMi = i; });
+      if (LNP.di == null) LNP.di = Math.max(0, list.indexOf(curDu));
+      if (LNP.Y == null) LNP.Y = curY;
+      if (LNP.mi == null) LNP.mi = curMi;
+      const gz = x => { try { return M.gzName(x); } catch (e) { return ''; } };
+      let luck, cols, sub, note;
+      if (LNP.lv === 'daeun') {
+        const du = list[LNP.di] || curDu; luck = { daeun: du }; cols = ['daeun']; sub = { daeun: du ? `${du.startAge}세 · ${du.startYear}` : '' }; note = '대운 ↔ 원국';
+      } else if (LNP.lv === 'seun') {
+        const Y = LNP.Y, du = M.daeunAt(ch, Y === curY ? NOW : M.wolun(ch, Y)[0].startMs);
+        luck = { daeun: du || null, seun: M.seunRange(ch, Y, Y)[0] }; cols = ['daeun', 'seun']; sub = { daeun: ageOf(du), seun: `${Y}년` }; note = '대운·세운 ↔ 원국';
+      } else if (LNP.lv === 'wolun') {
+        const Y = LNP.Y, wm = M.wolun(ch, Y), wo = wm[LNP.mi] || wm[0], du = M.daeunAt(ch, wo.startMs), wd = kstYMD(wo.startMs);
+        luck = { daeun: du || null, seun: M.seunRange(ch, Y, Y)[0], wolun: wo }; cols = ['daeun', 'seun', 'wolun']; sub = { daeun: ageOf(du), seun: `${Y}년`, wolun: `${wd[0] !== Y ? wd[0] + '.' : ''}${wd[1]}월` }; note = '대운·세운·월운 ↔ 원국';
       } else {
-        Y = S.selYear; const wm = M.wolun(ch, Y);
-        if (sel.kind === 'wolun' && wm[sel.i]) { wo = wm[sel.i]; picked = true; }
-        else { wo = wm[0]; if (Y === curY) wm.forEach(m => { if (m.startMs <= NOW) wo = m; }); }
-        du = M.daeunAt(ch, Math.max(wo.startMs, Y === curY && !picked ? NOW : wo.startMs)); se = M.seunRange(ch, Y, Y)[0];
-        const wd = kstYMD(wo.startMs);
-        sub = { daeun: ageOf(du), seun: `${Y}년`, wolun: `${wd[0] !== Y ? wd[0] + '.' : ''}${wd[1]}월` };
+        const wo = curWm[curMi], wd = kstYMD(wo.startMs);
+        luck = { daeun: curDu || null, seun: M.seunRange(ch, curY, curY)[0], wolun: wo }; cols = ['daeun', 'seun', 'wolun']; sub = { daeun: ageOf(curDu), seun: `${curY}년`, wolun: `${wd[1]}월` }; note = '지금의 대운·세운·월운 ↔ 원국';
       }
-      const cols = level === 'daeun' ? ['daeun'] : level === 'seun' ? ['daeun', 'seun'] : ['daeun', 'seun', 'wolun'];
-      const title = { daeun: '대운 ↔ 원국 작용', seun: '대운·세운 ↔ 원국 작용', wolun: '대운·세운·월운 ↔ 원국 작용' }[level];
-      return L.html(M, ch, { daeun: du || null, seun: se, wolun: wo }, { id: 'lnMap-' + level, inner: true, cols, sub, title, note: picked ? '고른 운 기준' : level !== 'daeun' && Y !== curY ? `${Y}년 첫 달 기준` : '지금 기준' });
+      const by = list.length ? list[0].startYear - list[0].startAge : curY - 30;
+      const yOpts = Array.from({ length: 101 }, (_, i) => by + i).map(y => `<option value="${y}"${y === LNP.Y ? ' selected' : ''}>${y}년 · ${y - by}세${y === curY ? ' (올해)' : ''}</option>`).join('');
+      const pick = `<div class="lnp-pick"><div class="seg" role="group" aria-label="볼 시기">${[['now', '지금'], ['daeun', '대운'], ['seun', '세운'], ['wolun', '월운']].map(([k, t]) => `<button type="button" data-lnlv="${k}" aria-pressed="${LNP.lv === k}">${t}</button>`).join('')}</div>`
+        + (LNP.lv === 'daeun' ? `<select data-lnsel="di" aria-label="대운 고르기">${list.map((d, i) => `<option value="${i}"${i === LNP.di ? ' selected' : ''}>${d.startAge}세~ ${d.startYear} · ${esc(gz(d))}${d === curDu ? ' (지금)' : ''}</option>`).join('')}</select>` : '')
+        + (LNP.lv === 'seun' || LNP.lv === 'wolun' ? `<select data-lnsel="Y" aria-label="해 고르기">${yOpts}</select>` : '')
+        + (LNP.lv === 'wolun' ? `<select data-lnsel="mi" aria-label="달 고르기">${M.wolun(ch, LNP.Y).map((m, i) => { const d = kstYMD(m.startMs); return `<option value="${i}"${i === LNP.mi ? ' selected' : ''}>${d[1]}월 ${esc(m.termName || '')} · ${esc(gz(m))}</option>`; }).join('')}</select>` : '')
+        + '</div>';
+      const body = L.html(M, ch, luck, { id: 'luckNatalMapSel', inner: true, cols, sub, title: note });
+      return `<section class="card nc-card ln-card ln-pickcard" id="luckNatalMap"><div class="card-h"><h2>원국 ↔ 운 작용</h2></div><p class="note small">보고 싶은 시기를 고르면 그 시기의 운과 원국 사이 합·충·형을 그려 줍니다.</p>${pick}${body}</section>`;
     } catch (e) { return ''; }
   }
+  document.addEventListener('click', ev => {
+    const b = ev.target.closest && ev.target.closest('#luckNatalMap [data-lnlv]'); if (!b || !lnPickCh) return;
+    LNP.lv = b.getAttribute('data-lnlv'); const box = document.getElementById('luckNatalMap'); if (box) box.outerHTML = lnPickCard(lnPickCh);
+  });
+  document.addEventListener('change', ev => {
+    const s = ev.target.closest && ev.target.closest('#luckNatalMap [data-lnsel]'); if (!s || !lnPickCh) return;
+    LNP[s.getAttribute('data-lnsel')] = +s.value; const box = document.getElementById('luckNatalMap'); if (box) box.outerHTML = lnPickCard(lnPickCh);
+  });
   function renderOverview(ch) {
     const O = window.MantraNatalOverview; if (!O) return '';
     O.injectCss();
@@ -8873,7 +8893,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
         ${nowCard('ilun', term('일운'), il, '오늘')}
       </div>${ilCareLine(il)}${nowDetail}
     </section>
-    ${lnMapCard(ch, null)}
+    ${lnPickCard(ch)}
     ${wpBlock('luck', { curY, wolY: Y, part: 'summary' })}
     ${metricBar()}
     ${eraCardHTML(ch)}
@@ -8885,7 +8905,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       <div class="lts">${ch.daeun.list.map((x, i) => luckTile(x, `${x.startAge}세 · ${x.startYear}`, 'daeun:' + i, sel.kind === 'daeun' && sel.i === i, du === x)).join('')}</div>
       ${lcDaeunHTML(ch)}
       ${foldBox('대운의 12운성 변화 보기 · 기운이 자라고 쉬는 순서', unDaeunHTML(ch, du))}
-      ${lnLevelMap(ch, 'daeun', sel)}${daeunDetail || (isDomain() ? domNote('daeun') : '<p class="note">높이 = 흐름 적합도 · 색 = 두드러진 오행(길흉 아님) · 아래 글자 = 천간 십신 · 변·부 = 변화·부담 · 칩: 초록 합·길성, 빨강 충·형·흉살</p>')}
+      ${daeunDetail || (isDomain() ? domNote('daeun') : '<p class="note">높이 = 흐름 적합도 · 색 = 두드러진 오행(길흉 아님) · 아래 글자 = 천간 십신 · 변·부 = 변화·부담 · 칩: 초록 합·길성, 빨강 충·형·흉살</p>')}
     </section>
     <section class="card">
       <div class="card-h"><h2>연도별 흐름 · ${term('세운')} <span class="lvl">${LEVEL_ROLE.seun}</span></h2></div>
@@ -8897,7 +8917,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       ${yearSummary(curY)}
       ${lcSeunHTML(sel.kind === 'seun' ? sel.Y : curY)}
       ${foldBox('환경 변화 타임라인 보기 · 직업·재물·인연·이동·학습이 부각되는 해', envTimeline('seun'))}
-      ${lnLevelMap(ch, 'seun', sel)}${seunDetail || (isDomain() ? domNote('seun') : '<p class="note">높이 = 대운 40%+세운 60% 흐름 점수 · 색 = 두드러진 오행(길흉 아님) · 배경 띠 = 대운</p>')}
+      ${seunDetail || (isDomain() ? domNote('seun') : '<p class="note">높이 = 대운 40%+세운 60% 흐름 점수 · 색 = 두드러진 오행(길흉 아님) · 배경 띠 = 대운</p>')}
     </section>
     <section class="card">
       <div class="card-h"><h2>${Y}년 ${term('월운')} <span class="lvl">${LEVEL_ROLE.wolun}</span>${samjaeTag(samjaeOf(Y))}</h2><span class="seg"><button data-act="year:-1" aria-label="이전 해">‹</button><button data-act="year:1" aria-label="다음 해">›</button></span></div>
@@ -8906,7 +8926,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       ${wpBlock('luck', { curY, wolY: Y, part: 'wolun' })}
       ${envTimeline("wolun")}
       <div class="lts">${M.wolun(ch, Y).map((x, i, a) => luckTile(x, `${x.termName} · ${kstYMD(x.startMs)[1]}월`, 'wolun:' + i, sel.kind === 'wolun' && sel.i === i, NOW >= x.startMs && NOW < (a[i + 1] ? a[i + 1].startMs : Infinity))).join('')}</div>
-      ${lnLevelMap(ch, 'wolun', sel)}${wolDetail ? wolDetail + (sel.kind === 'wolun' ? tjCompare(Y, sel.i) : '') : ''}${wolDetail ? '' : `<p class="note">입춘(${Y}.2.4 무렵)부터 다음 해 소한까지 12개월입니다.</p>`}
+      ${wolDetail ? wolDetail + (sel.kind === 'wolun' ? tjCompare(Y, sel.i) : '') : ''}${wolDetail ? '' : `<p class="note">입춘(${Y}.2.4 무렵)부터 다음 해 소한까지 12개월입니다.</p>`}
     </section>
     ${renderCalendar(cy, cm, cal, firstDow, sel, ilDetail)}
     ${regionCard(sel, du, se, curY)}
