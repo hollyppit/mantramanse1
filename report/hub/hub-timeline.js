@@ -83,7 +83,7 @@
       var F = root.MANTRA_FLAGS || {}, f = r[1] || {}, lc = F.luckCycle === true || f.luckCycle === true, ef = F.elementFlow === true || f.elementFlow === true;
       // 운 분석 층(2026-11-18, 만세력 운세 흐름과 같은 계산): 외부 환경·전환·상하위(luckEnv) · 오행 겹쳐 보기(luckOverlay) · 십성 작용(tenGodRoles)
       // 시대 흐름(삼원구운·원회운세·오운육기)은 2026-11-20부터 타임라인에서 빼고 만세력 운세 흐름의 시대 흐름 카드에만 둔다(개인 인생 흐름에 집중)
-      var on = function (k) { return F[k] === true || f[k] === true; }, lv = { luckEnv: on('luckEnv'), luckOverlay: on('luckOverlay'), tenGodRoles: on('tenGodRoles') }, LV_V = '?v=20261213-ovp';
+      var on = function (k) { return F[k] === true || f[k] === true; }, lv = { luckEnv: on('luckEnv'), luckOverlay: on('luckOverlay'), tenGodRoles: on('tenGodRoles') }, LV_V = '?v=20261213-ovp2';
       var need = [].concat(lv.luckOverlay ? ['/luck-overlay.js'] : [], lv.tenGodRoles || lv.luckEnv ? ['/ten-god-roles.js'] : [], lv.luckEnv ? ['/luck-env.js'] : [], ['/amhap.js', '/element-strategy.js', '/luck-layers-view.js']);   // 암합·오행 전략(2026-11-20, 만세력과 같은 공용 모듈)
       var seq = function (list) { return list.reduce(function (pr, u) { return pr.then(function () { return H.load(u + LV_V).catch(function () { }); }); }, Promise.resolve()); };
       // 원국 한눈에 보기(2026-11-20, 만세력 원국 탭과 같은 natal-overview.js): 격국 판정(gyeok-structure.js)을 함께 읽는다. 스위치 없이 늘 보인다
@@ -575,7 +575,7 @@
       var ovw = ''; try { var NO = root.MantraNatalOverview; if (NO) { NO.injectCss(DOC); ovw = NO.html(M, ch, { esc: esc, term: function (k) { return tip(k); } }); } } catch (e) { ovw = ''; }
       // 원국표 아래 '표 읽는 법' 긴 설명은 접는다(natal-table.js 는 상세풀이와 같이 쓰므로 여기서만 감싼다)
       cols = cols.replace(/<p class="tq-sub">(글자 색은 다섯 가지 기운[\s\S]*?)<\/p>/, '<details class="tq-fold tq-more tq-readhow"><summary>표 읽는 법 <span>글자 색 · 지장간 · 12운성 · 십성</span></summary><p class="tq-sub">$1</p></details>');
-      var fold = function (title, sub, inner) { return inner ? '<details class="tq-fold tq-more tq-bfold"><summary>' + title + ' <span>' + sub + '</span></summary>' + inner + '</details>' : ''; };
+      var fold = function (title, sub, inner, open) { return inner ? '<details class="tq-fold tq-more tq-bfold"' + (open ? ' open' : '') + '><summary>' + title + ' <span>' + sub + '</span></summary>' + inner + '</details>' : ''; };
       var ovBox = ovw ? '<div class="tq-box tq-ov" style="display:block">' + ovw + '</div>' : '';
       // 2026-12-13 사용자: 원국표 아래 신강신약·통근·용신 카드(쉬운 말) — 간단 보기에서도 바로 보이게
       var ovPlain = ''; try { var NP = root.MantraNatalOverview; if (NP && NP.plainHtml) { NP.injectCss(DOC); ovPlain = NP.plainHtml(M, ch, { esc: esc }); } } catch (e) { ovPlain = ''; }
@@ -599,7 +599,7 @@
         '<div class="tq-two tq-two-me"><div class="tq-box tq-me"><h4>' + tip('일간') + ' · ' + tip('일주') + '</h4><p class="tq-ju"><b>' + esc(M.STEM[day.s] + M.BR[day.b]) + '</b><span>' + esc(ju) + '일주</span></p>' + (ig ? '<p class="tq-line">' + esc(String(ig.line).replace(/\n/g, ' ')) + '</p>' : '') + (jc ? '<p class="tq-trait">' + esc(jc.trait) + '</p>' : S5.strength ? '<p class="tq-trait">' + esc(S5.strength) + '</p>' : '') +
         '<a class="tq-lnk" href="#/awaken?replay=1&to=timeline" data-track="fortune_content_click" data-p="ilju_replay">일주 각성 영상 다시 보기 →</a></div></div>' +
         '<details class="tq-pro" data-pro' + (proOpen ? ' open' : '') + '><summary><b>내 원국</b><span>태어난 순간의 여덟 글자</span></summary>' + cols +
-          fold('원국 한눈에 보기', '강약 · 필요한 기운 · 격', SIMPLE ? '' : ovBox) + fold('오행 · 십성 비율', '어떤 기운이 많고 적은지', els) + fold('내 사주의 기운 흐름', '기운끼리 돕고 누르는 모습', SIMPLE ? '' : nfBox) + (SIMPLE ? '' : fold('자미두수', '별자리로 본 나', G.ziwei && TG && TG.ziwei ? zwHtml() : zw))   /* 2026-12-04 사용자 결정: 간단 보기(무료)에서 자미두수 접기는 뺀다 */  + '</details>';
+          fold('원국 한눈에 보기', '강약 · 필요한 기운 · 격', SIMPLE ? '' : ovBox) + fold('오행 · 십성 비율', '어떤 기운이 많고 적은지', els, true)   /* 2026-12-13 사용자: 원국 카드와 함께 기본 펼침 */ + fold('내 사주의 기운 흐름', '기운끼리 돕고 누르는 모습', SIMPLE ? '' : nfBox) + (SIMPLE ? '' : fold('자미두수', '별자리로 본 나', G.ziwei && TG && TG.ziwei ? zwHtml() : zw))   /* 2026-12-04 사용자 결정: 간단 보기(무료)에서 자미두수 접기는 뺀다 */  + '</details>';
     }
     // 2026-11-13: 자미두수 — 만세력 자미두수 탭의 "쉽게 보기"와 10년 대한·유년 그래프(같은 계산: timeline-graph.js ziwei)
     function zwHtml() {
