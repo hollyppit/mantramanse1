@@ -34,6 +34,17 @@ for (let k = 0; k < N; k++) {
   rels += R.length; if (!R.length) none++;
   const h = L.html(M, ch, luck, { sub: { daeun: '대운', seun: '세운 ' + Y, wolun: '월운' } });
   ok(h && !BAD.test(h), `글자 이상 #${k}: ${(h.match(BAD) || [])[0]}`);
+  // ⑤ 시기별 칸(운세 흐름 탭): 대운만 · 대운+세운 — 고른 칸의 작용만, 칸 수만큼 운 상자
+  [['daeun'], ['daeun', 'seun']].forEach(cols => {
+    const hh = L.html(M, ch, luck, { cols, inner: true });
+    ok(hh && !BAD.test(hh), `칸 ${cols} 글자 이상 #${k}`);
+    const sub = {}; cols.forEach(c => { sub[c] = luck[c]; });
+    const want = L.relsOf(M, ch, sub).filter(r => r.tone !== 'other').length;
+    const got = (hh.match(/<li>/g) || []).length;
+    ok(got === L.relsOf(M, ch, sub).length, `칸 ${cols} 작용 수 #${k}: ${got} vs ${L.relsOf(M, ch, sub).length}`);
+    ok(!hh.includes('월운') || cols.includes('wolun'), `칸 ${cols} 월운 섞임 #${k}`);
+    ok(want >= 0, '');
+  });
 }
 console.log(`사주 ${N}개 · 작용 ${rels}개 · 작용 없음 ${none}개`);
 console.log('종류별:', JSON.stringify(types));

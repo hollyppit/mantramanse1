@@ -59,18 +59,18 @@
       return { k: k, s: p.s, b: p.b, sc: M.STEM[p.s], bc: M.BR[p.b], se: M.stemEl(p.s), be: M.BR_EL[p.b], stg: k === 'day' ? '일간' : M.tenGod(d, p.s), btg: M.tenGod(d, M.mainHidden(p.b)) };
     });
   }
-  function luckCells(M, ch, luck) {
+  function luckCells(M, ch, luck, cols) {
     var d = ch.pillars.day.s;
-    return LUCK.map(function (k) {
+    return cols.map(function (k) {
       var p = luck && luck[k]; if (!p || p.s == null) return { k: k, none: true };
       return { k: k, s: p.s, b: p.b, sc: M.STEM[p.s], bc: M.BR[p.b], se: M.stemEl(p.s), be: M.BR_EL[p.b], stg: M.tenGod(d, p.s), btg: M.tenGod(d, M.mainHidden(p.b)) };
     });
   }
 
-  function svg(M, ch, luck, R, sub) {
+  function svg(M, ch, luck, R, sub, cols) {
     var CW = 44, CH = 54, GP = 5, MG = 30, LM = 6;
-    var NW = 4 * CW + 3 * GP, LW = 3 * CW + 2 * GP, W = LM * 2 + NW + MG + LW;
-    var cx = function (side, k) { return side === 'n' ? LM + POS.indexOf(k) * (CW + GP) + CW / 2 : LM + NW + MG + LUCK.indexOf(k) * (CW + GP) + CW / 2; };
+    var NW = 4 * CW + 3 * GP, LW = cols.length * CW + (cols.length - 1) * GP, W = LM * 2 + NW + MG + LW;
+    var cx = function (side, k) { return side === 'n' ? LM + POS.indexOf(k) * (CW + GP) + CW / 2 : LM + NW + MG + cols.indexOf(k) * (CW + GP) + CW / 2; };
     var lines = function (kind) {
       var L = []; R.forEach(function (r) { if (r.kind !== kind || r.tone === 'other') return; var xs = r.n.map(function (a) { return cx('n', a); }).concat(r.l.map(function (b) { return cx('l', b); })).sort(function (p, q) { return p - q; }); L.push({ r: r, xs: xs, x1: xs[0], x2: xs[xs.length - 1] }); });
       L.sort(function (p, q) { return (p.x2 - p.x1) - (q.x2 - q.x1) || (p.r.tone < q.r.tone ? -1 : 1); });
@@ -78,14 +78,14 @@
     };
     var LS = lines('stem'), LB = lines('branch'), STEP = 13;
     var top = 46, AT = LS.length ? 18 + LS.length * STEP : 8, sy = top + AT, by = sy + CH + 4, AB = LB.length ? 18 + LB.length * STEP : 8, H = by + CH + AB + 4;
-    var s = '<svg class="nc-svg ln-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="원국과 대운·세운·월운 사이 작용">';
+    var s = '<svg class="nc-svg ln-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" style="max-width:' + Math.round(W * 1.25) + 'px" role="img" aria-label="원국과 ' + cols.map(function (k) { return LUCK_L[k]; }).join('·') + ' 사이 작용">';
     s += '<text x="' + (LM + NW / 2) + '" y="14" text-anchor="middle" class="nc-nm">원국</text>';
     s += '<text x="' + (LM + NW + MG + LW / 2) + '" y="14" text-anchor="middle" class="nc-nm">운</text>';
     POS.forEach(function (k) { s += '<text x="' + cx('n', k) + '" y="32" text-anchor="middle" class="nc-pl">' + POS_L[k] + '주</text>'; });
-    LUCK.forEach(function (k) { s += '<text x="' + cx('l', k) + '" y="30" text-anchor="middle" class="nc-pl">' + LUCK_L[k] + '</text>' + (sub && sub[k] ? '<text x="' + cx('l', k) + '" y="42" text-anchor="middle" class="nc-pl ln-sub">' + esc(sub[k]) + '</text>' : ''); });
+    cols.forEach(function (k) { s += '<text x="' + cx('l', k) + '" y="30" text-anchor="middle" class="nc-pl">' + LUCK_L[k] + '</text>' + (sub && sub[k] ? '<text x="' + cx('l', k) + '" y="42" text-anchor="middle" class="nc-pl ln-sub">' + esc(sub[k]) + '</text>' : ''); });
     var box = function (side, c, isDay) {
       var x = cx(side, c.k) - CW / 2;
-      if (c.none) return '<rect x="' + x + '" y="' + sy + '" width="' + CW + '" height="' + (CH * 2 + 4) + '" rx="9" class="nc-none"/><text x="' + (x + CW / 2) + '" y="' + (by + 2) + '" text-anchor="middle" class="nc-pl">' + (side === 'n' ? '시 모름' : '없음') + '</text>';
+      if (c.none) return '<rect x="' + x + '" y="' + sy + '" width="' + CW + '" height="' + (CH * 2 + 4) + '" rx="9" class="nc-none"/><text x="' + (x + CW / 2) + '" y="' + (by + 2) + '" text-anchor="middle" class="nc-pl">' + (side === 'n' ? '시 모름' : c.k === 'daeun' ? '대운 전' : '없음') + '</text>';
       var day = isDay ? ' nc-day' : '', lk = side === 'l' ? ' ln-luck' : '';
       return '<rect x="' + x + '" y="' + sy + '" width="' + CW + '" height="' + CH + '" rx="9" class="nc-c' + day + lk + '" style="fill:var(--' + EV[c.se] + ')"/>'
         + '<text x="' + (x + CW / 2) + '" y="' + (sy + 14) + '" text-anchor="middle" class="nc-tg" style="fill:var(--' + EV[c.se] + '-on)">' + esc(c.stg) + '</text>'
@@ -95,7 +95,7 @@
         + '<text x="' + (x + CW / 2) + '" y="' + (by + 48) + '" text-anchor="middle" class="nc-tg" style="fill:var(--' + EV[c.be] + '-on)">' + esc(c.btg) + '</text>';
     };
     natalCells(M, ch).forEach(function (c) { s += box('n', c, c.k === 'day'); });
-    luckCells(M, ch, luck).forEach(function (c) { s += box('l', c, false); });
+    luckCells(M, ch, luck, cols).forEach(function (c) { s += box('l', c, false); });
     // 원국과 운 사이 가는 세로 구분선
     var gx = LM + NW + MG / 2; s += '<line x1="' + gx + '" y1="' + (sy - 4) + '" x2="' + gx + '" y2="' + (by + CH + 4) + '" class="ln-sep"/>';
     var arc = function (l, up) {
@@ -121,13 +121,15 @@
   function html(M, ch, luck, opt) {
     opt = opt || {};
     if (!ch || !ch.pillars || !luck) return '';
-    var R = relsOf(M, ch, luck);
+    var cols = (opt.cols || LUCK).filter(function (k) { return LUCK.indexOf(k) >= 0; }), lk = {};
+    cols.forEach(function (k) { lk[k] = luck[k] || null; });
+    var R = relsOf(M, ch, lk);
     var order = { bad: 0, good: 1, other: 2 };
     var sorted = R.slice().sort(function (a, b) { return order[a.tone] - order[b.tone]; });
     var shown = sorted.filter(function (r) { return r.tone !== 'other'; }), others = sorted.filter(function (r) { return r.tone === 'other'; });
     var tag = opt.inner ? 'div' : 'section', hh = opt.inner ? 'h3' : 'h2';
     return '<' + tag + ' class="' + (opt.inner ? 'ln-inner' : 'card') + ' nc-card ln-card" id="' + esc(opt.id || 'luckNatalMap') + '"><div class="card-h"><' + hh + '>' + esc(opt.title || '원국 ↔ 운 작용') + '</' + hh + '>' + (opt.note ? '<span class="note">' + esc(opt.note) + '</span>' : '') + '</div>'
-      + '<div class="nc-scroll">' + svg(M, ch, luck, R, opt.sub) + '</div>'
+      + '<div class="nc-scroll">' + svg(M, ch, lk, R, opt.sub, cols) + '</div>'
       + '<div class="nc-keys small muted"><span><i class="nc-k nc-goodb"></i>합</span><span><i class="nc-k nc-badb"></i>충</span><span><i class="nc-k nc-badb nc-kd"></i>형·원진</span><span>위 선 = 천간 · 아래 선 = 지지</span></div>'
       + (shown.length ? '<ul class="nc-rels small">' + shown.map(function (r) { return item(M, r); }).join('') + '</ul>' : '<p class="small muted">원국과 합·충·형·원진으로 이어지는 운 글자가 없습니다.</p>')
       + (others.length ? '<details class="nc-det ln-oth"><summary class="small">그 밖의 작용 ' + others.length + '개(파·해·귀문)</summary><ul class="nc-rels small">' + others.map(function (r) { return item(M, r); }).join('') + '</ul></details>' : '')
