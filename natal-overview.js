@@ -117,7 +117,7 @@
       + '<div class="ov-big">' + E(zone) + '<small>' + E(ZONE_PL[zone] || '') + '</small></div>'
       + '<div class="ov-bar ov-bar2"><i style="left:' + help + '%"></i></div><div class="ov-scale"><span>← 약함</span><span>균형</span><span>강함 →</span></div>'
       + '<div class="ov-chips">' + ck(st.deukryeong, '태어난 계절이 나를 도움') + ck(st.deukji, '앉은 자리가 나를 도움') + ck(st.deukse, '주변 글자가 나를 도움') + '</div>'
-      + '<p class="ov-easy">' + E(ZONE_TX[kz]) + '</p></div>';
+      + '</div>';   /* 2026-12-13 사용자: 보충 설명 문장 뺌 */
     var b2 = '';
     if (r) {
       var sc = clamp(r.natalRootScore), lv = !r.hasNatalRoot ? '없음' : sc >= 70 ? '깊음' : sc >= 45 ? '보통' : '얕음';
@@ -126,7 +126,7 @@
       b2 = '<div class="ov-b"><div class="ov-h"><div class="ov-ht">통근 <span class="ov-mu">· 내 뿌리</span></div></div>'
         + '<div class="ov-big">' + E(lvName(r)) + '<small>뿌리 ' + lv + '</small></div><div class="ov-bar"><i style="width:' + sc + '%"></i></div>'
         + (r.roots.length ? '<div class="ov-chips">' + r.roots.slice().sort(function (a, b) { return b.strength - a.strength; }).slice(0, 4).map(function (x) { return '<span class="ov-chip ' + (x.strength >= 50 ? 'good' : '') + '">' + E(M.POS_K[x.pillar]) + '지 ' + E(x.branch) + ' · ' + E(x.hiddenStem) + ' ' + E(x.depthK) + '</span>'; }).join('') + '</div>' : '')
-        + '<p class="ov-easy">' + E(tx2) + ' <span class="ov-mu">통근은 신강신약과 따로 보는 지표예요.</span></p></div>';
+        + '</div>';   /* 2026-12-13 사용자: 보충 설명 문장 뺌 */
     }
     var b3 = '', GRP5 = ['비겁', '식상', '재성', '관성', '인성'], GMEAN = { 비겁: '나와 같은 편·동료', 식상: '표현·재주', 재성: '돈·현실 감각', 관성: '일·책임', 인성: '배움·도움' };
     var tgOf = function (e) { return GRP5[(e - d.dEl + 5) % 5]; }, elT = function (e) { return EL_KO[e] + '(' + EL_HJ[e] + ')'; };
