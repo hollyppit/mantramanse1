@@ -83,7 +83,7 @@
       var F = root.MANTRA_FLAGS || {}, f = r[1] || {}, lc = F.luckCycle === true || f.luckCycle === true, ef = F.elementFlow === true || f.elementFlow === true;
       // 운 분석 층(2026-11-18, 만세력 운세 흐름과 같은 계산): 외부 환경·전환·상하위(luckEnv) · 오행 겹쳐 보기(luckOverlay) · 십성 작용(tenGodRoles)
       // 시대 흐름(삼원구운·원회운세·오운육기)은 2026-11-20부터 타임라인에서 빼고 만세력 운세 흐름의 시대 흐름 카드에만 둔다(개인 인생 흐름에 집중)
-      var on = function (k) { return F[k] === true || f[k] === true; }, lv = { luckEnv: on('luckEnv'), luckOverlay: on('luckOverlay'), tenGodRoles: on('tenGodRoles') }, LV_V = '?v=20261213-rsc';
+      var on = function (k) { return F[k] === true || f[k] === true; }, lv = { luckEnv: on('luckEnv'), luckOverlay: on('luckOverlay'), tenGodRoles: on('tenGodRoles') }, LV_V = '?v=20261213-ny';
       var need = [].concat(lv.luckOverlay ? ['/luck-overlay.js'] : [], lv.tenGodRoles || lv.luckEnv ? ['/ten-god-roles.js'] : [], lv.luckEnv ? ['/luck-env.js'] : [], ['/amhap.js', '/element-strategy.js', '/luck-layers-view.js']);   // 암합·오행 전략(2026-11-20, 만세력과 같은 공용 모듈)
       var seq = function (list) { return list.reduce(function (pr, u) { return pr.then(function () { return H.load(u + LV_V).catch(function () { }); }); }, Promise.resolve()); };
       // 원국 한눈에 보기(2026-11-20, 만세력 원국 탭과 같은 natal-overview.js): 격국 판정(gyeok-structure.js)을 함께 읽는다. 스위치 없이 늘 보인다
@@ -660,7 +660,7 @@
       var dy = dOf(st.y);
       // 만트라 개운 5계 '그해의 개운 원칙' 상자는 2026-12-01 사용자 요청으로 뺐다(개운법은 상세풀이 개운법 장에서 명리 근거와 함께 본다)
       var gwH = '';
-      return (PREVIEW ? '' : '<div id="tqNy">' + nyEntryHtml() + '</div>') + (TG ? metricBar(true) + tenHtml() : '') + unitWrap('seun', yr + seun + gwH + (LV && LV.quick ? '' : pairHtml()), { d: dy }) +
+      return (TG ? metricBar(true) + tenHtml() : '') + unitWrap('seun', yr + seun + gwH + (LV && LV.quick ? '' : pairHtml()), { d: dy }) +
         (mon ? unitWrap('wolun', mon + monthCard + '<p class="tq-sub">달은 절기 기준이에요(1월 칸은 소한부터). 날짜별 운은 <a class="tq-lnk" href="#/today">일진 캘린더</a>에서 볼 수 있어요.</p>', { d: dy }) : '<p class="tq-sub">날짜별 운은 <a class="tq-lnk" href="#/today">일진 캘린더</a>에서 볼 수 있어요.</p>');
     }
 
@@ -730,7 +730,16 @@
           '<span class="tq-t-img"><img src="' + esc(R.Explore.artOf(w)) + '" alt="" loading="lazy" decoding="async"></span>' +
           '<span class="tq-t-b"><span class="tq-t-h"><span class="tq-ic" aria-hidden="true">' + esc(w.icon || '') + '</span>' + esc(w.name) + '</span><span class="tq-t-l">' + esc(w.line || '') + '</span>' + (me || ask ? '<span class="tq-t-me">' + esc(me || ask) + '</span>' : '') +
           '<span class="tq-t-f">' + (trial ? '<span class="tq-t-pr is-sm">첫 장 무료 · 전체 ' + tag + '</span>' : tag) + '<span class="tq-t-go">' + (p && p.owned && paid ? '바로 읽기' : topicGo(w)) + ' ›</span></span></span></a>';
-      }).join('') + compatCardHtml() + '</div><p class="tq-sub">' + (TP && Object.keys(TP.w).every(function (k) { return !TP.w[k].paid || TP.w[k].fc; }) ? '주제마다 앞부분은 무료로 읽어 볼 수 있어요. ' : '') + '한 번 사면 이 사주로 12개월 동안 다시 볼 수 있고, 다른 기기에서도 로그인하면 열려요.</p>';
+      }).join('') + newyearCardHtml() + compatCardHtml() + '</div><p class="tq-sub">' + (TP && Object.keys(TP.w).every(function (k) { return !TP.w[k].paid || TP.w[k].fc; }) ? '주제마다 앞부분은 무료로 읽어 볼 수 있어요. ' : '') + '한 번 사면 이 사주로 12개월 동안 다시 볼 수 있고, 다른 기기에서도 로그인하면 열려요.</p>';
+    }
+    // 2026-12-13 사용자 "신년운세는 주제별 상세풀이 상품 구성에 합치자": '지금 나의 운' 맨 위 큰 띠(#tqNy) 대신 상세풀이 목록 안 카드로. 보이기·문구·가격은 그대로 관리자 › 신년운세(/api/newyear/entry)
+    function newyearCardHtml() {
+      var e = NYE; if (!e || !e.year || PREVIEW) return '';
+      var own = !!(NYO && NYO[e.year]), tag = own ? '<span class="tq-t-own">구매함</span>' : e.paid && e.price > 0 ? '<b class="tq-t-price">' + won(e.price) + '</b>' : '<span class="tq-t-free">무료</span>';
+      return '<a class="tq-t tq-t-ny" href="/report/newyear/?from=timeline" style="--wa:#9E3B2C" data-ny-go="' + (+e.year) + '" data-track="timeline_topic_click" data-p="newyear_' + (+e.year) + '">' +
+        '<span class="tq-t-img tq-t-nyseal" aria-hidden="true"><b>' + (+e.year) + '</b><small>新年</small></span>' +
+        '<span class="tq-t-b"><span class="tq-t-h">' + esc(e.title) + '</span><span class="tq-t-l">' + esc(e.line) + '</span>' +
+        '<span class="tq-t-f">' + tag + '<span class="tq-t-go">' + esc(own ? '이어 읽기' : (e.go || '신년운세 보기')) + ' ›</span></span></span></a>';
     }
     // 2026-12-08 궁합 단독 상품(cpm): 관리자가 가격을 넣어 판매 중일 때만 주제 목록 끝에 카드. 그림은 내 일주 포스터(타임라인 프로필 사진과 같은 저장값), 없으면 인연운 표지
     function compatCardHtml() {
@@ -797,7 +806,7 @@
     DOC.body.classList.add('tq-wide'); var prevClean = H.cleanup; H.cleanup = function () { DOC.body.classList.remove('tq-wide'); if (io) io.disconnect(); if (prevClean) prevClean(); };
     var root0 = $('#tq', el);
     if (!PREVIEW && H.Auth && H.Auth.badge) H.Auth.badge(root0);   // 1:1 문의 새 답변 표시(hub-me.js)
-    var nyPaint = function () { var s = $('#tqNy', root0); if (s && H.alive(ctx)) s.innerHTML = nyEntryHtml(); };
+    var nyPaint = function () { if (H.alive(ctx)) redraw('themes'); };   // 2026-12-13: 신년운세 카드는 상세풀이 목록 안
     // 유료 해면 로그인한 회원만 이 사주로 샀는지 묻는다(무빙툰·신년운세와 같은 사주 열쇠: 네 기둥 한자 + 성별). 실패하면 가격 그대로
     var nyOwned = function () {
       var tok = H.Auth && H.Auth.token ? H.Auth.token() : ''; if (!tok || !NYE || !NYE.paid) { NYO = null; NYK = ''; return null; }

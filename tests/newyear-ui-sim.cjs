@@ -46,7 +46,9 @@ assert.match(app, /mt_ny_resume_/); assert.match(app, /pagehide/); assert.match(
 const tl = rd('report/hub/hub-timeline.js');
 const fnBody = name => { const i = tl.indexOf('function ' + name + '()'); assert.ok(i > 0, name); return tl.slice(i, tl.indexOf('\n    }', i)); };
 assert.doesNotMatch(fnBody('freeHtml'), /id="tqNy"|nyEntryHtml\(\)/, '무료 칸에 신년운세 카드 없음');
-assert.match(fnBody('nowHtml'), /id="tqNy">' \+ nyEntryHtml\(\)/, '지금 나의 운 맨 위');
+// 2026-12-13 사용자: 신년운세는 주제별 상세풀이 상품 목록 안 카드로(지금 나의 운 맨 위 띠는 없앰)
+assert.doesNotMatch(fnBody('nowHtml'), /id="tqNy"|nyEntryHtml\(\)/, '지금 나의 운 맨 위 띠 없음');
+assert.match(fnBody('themesHtml'), /newyearCardHtml\(\)/, '상세풀이 목록 안 신년운세 카드');
 assert.match(tl, /이어 읽기/); assert.match(tl, /'x-member-token': tok/); assert.match(tl, /·\\s\*무료\\s\*\$/, '유료·구매함이면 무료 글자 지움');
 assert.doesNotMatch(tl.slice(tl.indexOf('function nyEntryHtml'), tl.indexOf('function nyEntryHtml') + 900), /할인|특별가|한정/);
 
