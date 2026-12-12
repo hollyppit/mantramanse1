@@ -83,7 +83,7 @@
       var F = root.MANTRA_FLAGS || {}, f = r[1] || {}, lc = F.luckCycle === true || f.luckCycle === true, ef = F.elementFlow === true || f.elementFlow === true;
       // 운 분석 층(2026-11-18, 만세력 운세 흐름과 같은 계산): 외부 환경·전환·상하위(luckEnv) · 오행 겹쳐 보기(luckOverlay) · 십성 작용(tenGodRoles)
       // 시대 흐름(삼원구운·원회운세·오운육기)은 2026-11-20부터 타임라인에서 빼고 만세력 운세 흐름의 시대 흐름 카드에만 둔다(개인 인생 흐름에 집중)
-      var on = function (k) { return F[k] === true || f[k] === true; }, lv = { luckEnv: on('luckEnv'), luckOverlay: on('luckOverlay'), tenGodRoles: on('tenGodRoles') }, LV_V = '?v=20261213-ny';
+      var on = function (k) { return F[k] === true || f[k] === true; }, lv = { luckEnv: on('luckEnv'), luckOverlay: on('luckOverlay'), tenGodRoles: on('tenGodRoles') }, LV_V = '?v=20261213-ny2';
       var need = [].concat(lv.luckOverlay ? ['/luck-overlay.js'] : [], lv.tenGodRoles || lv.luckEnv ? ['/ten-god-roles.js'] : [], lv.luckEnv ? ['/luck-env.js'] : [], ['/amhap.js', '/element-strategy.js', '/luck-layers-view.js']);   // 암합·오행 전략(2026-11-20, 만세력과 같은 공용 모듈)
       var seq = function (list) { return list.reduce(function (pr, u) { return pr.then(function () { return H.load(u + LV_V).catch(function () { }); }); }, Promise.resolve()); };
       // 원국 한눈에 보기(2026-11-20, 만세력 원국 탭과 같은 natal-overview.js): 격국 판정(gyeok-structure.js)을 함께 읽는다. 스위치 없이 늘 보인다
@@ -739,7 +739,7 @@
       return '<a class="tq-t tq-t-ny" href="/report/newyear/?from=timeline" style="--wa:#9E3B2C" data-ny-go="' + (+e.year) + '" data-track="timeline_topic_click" data-p="newyear_' + (+e.year) + '">' +
         '<span class="tq-t-img tq-t-nyseal" aria-hidden="true"><b>' + (+e.year) + '</b><small>新年</small></span>' +
         '<span class="tq-t-b"><span class="tq-t-h">' + esc(e.title) + '</span><span class="tq-t-l">' + esc(e.line) + '</span>' +
-        '<span class="tq-t-f">' + tag + '<span class="tq-t-go">' + esc(own ? '이어 읽기' : (e.go || '신년운세 보기')) + ' ›</span></span></span></a>';
+        '<span class="tq-t-f">' + (own ? tag : '<span class="tq-t-pr is-sm">' + tag + ' · 12개월 운세</span>') + '<span class="tq-t-go">' + esc(own ? '이어 읽기' : (e.go || '신년운세 보기')) + ' ›</span></span></span></a>';
     }
     // 2026-12-08 궁합 단독 상품(cpm): 관리자가 가격을 넣어 판매 중일 때만 주제 목록 끝에 카드. 그림은 내 일주 포스터(타임라인 프로필 사진과 같은 저장값), 없으면 인연운 표지
     function compatCardHtml() {
