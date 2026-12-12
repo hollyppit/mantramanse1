@@ -113,8 +113,8 @@
     var help = clamp(st.help), elw = function (e) { return EL_PL[e] + '(' + EL_KO[e] + ')'; };
     var kz = /극약|태약/.test(zone) ? '약' : zone === '신약' ? '조금약' : zone === '중화' ? '균형' : zone === '신강' ? '조금강' : '강';
     var ck = function (on, t) { return '<span class="ov-chip ' + (on ? 'good' : '') + '">' + (on ? '○ ' : '✕ ') + t + '</span>'; };
-    var b1 = '<div class="ov-b"><div class="ov-h"><div class="ov-ht">내 기운의 세기 <span class="ov-mu">(신강신약)</span></div></div>'
-      + '<div class="ov-big">' + E(ZONE_PL[zone] || zone) + '</div>'
+    var b1 = '<div class="ov-b"><div class="ov-h"><div class="ov-ht">신강신약 <span class="ov-mu">· 내 기운의 세기</span></div></div>'
+      + '<div class="ov-big">' + E(zone) + '<small>' + E(ZONE_PL[zone] || '') + '</small></div>'
       + '<div class="ov-bar ov-bar2"><i style="left:' + help + '%"></i></div><div class="ov-scale"><span>← 약함</span><span>균형</span><span>강함 →</span></div>'
       + '<div class="ov-chips">' + ck(st.deukryeong, '태어난 계절이 나를 도움') + ck(st.deukji, '앉은 자리가 나를 도움') + ck(st.deukse, '주변 글자가 나를 도움') + '</div>'
       + '<p class="ov-easy">' + E(ZONE_TX[kz]) + '</p></div>';
@@ -123,16 +123,17 @@
       var sc = clamp(r.natalRootScore), lv = !r.hasNatalRoot ? '없음' : sc >= 70 ? '깊음' : sc >= 45 ? '보통' : '얕음';
       var tx2 = !r.hasNatalRoot ? '내 기운과 같은 뿌리가 땅(아래 글자)에 없어요. 그래서 사람·소속·제도 같은 바깥의 버팀목이 뿌리 역할을 해요.'
         : '내 기운과 같은 뿌리가 땅(아래 글자)에 ' + r.roots.length + '곳 있어요. ' + (lv === '깊음' ? '뿌리가 깊어 힘든 때에도 쉽게 무너지지 않아요.' : lv === '보통' ? '어느 정도 버팀목이 있어 쉽게 흔들리지 않아요.' : '뿌리가 얕아 환경이 바뀌면 흔들리기 쉬워요. 꾸준한 습관과 소속이 버팀목이 돼요.');
-      b2 = '<div class="ov-b"><div class="ov-h"><div class="ov-ht">내 뿌리 <span class="ov-mu">(통근)</span></div></div>'
+      b2 = '<div class="ov-b"><div class="ov-h"><div class="ov-ht">통근 <span class="ov-mu">· 내 뿌리</span></div></div>'
         + '<div class="ov-big">뿌리 ' + lv + '</div><div class="ov-bar"><i style="width:' + sc + '%"></i></div>'
         + '<p class="ov-easy">' + E(tx2) + ' <span class="ov-mu">기운의 세기와는 따로 보는 지표예요.</span></p></div>';
     }
-    var b3 = '';
+    var b3 = '', GRP5 = ['비겁', '식상', '재성', '관성', '인성'], GMEAN = { 비겁: '나와 같은 편·동료', 식상: '표현·재주', 재성: '돈·현실 감각', 관성: '일·책임', 인성: '배움·도움' };
+    var tgOf = function (e) { return GRP5[(e - d.dEl + 5) % 5]; }, elT = function (e) { return EL_KO[e] + '(' + EL_HJ[e] + ')'; };
     if (d.cells.length) {
-      b3 = '<div class="ov-b"><div class="ov-h"><div class="ov-ht">나에게 필요한 기운 <span class="ov-mu">(용신)</span></div></div>'
-        + '<div class="ov-roles">' + d.cells.map(function (c) { var cls = c.role === '용신' || c.role === '희신' ? 'good' : c.role === '기신' || c.role === '구신' ? 'bad' : ''; return '<div class="ov-role ' + cls + '"><span class="r">' + ROLE_PL[c.role] + '</span><span class="el ov-e' + c.e + '">' + EL_HJ[c.e] + '</span><span class="p">' + EL_PL[c.e] + '</span></div>'; }).join('') + '</div>'
-        + (d.yong ? '<p class="ov-easy"><b class="ov-tx ov-e' + d.yong.e + '">' + elw(d.yong.e) + '</b> 기운이 가장 필요해요. ' + E(EL_NEED[d.yong.e]) + '.</p>' : '')
-        + (d.gi ? '<p class="ov-easy"><b class="ov-tx ov-e' + d.gi.e + '">' + elw(d.gi.e) + '</b> 기운은 넘치면 부담이 돼요. ' + E(EL_OVER[d.gi.e]) + '.</p>' : '')
+      b3 = '<div class="ov-b"><div class="ov-h"><div class="ov-ht">용신 <span class="ov-mu">· 나에게 필요한 기운</span></div></div>'
+        + '<div class="ov-roles">' + d.cells.map(function (c) { var cls = c.role === '용신' || c.role === '희신' ? 'good' : c.role === '기신' || c.role === '구신' ? 'bad' : ''; return '<div class="ov-role ' + cls + '"><span class="r">' + c.role + '</span><span class="el ov-e' + c.e + '">' + EL_HJ[c.e] + '</span><span class="p">' + EL_KO[c.e] + ' · ' + tgOf(c.e) + '</span></div>'; }).join('') + '</div>'
+        + (d.yong ? '<p class="ov-easy">용신은 <b class="ov-tx ov-e' + d.yong.e + '">' + elT(d.yong.e) + '</b> · ' + tgOf(d.yong.e) + '(' + GMEAN[tgOf(d.yong.e)] + ') 기운이에요. ' + E(EL_NEED[d.yong.e]) + '.</p>' : '')
+        + (d.gi ? '<p class="ov-easy">기신은 <b class="ov-tx ov-e' + d.gi.e + '">' + elT(d.gi.e) + '</b> · ' + tgOf(d.gi.e) + '(' + GMEAN[tgOf(d.gi.e)] + ') 기운이에요. 넘치면 ' + E(EL_OVER[d.gi.e]).replace(/^./, function (c) { return c; }) + '.</p>' : '')
         + '</div>';
     }
     return '<div class="ov ov-plain"><div class="ov-grid ov-grid3">' + b1 + b2 + b3 + '</div></div>';
