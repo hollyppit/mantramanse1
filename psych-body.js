@@ -37,6 +37,12 @@
     '.pbd-lb{font-weight:800;margin:14px 0 4px;font-size:.92rem}.pbd-tx{margin:0 0 6px;line-height:1.7;font-size:.9rem}.pbd-o{font-size:.78rem;color:var(--ink-3)}' +
     '.pbd-ul{margin:4px 0 8px;padding-left:18px;line-height:1.7;font-size:.9rem}.pbd-dg{border-left:3px solid var(--accent);padding:6px 10px;margin:6px 0;background:var(--surface-2);border-radius:0 8px 8px 0;font-size:.88rem;line-height:1.65}.pbd-dg b{display:block;font-size:.86rem}';
   function css() { var d = G.document; if (!d || d.getElementById('pbd-css')) return; var s = d.createElement('style'); s.id = 'pbd-css'; s.textContent = CSS; (d.head || d.documentElement).appendChild(s); }
+  function top3(a, b, r, pc, esc) {
+    return '<div class="pbd-k">' +
+        '<div><small>체질의 결 · 가장 많은 오행</small><b>' + HJ[r.hi] + '형(' + a.form + ')에 가까움</b><span>' + esc(pc(r.hi)) + ' · ' + esc(a.mind) + '</span></div>' +
+        '<div><small>쉽게 넘치는 감정</small><b>' + esc(a.emo) + ' → ' + esc(a.organ) + '</b><span>' + esc(a.qi) + '</span></div>' +
+        '<div><small>먼저 흔들리는 자리 · 가장 적은 오행</small><b>' + esc(b.organ) + ' · ' + esc(b.emo) + '에 약함</b><span>' + esc(pc(r.lo)) + '</span></div></div>';
+  }
   function read(ch) {
     var w = ch && ch.weights, pct = w && w.pct; if (!pct || pct.length !== 5) return null;
     var hi = 0, lo = 0; for (var e = 1; e < 5; e++) { if (pct[e] > pct[hi]) hi = e; if (pct[e] < pct[lo]) lo = e; }
@@ -58,10 +64,7 @@
       css();
       var a = T[r.hi], b = T[r.lo], pc = function (e) { return HJ[e] + '(' + EL[e] + ') ' + r.pct[e].toFixed(1) + '%'; };
       var now = o.now ? new Date(o.now) : new Date(), m = new Date(now.getTime() + 9 * 3600000).getUTCMonth() + 1, sk = m >= 3 && m <= 5 ? '봄' : m >= 6 && m <= 8 ? '여름' : m >= 9 && m <= 11 ? '가을' : '겨울';
-      var top = '<div class="pbd-k">' +
-        '<div><small>체질의 결 · 가장 많은 오행</small><b>' + HJ[r.hi] + '형(' + a.form + ')에 가까움</b><span>' + esc(pc(r.hi)) + ' · ' + esc(a.mind) + '</span></div>' +
-        '<div><small>쉽게 넘치는 감정</small><b>' + esc(a.emo) + ' → ' + esc(a.organ) + '</b><span>' + esc(a.qi) + '</span></div>' +
-        '<div><small>먼저 흔들리는 자리 · 가장 적은 오행</small><b>' + esc(b.organ) + ' · ' + esc(b.emo) + '에 약함</b><span>' + esc(pc(r.lo)) + '</span></div></div>';
+      var top = top3(a, b, r, pc, esc);
       var feat = '<p class="pbd-lb">체질적·행동적 특징 <span class="pbd-o">靈樞 陰陽二十五人 · ' + a.form + '</span></p><ul class="pbd-ul">' +
         '<li><b>몸</b> ' + esc(a.body) + '</li><li><b>마음</b> ' + esc(a.mind) + '</li><li><b>행동</b> ' + esc(a.act) + '</li><li><b>계절</b> ' + esc(a.season) + '</li></ul>';
       var emo = '<p class="pbd-lb">감정이 몸으로 오는 길 <span class="pbd-o">素問 陰陽應象大論 · 舉痛論</span></p>' +
@@ -85,6 +88,20 @@
         '<p class="psy-small" style="margin-top:8px">경향을 설명하는 생활 참고이며 진단이 아니에요. 몸이나 마음이 계속 불편하면 병원·한의원·상담 기관 같은 전문 기관의 도움을 받으세요. 체질에 맞는 식재료는 <button type="button" class="btn ghost sm" data-tab="ohaeng">오행·강약 탭 › 체질과 식재료</button>에서 볼 수 있어요.</p></section>';
     } catch (e) { return ''; }
   }
-  G.MantraPsychBody = { VERSION: 'psych-body-20261214', html: html, read: read };
+  // 원국 탭 요약(2026-12-14 사용자 요청: '원국 ↔ 운 작용' 카드 아래에 간단히). 자세한 건 심리 솔루션 탭 '몸과 마음의 결'.
+  function summary(M, ch, o) {
+    try {
+      o = o || {}; var esc = o.esc || function (t) { return String(t == null ? '' : t); };
+      var r = read(ch); if (!r) return '';
+      css();
+      var a = T[r.hi], b = T[r.lo], pc = function (e) { return HJ[e] + '(' + EL[e] + ') ' + r.pct[e].toFixed(1) + '%'; };
+      var more = o.more ? '<button type="button" class="btn ghost sm" data-tab="' + esc(o.more) + '">심리 솔루션 › 몸과 마음의 결</button>' : '';
+      return '<section class="card" id="psyBodyBrief"><div class="card-h"><h2>몸과 마음의 결</h2><span class="note">한의 고전 요약 · 오행 분포 기준</span></div>' +
+        top3(a, b, r, pc, esc) +
+        '<p class="pbd-tx" style="margin-top:4px"><b>다스림</b> ' + esc(a.counter) + ' — ' + esc(a.how.split('. ')[0]) + '.' + (r.lo !== r.hi ? ' / ' + esc(b.counter) + ' — ' + esc(b.how.split('. ')[0]) + '.' : '') + '</p>' +
+        '<p class="small muted" style="margin:6px 0 0">靈樞 陰陽二十五人 · 素問 陰陽應象大論·舉痛論. 진단이 아닌 경향 참고예요. ' + more + '</p></section>';
+    } catch (e) { return ''; }
+  }
+  G.MantraPsychBody = { VERSION: 'psych-body-20261214', html: html, read: read, summary: summary };
   if (typeof module !== 'undefined' && module.exports) module.exports = G.MantraPsychBody;
 })(typeof window !== 'undefined' ? window : globalThis);
