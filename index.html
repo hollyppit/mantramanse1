@@ -7102,7 +7102,8 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     dir: ['동쪽', '남쪽', '중앙·남서·북동', '서쪽', '북쪽'],
     place: ['숲·공원·수목원', '햇빛 좋은 광장·활기찬 번화가', '산·들판·너른 평지', '바위산·전망대·정갈한 건물', '물가·바다·강·호수'],
     color: ['초록·청록', '빨강·주황·보라', '노랑·베이지·갈색', '흰색·은색·금색', '검정·남색·짙은 파랑'],
-    taste: ['신맛', '쓴맛', '단맛', '매운맛', '짠맛'],
+    food: ['푸른 나물·브로콜리·매실·보리밥 <span class="muted">(신맛)</span>', '토마토·팥·수수·딸기 <span class="muted">(쓴맛)</span>', '단호박·고구마·옥수수·현미 <span class="muted">(단맛)</span>', '무·배·도라지·연근·두부 <span class="muted">(매운맛)</span>', '미역·김·검은콩·흑미 <span class="muted">(짠맛)</span>'],
+    foodLess: ['식초 듬뿍·신 과일 몰아 먹기', '진한 커피 여러 잔·탄 음식', '단 간식·단 음료', '맵고 자극적인 음식', '짠 국물·젓갈·라면'],
     time: ['봄 · 아침', '여름 · 한낮', '환절기 · 오후', '가을 · 저녁', '겨울 · 밤'],
     num: ['3·8', '2·7', '5·10', '4·9', '1·6'],
     thing: ['나무·화분·책·면 소재', '밝은 조명·햇빛 드는 자리', '도자기·흙·가죽, 안정된 자리', '금속·유리·돌, 정돈된 책상', '물·어항·유리, 조용한 자리'],
@@ -7110,19 +7111,19 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
   };
   // 사람: 일간 기준 그 오행의 십성 무리
   const YG_PEOPLE = [['비겁', '동료·친구·형제'], ['식상', '후배·제자, 내가 챙기는 사람'], ['재성', '거래처·고객, 실속 있는 사람'], ['관성', '상사·조직, 기준을 주는 사람'], ['인성', '스승·멘토·윗사람']];
-  const YG_ROWS = [['장소', 'place'], ['방향', 'dir'], ['색', 'color'], ['맛', 'taste'], ['계절·때', 'time'], ['숫자', 'num'], ['물건·공간', 'thing'], ['행동', 'act'], ['사람', 'people']];
+  const YG_ROWS = [['장소', 'place'], ['방향', 'dir'], ['색', 'color'], ['음식', 'food'], ['계절·때', 'time'], ['숫자', 'num'], ['물건·공간', 'thing'], ['행동', 'act'], ['사람', 'people']];
   function renderYongLife(ch, roles) {
     const find = r => { const k = Object.keys(roles).find(x => roles[x] === r); return k == null ? null : +k; };
     const up = ['용신', '희신'].map(find).filter(e => e != null), down = ['기신', '구신'].map(find).filter(e => e != null);
     if (!up.length) return '';
     const dEl = M.stemEl(ch.pillars.day.s);
-    const val = (key, e) => key === 'people' ? (YG_PEOPLE[(e - dEl + 5) % 5][1] + ` <span class="muted">(${YG_PEOPLE[(e - dEl + 5) % 5][0]})</span>`) : YG_LIFE[key][e];
-    const cell = (key, els) => els.map((e, i) => `<span class="yl-v${i ? ' sub' : ''}"><i class="yl-dot ${ECLS[e]}"></i>${val(key, e)}</span>`).join('');
+    const val = (key, e, side) => key === 'food' && side === 'down' ? YG_LIFE.foodLess[e] : key === 'people' ? (YG_PEOPLE[(e - dEl + 5) % 5][1] + ` <span class="muted">(${YG_PEOPLE[(e - dEl + 5) % 5][0]})</span>`) : YG_LIFE[key][e];
+    const cell = (key, els, side) => els.map((e, i) => `<span class="yl-v${i ? ' sub' : ''}"><i class="yl-dot ${ECLS[e]}"></i>${val(key, e, side)}</span>`).join('');
     const tag = e => `<b class="eltxt ${ECLS[e]}">${M.EL[e]}(${M.EL_K[e]})</b>`;
     return `<div class="yl">
       <div class="yl-h"><b>한눈에 보기 · 생활에서 이렇게 써요</b></div>
       <div class="yl-head"><span></span><span class="yl-up">가까이 ${up.map(tag).join(' ')}</span><span class="yl-down">줄이기 ${down.map(tag).join(' ')}</span></div>
-      ${YG_ROWS.map(([lab, key]) => `<div class="yl-r"><span class="yl-k">${lab}</span><span class="yl-c up">${cell(key, up)}</span><span class="yl-c down">${down.length ? cell(key, down) : '<span class="muted">—</span>'}</span></div>`).join('')}
+      ${YG_ROWS.map(([lab, key]) => `<div class="yl-r"><span class="yl-k">${lab}</span><span class="yl-c up">${cell(key, up)}</span><span class="yl-c down">${down.length ? cell(key, down, 'down') : '<span class="muted">—</span>'}</span></div>`).join('')}
       <p class="note">앞에 쓴 것이 용신·기신, 뒤에 흐리게 쓴 것이 희신·구신이에요. 방향·색·숫자는 전통 오행 상징이라 참고로 쓰고, 행동과 사람 쪽이 실제로 차이를 크게 만들어요.</p>
     </div>`;
   }
