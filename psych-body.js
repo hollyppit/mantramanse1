@@ -98,7 +98,7 @@
       var more = o.more ? '<button type="button" class="btn ghost sm" data-tab="' + esc(o.more) + '">심리 솔루션 › 몸과 마음의 결</button>' : '';
       return '<section class="card" id="psyBodyBrief"><div class="card-h"><h2>몸과 마음의 결</h2><span class="note">한의 고전 요약 · 오행 분포 기준</span></div>' +
         top3(a, b, r, pc, esc) +
-        '<p class="pbd-tx" style="margin-top:4px"><b>다스림</b> ' + esc(a.counter) + ' — ' + esc(a.how.split('. ')[0]) + '.' + (r.lo !== r.hi ? ' / ' + esc(b.counter) + ' — ' + esc(b.how.split('. ')[0]) + '.' : '') + '</p>' +
+        '<p class="pbd-lb" style="margin-top:8px">다스림</p><ul class="pbd-ul"><li><b>' + esc(a.counter) + '</b> ' + esc(a.how.split('. ')[0]) + '.</li>' + (r.lo !== r.hi ? '<li><b>' + esc(b.counter) + '</b> ' + esc(b.how.split('. ')[0]) + '.</li>' : '') + '</ul>' +
         '<p class="small muted" style="margin:6px 0 0">靈樞 陰陽二十五人 · 素問 陰陽應象大論·舉痛論. 진단이 아닌 경향 참고예요. ' + more + '</p></section>';
     } catch (e) { return ''; }
   }
