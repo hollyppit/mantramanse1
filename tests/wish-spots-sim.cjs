@@ -5,7 +5,7 @@ const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'engine.js'), 'utf8'), a0 = html.indexOf('var MANSE_DATA'), b0 = html.indexOf('})(typeof window', a0);
 vm.runInThisContext(html.slice(a0, html.indexOf('\n', b0)));
 const M = globalThis.Manse; let netCalls = 0; globalThis.fetch = () => { netCalls++; throw new Error('network call'); };
-for (const f of ['region-gu-data.js', 'region-data.js', 'region-reading-data.js', 'region-reading.js', 'region-terrain-data.js']) vm.runInThisContext(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f });
+for (const f of ['region-gu-data.js', 'region-data.js', 'region-reading-data.js', 'region-reading.js', 'region-terrain-data.js', 'region-climate-data.js']) vm.runInThisContext(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f });
 const src = fs.readFileSync(path.join(root, 'wish-spots.js'), 'utf8'); vm.runInThisContext(src, { filename: 'wish-spots.js' });
 const WS = globalThis.MantraWishSpots, RG = globalThis.MantraRegion, RR = globalThis.MantraRegionReading;
 const fails = [], ok = (c, m) => { if (!c) fails.push(m); };
@@ -36,7 +36,7 @@ const tops = {}, allTops = {}; let diffWish = 0;
 charts.forEach((c, ci) => {
   const r = WS.rank(M, c, spots, base, 'wealth');
   ok(r.items.length === 40, '장소 수'); ok(r.items.every((x, i) => x.rank === i + 1 && (i === 0 || r.items[i - 1].score >= x.score)), '점수 내림차순·순위 번호');
-  r.items.forEach(x => { ok(Number.isInteger(x.score) && x.score >= 0 && x.score <= 100, '점수 범위 ' + x.score); Object.values(x.parts).forEach(p => ok(p == null || (p >= 0 && p <= 100), '세부 점수 범위')); ok(wavg(x) === x.score, '총점이 가중 평균과 다름'); ok(x.reasons.length === 6 && x.reasons.every(t => typeof t === 'string' && !/undefined|NaN/.test(t)), '근거 문장'); });
+  r.items.forEach(x => { ok(Number.isInteger(x.score) && x.score >= 0 && x.score <= 100, '점수 범위 ' + x.score); Object.values(x.parts).forEach(p => ok(p == null || (p >= 0 && p <= 100), '세부 점수 범위')); ok(wavg(x) === x.score, '총점이 가중 평균과 다름'); ok(x.reasons.length === 7 && x.reasons.every(t => typeof t === 'string' && !/undefined|NaN/.test(t)), '근거 문장'); });
   tops[r.items[0].id] = (tops[r.items[0].id] || 0) + 1;
   // 독립 재계산: 소원 오행·역할 계수·거리·태그
   const dEl = M.stemEl(c.pillars.day.s), eg = (dEl + 2) % 5; ok(r.wish.element === EL[eg], '재물 소원 오행은 재성');
@@ -64,12 +64,27 @@ ok(Object.keys(tops).length >= 4, '사주가 달라도 1위가 거의 같음(' +
 // 거주지 후보 순위: 점수 = round((80*방위 + 20*거리)/100), 내림차순, 후보를 만들지 않음, 원국 불변
 { const c = charts[3], b2 = RG.get('jeonju'), sg = RG.suggestBasis(b2, c.yongAll.eokbu.roles, null, 'eokbu'); const cands = sg ? sg.groups.reduce((x, g) => x.concat(g.list), []) : [];
   const r = WS.rankCandidates(M, c, cands.concat(cands.slice(0, 3)), { mode: 'eokbu' });
-  ok(r.items.length === new Set(cands.map(x => x.id)).size, '후보 중복 제거·개수'); ok(r.weights.dir + r.weights.land + r.weights.dist === 100, '거주지 가중치 합');
-  r.items.forEach(x => { const K = ['dir', 'land', 'dist'].filter(k => x.parts[k] != null), v = Math.round(K.reduce((s, k) => s + r.weights[k] * x.parts[k], 0) / K.reduce((s, k) => s + r.weights[k], 0)); ok(v === x.score, '거주지 가중 평균'); ok(!x.land || !/undefined|NaN/.test(x.land.text), '땅 기운 문장'); });
+  ok(r.items.length === new Set(cands.map(x => x.id)).size, '후보 중복 제거·개수'); ok(r.weights.dir + r.weights.land + r.weights.form + r.weights.climate + r.weights.dist === 100, '거주지 가중치 합');
+  r.items.forEach(x => { const K = ['dir', 'land', 'form', 'climate', 'dist'].filter(k => x.parts[k] != null), v = Math.round(K.reduce((s, k) => s + r.weights[k] * x.parts[k], 0) / K.reduce((s, k) => s + r.weights[k], 0)); ok(v === x.score, '거주지 가중 평균'); ok(!x.land || !/undefined|NaN/.test(x.land.text), '땅 기운 문장'); ok(x.form && !/undefined|NaN/.test(x.form.text) && x.parts.form >= 50, '고을 형세 문장'); ok(!x.climate || !/undefined|NaN/.test(x.climate.text), '기후 문장'); });
   { const T = globalThis.MantraRegionTerrain, G2 = globalThis.MantraRegionGu; ok(Object.keys(T.GU).every(k => G2.GU.some(g => g[0] === k)), '땅 기운 표 코드가 모두 실제 시·군·구'); ok(Object.keys(T.GU).length > 150, '땅 기운 표 범위 ' + Object.keys(T.GU).length);
     const land = id => WS.rankCandidates(M, c, [{ id, name: 'x', direction: '동', element: '목', distKm: 10 }], {}).items[0]; ok(land('gu:21090').land && land('gu:21090').land.els.includes('수') && land('gu:11010').land.none && land('gu:11010').parts.land === 60, '바다 땅 기운·도심 없음'); }
   r.items.forEach((x, i) => { ok(x.rank === i + 1 && (i === 0 || r.items[i - 1].score >= x.score), '거주지 순위 정렬'); ok(cands.some(y => y.id === x.id), '새 후보가 생김'); });
-  ok(WS.rankCandidates(M, c, [], {}).items.length === 0, '빈 후보'); }
+  ok(WS.rankCandidates(M, c, [], {}).items.length === 0, '빈 후보');
+  // 고을 형세: 근처(15km) 명당·기도처 1곳당 +8, 최대 3곳. 형세 표 코드는 모두 실제 시·군·구이고 근거 문구가 있어야 한다.
+  { const g = RG.get('gu:11010'), sp = [{ name: 'A', lat: g.lat + 0.01, lon: g.lon }, { name: 'B', lat: g.lat + 0.02, lon: g.lon }, { name: 'C', lat: g.lat + 0.03, lon: g.lon }, { name: 'D', lat: g.lat + 0.04, lon: g.lon }, { name: '먼곳', lat: g.lat + 1, lon: g.lon }];
+    const f0 = WS.formOfRegion('gu:11010', []), f1 = WS.formOfRegion('gu:11010', sp), base0 = f0.score;
+    ok(f1.near.length === 4 && f1.score === Math.min(100, base0 + 24) && !f1.near.some(x => x.name === '먼곳'), '근처 명당 가점 ' + f1.score + '/' + base0);
+    const T = globalThis.MantraRegionTerrain, G2 = globalThis.MantraRegionGu; ok(Object.keys(T.FEAT).every(k => G2.GU.some(g2 => g2[0] === k)), '형세 표 코드가 모두 실제 시·군·구');
+    ok(Object.values(T.FEAT).every(v => (v.maek || v.hapsu || v.recorded || v.jinsan) && (!v.lore || v.lore.length <= 60)), '형세 표 항목'); }
+  // 기후: 추운 사주는 따뜻한 지역, 더운 사주는 서늘한 지역을 높게, 치우침 없으면 점수 없음
+  { const C = globalThis.MantraRegionClimate; if (C.ST.length) {
+      const warm = C.ST.slice().sort((a, b) => b[3] - a[3])[0], cool = C.ST.slice().sort((a, b) => a[3] - b[3])[0];
+      const idNear = s => { const G2 = globalThis.MantraRegionGu; let best = null, bd = 1e9; G2.GU.forEach(g2 => { const d = Math.hypot(g2[2] - s[1], g2[3] - s[2]); if (d < bd) { bd = d; best = g2[0]; } }); return 'gu:' + best; };
+      const mk = (t, h) => ({ climate: { temp: t, hum: h }, unified: null, yongAll: c.yongAll });
+      const cw = WS.climateOf(mk(-1.5, 0), idNear(warm)), cc = WS.climateOf(mk(-1.5, 0), idNear(cool)), hw = WS.climateOf(mk(1.5, 0), idNear(warm)), nn = WS.climateOf(mk(0, 0), idNear(warm));
+      ok(cw && cc && cw.score > cc.score && hw.score < cw.score && nn && nn.score === null, '기후 조후 방향 ' + [cw && cw.score, cc && cc.score, hw && hw.score].join('/'));
+      ok(C.ST.every(s => typeof s[0] === 'string' && Number.isFinite(s[1]) && Number.isFinite(s[2]) && Number.isFinite(s[3]) && s[3] > 5 && s[3] < 20 && (s[4] == null || (s[4] > 40 && s[4] < 95))), '관측소 값 범위'); } }
+}
 // 불변식
 charts.slice(0, 20).forEach((c, i) => ok(JSON.stringify([c.pillars, c.weights, c.yongAll, c.strength]) === snaps[i], '명당 분석이 원국을 바꿈'));
 ok(JSON.stringify(WS.rank(M, charts[0], spots, base, 'wealth')) === JSON.stringify(WS.rank(M, charts[0], spots, base, 'wealth')), '같은 입력 다른 결과'); ok(netCalls === 0, 'AI·네트워크 호출 ' + netCalls);

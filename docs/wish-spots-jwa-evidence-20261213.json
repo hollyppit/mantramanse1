@@ -1,0 +1,1291 @@
+{
+ "made": "2026-12-13",
+ "rule": "출처 페이지를 열어 원문 인용을 확인한 값만. 추정 향·엇갈리는 기록·좌향이 다른 두 능을 묶은 장소는 뺌. 현공 운반은 좌향과 지은 해가 모두 있을 때만 계산.",
+ "drop": {
+  "jwa": [
+   "seed-76",
+   "seed-78",
+   "seed-56"
+  ],
+  "facing": [
+   "seed-76",
+   "seed-56",
+   "seed-78",
+   "seed-63",
+   "seed-83",
+   "pray-taebaek-cheonjedan",
+   "pray-jeondeungsa",
+   "seed-82",
+   "seed-09",
+   "seed-48",
+   "seed-49",
+   "seed-05",
+   "seed-52"
+  ],
+  "built": [
+   "seed-87"
+  ]
+ },
+ "spots": {
+  "seed-03": {
+   "name": "낙산사",
+   "facing": "남동",
+   "built": 2007,
+   "building": "원통보전(사찰 주축)",
+   "note": "24산 좌향 자료 없음. 방향은 사찰 전체 주축(북서→남동) 기준이며 원통보전 단독 기록은 아님. 2005년 산불 후 2007년 재건",
+   "evidence": {
+    "facing": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0070978",
+      "quote": "낙산사 사찰의 주축은 낙산의 지세에 따라 북서쪽에서 남동을 향하고 있다"
+     }
+    ],
+    "built": [
+     {
+      "url": "https://dh.aks.ac.kr/~heritage/wiki/index.php/낙산사_원통보전",
+      "quote": "05년 화재로 전소되었고, 지금의 건물은 2007년 11월에 다시 지었다"
+     }
+    ]
+   }
+  },
+  "seed-04": {
+   "name": "해인사",
+   "built": 1818,
+   "building": "대적광전",
+   "note": "대적광전 좌향·방향을 밝힌 자료 못 찾음. 1817년 소실 후 1818년 중건(상량문 기준, 안내판은 1817)",
+   "evidence": {
+    "built": [
+     {
+      "url": "https://dh.aks.ac.kr/~heritage/wiki/index.php/합천_해인사_대적광전",
+      "quote": "그러나 1817년 화재로 소실되었고, 지금의 건물은 1818년에 지었으며"
+     }
+    ]
+   }
+  },
+  "seed-05": {
+   "name": "불국사",
+   "built": 1765,
+   "building": "대웅전",
+   "note": "24산 좌향 없음. 남향은 위키백과(불국사 배치 설명) 근거라 약한 출처. 창건 연도는 751년(김대성 중창설)로 기입, 528년 설도 있음",
+   "evidence": {
+    "built": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0024940",
+      "quote": "이 건물은 1765년(영조 41)에 중창(重創)된 것인데"
+     },
+     {
+      "url": "https://dh.aks.ac.kr/~heritage/wiki/index.php/경주_불국사_대웅전",
+      "quote": "현재의 대웅전은 1765년(영조 41) 남아 있던 기단 위에 다시 지은 것이다."
+     }
+    ]
+   }
+  },
+  "seed-06": {
+   "name": "석굴암",
+   "facing": "남동",
+   "built": 774,
+   "building": "석굴(본존불)",
+   "note": "24산 좌향 없음. 774년 완성(751년 착공). 일제강점기(1913~15)·1960년대 보수가 있었으나 전면 재건 연도로 보지 않음",
+   "evidence": {
+    "facing": [
+     {
+      "url": "https://dh.aks.ac.kr/~heritage/wiki/index.php/경주_석굴암_석굴",
+      "quote": "석굴은 해발 750m 높이에서 남동쪽을 향해 있으며, 멀리 동해를 바라보고 있다."
+     }
+    ],
+    "built": [
+     {
+      "url": "https://dh.aks.ac.kr/~heritage/wiki/index.php/경주_석굴암_석굴",
+      "quote": "혜공왕 10년(774) 완성한 석굴사원이다."
+     }
+    ]
+   }
+  },
+  "seed-07": {
+   "name": "향일암",
+   "built": 2011,
+   "building": "원통보전(대웅전)",
+   "note": "방향 자료 없음(남해를 바라본다는 일반 서술뿐). 2009년 화재 후 복원, 2011년 12월 완료 예정 기사 기준. 낙성식은 2012년 5월이라는 검색 요약이 있으나 원문 미확인 → 2011 또는 2012",
+   "evidence": {
+    "built": [
+     {
+      "url": "https://m.go.seoul.co.kr/news/2011/11/16/20111116015003",
+      "quote": "향일암은 2009년 12월 20일 0시 24분쯤 발생한 불로 대웅전과 종각,"
+     },
+     {
+      "url": "https://m.go.seoul.co.kr/news/2011/11/16/20111116015003",
+      "quote": "여수시는 이달 중으로 주변 정리를 끝내고 새달에는 복원공사가 완료돼"
+     }
+    ]
+   }
+  },
+  "seed-08": {
+   "name": "법주사",
+   "built": 1624,
+   "building": "대웅보전",
+   "note": "대웅보전 방향 자료 못 찾음",
+   "evidence": {
+    "built": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0022722",
+      "quote": "임진왜란 으로 모두 불탄 것을 1624년(인조 2)에 벽암(碧巖)이 다시 지었으며"
+     }
+    ]
+   }
+  },
+  "seed-09": {
+   "name": "통도사",
+   "built": 1645,
+   "building": "대웅전(금강계단 편액면)",
+   "note": "불확실: 대웅전은 사방에 편액(남 금강계단·동 대웅전·서 대방광전·북 적멸보궁)이 있는 丁자형 건물이고 가람은 동서로 길게 배치됨. 백과사전이 남쪽을 정면격으로 서술해 남으로 기입했으나 확정 아님",
+   "evidence": {
+    "built": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0059274",
+      "quote": "임진왜란 때 소실되어 1645년(인조 23)에 중건하였다."
+     }
+    ]
+   }
+  },
+  "seed-10": {
+   "name": "금산사",
+   "built": 1635,
+   "building": "미륵전",
+   "note": "미륵전 방향 자료 못 찾음",
+   "evidence": {
+    "built": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0007804",
+      "quote": "란 때 소실된 것을 1635년 수문(守文)이 재건한 뒤, 네 차례에 걸친 중수를 거쳐 오늘에 이르고 있"
+     },
+     {
+      "url": "https://dh.aks.ac.kr/~heritage/wiki/index.php/김제_금산사_미륵전",
+      "quote": "현재의 미륵전은 1635년에 재건하였으며"
+     }
+    ]
+   }
+  },
+  "seed-11": {
+   "name": "부석사",
+   "facing": "남",
+   "built": 1376,
+   "building": "무량수전",
+   "note": "24산 좌향 없음. 건물은 남향이나 내부 본존불은 동쪽을 향함(불단 서쪽 배치)",
+   "evidence": {
+    "facing": [
+     {
+      "url": "https://yeongju.grandculture.net/yeongju/toc/GC07400471",
+      "quote": "화강석의 높은 기단 위에 남쪽을 향해 서 있는데, 정면 중앙의 3곳에 돌계단을 두었다."
+     }
+    ],
+    "built": [
+     {
+      "url": "https://dh.aks.ac.kr/~heritage/wiki/index.php/영주_부석사_무량수전",
+      "quote": "1358년 왜적의 침입으로 불에 탄 것을 1376년 다시 지었다."
+     }
+    ]
+   }
+  },
+  "seed-12": {
+   "name": "명동성당",
+   "built": 1898,
+   "building": "대성당",
+   "note": "정면 방향을 밝힌 자료 못 찾음",
+   "evidence": {
+    "built": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0018240",
+      "quote": "연와조 건물이며 1892년(고종 29)에 착공하여 1898년에 준공하였다."
+     }
+    ]
+   }
+  },
+  "seed-13": {
+   "name": "약현성당",
+   "facing": "동",
+   "built": 2000,
+   "building": "성당",
+   "note": "정면 출입구가 동쪽이라 동향으로 봄. 1892년 준공, 1998년 방화로 내부 전소·지붕 붕괴 후 2000년 복원 → 현공용 연도는 2000(벽체는 1892 원형)",
+   "evidence": {
+    "facing": [
+     {
+      "url": "https://www.seoul.co.kr/news/plan/2006/05/29/20060529018001",
+      "quote": "시내쪽인 동측에 정면 출입구, 남북향의 측면 출입구 각 1개씩을 갖춘 성당은"
+     }
+    ],
+    "built": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0028064",
+      "quote": "우리나라 최초의 근대식 벽돌집 건물로 1892년 9월에 준공되었다."
+     },
+     {
+      "url": "https://www.seoul.co.kr/news/plan/2006/05/29/20060529018001",
+      "quote": "1998년 2월 한 행려자가 저지른 방화로 성당 안이 거의 전"
+     },
+     {
+      "url": "https://www.seoul.co.kr/news/plan/2006/05/29/20060529018001",
+      "quote": "1년 6개월여에 걸친 공사를 거쳐 2000년 9월 옛 모습을 찾았다."
+     }
+    ]
+   }
+  },
+  "seed-17": {
+   "name": "도산서원",
+   "jwa": "계좌정향",
+   "facing": "남",
+   "built": 1574,
+   "building": "서원(나경 측정, 도산서당 기준 배치)",
+   "note": "좌향은 박정해(2010) 논문의 현장 나경(지반정침) 측정값. 도산서당은 1560~61년 건립",
+   "evidence": {
+    "jwa": [
+     {
+      "url": "https://koreascience.kr/article/JAKO201020733098174.pdf",
+      "quote": "도산서원 癸 癸坐丁向 艮 申"
+     },
+     {
+      "url": "https://koreascience.kr/article/JAKO201020733098174.pdf",
+      "quote": "도산서원의 坐向은 癸坐丁向이고 入首龍은 左 旋으로 癸龍이다."
+     }
+    ],
+    "facing": [
+     {
+      "url": "https://koreascience.kr/article/JAKO201020733098174.pdf",
+      "quote": "도산서원 癸 癸坐丁向 艮 申"
+     },
+     {
+      "url": "https://koreascience.kr/article/JAKO201020733098174.pdf",
+      "quote": "도산서원의 坐向은 癸坐丁向이고 入首龍은 左 旋으로 癸龍이다."
+     }
+    ],
+    "built": [
+     {
+      "url": "https://dh.aks.ac.kr/~heritage/wiki/index.php/안동_도산서원",
+      "quote": "滉, 1501~1570)을 기리고 후학을 양성하기 위해 1574년에 세운 서원이다."
+     }
+    ]
+   }
+  },
+  "seed-18": {
+   "name": "병산서원",
+   "jwa": "임좌병향",
+   "facing": "남",
+   "built": 1614,
+   "building": "서원(나경 측정)",
+   "note": "좌향은 박정해(2010) 나경 측정값. 1572년 풍악서당을 이 자리로 옮김(founded), 1614년 서원 성립",
+   "evidence": {
+    "jwa": [
+     {
+      "url": "https://koreascience.kr/article/JAKO201020733098174.pdf",
+      "quote": "병산서원 亥 壬坐丙向 甲 未"
+     }
+    ],
+    "facing": [
+     {
+      "url": "https://koreascience.kr/article/JAKO201020733098174.pdf",
+      "quote": "병산서원 亥 壬坐丙向 甲 未"
+     }
+    ],
+    "built": [
+     {
+      "url": "https://dh.aks.ac.kr/~heritage/wiki/index.php/안동_병산서원",
+      "quote": "龍, 1542~1607)을 기리고 후학을 양성하기 위해 1614년에 세운 서원이다."
+     }
+    ]
+   }
+  },
+  "seed-19": {
+   "name": "참성단",
+   "built": 1700,
+   "building": "제단",
+   "note": "방향 자료 없음. 축조연대 미상(단군 전승), 마지막 개수축 1700년 기준",
+   "evidence": {
+    "built": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0055281",
+      "quote": "그리고 1639년(인조 17)에 개수축(改修築)하였으며, 1700년(숙종 26)에 또 개수축하여"
+     }
+    ]
+   }
+  },
+  "seed-21": {
+   "name": "죽서루",
+   "built": 1403,
+   "building": "누각",
+   "note": "정면 방향 명시 자료 없음(오십천 절벽 위, 객사 서쪽). 고려 충렬왕 때 이승휴 창건",
+   "evidence": {
+    "built": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0026861",
+      "quote": "1403년(태종 3) 삼척부사 김효손(金孝孫)이 중창하여 오늘에 이르고 있다."
+     }
+    ]
+   }
+  },
+  "seed-22": {
+   "name": "경포대",
+   "built": 1745,
+   "building": "누각",
+   "note": "방향 명시 자료 없음(경포호 북쪽 언덕). 1873년 이직현 중건설도 있음",
+   "evidence": {
+    "built": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0002980",
+      "quote": "현재의 경포대 건물은 1745년(영조 21) 부사 조하망(曺夏望)이 세운 것으로서"
+     }
+    ]
+   }
+  },
+  "seed-24": {
+   "name": "외암민속마을",
+   "facing": "남",
+   "building": "마을 가옥 전반",
+   "note": "단일 건물 아닌 마을 가옥 전반의 향(남향 또는 남서향). 24산 좌향 없음",
+   "evidence": {
+    "facing": [
+     {
+      "url": "https://dh.aks.ac.kr/~heritage/wiki/index.php/아산_외암마을",
+      "quote": "뒤로 갈수록 점점 높아지는 지형이라 집들이 대개 남향 또는 남서향으로 배치되어 일조량이 넉넉하다."
+     }
+    ]
+   }
+  },
+  "seed-35": {
+   "name": "송광사",
+   "built": 1988,
+   "building": "대웅보전",
+   "note": "대웅보전 방향 자료 못 찾음(경내 상사당·하사당만 남향 언급). 신라 말 길상사로 창건",
+   "evidence": {
+    "built": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0030662",
+      "quote": "그 뒤 1988년의 중창 때, 평면 넓이 108평의 ‘아(亞)’자 형의"
+     }
+    ]
+   }
+  },
+  "seed-36": {
+   "name": "선암사",
+   "built": 1824,
+   "building": "대웅전",
+   "note": "대웅전 방향 자료 못 찾음(검색 요약에 원통전 동남향 언급, 원문 미확인)",
+   "evidence": {
+    "built": [
+     {
+      "url": "https://dh.aks.ac.kr/~heritage/wiki/index.php/순천_선암사_대웅전",
+      "quote": "지금의 대웅전 건물은 1824년에 다시 지은 것이다."
+     }
+    ]
+   }
+  },
+  "seed-45": {
+   "name": "현충사",
+   "built": 1967,
+   "building": "본전",
+   "note": "본전 방향 자료 못 찾음(디지털아산문화대전의 동남향→서향 변경 기록은 정려에 관한 것). 구 사당은 1932년 중건",
+   "evidence": {
+    "built": [
+     {
+      "url": "https://theme.archives.go.kr/next/koreaOfRecord/hyunchoongsa.do",
+      "quote": "1967년 본래의 사당(구본전) 위편에 본전을 준공하였다."
+     },
+     {
+      "url": "https://www.grandculture.net/asan/toc/GC07100558",
+      "quote": "현충사 는 충무공 의 영정을 모신 사당으로 1967년에 준공된 최초의 한옥형 철근콘크리트 건물이다."
+     }
+    ]
+   }
+  },
+  "seed-46": {
+   "name": "갓바위",
+   "facing": "동",
+   "building": "관봉 석조여래좌상",
+   "note": "24산 좌향 없음. 통일신라 석불로 조성 연도 미상",
+   "evidence": {
+    "facing": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0004853",
+      "quote": "관봉 석조여래좌상은 산꼭대기에 조성된 동향(東向)의 항마촉지인 불좌상이라는 점에서"
+     }
+    ]
+   }
+  },
+  "seed-47": {
+   "name": "보리암",
+   "built": 1969,
+   "building": "보광전",
+   "note": "방향 자료 없음(남해를 굽어본다는 일반 서술뿐). 1969년 중건은 암자 전체 기준",
+   "evidence": {
+    "built": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0023299",
+      "quote": "1969년에는 주지 양소황(梁素滉)이 중건하여"
+     }
+    ]
+   }
+  },
+  "seed-49": {
+   "name": "독립기념관",
+   "built": 1987,
+   "building": "겨레의 집(본관)",
+   "note": "불확실: 자료는 주산 흑성산이 해좌(북서) 쪽에 있다고만 함 → 해좌사향(남동향)으로 추정. 건물 좌향 직접 기록 아님",
+   "evidence": {
+    "built": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0015975",
+      "quote": "국민운동으로 추진되어 1987년 8월 15일에 개관하였으며"
+     }
+    ]
+   }
+  },
+  "seed-51": {
+   "name": "종묘",
+   "jwa": "임좌병향",
+   "facing": "남",
+   "built": 1608,
+   "building": "정전",
+   "note": "좌향은 1394년 터 결정 기록(태조실록 근거). 정전은 임진왜란 소실 후 1608년 중건, 이후 증축",
+   "evidence": {
+    "jwa": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0052928",
+      "quote": "감산(坎山)을 주산(主山)으로 하는 임좌병향(壬坐丙向)한 그 곳에 종묘 터를 결정하였다."
+     }
+    ],
+    "facing": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0052928",
+      "quote": "감산(坎山)을 주산(主山)으로 하는 임좌병향(壬坐丙向)한 그 곳에 종묘 터를 결정하였다."
+     }
+    ],
+    "built": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0052932",
+      "quote": "현재의 건물은 광해군 원년(1608)에 다시 지었고, 몇 차례의 보수를 통해 현재 19칸의 건물이 되"
+     }
+    ]
+   }
+  },
+  "seed-52": {
+   "name": "수원 화성",
+   "built": 1997,
+   "building": "화성행궁(봉수당)",
+   "note": "성곽 전체는 1796년 완공. 행궁 정당 봉수당은 1789년 건립, 일제 때 철거 후 복원(위키 1997, 백과사전 사진 설명은 2003년 복원) → 1997~2003 불확실",
+   "evidence": {
+    "built": [
+     {
+      "url": "https://dh.aks.ac.kr/~heritage/wiki/index.php/봉수당",
+      "quote": "1997년 복원"
+     }
+    ]
+   }
+  },
+  "seed-54": {
+   "name": "절두산 순교성지",
+   "built": 1967,
+   "building": "성당·순교기념관",
+   "note": "방향 자료 없음",
+   "evidence": {
+    "built": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0035881",
+      "quote": "순교복자기념관의 건축을 시작하여, 1967년 10월에 완공하였다."
+     }
+    ]
+   }
+  },
+  "seed-55": {
+   "name": "옥산서원",
+   "jwa": "묘좌유향",
+   "facing": "서",
+   "built": 1839,
+   "building": "서원(나경 측정)·구인당",
+   "note": "좌향은 박정해(2010) 나경 측정값. 강당 구인당은 1839년 화재 뒤 중건(중건 완료 연도 1839~1840 불명확)",
+   "evidence": {
+    "jwa": [
+     {
+      "url": "https://koreascience.kr/article/JAKO201020733098174.pdf",
+      "quote": "옥산서원 卯 卯坐酉向 壬 丁"
+     }
+    ],
+    "facing": [
+     {
+      "url": "https://koreascience.kr/article/JAKO201020733098174.pdf",
+      "quote": "옥산서원 卯 卯坐酉向 壬 丁"
+     }
+    ],
+    "built": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0038725",
+      "quote": "현재의 구인당은 1839년(헌종 5) 화재로 소실된 것을 중건한 것이다."
+     }
+    ]
+   }
+  },
+  "seed-56": {
+   "name": "소수서원",
+   "built": 1543,
+   "building": "서원(나경 측정)",
+   "note": "불확실: 논문 측정은 계좌정향(남향)이나 백과사전은 강학당이 \"남북으로 길게 동향\"한다고 서술 → 건물별로 다를 수 있음",
+   "evidence": {
+    "built": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0067201",
+      "quote": "소수서원을 세운 주세붕(周世鵬)이 1543년(중종 38) 군학사(郡學舍)를 옮겨온 것이다."
+     }
+    ]
+   }
+  },
+  "seed-57": {
+   "name": "화엄사",
+   "facing": "남",
+   "built": 1636,
+   "building": "대웅전",
+   "note": "24산 좌향 없음. 각황전(1702년 중건)은 서향",
+   "evidence": {
+    "facing": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0064786",
+      "quote": "대웅전은 보제루와 축을 이루며 남향하고, 각황전은 대웅전과 직각 방향으로 서향하고 있"
+     }
+    ],
+    "built": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0064786",
+      "quote": "1630년(인조 8) 벽암대사 가 중건을 시작하여 1636년(인조 14)에 대웅전과 요사 일부를"
+     }
+    ]
+   }
+  },
+  "seed-58": {
+   "name": "직지사",
+   "facing": "남",
+   "built": 1735,
+   "building": "대웅전",
+   "note": "24산 좌향 없음",
+   "evidence": {
+    "facing": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0054540",
+      "quote": "경사진 산등성이를 등지고 넓고 탁 트인 평지에 남향으로 자리하고 있다."
+     }
+    ],
+    "built": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0054540",
+      "quote": "현재의 건물은 1735년에 세운 것이다."
+     }
+    ]
+   }
+  },
+  "seed-59": {
+   "name": "수덕사",
+   "facing": "남",
+   "built": 1308,
+   "building": "대웅전",
+   "note": "24산 좌향 없음",
+   "evidence": {
+    "facing": [
+     {
+      "url": "https://yesan.grandculture.net/yesan/toc/GC06600459",
+      "quote": "경내에서 가장 높은 곳에 남향으로 세워져 있다."
+     }
+    ],
+    "built": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0031276",
+      "quote": "이에 의하면, 이 건물이 1308년(충렬왕 34)에 건립되었음을 알 수 있었으므로"
+     }
+    ]
+   }
+  },
+  "seed-60": {
+   "name": "봉정사",
+   "built": 1435,
+   "building": "대웅전",
+   "note": "방향 자료 못 찾음. 극락전(고려, 1363년 첫 수리 기록)이 더 오래됨",
+   "evidence": {
+    "built": [
+     {
+      "url": "https://dh.aks.ac.kr/~heritage/wiki/index.php/안동_봉정사_대웅전",
+      "quote": "대웅전 내부에서 발견된 묵서명에 따르면 1435년에 중창되었다고 한다."
+     }
+    ]
+   }
+  },
+  "seed-61": {
+   "name": "선운사",
+   "built": 1614,
+   "building": "대웅전",
+   "note": "방향 자료 못 찾음",
+   "evidence": {
+    "built": [
+     {
+      "url": "https://dh.aks.ac.kr/~heritage/wiki/index.php/고창_선운사_대웅전",
+      "quote": "현재의 대웅전 건물은 1614년에 지어졌고"
+     }
+    ]
+   }
+  },
+  "seed-62": {
+   "name": "백양사",
+   "built": 1917,
+   "building": "대웅전",
+   "note": "방향 자료 못 찾음. 창건은 백제/남북국시대(632년 설)",
+   "evidence": {
+    "built": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0022216",
+      "quote": "1917년 만암 종헌(1876~1956) 이 중창하였다."
+     }
+    ]
+   }
+  },
+  "seed-63": {
+   "name": "용주사",
+   "built": 1790,
+   "building": "대웅보전",
+   "note": "좌향 문구 없음. facing 남은 남북 중심축(대웅보전-천보루-삼문, 삼문이 남쪽)에서 추정",
+   "evidence": {
+    "built": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0076951",
+      "quote": "1790년(정조 14) 2월 19일에 대웅보전 공사가 시작되었다."
+     },
+     {
+      "url": "https://m.seoul.co.kr/news/2007/04/18/20070418026001",
+      "quote": "1790년 2월 공사를 시작해 불과 7개월 만에 사찰 짓기를 모두 마무리했다."
+     }
+    ]
+   }
+  },
+  "seed-64": {
+   "name": "봉은사",
+   "built": 1982,
+   "building": "대웅전",
+   "note": "좌향·향 서술 못 찾음. 대웅전 1939 소실→1941 재건→1982 중창(현 건물 기준 1982로 둠). 창건은 15세기 중반 견성암(연도 미상)",
+   "evidence": {
+    "built": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0023980",
+      "quote": "1941년 주지 도평(道平)이 대웅전과 동서의 두 승당(僧堂)을"
+     },
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0023980",
+      "quote": "1982년에 진여문과 대웅전을 중창하였다."
+     }
+    ]
+   }
+  },
+  "seed-65": {
+   "name": "조계사",
+   "facing": "남",
+   "built": 1938,
+   "building": "대웅전",
+   "note": "정읍 보천교 십일전을 1937 해체·이건. 2004년부터 해체 보수공사 있었음(서울신문)",
+   "evidence": {
+    "facing": [
+     {
+      "url": "https://www.seoul.co.kr/news/plan/2006/05/01/20060501018001",
+      "quote": "다포계 단층 팔작지붕을 얹은 155.7평 규모의 남향 불전."
+     }
+    ],
+    "built": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0076933",
+      "quote": "공사는 1938년 10월 중순 경에 마무리되었고, 25일에 낙성봉불식을 열었다."
+     }
+    ]
+   }
+  },
+  "seed-66": {
+   "name": "신륵사",
+   "built": 1800,
+   "building": "극락보전",
+   "note": "좌향 서술 못 찾음(풍수 기사에 '남향 원칙' 일반론만 있음)",
+   "evidence": {
+    "built": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0032891",
+      "quote": "현존 건물은 임진왜란 때 불타버린 것을 1800년(정조 24)에 다시 중창한 것이다."
+     }
+    ]
+   }
+  },
+  "seed-74": {
+   "name": "경복궁",
+   "jwa": "임좌병향",
+   "facing": "남",
+   "built": 1867,
+   "building": "근정전(궁 전체 축)",
+   "note": "좌향은 궁 전체(신문 칼럼) 기준. 근정전 1999~2003 지붕 해체수리",
+   "evidence": {
+    "jwa": [
+     {
+      "url": "https://www.khan.co.kr/article/200010011859591",
+      "quote": "하지만 경복궁은 방위적으로 볼 때 임좌병향(壬坐丙向)이다."
+     },
+     {
+      "url": "https://www.khan.co.kr/article/200010011859591",
+      "quote": "전통적인 24개 방위로 볼 때 정남에서 동쪽으로 약 15도 틀어져 들어선 것이다."
+     }
+    ],
+    "facing": [
+     {
+      "url": "https://www.khan.co.kr/article/200010011859591",
+      "quote": "하지만 경복궁은 방위적으로 볼 때 임좌병향(壬坐丙向)이다."
+     },
+     {
+      "url": "https://www.khan.co.kr/article/200010011859591",
+      "quote": "전통적인 24개 방위로 볼 때 정남에서 동쪽으로 약 15도 틀어져 들어선 것이다."
+     }
+    ],
+    "built": [
+     {
+      "url": "https://dh.aks.ac.kr/sillokwiki/index.php/근정전(勤政殿)",
+      "quote": "현존하는 근정전은 1867년(고종 4) 11월에 중건한 것이며"
+     },
+     {
+      "url": "https://dh.aks.ac.kr/Encyves/wiki/index.php/경복궁_근정전",
+      "quote": "경복궁 창건 당시인 1395년(태조 4)에 지은 건물이 임진왜란 때 불타버린 뒤 270여 년 만에 다시 지었다."
+     }
+    ]
+   }
+  },
+  "seed-75": {
+   "name": "창덕궁",
+   "facing": "남",
+   "built": 1804,
+   "building": "인정전",
+   "note": "24산 좌향 문구는 못 찾음, '남향'만 확인",
+   "evidence": {
+    "facing": [
+     {
+      "url": "https://dh.aks.ac.kr/sillokwiki/index.php/인정전(仁政殿)",
+      "quote": "2단의 월대 위에 남향해서 건물을 세웠다."
+     }
+    ],
+    "built": [
+     {
+      "url": "https://dh.aks.ac.kr/sillokwiki/index.php/인정전(仁政殿)",
+      "quote": "현재의 건물은 1804년에 다시 지은 것이며 내부는 1907년에 추가한 장식이 그대로 남아 있다."
+     },
+     {
+      "url": "https://dh.aks.ac.kr/sillokwiki/index.php/인정전(仁政殿)",
+      "quote": "창덕궁이 창건되던 1405년(태종 5)에는 정면 3칸 규모로 지어졌으나"
+     }
+    ]
+   }
+  },
+  "seed-76": {
+   "name": "영릉(세종대왕릉)",
+   "built": 1469,
+   "building": "영릉(英陵, 세종·소헌왕후 합장릉)",
+   "note": "좌향 출처가 지역 신문(세종대왕신문, 택리지 인용 사진 설명)뿐 — 1차 사료·실록사전에서는 미확인, 확인 필요. 1469 여주 천장",
+   "evidence": {
+    "built": [
+     {
+      "url": "https://dh.aks.ac.kr/sillokwiki/index.php/영릉(英陵)",
+      "quote": "1469년에 여주군으로 자리를 옮긴 영릉은"
+     }
+    ]
+   }
+  },
+  "seed-77": {
+   "name": "건원릉",
+   "jwa": "계좌정향",
+   "facing": "남",
+   "built": 1408,
+   "building": "건원릉(태조릉)",
+   "note": "1408년(태종 8) 안장. 페이지는 연도를 봉안 기록으로 제시",
+   "evidence": {
+    "jwa": [
+     {
+      "url": "https://dh.aks.ac.kr/sillokwiki/index.php/건원릉(健元陵)",
+      "quote": "계좌정향(癸坐丁向)"
+     }
+    ],
+    "facing": [
+     {
+      "url": "https://dh.aks.ac.kr/sillokwiki/index.php/건원릉(健元陵)",
+      "quote": "계좌정향(癸坐丁向)"
+     }
+    ],
+    "built": [
+     {
+      "url": "https://dh.aks.ac.kr/sillokwiki/index.php/건원릉(健元陵)",
+      "quote": "9월 9일 자시에 현궁(玄宮)에 시신을 봉안하였다"
+     }
+    ]
+   }
+  },
+  "seed-78": {
+   "name": "융릉과 건릉",
+   "built": 1789,
+   "building": "융릉(장조·헌경왕후)",
+   "note": "두 능 묶음. 대표값은 융릉(갑좌경향→서향, 1789 이장; 1762 양주 배봉산 최초 조성). 건릉은 해좌사향(→남동), 1821 현 위치 천장. 융릉 갑좌경향은 흔히 알려진 남향 인식과 달라 확인 권장",
+   "evidence": {
+    "built": [
+     {
+      "url": "https://dh.aks.ac.kr/sillokwiki/index.php/융릉(隆陵)",
+      "quote": "1789년(정조 13)에는 수원으로 이장하고 현륭원(顯隆園)으로 이름을 바꾸었다."
+     },
+     {
+      "url": "https://dh.aks.ac.kr/sillokwiki/index.php/건릉(健陵)",
+      "quote": "1821년(순조 21)에 효의왕후가 죽자, 오늘날의 경기도 화성시 안녕동인 수원 구읍의 향교 터로 건릉을 옮기면서 합장하였다."
+     }
+    ]
+   }
+  },
+  "seed-79": {
+   "name": "경주 양동마을",
+   "facing": "남서",
+   "building": "서백당(송첨종택, 경주손씨 대종가)",
+   "note": "마을 대표 건물로 서백당 선택. 건립은 손소 입향(1457) 때라는 전승과 1484년설이 있어 built 비움, founded=1457(전승)",
+   "evidence": {
+    "facing": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0069054",
+      "quote": "제법 높은 언덕의 비탈면에 서남향으로 자리하였는데"
+     }
+    ]
+   }
+  },
+  "seed-80": {
+   "name": "낙안읍성",
+   "facing": "남",
+   "built": 1859,
+   "building": "낙안객사",
+   "note": "창건 1450년설·1547년설로 불분명해 founded 비움. 마지막 중건 1859",
+   "evidence": {
+    "facing": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0011615",
+      "quote": "객사는 좌향이 남향인 단층 一자형 평면으로서 앞뒤 마당을 둔 본관은 삼문과 일직선축을 이루며 배치된다."
+     }
+    ],
+    "built": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0011615",
+      "quote": "1631년(인조 9)에 군수 정원필(鄭元弼), 1859년(철종 10)에는 이명칠(李明七)에 의해 중건이 이루어졌음을 알 수 있다."
+     }
+    ]
+   }
+  },
+  "seed-82": {
+   "name": "남한산성",
+   "built": 2002,
+   "building": "행궁 상궐(내행전)",
+   "note": "향 엇갈림: 상궐 '동남향'(1999 기사) vs 행궁 전체 '동향'(국가유산 영문 해설). 현 건물은 2002 복원. 창건 1625/1626 자료차",
+   "evidence": {
+    "built": [
+     {
+      "url": "https://dh.aks.ac.kr/~heritage/wiki/index.php/남한산성_행궁",
+      "quote": "1999년에 와서야 남한산성 행궁터는 1차 발굴조사를 시작으로 2002년에 상궐 복원공사를 완료하였다."
+     },
+     {
+      "url": "https://www.seoul.co.kr/news/1999/06/10/19990610013002",
+      "quote": "1626년(인조 4년)에 지어졌다."
+     }
+    ]
+   }
+  },
+  "seed-83": {
+   "name": "성균관·문묘",
+   "built": 1602,
+   "building": "대성전",
+   "note": "대성전 자체의 향은 신로·신문 방향에서 추정(남). 2023~2026 해체수리(기사)",
+   "evidence": {
+    "built": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0027994",
+      "quote": "대성전(大成殿)은 선조 34∼35년(1601∼1602)에 지은 건물로,"
+     }
+    ]
+   }
+  },
+  "seed-85": {
+   "name": "월정사",
+   "facing": "남",
+   "built": 1964,
+   "building": "적광전",
+   "note": "",
+   "evidence": {
+    "facing": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0041058",
+      "quote": "이 중 적광전은 남향으로 된 정면 5칸, 측면 4칸의 매우 큰 건물이다."
+     }
+    ],
+    "built": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0041058",
+      "quote": "1964년 탄허(呑虛)가 법당인 적광전(寂光殿)을 중창한 뒤 만화(萬化)가 꾸준히 중건해 현재에 이른다."
+     },
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0041058",
+      "quote": "월정사는 643년(선덕여왕 12)에 자장율사(慈藏律師)가 창건했다."
+     }
+    ]
+   }
+  },
+  "seed-86": {
+   "name": "신흥사(설악산)",
+   "built": 1647,
+   "building": "극락보전",
+   "note": "향 서술 못 찾음. 현 위치 이전 1644(encykorea 신흥사 항목, 검색 요약만)",
+   "evidence": {
+    "built": [
+     {
+      "url": "https://dh.aks.ac.kr/~heritage/wiki/index.php/속초_신흥사_극락보전",
+      "quote": "이 건물은 신흥사의 본전(本殿)으로 1647년(인조 25)에 처음 지어졌으며, 1750년(영조 26)과 1821년(순조 21)에 크게 수리하여"
+     }
+    ]
+   }
+  },
+  "seed-90": {
+   "name": "쌍계사(하동)",
+   "built": 1632,
+   "building": "대웅전",
+   "note": "향 서술 못 찾음. 1641년 중건설도 있음(검색 요약), encykorea 사진 설명은 1632",
+   "evidence": {
+    "built": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0034083",
+      "quote": "1632년 중건되었다."
+     }
+    ]
+   }
+  },
+  "seed-92": {
+   "name": "선릉과 정릉",
+   "jwa": "임좌병향",
+   "facing": "남",
+   "built": 1495,
+   "building": "선릉(성종릉)",
+   "note": "대표값 선릉 성종릉(1495 안장, 1592 왜란 훼손 뒤 1593 개장). 정현왕후릉 축좌미향(→남서), 1530. 정릉(중종)도 임좌병향, 1562 천장",
+   "evidence": {
+    "jwa": [
+     {
+      "url": "https://dh.aks.ac.kr/sillokwiki/index.php/선릉(宣陵)",
+      "quote": "성종 능: 임좌병향(壬坐丙向), 정현왕후 능: 축좌미향(丑坐未向)"
+     },
+     {
+      "url": "https://dh.aks.ac.kr/sillokwiki/index.php/정릉(靖陵)",
+      "quote": "임좌병향(壬坐丙向)"
+     }
+    ],
+    "facing": [
+     {
+      "url": "https://dh.aks.ac.kr/sillokwiki/index.php/선릉(宣陵)",
+      "quote": "성종 능: 임좌병향(壬坐丙向), 정현왕후 능: 축좌미향(丑坐未向)"
+     },
+     {
+      "url": "https://dh.aks.ac.kr/sillokwiki/index.php/정릉(靖陵)",
+      "quote": "임좌병향(壬坐丙向)"
+     }
+    ],
+    "built": [
+     {
+      "url": "https://dh.aks.ac.kr/sillokwiki/index.php/선릉(宣陵)",
+      "quote": "1495년(연산군 1) 4월 6일"
+     },
+     {
+      "url": "https://dh.aks.ac.kr/sillokwiki/index.php/정릉(靖陵)",
+      "quote": "1562년(명종 17) 가을에 지금의 자리인 서울특별시 강남구 삼성동으로 천장되었다."
+     }
+    ]
+   }
+  },
+  "pray-hongryeonam": {
+   "name": "낙산사 홍련암",
+   "built": 1975,
+   "building": "홍련암 법당(관음전)",
+   "note": "향 서술 없음(바닷가 석굴 위, 마루 밑으로 바다가 보임). 창건 671년설도 있음",
+   "evidence": {
+    "built": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0064043",
+      "quote": "1975년 원철(園哲)이 중창하여 옛 모습을 복원하였다."
+     },
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0064043",
+      "quote": "672년(문무왕 12) 의상(義湘)이 관음보살의 진신(眞身)을 친견하고 대나무가 솟은 곳에 지은 불전(佛殿)이라 한다."
+     }
+    ]
+   }
+  },
+  "pray-jeongamsa": {
+   "name": "정선 정암사",
+   "built": 1771,
+   "building": "적멸보궁",
+   "note": "1771 고쳐 지음(마지막 큰 공사로 둠), 1858 중수 기록도 있음(검색 요약). 향 없음",
+   "evidence": {
+    "built": [
+     {
+      "url": "https://dh.aks.ac.kr/~heritage/wiki/index.php/정선_정암사_적멸보궁",
+      "quote": "조선 영조 47년1771에 고쳐 지은 것으로 미루어 보아 18세기 초에 세운 것으로 추정되며"
+     }
+    ]
+   }
+  },
+  "pray-beopheungsa": {
+   "name": "영월 사자산 법흥사",
+   "built": 1933,
+   "building": "적멸보궁",
+   "note": "1933 현 터로 이전, 1939 중수 — 1933과 1939 중 택일 필요. 향 없음",
+   "evidence": {
+    "built": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0022783",
+      "quote": "1912년에 다시 화재로 소실된 뒤 1933년에 지금의 터로 적멸보궁을 이전하여 중수하였다."
+     },
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0022783",
+      "quote": "적멸보궁은 정면 3칸, 측면 1칸의 맞배집으로 1939년에 중수하였으며"
+     }
+    ]
+   }
+  },
+  "pray-inwangsan-guksadang": {
+   "name": "인왕산 국사당·선바위",
+   "built": 1925,
+   "building": "국사당",
+   "note": "향 서술 없음. 남산 목재로 이건",
+   "evidence": {
+    "built": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0046978",
+      "quote": "국사당은 1925년 남산에서 현재의 위치로 이전되었는데"
+     }
+    ]
+   }
+  },
+  "pray-gyeryong-jungakdan": {
+   "name": "계룡산 중악단(신원사)",
+   "facing": "남서",
+   "built": 1879,
+   "building": "중악단",
+   "note": "founded=첫 제사 1394",
+   "evidence": {
+    "facing": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0003093",
+      "quote": "1.5m 높이의 석조기단 위에 서남향으로 지은 건물로, 사찰 건물과 흡사하다."
+     }
+    ],
+    "built": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0003093",
+      "quote": "현재 남아 있는 이 제단은 1879년(고종 16)에 재건한 것이다."
+     },
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0003093",
+      "quote": "1394년(태조 3) 처음 제사를 올린 뒤 1651년(효종 2) 이후 제단이 폐지되었다가"
+     }
+    ]
+   }
+  },
+  "pray-doseonsa": {
+   "name": "북한산 도선사",
+   "built": 1903,
+   "building": "대웅전",
+   "note": "1961년 이후 청담 대대적 중수 — 현 대웅전이 1903 건물인지 불확실. 향 없음",
+   "evidence": {
+    "built": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0015707",
+      "quote": "1903년 혜명(慧明)이 고종의 명을 받아 대웅전을 중건하였으며"
+     },
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0015707",
+      "quote": "862년(경문왕 2) 도선(道詵)이 창건하였다."
+     }
+    ]
+   }
+  },
+  "pray-jeondeungsa": {
+   "name": "강화 전등사",
+   "built": 1621,
+   "building": "대웅전",
+   "note": "facing 남은 '남북으로 대조루와 대웅전이 마주' 에서 추정(대조루 남·대웅전 북) — 불확실",
+   "evidence": {
+    "built": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0049357",
+      "quote": "전등사 대웅전은 1621년(광해군 13)에 다시 세워진 건물이다."
+     }
+    ]
+   }
+  },
+  "pray-daegwallyeong-seonghwang": {
+   "name": "대관령 국사성황사",
+   "built": 1944,
+   "building": "국사성황사 당우",
+   "note": "향 서술 없음",
+   "evidence": {
+    "built": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0014036",
+      "quote": "현재의 당우(堂宇)는 1944년에 중건되었다."
+     }
+    ]
+   }
+  },
+  "pray-suseongdang": {
+   "name": "부안 죽막동 수성당",
+   "built": 1972,
+   "building": "수성당",
+   "note": "founded 1864는 추정. 향 없음",
+   "evidence": {
+    "built": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0031469",
+      "quote": "최초의 건립연대는 19세기 중엽 1864년경으로 추정되지만, 옛 원형은 없어지고 지금의 것은 1972년에 신축한 것이다."
+     }
+    ]
+   }
+  },
+  "pray-samseonghyeol": {
+   "name": "제주 삼성혈",
+   "built": 1698,
+   "building": "삼성전",
+   "note": "주 대상은 구멍(혈) 자체, 건물은 삼성전. founded=1526 성역화 시작. 향 없음",
+   "evidence": {
+    "built": [
+     {
+      "url": "https://dh.aks.ac.kr/~heritage/wiki/index.php/제주_삼성혈",
+      "quote": "조선 숙종 24년(1698) 목사(牧使) 류한명(柳漢明)에 의해 건립되었으며"
+     },
+     {
+      "url": "https://dh.aks.ac.kr/~heritage/wiki/index.php/제주_삼성혈",
+      "quote": "조선 중종 21년(1526) 목사(牧使) 이수동(李壽童)이 처음 표단(標壇)과 홍문(紅門)을 세우고"
+     }
+    ]
+   }
+  },
+  "pray-solmoe": {
+   "name": "당진 솔뫼성지",
+   "built": 2004,
+   "building": "김대건 신부 생가(복원)",
+   "note": "향 없음",
+   "evidence": {
+    "built": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0076201",
+      "quote": "1946년 세운 순교복자비가 위치하며 2004년 김대건 신부 생가가 복원되었다."
+     }
+    ]
+   }
+  },
+  "pray-nabawi": {
+   "name": "익산 나바위성지",
+   "built": 1907,
+   "building": "나바위성당",
+   "note": "1907 완공, 1916 전면 종탑·벽돌벽 개조(대규모 개조 기준이면 1916). 향 없음",
+   "evidence": {
+    "built": [
+     {
+      "url": "https://dh.aks.ac.kr/~heritage/wiki/index.php/익산_나바위성당",
+      "quote": "건축공사는 1906년 베르모렐(J. Vermorel, 한국명 장약슬) 신부가 주도하여 이듬해 완공되었다."
+     },
+     {
+      "url": "https://dh.aks.ac.kr/~heritage/wiki/index.php/익산_나바위성당",
+      "quote": "1916년에는 목조 종탑을 헐고 성당 전면부에 벽돌조 종탑을 증축하였다."
+     }
+    ]
+   }
+  },
+  "pray-saenamteo": {
+   "name": "서울 새남터 순교성지",
+   "built": 1987,
+   "building": "새남터순교기념대성전",
+   "note": "향 없음",
+   "evidence": {
+    "built": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0027439",
+      "quote": "1984년에는 새남터순교기념대성전을 착공하여 1987년에 축성식을 거행했는데"
+     }
+    ]
+   }
+  },
+  "pray-yeongsan-seongji": {
+   "name": "영광 원불교 영산성지",
+   "built": 1936,
+   "building": "대각전",
+   "note": "founded=1916 대각(encykorea 검색 요약, 미열람). 영산원은 1918 구간도실, 1923 현 위치로 옮김. 향 없음",
+   "evidence": {
+    "built": [
+     {
+      "url": "https://m.seoul.co.kr/news/life/2006/08/21/20060821017001",
+      "quote": "1936년 지어진 법당으로, 정면에 일원상을 봉안했고 그 우측에 소태산 대종사 영정을 모셨다."
+     }
+    ]
+   }
+  },
+  "pray-yongdam-seongji": {
+   "name": "경주 용담성지(용담정)",
+   "built": 1975,
+   "building": "용담정",
+   "note": "향 없음",
+   "evidence": {
+    "built": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0039427",
+      "quote": "1975년 2월 천도교는 구미용담성역화추진위원회를 결성하고, 거교적인 사업으로 용담정 · 포덕문 · 용담정사 · 성화문 등을 건립하여"
+     }
+    ]
+   }
+  },
+  "pray-gyeongju-choibuja": {
+   "name": "경주 최부자댁",
+   "jwa": "임좌병향",
+   "facing": "남",
+   "building": "가옥 전체(안채·사랑채)",
+   "note": "건립 연도 미상(영문 해설은 1799). founded=1779 이주. 사랑채는 1970 화재 뒤 복원(연도 미상)",
+   "evidence": {
+    "jwa": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0002927",
+      "quote": "집의 배치는 임좌병향(壬坐丙向)으로"
+     },
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0002927",
+      "quote": "사랑채가 남면하여 서 있다."
+     }
+    ],
+    "facing": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0002927",
+      "quote": "집의 배치는 임좌병향(壬坐丙向)으로"
+     },
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0002927",
+      "quote": "사랑채가 남면하여 서 있다."
+     }
+    ]
+   }
+  },
+  "pray-cheongwadae-site": {
+   "name": "청와대 터(북악산 아래)",
+   "facing": "남",
+   "built": 1991,
+   "building": "청와대 본관",
+   "note": "1991년 9월 5일자 기사, 준공 1991-09-04",
+   "evidence": {
+    "facing": [
+     {
+      "url": "https://www.seoul.co.kr/news/1991/09/05/19910905003001",
+      "quote": "4일 준공된 청와대 신본관은 북악산 산자락에 정남향으로 위치해 서울시가지를 한눈에 굽어볼수 있으며"
+     }
+    ],
+    "built": [
+     {
+      "url": "https://www.seoul.co.kr/news/1991/09/05/19910905003001",
+      "quote": "4일 준공된 청와대 신본관은"
+     }
+    ]
+   }
+  }
+ }
+}

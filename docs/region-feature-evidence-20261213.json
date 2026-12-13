@@ -1,0 +1,3259 @@
+{
+ "note": "거주지 고을 형세 근거(열어 본 출처·인용). maek 큰 산줄기, hapsu 큰 물이 만남, recorded 옛 기록, jinsan 진산(설명만).",
+ "regions": {
+  "11010": {
+   "name": "종로구",
+   "evidence": {
+    "jinsan": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0024687",
+      "quote": "북악산은 높이 342m의 화강암으로 이루어진 서울의 주산(主山)이다."
+     },
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0040_010_0010",
+      "quote": "또 삼각산이 되니, 실은 경성(京城)의 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "11090": {
+   "name": "강북구",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://www.kyeongin.com/article/1693998",
+      "quote": "지역적으로 강원도 철원·화천, 경기도 가평·양주·의정부·고양·파주, 서울의 도봉구, 강북구에 걸쳐 있다.",
+      "ridge": "한북정맥"
+     }
+    ]
+   }
+  },
+  "11100": {
+   "name": "도봉구",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://www.kyeongin.com/article/1693998",
+      "quote": "지역적으로 강원도 철원·화천, 경기도 가평·양주·의정부·고양·파주, 서울의 도봉구, 강북구에 걸쳐 있다.",
+      "ridge": "한북정맥"
+     },
+     {
+      "url": "https://ko.wikipedia.org/wiki/도봉산",
+      "quote": "서울특별시 도봉구와 경기도 의정부시 호원동, 양주시 장흥면에 걸쳐 있는 한북정맥의 산이며",
+      "ridge": "한북정맥"
+     }
+    ]
+   }
+  },
+  "11160": {
+   "name": "강서구",
+   "evidence": {
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0110_010_0030",
+      "quote": "성산(城山) 현 북쪽 1리 지점에 있는데 진산이다."
+     }
+    ]
+   }
+  },
+  "11180": {
+   "name": "금천구",
+   "evidence": {
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0110_010_0060",
+      "quote": "삼성산(三聖山) 현 동쪽 10리 지점에 있는데, 진산이다."
+     }
+    ]
+   }
+  },
+  "21110": {
+   "name": "금정구",
+   "evidence": {
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0240_010_0010",
+      "quote": "윤산(輪山) 현의 북쪽 8리에 있고, 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "21310": {
+   "name": "기장군",
+   "evidence": {
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0240_010_0050",
+      "quote": "탄산(炭山) 현의 서쪽 2리에 있으며, 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "22010": {
+   "name": "중구",
+   "evidence": {
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0270_010_0010",
+      "quote": "연귀산(連龜山) 부의 남쪽 3리에 있는데, 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "22070": {
+   "name": "달서구",
+   "evidence": {
+    "hapsu": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/%EA%B8%88%ED%98%B8%EA%B0%95",
+      "quote": "대구광역시 달서구 파호동과 달성군 다사읍 죽곡리 경계인 옛 강창 나루터에서 낙동강 본류에 유입된다."
+     },
+     {
+      "url": "https://daegu.grandculture.net/daegu/toc/GC40006048",
+      "quote": "성서 지역과 경상남도 고령군 다산면이 접하는 지점이자 낙동강과 금호강이 합쳐지는 지점의 백사장에서"
+     }
+    ]
+   }
+  },
+  "22310": {
+   "name": "달성군",
+   "evidence": {
+    "hapsu": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/%EA%B8%88%ED%98%B8%EA%B0%95",
+      "quote": "대구광역시 달서구 파호동과 달성군 다사읍 죽곡리 경계인 옛 강창 나루터에서 낙동강 본류에 유입된다."
+     }
+    ]
+   }
+  },
+  "23050": {
+   "name": "남동구",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/만월산_(인천)",
+      "quote": "만월산은 한남정맥으로 이어진 인천광역시의 산 중의 하나이며",
+      "ridge": "한남정맥"
+     },
+     {
+      "url": "https://ko.wikipedia.org/wiki/만월산_(인천)",
+      "quote": "만월산은 인천광역시 부평구 부평동과 남동구 간석동, 만수동 사이에 위치한 산으로",
+      "ridge": "한남정맥"
+     }
+    ]
+   }
+  },
+  "23060": {
+   "name": "부평구",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/만월산_(인천)",
+      "quote": "만월산은 한남정맥으로 이어진 인천광역시의 산 중의 하나이며",
+      "ridge": "한남정맥"
+     },
+     {
+      "url": "https://ko.wikipedia.org/wiki/만월산_(인천)",
+      "quote": "만월산은 인천광역시 부평구 부평동과 남동구 간석동, 만수동 사이에 위치한 산으로",
+      "ridge": "한남정맥"
+     }
+    ]
+   }
+  },
+  "23070": {
+   "name": "계양구",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/계양산",
+      "quote": "계양산(桂陽山)은 인천광역시 계양구에 있는 높이 395 m의 산이다.",
+      "ridge": "한남정맥"
+     },
+     {
+      "url": "https://ko.wikipedia.org/wiki/계양산",
+      "quote": "같은 한남정맥의 서해측 줄기이자 심곡천의 발원지인 천마산과 함께 주요한 산맥을 이룬다.",
+      "ridge": "한남정맥"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0100_010_0020",
+      "quote": "계양산(桂陽山) 부 북쪽 2리 되는 곳에 있는 진산(鎭山)인데, 일명 안남산(安南山)이라고도 한다."
+     }
+    ]
+   }
+  },
+  "23310": {
+   "name": "강화군",
+   "evidence": {
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0130_010_0020",
+      "quote": "고려산(高麗山) 부의 서쪽 15리에 있으니, 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "24010": {
+   "name": "동구",
+   "evidence": {
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0360_010_0020",
+      "quote": "무등산(無等山) 현의 동쪽 10리에 있는데 진산(鎭山)이며, 일명 무진악(武珍岳) 또는 서석산(瑞石山)이라고도 한다."
+     }
+    ]
+   }
+  },
+  "24040": {
+   "name": "북구",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/무등산",
+      "quote": "무등산(無等山)은 대한민국 전남광주통합특별시 동구 · 북구 · 화순군 · 담양군에 걸쳐 있는 해발 1,187m의 호남정맥의 산이다.",
+      "ridge": "호남정맥"
+     },
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0018991",
+      "quote": "전남광주통합특별시 북구와 … 화순군 이서면, 담양군의 가사문학면에 걸쳐 있는 산. / 호남정맥의 주봉으로",
+      "ridge": "호남정맥"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0360_010_0020",
+      "quote": "무등산(無等山) 현의 동쪽 10리에 있는데 진산(鎭山)이며, 일명 무진악(武珍岳) 또는 서석산(瑞石山)이라고도 한다."
+     }
+    ]
+   }
+  },
+  "24050": {
+   "name": "광산구",
+   "evidence": {
+    "hapsu": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/%ED%99%A9%EB%A3%A1%EA%B0%95",
+      "quote": "광산구 유계동에서 영산강과 합류한다."
+     }
+    ]
+   }
+  },
+  "25040": {
+   "name": "유성구",
+   "evidence": {
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0190_010_0050",
+      "quote": "산장산(産長山) 현 서쪽 5리에 있는 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "25050": {
+   "name": "대덕구",
+   "evidence": {
+    "hapsu": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/%EA%B0%91%EC%B2%9C",
+      "quote": "대전광역시 대덕구 문평동에서 금강으로 유입된다."
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0190_010_0040",
+      "quote": "계족산(鷄足山) 현 동쪽 3리에 있는 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "26040": {
+   "name": "북구",
+   "evidence": {
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0230_010_0010",
+      "quote": "무리용산(無里龍山) 고을 동쪽 24리에 있는데, 진산(鎭山)이다."
+     },
+     {
+      "url": "https://m.seoul.co.kr/news/2009/07/27/20090727024003",
+      "quote": "하지만 울산의 진산(鎭山)으로 옛날부터 수호산으로 추앙받았다."
+     }
+    ]
+   }
+  },
+  "26310": {
+   "name": "울주군",
+   "evidence": {
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0240_010_0060",
+      "quote": "고헌산(高巘山) 현의 북쪽 10리에 있으며, 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "29010": {
+   "name": "세종시",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://sejong.grandculture.net/sejong/toc/GC07700025",
+      "quote": "세종특별자치시의 북쪽은 금북정맥이 지나고 있어 지대가 비교적 높은 편이다.",
+      "ridge": "금북정맥"
+     }
+    ],
+    "hapsu": [
+     {
+      "url": "https://sejong.grandculture.net/sejong/toc/GC07700459",
+      "quote": "합강리는 금강과 미호천이 합수하는 곳으로 붙여진 지명으로 합강정도 바로 그러한 경관을 상징하여 지어진 이름이다."
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0190_010_0100",
+      "quote": "성산(城山) 현 동쪽 1리에 있는 진산이다."
+     }
+    ]
+   }
+  },
+  "31011": {
+   "name": "수원시장안구",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://dh.aks.ac.kr/Edu/wiki/index.php/%EA%B4%91%EA%B5%90%EC%82%B0",
+      "quote": "경기도 용인시 수지구 고기동 ·신봉동과 수원시 장안구 상광교동에 걸쳐 있는 산.",
+      "ridge": "한남정맥"
+     },
+     {
+      "url": "https://dh.aks.ac.kr/Edu/wiki/index.php/%EA%B4%91%EA%B5%90%EC%82%B0",
+      "quote": "칠장산(또는 칠현산)에서 갈라져 북서쪽으로 이어진 것이 한남정맥인데 광교산도 이에 속한다.",
+      "ridge": "한남정맥"
+     }
+    ]
+   }
+  },
+  "31030": {
+   "name": "의정부시",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://www.kyeongin.com/article/1693998",
+      "quote": "지역적으로 강원도 철원·화천, 경기도 가평·양주·의정부·고양·파주, 서울의 도봉구, 강북구에 걸쳐 있다.",
+      "ridge": "한북정맥"
+     },
+     {
+      "url": "https://ko.wikipedia.org/wiki/도봉산",
+      "quote": "서울특별시 도봉구와 경기도 의정부시 호원동, 양주시 장흥면에 걸쳐 있는 한북정맥의 산이며",
+      "ridge": "한북정맥"
+     }
+    ]
+   }
+  },
+  "31041": {
+   "name": "안양시만안구",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://m.seoul.co.kr/news/2009/10/05/20091005024001",
+      "quote": "수리산은 한남정맥의 한줄기로, 평지에서 갑자기 솟아 오른 듯한 산세를 지녔다.",
+      "ridge": "한남정맥"
+     },
+     {
+      "url": "https://m.seoul.co.kr/news/2009/10/05/20091005024001",
+      "quote": "안양시 안양동 관내 2.55㎢, 안산시 상록구 수암동 관내 0.12㎢ 등이다.",
+      "ridge": "한남정맥"
+     }
+    ]
+   }
+  },
+  "31070": {
+   "name": "평택시",
+   "evidence": {
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0110_010_0020",
+      "quote": "부산(釜山) 현 동쪽 2리 지점에 있는데 진산이다."
+     }
+    ]
+   }
+  },
+  "31101": {
+   "name": "고양시덕양구",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://www.kyeongin.com/article/1690415",
+      "quote": "숯돌고개(고양시 덕양구)는 한북정맥의 능선이자 요근래 시민들의 관심이 부쩍 모이고 있는 곳이다.",
+      "ridge": "한북정맥"
+     }
+    ]
+   }
+  },
+  "31110": {
+   "name": "과천시",
+   "evidence": {
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0090_010_0070",
+      "quote": "관악산(冠岳山) 현 서쪽 5리 지점에 있는데 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "31130": {
+   "name": "남양주시",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0061654",
+      "quote": "이 산줄기는 동쪽으로 회양·화천·가평·남양주, 서쪽으로 평강·철원·포천·양주 등의 경계를 이루는데",
+      "ridge": "한북정맥"
+     }
+    ]
+   }
+  },
+  "31160": {
+   "name": "군포시",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://m.seoul.co.kr/news/2009/10/05/20091005024001",
+      "quote": "수리산은 한남정맥의 한줄기로, 평지에서 갑자기 솟아 오른 듯한 산세를 지녔다.",
+      "ridge": "한남정맥"
+     },
+     {
+      "url": "https://m.seoul.co.kr/news/2009/10/05/20091005024001",
+      "quote": "도립공원으로 지정된 수리산 면적 6.97㎢ 가운데 군포시가 4.3㎢(속달동)로 가장 넓고",
+      "ridge": "한남정맥"
+     }
+    ]
+   }
+  },
+  "31170": {
+   "name": "의왕시",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://m.seoul.co.kr/news/2009/07/13/20090713028002",
+      "quote": "수원·용인·의왕시에 걸쳐 있는 광교산(해발 582m)은 도시와의 경계가 애매모호할 정도로 도심에 가깝다.",
+      "ridge": "한남정맥"
+     },
+     {
+      "url": "https://m.seoul.co.kr/news/2009/07/13/20090713028002",
+      "quote": "광교산은 한남정맥의 수많은 산 가운데 가장 높고 덩치 또한 가장 크다.",
+      "ridge": "한남정맥"
+     }
+    ]
+   }
+  },
+  "31180": {
+   "name": "하남시",
+   "evidence": {
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0070_010_0020",
+      "quote": "검단산(黔丹山) 주 동쪽 7리에 있는데 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "31191": {
+   "name": "용인시처인구",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://www.ktriptips.com/kor/tourspot/2648607",
+      "quote": "영동고속도로 개설로 단절된 한남정맥인 석성산과 향수산(할미산성)을 이어준 성산교(168m)가 명물이다.",
+      "ridge": "한남정맥"
+     },
+     {
+      "url": "https://www.ktriptips.com/kor/tourspot/2648607",
+      "quote": "석성산은 용인의 진산으로 처인구 유림동과 포곡읍 마성리, 기흥구 동백동 일원이다.",
+      "ridge": "한남정맥"
+     }
+    ],
+    "recorded": [
+     {
+      "url": "https://yongin.grandculture.net/yongin/toc/GC00901823",
+      "quote": "또한 『택리지(擇里志)』에 의하면 “용인은 경기에서 계거(溪居) 지역으로 으뜸”이라 하였고,"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0090_010_0050",
+      "quote": "정수산(定水山) 현 북쪽 2리 되는 곳에 있는데, 진산(鎭山)이며 일명 대해(大海)라 한다."
+     }
+    ]
+   }
+  },
+  "31192": {
+   "name": "용인시기흥구",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://www.ktriptips.com/kor/tourspot/2648607",
+      "quote": "영동고속도로 개설로 단절된 한남정맥인 석성산과 향수산(할미산성)을 이어준 성산교(168m)가 명물이다.",
+      "ridge": "한남정맥"
+     },
+     {
+      "url": "https://www.ktriptips.com/kor/tourspot/2648607",
+      "quote": "석성산은 용인의 진산으로 처인구 유림동과 포곡읍 마성리, 기흥구 동백동 일원이다.",
+      "ridge": "한남정맥"
+     }
+    ],
+    "recorded": [
+     {
+      "url": "https://yongin.grandculture.net/yongin/toc/GC00901823",
+      "quote": "또한 『택리지(擇里志)』에 의하면 “용인은 경기에서 계거(溪居) 지역으로 으뜸”이라 하였고,"
+     }
+    ]
+   }
+  },
+  "31193": {
+   "name": "용인시수지구",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://dh.aks.ac.kr/Edu/wiki/index.php/%EA%B4%91%EA%B5%90%EC%82%B0",
+      "quote": "경기도 용인시 수지구 고기동 ·신봉동과 수원시 장안구 상광교동에 걸쳐 있는 산.",
+      "ridge": "한남정맥"
+     },
+     {
+      "url": "https://dh.aks.ac.kr/Edu/wiki/index.php/%EA%B4%91%EA%B5%90%EC%82%B0",
+      "quote": "칠장산(또는 칠현산)에서 갈라져 북서쪽으로 이어진 것이 한남정맥인데 광교산도 이에 속한다.",
+      "ridge": "한남정맥"
+     }
+    ],
+    "recorded": [
+     {
+      "url": "https://yongin.grandculture.net/yongin/toc/GC00901823",
+      "quote": "또한 『택리지(擇里志)』에 의하면 “용인은 경기에서 계거(溪居) 지역으로 으뜸”이라 하였고,"
+     }
+    ]
+   }
+  },
+  "31200": {
+   "name": "파주시",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://www.kyeongin.com/article/1693998",
+      "quote": "지역적으로 강원도 철원·화천, 경기도 가평·양주·의정부·고양·파주, 서울의 도봉구, 강북구에 걸쳐 있다.",
+      "ridge": "한북정맥"
+     },
+     {
+      "url": "https://www.kyeongin.com/article/1690415",
+      "quote": "백두대간에서 160㎞가량 뻗어나온 한북정맥의 마지막 구간인 파주 장명산.",
+      "ridge": "한북정맥"
+     }
+    ],
+    "hapsu": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/%EC%9E%84%EC%A7%84%EA%B0%95",
+      "quote": "경기도 파주시 문산읍에서 한강과 합류하는 한강의 지류이다."
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0120_010_0020",
+      "quote": "성산(城山) 주 서쪽 2리 지점에 있는데 진산이다."
+     }
+    ]
+   }
+  },
+  "31210": {
+   "name": "이천시",
+   "evidence": {
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0090_010_0010",
+      "quote": "설봉산(雪峯山) 부 서쪽 5리 되는 곳에 있는데 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "31220": {
+   "name": "안성시",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0061539",
+      "quote": "안성 칠장산에서 김포 문수산까지 정맥 마루금주1의 길이는 180km에 이른다.",
+      "ridge": "한남정맥"
+     },
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0061536",
+      "quote": "이 산줄기는 충청북도의 보은군 · 괴산군(槐山郡) · 청주시 및 경기도 안성시(安城市) 등 내륙에 걸쳐 있으며",
+      "ridge": "한남금북정맥"
+     },
+     {
+      "url": "https://kpinews.kr/newsView/179555984570946",
+      "quote": "금북정맥은 경기도 안성시 칠장산에서 남하해 태안군 지령산까지 연결된 약 240㎞ 산림생태축으로",
+      "ridge": "금북정맥"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0110_010_0010",
+      "quote": "비봉산(飛鳳山) 군 북쪽 2리 지점에 있으며, 진산(鎭山)인데 옛 성터가 있다."
+     }
+    ]
+   }
+  },
+  "31230": {
+   "name": "김포시",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0061539",
+      "quote": "한남정맥(漢南正脈)은 한남금북정맥 칠장산에서 금북정맥과 갈라져 서북쪽으로 김포 문수산까지 이어지는 산줄기이다.",
+      "ridge": "한남정맥"
+     },
+     {
+      "url": "https://kyeonggi.com/article/200704130227629",
+      "quote": "이 한남정맥 중 김포시 문수산~수안산~가현산으로 이어지는 구간이 폐기물에 신음하고 있다고",
+      "ridge": "한남정맥"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0110_010_0050",
+      "quote": "북성산(北城山) 현 북쪽 2리 지점에 있는데, 진산이다."
+     }
+    ]
+   }
+  },
+  "31240": {
+   "name": "화성시",
+   "evidence": {
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0100_010_0030",
+      "quote": "비봉산(飛鳳山) 부 동쪽 7리 되는 곳에 있으며, 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "31260": {
+   "name": "양주시",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://www.kyeongin.com/article/1693998",
+      "quote": "지역적으로 강원도 철원·화천, 경기도 가평·양주·의정부·고양·파주, 서울의 도봉구, 강북구에 걸쳐 있다.",
+      "ridge": "한북정맥"
+     },
+     {
+      "url": "https://ko.wikipedia.org/wiki/사패산",
+      "quote": "사패산(賜牌山)은 대한민국 경기도 양주시 장흥면에 있는 한북정맥 및 한국의 화강암 산으로 높이는 552m이다.",
+      "ridge": "한북정맥"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0120_010_0010",
+      "quote": "불곡산(佛谷山) 주 북쪽 3리 지점에 있는데 진산이다."
+     }
+    ]
+   }
+  },
+  "31270": {
+   "name": "포천시",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0061654",
+      "quote": "이 산줄기는 동쪽으로 회양·화천·가평·남양주, 서쪽으로 평강·철원·포천·양주 등의 경계를 이루는데",
+      "ridge": "한북정맥"
+     },
+     {
+      "url": "https://www.kyeongin.com/article/1690414",
+      "quote": "경기도 포천과 강원도 화천의 경계 지점인 이곳은 백운산 방향으로 뻗은 한북정맥의 경기도 시작 구간이기도 하다.",
+      "ridge": "한북정맥"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B002A_0030_030_0050",
+      "quote": "성산(城山) 현 북쪽 1리에 있다. 진산(鎭山)이다. 산의 모습이 마치 반달 같아 반월산(半月山)이라고도 한다."
+     }
+    ]
+   }
+  },
+  "31280": {
+   "name": "여주시",
+   "evidence": {
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0080_010_0010",
+      "quote": "북성산(北城山) 주 서쪽 7리에 있으며 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "31350": {
+   "name": "연천군",
+   "evidence": {
+    "hapsu": [
+     {
+      "url": "https://yeoncheon.grandculture.net/yeoncheon/toc/GC09900341",
+      "quote": "도감포는 경기도 연천군 군남면 남계리 남쪽, 임진강과 한탄강이 합류하는 포구에 있던 자연마을이다."
+     },
+     {
+      "url": "https://ko.wikipedia.org/wiki/%ED%95%9C%ED%83%84%EA%B0%95",
+      "quote": "연천군 전곡읍과 미산면 사이에서 임진강과 합류한다."
+     }
+    ]
+   }
+  },
+  "31370": {
+   "name": "가평군",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0061654",
+      "quote": "이 산줄기는 동쪽으로 회양·화천·가평·남양주, 서쪽으로 평강·철원·포천·양주 등의 경계를 이루는데",
+      "ridge": "한북정맥"
+     },
+     {
+      "url": "https://www.kyeongin.com/article/1693998",
+      "quote": "지역적으로 강원도 철원·화천, 경기도 가평·양주·의정부·고양·파주, 서울의 도봉구, 강북구에 걸쳐 있다.",
+      "ridge": "한북정맥"
+     }
+    ]
+   }
+  },
+  "31380": {
+   "name": "양평군",
+   "evidence": {
+    "hapsu": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/%EB%91%90%EB%AC%BC%EB%A8%B8%EB%A6%AC",
+      "quote": "두물머리는 경기도 양평군 양서면 양수리(兩水里)의 지명으로, 북한강과 남한강이 하나의 강으로 합쳐져 한강으로 흐르는 지점이다."
+     }
+    ]
+   }
+  },
+  "32010": {
+   "name": "춘천시",
+   "evidence": {
+    "hapsu": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/%EC%86%8C%EC%96%91%EA%B0%95",
+      "quote": "춘천시에서 북한강에 합류하는 강이다."
+     },
+     {
+      "url": "https://ko.wikipedia.org/wiki/%ED%99%8D%EC%B2%9C%EA%B0%95",
+      "quote": "춘천시 남면에서 북한강으로 합류하는 강이다."
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0470_010_0020",
+      "quote": "봉산(鳳山) 부의 북쪽 1리에 있는 진산(鎭山)이다."
+     },
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0068800",
+      "quote": "춘천의 진산인 봉의산은 춘천분지 중앙에 우뚝 솟은 잔구(殘丘)로 해발고도가 301.5m이다."
+     }
+    ]
+   }
+  },
+  "32020": {
+   "name": "원주시",
+   "evidence": {
+    "hapsu": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/%EC%84%AC%EA%B0%95",
+      "quote": "원주시 건등리와 문막리를 지나 경기도 여주시의 경계지점인 원주시 흥호리에서 한강과 합류한다."
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0470_010_0010",
+      "quote": "치악산(雉岳山) 주의 동쪽 25리에 있는 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "32030": {
+   "name": "강릉시",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://www.forest.go.kr/kfsweb/kfi/kfs/bkmnt/selectBkmntPrarList.do?mn=AR03_05_04_03",
+      "quote": "백두대간 보호지역(강원도-강릉시, 동해시, 태백시, 속초시, 삼척시, 홍천군, 영월군, 평창군, 정선군, 인제군, 고성군, 양양군, 충북-충추지",
+      "ridge": "백두대간"
+     },
+     {
+      "url": "http://www.grandculture.net/gangneung/index/GC00301946",
+      "quote": "강릉시 왕산면 송현리와 목계리를 잇는 고개. / 삽당령은 백두대간이 지나가는 고개로",
+      "ridge": "백두대간"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0450_010_0020",
+      "quote": "대관령(大關嶺) 부 서쪽 45리에 있으며, 이 주(州)의 진산이다."
+     }
+    ]
+   }
+  },
+  "32040": {
+   "name": "동해시",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://www.forest.go.kr/kfsweb/kfi/kfs/bkmnt/selectBkmntPrarList.do?mn=AR03_05_04_03",
+      "quote": "백두대간 보호지역(강원도-강릉시, 동해시, 태백시, 속초시, 삼척시, 홍천군, 영월군, 평창군, 정선군, 인제군, 고성군, 양양군, 충북-충추지",
+      "ridge": "백두대간"
+     }
+    ]
+   }
+  },
+  "32050": {
+   "name": "태백시",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://www.forest.go.kr/kfsweb/kfi/kfs/bkmnt/selectBkmntPrarList.do?mn=AR03_05_04_03",
+      "quote": "백두대간 보호지역(강원도-강릉시, 동해시, 태백시, 속초시, 삼척시, 홍천군, 영월군, 평창군, 정선군, 인제군, 고성군, 양양군, 충북-충추지",
+      "ridge": "백두대간"
+     },
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0011571",
+      "quote": "강원특별자치도 태백시의 구봉산에서 부산광역시 다대포의 몰운대에 이르는 산줄기의 옛 이름.",
+      "ridge": "낙동정맥"
+     },
+     {
+      "url": "https://ko.wikipedia.org/wiki/낙동정맥",
+      "quote": "태백시, 봉화군, 울진군, 영양군 지역, 특히 석개재에서 답운치까지의 24 km 구간은 격오지로",
+      "ridge": "낙동정맥"
+     }
+    ]
+   }
+  },
+  "32060": {
+   "name": "속초시",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://www.forest.go.kr/kfsweb/kfi/kfs/bkmnt/selectBkmntPrarList.do?mn=AR03_05_04_03",
+      "quote": "백두대간 보호지역(강원도-강릉시, 동해시, 태백시, 속초시, 삼척시, 홍천군, 영월군, 평창군, 정선군, 인제군, 고성군, 양양군, 충북-충추지",
+      "ridge": "백두대간"
+     }
+    ]
+   }
+  },
+  "32070": {
+   "name": "삼척시",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://www.forest.go.kr/kfsweb/kfi/kfs/bkmnt/selectBkmntPrarList.do?mn=AR03_05_04_03",
+      "quote": "백두대간 보호지역(강원도-강릉시, 동해시, 태백시, 속초시, 삼척시, 홍천군, 영월군, 평창군, 정선군, 인제군, 고성군, 양양군, 충북-충추지",
+      "ridge": "백두대간"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0450_010_0030",
+      "quote": "갈야산(葛夜山) 부 북쪽 1리에 있으며 진산이다."
+     }
+    ]
+   }
+  },
+  "32310": {
+   "name": "홍천군",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://www.forest.go.kr/kfsweb/kfi/kfs/bkmnt/selectBkmntPrarList.do?mn=AR03_05_04_03",
+      "quote": "백두대간 보호지역(강원도-강릉시, 동해시, 태백시, 속초시, 삼척시, 홍천군, 영월군, 평창군, 정선군, 인제군, 고성군, 양양군, 충북-충추지",
+      "ridge": "백두대간"
+     },
+     {
+      "url": "https://ko.wikipedia.org/wiki/구룡령",
+      "quote": "양양군(襄陽郡) 서면과 홍천군(洪川郡) 내면의 경계에 있는 고개 … 백두대간이 통과한다.",
+      "ridge": "백두대간"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0470_010_0080",
+      "quote": "석화산(石花山) 현의 북쪽에 있는 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "32320": {
+   "name": "횡성군",
+   "evidence": {
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0470_010_0070",
+      "quote": "마산(馬山) 현의 북쪽 2리에 있는 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "32330": {
+   "name": "영월군",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://www.forest.go.kr/kfsweb/kfi/kfs/bkmnt/selectBkmntPrarList.do?mn=AR03_05_04_03",
+      "quote": "백두대간 보호지역(강원도-강릉시, 동해시, 태백시, 속초시, 삼척시, 홍천군, 영월군, 평창군, 정선군, 인제군, 고성군, 양양군, 충북-충추지",
+      "ridge": "백두대간"
+     },
+     {
+      "url": "https://yeongwol.grandculture.net/yeongwol/toc/GC08300001",
+      "quote": "먼저 영월군의 동쪽 끝에서 남쪽으로 백두대간이 지나간다.",
+      "ridge": "백두대간"
+     }
+    ],
+    "hapsu": [
+     {
+      "url": "https://yeongwol.grandculture.net/yeongwol/toc/GC08300444",
+      "quote": "영월읍 합수머리에서 동강과 합류하여 남한강이 되기까지 서강에는 여러 군데 관광 명소가 있다."
+     },
+     {
+      "url": "https://ko.wikipedia.org/wiki/%EB%8F%99%EA%B0%95",
+      "quote": "영월 서강(西江)에 합쳐지는 지점(영월 합수거리)까지의 강"
+     }
+    ],
+    "recorded": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0034001",
+      "quote": "일곱째는 영월 정동쪽 상류로 난을 피해 종적을 감출만 하다."
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0470_010_0040",
+      "quote": "발산(鉢山) 군의 북쪽 5리에 있는 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "32340": {
+   "name": "평창군",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://www.forest.go.kr/kfsweb/kfi/kfs/bkmnt/selectBkmntPrarList.do?mn=AR03_05_04_03",
+      "quote": "백두대간 보호지역(강원도-강릉시, 동해시, 태백시, 속초시, 삼척시, 홍천군, 영월군, 평창군, 정선군, 인제군, 고성군, 양양군, 충북-충추지",
+      "ridge": "백두대간"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0470_010_0050",
+      "quote": "노산(魯山) 군의 북쪽 1리에 있는 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "32350": {
+   "name": "정선군",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://www.forest.go.kr/kfsweb/kfi/kfs/bkmnt/selectBkmntPrarList.do?mn=AR03_05_04_03",
+      "quote": "백두대간 보호지역(강원도-강릉시, 동해시, 태백시, 속초시, 삼척시, 홍천군, 영월군, 평창군, 정선군, 인제군, 고성군, 양양군, 충북-충추지",
+      "ridge": "백두대간"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0470_010_0030",
+      "quote": "비봉산(飛鳳山) 군(郡)의 북쪽에 있는 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "32360": {
+   "name": "철원군",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0061654",
+      "quote": "이 산줄기는 동쪽으로 회양·화천·가평·남양주, 서쪽으로 평강·철원·포천·양주 등의 경계를 이루는데",
+      "ridge": "한북정맥"
+     },
+     {
+      "url": "https://www.kyeongin.com/article/1693998",
+      "quote": "지역적으로 강원도 철원·화천, 경기도 가평·양주·의정부·고양·파주, 서울의 도봉구, 강북구에 걸쳐 있다.",
+      "ridge": "한북정맥"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0480_010_0020",
+      "quote": "고암산(高岩山) 부의 북쪽 40리에 있다. 궁예 때에 진산(鎭山)으로 하였다."
+     }
+    ]
+   }
+  },
+  "32370": {
+   "name": "화천군",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0061654",
+      "quote": "이 산줄기는 동쪽으로 회양·화천·가평·남양주, 서쪽으로 평강·철원·포천·양주 등의 경계를 이루는데",
+      "ridge": "한북정맥"
+     },
+     {
+      "url": "https://www.kyeongin.com/article/1693998",
+      "quote": "지역적으로 강원도 철원·화천, 경기도 가평·양주·의정부·고양·파주, 서울의 도봉구, 강북구에 걸쳐 있다.",
+      "ridge": "한북정맥"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0480_010_0050",
+      "quote": "성산(狌山) 현 서쪽 1리에 있다. 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "32380": {
+   "name": "양구군",
+   "evidence": {
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0480_010_0040",
+      "quote": "비봉산(飛鳳山) 현 북쪽으로 2리에 있다. 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "32390": {
+   "name": "인제군",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://www.forest.go.kr/kfsweb/kfi/kfs/bkmnt/selectBkmntPrarList.do?mn=AR03_05_04_03",
+      "quote": "백두대간 보호지역(강원도-강릉시, 동해시, 태백시, 속초시, 삼척시, 홍천군, 영월군, 평창군, 정선군, 인제군, 고성군, 양양군, 충북-충추지",
+      "ridge": "백두대간"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0470_010_0060",
+      "quote": "복룡산(伏龍山) 현의 북쪽 2리에 있는 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "32400": {
+   "name": "고성군",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://www.forest.go.kr/kfsweb/kfi/kfs/bkmnt/selectBkmntPrarList.do?mn=AR03_05_04_03",
+      "quote": "백두대간 보호지역(강원도-강릉시, 동해시, 태백시, 속초시, 삼척시, 홍천군, 영월군, 평창군, 정선군, 인제군, 고성군, 양양군, 충북-충추지",
+      "ridge": "백두대간"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0460_010_0020",
+      "quote": "마기라산(麻耆羅山) 고을 서쪽 30리에 있는 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "32410": {
+   "name": "양양군",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://www.forest.go.kr/kfsweb/kfi/kfs/bkmnt/selectBkmntPrarList.do?mn=AR03_05_04_03",
+      "quote": "백두대간 보호지역(강원도-강릉시, 동해시, 태백시, 속초시, 삼척시, 홍천군, 영월군, 평창군, 정선군, 인제군, 고성군, 양양군, 충북-충추지",
+      "ridge": "백두대간"
+     },
+     {
+      "url": "https://ko.wikipedia.org/wiki/구룡령",
+      "quote": "양양군(襄陽郡) 서면과 홍천군(洪川郡) 내면의 경계에 있는 고개 … 백두대간이 통과한다.",
+      "ridge": "백두대간"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0450_010_0040",
+      "quote": "설악(雪岳) 부 서북쪽 50리에 있는 진산이며 매우 높고 가파르다."
+     }
+    ]
+   }
+  },
+  "33020": {
+   "name": "충주시",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://www.forest.go.kr/kfsweb/kfi/kfs/bkmnt/selectBkmntPrarList.do?mn=AR03_05_04_03",
+      "quote": "충북-충추지, 제천시, 보은군, 영동군, 괴산군, 단양군",
+      "ridge": "백두대간"
+     }
+    ],
+    "hapsu": [
+     {
+      "url": "https://chungju.grandculture.net/chungju/toc/GC01900139",
+      "quote": "남한강은 동쪽에서 서쪽으로 흘러가면서 남쪽에서 북쪽으로 흐르는 달천과 탄금대 지역에서 합류한다."
+     },
+     {
+      "url": "https://ko.wikipedia.org/wiki/%EB%8B%AC%EC%B2%9C",
+      "quote": "충청북도 충주시 중앙탑면에서 남한강과 합류한다."
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0150_010_0020",
+      "quote": "대림산(大林山) 주(州) 남쪽 10리에 있는데, 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "33030": {
+   "name": "제천시",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://www.forest.go.kr/kfsweb/kfi/kfs/bkmnt/selectBkmntPrarList.do?mn=AR03_05_04_03",
+      "quote": "충북-충추지, 제천시, 보은군, 영동군, 괴산군, 단양군",
+      "ridge": "백두대간"
+     },
+     {
+      "url": "https://www.grandculture.net/jecheon/index/GC03300061",
+      "quote": "문수봉은 백두대간 소백산맥의 주능선에서 제천과 경상북도 문경의 접경 지역에 위치하며",
+      "ridge": "백두대간"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0150_010_0090",
+      "quote": "용두산(龍頭山) 현 북쪽 12리에 있는데, 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "33041": {
+   "name": "청주시상당구",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://hangyo.com/news/article.html?no=53929",
+      "quote": "1구간은 보은군 회북면과 청원군 가덕면이 경계인 피반령에서 시작해",
+      "ridge": "한남금북정맥"
+     },
+     {
+      "url": "https://hangyo.com/news/article.html?no=54805",
+      "quote": "증평군 증평읍 율리와 청원군 미원면 종암리를 연결하는 분티(분젓티, 분젓치)에 내려선다.",
+      "ridge": "한남금북정맥"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0160_010_0010",
+      "quote": "당선산(唐羨山) 고을 동쪽 1리에 있는 진산(鎭山)인데, 토성(土城) 터가 있다."
+     },
+     {
+      "url": "https://cheongju.grandculture.net/cheongju/toc/GC00201342",
+      "quote": "당산(唐山)은 『신증동국여지승람(新增東國輿地勝覽)』에 당이산(唐羡山)이라 하고, 주치(州治)의 동쪽 1리 거리에 있는 청주의 진산(鎭山)이라 하였다."
+     }
+    ]
+   }
+  },
+  "33043": {
+   "name": "청주시흥덕구",
+   "evidence": {
+    "recorded": [
+     {
+      "url": "https://cheongju.grandculture.net/cheongju/toc/GC00202423",
+      "quote": "이중환(李重煥)은 무심천(無心川)의 하류 까치내 작천(鵲川)을 살기 좋은 곳 중의 하나로 뽑았다."
+     },
+     {
+      "url": "https://cheongju.grandculture.net/cheongju/toc/GC00200822",
+      "quote": "충청북도 청주시 흥덕구 원평동에 있는 자연 지명."
+     }
+    ]
+   }
+  },
+  "33320": {
+   "name": "보은군",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://www.forest.go.kr/kfsweb/kfi/kfs/bkmnt/selectBkmntPrarList.do?mn=AR03_05_04_03",
+      "quote": "충북-충추지, 제천시, 보은군, 영동군, 괴산군, 단양군",
+      "ridge": "백두대간"
+     },
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0061536",
+      "quote": "이 산줄기는 충청북도의 보은군 · 괴산군(槐山郡) · 청주시 및 경기도 안성시(安城市) 등 내륙에 걸쳐 있으며",
+      "ridge": "한남금북정맥"
+     },
+     {
+      "url": "https://hangyo.com/news/article.html?no=53929",
+      "quote": "1구간은 보은군 회북면과 청원군 가덕면이 경계인 피반령에서 시작해",
+      "ridge": "한남금북정맥"
+     }
+    ],
+    "recorded": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0034001",
+      "quote": "셋째는 보은 속리산 증항 근처로, 난리를 만나 몸을 숨기면 만에 하나도 다치지 않을 것이다."
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0170_010_0030",
+      "quote": "하마산(何麽山) 고을 서쪽 2리에 있는 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "33330": {
+   "name": "옥천군",
+   "evidence": {
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0160_010_0030",
+      "quote": "마성산(馬城山) 고을 북쪽 2리에 있다. 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "33340": {
+   "name": "영동군",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://www.forest.go.kr/kfsweb/kfi/kfs/bkmnt/selectBkmntPrarList.do?mn=AR03_05_04_03",
+      "quote": "충북-충추지, 제천시, 보은군, 영동군, 괴산군, 단양군",
+      "ridge": "백두대간"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0170_010_0070",
+      "quote": "성황산(城隍山) 고을 북쪽 1리에 있는 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "33350": {
+   "name": "진천군",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://jincheon.grandculture.net/jincheon/toc/GC02700334",
+      "quote": "진천 지역은 오늘날의 차령산맥에 해당하는 한남금북정맥(漢南錦北正脈)과 금북정맥(錦北正脈)이 군의 동북부에서 서남부로 흘러",
+      "ridge": "금북정맥"
+     }
+    ],
+    "recorded": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0034001",
+      "quote": "풍기 금계촌, 안동 화곡, 개령 용궁, 가야, 단춘, 공주 정산 마곡 진천, 목천, 봉화, 운봉 두류산"
+     },
+     {
+      "url": "https://jincheon.grandculture.net/jincheon/toc/GC02700003",
+      "quote": "한양에서 비교적 가까운 십승지(十勝地) 중에 진천과 목천 등은 일곱 번째 승지들로 설명되어 있다."
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://jincheon.grandculture.net/jincheon/toc/GC02700334",
+      "quote": "조선시대 진천현을 진호(鎭護)하였던 주산(主山) 또는 진산(鎭山)의 명칭이 ‘상산’이었던 사실을 들 수 있다."
+     }
+    ]
+   }
+  },
+  "33360": {
+   "name": "괴산군",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://www.forest.go.kr/kfsweb/kfi/kfs/bkmnt/selectBkmntPrarList.do?mn=AR03_05_04_03",
+      "quote": "충북-충추지, 제천시, 보은군, 영동군, 괴산군, 단양군",
+      "ridge": "백두대간"
+     },
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0061536",
+      "quote": "이 산줄기는 충청북도의 보은군 · 괴산군(槐山郡) · 청주시 및 경기도 안성시(安城市) 등 내륙에 걸쳐 있으며",
+      "ridge": "한남금북정맥"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0150_010_0050",
+      "quote": "금산(錦山) 군 서쪽 2리에 있는데, 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "33370": {
+   "name": "음성군",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://www.grandculture.net/eumseong/toc/GC01130019",
+      "quote": "충청북도 북부를 동서로 가르는 한남 금북 정맥 구간에 포함되어 있다.",
+      "ridge": "한남금북정맥"
+     },
+     {
+      "url": "https://www.grandculture.net/eumseong/toc/GC01130019",
+      "quote": "충청북도 음성군 원남면 상당리에서 하당리에 이르는 길.",
+      "ridge": "한남금북정맥"
+     },
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0061536",
+      "quote": "한남금북정맥은 동쪽의 괴산군 · 음성군(陰城郡) · 충주시 등 중원의 남한강 지역과",
+      "ridge": "한남금북정맥"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0150_010_0070",
+      "quote": "가섭산(迦葉山) 현 북쪽 8리에 있는데, 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "33380": {
+   "name": "단양군",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://www.forest.go.kr/kfsweb/kfi/kfs/bkmnt/selectBkmntPrarList.do?mn=AR03_05_04_03",
+      "quote": "충북-충추지, 제천시, 보은군, 영동군, 괴산군, 단양군",
+      "ridge": "백두대간"
+     },
+     {
+      "url": "https://ko.wikipedia.org/wiki/죽령",
+      "quote": "충청북도 단양군 대강면과 경상북도 영주시 풍기읍 경계에 위치한 백두대간과 소백산맥의 고개이다.",
+      "ridge": "백두대간"
+     }
+    ],
+    "recorded": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0034001",
+      "quote": "안동의 화곡(華谷, 현 봉화읍), 단양의 영춘, 무주의 무풍 북동쪽 등이다."
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0150_010_0080",
+      "quote": "성산(城山) 현 남쪽 3리에 있는데, 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "33390": {
+   "name": "증평군",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://hangyo.com/news/article.html?no=54805",
+      "quote": "증평군 증평읍 율리와 청원군 미원면 종암리를 연결하는 분티(분젓티, 분젓치)에 내려선다.",
+      "ridge": "한남금북정맥"
+     },
+     {
+      "url": "https://www.pressian.com/pages/articles/2023062921270957426",
+      "quote": "한남금북정맥에서 가장 높은 좌구산(657m)에서 발원한 삼기천이 부려놓은 충북 <증평고을>로 갑니다.",
+      "ridge": "한남금북정맥"
+     }
+    ]
+   }
+  },
+  "34011": {
+   "name": "천안시동남구",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://cheonan.grandculture.net/cheonan/toc/GC04500021",
+      "quote": "천안시는 천안~목천~직산을 통과하는 백두대간 금북정맥[차령산맥]의 웅장한 산맥들이",
+      "ridge": "금북정맥"
+     },
+     {
+      "url": "https://kpinews.kr/newsView/179555984570946",
+      "quote": "충남도와 환경부, 천안시, 한국도로공사, 국립생태원이 목천 금북정맥을 연결키로 하고",
+      "ridge": "금북정맥"
+     }
+    ],
+    "recorded": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0034001",
+      "quote": "풍기 금계촌, 안동 화곡, 개령 용궁, 가야, 단춘, 공주 정산 마곡 진천, 목천, 봉화, 운봉 두류산"
+     },
+     {
+      "url": "https://jincheon.grandculture.net/jincheon/toc/GC02700003",
+      "quote": "한양에서 비교적 가까운 십승지(十勝地) 중에 진천과 목천 등은 일곱 번째 승지들로 설명되어 있다."
+     },
+     {
+      "url": "https://cheonan.grandculture.net/cheonan/toc/GC04500418",
+      "quote": "충청남도 천안시 동남구에 속하는 법정읍."
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0160_010_0020",
+      "quote": "왕자산(王字山) 고을 동북쪽 12리에 있으며, 진산(鎭山)이다."
+     },
+     {
+      "url": "https://cheonan.grandculture.net/cheonan/toc/GC04500171",
+      "quote": "태조산은 천안시의 진산(鎭山)으로"
+     },
+     {
+      "url": "https://cheonan.grandculture.net/cheonan/toc/GC04500171",
+      "quote": "태조산은 천안시 동남구 유량동과 목천읍 덕전리 사이에 있는 산으로"
+     }
+    ]
+   }
+  },
+  "34012": {
+   "name": "천안시서북구",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://cheonan.grandculture.net/cheonan/toc/GC04500404",
+      "quote": "금북 정맥의 능선길 부수문이 고개 정상에 백제 초도 위례성을 기념하는 부소령의 표지석과",
+      "ridge": "금북정맥"
+     },
+     {
+      "url": "https://cheonan.grandculture.net/cheonan/toc/GC04500404",
+      "quote": "충청남도 천안시 서북구 입장면에 속하는 법정리.",
+      "ridge": "금북정맥"
+     }
+    ]
+   }
+  },
+  "34020": {
+   "name": "공주시",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://asan.grandculture.net/asan/toc/GC07100023",
+      "quote": "충청남도 아산시 송악면 거산리와 충청남도 공주시 유구읍 문금리를 잇는 고개.",
+      "ridge": "금북정맥"
+     },
+     {
+      "url": "https://asan.grandculture.net/asan/toc/GC07100023",
+      "quote": "각흘고개는 충청남도 아산시 관내에서는 유일하게 금북정맥에 있는 고개이다.",
+      "ridge": "금북정맥"
+     },
+     {
+      "url": "https://buyeo.grandculture.net/buyeo/toc/GC09000029",
+      "quote": "충청남도 금산군의 병산과 대둔산, 공주시의 계룡산을 지나 부여군 부여읍의 부소산에 이르는 산줄기이다.",
+      "ridge": "금남정맥"
+     },
+     {
+      "url": "https://buyeo.grandculture.net/buyeo/toc/GC09000029",
+      "quote": "금남정맥 중 부여군의 시작 지점은 공주시 탄천면의 됨봉을 지나 부여군 초촌면 세탑리의 신앙고개로 이어지는 능선이다.",
+      "ridge": "금남정맥"
+     }
+    ],
+    "recorded": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0034001",
+      "quote": "여섯째는 공주 계룡산으로 유구 마곡의 두 물골의 둘레가 2백리나 되므로 난을 피할 수 있다."
+     },
+     {
+      "url": "https://gongju.grandculture.net/gongju/toc/GC01701436",
+      "quote": "『택리지(擇里志)』, 『정감록(鄭鑑錄)』 등에는 전란을 피할 수 있는 십승지지(十勝之地)의 하나로 꼽고 있다."
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0180_010_0010",
+      "quote": "공산(公山) 주 북쪽 2리에 있는 진산으로, 산의 모습이 공(公) 자 같기 때문에, 공산이라 이름 붙인 것이다."
+     }
+    ]
+   }
+  },
+  "34030": {
+   "name": "보령시",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://boryeong.grandculture.net/boryeong/toc/GC08801280",
+      "quote": "백두대간 차령산맥 끝자락인 금북정맥의 최고봉으로 높이는 790.7m이다.",
+      "ridge": "금북정맥"
+     },
+     {
+      "url": "https://boryeong.grandculture.net/boryeong/toc/GC08801280",
+      "quote": "충청남도 보령시·청양군·홍성군이 경계를 이루는 산으로",
+      "ridge": "금북정맥"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0210_010_0050",
+      "quote": "당산(唐山) 현 동북쪽 4리에 있는 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "34040": {
+   "name": "아산시",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://asan.grandculture.net/asan/toc/GC07100023",
+      "quote": "금북정맥의 아산시 구간은 광덕산 남서쪽 4㎞ 지점에서 봉수산 남쪽 약 200m 지점까지 약 7㎞에 이른다.",
+      "ridge": "금북정맥"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://asan.grandculture.net/asan/toc/GC07100039",
+      "quote": "충청남도 아산시 영인면에 속한 영인산은 옛 아산현의 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "34050": {
+   "name": "서산시",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://seosan.grandculture.net/seosan/toc/GC04100109",
+      "quote": "서산시의 서쪽 부분에는 금북정맥의 금강산을 중심으로 남북으로 지맥이 뻗어 있다.",
+      "ridge": "금북정맥"
+     }
+    ],
+    "recorded": [
+     {
+      "url": "https://seosan.grandculture.net/seosan/toc/GC04100031",
+      "quote": "이중환(李重煥)의 『택리지(擇里志)』에 의하면 물산이 풍부하고 사람들의 인심이 좋아 충청 지역에서 가장 살기 좋은 곳으로 표현하기도 하였다."
+     },
+     {
+      "url": "https://dangjin.grandculture.net/dangjin/toc/GC06400043",
+      "quote": "내포 지역은 조선 시대 가야산 전후의 10개 군현인 당진, 면천, 덕산, 서산, 해미, 태안, 결성, 홍주, 대흥, 보령임을 알 수 있다."
+     }
+    ]
+   }
+  },
+  "34060": {
+   "name": "논산시",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0003087",
+      "quote": "금남정맥의 끝부분에 해당하며, 충청남도 공주시(반포면·계룡면)·계룡시(두마면)·논산시(상월면·연산면)와",
+      "ridge": "금남정맥"
+     },
+     {
+      "url": "https://nonsan.grandculture.net/nonsan/toc/GC02000285",
+      "quote": "백두대간 중 금남정맥의 끝부분에 위치하고 있는 계룡산국립공원은",
+      "ridge": "금남정맥"
+     }
+    ],
+    "hapsu": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/%EB%85%BC%EC%82%B0%EC%B2%9C",
+      "quote": "강경읍에서 금강에 합류한다."
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0190_010_0030",
+      "quote": "마야산(摩耶山) 현 남쪽 24리에 있는 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "34070": {
+   "name": "계룡시",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0003087",
+      "quote": "금남정맥의 끝부분에 해당하며, 충청남도 공주시(반포면·계룡면)·계룡시(두마면)·논산시(상월면·연산면)와",
+      "ridge": "금남정맥"
+     }
+    ]
+   }
+  },
+  "34080": {
+   "name": "당진시",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://dangjin.grandculture.net/dangjin/toc/GC06401172",
+      "quote": "덕산의 가야산, 당진의 아미산[349.5m], 태안의 안흥진에 이어지는 금강 북쪽의 산줄기로",
+      "ridge": "금북정맥"
+     },
+     {
+      "url": "https://dangjin.grandculture.net/dangjin/toc/GC06400065",
+      "quote": "간대산 정상에는 4각형 정자가 세워져 있고 ‘금북 정맥 간대산’ 표시석도 세워져 있다.",
+      "ridge": "금북정맥"
+     }
+    ],
+    "recorded": [
+     {
+      "url": "https://dangjin.grandculture.net/dangjin/toc/GC06400043",
+      "quote": "충청도에서 내포를 최상의 지역으로 삼는다."
+     },
+     {
+      "url": "https://dangjin.grandculture.net/dangjin/toc/GC06400043",
+      "quote": "내포 지역은 조선 시대 가야산 전후의 10개 군현인 당진, 면천, 덕산, 서산, 해미, 태안, 결성, 홍주, 대흥, 보령임을 알 수 있다."
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://dangjin.grandculture.net/dangjin/toc/GC06400437",
+      "quote": "'몽산성'이라 불리기도 하며, 조선 시대에는 면천군의 진산(鎭山)이었다."
+     }
+    ]
+   }
+  },
+  "34310": {
+   "name": "금산군",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://jinan.grandculture.net/jinan/toc/GC05800036",
+      "quote": "충청남도 금산군을 거쳐, 이치~대둔산[877.7m]~개태산~계룡산~충청남도 부여군 부소산으로 이어진다.",
+      "ridge": "금남정맥"
+     },
+     {
+      "url": "https://geumsan.grandculture.net/geumsan/toc/GC09200248",
+      "quote": "진산면은 금산 금남정맥 구간의 궁산에서 시작하는 두 개의 산줄기 사이에 자리 잡고 있다.",
+      "ridge": "금남정맥"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0340_010_0060",
+      "quote": "소산(所山) 군의 북쪽 2리에 있으며 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "34330": {
+   "name": "부여군",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://buyeo.grandculture.net/buyeo/toc/GC09000028",
+      "quote": "『산경표』의 금북정맥에서 부여 지역에 해당하는 산은 성태산이다.",
+      "ridge": "금북정맥"
+     },
+     {
+      "url": "https://buyeo.grandculture.net/buyeo/toc/GC09000029",
+      "quote": "전라북도 진안군의 주화산에서 시작하여 서북쪽으로 이어져 충청남도 부여군의 부소산에 이르는 산줄기.",
+      "ridge": "금남정맥"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0190_010_0080",
+      "quote": "부소산(扶蘇山) 현 북쪽 3리에 있는 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "34340": {
+   "name": "서천군",
+   "evidence": {
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0200_010_0020",
+      "quote": "오산(烏山) 군(郡) 성안에 있으며, 군의 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "34350": {
+   "name": "청양군",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://boryeong.grandculture.net/boryeong/toc/GC08801280",
+      "quote": "백두대간 차령산맥 끝자락인 금북정맥의 최고봉으로 높이는 790.7m이다.",
+      "ridge": "금북정맥"
+     },
+     {
+      "url": "https://boryeong.grandculture.net/boryeong/toc/GC08801280",
+      "quote": "충청남도 보령시·청양군·홍성군이 경계를 이루는 산으로",
+      "ridge": "금북정맥"
+     },
+     {
+      "url": "https://ko.wikipedia.org/wiki/금북정맥",
+      "quote": "청양 백월산(白月山:395m)",
+      "ridge": "금북정맥"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0200_010_0100",
+      "quote": "우산(牛山) 혹은 기룡산(騎龍山)이라고도 하는데, 현 북쪽 1리에 있는 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "34360": {
+   "name": "홍성군",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://boryeong.grandculture.net/boryeong/toc/GC08801280",
+      "quote": "백두대간 차령산맥 끝자락인 금북정맥의 최고봉으로 높이는 790.7m이다.",
+      "ridge": "금북정맥"
+     },
+     {
+      "url": "https://boryeong.grandculture.net/boryeong/toc/GC08801280",
+      "quote": "충청남도 보령시·청양군·홍성군이 경계를 이루는 산으로",
+      "ridge": "금북정맥"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0200_010_0010",
+      "quote": "월산(月山) 주 서쪽 3리에 있는 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "34370": {
+   "name": "예산군",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://yesan.grandculture.net/yesan/toc/GC06601449",
+      "quote": "가야산(伽倻山)과 천방산(千方山) 등 금북정맥(錦北正脈)이 예산 지역을 흐르고 있어",
+      "ridge": "금북정맥"
+     }
+    ],
+    "recorded": [
+     {
+      "url": "https://yesan.grandculture.net/yesan/toc/GC06600103",
+      "quote": "가야산 앞뒤의 열 고을 중에서 동쪽과 남쪽이 지금의 예산 땅이니 가히 살기 좋은 땅임을 알 수 있다."
+     },
+     {
+      "url": "https://dangjin.grandculture.net/dangjin/toc/GC06400043",
+      "quote": "내포 지역은 조선 시대 가야산 전후의 10개 군현인 당진, 면천, 덕산, 서산, 해미, 태안, 결성, 홍주, 대흥, 보령임을 알 수 있다."
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0210_010_0080",
+      "quote": "금오산(金烏山) 현 북쪽 2리에 있는 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "34380": {
+   "name": "태안군",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://kpinews.kr/newsView/179555984570946",
+      "quote": "금북정맥은 경기도 안성시 칠장산에서 남하해 태안군 지령산까지 연결된",
+      "ridge": "금북정맥"
+     },
+     {
+      "url": "https://buyeo.grandculture.net/buyeo/toc/GC09000028",
+      "quote": "충청남도 부여군을 거쳐 태안군 근흥면 정죽리 안흥진으로 이어지는 산줄기.",
+      "ridge": "금북정맥"
+     }
+    ]
+   }
+  },
+  "35020": {
+   "name": "군산시",
+   "evidence": {
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0350_010_0080",
+      "quote": "발이산(鉢伊山) 현의 북쪽 3리에 있는데 진산이다."
+     }
+    ]
+   }
+  },
+  "35030": {
+   "name": "익산시",
+   "evidence": {
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0340_010_0030",
+      "quote": "건자산(乾子山) 군(郡)의 북쪽 1리에 있는데 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "35040": {
+   "name": "정읍시",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/내장산",
+      "quote": "내장산(內藏山, Naejangsan)은 전북특별자치도 정읍시와 순창군 경계에 있는 호남정맥의 산이다.",
+      "ridge": "호남정맥"
+     },
+     {
+      "url": "https://pressian.com/pages/articles/125162",
+      "quote": "서북쪽은 호남정맥의 마루금을 경계로 정읍시",
+      "ridge": "호남정맥"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://jeongeup.grandculture.net/jeongeup/toc/GC09300033",
+      "quote": "칠보산은 정읍의 진산(鎭山)에 해당한다."
+     }
+    ]
+   }
+  },
+  "35050": {
+   "name": "남원시",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://www.forest.go.kr/kfsweb/kfi/kfs/bkmnt/selectBkmntPrarList.do?mn=AR03_05_04_03",
+      "quote": "전북-남원시, 무주군, 장수군",
+      "ridge": "백두대간"
+     },
+     {
+      "url": "https://hamyang.grandculture.net/hamyang/toc/GC07201304",
+      "quote": "이후 백두대간 능선은 전라북도 남원시 운봉읍과 아영면을 지나",
+      "ridge": "백두대간"
+     }
+    ],
+    "hapsu": [
+     {
+      "url": "https://namwon.grandculture.net/namwon/toc/GC00600498",
+      "quote": "섬진강과 요천(蓼川)이 합류하는 곳으로 산이 없는 평지 마을이다."
+     },
+     {
+      "url": "https://namwon.grandculture.net/namwon/toc/GC00600498",
+      "quote": "전북특별자치도 남원시 금지면에 속하는 법정리."
+     }
+    ],
+    "recorded": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0034001",
+      "quote": "넷째는 운봉 행촌이다."
+     },
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0034001",
+      "quote": "남원 운봉 지리산 아래의 동점촌(銅店村), "
+     },
+     {
+      "url": "https://namwon.grandculture.net/namwon/toc/GC00601355",
+      "quote": "‘지리산의 높이와 깊이만큼 땅이 두텁고 기름져서 사람이 살기 좋고, 백성들은 풍년이니, 흉년을 모르고 살았던 곳’"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://namwon.grandculture.net/namwon/toc/GC00600747",
+      "quote": "남원교룡산성은 남원시의 진산(鎭山)인 교룡산에 축성된 산성으로"
+     }
+    ]
+   }
+  },
+  "35310": {
+   "name": "완주군",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://wanju.grandculture.net/wanju/toc/GC07000008",
+      "quote": "완주 지역으로는 크게 금남호남정맥(錦南湖南正脈), 금남정맥(錦南正脈), 호남정맥(湖南正脈)의 세 개 산줄기가 지나고 있다.",
+      "ridge": "금남호남정맥"
+     },
+     {
+      "url": "https://wanju.grandculture.net/wanju/toc/GC07000008",
+      "quote": "장수군과 진안군을 거쳐 완주군 소양면 주화산에서 금남정맥과 호남정맥으로 나누어진다.",
+      "ridge": "금남호남정맥"
+     },
+     {
+      "url": "https://jinan.grandculture.net/jinan/toc/GC05800036",
+      "quote": "금남 정맥은 행정 구역상으로는 진안군[부귀면·주천면]과 완주군[소양면·동상면·운주면]의 경계를 이룬다.",
+      "ridge": "금남정맥"
+     },
+     {
+      "url": "https://koreascience.kr/article/CFKO201812470013729.pdf",
+      "quote": "호남 정맥은 전라북도 진안군 부 귀면과 전라북도 완주군 소양면의 경계에 있는 주화산(565m) 에서 시작하여",
+      "ridge": "호남정맥"
+     },
+     {
+      "url": "https://wanju.grandculture.net/wanju/toc/GC07000008",
+      "quote": "완주 지역으로는 크게 금남호남정맥(錦南湖南正脈), 금남정맥(錦南正脈), 호남정맥(湖南正脈)의 세 개 산줄기가 지나고 있다.",
+      "ridge": "호남정맥"
+     }
+    ]
+   }
+  },
+  "35320": {
+   "name": "진안군",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://wanju.grandculture.net/wanju/toc/GC07000008",
+      "quote": "금남호남정맥은 백두대간 영취산[전라북도 장수군]에서 시작해서 장수군과 진안군을 거쳐",
+      "ridge": "금남호남정맥"
+     },
+     {
+      "url": "https://jinan.grandculture.net/jinan/toc/GC05800101",
+      "quote": "사루 고개는 금강과 섬진강을 나누는 금남호남정맥에 해당한다.",
+      "ridge": "금남호남정맥"
+     },
+     {
+      "url": "https://jinan.grandculture.net/jinan/toc/GC05800036",
+      "quote": "금남 정맥은 행정 구역상으로는 진안군[부귀면·주천면]과 완주군[소양면·동상면·운주면]의 경계를 이룬다.",
+      "ridge": "금남정맥"
+     },
+     {
+      "url": "https://koreascience.kr/article/CFKO201812470013729.pdf",
+      "quote": "호남 정맥은 전라북도 진안군 부 귀면과 전라북도 완주군 소양면의 경계에 있는 주화산(565m) 에서 시작하여",
+      "ridge": "호남정맥"
+     },
+     {
+      "url": "https://koreascience.kr/article/JAKO202025863753603.pdf",
+      "quote": "호남정맥은 금남호남정맥 이 끝난 전북 진안군 주화산을 시작으로 전남 광양시 백운산(망 덕포구)까지 이어지는",
+      "ridge": "호남정맥"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0400_010_0090",
+      "quote": "부귀산(富貴山) 현의 북쪽 5리에 있는 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "35330": {
+   "name": "무주군",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://www.forest.go.kr/kfsweb/kfi/kfs/bkmnt/selectBkmntPrarList.do?mn=AR03_05_04_03",
+      "quote": "전북-남원시, 무주군, 장수군",
+      "ridge": "백두대간"
+     }
+    ],
+    "recorded": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0034001",
+      "quote": "여덟째는 무주 무봉산 동쪽 동방 상동으로 피난 못할 곳이 없다."
+     },
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0034001",
+      "quote": "안동의 화곡(華谷, 현 봉화읍), 단양의 영춘, 무주의 무풍 북동쪽 등이다."
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0400_010_0070",
+      "quote": "노산(爐山) 현의 북쪽 1리에 있는 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "35340": {
+   "name": "장수군",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://www.forest.go.kr/kfsweb/kfi/kfs/bkmnt/selectBkmntPrarList.do?mn=AR03_05_04_03",
+      "quote": "전북-남원시, 무주군, 장수군",
+      "ridge": "백두대간"
+     },
+     {
+      "url": "https://hamyang.grandculture.net/hamyang/toc/GC07201304",
+      "quote": "이후 백두대간 능선은 전라북도 남원시 운봉읍과 아영면을 지나 장수군과 함양군의 경계를 이루는 봉화산과",
+      "ridge": "백두대간"
+     },
+     {
+      "url": "https://wanju.grandculture.net/wanju/toc/GC07000008",
+      "quote": "금남호남정맥은 백두대간 영취산[전라북도 장수군]에서 시작해서 장수군과 진안군을 거쳐",
+      "ridge": "금남호남정맥"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0400_010_0120",
+      "quote": "영취산(靈鷲山) 현의 동쪽 10리에 있는 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "35350": {
+   "name": "임실군",
+   "evidence": {
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0400_010_0060",
+      "quote": "용요산(龍繞山) 일명 사요산(蛇繞山)이라고도 하는데, 현의 북쪽 5리에 있는 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "35360": {
+   "name": "순창군",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://pressian.com/pages/articles/125162",
+      "quote": "순창군은 동쪽은 섬진강을 사이에 두고 남원시, 서북쪽은 호남정맥의 마루금을 경계로 정읍시",
+      "ridge": "호남정맥"
+     },
+     {
+      "url": "https://ko.wikipedia.org/wiki/내장산",
+      "quote": "내장산(內藏山, Naejangsan)은 전북특별자치도 정읍시와 순창군 경계에 있는 호남정맥의 산이다.",
+      "ridge": "호남정맥"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0400_010_0030",
+      "quote": "추산(追山) 군의 북방 3리에 있다. 회문산(回文山)으로부터 구불구불 남쪽으로 달려와서 군의 북쪽에 와서 다시 솟아오른 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "35370": {
+   "name": "고창군",
+   "evidence": {
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0370_010_0030",
+      "quote": "반등산(半登山) 현의 동쪽 5리에 있는 진산이다."
+     }
+    ]
+   }
+  },
+  "35380": {
+   "name": "부안군",
+   "evidence": {
+    "recorded": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0034001",
+      "quote": "아홉째는 부안 호암 아래가 가장 기이하다."
+     },
+     {
+      "url": "https://buan.grandculture.net/buan/toc/GC08000073",
+      "quote": "『정감록(鄭鑑錄)』 등의 비결(秘訣)에서는 전북특별자치도의 운봉, 무풍과 함께 십승지(十勝地)의 하나로 꼽고 있다."
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://buan.grandculture.net/buan/toc/GC08000015",
+      "quote": "이후 상소산은 조선 시대 부안현의 주산이면서 진산이 되었다."
+     }
+    ]
+   }
+  },
+  "36030": {
+   "name": "순천시",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/조계산",
+      "quote": "조계산(曹溪山)은 전남광주통합특별시 순천시에 있는 높이 884m의 호남정맥의 산이다.",
+      "ridge": "호남정맥"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0410_010_0010",
+      "quote": "인제산(麟蹄山) 부의 남쪽 4리에 있는 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "36040": {
+   "name": "나주시",
+   "evidence": {
+    "hapsu": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/%EC%A7%80%EC%84%9D%EC%B2%9C",
+      "quote": "전라남도 화순군 이양면 증리에서 발원하여 나주시 금천면 인근에서 영산강과 합류하는 하천이다."
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0360_010_0010",
+      "quote": "금성산(錦城山) 주의 북쪽 5리에 있는데 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "36060": {
+   "name": "광양시",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/백운산_(전라남도)",
+      "quote": "백운산(白雲山)은 전남광주통합특별시 광양시에 있는 소백산맥과 호남정맥의 산이다.",
+      "ridge": "호남정맥"
+     },
+     {
+      "url": "https://wanju.grandculture.net/wanju/toc/GC07000008",
+      "quote": "호남정맥은 주화산에서 시작하여 남쪽으로 흐르는 산줄기로, 전라남도 광양시 망덕산에서 끝난다.",
+      "ridge": "호남정맥"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0410_010_0050",
+      "quote": "백계산(白鷄山) 현의 북쪽 20리에 있는 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "36310": {
+   "name": "담양군",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://pressian.com/pages/articles/125162",
+      "quote": "북쪽에는 호남정맥 추월산(秋月山, 731m)·금성산(金城山, 573m)·광덕산(廣德山, 584m) 등",
+      "ridge": "호남정맥"
+     },
+     {
+      "url": "https://ko.wikipedia.org/wiki/무등산",
+      "quote": "무등산(無等山)은 대한민국 전남광주통합특별시 동구 · 북구 · 화순군 · 담양군에 걸쳐 있는 해발 1,187m의 호남정맥의 산이다.",
+      "ridge": "호남정맥"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0400_010_0020",
+      "quote": "추월산(秋月山) 부의 동북쪽 20리에 있는 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "36320": {
+   "name": "곡성군",
+   "evidence": {
+    "hapsu": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/%EB%B3%B4%EC%84%B1%EA%B0%95",
+      "quote": "전라남도 곡성군 오곡면 압록리에서 섬진강에 유입되는 전라남도의 강이다."
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0400_010_0080",
+      "quote": "동락산(動樂山) 현의 서북쪽 4리에 있는 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "36330": {
+   "name": "구례군",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://www.forest.go.kr/kfsweb/kfi/kfs/bkmnt/selectBkmntPrarList.do?mn=AR03_05_04_03",
+      "quote": "전남-구례군)목록입니다.",
+      "ridge": "백두대간"
+     }
+    ],
+    "recorded": [
+     {
+      "url": "https://hadong.grandculture.net/hadong/toc/GC03400041",
+      "quote": "『택리지(擇里志)』에는 “구례 남쪽의 구만촌(九灣村)은 거룻배를 이용하여 생선과 소금 등을 얻을 수가 있어 가장 살만한 곳”이라고"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0410_010_0060",
+      "quote": "지리산(智異山) 현의 동쪽 8리에 있는 진산(鎭山) 이다."
+     }
+    ]
+   }
+  },
+  "36350": {
+   "name": "고흥군",
+   "evidence": {
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0410_010_0070",
+      "quote": "소이산(所伊山) 현의 북쪽 3리에 있는 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "36360": {
+   "name": "보성군",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://hangyo.com/news/article.html?no=70334",
+      "quote": "일림산(높이 667m)은 호남정맥의 산 중 가장 남쪽인 전라남도 보성군 웅치면과 회천면 사이에 있다.",
+      "ridge": "호남정맥"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0410_010_0030",
+      "quote": "덕산(德山) 군의 북쪽 5리에 있는 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "36370": {
+   "name": "화순군",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/무등산",
+      "quote": "무등산(無等山)은 대한민국 전남광주통합특별시 동구 · 북구 · 화순군 · 담양군에 걸쳐 있는 해발 1,187m의 호남정맥의 산이다.",
+      "ridge": "호남정맥"
+     },
+     {
+      "url": "https://www.pressian.com/pages/articles/2020121702415302823",
+      "quote": "화순의 산줄기는 호남정맥이 군의 한복판을 지나면서 영산강과 섬진강의 분수령을 이루고",
+      "ridge": "호남정맥"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0410_010_0090",
+      "quote": "나한산(羅漢山) 현의 북쪽 6리에 있으니 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "36380": {
+   "name": "장흥군",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0063704",
+      "quote": "이후 동쪽으로 장흥군 사자산(獅子山, 666m)에서 광양시 백운산(白雲山, 1,222m)까지 이르는 산줄기는",
+      "ridge": "호남정맥"
+     },
+     {
+      "url": "https://ko.wikipedia.org/wiki/호남정맥",
+      "quote": "주화산(珠華山, 600m)에서 시작하여 내장산을 지나 전라남도 장흥을 흘러",
+      "ridge": "호남정맥"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0380_010_0010",
+      "quote": "수인산(修因山) 부의 북쪽 10리에 있는 진산이다."
+     }
+    ]
+   }
+  },
+  "36390": {
+   "name": "강진군",
+   "evidence": {
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0380_010_0030",
+      "quote": "보은산(寶恩山) 현의 동쪽 7리에 있는 진산이다."
+     }
+    ]
+   }
+  },
+  "36400": {
+   "name": "해남군",
+   "evidence": {
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0380_010_0040",
+      "quote": "금강산(金剛山) 현의 동쪽 10리에 있는 진산이다."
+     }
+    ]
+   }
+  },
+  "36410": {
+   "name": "영암군",
+   "evidence": {
+    "jinsan": [
+     {
+      "url": "https://yeongam.grandculture.net/yeongam/toc/GC04400672",
+      "quote": "월출산은 영암의 진산(鎭山)으로 통일 신라 때부터 사용된 영암군이란 고을 이름도"
+     }
+    ]
+   }
+  },
+  "36420": {
+   "name": "무안군",
+   "evidence": {
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0370_010_0080",
+      "quote": "승달산(僧達山) 현에서 남쪽으로 20리 떨어져 있는 진산이다."
+     }
+    ]
+   }
+  },
+  "36430": {
+   "name": "함평군",
+   "evidence": {
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0370_010_0020",
+      "quote": "군니산(君尼山) 현의 북쪽 30리에 있는 진산이다."
+     }
+    ]
+   }
+  },
+  "36440": {
+   "name": "영광군",
+   "evidence": {
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0370_010_0010",
+      "quote": "오산(筽山) 군의 서쪽 25리에 있으며, 진산이다."
+     }
+    ]
+   }
+  },
+  "36450": {
+   "name": "장성군",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://pressian.com/pages/articles/120545",
+      "quote": "남원, 순창 일대를 거쳐 장성 지역으로 뻗어 내려온 호남정맥의 백암산 자락에 위치하고 있다.",
+      "ridge": "호남정맥"
+     },
+     {
+      "url": "https://m.seoul.co.kr/news/2004/08/05/20040805087001",
+      "quote": "백암산(741.2ｍ)은 호남정맥의 원줄기를 이룬다. / 전남 장성과 전북 정읍을 가르며",
+      "ridge": "호남정맥"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0370_010_0040",
+      "quote": "금오산(金鰲山) 현 북쪽 1리에 있는데 진산이다."
+     }
+    ]
+   }
+  },
+  "36470": {
+   "name": "진도군",
+   "evidence": {
+    "jinsan": [
+     {
+      "url": "https://jindo.grandculture.net/jindo/toc/GC00501527",
+      "quote": "진도읍의 진산(鎭山)은 본래 북산(北山) 또는 망적산(望敵山)이지만, 주민들은 철마산이라 한다."
+     }
+    ]
+   }
+  },
+  "37011": {
+   "name": "포항시남구",
+   "evidence": {
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0240_010_0030",
+      "quote": "운제산(雲梯山) 현의 남쪽 12리에 있으며, 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "37012": {
+   "name": "포항시북구",
+   "evidence": {
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0230_010_0040",
+      "quote": "도음산(禱陰山) 고을 서쪽 5리에 있는데, 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "37020": {
+   "name": "경주시",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/낙동정맥",
+      "quote": "경주시 아화리의 낮은 구릉을 넘어",
+      "ridge": "낙동정맥"
+     },
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0011571",
+      "quote": "월성군 서면 아화리의 낮은 구릉을 넘어",
+      "ridge": "낙동정맥"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0220_010_0020",
+      "quote": "낭산(狼山) 부(府)의 동쪽 9리에 있다. 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "37030": {
+   "name": "김천시",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://www.forest.go.kr/kfsweb/kfi/kfs/bkmnt/selectBkmntPrarList.do?mn=AR03_05_04_03",
+      "quote": "경북-김천시, 영주시, 상주시, 문경시, 예천군, 봉화군",
+      "ridge": "백두대간"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0300_010_0020",
+      "quote": "오파산(五波山) 군의 동쪽 1리에 있는 진산이다."
+     }
+    ]
+   }
+  },
+  "37040": {
+   "name": "안동시",
+   "evidence": {
+    "hapsu": [
+     {
+      "url": "https://andong.grandculture.net/andong/toc/GC02400059",
+      "quote": "즉 반변천과 길안천은 임하면에서 합수하고, 낙동강 본류와는 안동시 용상동에서 합류하여 비로소 큰 낙동강의 모습을 갖추게 된다."
+     }
+    ],
+    "recorded": [
+     {
+      "url": "https://www.grandculture.net/andong/search/GC024A010101",
+      "quote": "시냇가에 살기에 좋은 곳으로는 영남의 도산과 하회를 제일로 친다"
+     },
+     {
+      "url": "https://www.grandculture.net/andong/search/GC024A010101",
+      "quote": "이렇듯 이중환은 물을 끼고 있어서 살기 좋은 마을로 하회와 도산을 가장 훌륭한 보기로 들고 있다."
+     }
+    ]
+   }
+  },
+  "37050": {
+   "name": "구미시",
+   "evidence": {
+    "hapsu": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/%EA%B0%90%EC%B2%9C_(%EA%B2%BD%EC%83%81%EB%8F%84)",
+      "quote": "김천시에 있는 수도산에서 발원하여 김천시를 흐르다가 구미시 선산읍에서 낙동강으로 흘러 들어간다."
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0300_010_0010",
+      "quote": "비봉산(飛鳳山) 선산도호부의 북쪽 10보(步)에 있는 진산이다."
+     }
+    ]
+   }
+  },
+  "37060": {
+   "name": "영주시",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://www.forest.go.kr/kfsweb/kfi/kfs/bkmnt/selectBkmntPrarList.do?mn=AR03_05_04_03",
+      "quote": "경북-김천시, 영주시, 상주시, 문경시, 예천군, 봉화군",
+      "ridge": "백두대간"
+     },
+     {
+      "url": "https://ko.wikipedia.org/wiki/죽령",
+      "quote": "충청북도 단양군 대강면과 경상북도 영주시 풍기읍 경계에 위치한 백두대간과 소백산맥의 고개이다.",
+      "ridge": "백두대간"
+     }
+    ],
+    "recorded": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0034001",
+      "quote": "첫째는 풍기 차암 금계촌으로 소백산 두 물골 사이에 있다."
+     },
+     {
+      "url": "https://yeongju.grandculture.net/yeongju/toc/GC07400272",
+      "quote": "이중환이 『택리지』에서도 “살기(殺氣)가 없어 사람 살기에 가장 좋다”라고 평하였다."
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0260_010_0010",
+      "quote": "철탄산(鐵呑山) 군의 북쪽 1리에 있는 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "37070": {
+   "name": "영천시",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0011571",
+      "quote": "영천의 운주산(雲住山, 806m)까지",
+      "ridge": "낙동정맥"
+     },
+     {
+      "url": "https://ko.wikipedia.org/wiki/낙동정맥",
+      "quote": "청송군의 주왕산과 영천시의 운주산(雲住山, 806 m)까지",
+      "ridge": "낙동정맥"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0230_010_0030",
+      "quote": "모자산(母子山) 고을 북쪽 90리에 있으며, 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "37080": {
+   "name": "상주시",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://www.forest.go.kr/kfsweb/kfi/kfs/bkmnt/selectBkmntPrarList.do?mn=AR03_05_04_03",
+      "quote": "경북-김천시, 영주시, 상주시, 문경시, 예천군, 봉화군",
+      "ridge": "백두대간"
+     }
+    ],
+    "hapsu": [
+     {
+      "url": "https://sangju.grandculture.net/sangju/toc/GC09100449",
+      "quote": "퇴강리의 북쪽은 영강이 낙동강에 합류하는 지점이라서 상대적으로 유속이 감소하며 퇴적 작용이 활발하여"
+     },
+     {
+      "url": "https://sangju.grandculture.net/sangju/toc/GC09100688",
+      "quote": "낙동강과 동쪽의 비봉산으로부터 출발한 위천(渭川)이 만나는 합수 지점이며,"
+     }
+    ],
+    "recorded": [
+     {
+      "url": "https://sangju.grandculture.net/sangju/toc/GC09100158",
+      "quote": "『택리지』에서 “청화산과 속리산 사이에 경치 좋고 사람 살기 그만인 복지가 있다”라고 묘사한 십승지 가운데 하나인 상주 우복동"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0290_010_0010",
+      "quote": "천봉산(天峯山) 주(州) 북쪽 7리에 있는데 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "37090": {
+   "name": "문경시",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://www.forest.go.kr/kfsweb/kfi/kfs/bkmnt/selectBkmntPrarList.do?mn=AR03_05_04_03",
+      "quote": "경북-김천시, 영주시, 상주시, 문경시, 예천군, 봉화군",
+      "ridge": "백두대간"
+     },
+     {
+      "url": "https://www.grandculture.net/jecheon/index/GC03300061",
+      "quote": "문수봉은 백두대간 소백산맥의 주능선에서 제천과 경상북도 문경의 접경 지역에 위치하며",
+      "ridge": "백두대간"
+     }
+    ],
+    "hapsu": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/%EB%82%B4%EC%84%B1%EC%B2%9C",
+      "quote": "문경시 영순면 달지리에서 낙동강에 합류하는 하천"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0300_010_0060",
+      "quote": "주흘산(主屹山) 현의 북쪽에 있는 진산이다."
+     }
+    ]
+   }
+  },
+  "37100": {
+   "name": "경산시",
+   "evidence": {
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0280_010_0010",
+      "quote": "마암산(馬巖山) 현의 남쪽 21리에 있는 진산(鎭山)."
+     }
+    ]
+   }
+  },
+  "37310": {
+   "name": "군위군",
+   "evidence": {
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0260_010_0070",
+      "quote": "마정산(馬井山) 현 동남 5리에 있다. 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "37320": {
+   "name": "의성군",
+   "evidence": {
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0260_010_0080",
+      "quote": "성황산(城隍山) 현 북쪽 1리에 있다. 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "37330": {
+   "name": "청송군",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/낙동정맥",
+      "quote": "청송군의 주왕산과 영천시의 운주산(雲住山, 806 m)까지",
+      "ridge": "낙동정맥"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0250_010_0030",
+      "quote": "방광산(放光山) 부의 북쪽 2리에 있다. 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "37340": {
+   "name": "영양군",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/낙동정맥",
+      "quote": "태백시, 봉화군, 울진군, 영양군 지역, 특히 석개재에서 답운치까지의 24 km 구간은 격오지로",
+      "ridge": "낙동정맥"
+     }
+    ]
+   }
+  },
+  "37350": {
+   "name": "영덕군",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/낙동정맥",
+      "quote": "영양군/영덕군의 창수령과 지방도 제918호선",
+      "ridge": "낙동정맥"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0260_010_0040",
+      "quote": "무둔산(無芚山) 현 북쪽 2리에 있으며, 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "37360": {
+   "name": "청도군",
+   "evidence": {
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0270_010_0030",
+      "quote": "오산(鰲山) 군의 남쪽 2리에 있는데, 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "37370": {
+   "name": "고령군",
+   "evidence": {
+    "hapsu": [
+     {
+      "url": "https://goryeong.grandculture.net/goryeong/toc/GC02900627",
+      "quote": "제삼정이 위치한 개포리는 남동쪽 경계를 낙동강이 흐르고, 남서쪽 경계를 회천이 흘러 낙동강에 합류한다."
+     }
+    ],
+    "recorded": [
+     {
+      "url": "https://goryeong.grandculture.net/goryeong/toc/GC029A010102",
+      "quote": "물이 넉넉하여 가뭄을 모르고 또 밭에는 목화가 잘 되어서 이곳을 의식(衣食)의 고장이라 일컫는다."
+     },
+     {
+      "url": "https://goryeong.grandculture.net/goryeong/toc/GC029A010102",
+      "quote": "연조리를 중심으로 한 고령 지역은 예부터 사람이 살기 좋은 지역으로 손꼽혔다."
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0300_010_0050",
+      "quote": "이산(耳山) 현의 서쪽 2리에 있으며 진산이다."
+     }
+    ]
+   }
+  },
+  "37380": {
+   "name": "성주군",
+   "evidence": {
+    "recorded": [
+     {
+      "url": "https://seongju.grandculture.net/seongju/toc/GC08401359",
+      "quote": "그 까닭에 예부터 삼재가 들지 않는 곳이라 한다."
+     },
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0000272",
+      "quote": "가야산은 경상남도 합천군 가야면과 경상북도 성주군 가천면 및 수륜면에 걸쳐 있는 산이다."
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0290_010_0020",
+      "quote": "인현산(印懸山) 주 북쪽 9리에 있다. 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "37400": {
+   "name": "예천군",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://www.forest.go.kr/kfsweb/kfi/kfs/bkmnt/selectBkmntPrarList.do?mn=AR03_05_04_03",
+      "quote": "경북-김천시, 영주시, 상주시, 문경시, 예천군, 봉화군",
+      "ridge": "백두대간"
+     }
+    ],
+    "hapsu": [
+     {
+      "url": "https://ycg.kr/open.content/tour/festivals/samgang/",
+      "quote": "낙동강, 내성천, 금천 세 강이 합쳐지는 독특하고 아름다운 지형에서 이름을 딴 삼강"
+     }
+    ],
+    "recorded": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0034001",
+      "quote": "다섯째는 예천 금당실로 이 땅에는 난의 해가 미치지 않는다."
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0250_010_0040",
+      "quote": "덕봉산(德逢山) 군의 서쪽 3리에 있다. 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "37410": {
+   "name": "봉화군",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://www.forest.go.kr/kfsweb/kfi/kfs/bkmnt/selectBkmntPrarList.do?mn=AR03_05_04_03",
+      "quote": "경북-김천시, 영주시, 상주시, 문경시, 예천군, 봉화군",
+      "ridge": "백두대간"
+     },
+     {
+      "url": "https://ko.wikipedia.org/wiki/낙동정맥",
+      "quote": "태백시, 봉화군, 울진군, 영양군 지역, 특히 석개재에서 답운치까지의 24 km 구간은 격오지로",
+      "ridge": "낙동정맥"
+     }
+    ],
+    "recorded": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0034001",
+      "quote": "안동의 화곡(華谷, 현 봉화읍), 단양의 영춘, 무주의 무풍 북동쪽 등이다."
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0260_010_0050",
+      "quote": "금륜봉(金輪峯) 현 북쪽 2리에 있으며 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "37420": {
+   "name": "울진군",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/낙동정맥",
+      "quote": "태백시, 봉화군, 울진군, 영양군 지역, 특히 석개재에서 답운치까지의 24 km 구간은 격오지로",
+      "ridge": "낙동정맥"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0460_010_0050",
+      "quote": "안일왕산(安逸王山) 고을 서쪽 41리에 있는 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "38030": {
+   "name": "진주시",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://hadong.grandculture.net/hadong/toc/GC03400061",
+      "quote": "낙남정맥은 백두대간의 끝인 영신봉에서 시작하여 진주와 하동, 사천, 마산, 창원을 거쳐 김해의 분성산에서 끝난다.",
+      "ridge": "낙남정맥"
+     },
+     {
+      "url": "https://ko.wikipedia.org/wiki/낙남정맥",
+      "quote": "북쪽으로 남강의 진주와 남쪽의 하동·사천 사이로 이어져",
+      "ridge": "낙남정맥"
+     }
+    ],
+    "hapsu": [
+     {
+      "url": "https://jinju.grandculture.net/jinju/toc/GC00402026",
+      "quote": "경상남도 진주시 판문동 일대 남강과 덕천강이 합류하는 지역에 만들어진 인공 호수."
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0310_010_0010",
+      "quote": "비봉산 주 북쪽 1리에 있으며 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "38060": {
+   "name": "사천시",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://hadong.grandculture.net/hadong/toc/GC03400061",
+      "quote": "낙남정맥은 백두대간의 끝인 영신봉에서 시작하여 진주와 하동, 사천, 마산, 창원을 거쳐 김해의 분성산에서 끝난다.",
+      "ridge": "낙남정맥"
+     },
+     {
+      "url": "https://ko.wikipedia.org/wiki/낙남정맥",
+      "quote": "북쪽으로 남강의 진주와 남쪽의 하동·사천 사이로 이어져",
+      "ridge": "낙남정맥"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0320_010_0050",
+      "quote": "두음벌산(豆音伐山) 현 동쪽 6리 지점에 있으며 진산이다."
+     }
+    ]
+   }
+  },
+  "38070": {
+   "name": "김해시",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0011558",
+      "quote": "동쪽으로 마산·창원 등지의 높이 300∼800m의 높고 낮은 산으로 연결되어 김해의 분성산(盆城山, 360m)에서 끝난다.",
+      "ridge": "낙남정맥"
+     },
+     {
+      "url": "https://ko.wikipedia.org/wiki/낙남정맥",
+      "quote": "김해의 동신어산에서 끝난다.",
+      "ridge": "낙남정맥"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0330_010_0010",
+      "quote": "분산(盆山) 부 북쪽 3리 지점에 있으며 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "38080": {
+   "name": "밀양시",
+   "evidence": {
+    "hapsu": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/%EC%82%BC%EB%9E%91%EC%A7%84%EC%9D%8D",
+      "quote": "밀양강(응천강)이 낙동강 본류에 흘러들어"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0270_010_0020",
+      "quote": "화악산(華嶽山) 둔덕(屯德)이라고도 하는데, 부의 북쪽 19리에 있으며, 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "38090": {
+   "name": "거제시",
+   "evidence": {
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0330_010_0040",
+      "quote": "계룡산(鷄龍山) 현 남쪽 5리 지점에 있으며 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "38100": {
+   "name": "양산시",
+   "evidence": {
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0230_010_0020",
+      "quote": "성황산(城隍山) 고을 동북쪽 5리에 있으며, 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "38111": {
+   "name": "창원시의창구",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://www.busan.com/view/busan/view.php?code=20110216000217",
+      "quote": "이 산은 지리산에서 출발해 김해 분산에서 마감하는 낙남정맥의 중요 산줄기이다.",
+      "ridge": "낙남정맥"
+     },
+     {
+      "url": "https://changwon.grandculture.net/changwon/toc/GC02200012",
+      "quote": "경상남도 창원시 봉림동·퇴촌동 일원과 동읍 용정리·단계리 일원에 걸쳐 있는 산.",
+      "ridge": "낙남정맥"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0330_010_0020",
+      "quote": "첨산(檐山) 부 북쪽 1리 지점에 있으며 진산(鎭山)이니, 서쪽으로 청룡산(靑龍山)과 이어졌다."
+     },
+     {
+      "url": "https://changwon.grandculture.net/changwon/toc/GC02200018",
+      "quote": "검산은 창원도호부(昌原都護府) 당시 진산(鎭山)으로 성황사가 있었으므로"
+     },
+     {
+      "url": "https://changwon.grandculture.net/changwon/toc/GC02200018",
+      "quote": "이로써 첨산과 검산은 같은 산을 일컫는 다른 이름임을 알 수 있다."
+     }
+    ]
+   }
+  },
+  "38112": {
+   "name": "창원시성산구",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://knnews.co.kr/news/articleView.php?idxno=404319",
+      "quote": "과거 비음산은 낙남정맥에 속해 있으면서 창원 지역을 성곽처럼 둘러싼 산줄기의 동쪽 수문장처럼",
+      "ridge": "낙남정맥"
+     },
+     {
+      "url": "https://knnews.co.kr/news/articleView.php?idxno=404319",
+      "quote": "창원시 사파동에 자리하고 있는 비음산（486m）.",
+      "ridge": "낙남정맥"
+     }
+    ]
+   }
+  },
+  "38113": {
+   "name": "창원시마산합포구",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://www.grandculture.net/haman/dir/GC06200026",
+      "quote": "함안군 여항면 주서리, 함안면 강명리 일원과 창원시 마산합포구 진전면 여양리 일원에 분포한다.",
+      "ridge": "낙남정맥"
+     },
+     {
+      "url": "https://changwon.grandculture.net/changwon/toc/GC02203023",
+      "quote": "무학산은 백두대간 낙남정맥 기둥 줄기의 최고봉이다.",
+      "ridge": "낙남정맥"
+     },
+     {
+      "url": "https://changwon.grandculture.net/changwon/toc/GC02203023",
+      "quote": "마산회원구 내서읍과 경상남도 창원시 마산회원구 회성동, 경상남도 창원시 마산합포구 교방동 사이에 위치한다.",
+      "ridge": "낙남정맥"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0330_010_0070",
+      "quote": "취산(鷲山) 현 북쪽 5리 지점에 있으며 진산(鎭山)이다."
+     },
+     {
+      "url": "https://changwon.grandculture.net/changwon/toc/GC02203032",
+      "quote": "취산은 풍수상으로 진해현 읍치의 진산에 해당한다고 알려지고 있다."
+     }
+    ]
+   }
+  },
+  "38114": {
+   "name": "창원시마산회원구",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://changwon.grandculture.net/changwon/toc/GC02203023",
+      "quote": "무학산은 백두대간 낙남정맥 기둥 줄기의 최고봉이다.",
+      "ridge": "낙남정맥"
+     },
+     {
+      "url": "https://changwon.grandculture.net/changwon/toc/GC02203023",
+      "quote": "마산회원구 내서읍과 경상남도 창원시 마산회원구 회성동, 경상남도 창원시 마산합포구 교방동 사이에 위치한다.",
+      "ridge": "낙남정맥"
+     }
+    ]
+   }
+  },
+  "38115": {
+   "name": "창원시진해구",
+   "evidence": {
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0330_010_0080",
+      "quote": "웅산(熊山) 현 북쪽 5리 지점에 있으며 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "38310": {
+   "name": "의령군",
+   "evidence": {
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0320_010_0070",
+      "quote": "덕산(德山) 현 북쪽 2리 지점에 있으며 진산이다."
+     }
+    ]
+   }
+  },
+  "38320": {
+   "name": "함안군",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://www.grandculture.net/haman/dir/GC06200026",
+      "quote": "지리산영신봉에서 김해분성산을 잇는 낙남정맥(洛南正脈)의 한가운데에 위치하며,",
+      "ridge": "낙남정맥"
+     },
+     {
+      "url": "https://www.grandculture.net/haman/dir/GC06200026",
+      "quote": "함안군 여항면 주서리, 함안면 강명리 일원과 창원시 마산합포구 진전면 여양리 일원에 분포한다.",
+      "ridge": "낙남정맥"
+     }
+    ],
+    "hapsu": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/%EB%82%A8%EA%B0%95_(%EA%B2%BD%EC%83%81%EB%82%A8%EB%8F%84)",
+      "quote": "함안군 대산면 합강정 부근, 낙동강과 남강이 합류하는 곳이다. 왼쪽이 남강이다."
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0330_010_0030",
+      "quote": "여항산(餘航山) 군 서남쪽 15리 지점에 있으며 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "38330": {
+   "name": "창녕군",
+   "evidence": {
+    "hapsu": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/%EB%82%A8%EA%B0%95_(%EA%B2%BD%EC%83%81%EB%82%A8%EB%8F%84)",
+      "quote": "함안군과 의령군의 군계를 따라 흘러가다가 창녕군 남지읍 대안에서 낙동강에 합류한다."
+     },
+     {
+      "url": "https://hamyang.grandculture.net/hamyang/toc/GC07200057",
+      "quote": "남강의 명칭은 경상남도 진주시에서 경상남도 창녕군 남지 두물머리까지의 강을 말하고,"
+     },
+     {
+      "url": "https://ko.wikipedia.org/wiki/%ED%99%A9%EA%B0%95",
+      "quote": "합천군과 창녕군의 경계에서 낙동강과 합류한다."
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0280_010_0080",
+      "quote": "화왕산(火王山) 현의 동쪽 4리에 있는 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "38340": {
+   "name": "고성군",
+   "evidence": {
+    "maek": [
+     {
+      "url": "http://www.gnnews.co.kr/news/articleView.html?idxno=437820",
+      "quote": "이 산이 낙남정맥의 줄기에 있는 산으로 큰줄기를 따라가면 지리산에 닿긴 한다.",
+      "ridge": "낙남정맥"
+     },
+     {
+      "url": "https://www.everytrail.co.kr/tracks/13716",
+      "quote": "낙남정간 부련이재-계리재 등산 코스는 경상남도 고성군에서 약 19.5km의 거리를 걷게 됩니다.",
+      "ridge": "낙남정맥"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0330_010_0050",
+      "quote": "무량산(無量山) 현 서쪽 10리 지점에 있으며 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "38350": {
+   "name": "남해군",
+   "evidence": {
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0320_010_0030",
+      "quote": "망운산(望雲山) 현 서쪽 2리 지점에 있으며 진산이다."
+     }
+    ]
+   }
+  },
+  "38360": {
+   "name": "하동군",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://www.forest.go.kr/kfsweb/kfi/kfs/bkmnt/selectBkmntPrarList.do?mn=AR03_05_04_03",
+      "quote": "경남-하동군, 산청군, 함양군, 거창군",
+      "ridge": "백두대간"
+     },
+     {
+      "url": "https://hadong.grandculture.net/hadong/toc/GC03400061",
+      "quote": "낙남정맥은 백두대간의 끝인 영신봉에서 시작하여 진주와 하동, 사천, 마산, 창원을 거쳐 김해의 분성산에서 끝난다.",
+      "ridge": "낙남정맥"
+     },
+     {
+      "url": "https://hadong.grandculture.net/hadong/toc/GC03400021",
+      "quote": "경상남도 하동군 옥종면 청룡리에 있는 산. / 옥산[614.2m]은 낙남 정맥(落南正脈)[...]의 근간이라 할 수 있는 산으로",
+      "ridge": "낙남정맥"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0320_010_0080",
+      "quote": "양경산(陽慶山) 현 북쪽 3리 지점에 있으며 진산이다."
+     }
+    ]
+   }
+  },
+  "38370": {
+   "name": "산청군",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://www.forest.go.kr/kfsweb/kfi/kfs/bkmnt/selectBkmntPrarList.do?mn=AR03_05_04_03",
+      "quote": "경남-하동군, 산청군, 함양군, 거창군",
+      "ridge": "백두대간"
+     },
+     {
+      "url": "https://hadong.grandculture.net/hadong/toc/GC03400020",
+      "quote": "경상남도 하동군 화개면, 함양군 마천면, 산청군 시천면에 걸쳐 있는 산.",
+      "ridge": "낙남정맥"
+     },
+     {
+      "url": "https://hadong.grandculture.net/hadong/toc/GC03400020",
+      "quote": "지리산 영신봉은 높이 1,651.9m로 백두대간 낙남정맥의 출발점이다.",
+      "ridge": "낙남정맥"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0320_010_0090",
+      "quote": "동산 현 동쪽 3리 지점에 있으며 진산이다."
+     }
+    ]
+   }
+  },
+  "38380": {
+   "name": "함양군",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://www.forest.go.kr/kfsweb/kfi/kfs/bkmnt/selectBkmntPrarList.do?mn=AR03_05_04_03",
+      "quote": "경남-하동군, 산청군, 함양군, 거창군",
+      "ridge": "백두대간"
+     },
+     {
+      "url": "https://hamyang.grandculture.net/hamyang/toc/GC07200052",
+      "quote": "백두대간은 함양군 서쪽의 경계를 이루며 남북방향으로 이어지고 있는데",
+      "ridge": "백두대간"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0320_010_0010",
+      "quote": "백암산(白巖山) 군 북쪽 5리 지점에 있으며 진산이다."
+     }
+    ]
+   }
+  },
+  "38390": {
+   "name": "거창군",
+   "evidence": {
+    "maek": [
+     {
+      "url": "https://www.forest.go.kr/kfsweb/kfi/kfs/bkmnt/selectBkmntPrarList.do?mn=AR03_05_04_03",
+      "quote": "경남-하동군, 산청군, 함양군, 거창군",
+      "ridge": "백두대간"
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0320_010_0040",
+      "quote": "건흥산(乾興山) 군 북쪽 8리 지점에 있으며 진산이다."
+     }
+    ]
+   }
+  },
+  "38400": {
+   "name": "합천군",
+   "evidence": {
+    "hapsu": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/%ED%99%A9%EA%B0%95",
+      "quote": "합천군과 창녕군의 경계에서 낙동강과 합류한다."
+     }
+    ],
+    "recorded": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0034001",
+      "quote": "열째는 가야산 만수동으로 그 둘레가 200리나 되어 영원히 몸을 보전할 수 있다."
+     },
+     {
+      "url": "https://gongju.grandculture.net/gongju/toc/GC01700201",
+      "quote": "영월의 정동(正東)쪽 상류, 풍기의 금계촌, 합천 가야산의 만수동 동북쪽, 부안 호암(壺巖) 아래,"
+     },
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0000272",
+      "quote": "삼재(三災: 旱災 · 水災 · 兵禍)가 들지 않는 영험함을 말하여 명산으로 불렸다."
+     }
+    ],
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0310_010_0020",
+      "quote": "북산(北山) 군 북쪽 1리 길에 있으며 진산이다."
+     }
+    ]
+   }
+  },
+  "39010": {
+   "name": "제주시",
+   "evidence": {
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0390_010_0010",
+      "quote": "한라산(漢拏山) 주 남쪽 20리에 있는 진산(鎭山)이다."
+     }
+    ]
+   }
+  },
+  "39020": {
+   "name": "서귀포시",
+   "evidence": {
+    "jinsan": [
+     {
+      "url": "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_B001A_0390_010_0030",
+      "quote": "한라산 현 동북쪽 40리에 있는 진산이다."
+     }
+    ]
+   }
+  }
+ }
+}

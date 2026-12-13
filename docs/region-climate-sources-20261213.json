@@ -1,0 +1,1123 @@
+{
+ "period": "1991-2020",
+ "stations": [
+  {
+   "name": "속초",
+   "no": 90,
+   "temp": 12.5,
+   "hum": 65,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 90, \"stnNm\": \"속초\", \"avgTa\": \"12.5\", \"sumRn\": \"1407.2\", \"avgRhm\": \"65.0\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "90 속초 북위 38˚15´ 동경 128˚34´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=2"
+   }
+  },
+  {
+   "name": "철원",
+   "no": 95,
+   "temp": 10.3,
+   "hum": 69.9,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 95, \"stnNm\": \"철원\", \"avgTa\": \"10.3\", \"sumRn\": \"1354.4\", \"avgRhm\": \"69.9\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "95 철원 북위 38˚09´ 동경 127˚18´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=2"
+   }
+  },
+  {
+   "name": "동두천",
+   "no": 98,
+   "temp": 11.5,
+   "hum": 65.6,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 98, \"stnNm\": \"동두천\", \"avgTa\": \"11.5\", \"sumRn\": \"1417.1\", \"avgRhm\": \"65.6\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "98 동두천 북위 37˚54´ 동경 127˚04´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=1"
+   }
+  },
+  {
+   "name": "파주",
+   "no": 99,
+   "temp": 11,
+   "hum": 71.6,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 99, \"stnNm\": \"파주\", \"avgTa\": \"11.0\", \"sumRn\": \"1295.8\", \"avgRhm\": \"71.6\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "99 파주 북위 37˚53´ 동경 126˚46´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=1"
+   }
+  },
+  {
+   "name": "대관령",
+   "no": 100,
+   "temp": 7.1,
+   "hum": 73.3,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 100, \"stnNm\": \"대관령\", \"avgTa\": \"7.1\", \"sumRn\": \"1695.1\", \"avgRhm\": \"73.3\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "100 대관령 북위 37˚41´ 동경 128˚43´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=2"
+   }
+  },
+  {
+   "name": "춘천",
+   "no": 101,
+   "temp": 11.4,
+   "hum": 70.5,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 101, \"stnNm\": \"춘천\", \"avgTa\": \"11.4\", \"sumRn\": \"1341.5\", \"avgRhm\": \"70.5\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "101 춘천 북위 37˚54´ 동경 127˚44´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=2"
+   }
+  },
+  {
+   "name": "백령도",
+   "no": 102,
+   "temp": 11.3,
+   "hum": 71,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 102, \"stnNm\": \"백령도\", \"avgTa\": \"11.3\", \"sumRn\": \"787.3\", \"avgRhm\": \"71.0\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "102 백령도 북위 37˚58´ 동경 124˚43´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=1"
+   }
+  },
+  {
+   "name": "강릉",
+   "no": 105,
+   "temp": 13.5,
+   "hum": 59.5,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 105, \"stnNm\": \"강릉\", \"avgTa\": \"13.5\", \"sumRn\": \"1444.9\", \"avgRhm\": \"59.5\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "105 강릉 북위 37˚45´ 동경 128˚53´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=2"
+   }
+  },
+  {
+   "name": "동해",
+   "no": 106,
+   "temp": 12.8,
+   "hum": 64.4,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 106, \"stnNm\": \"동해\", \"avgTa\": \"12.8\", \"sumRn\": \"1264.3\", \"avgRhm\": \"64.4\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "106 동해 북위 37˚30´ 동경 129˚07´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=2"
+   }
+  },
+  {
+   "name": "서울",
+   "no": 108,
+   "temp": 12.8,
+   "hum": 61.8,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 108, \"stnNm\": \"서울\", \"avgTa\": \"12.8\", \"sumRn\": \"1417.9\", \"avgRhm\": \"61.8\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "108 서울 북위 37˚34´ 동경 126˚58´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=1"
+   }
+  },
+  {
+   "name": "인천",
+   "no": 112,
+   "temp": 12.5,
+   "hum": 68.8,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 112, \"stnNm\": \"인천\", \"avgTa\": \"12.5\", \"sumRn\": \"1207.4\", \"avgRhm\": \"68.8\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "112 인천 북위 37˚29´ 동경 126˚37´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=1"
+   }
+  },
+  {
+   "name": "원주",
+   "no": 114,
+   "temp": 12,
+   "hum": 66.6,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 114, \"stnNm\": \"원주\", \"avgTa\": \"12.0\", \"sumRn\": \"1299.0\", \"avgRhm\": \"66.6\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "114 원주 북위 37˚20´ 동경 127˚57´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=2"
+   }
+  },
+  {
+   "name": "울릉도",
+   "no": 115,
+   "temp": 12.7,
+   "hum": 72.9,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 115, \"stnNm\": \"울릉도\", \"avgTa\": \"12.7\", \"sumRn\": \"1480.6\", \"avgRhm\": \"72.9\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "115 울릉도 북위 37˚29´ 동경 130˚54´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=8"
+   }
+  },
+  {
+   "name": "수원",
+   "no": 119,
+   "temp": 12.5,
+   "hum": 68.3,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 119, \"stnNm\": \"수원\", \"avgTa\": \"12.5\", \"sumRn\": \"1320.3\", \"avgRhm\": \"68.3\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "119 수원 북위 37˚15´ 동경 126˚59´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=1"
+   }
+  },
+  {
+   "name": "영월",
+   "no": 121,
+   "temp": 11.2,
+   "hum": 68.1,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 121, \"stnNm\": \"영월\", \"avgTa\": \"11.2\", \"sumRn\": \"1205.1\", \"avgRhm\": \"68.1\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "121 영월 북위 37˚11´ 동경 128˚27´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=2"
+   }
+  },
+  {
+   "name": "충주",
+   "no": 127,
+   "temp": 11.7,
+   "hum": 67.3,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 127, \"stnNm\": \"충주\", \"avgTa\": \"11.7\", \"sumRn\": \"1214.3\", \"avgRhm\": \"67.3\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "127 충주 북위 36˚58´ 동경 127˚57´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=4"
+   }
+  },
+  {
+   "name": "서산",
+   "no": 129,
+   "temp": 12.1,
+   "hum": 73.8,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 129, \"stnNm\": \"서산\", \"avgTa\": \"12.1\", \"sumRn\": \"1253.9\", \"avgRhm\": \"73.8\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "129 서산 북위 36˚47´ 동경 126˚30´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=3"
+   }
+  },
+  {
+   "name": "울진",
+   "no": 130,
+   "temp": 12.8,
+   "hum": 67.2,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 130, \"stnNm\": \"울진\", \"avgTa\": \"12.8\", \"sumRn\": \"1181.7\", \"avgRhm\": \"67.2\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "130 울진 북위 36˚60´ 동경 129˚25´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=8"
+   }
+  },
+  {
+   "name": "청주",
+   "no": 131,
+   "temp": 13.1,
+   "hum": 64,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 131, \"stnNm\": \"청주\", \"avgTa\": \"13.1\", \"sumRn\": \"1232.4\", \"avgRhm\": \"64.0\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "131 청주 북위 36˚38´ 동경 127˚26´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=4"
+   }
+  },
+  {
+   "name": "대전",
+   "no": 133,
+   "temp": 13.1,
+   "hum": 67.9,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 133, \"stnNm\": \"대전\", \"avgTa\": \"13.1\", \"sumRn\": \"1351.2\", \"avgRhm\": \"67.9\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "133 대전 북위 36˚22´ 동경 127˚22´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=3"
+   }
+  },
+  {
+   "name": "추풍령",
+   "no": 135,
+   "temp": 11.8,
+   "hum": 66.3,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 135, \"stnNm\": \"추풍령\", \"avgTa\": \"11.8\", \"sumRn\": \"1195.3\", \"avgRhm\": \"66.3\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "135 추풍령 북위 36˚13´ 동경 127˚60´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=4"
+   }
+  },
+  {
+   "name": "안동",
+   "no": 136,
+   "temp": 12.2,
+   "hum": 66.2,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 136, \"stnNm\": \"안동\", \"avgTa\": \"12.2\", \"sumRn\": \"1045.7\", \"avgRhm\": \"66.2\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "136 안동 북위 36˚34´ 동경 128˚42´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=8"
+   }
+  },
+  {
+   "name": "상주",
+   "no": 137,
+   "temp": 12.8,
+   "hum": 64.8,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 137, \"stnNm\": \"상주\", \"avgTa\": \"12.8\", \"sumRn\": \"1178.6\", \"avgRhm\": \"64.8\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "137 상주 북위 36˚25´ 동경 128˚09´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=8"
+   }
+  },
+  {
+   "name": "포항",
+   "no": 138,
+   "temp": 14.6,
+   "hum": 62.9,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 138, \"stnNm\": \"포항\", \"avgTa\": \"14.6\", \"sumRn\": \"1192.4\", \"avgRhm\": \"62.9\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "138 포항 북위 36˚02´ 동경 129˚23´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=8"
+   }
+  },
+  {
+   "name": "군산",
+   "no": 140,
+   "temp": 13,
+   "hum": 75.3,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 140, \"stnNm\": \"군산\", \"avgTa\": \"13.0\", \"sumRn\": \"1246.0\", \"avgRhm\": \"75.3\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "140 군산 북위 36˚00´ 동경 126˚46´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=6"
+   }
+  },
+  {
+   "name": "울산",
+   "no": 152,
+   "temp": 14.4,
+   "hum": 63.5,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 152, \"stnNm\": \"울산\", \"avgTa\": \"14.4\", \"sumRn\": \"1292.6\", \"avgRhm\": \"63.5\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "152 울산 북위 35˚35´ 동경 129˚20´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=7"
+   }
+  },
+  {
+   "name": "창원",
+   "no": 155,
+   "temp": 14.8,
+   "hum": 62.6,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 155, \"stnNm\": \"창원\", \"avgTa\": \"14.8\", \"sumRn\": \"1534.1\", \"avgRhm\": \"62.6\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "155 창원 북위 35˚10´ 동경 128˚34´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=7"
+   }
+  },
+  {
+   "name": "광주",
+   "no": 156,
+   "temp": 14.1,
+   "hum": 68.1,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 156, \"stnNm\": \"광주\", \"avgTa\": \"14.1\", \"sumRn\": \"1380.6\", \"avgRhm\": \"68.1\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "156 광주 북위 35˚10´ 동경 126˚53´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=5"
+   }
+  },
+  {
+   "name": "부산",
+   "no": 159,
+   "temp": 15,
+   "hum": 63.3,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 159, \"stnNm\": \"부산\", \"avgTa\": \"15.0\", \"sumRn\": \"1576.7\", \"avgRhm\": \"63.3\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "159 부산 북위 35˚06´ 동경 129˚02´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=7"
+   }
+  },
+  {
+   "name": "통영",
+   "no": 162,
+   "temp": 14.6,
+   "hum": 67.9,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 162, \"stnNm\": \"통영\", \"avgTa\": \"14.6\", \"sumRn\": \"1535.8\", \"avgRhm\": \"67.9\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "162 통영 북위 34˚51´ 동경 128˚26´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=7"
+   }
+  },
+  {
+   "name": "목포",
+   "no": 165,
+   "temp": 14,
+   "hum": 73.9,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 165, \"stnNm\": \"목포\", \"avgTa\": \"14.0\", \"sumRn\": \"1167.7\", \"avgRhm\": \"73.9\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "165 목포 북위 34˚49´ 동경 126˚23´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=5"
+   }
+  },
+  {
+   "name": "여수",
+   "no": 168,
+   "temp": 14.6,
+   "hum": 65.3,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 168, \"stnNm\": \"여수\", \"avgTa\": \"14.6\", \"sumRn\": \"1449.1\", \"avgRhm\": \"65.3\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "168 여수 북위 34˚44´ 동경 127˚44´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=5"
+   }
+  },
+  {
+   "name": "흑산도",
+   "no": 169,
+   "temp": 13.5,
+   "hum": 78.6,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 169, \"stnNm\": \"흑산도\", \"avgTa\": \"13.5\", \"sumRn\": \"1127.3\", \"avgRhm\": \"78.6\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "169 흑산도 북위 34˚41´ 동경 125˚27´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=5"
+   }
+  },
+  {
+   "name": "완도",
+   "no": 170,
+   "temp": 14.3,
+   "hum": 71.6,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 170, \"stnNm\": \"완도\", \"avgTa\": \"14.3\", \"sumRn\": \"1531.5\", \"avgRhm\": \"71.6\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "170 완도 북위 34˚24´ 동경 126˚42´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=5"
+   }
+  },
+  {
+   "name": "고창",
+   "no": 172,
+   "temp": 13.2,
+   "hum": 79,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 172, \"stnNm\": \"고창\", \"avgTa\": \"13.2\", \"sumRn\": \"1225.5\", \"avgRhm\": \"79.0\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "172 고창 북위 35˚21´ 동경 126˚36´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=6"
+   }
+  },
+  {
+   "name": "제주",
+   "no": 184,
+   "temp": 16.2,
+   "hum": 68.8,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 184, \"stnNm\": \"제주\", \"avgTa\": \"16.2\", \"sumRn\": \"1502.3\", \"avgRhm\": \"68.8\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "184 제주 북위 33˚31´ 동경 126˚32´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=9"
+   }
+  },
+  {
+   "name": "고산",
+   "no": 185,
+   "temp": 15.7,
+   "hum": 75,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 185, \"stnNm\": \"고산\", \"avgTa\": \"15.7\", \"sumRn\": \"1182.9\", \"avgRhm\": \"75.0\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "185 고산 북위 33˚18´ 동경 126˚10´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=9"
+   }
+  },
+  {
+   "name": "성산",
+   "no": 188,
+   "temp": 15.6,
+   "hum": 72.5,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 188, \"stnNm\": \"성산\", \"avgTa\": \"15.6\", \"sumRn\": \"2030.0\", \"avgRhm\": \"72.5\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "188 성산 북위 33˚23´ 동경 126˚53´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=9"
+   }
+  },
+  {
+   "name": "서귀포",
+   "no": 189,
+   "temp": 16.9,
+   "hum": 69.8,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 189, \"stnNm\": \"서귀포\", \"avgTa\": \"16.9\", \"sumRn\": \"1989.6\", \"avgRhm\": \"69.8\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "189 서귀포 북위 33˚15´ 동경 126˚34´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=9"
+   }
+  },
+  {
+   "name": "진주",
+   "no": 192,
+   "temp": 13.4,
+   "hum": 67.5,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 192, \"stnNm\": \"진주\", \"avgTa\": \"13.4\", \"sumRn\": \"1518.0\", \"avgRhm\": \"67.5\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "192 진주 북위 35˚10´ 동경 128˚02´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=7"
+   }
+  },
+  {
+   "name": "강화",
+   "no": 201,
+   "temp": 11.3,
+   "hum": 69.2,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 201, \"stnNm\": \"강화\", \"avgTa\": \"11.3\", \"sumRn\": \"1266.2\", \"avgRhm\": \"69.2\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "201 강화 북위 37˚42´ 동경 126˚27´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=1"
+   }
+  },
+  {
+   "name": "양평",
+   "no": 202,
+   "temp": 11.7,
+   "hum": 69.5,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 202, \"stnNm\": \"양평\", \"avgTa\": \"11.7\", \"sumRn\": \"1383.6\", \"avgRhm\": \"69.5\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "202 양평 북위 37˚29´ 동경 127˚30´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=1"
+   }
+  },
+  {
+   "name": "이천",
+   "no": 203,
+   "temp": 11.7,
+   "hum": 66.3,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 203, \"stnNm\": \"이천\", \"avgTa\": \"11.7\", \"sumRn\": \"1315.9\", \"avgRhm\": \"66.3\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "203 이천 북위 37˚16´ 동경 127˚29´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=1"
+   }
+  },
+  {
+   "name": "인제",
+   "no": 211,
+   "temp": 10.4,
+   "hum": 68.2,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 211, \"stnNm\": \"인제\", \"avgTa\": \"10.4\", \"sumRn\": \"1204.6\", \"avgRhm\": \"68.2\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "211 인제 북위 38˚04´ 동경 128˚10´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=2"
+   }
+  },
+  {
+   "name": "홍천",
+   "no": 212,
+   "temp": 10.8,
+   "hum": 67,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 212, \"stnNm\": \"홍천\", \"avgTa\": \"10.8\", \"sumRn\": \"1338.9\", \"avgRhm\": \"67.0\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "212 홍천 북위 37˚41´ 동경 127˚53´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=2"
+   }
+  },
+  {
+   "name": "태백",
+   "no": 216,
+   "temp": 9,
+   "hum": 66.1,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 216, \"stnNm\": \"태백\", \"avgTa\": \"9.0\", \"sumRn\": \"1308.0\", \"avgRhm\": \"66.1\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "216 태백 북위 37˚10´ 동경 128˚59´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=2"
+   }
+  },
+  {
+   "name": "정선군",
+   "no": 217,
+   "temp": 10.7,
+   "hum": 66.5,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 217, \"stnNm\": \"정선군\", \"avgTa\": \"10.7\", \"sumRn\": \"1126.6\", \"avgRhm\": \"66.5\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "217 정선군 북위 37˚23´ 동경 128˚39´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=2"
+   }
+  },
+  {
+   "name": "제천",
+   "no": 221,
+   "temp": 10.3,
+   "hum": 68.8,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 221, \"stnNm\": \"제천\", \"avgTa\": \"10.3\", \"sumRn\": \"1359.3\", \"avgRhm\": \"68.8\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "221 제천 북위 37˚10´ 동경 128˚12´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=4"
+   }
+  },
+  {
+   "name": "보은",
+   "no": 226,
+   "temp": 11.2,
+   "hum": 68.7,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 226, \"stnNm\": \"보은\", \"avgTa\": \"11.2\", \"sumRn\": \"1305.3\", \"avgRhm\": \"68.7\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "226 보은 북위 36˚29´ 동경 127˚44´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=4"
+   }
+  },
+  {
+   "name": "천안",
+   "no": 232,
+   "temp": 12,
+   "hum": 68.5,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 232, \"stnNm\": \"천안\", \"avgTa\": \"12.0\", \"sumRn\": \"1218.7\", \"avgRhm\": \"68.5\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "232 천안 북위 36˚46´ 동경 127˚18´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=3"
+   }
+  },
+  {
+   "name": "보령",
+   "no": 235,
+   "temp": 12.7,
+   "hum": 72.6,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 235, \"stnNm\": \"보령\", \"avgTa\": \"12.7\", \"sumRn\": \"1191.4\", \"avgRhm\": \"72.6\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "235 보령 북위 36˚20´ 동경 126˚33´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=3"
+   }
+  },
+  {
+   "name": "부여",
+   "no": 236,
+   "temp": 12.4,
+   "hum": 71.4,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 236, \"stnNm\": \"부여\", \"avgTa\": \"12.4\", \"sumRn\": \"1326.6\", \"avgRhm\": \"71.4\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "236 부여 북위 36˚16´ 동경 126˚55´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=3"
+   }
+  },
+  {
+   "name": "금산",
+   "no": 238,
+   "temp": 11.8,
+   "hum": 69.1,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 238, \"stnNm\": \"금산\", \"avgTa\": \"11.8\", \"sumRn\": \"1288.6\", \"avgRhm\": \"69.1\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "238 금산 북위 36˚06´ 동경 127˚29´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=3"
+   }
+  },
+  {
+   "name": "부안",
+   "no": 243,
+   "temp": 12.9,
+   "hum": 73.6,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 243, \"stnNm\": \"부안\", \"avgTa\": \"12.9\", \"sumRn\": \"1238.0\", \"avgRhm\": \"73.6\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "243 부안 북위 35˚44´ 동경 126˚43´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=6"
+   }
+  },
+  {
+   "name": "임실",
+   "no": 244,
+   "temp": 11.3,
+   "hum": 72.3,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 244, \"stnNm\": \"임실\", \"avgTa\": \"11.3\", \"sumRn\": \"1335.6\", \"avgRhm\": \"72.3\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "244 임실 북위 35˚37´ 동경 127˚17´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=6"
+   }
+  },
+  {
+   "name": "정읍",
+   "no": 245,
+   "temp": 13.3,
+   "hum": 70.5,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 245, \"stnNm\": \"정읍\", \"avgTa\": \"13.3\", \"sumRn\": \"1329.8\", \"avgRhm\": \"70.5\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "245 정읍 북위 35˚34´ 동경 126˚50´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=6"
+   }
+  },
+  {
+   "name": "남원",
+   "no": 247,
+   "temp": 12.5,
+   "hum": 70.7,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 247, \"stnNm\": \"남원\", \"avgTa\": \"12.5\", \"sumRn\": \"1353.2\", \"avgRhm\": \"70.7\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "247 남원 북위 35˚25´ 동경 127˚24´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=6"
+   }
+  },
+  {
+   "name": "장수",
+   "no": 248,
+   "temp": 10.7,
+   "hum": 73.7,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 248, \"stnNm\": \"장수\", \"avgTa\": \"10.7\", \"sumRn\": \"1486.0\", \"avgRhm\": \"73.7\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "248 장수 북위 35˚39´ 동경 127˚31´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=6"
+   }
+  },
+  {
+   "name": "영광군",
+   "no": 252,
+   "temp": 13.1,
+   "hum": 73.7,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 252, \"stnNm\": \"영광군\", \"avgTa\": \"13.1\", \"sumRn\": \"1277.8\", \"avgRhm\": \"73.7\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "252 영광군 북위 35˚17´ 동경 126˚29´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=5"
+   }
+  },
+  {
+   "name": "김해시",
+   "no": 253,
+   "temp": 15.1,
+   "hum": 62,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 253, \"stnNm\": \"김해시\", \"avgTa\": \"15.1\", \"sumRn\": \"1375.8\", \"avgRhm\": \"62.0\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "253 김해시 북위 35˚14´ 동경 128˚53´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=7"
+   }
+  },
+  {
+   "name": "순창군",
+   "no": 254,
+   "temp": 12.8,
+   "hum": 71,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 254, \"stnNm\": \"순창군\", \"avgTa\": \"12.8\", \"sumRn\": \"1473.3\", \"avgRhm\": \"71.0\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "254 순창군 북위 35˚22´ 동경 127˚08´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=6"
+   }
+  },
+  {
+   "name": "양산시",
+   "no": 257,
+   "temp": 14.9,
+   "hum": 62.8,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 257, \"stnNm\": \"양산시\", \"avgTa\": \"14.9\", \"sumRn\": \"1483.3\", \"avgRhm\": \"62.8\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "257 양산시 북위 35˚18´ 동경 129˚01´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=7"
+   }
+  },
+  {
+   "name": "강진군",
+   "no": 259,
+   "temp": 13.8,
+   "hum": 71.8,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 259, \"stnNm\": \"강진군\", \"avgTa\": \"13.8\", \"sumRn\": \"1442.1\", \"avgRhm\": \"71.8\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "259 강진군 북위 34˚38´ 동경 126˚46´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=5"
+   }
+  },
+  {
+   "name": "장흥",
+   "no": 260,
+   "temp": 13.3,
+   "hum": 71.9,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 260, \"stnNm\": \"장흥\", \"avgTa\": \"13.3\", \"sumRn\": \"1471.8\", \"avgRhm\": \"71.9\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "260 장흥 북위 34˚41´ 동경 126˚55´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=5"
+   }
+  },
+  {
+   "name": "해남",
+   "no": 261,
+   "temp": 13.5,
+   "hum": 73.1,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 261, \"stnNm\": \"해남\", \"avgTa\": \"13.5\", \"sumRn\": \"1282.0\", \"avgRhm\": \"73.1\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "261 해남 북위 34˚33´ 동경 126˚34´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=5"
+   }
+  },
+  {
+   "name": "고흥",
+   "no": 262,
+   "temp": 13.7,
+   "hum": 68.6,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 262, \"stnNm\": \"고흥\", \"avgTa\": \"13.7\", \"sumRn\": \"1449.3\", \"avgRhm\": \"68.6\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "262 고흥 북위 34˚37´ 동경 127˚17´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=5"
+   }
+  },
+  {
+   "name": "의령군",
+   "no": 263,
+   "temp": 13.2,
+   "hum": 72.4,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 263, \"stnNm\": \"의령군\", \"avgTa\": \"13.2\", \"sumRn\": \"1355.0\", \"avgRhm\": \"72.4\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "263 의령군 북위 35˚19´ 동경 128˚17´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=7"
+   }
+  },
+  {
+   "name": "함양군",
+   "no": 264,
+   "temp": 12.8,
+   "hum": 73.1,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 264, \"stnNm\": \"함양군\", \"avgTa\": \"12.8\", \"sumRn\": \"1325.1\", \"avgRhm\": \"73.1\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "264 함양군 북위 35˚31´ 동경 127˚45´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=7"
+   }
+  },
+  {
+   "name": "진도군",
+   "no": 268,
+   "temp": 13.9,
+   "hum": null,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 268, \"stnNm\": \"진도군\", \"avgTa\": \"13.9\", \"sumRn\": \"1374.7\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "268 진도군 북위 34˚28´ 동경 126˚16´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=5"
+   }
+  },
+  {
+   "name": "봉화",
+   "no": 271,
+   "temp": 10,
+   "hum": 69.5,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 271, \"stnNm\": \"봉화\", \"avgTa\": \"10.0\", \"sumRn\": \"1175.6\", \"avgRhm\": \"69.5\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "271 봉화 북위 36˚57´ 동경 128˚55´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=8"
+   }
+  },
+  {
+   "name": "영주",
+   "no": 272,
+   "temp": 11.7,
+   "hum": 64.9,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 272, \"stnNm\": \"영주\", \"avgTa\": \"11.7\", \"sumRn\": \"1334.0\", \"avgRhm\": \"64.9\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "272 영주 북위 36˚52´ 동경 128˚31´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=8"
+   }
+  },
+  {
+   "name": "문경",
+   "no": 273,
+   "temp": 11.9,
+   "hum": 64.6,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 273, \"stnNm\": \"문경\", \"avgTa\": \"11.9\", \"sumRn\": \"1294.9\", \"avgRhm\": \"64.6\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "273 문경 북위 36˚38´ 동경 128˚09´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=8"
+   }
+  },
+  {
+   "name": "청송군",
+   "no": 276,
+   "temp": 11.2,
+   "hum": 69.7,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 276, \"stnNm\": \"청송군\", \"avgTa\": \"11.2\", \"sumRn\": \"967.2\", \"avgRhm\": \"69.7\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "276 청송군 북위 36˚26´ 동경 129˚02´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=8"
+   }
+  },
+  {
+   "name": "영덕",
+   "no": 277,
+   "temp": 13.1,
+   "hum": 64.9,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 277, \"stnNm\": \"영덕\", \"avgTa\": \"13.1\", \"sumRn\": \"1112.2\", \"avgRhm\": \"64.9\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "277 영덕 북위 36˚32´ 동경 129˚25´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=8"
+   }
+  },
+  {
+   "name": "의성",
+   "no": 278,
+   "temp": 11.6,
+   "hum": 67.9,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 278, \"stnNm\": \"의성\", \"avgTa\": \"11.6\", \"sumRn\": \"1011.2\", \"avgRhm\": \"67.9\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "278 의성 북위 36˚21´ 동경 128˚41´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=8"
+   }
+  },
+  {
+   "name": "구미",
+   "no": 279,
+   "temp": 13.1,
+   "hum": 65.1,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 279, \"stnNm\": \"구미\", \"avgTa\": \"13.1\", \"sumRn\": \"1113.1\", \"avgRhm\": \"65.1\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "279 구미 북위 36˚08´ 동경 128˚19´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=8"
+   }
+  },
+  {
+   "name": "영천",
+   "no": 281,
+   "temp": 12.8,
+   "hum": 64.3,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 281, \"stnNm\": \"영천\", \"avgTa\": \"12.8\", \"sumRn\": \"1085.9\", \"avgRhm\": \"64.3\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "281 영천 북위 35˚59´ 동경 128˚57´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=8"
+   }
+  },
+  {
+   "name": "경주시",
+   "no": 283,
+   "temp": 13.4,
+   "hum": 66.9,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 283, \"stnNm\": \"경주시\", \"avgTa\": \"13.4\", \"sumRn\": \"1121.2\", \"avgRhm\": \"66.9\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "283 경주시 북위 35˚49´ 동경 129˚12´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=8"
+   }
+  },
+  {
+   "name": "거창",
+   "no": 284,
+   "temp": 12,
+   "hum": 68.3,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 284, \"stnNm\": \"거창\", \"avgTa\": \"12.0\", \"sumRn\": \"1294.7\", \"avgRhm\": \"68.3\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "284 거창 북위 35˚40´ 동경 127˚55´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=7"
+   }
+  },
+  {
+   "name": "합천",
+   "no": 285,
+   "temp": 13.2,
+   "hum": 65.1,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 285, \"stnNm\": \"합천\", \"avgTa\": \"13.2\", \"sumRn\": \"1289.9\", \"avgRhm\": \"65.1\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "285 합천 북위 35˚34´ 동경 128˚10´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=7"
+   }
+  },
+  {
+   "name": "밀양",
+   "no": 288,
+   "temp": 13.6,
+   "hum": 66.4,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 288, \"stnNm\": \"밀양\", \"avgTa\": \"13.6\", \"sumRn\": \"1226.6\", \"avgRhm\": \"66.4\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "288 밀양 북위 35˚29´ 동경 128˚45´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=7"
+   }
+  },
+  {
+   "name": "산청",
+   "no": 289,
+   "temp": 13,
+   "hum": 64.9,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 289, \"stnNm\": \"산청\", \"avgTa\": \"13.0\", \"sumRn\": \"1556.2\", \"avgRhm\": \"64.9\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "289 산청 북위 35˚25´ 동경 127˚53´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=7"
+   }
+  },
+  {
+   "name": "거제",
+   "no": 294,
+   "temp": 14.4,
+   "hum": 65.2,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 294, \"stnNm\": \"거제\", \"avgTa\": \"14.4\", \"sumRn\": \"1930.3\", \"avgRhm\": \"65.2\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "294 거제 북위 34˚53´ 동경 128˚36´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=7"
+   }
+  },
+  {
+   "name": "남해",
+   "no": 295,
+   "temp": 14.3,
+   "hum": 65.4,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 295, \"stnNm\": \"남해\", \"avgTa\": \"14.3\", \"sumRn\": \"1921.2\", \"avgRhm\": \"65.4\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "295 남해 북위 34˚49´ 동경 127˚56´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=7"
+   }
+  },
+  {
+   "name": "대구",
+   "no": 860,
+   "temp": 14.5,
+   "hum": 59.1,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 860, \"stnNm\": \"대구\", \"avgTa\": \"14.5\", \"sumRn\": \"1080.8\", \"avgRhm\": \"59.1\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "860 대구(신암) 북위 35˚53´ 동경 128˚37´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=8"
+   }
+  },
+  {
+   "name": "전주",
+   "no": 864,
+   "temp": 13.7,
+   "hum": 68,
+   "src": {
+    "url": "https://data.kma.go.kr/normals/tableAjax.do (POST DEPTH1=TBL_KOR_1991_30&DEPTH2=ANL; page https://data.kma.go.kr/normals/table.do)",
+    "quote": "\"stnId\": 864, \"stnNm\": \"전주\", \"avgTa\": \"13.7\", \"sumRn\": \"1299.3\", \"avgRhm\": \"68.0\"",
+    "coordUrl": "https://data.kma.go.kr/resources/normals/pdf_data/normals_point.xlsx",
+    "coordQuote": "864 전주(완산) 북위 35˚49´ 동경 127˚09´",
+    "crossCheckUrl": "https://www.weather.go.kr/w/climate/statistics/region.do?area=6"
+   }
+  }
+ ]
+}
