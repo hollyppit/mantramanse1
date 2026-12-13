@@ -18,9 +18,12 @@ for (let y = 1955; y < 2010; y += 2) for (let mo = 1; mo <= 12; mo += 3) {
   ok(b.rows.length === 5 && b.rows.filter(r => r.kind === 'main').length === 1, '다섯 맛 줄 ' + y);
   if (b.down.length) downN++; mains.add(b.need[0]);
   const h = F.html({ readingFeature: { sd, ch, name: '지은' }, readingVisualData: sd }), txt = h.replace(/<[^>]+>/g, ' ');
-  ok(/지은님에게 맞는 음식/.test(h) && /class="fdv-band up"/.test(h) && /참고예요/.test(h), '카드 구성 ' + y + '/' + mo);
+  ok(/지은님에게 맞는 음식과 생활/.test(h) && /class="fdv-band up"/.test(h) && /참고예요/.test(h), '카드 구성 ' + y + '/' + mo);
   ok(txt.indexOf(F.TASTE[u.yong]) >= 0, '용신 맛 없음 ' + y);
   ok(F.FOOD[u.yong].every(f => txt.indexOf(f) >= 0), '용신 음식 칩 없음 ' + y);
+  { const yi = ['목','화','토','금','수'].indexOf(u.yong); ok(txt.indexOf(F.LIFE.place[yi]) >= 0 && txt.indexOf(F.LIFE.act[yi]) >= 0, '생활 가까이 칸 ' + y);
+    b.down.forEach(e => { const di = ['목','화','토','금','수'].indexOf(e); ok(txt.indexOf(F.LIFE_LESS.place[di]) >= 0 && txt.indexOf(F.LIFE.place[di]) < 0 || b.need.some(n => F.LIFE.place[['목','화','토','금','수'].indexOf(n)] === F.LIFE.place[di]), '줄이기 칸이 가까이 상징 반복 ' + y); });
+    ok((h.match(/class="fdv-lr"/g) || []).length === 7, '생활 일곱 줄(사람 포함) ' + y); }
   ok(b.down.every(e => txt.indexOf(F.LESS[e]) >= 0), '덜 먹을 음식 없음 ' + y);
   ok(!b.down.some(e => F.FOOD[e].some(f => txt.indexOf(f) >= 0 && F.FOOD[u.yong].indexOf(f) < 0 && !/평소대로/.test(txt))), '부담 기운 음식을 권함 ' + y);
   ok(!BAN.test(txt), '금지 표현 ' + y + '/' + mo + ': ' + (txt.match(BAN) || [])[0]);
