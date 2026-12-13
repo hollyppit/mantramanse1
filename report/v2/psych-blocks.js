@@ -53,7 +53,7 @@
     return '<div class="psb-w"><b class="n">' + esc(w.name) + '</b><p class="hk">' + esc(w.hook) + '</p>' +
       (full && w.scenes && w.scenes.length ? '<ul>' + w.scenes.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul>' : '') +
       '<div class="psb-two"><div class="g"><small>이럴 때 이렇게 반응해요</small>' + esc(w.guard) + '</div><div class="h"><small>필요한 건</small>' + esc(w.heal) + '</div></div>' +
-      '<details><summary>근거 자세히</summary>' + esc(w.myeongri) + '</details></div>';
+      '<details><summary>근거 자세히</summary>' + esc(basisOf(w)) + '</details></div>';
   }
   function tool(t) { return '<div class="psb-t"><b>' + esc(t.name) + '</b><small>' + esc(t.from) + '</small><ol>' + t.how.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol></div>'; }
   function toolsFor(r, ids) {
@@ -192,6 +192,22 @@
       love: ['세게 사랑하고 세게 싸우는 연애', '크게 싸우고 연락을 끊었던 연애', '뜨겁게 시작해 극적으로 끝난 기억', '그래서 지금도 잔잔한 관계는 심심하고, 센 관계에서는 다쳐요.']
     }
   };
+  // 고객 화면용 근거: psych-data.js 의 myeongri(상담자 용어)는 쉬운 말 변환을 거치면 문장이 깨져서 따로 쓴다(2026-12-13)
+  var BASIS = {
+   "unseen": "나를 받쳐 주는 돌봄·인정의 기운이 약하거나, 돈과 일의 기운에 눌려 힘을 못 쓰는 사주예요. 그래서 기댈 곳이 늘 모자라게 느껴지기 쉬워요.",
+   "pressed": "나를 누르는 규칙·압박의 기운이 내 힘보다 훨씬 센 사주예요. 그 압박을 받아 줄 여유의 기운까지 약하면, 작은 압박에도 몸이 먼저 굳기 쉬워요.",
+   "silenced": "생각을 밖으로 꺼내는 표현의 기운이 다른 기운에 막혀 있거나 아주 약한 사주예요. 생각은 많은데 말로 나가는 길이 좁은 편이에요.",
+   "taken": "나와 같은 기운은 많고 나눠 가질 몫은 적은 사주예요. 그래서 내 것을 지키려는 긴장이 늘 깔려 있기 쉬워요.",
+   "burden": "책임과 결과의 기운이 많은데 나를 지탱하는 힘은 약한 사주예요. 감당할 일이 내 체력보다 늘 큰 편이에요.",
+   "roots": "성장 환경을 뜻하는 태어난 달이나 어린 시절을 뜻하는 태어난 해의 글자가 부딪히는 사주예요. 바탕이 한 번씩 흔들려 온 흐름으로 읽어요.",
+   "close": "배우자·가까운 사람을 뜻하는 태어난 날의 글자가 부딪히거나 비어 있는 사주예요. 가까운 자리에서 긴장이 생기기 쉬운 흐름이에요.",
+   "antenna": "예민한 감각과 직관을 뜻하는 글자 조합이 있는 사주예요. 감각이 섬세한 만큼 마음이 쉽게 달아오르기 쉬워요.",
+   "alone": "외로움을 뜻하는 글자가 있거나, 내 힘이 아주 세서 남에게 기대지 않는 사주예요. 스스로 다 해내지만 혼자 남기 쉬워요.",
+   "burnout": "불기운이 많아 뜨겁고 메마른 사주예요. 열이 잘 식지 않아 과열과 방전을 오가기 쉬워요.",
+   "frozen": "물기운이 많고 따뜻한 불기운이 모자란 사주예요. 마음이 쉽게 가라앉고 웅크리기 쉬워요.",
+   "storm": "기운이 세고 날카로운 글자가 있는 사주예요. 힘이 큰 만큼 부딪힐 때 상처도 크게 남기 쉬워요."
+  };
+  function basisOf(w) { return BASIS[w.id] || w.myeongri; }
   function firstHtml(c) {
     var id = c && (c.editorialContractId || c.id), topic = FIRST[id], f = c && c.readingFeature;
     if (!topic || !f || !f.ch) return '';
@@ -206,7 +222,7 @@
           return '<div class="pf-w"><p class="pf-q"><span class="pf-no">' + no[k] + '</span>' + esc(t[0]) + '</p>' +
             '<div class="pf-sc"><small>떠오르는 장면</small><p>' + esc(t[1]) + '</p><p>' + esc(t[2]) + '</p></div>' +
             '<div class="pf-now"><small>그래서 지금도</small>' + esc(now) + '</div>' +
-            '<details><summary>근거 자세히 · ' + esc(w.name) + '</summary>' + esc(w.myeongri) + '</details></div>'; }).join('') + NOTE + '</figure>';
+            '<details><summary>근거 자세히 · ' + esc(w.name) + '</summary>' + esc(basisOf(w)) + '</details></div>'; }).join('') + NOTE + '</figure>';
     } catch (e) { return ''; }
   }
   function html(c) {
