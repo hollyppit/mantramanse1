@@ -241,6 +241,10 @@
       var v = !(S.flags && S.flags.macroEra);
       if (v && !confirm('만세력 운세 흐름 맨 위의 시대 흐름(삼원구운) 카드를 모든 사용자에게 공개합니다.\n켜시겠습니까?')) return;
       putFlags({ flags: { macroEra: v } }, v ? '시대 흐름을 켰습니다(약 1분 안에 반영)' : '시대 흐름을 껐습니다(약 1분 안에 반영)');
+      // 장 합치기(2026-12-13, report/v2/chapter-merge.js)
+    flagBox += '<div class="card" style="margin-top:12px"><p style="margin:0 0 8px"><b>상세풀이 장 합치기</b> — 현재: <b style="color:' + (fl && fl.chapterMerge ? '#62C2AE' : '#E0BC74') + '">' + (!fl ? '알 수 없음' : fl.chapterMerge ? '● 켜짐' : '○ 꺼짐') + '</b></p>' +
+      '<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button class="btn" id="leCM"' + (fl ? '' : ' disabled') + '>' + (fl && fl.chapterMerge ? '장 합치기 끄기' : '장 합치기 켜기') + '</button><a class="btn" href="/report/v2/?mantraFlags=chapterMerge" target="_blank" rel="noopener">미리보기 주소</a></div>' +
+      '<p class="muted" style="margin:8px 0 0">켜면 겹치는 장을 대표 장 안에 "이어서" 소제목으로 붙여 보여 줍니다. 종합 31→25장, 재물 19→15, 커리어 21→15, 인연 18→15. 본문은 그대로이고 끄면 바로 예전 목차로 돌아갑니다.</p></div>';
       // 주제별 장소·시기 장(2026-12-13, report/v2/place-chapters.js): 종합·인연·커리어·재물 끝에 2장씩
     flagBox += '<div class="card" style="margin-top:12px"><p style="margin:0 0 8px"><b>상세풀이 주제별 장소·시기 장(8장)</b> — 현재: <b style="color:' + (fl && fl.placeChapters ? '#62C2AE' : '#E0BC74') + '">' + (!fl ? '알 수 없음' : fl.placeChapters ? '● 켜짐' : '○ 꺼짐') + '</b></p>' +
       '<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button class="btn" id="lePC"' + (fl ? '' : ' disabled') + '>' + (fl && fl.placeChapters ? '장소·시기 장 끄기' : '장소·시기 장 켜기') + '</button><a class="btn" href="/report/v2/?mantraFlags=placeChapters" target="_blank" rel="noopener">미리보기 주소</a></div>' +
@@ -250,6 +254,11 @@
       var v = !(S.flags && S.flags.aptChapters);
       if (v && !confirm('운명의 타임라인 종합풀이·커리어운 심화에 특기·적성 장 3개와 연결 블록을 모든 사용자에게 공개합니다.\n켜시겠습니까?')) return;
       putFlags({ flags: { aptChapters: v } }, v ? '특기·적성 장을 켰습니다(약 1분 안에 반영)' : '특기·적성 장을 껐습니다(약 1분 안에 반영)');
+    };
+    if ($('#leCM')) $('#leCM').onclick = function () {   // 장 합치기 스위치(report/v2/chapter-merge.js)
+      var v = !(S.flags && S.flags.chapterMerge);
+      if (v && !confirm('상세풀이의 겹치는 장을 대표 장 하나로 묶어 보여 줍니다(종합 31→25장, 재물 19→15, 커리어 21→15, 인연 18→15).\n켜시겠습니까?')) return;
+      putFlags({ flags: { chapterMerge: v } }, v ? '장 합치기를 켰습니다(약 1분 안에 반영)' : '장 합치기를 껐습니다(약 1분 안에 반영)');
     };
     if ($('#lePC')) $('#lePC').onclick = function () {   // 장소·시기 장 스위치(report/v2/place-chapters.js)
       var v = !(S.flags && S.flags.placeChapters);

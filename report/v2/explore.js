@@ -82,6 +82,7 @@
     });
     var out = [];
     worlds.forEach(function (w) { placeAfter(groups[w.id].sort(function (a,b) { return a.order-b.order || a.index-b.index; }).map(function (x) { return x.chapter; })).forEach(function (c) { out.push(c); }); });
+    if (R.ChapterMerge && R.ChapterMerge.on) out = R.ChapterMerge.order(out);   // 장 합치기(chapter-merge.js): 묶음 장을 대표 장 바로 뒤로
     return out;
   }
   // 엔진으로 만든 장(flow-chapters.js 등)은 관리자 순서 설정이 없으니, c.placeAfter 에 적힌 장 바로 뒤로 옮긴다(그 장이 같은 세계에 있을 때만)
@@ -119,7 +120,7 @@
   function worldsModel(chapters, worlds, ended, last) {
     var by = {}; worlds.forEach(function (w) { by[w.id] = []; });
     (chapters || []).forEach(function (c, i) {
-      var wid = worldFor(c, worlds, 'life'); if (!by[wid]) wid = worlds.length ? worlds[0].id : null; if (!wid) return;
+      var wid = worldFor(c, worlds, 'life'); if (!by[wid]) wid = worlds.length ? worlds[0].id : null; if (!wid || c.mergedInto) return;
       by[wid].push({ index: i, id: c.id, no: c.no || i + 1, title: c.title || '', sub: c.subtitle || c.headline || '' });
     });
     return worlds.filter(function (w) { return w.enabled !== false && by[w.id].length; }).map(function (w) {

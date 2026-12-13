@@ -369,7 +369,7 @@
   var pinTo = function (i) { S.pin = { idx: i, until: Date.now() + 3000 }; }, pinned = function () { return S.pin && Date.now() < S.pin.until ? S.pin.idx : null; };
   function buildWmap() {
     if (!S.rep || !R.Explore) return; var list = (S.xpWorlds || R.Explore.mergeWorlds(null)).map(function (w) { return Object.assign({}, w, { enabled: true }); }), idx = [], by = {};
-    S.rep.chapters.forEach(function (c, i) { var id = R.Explore.worldFor(c, list, 'life'); idx[i] = id; (by[id] = by[id] || []).push(i); });
+    S.rep.chapters.forEach(function (c, i) { var id = R.Explore.worldFor(c, list, 'life'); idx[i] = id; if (!c.mergedInto) (by[id] = by[id] || []).push(i); });
     S.wmap = { idx: idx, by: by, list: list}; chapterTags();
     // 주제 마지막 장 끝 후기 남기기(chapter-review.js): 장이 2개 이상인 주제의 마지막 장. 미리보기에서는 끈다
     if (R.ChapterReview && !PREVIEW) { var last = {}; Object.keys(by).forEach(function (w) { var ix = by[w]; if (ix.length < 2) return; var c = S.rep.chapters[ix[ix.length - 1]], wd = list.filter(function (x) { return x.id === w; })[0]; if (c) last[c.id] = { world: w, name: wd && wd.name || '' }; }); R.ChapterReview.setLast(last, S.sd); S.rep.chapters.forEach(function (c) { if (last[c.id] && c.aiEnabled === false && c.scenes && !c.scenes.some(function (x) { return x.sceneId === 'cr-review'; })) { var rv = R.ChapterReview.html(c, esc); if (rv) c.scenes.push({ sceneId: 'cr-review', sceneType: 'life', episode: true, html: '<section class="scene rv" data-sc="cr-review">' + rv + '</section>' }); } }); }   // 풀이 본문 없이 화면을 직접 그리는 장(인연운 마지막 '그 사람과 나의 궁합')은 장면으로 붙인다
@@ -670,6 +670,8 @@
     if(!PREVIEW&&R.PlaceChapters){try{if(await R.PlaceChapters.readyWithin(4000))S.rep=R.PlaceChapters.add(S.rep,S.sd,S.name,window.Manse,S.ch);}catch(e){elog('caught','place.chapters');}}
     // 인연운 심화 마지막 장 '그 사람과 나의 궁합'(love-compat.js, /api/love-compat): 보유 기간 동안 기본 3회 + 이용권(10회) 궁합. 스크립트는 여기서만 불러 index.html 은 그대로 둔다
     if(!PREVIEW){try{await loveCompatScript();if(R.LoveCompat)S.rep=R.LoveCompat.add(S.rep,S.sd,S.name,window.Manse,S.ch);}catch(e){elog('caught','love.compat');}}
+    // 장 합치기(chapter-merge.js, 스위치 chapterMerge): 겹치는 장을 대표 장 하나로 묶어 보여 준다(본문은 장마다 그대로 불러옴)
+    if(!PREVIEW&&R.ChapterMerge){try{if(await R.ChapterMerge.readyWithin(2500))S.rep=R.ChapterMerge.apply(S.rep);}catch(e){elog('caught','chapter.merge');}}
     if (!PREVIEW) S.rep.readingPrefetch = true;
     // 서사 엔진(life-narrative.js) 스위치·게시 규칙이 본문보다 늦게 도착하면, 이미 그려진 시범 장만 다시 그린다
     if(!PREVIEW&&R.LifeNarrative&&window.addEventListener)window.addEventListener('mantra:life-narrative',function(){(S.rep&&S.rep.chapters||[]).forEach(function(c,ci){var id=c.editorialContractId||c.id,article=document.getElementById('ch-'+c.id);if(!R.LifeNarrative.CHAPTERS[id]||!article||!c.readingCore||!c.readingFeature||!R.ReadingText)return;try{var f=R.SealReader&&R.SealReader.capture(article);if(R.SealReader)R.SealReader.unmount(article);if(R.ReadingMedia)R.ReadingMedia.unmount(article);R.ReadingText.update(article,c,ci);mountSeal(article,c,ci);if(R.SealReader)R.SealReader.restoreFocus(article,f);if(R.ReadingMedia)R.ReadingMedia.mount(article,{reduce:reduce,saveData:saveData});linkBasisReferences(article);}catch(e){elog('caught','life-narrative.rerender');}});});
@@ -979,13 +981,13 @@
   function sealIndexes(c){var wid=c&&S.wmap&&S.wmap.idx[S.rep.chapters.indexOf(c)]||S.readerWorld;return wid&&S.wmap?S.wmap.by[wid]||[]:S.rep.chapters.map(function(c,i){return i;});}
   function sealNavigate(id){var index=S.rep.chapters.findIndex(function(c){return c.id===id;});if(index<0)return;var c=S.rep.chapters[index];if(c.readingWarning&&!c.readingPermanent&&R.FullReading)R.FullReading.retry(c.id);gotoChapter(index,false,false);}
   window.addEventListener('popstate',function(){if(!R.SealReader||!S.rep||!S.wmap)return;var wid=new URL(location.href).searchParams.get('world');if(!wid){showHome();return;}var indexes=S.wmap.by[wid]||[];if(!indexes.length)return;var remembered=S.sealTopicLast&&S.sealTopicLast[wid];enterFromHome(indexes.indexOf(remembered)>=0?remembered:indexes[0],{history:false});});
-  function mountSealBook(){if(!R.SealReader)return;var all=S.rep.chapters,rows=all.filter(function(c,i){return !S.readerWorld||S.wmap.idx[i]===S.readerWorld;}),topics=['self','wealth','career','love'].map(function(id){var pool=all.filter(function(c){return R.SealTopics&&R.SealTopics.topicOf(c)===id;}),info=pool.length&&R.SealTopics.describe(pool[0]);return info?{id:id,title:info.title,total:pool.length}:null;}).filter(Boolean),first=rows[0],info=first&&R.SealTopics?R.SealTopics.describe(first):null;if(!S.readerWorld&&topics.length>1)info={id:'all',title:'나의 운명 이야기',label:'네 가지 주제',intro:'종합·재물·커리어·인연의 봉인을 편한 순서로 읽어 보세요.',accent:'#d5b97f'};
+  function mountSealBook(){if(!R.SealReader)return;var all=S.rep.chapters,rows=all.filter(function(c,i){return !c.mergedInto&&(!S.readerWorld||S.wmap.idx[i]===S.readerWorld);}),topics=['self','wealth','career','love'].map(function(id){var pool=all.filter(function(c){return !c.mergedInto&&R.SealTopics&&R.SealTopics.topicOf(c)===id;}),info=pool.length&&R.SealTopics.describe(pool[0]);return info?{id:id,title:info.title,total:pool.length}:null;}).filter(Boolean),first=rows[0],info=first&&R.SealTopics?R.SealTopics.describe(first):null;if(!S.readerWorld&&topics.length>1)info={id:'all',title:'나의 운명 이야기',label:'네 가지 주제',intro:'종합·재물·커리어·인연의 봉인을 편한 순서로 읽어 보세요.',accent:'#d5b97f'};
     R.SealReader.mountBook($('#chapter'),{identity:sealIdentity(),chapters:rows,topic:info,topics:topics,currentId:all[S.idx]&&all[S.idx].id,onNavigate:sealNavigate,onTopic:function(id){var pool=all.filter(function(c){return R.SealTopics.topicOf(c)===id;}),resume=pool.slice().sort(function(a,b){return R.SealReader.progress(b,{identity:sealIdentity()}).lastVisitedAt-R.SealReader.progress(a,{identity:sealIdentity()}).lastVisitedAt;}).find(function(c){var p=R.SealReader.progress(c,{identity:sealIdentity()});return p.opened&&!p.read;})||pool[0];if(resume)enterFromHome(all.indexOf(resume));},onReadAll:function(ids,report){return R.FullReading&&R.FullReading.requestMany?R.FullReading.requestMany(ids,{onProgress:report}):null;},onLayout:function(){if(S.mv){S.mv.pause();S.mv.measure();}}});
   }
   function mountSeal(article,c,ci){
     if(!R.SealReader)return;
     c.sealPresentation=(S.sealPresentations||[]).find(function(m){return m.chapterId===(c.editorialContractId||c.id);})||null;
-    var indexes=sealIndexes(c),position=indexes.indexOf(ci),next=indexes[position+1],topicId=R.SealTopics&&R.SealTopics.topicOf(c),topicOrder=['self','wealth','career','love'],nextTopic=topicOrder[topicOrder.indexOf(topicId)+1];
+    var mHost=c.mergedInto?S.rep.chapters.find(function(x){return x.id===c.mergedInto;}):null,mC=mHost||c,indexes=sealIndexes(mC),position=indexes.indexOf(S.rep.chapters.indexOf(mC)),next=indexes[position+1],topicId=R.SealTopics&&R.SealTopics.topicOf(c),topicOrder=['self','wealth','career','love'],nextTopic=topicOrder[topicOrder.indexOf(topicId)+1];
     R.SealReader.mount(article,c,ci,{identity:sealIdentity(),ordinal:position+1,total:indexes.length,reduce:reduce,saveData:saveData,nextLabel:next!=null?'다음 봉인 · '+S.rep.chapters[next].title:nextTopic?'다음 주제로':'주제 목록으로',onNext:function(){if(next!=null)sealNavigate(S.rep.chapters[next].id);else if(nextTopic){var i=S.rep.chapters.findIndex(function(x){return R.SealTopics.topicOf(x)===nextTopic;});if(i>=0)enterFromHome(i);}else showHome();},onChange:function(change){if(change&&(change.reason==='read'||change.reason==='reset')){if(change.read)S.ended[c.id]=1;else delete S.ended[c.id];if(S.xp)xpSave();renderStrip();}if(S.mv){S.mv.pause();S.mv.measure();}}});article.dispatchEvent(new CustomEvent('sealchange',{bubbles:true}));
   }
   // 2026-12-07 유료 전환: 화면에서 만드는 장은 잠겼으면 본문 없이 그려진다(reading-text.js readingLockStub). 잠금 정보가 바뀌면(구매·로그인·늦게 도착) 잠금 상태가 달라진 장만 다시 그린다
@@ -1031,6 +1033,7 @@
   }
   function resumeReader() { view('reader'); S.view = 'reader'; if (EXPLORE) renderStrip(); mountReading(false); window.scrollTo(0, S.scroll.doc || 0); if (S.mv) S.mv.measure(); }
   function gotoChapter(i, instant, resume) {
+    i = mergeHostIndex(i);
     pinTo(i);
     if(R.FullReading && S.rep.chapters[i])R.FullReading.prioritize(S.rep.chapters[i].id);
     if (S.readerWorld && S.wmap && S.wmap.idx[i] && S.wmap.idx[i] !== S.readerWorld) { enterFromHome(i); return; }
@@ -1042,13 +1045,17 @@
     if (ci !== S.idx || !S.cur) enterChapter(c, ci);
     if (!(R.SealReader&&c.readingCore) && sec.classList.contains('s-end') && !c.readingDeferred && !S.ended[c.id]) { S.ended[c.id] = 1; T('chapter_completed', { chapter: c.id }); checkUnlock(); if (EXPLORE) { xpSave(); if (c.id === 'c-char' && !S.homeShown && !S.readerWorld) { S.homeShown = 1; setTimeout(function () { if(S.view!=='reader'||S.readerWorld||!S.rep.chapters[S.idx]||S.rep.chapters[S.idx].id!==c.id)return; if (S.mv) S.mv.pause(); showHome(); }, 900); } } }
   }
+  // 장 합치기: 묶음에 든 장(part)이면 대표 장 번호로 바꾼다. 대표 장을 보일 때 part 들도 함께 보이게 표시한다.
+  function mergeHostIndex(i){var c=S.rep&&S.rep.chapters[i];if(!c||!c.mergedInto)return i;var h=S.rep.chapters.findIndex(function(x){return x.id===c.mergedInto;});return h>=0?h:i;}
+  function markMergeGroup(c){var host=document.getElementById('ch-'+c.id);document.querySelectorAll('#chapter .chap.chap-host,#chapter .chap.chap-part').forEach(function(a){a.classList.remove('chap-host','chap-part','chap-last');});var parts=c.mergedParts||[];if(!parts.length||!host)return;host.classList.add('chap-host');parts.forEach(function(id,k){var a=document.getElementById('ch-'+id);if(a){a.classList.add('chap-part','is-current');if(k===parts.length-1)a.classList.add('chap-last');}});}
   function enterChapter(c, ci) {
+    if (c && c.mergedInto) { var hi = mergeHostIndex(ci); if (hi !== ci) { if (ci !== S.idx && hi === S.idx && S.cur) return; c = S.rep.chapters[hi]; ci = hi; } }
     // 잠긴 장으로 넘어가려 하면 구매 창을 띄우고, 화면은 지금 장에 그대로 둔다(첫 장 다음에서 멈춤)
     if (R.Paywall && !PREVIEW && R.Paywall.lockOf(c)) { if (!document.getElementById('pw-sheet')) R.Paywall.show(c, { worldName: paywallWorldName(ci), who: S.name, onClose: function () { showHome(S.wmap && S.wmap.idx[ci]); } }); return; }
     if (S.pin) { if (Date.now() < S.pin.until && ci !== S.pin.idx) return; if(Date.now()>=S.pin.until)S.pin=null; } // 이동 중 앞·뒤 챕터 감지가 선택을 덮어쓰지 않게 한다.
-    var rep = S.rep, n = rep.chapters.length, prev = S.cur ? rep.chapters[S.idx] : null, act = rep.acts.filter(function (a) { return a.id === c.act; })[0] || {}; S.idx = ci; S.cur = true; if(R.FullReading && R.FullReading.prioritize)R.FullReading.prioritize(c.id);
+    var rep = S.rep, n = rep.chapters.length, prev = S.cur ? rep.chapters[S.idx] : null, act = rep.acts.filter(function (a) { return a.id === c.act; })[0] || {}; S.idx = ci; S.cur = true; if(R.FullReading && R.FullReading.prioritize){(c.mergedParts||[]).slice().reverse().forEach(function(id){R.FullReading.prioritize(id);});R.FullReading.prioritize(c.id);}
     if(S.wmap){S.sealTopicLast=S.sealTopicLast||{};S.sealTopicLast[S.wmap.idx[ci]]=ci;}barLabel(ci); saveReadingSession(c.id);if(R.SealReader)mountSealBook();
-    if(R.SealReader&&R.SealReader.focus&&prev!==c){R.SealReader.focus($('#chapter'),ci);if(S.mv&&S.mv.measure)S.mv.measure();}   // 한 번에 한 장만 보이게(2026-11-06 읽기 흐름 정리)
+    if(R.SealReader&&R.SealReader.focus&&prev!==c){R.SealReader.focus($('#chapter'),ci);markMergeGroup(c);if(S.mv&&S.mv.measure)S.mv.measure();}   // 한 번에 한 장만 보이게(2026-11-06 읽기 흐름 정리)
     if (prev && prev.act !== c.act && !S.visited[c.id]) { T('act_completed', { act: prev.act }); var a = rep.acts.filter(function (x) { return x.id === prev.act; })[0]; }
     if (!S.visited[c.id]) { S.visited[c.id] = 1; T('chapter_viewed', { chapter: c.id, act: c.act, no: c.no }); if ((c.base || c.id) === 'c19') T('remedy_viewed', {}); if (c.kind === 'summary') T('action_plan_viewed', {}); }
     if (R.Bgm && R.Bgm.has()) { var mo = c.scenes.filter(function (s) { return s.sceneType === 'insight' || s.sceneType === 'chapterIntro'; })[0]; R.Bgm.play(mo ? R.Cinema.resolve(mo, layersOf(mo)).bgmMood : 'minimal'); } // 챕터 분위기에 맞는 BGM
