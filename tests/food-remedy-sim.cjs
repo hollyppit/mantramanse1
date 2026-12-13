@@ -1,5 +1,5 @@
-// 개운 맛(food-remedy.js) 검증: node tests/food-remedy-sim.cjs
-// 사주마다 가장 필요한 기운의 맛이 나오는지, 구체 음식 이름이 없는지, 부담 기운 맛을 권하지 않는지, 효능 단정·빈 값·숫자 점수가 없는지, 개운 장에만 붙는지.
+// 개운 음식(food-remedy.js) 검증: node tests/food-remedy-sim.cjs
+// 사주마다 가장 필요한 기운의 맛이 나오는지, 기운별 음식 칩·덜 먹을 음식이 나오는지, 부담 기운 맛을 권하지 않는지, 효능 단정·빈 값·숫자 점수가 없는지, 개운 장에만 붙는지.
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const root = path.join(__dirname, '..');
 vm.runInThisContext(fs.readFileSync(path.join(root, 'engine.js'), 'utf8'), { filename: 'engine.js' });
@@ -8,7 +8,6 @@ globalThis.window = globalThis;
 const M = globalThis.Manse, R = globalThis.ReportV2, F = R.FoodRemedy, fails = [], ok = (c, m) => { if (!c) fails.push(m); };
 const BAN = /치료|낫|효능|효과가 있|면역|예방|반드시|무조건|확실히|\d+점|%|undefined|NaN|null/;
 let n = 0, made = 0, downN = 0; const mains = new Set();
-const FOODS = /시금치|부추|토마토|당근|수수|단호박|고구마|감자|도라지|생강|마늘|미역|다시마|검은콩|커피|식초|잡곡밥|국이나|반찬|차를|녹차|젓갈/;
 for (let y = 1955; y < 2010; y += 2) for (let mo = 1; mo <= 12; mo += 3) {
   const ch = M.compute({ year: y, month: mo, day: 2 + (y % 26), hour: (y * mo) % 24, minute: 0, calendar: 'solar', leap: false, gender: y % 2 ? 'M' : 'F', city: '서울' });
   const sd = R.SajuData.build(ch, { now: Date.UTC(2026, 11, 13) }); n++;
@@ -19,9 +18,11 @@ for (let y = 1955; y < 2010; y += 2) for (let mo = 1; mo <= 12; mo += 3) {
   ok(b.rows.length === 5 && b.rows.filter(r => r.kind === 'main').length === 1, '다섯 맛 줄 ' + y);
   if (b.down.length) downN++; mains.add(b.need[0]);
   const h = F.html({ readingFeature: { sd, ch, name: '지은' }, readingVisualData: sd }), txt = h.replace(/<[^>]+>/g, ' ');
-  ok(/지은님에게 맞는 맛/.test(h) && /class="fdv-band up"/.test(h) && /참고예요/.test(h), '카드 구성 ' + y + '/' + mo);
+  ok(/지은님에게 맞는 음식/.test(h) && /class="fdv-band up"/.test(h) && /참고예요/.test(h), '카드 구성 ' + y + '/' + mo);
   ok(txt.indexOf(F.TASTE[u.yong]) >= 0, '용신 맛 없음 ' + y);
-  ok(!FOODS.test(txt), '구체 음식 이름 ' + y + ': ' + (txt.match(FOODS) || [])[0]);
+  ok(F.FOOD[u.yong].every(f => txt.indexOf(f) >= 0), '용신 음식 칩 없음 ' + y);
+  ok(b.down.every(e => txt.indexOf(F.LESS[e]) >= 0), '덜 먹을 음식 없음 ' + y);
+  ok(!b.down.some(e => F.FOOD[e].some(f => txt.indexOf(f) >= 0 && F.FOOD[u.yong].indexOf(f) < 0 && !/평소대로/.test(txt))), '부담 기운 음식을 권함 ' + y);
   ok(!BAN.test(txt), '금지 표현 ' + y + '/' + mo + ': ' + (txt.match(BAN) || [])[0]);
   ok(!/을을|를를|은은|는는|과과|와와|맛를|맛는 /.test(txt), '조사 ' + y);
 }
