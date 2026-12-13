@@ -83,6 +83,7 @@ ok(!/BAN|금지|반드시|무조건/.test(src.replace(/\/\*[\s\S]*?\*\//g, '').r
   ok(g.parts.form === 98 && b.parts.form === 10 && g.score > b.score, '형세 가점·감점');
   { const w1 = WS.rank(M, c, [{ ...s0, form: ['hwanpo', 'spring'] }], base, 'wealth').items[0], w2 = WS.rank(M, c, [{ ...s0, form: ['banggung'] }], base, 'wealth').items[0]; ok(w1.parts.form === 74 && w2.parts.form === 30 && w1.placeEl === '수', '물 흐름 가점·감점'); }
   { const m = WS.rank(M, c, [{ ...s0, form: ['maek', 'ansan', 'namhyang', 'recorded'], hyeongguk: '연화부수형' }], base, 'wealth').items[0]; ok(m.parts.form === 98 && m.reasons.some(t => t.includes('연화부수형')), '맥·안산·남향·기록·형국'); ok(WS.validateSpot({ hyeongguk: '<b>' }).error && !WS.validateSpot({ hyeongguk: '금계포란형' }).error, '형국 검증'); }
+  { const q = WS.rank(M, c, [{ ...s0, form: ['sacred'], lore: '4대 관음 기도처로 전해짐' }], base, 'wealth').items[0]; ok(q.parts.form === 62 && q.reasons.some(t => t.includes('전해지는 이야기: 4대 관음 기도처로 전해짐.')), '기도처·전승'); ok(WS.validateSpot({ lore: 'x'.repeat(81) }).error, '전승 길이'); }
   ok(WS.validateSpot({ shape: 'x' }).error && WS.validateSpot({ form: ['nope'] }).error && !WS.validateSpot({ shape: 'metal', form: ['baesan'] }).error, '산 모양·형세 검증'); }
 console.log(fails.length ? `\n실패 ${fails.length}건\n - ` + [...new Set(fails)].slice(0, 30).join('\n - ') : '\n모든 검증 통과');
 process.exit(fails.length ? 1 : 0);

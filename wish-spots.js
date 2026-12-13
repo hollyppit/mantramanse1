@@ -4,7 +4,7 @@
    · 점수(0~100)는 이 앱의 해석 모델에서 장소끼리 비교하기 위한 상대값이며 통계적 확률이 아니다.
        (2026-12-13 개편) 방위 30 + 소원-방위 20 + 장소 기운 20 + 형세 10 + 소원 분야 태그 15 + 거리 5  (아래 W)
        · 장소 기운: 장소 자체의 오행(산 모양 오성·바다/계곡=수·일반 산=토, 관리자 입력) × 이 사주의 통합 용신 역할, 소원 오행과의 관계
-       · 형세: 배산·임수·장풍(감싸 안음)·트인 앞(명당)·물이 감싸 돎·샘·맥(대간·정맥)·안산·남향·옛 기록 명당 가점, 형국 이름은 설명만, 깎인 절벽·거친 바람·물이 등지고 빠짐 감점(관리자 입력)
+       · 형세: 배산·임수·장풍(감싸 안음)·트인 앞(명당)·물이 감싸 돎·샘·맥(대간·정맥)·안산·남향·옛 기록 명당·전통 신앙 기도처 가점, 전승(lore)은 "전해진다" 설명만, 형국 이름은 설명만, 깎인 절벽·거친 바람·물이 등지고 빠짐 감점(관리자 입력)
        · 장소 기운·형세를 입력하지 않은 장소는 그 항목을 빼고 나머지 비중으로 나눠 계산한다(추정하지 않음)
      방위 적합도: 기준 위치에서 장소까지의 실제 방위각 → 방위오행 → 지역 해석 엔진(MantraRegionReading)의 종합 판정을 0~100 으로 옮긴 값.
      소원-방위 적합도: 소원 분야가 대응하는 오행(Eg)과 이 방향 오행(E)의 관계(같음·생함·극함) × 이 사주에서 Eg 의 억부·조후 역할.
@@ -22,7 +22,7 @@
   // 산 모양 오성(五星): 전통 형세론의 봉우리 모양 → 오행
   var SHAPE = { wood: ['곧고 높이 솟은 봉우리(목형)', 0], fire: ['뾰족하게 솟은 봉우리(화형)', 1], earth: ['위가 평평한 봉우리(토형)', 2], metal: ['둥근 봉우리(금형)', 3], water: ['물결처럼 이어진 능선(수형)', 4] };
   // 형세: 좋은 조건(+) · 나쁜 조건(-)
-  var FORM = { baesan: ['뒤에 산이 받쳐 줌(배산)', 1], imsu: ['앞에 물이 흐름(임수)', 1], jangpung: ['좌우가 감싸 안아 바람이 갈무리됨(장풍)', 1], open: ['앞이 넓게 트임(명당)', 1], hwanpo: ['물이 감싸 안고 돎(환포수·합수)', 1], spring: ['샘·약수가 있음', 1], maek: ['큰 산줄기(대간·정맥)의 맥이 이어짐', 1], ansan: ['앞에 낮은 산(안산)이 마주함', 1], namhyang: ['남향이라 햇볕이 잘 듦', 1], recorded: ['옛 기록에 명당으로 남음', 1], harsh: ['깎인 절벽·거친 바위', -1], windy: ['바람이 세게 몰아침', -1], banggung: ['물이 등지고 빠져나감(반궁수·직류수)', -1] };   // 물 흐름 3항목 2026-12-13(수맥은 확인할 자료가 없어 쓰지 않음)
+  var FORM = { baesan: ['뒤에 산이 받쳐 줌(배산)', 1], imsu: ['앞에 물이 흐름(임수)', 1], jangpung: ['좌우가 감싸 안아 바람이 갈무리됨(장풍)', 1], open: ['앞이 넓게 트임(명당)', 1], hwanpo: ['물이 감싸 안고 돎(환포수·합수)', 1], spring: ['샘·약수가 있음', 1], maek: ['큰 산줄기(대간·정맥)의 맥이 이어짐', 1], ansan: ['앞에 낮은 산(안산)이 마주함', 1], namhyang: ['남향이라 햇볕이 잘 듦', 1], recorded: ['옛 기록에 명당으로 남음', 1], sacred: ['전통 신앙의 기도처로 이름남', 1], harsh: ['깎인 절벽·거친 바위', -1], windy: ['바람이 세게 몰아침', -1], banggung: ['물이 등지고 빠져나감(반궁수·직류수)', -1] };   // 물 흐름 3항목 2026-12-13(수맥은 확인할 자료가 없어 쓰지 않음)
   var TYPE_EL = { sea: 4, spring: 4, mountain: 2 };   // 모양을 모를 때 유형 기본값: 바다·계곡=수, 일반 산=토(간산)
   var ROLE_S = { 용신: 100, 희신: 85, 한신: 60, 구신: 35, 기신: 20 };
   function placeEl(sp) {
@@ -58,7 +58,8 @@
       out.source = { name: s.name.trim(), url: s.url.trim(), checked: s.checked };
     }
     if (f.shape !== undefined) { if (f.shape !== '' && !SHAPE[f.shape]) return E('산 모양은 ' + Object.keys(SHAPE).join('·') + ' 중 하나이거나 비워 둡니다'); out.shape = f.shape; }
-    if (f.form !== undefined) { if (!Array.isArray(f.form) || f.form.length > 13 || f.form.some(function (k) { return !FORM[k]; })) return E('형세는 ' + Object.keys(FORM).join('·') + ' 중에서 고릅니다'); out.form = f.form.filter(function (k, i, a) { return a.indexOf(k) === i; }); }
+    if (f.form !== undefined) { if (!Array.isArray(f.form) || f.form.length > 14 || f.form.some(function (k) { return !FORM[k]; })) return E('형세는 ' + Object.keys(FORM).join('·') + ' 중에서 고릅니다'); out.form = f.form.filter(function (k, i, a) { return a.indexOf(k) === i; }); }
+    if (f.lore !== undefined) { if (typeof f.lore !== 'string' || f.lore.length > 80 || /[<>]/.test(f.lore)) return E('전해지는 이야기는 80자 이하 글자로 적습니다'); out.lore = f.lore.trim(); }
     if (f.hyeongguk !== undefined) { if (typeof f.hyeongguk !== 'string' || f.hyeongguk.length > 20 || /[<>]/.test(f.hyeongguk)) return E('형국 이름은 20자 이하 글자로 적습니다'); out.hyeongguk = f.hyeongguk.trim(); }
     if (f.note !== undefined) { if (typeof f.note !== 'string' || f.note.length > 200) return E('비고는 200자 이하입니다'); out.note = f.note.trim(); }
     if (f.on !== undefined) { if (typeof f.on !== 'boolean') return E('on 은 true/false 여야 합니다'); out.on = f.on; }
@@ -109,7 +110,7 @@
         placeTxt = '장소 기운: ' + pe.why + ' → ' + EL[pe.el] + ' 기운이며, 이 사주에서 ' + (rl || '중립') + '입니다' + (wEl ? '. 소원 기운(' + EL[wEl.el] + ')에는 ' + relationOf(pe.el, wEl.el).text : '') + '.';
       }
       var fm = formScore(sp), form = fm ? fm.score : null;
-      var formTxt = (fm ? '형세: ' + (fm.good.length ? '좋은 점 ' + fm.good.join('·') : '좋은 조건 없음') + (fm.bad.length ? ' / 아쉬운 점 ' + fm.bad.join('·') : '') + '.' : '형세: 지형 정보가 없어 점수에서 뺐습니다.') + (sp.hyeongguk ? ' 전해지는 형국: ' + sp.hyeongguk + '.' : '');
+      var formTxt = (fm ? '형세: ' + (fm.good.length ? '좋은 점 ' + fm.good.join('·') : '좋은 조건 없음') + (fm.bad.length ? ' / 아쉬운 점 ' + fm.bad.join('·') : '') + '.' : '형세: 지형 정보가 없어 점수에서 뺐습니다.') + (sp.hyeongguk ? ' 전해지는 형국: ' + sp.hyeongguk + '.' : '') + (sp.lore ? ' 전해지는 이야기: ' + sp.lore + (/[.다요]$/.test(sp.lore) ? '' : '.') : '');
       var comp = [[W.dir, dir], [W.wish, wish], [W.place, place], [W.form, form], [W.tag, tg], [W.dist, ds]].filter(function (x) { return x[1] != null; });
       var wsum = comp.reduce(function (s, x) { return s + x[0]; }, 0), total = Math.round(comp.reduce(function (s, x) { return s + x[0] * x[1]; }, 0) / wsum);
       var tr = { direction: dr.direction, element: dr.element, deg: dr.deg, near: dr.near, refPoint: dr.refPoint }, rd = RR.read(M, ch, tr, { region: sp.name, mode: opts.mode });
