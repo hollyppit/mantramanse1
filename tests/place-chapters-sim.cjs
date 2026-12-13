@@ -26,7 +26,10 @@ for (let i = 0; i < N; i++) {
     ok(t.includes('참고 정보'), '참고 정보 안내 없음 ' + c.id);
     ok(!/합니다\.|입니다\./.test(t), '말투(해요체) ' + c.id + ': ' + (t.match(/.{12}(합니다|입니다)\./) || [])[0]);
     ok(!/\.\./.test(t), '마침표 두 번 ' + c.id);
-    ok(c.readingCore.strength && /1\. /.test(c.readingCore.strength), '1위 후보 없음 ' + c.id);
+    ok(c.readingCore.strength && /^① [^—\n]+ — /m.test(c.readingCore.strength), '1위 후보 없음 ' + c.id);
+    ok(c.readingLabels && c.readingLabels.strength && c.readingSealLabels && c.readingSealLabels.why && c.readingHookLine, '쉬운 소제목·여는 말 ' + c.id);
+    ok((c.readingCore.strength.match(/^[①②③④⑤⑥] /gm) || []).length <= 3, '후보는 3곳까지 ' + c.id);
+    ok(!/(용신|희신|기신|구신|십성|관성|재성|인성|식상|비겁)/.test([c.readingCore.reality, c.readingCore.strength, c.readingCore.practice].join(' ')), '본문에 명리 용어 ' + c.id);
     ok(c.editorialTopicId === PC.SPEC.find(s => s.id === c.id).topic && c.placeChapter && c.readingSupplementary && c.aiEnabled === false, '장 꼴 ' + c.id);
   });
   if (out.timeline_love_p1 && out.timeline_wealth_p1 && out.timeline_love_p1.readingVisualData.top[0].id !== out.timeline_wealth_p1.readingVisualData.top[0].id) diffTop++;

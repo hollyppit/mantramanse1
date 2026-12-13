@@ -194,7 +194,7 @@
     var g = wantT * clamp(dT / 2.5, -1, 1) + wantH * (dH == null ? 0 : clamp(dH / 8, -1, 1)), n = (wantT ? Math.abs(wantT) : 0) + (wantH ? Math.abs(wantH) : 0);
     var sc = Math.round(clamp(50 + 50 * g / Math.max(n, 0.5), 0, 100));
     var need = [wantT > 0 ? '따뜻함' : wantT < 0 ? '서늘함' : '', wantH > 0 ? '습기' : wantH < 0 ? '건조함' : ''].filter(Boolean).join('·');
-    return { score: sc, station: st.name, feel: [feelT, feelH].filter(Boolean).join('·'), text: '기후: ' + obs + ' — 전국 평균보다 ' + [feelT, feelH].filter(Boolean).join('·') + ' 편입니다. 이 사주는 ' + need + '이 필요한 쪽이라 ' + (sc >= 60 ? '도움이 되는 기후로 봅니다.' : sc <= 40 ? '맞지 않는 기후로 봅니다.' : '크게 상관없는 기후로 봅니다.') };
+    return { score: sc, station: st.name, need: need, feelT: feelT, feelH: feelH, feel: [feelT, feelH].filter(Boolean).join('·'), text: '기후: ' + obs + ' — 전국 평균보다 ' + [feelT, feelH].filter(Boolean).join('·') + ' 편입니다. 이 사주는 ' + need + '이 필요한 쪽이라 ' + (sc >= 60 ? '도움이 되는 기후로 봅니다.' : sc <= 40 ? '맞지 않는 기후로 봅니다.' : '크게 상관없는 기후로 봅니다.') };
   }
   function landOf(ch, id) {
     var T = G.MantraRegionTerrain; if (!T) return null; var t = T.of(id); if (!t) return { score: 60, labels: [], els: [], none: true, text: '땅 기운: 바다·큰 강·깊은 산·넓은 들·분지 같은 뚜렷한 지형이 없어 보통으로 봅니다.' };

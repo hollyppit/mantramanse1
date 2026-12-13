@@ -22,6 +22,7 @@
     'section[data-seal-stage="basis"]:not(.tt-bfold) .seal-role-label.tt-btn::after{content:" · 접기 ▴"}' +
     'section[data-seal-stage="basis"] .seal-role-label.tt-btn:focus-visible{outline:2px solid #D5B97F;outline-offset:2px}' +
     // ③ 모바일 장 머리
+    '.tt-pcn{display:block;margin:.4em 0 .15em;font-weight:700;font-size:1.06em;color:#E8D3A2;line-height:1.45}' +
     '@media (max-width:640px){' +
       '.seal-topic-header .seal-topic-kicker,.seal-topic-header .seal-book-intro>p{display:none!important}' +
       '.seal-topic-header .seal-book-intro h2{margin:0 0 6px!important;font-size:1.25rem!important}' +
@@ -47,11 +48,18 @@
     if (sec.__tt) return; var lab = sec.querySelector(':scope > .seal-role-label'); if (!lab || sec.children.length < 2) return;
     sec.__tt = 1; sec.classList.add('tt-bfold'); lab.classList.add('tt-btn'); lab.setAttribute('role', 'button'); lab.setAttribute('tabindex', '0'); lab.setAttribute('aria-expanded', 'false');
   }
+  // 장소 추천 장(place-chapters.js): '① 이름 — 설명' 문단의 이름을 굵은 한 줄로(모바일에서 후보끼리 눈에 띄게)
+  function tidyPlace(p) {
+    if (p.__tt) return; var t = p.firstChild; if (!t || t.nodeType !== 3 || !/^\s*[①②③④⑤⑥] [^—]{1,40} — /.test(t.nodeValue)) return;
+    p.__tt = 1; var m = /^(\s*[①②③④⑤⑥] [^—]{1,40}) — /.exec(t.nodeValue), b = doc.createElement('strong'); b.className = 'tt-pcn'; b.textContent = m[1].trim();
+    t.nodeValue = t.nodeValue.slice(m[0].length); p.insertBefore(b, t);
+  }
   function scan(rootEl) {
     var r = rootEl && rootEl.querySelectorAll ? rootEl : doc;
     var boxes = new Set(); [].forEach.call(r.querySelectorAll('.dp-tl'), function (c) { if (c.parentNode) boxes.add(c.parentNode); });
     boxes.forEach(tidyList);
     [].forEach.call(r.querySelectorAll('section[data-seal-stage="basis"]'), tidyBasis);
+    [].forEach.call(r.querySelectorAll('.rd-sec p'), tidyPlace);
   }
   function act(t) {
     var card = t.closest && t.closest('.dp-tl.tt-tog');
