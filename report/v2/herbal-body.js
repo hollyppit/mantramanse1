@@ -85,7 +85,7 @@
     return '<details class="hbm-f"><summary><b>' + esc(f.name) + '</b><span class="hbm-n n' + (nt.t + 2) + '">' + esc(nt.w.replace(' 성질', '')) + '</span><span class="hbm-t">' + esc((f.taste || []).map(function (x) { return x + '맛'; }).join('·')) + '</span></summary>' +
       (rec.length ? rec.join('') : '<p>옛 책 기록을 모으는 중이에요.</p>') + '</details>';
   }
-  var NOTE = '동의보감·본초강목 같은 옛 의서의 기록을 우리말로 풀어 옮긴 생활 참고예요. 옛 의서는 몸을 돌보는 일이 매일 먹는 음식에서 시작된다고 봤어요. 다만 사주로 고른 생활 참고이니, 지병이 있거나 약을 먹는 중·임신 중이면 의사·한의사와 먼저 상의하세요.';
+  var NOTE = '동의보감·본초강목 같은 옛 의서의 기록을 우리말로 풀어 옮긴 생활 참고예요. 음식 추천은 생활 속 참고로만 봐 주세요. 몸에 불편한 곳이 있다면 구체적인 치료는 꼭 병원·한의원 같은 전문 의료기관에서 받으세요.';
   var CSS = '.hbm{margin:6px 0 18px;padding:16px 14px 12px;border:1px solid rgba(127,211,167,.3);border-radius:16px;background:rgba(127,211,167,.04);font-size:14px;line-height:1.6}' +
     '.hbm h4{margin:0 0 4px;font-size:17px;font-weight:800;color:#a9e6c6;word-break:keep-all}.hbm .hbm-sub{margin:0 0 12px;font-size:14px;line-height:1.65;word-break:keep-all}' +
     '.hbm-g{margin:12px 0 4px}.hbm-g>h5{margin:0 0 6px;font-size:14px;font-weight:800;color:#e9e6f2;word-break:keep-all}.hbm-g>h5 small{display:block;font-size:12px;font-weight:600;opacity:.65;margin-top:1px}' +
