@@ -129,7 +129,8 @@
     var safe = '<div class="psy-safe"><b>' + esc(sf.head) + '</b><p style="margin:4px 0">' + esc(sf.body) + '</p><ul>' + sf.lines.map(function (l) { return '<li>' + esc(l.name) + ' <a href="tel:' + esc(l.tel) + '">' + esc(l.tel) + '</a></li>'; }).join('') + '</ul><p class="psy-small" style="margin:0">' + esc(sf.tail) + '</p></div>';
     var solSec = '<section class="card psy" id="psySol"><div class="card-h"><h2>심리 솔루션</h2></div><div class="psy-sol">' + left + right + '</div>' + safe + '</section>';
 
-    return ov + patSec + timeSec + solSec;
+    var bodySec = G.MantraPsychBody ? G.MantraPsychBody.html(M, ch, { esc: esc, now: o.now }) : '';   // 2026-12-14 한의 고전 체질·행동(psych-body.js)
+    return ov + patSec + bodySec + timeSec + solSec;
   }
 
   if (typeof document !== 'undefined' && !G.__psyBound) {
