@@ -22,7 +22,7 @@ d.items.forEach(x=>{
   const o=OVR[x.name]||{};const dg='dongui' in o?o.dongui:clean(x.dongui),bc='bencao' in o?o.bencao:clean(x.bencao);
   if(!dg&&!bc){drop.push(x.name);return;}
   const el=T2E[(x.taste||[])[0]]||null;
-  out.push({name,full:x.name,cat:CAT[x.category]||x.category,nature:x.nature,taste:x.taste||[],el,dongui:dg,bencao:bc,caution:'caution' in o?o.caution:caution(x.caution),season:x.season||'',confidence:x.confidence,contested:CONTEST.some(c=>x.name.indexOf(c)===0)||undefined,src:(x.source||[]).map(s=>s.split(' — ')[0])});
+  out.push({name,full:x.name,hanja:x.hanja||'',cat:CAT[x.category]||x.category,nature:x.nature,taste:x.taste||[],el,dongui:dg,bencao:bc,caution:'caution' in o?o.caution:caution(x.caution),season:x.season||'',confidence:x.confidence,contested:CONTEST.some(c=>x.name.indexOf(c)===0)||undefined,src:(x.source||[]).map(s=>s.split(' — ')[0])});
 });
 const S=d.seasons,seasons={};['봄','여름','가을','겨울'].forEach(k=>{const v=S[k];seasons[k]={text:(v.sleep.replace(/\(.*?\)/,'').replace(/다\.$/,'고').replace(/일어난고$/,'일어나고'))+', '+v.mood.split(';')[0].replace(/다\.?$/,'라').replace(/둔라$/,'두라').replace(/한라$/,'하라').replace(/거둔라$/,'거두라')+'고 했어요.'};});
 const body='/* 동의보감·본초강목 식재료 자료(2026-12-13 조사·자동 변환). 원본: 조사표 herbal-foods.json, 변환: build-herbal-data.cjs.\n * 고객 화면용으로 어려운 말은 쉬운 말로 바꾸고, 병 이름이 든 문장은 뺐다. 성질(nature)은 동의보감 값. contested=옛 책끼리 성질이 엇갈려 몸 온도 고르기에서 뺀 음식.\n * el=맛으로 본 오행(소문 五入: 신맛→간·목, 쓴맛→심·화, 단맛→비·토, 매운맛→폐·금, 짠맛→신·수). 귀경(장부) 칸은 원문 확인이 안 돼 쓰지 않는다. */\n(function(root){var D={foods:'+JSON.stringify(out)+',seasons:'+JSON.stringify(seasons)+'};var R=root.ReportV2=root.ReportV2||{};R.HerbalFoodsData=D;if(typeof module!==\'undefined\'&&module.exports)module.exports=D;})(typeof window!==\'undefined\'?window:globalThis);\n';

@@ -1292,6 +1292,7 @@ table.dt td.gz, table.dt td.num { white-space: nowrap; }
 <script src="report/v2/saju-data.js?v=20261128-pk"></script><script src="report/v2/reading-peak.js?v=20261209-fb"></script><!-- 2026-11-28 전성기 순위: 유료 전성기 장과 같은 계산 -->
 <script src="psych-data.js?v=20261210-pct"></script>
 <script src="psych.js?v=20261125-p6"></script>
+<script src="report/v2/herbal-foods-data.js?v=20261214"></script><script src="report/v2/herbal-body.js?v=20261214-c"></script><script src="herbal-view.js?v=20261214"></script><!-- 2026-12-14 오행·강약 탭 체질과 식재료(동의보감·본초강목, 상세풀이와 같은 계산) -->
 <script src="psych-view.js?v=20261210-pct"></script>
 <script src="future-sim.js?v=20261211-fs1"></script><script src="future-sim-view.js?v=20261211-fs3"></script><!-- 2026-12-11 미래 시뮬레이션(천명감찰관): 엔진 읽기 전용 어댑터 + 대화 화면, 서버 /api/future-sim -->
 <script src="amhap.js"></script>
@@ -5578,7 +5579,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
   function wpBlock(where, extra) { const V = window.MantraWeaponView; if (!(window.MANTRA_FLAGS && window.MANTRA_FLAGS.weapon === true && window.MantraWeapon && V && V[where])) return ''; try { V.injectCss(); const mo = where === 'luck' && isDomain() ? { metric: S.metric, metricName: DOM_INFO[S.metric] ? DOM_INFO[S.metric].name : '', favorOf: (x, kind) => { const r = domOf(x, kind)[S.metric]; if (!r) return null; const g = LG.metric(S.metric, r.score); return { k: g.k, n: g.n }; } } : {};   // 그래프 지표를 고르면 주특기 띠·풀이도 그 지표로
     return V[where](M, S.ch, Object.assign(mo, { esc, term: (k, l) => term(k, l), link: (tab, label) => `<button type="button" class="btn-link" data-tab="${tab}">${label}</button>`, now: NOW }, extra || {})); } catch (e) { return ''; } }
   const psyOn = () => !!(window.MANTRA_FLAGS && window.MANTRA_FLAGS.psych === true && window.MantraPsych && window.MantraPsychView);
-  function renderPsych() { try { return window.MantraPsychView.html(M, S.ch, { esc, term: (k, l) => term(k, l) }); } catch (e) { return `<section class="card"><p class="err">심리 솔루션을 그리지 못했어요</p></section>`; } }
+  function renderPsych() { try { return window.MantraPsychView.html(M, S.ch, { esc, term: (k, l) => term(k, l) }) + (window.MantraHerbalView ? '<section class="card"><p class="small">마음의 긴장이 몸 어디로 먼저 오는지, 체질에 맞는 식재료는 <button type="button" class="btn ghost sm" data-tab="ohaeng">오행·강약 탭 › 체질과 식재료</button>에서 동의보감·본초강목 근거와 함께 볼 수 있어요.</p></section>' : ''); } catch (e) { return `<section class="card"><p class="err">심리 솔루션을 그리지 못했어요</p></section>`; } }
   // 미래 시뮬레이션(2026-12-11, future-sim.js·future-sim-view.js): 천명감찰관 AI 대화. 엔진 값은 어댑터로 읽기만 하고, 서버(/api/future-sim)가 꺼져 있으면 화면이 안내만 한다
   const fsOn = () => !!(window.MantraFutureSim && window.MantraFutureSimView);
   const tabList = () => [['wonguk', '원국'], ['ohaeng', '오행·강약'], ['yong', '용신'], ['luck', '운세 흐름'], ...(fsOn() ? [['sim', window.MantraFutureSimView.ICON + '미래 시뮬레이션']] : []), ...(aptOn() ? [['apt', '특기·적성']] : []), ...(psyOn() ? [['psy', '심리 솔루션']] : []), ...(spOn() ? [['space', '공간·명당']] : []), ['pair', '궁합'], ['tk', '택일'], ...(S.ch && S.ch.ziwei ? [['zw', '자미두수']] : []), ['face', '관상'], ...(spOn() ? [] : [['fs', '풍수']]), ['tarot', '타로'], ['iching', '주역'], ['gl', '용어']];
@@ -7141,6 +7142,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       <div class="yl-head"><span></span><span class="yl-up">가까이 ${up.map(tag).join(' ')}</span><span class="yl-down">줄이기 ${down.map(tag).join(' ')}</span></div>
       ${YG_ROWS.map(([lab, key]) => `<div class="yl-r"><span class="yl-k">${lab}</span><span class="yl-c up">${cell(key, up)}</span><span class="yl-c down">${down.length ? cell(key, down, 'down') : '<span class="muted">—</span>'}</span></div>`).join('')}
       <p class="note">앞에 쓴 것이 용신·기신, 뒤에 흐리게 쓴 것이 희신·구신이에요. 방향·색·숫자는 전통 오행 상징이라 참고로 쓰고, 행동과 사람 쪽이 실제로 차이를 크게 만들어요.</p>
+      ${window.MantraHerbalView ? '<p class="small" style="margin-top:8px">음식은 오행 상징만 짧게 적었어요. 체질(한난조습·오행 과다/부족)에 맞춘 식재료와 동의보감·본초강목 근거는 <button type="button" class="btn ghost sm" data-tab="ohaeng">오행·강약 탭 › 체질과 식재료</button>에서 볼 수 있어요.</p>' : ''}
     </div>`;
   }
   function renderYongEasy() {
@@ -7322,6 +7324,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       <p class="note">비율과 득령·득지·득세 방향이 다르면 판단이 애매한 사주입니다.</p>
     </section>
     </div>
+    ${window.MantraHerbalView ? window.MantraHerbalView.html(M, ch, { esc, term: (k, l) => term(k, l) }) : ''}
     ${renderGyeokAnalysis(ch)}
     ${renderTenGodRoles(ch)}
     ${aptOn() ? '' : renderCareer(ch)}`;
