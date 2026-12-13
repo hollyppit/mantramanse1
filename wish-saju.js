@@ -16,6 +16,9 @@
     { id: 'wealth', name: '재물', core: [2], help: [1], tags: ['wealth'], flow: '식상생재(하는 일이 돈으로 이어짐)' },
     { id: 'business', name: '사업', core: [1, 2], help: [3], tags: ['wealth', 'career'], flow: '식상생재·재생관(일을 벌여 돈과 신용으로 굴림)' },
     { id: 'love', name: '연애·결혼', core: ['spouse'], help: ['spouseHelp'], tags: ['love'], flow: '배우자 별과 배우자 자리(일지)' },
+    // 2026-12-13 상세풀이 주제용: 결혼·가정(집·보살핌=인성, 배우자 별·자녀 별이 돕기), 취업·이직(직장=관성, 서류·합격=인성, 실력 보이기=식상)
+    { id: 'family', name: '결혼·가정 화목', core: [4], help: ['spouse', 'child'], tags: ['love', 'general'], flow: '인성(집·보살핌)과 배우자·자녀 별' },
+    { id: 'job', name: '취업·이직', core: [3], help: [4, 1], tags: ['career', 'study'], flow: '관인상생(서류·시험이 자리로 이어짐)' },
     { id: 'study', name: '학업·합격', core: [4], help: [3], tags: ['study'], flow: '관인상생(시험·자격이 실력으로 이어짐)' },
     { id: 'career', name: '직업·승진', core: [3], help: [4, 2], tags: ['career'], flow: '재생관·관인상생(성과가 자리로 이어짐)' },
     { id: 'create', name: '창작·표현', core: [1], help: [0], tags: ['create'], flow: '식상(표현·기술이 밖으로 나감)' },
@@ -84,7 +87,7 @@
     var w = wishOf(wishId) || wishOf('general'), ta = null;
     try { ta = G.MantraTenGodRoles ? G.MantraTenGodRoles.analyze(M, ch) : null; } catch (e) { ta = null; }
     var spouse = ch.gender === 'F' ? 3 : 2, targets = [], needs = [], why = [];
-    var cores = w.core.map(function (c) { return c === 'spouse' ? spouse : c; }), helps = w.help.map(function (c) { return c === 'spouseHelp' ? (ch.gender === 'F' ? 2 : 1) : c; });
+    var cores = w.core.map(function (c) { return c === 'spouse' ? spouse : c; }), helps = w.help.map(function (c) { return c === 'spouseHelp' ? (ch.gender === 'F' ? 2 : 1) : c === 'spouse' ? spouse : c === 'child' ? (ch.gender === 'F' ? 1 : 3) : c; }).filter(function (g, i, a) { return a.indexOf(g) === i && cores.indexOf(g) < 0; });
     if (w.id === 'general') {
       needs.push({ el: yongEl(ch), w: 1, kind: '용신', why: '종합 소원은 이 사주의 용신(' + EL[yongEl(ch)] + ')을 중심에 둡니다.' });
       var h = heeEl(ch); if (h != null && h !== yongEl(ch)) needs.push({ el: h, w: 0.6, kind: '희신', why: jo('희신(' + EL[h] + ')', '이', '가') + ' 용신을 돕습니다.' });

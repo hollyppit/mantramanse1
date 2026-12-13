@@ -666,6 +666,8 @@
     // 그림으로 보는 나(scene-blocks.js, 스위치 mulsangScene·houseScene): 첫 풀이가 그려지기 전에 스위치를 받고 켜진 그림 모듈만 싣는다
     if(!PREVIEW&&R.SceneBlocks){try{await R.SceneBlocks.readyWithin(2500);}catch(e){elog('caught','scene.blocks');}}
     if(!PREVIEW&&R.AptChapters){try{if(await R.AptChapters.readyWithin(2500))S.rep=R.AptChapters.add(S.rep,S.sd,S.name,window.Manse,S.ch);}catch(e){elog('caught','apt.chapters');}}
+    // 주제별 장소·시기 장(place-chapters.js, 스위치 placeChapters): 종합(개운 뒤)·인연·커리어·재물 끝에 2장씩 — 궁합 장보다 먼저 끼워 궁합이 인연운 맨 끝에 남게
+    if(!PREVIEW&&R.PlaceChapters){try{if(await R.PlaceChapters.readyWithin(4000))S.rep=R.PlaceChapters.add(S.rep,S.sd,S.name,window.Manse,S.ch);}catch(e){elog('caught','place.chapters');}}
     // 인연운 심화 마지막 장 '그 사람과 나의 궁합'(love-compat.js, /api/love-compat): 보유 기간 동안 기본 3회 + 이용권(10회) 궁합. 스크립트는 여기서만 불러 index.html 은 그대로 둔다
     if(!PREVIEW){try{await loveCompatScript();if(R.LoveCompat)S.rep=R.LoveCompat.add(S.rep,S.sd,S.name,window.Manse,S.ch);}catch(e){elog('caught','love.compat');}}
     if (!PREVIEW) S.rep.readingPrefetch = true;

@@ -241,11 +241,20 @@
       var v = !(S.flags && S.flags.macroEra);
       if (v && !confirm('만세력 운세 흐름 맨 위의 시대 흐름(삼원구운) 카드를 모든 사용자에게 공개합니다.\n켜시겠습니까?')) return;
       putFlags({ flags: { macroEra: v } }, v ? '시대 흐름을 켰습니다(약 1분 안에 반영)' : '시대 흐름을 껐습니다(약 1분 안에 반영)');
+      // 주제별 장소·시기 장(2026-12-13, report/v2/place-chapters.js): 종합·인연·커리어·재물 끝에 2장씩
+    flagBox += '<div class="card" style="margin-top:12px"><p style="margin:0 0 8px"><b>상세풀이 주제별 장소·시기 장(8장)</b> — 현재: <b style="color:' + (fl && fl.placeChapters ? '#62C2AE' : '#E0BC74') + '">' + (!fl ? '알 수 없음' : fl.placeChapters ? '● 켜짐' : '○ 꺼짐') + '</b></p>' +
+      '<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button class="btn" id="lePC"' + (fl ? '' : ' disabled') + '>' + (fl && fl.placeChapters ? '장소·시기 장 끄기' : '장소·시기 장 켜기') + '</button><a class="btn" href="/report/v2/?mantraFlags=placeChapters" target="_blank" rel="noopener">미리보기 주소</a></div>' +
+      '<p class="muted" style="margin:8px 0 0">켜면 <b>종합풀이</b>(소원성취 명당·사는 곳, 개운 장 뒤), <b>인연운</b>(인연 명당·결혼해 가족과 살 동네), <b>커리어운</b>(취업·이직 명당·직장터), <b>재물운</b>(재물 명당·사업장 자리) 끝에 2장씩 들어갑니다. 소원별 필요 기운(용신·희신·통관·조후)·대운→세운→월운→일진 시기·게시된 명당(출처 확인)·고을 형세·기후로 만들며 표시 전용입니다.</p></div>';
     };
     $('#leAC').onclick = function () {   // 특기·적성 장 스위치(report/v2/aptitude-chapters.js)
       var v = !(S.flags && S.flags.aptChapters);
       if (v && !confirm('운명의 타임라인 종합풀이·커리어운 심화에 특기·적성 장 3개와 연결 블록을 모든 사용자에게 공개합니다.\n켜시겠습니까?')) return;
       putFlags({ flags: { aptChapters: v } }, v ? '특기·적성 장을 켰습니다(약 1분 안에 반영)' : '특기·적성 장을 껐습니다(약 1분 안에 반영)');
+    };
+    if ($('#lePC')) $('#lePC').onclick = function () {   // 장소·시기 장 스위치(report/v2/place-chapters.js)
+      var v = !(S.flags && S.flags.placeChapters);
+      if (v && !confirm('상세풀이 종합·인연·커리어·재물 주제 끝에 장소·시기 장 8개를 모든 사용자에게 공개합니다.\n켜시겠습니까?')) return;
+      putFlags({ flags: { placeChapters: v } }, v ? '장소·시기 장을 켰습니다(약 1분 안에 반영)' : '장소·시기 장을 껐습니다(약 1분 안에 반영)');
     };
     if (window.V2WeaponLinks && $('#leWP')) { try { window.V2WeaponLinks.mount($('#leWP'), { pw: pw, flags: S.flags, putFlags: putFlags, msg: msg }); } catch (e) { } }   // 주특기 상세풀이 연결 카드
     $('#leGC').onclick = function () {   // 여러 명 궁합 스위치(compat-group.js)

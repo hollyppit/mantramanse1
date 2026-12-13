@@ -14,8 +14,8 @@
   var VERSION = 'wish-spots-20261213-place';
   var EL = ['목', '화', '토', '금', '수'], GN = ['비겁', '식상', '재성', '관성', '인성'];
   var WISH = [
-    { id: 'wealth', name: '재물', grp: 2 }, { id: 'business', name: '사업', grp: 1 }, { id: 'study', name: '합격·학업', grp: 4 }, { id: 'career', name: '직업·승진', grp: 3 },
-    { id: 'create', name: '창작·표현', grp: 1 }, { id: 'love', name: '인연·결혼', grp: 'love' }, { id: 'health', name: '건강·회복', grp: 'yong' }, { id: 'general', name: '종합', grp: 'general' },
+    { id: 'wealth', name: '재물', grp: 2 }, { id: 'business', name: '사업', grp: 1 }, { id: 'study', name: '합격·학업', grp: 4 }, { id: 'career', name: '직업·승진', grp: 3 }, { id: 'job', name: '취업·이직', grp: 3 },
+    { id: 'create', name: '창작·표현', grp: 1 }, { id: 'love', name: '인연·결혼', grp: 'love' }, { id: 'family', name: '결혼·가정 화목', grp: 4 }, { id: 'health', name: '건강·회복', grp: 'yong' }, { id: 'general', name: '종합', grp: 'general' },
   ];
   var TYPES = { mountain: '산', temple: '사찰', church: '성당·교회', sea: '바다·해안', spring: '계곡·약수', shrine: '사당·유적', other: '기타' };
   // 2026-12-13 맞춤 명당: 사주 쪽(MantraWishSaju 소원별 필요 기운) × 장소 쪽(MantraPlaceFengshui 산세·수세·좌향·현공) 분리 후 종합.
@@ -90,7 +90,9 @@
   }
   var roleOf = function (ch, sch, e) { var t = ch.yongAll[sch]; if (!t || t.applicable === false || !t.roles) return null; return t.roles[e] || null; };
   var distScore = function (km) { return km <= 30 ? 100 : km >= 300 ? 20 : Math.round(100 - (km - 30) * 80 / 270); };
-  var tagScore = function (tags, wishId) { if (wishId === 'business') return tags.indexOf('wealth') >= 0 || tags.indexOf('career') >= 0 ? 100 : tags.indexOf('general') >= 0 ? 65 : 25; return wishId === 'general' ? 70 : tags.indexOf(wishId) >= 0 ? 100 : tags.indexOf('general') >= 0 ? 65 : 25; };
+  // 장소 태그는 관리자가 등록한 분야(wealth·career·love·study·create·health·general)만 있다. 새 소원은 가까운 분야 태그로 본다.
+  var TAG_ALIAS = { business: ['wealth', 'career'], job: ['career', 'study'], family: ['love'] };
+  var tagScore = function (tags, wishId) { var al = TAG_ALIAS[wishId]; if (al) return al.some(function (t) { return tags.indexOf(t) >= 0; }) ? 100 : tags.indexOf('general') >= 0 ? 65 : 25; return wishId === 'general' ? 70 : tags.indexOf(wishId) >= 0 ? 100 : tags.indexOf('general') >= 0 ? 65 : 25; };
 
   // 장소별 방문 시기: 개인 시기(MantraWishTiming.plan 의 좋은 날) 가운데, 찾아가는 쪽 방위에 그해·그달 오황이 든 날은 빼고 이흑은 낮춰 고른다.
   function visitWindows(base, sp, plan, n) {
@@ -118,7 +120,7 @@
       if (an) {
         var fD = WSJ.fitOfEls(an, [E]), fP = pe0 ? WSJ.fitOfEls(an, [pe0.el]) : null, f = fP == null ? fD : fD * 0.6 + fP * 0.4;
         wish = Math.round(clamp(50 + 50 * f, 0, 100));
-        wishText = '소원 ‘' + w.name + '’: 이 방향의 ' + dr.element + ' 기운은 ' + fitTxt(E) + (pe0 ? ', 장소 기운 ' + EL[pe0.el] + '은 ' + fitTxt(pe0.el) : '') + '입니다.';
+        wishText = '소원 ‘' + w.name + '’: 이 방향의 ' + dr.element + ' 기운은 ' + fitTxt(E) + (pe0 ? ', 장소 기운 ' + EL[pe0.el] + (pe0.el === 0 || pe0.el === 3 ? '은 ' : '는 ') + fitTxt(pe0.el) : '') + '입니다.';
       } else if (wEl) {
         var rel = relationOf(E, wEl.el), ur = ch.unified && ch.unified.roles ? uRole(ch, wEl.el) : null, re = ur ? null : roleOf(ch, 'eokbu', wEl.el), rj = ur ? null : roleOf(ch, 'johu', wEl.el), vals = ur ? [ROLE_V[ur] || 0] : [re ? ROLE_V[re] : 0]; if (rj) vals.push(ROLE_V[rj]);
         var avg = vals.reduce(function (x, y) { return x + y; }, 0) / vals.length, factor = clamp(0.7 + 0.15 * avg, 0.4, 1);

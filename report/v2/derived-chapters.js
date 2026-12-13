@@ -22,8 +22,17 @@
     { id: 'timeline_career_talent', title: '내 특기가 일에서 무기가 되는 방식', topic: 'career', after: 'timeline_career_02', module: 'aptitude-chapters.js', flag: 'aptChapters', group: '특기·적성' },
     { id: 'timeline_career_recharge', title: '일 밖에서 날을 세우는 법 — 재충전과 사이드 프로젝트', topic: 'career', after: 'timeline_career_14', module: 'aptitude-chapters.js', flag: 'aptChapters', group: '특기·적성' },
     { id: 'timeline_love_flow', title: '인연의 기운은 어떻게 흐를까?', topic: 'love', after: 'first:love', module: 'flow-chapters.js', flag: 'flowChapters', group: '오행 흐름·격국' },
+    // 2026-12-13 주제별 장소·시기 장(place-chapters.js): 종합풀이는 개운 장 뒤, 나머지 주제는 끝에(앞 장 없음 → 주제 끝)
+    { id: 'timeline_self_p1', title: '나에게 맞는 소원성취 명당과 가기 좋은 때', topic: 'self', after: 'timeline_self_37', module: 'place-chapters.js', flag: 'placeChapters', group: '장소·시기' },
+    { id: 'timeline_self_p2', title: '내 사주에 맞는 사는 곳과 옮기기 좋은 때', topic: 'self', after: 'timeline_self_p1', module: 'place-chapters.js', flag: 'placeChapters', group: '장소·시기' },
+    { id: 'timeline_love_p1', title: '인연이 열리는 명당과 가기 좋은 때', topic: 'love', after: 'end:love', module: 'place-chapters.js', flag: 'placeChapters', group: '장소·시기' },
+    { id: 'timeline_love_p2', title: '결혼해 가족과 잘 사는 동네와 옮기기 좋은 때', topic: 'love', after: 'timeline_love_p1', module: 'place-chapters.js', flag: 'placeChapters', group: '장소·시기' },
+    { id: 'timeline_career_p1', title: '취업·이직 소원 명당과 가기 좋은 때', topic: 'career', after: 'end:career', module: 'place-chapters.js', flag: 'placeChapters', group: '장소·시기' },
+    { id: 'timeline_career_p2', title: '일이 풀리는 직장터·사는 곳', topic: 'career', after: 'timeline_career_p1', module: 'place-chapters.js', flag: 'placeChapters', group: '장소·시기' },
+    { id: 'timeline_wealth_p1', title: '재물 소원 명당과 가기 좋은 때', topic: 'wealth', after: 'end:wealth', module: 'place-chapters.js', flag: 'placeChapters', group: '장소·시기' },
+    { id: 'timeline_wealth_p2', title: '사업장·가게 자리 고르기', topic: 'wealth', after: 'timeline_wealth_p1', module: 'place-chapters.js', flag: 'placeChapters', group: '장소·시기' },
   ];
-  var FLAG_NAME = { flowChapters: '오행 흐름·격국 장', healthChapters: '건강·사고수 장', aptChapters: '특기·적성 장' };
+  var FLAG_NAME = { flowChapters: '오행 흐름·격국 장', healthChapters: '건강·사고수 장', aptChapters: '특기·적성 장', placeChapters: '장소·시기 장' };
   var topicOf = function (id) { var m = /^timeline_([a-z]+)_/.exec(id || ''); return m ? m[1] : ''; };
   // 계약 id 순서(order)에 엔진 장을 사용자 화면과 같은 자리로 끼워 넣는다. 앞 장이 없으면 그 주제 끝에 붙인다
   function insert(order, opts) {
