@@ -7324,10 +7324,10 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       <p class="note">비율과 득령·득지·득세 방향이 다르면 판단이 애매한 사주입니다.</p>
     </section>
     </div>
-    ${window.MantraHerbalView ? window.MantraHerbalView.html(M, ch, { esc, term: (k, l) => term(k, l) }) : ''}
     ${renderGyeokAnalysis(ch)}
     ${renderTenGodRoles(ch)}
-    ${aptOn() ? '' : renderCareer(ch)}`;
+    ${aptOn() ? '' : renderCareer(ch)}
+    ${window.MantraHerbalView ? window.MantraHerbalView.html(M, ch, { esc, term: (k, l) => term(k, l) }) : ''}`;
   }
 
   // ───────────── 용신 ─────────────
