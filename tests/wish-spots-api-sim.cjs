@@ -42,7 +42,7 @@ const root = path.join(__dirname, '..');
   ok((await pub()).spots.length === 2, '일괄 처리 후 게시 수');
   ok((await put({ kind: 'spot', id: 'test-c', action: 'delete' })).s === 200 && (await pub()).spots.length === 1, '삭제'); ok((await put({ kind: 'spot', id: 'test-c', action: 'delete' })).s === 404, '이미 삭제됨');
   await put({ kind: 'flag', enabled: false }); ok((await pub()).spots.length === 0, '스위치를 끄면 비공개');
-  const adm = await (await mod.onRequestGet({ request: rq('GET', null, 'pw-test', 'https://x/api/wish-spots?all=1'), env })).json(); ok(adm.base.wish.length === 7 && adm.base.weights.dir === 40 && adm.doc.spots['test-a'].history.length >= 4, '관리자 전체 조회·이력');
+  const adm = await (await mod.onRequestGet({ request: rq('GET', null, 'pw-test', 'https://x/api/wish-spots?all=1'), env })).json(); ok(adm.base.wish.length === 7 && adm.base.weights.dir === 30 && adm.doc.spots['test-a'].history.length >= 4, '관리자 전체 조회·이력');
   ok(JSON.stringify([...kv.m.keys()].sort()) === JSON.stringify(['overrides', 'wishspots:doc']), '이 API가 다른 KV 키를 썼음: ' + [...kv.m.keys()]); ok(kv.m.get('overrides') === '{"keep":1}', '기존 키 값이 바뀜');
   console.log(fails.length ? `실패 ${fails.length}건\n - ` + fails.join('\n - ') : '모든 검증 통과'); process.exit(fails.length ? 1 : 0);
 })();

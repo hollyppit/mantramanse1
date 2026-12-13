@@ -1245,7 +1245,7 @@ table.dt td.gz, table.dt td.num { white-space: nowrap; }
 <script src="region-data.js"></script>
 <script src="region-reading-data.js"></script>
 <script src="region-reading.js"></script>
-<script src="wish-spots.js"></script>
+<script src="wish-spots.js?v=20261213-place"></script>
 <script src="fengshui-data.js"></script>
 <script src="fengshui-engine.js"></script>
 <script src="bearing.js"></script>
@@ -8078,16 +8078,16 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     wsLoad(); if (!window.MANTRA_FLAGS || window.MANTRA_FLAGS.wishSpots !== true) return '';
     const sel = WS.WISH.some(w => w.id === WSEL.wish) ? WSEL.wish : 'wealth';
     const opts = WS.WISH.map(w => '<option value="' + w.id + '"' + (w.id === sel ? ' selected' : '') + '>' + esc(w.name) + '</option>').join('');
-    let head = '<div class="ib-k">소원 성취 명당 (참고)</div><p class="small">소원 분야를 고르면, 등록된 장소를 내 사주와 기준 지역에서 본 방위로 비교해 점수가 높은 순서로 보여 줍니다.</p><label class="field"><span class="small">소원 분야</span><select data-ws-wish="1">' + opts + '</select></label>';
+    let head = '<div class="ib-k">소원 성취 명당 (참고)</div><p class="small">소원 분야를 고르면, 등록된 장소를 기준 지역에서 본 방위, 장소 자체의 기운(산 모양·물), 주변 지형(배산임수 등)을 내 사주와 맞춰 점수가 높은 순서로 보여 줍니다.</p><label class="field"><span class="small">소원 분야</span><select data-ws-wish="1">' + opts + '</select></label>';
     if (!baseReg) return '<div class="ws">' + head + '<p class="small muted">현재 거주지를 고르면 그 위치에서 본 방위로 점수를 계산합니다.</p></div>';
     const list = wsSpots || [];
     if (!list.length) return '<div class="ws">' + head + '<p class="small muted">아직 등록된 장소가 없습니다.</p></div>';
     let r; try { r = WS.rank(M, S.ch, list, { lat: baseReg.lat, lon: baseReg.lon, name: baseName }, sel); } catch (e) { return ''; }
     const w = r.wish, lead = w.element ? '<p class="small">이 소원은 <b>' + esc(w.label) + '</b>(' + esc(w.element) + ' 기운)과 이어집니다. ' + esc(baseName) + ' 기준입니다.</p>' : '<p class="small">' + esc(baseName) + ' 기준, 방위 적합도만으로 비교합니다.</p>';
     const li = a => a.length ? '<ul class="pos-ul small">' + a.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' : '';
-    const item = x => '<div class="ws-i rr-' + x.tone + '"><div class="ws-h"><span class="ws-rk">' + x.rank + '</span><b>' + esc(x.name) + '</b> <span class="chip">' + esc(x.typeName) + '</span><span class="ws-sc">' + x.score + '<small>점</small></span></div>' +
+    const item = x => '<div class="ws-i rr-' + x.tone + '"><div class="ws-h"><span class="ws-rk">' + x.rank + '</span><b>' + esc(x.name) + '</b> <span class="chip">' + esc(x.typeName) + (x.placeEl ? ' · ' + esc(x.placeEl) + ' 기운' : '') + '</span><span class="ws-sc">' + x.score + '<small>점</small></span></div>' +
       '<p class="small">' + esc(x.direction) + (x.deg != null ? ' ' + x.deg + '°' : '') + ' · ' + esc(x.element) + ' · ' + x.distKm + 'km · ' + esc(x.toneLabel) + '</p>' +
-      '<p class="small muted">방위 ' + x.parts.dir + ' · 소원 ' + x.parts.wish + ' · 분야 ' + x.parts.tag + ' · 거리 ' + x.parts.dist + '</p>' +
+      '<p class="small muted">방위 ' + x.parts.dir + ' · 소원 ' + x.parts.wish + (x.parts.place != null ? ' · 장소 기운 ' + x.parts.place : '') + (x.parts.form != null ? ' · 형세 ' + x.parts.form : '') + ' · 분야 ' + x.parts.tag + ' · 거리 ' + x.parts.dist + '</p>' +   /* 2026-12-13: 장소 기운·형세 반영 */
       (x.note ? '<p class="small">' + esc(x.note) + '</p>' : '') +
       '<details class="adv"><summary>왜 이 순위인가</summary><div class="small">' + li(x.reasons) + (x.reading.pros.length || x.reading.cons.length ? '<div class="rr-cols"><div><b class="ib-g">유리한 점</b>' + li(x.reading.pros) + '</div><div><b class="ib-b">불리한 점</b>' + li(x.reading.cons) + '</div></div>' : '') +
       (x.source ? '<p class="muted">출처: ' + (/^https:\/\//.test(x.source.url) ? '<a href="' + esc(x.source.url) + '" target="_blank" rel="noopener noreferrer">' + esc(x.source.name) + '</a>' : esc(x.source.name)) + ' · 확인일 ' + esc(x.source.checked) + '</p>' : '') + '</div></details></div>';
@@ -10328,7 +10328,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       <div class="seg" role="tablist">${list.map((c, k) => `<button type="button" class="${k === i ? 'on' : ''}" data-sp-pick="${kind}:${k}">${esc(c.name || '후보 ' + (k + 1))}</button>`).join('')}${list.length < 3 ? `<button type="button" data-sp-add="${kind}">+ 후보 추가</button>` : ''}${list.length > 1 ? `<button type="button" data-sp-del="${kind}:${i}">이 후보 삭제</button>` : ''}</div>${spInputs(kind, i)}</section>`;
   }
   function spBizHead() {
-    const FD = window.MantraFengshuiData, ind = FD.INDUSTRY.find(x => x.id === SP.ind) || FD.INDUSTRY[0], roles = S.ch.yongAll.eokbu.roles;
+    const FD = window.MantraFengshuiData, ind = FD.INDUSTRY.find(x => x.id === SP.ind) || FD.INDUSTRY[0], roles = (S.ch.unified && S.ch.unified.roles) || S.ch.yongAll.eokbu.roles;   // 2026-12-13: 통합 용신 기준(다른 화면과 같은 판정)
     const r1 = roles[ind.el], r2 = roles[ind.sub];
     const verdict = ['용신', '희신'].includes(r1) ? '업종의 주 기운이 이 사주에 필요한 쪽이라 결이 잘 맞는 편입니다.' : ['기신', '구신'].includes(r1) ? '업종의 주 기운이 이 사주에서는 부담이 되는 쪽이라, 운영 방식(소규모 시작·역할 분담 등)으로 보완해 보세요.' : '업종의 주 기운이 이 사주에 특별히 돕지도 해치지도 않는 쪽입니다.';
     return `<section class="card"><div class="card-h"><h2>내 사주와 업종</h2></div><label class="field"><span class="small">업종</span><select data-sp-ind="1">${FD.INDUSTRY.map(x => `<option value="${x.id}"${x.id === SP.ind ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>

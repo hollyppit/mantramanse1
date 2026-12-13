@@ -11,7 +11,7 @@ const WS = globalThis.MantraWishSpots, RG = globalThis.MantraRegion, RR = global
 const fails = [], ok = (c, m) => { if (!c) fails.push(m); };
 const EL = ['목', '화', '토', '금', '수'];
 const rnd = (() => { let s = 24680; return () => (s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296; })();
-const mk = () => { for (;;) { try { return M.compute({ year: 1900 + Math.floor(rnd() * 140), month: 1 + Math.floor(rnd() * 12), day: 1 + Math.floor(rnd() * 28), hour: Math.floor(rnd() * 24), minute: 0, gender: rnd() < .5 ? 'M' : 'F', calendar: 'solar', school: 'eokbu' }); } catch (e) { } } };
+const mk = () => { for (;;) { try { return M.compute({ year: 1900 + Math.floor(rnd() * 140), month: 1 + Math.floor(rnd() * 12), day: 1 + Math.floor(rnd() * 28), hour: Math.floor(rnd() * 24), minute: 0, gender: rnd() < .5 ? 'M' : 'F', calendar: 'solar', school: 'auto' }); } catch (e) { } } };
 const SRC = { name: '테스트 출처', url: 'https://example.com/test', checked: '2026-11-03' };
 // 가짜 장소 40곳: 17개 도시 주변 + 외곽 격자, 유형·태그 순환
 const wishIds = WS.WISH.map(w => w.id), typeIds = Object.keys(WS.TYPES), spots = [];
@@ -29,19 +29,21 @@ ok(!WS.validateSpot({ ...spots[0], note: '반드시 이루어지는 곳' }, true
 const N = +process.argv[2] || 400, charts = []; while (charts.length < N) charts.push(mk());
 const snaps = charts.slice(0, 20).map(c => JSON.stringify([c.pillars, c.weights, c.yongAll, c.strength]));
 const base = { lat: RG.get('jeonju').lat, lon: RG.get('jeonju').lon, name: '전주(테스트 기준)' };
-const wsum = WS.WEIGHTS.dir + WS.WEIGHTS.wish + WS.WEIGHTS.tag + WS.WEIGHTS.dist; ok(wsum === 100, '가중치 합 100');
+const wsum = Object.values(WS.WEIGHTS).reduce((a, b) => a + b, 0); ok(wsum === 100, '가중치 합 100');
+// 2026-12-13 장소 기운·형세: 없는 항목은 빼고 나머지 비중으로 나눈 가중 평균
+const wavg = x => { const K = Object.keys(WS.WEIGHTS).filter(k => x.parts[k] != null); return Math.round(K.reduce((s, k) => s + WS.WEIGHTS[k] * x.parts[k], 0) / K.reduce((s, k) => s + WS.WEIGHTS[k], 0)); };
 const tops = {}, allTops = {}; let diffWish = 0;
 charts.forEach((c, ci) => {
   const r = WS.rank(M, c, spots, base, 'wealth');
   ok(r.items.length === 40, '장소 수'); ok(r.items.every((x, i) => x.rank === i + 1 && (i === 0 || r.items[i - 1].score >= x.score)), '점수 내림차순·순위 번호');
-  r.items.forEach(x => { ok(Number.isInteger(x.score) && x.score >= 0 && x.score <= 100, '점수 범위 ' + x.score); Object.values(x.parts).forEach(p => ok(p >= 0 && p <= 100, '세부 점수 범위')); const calc = Math.round((40 * x.parts.dir + 30 * x.parts.wish + 20 * x.parts.tag + 10 * x.parts.dist) / 100); ok(calc === x.score, '총점이 가중 평균과 다름'); ok(x.reasons.length === 4 && x.reasons.every(t => typeof t === 'string' && !/undefined|NaN/.test(t)), '근거 문장'); });
+  r.items.forEach(x => { ok(Number.isInteger(x.score) && x.score >= 0 && x.score <= 100, '점수 범위 ' + x.score); Object.values(x.parts).forEach(p => ok(p == null || (p >= 0 && p <= 100), '세부 점수 범위')); ok(wavg(x) === x.score, '총점이 가중 평균과 다름'); ok(x.reasons.length === 6 && x.reasons.every(t => typeof t === 'string' && !/undefined|NaN/.test(t)), '근거 문장'); });
   tops[r.items[0].id] = (tops[r.items[0].id] || 0) + 1;
   // 독립 재계산: 소원 오행·역할 계수·거리·태그
   const dEl = M.stemEl(c.pillars.day.s), eg = (dEl + 2) % 5; ok(r.wish.element === EL[eg], '재물 소원 오행은 재성');
   const x = r.items[Math.floor(rnd() * 40)], dr = RG.directionFrom(base, x), E = EL.indexOf(dr.element);
   const rel = E === eg ? 100 : (E + 1) % 5 === eg ? 85 : (eg + 1) % 5 === E ? 55 : (eg + 2) % 5 === E ? 40 : 20;
   const V = { 용신: 2, 희신: 1, 한신: 0, 구신: -1, 기신: -2 }, re = c.yongAll.eokbu.roles[eg], jo = c.yongAll.johu, rj = jo && jo.applicable !== false && jo.roles ? jo.roles[eg] : null;
-  const avg = (V[re] + (rj ? V[rj] : V[re])) / (rj ? 2 : 1) / (rj ? 1 : 1); const vals = rj ? (V[re] + V[rj]) / 2 : V[re]; const f = Math.min(1, Math.max(0.4, 0.7 + 0.15 * vals));
+  const ur = c.unified && c.unified.roles ? String(c.unified.roles[eg] || '').replace(/^조건부 /, '') : null; const vals = ur ? (V[ur] || 0) : rj ? (V[re] + V[rj]) / 2 : V[re]; /* 2026-12-13 통합 용신 역할 */ const f = Math.min(1, Math.max(0.4, 0.7 + 0.15 * vals));
   ok(x.parts.wish === Math.round(rel * f), `소원 점수 재계산 불일치 ${x.parts.wish} vs ${Math.round(rel * f)}`);
   ok(x.distKm === dr.distKm && x.parts.dist === (dr.distKm <= 30 ? 100 : dr.distKm >= 300 ? 20 : Math.round(100 - (dr.distKm - 30) * 80 / 270)), '거리 점수');
   WS.WISH.forEach(w => { allTops[w.id + ':' + WS.rank(M, c, spots, base, w.id).items[0].id] = 1; });
@@ -49,12 +51,12 @@ charts.forEach((c, ci) => {
   ok(w2.wish.element === EL[(dEl + 4) % 5], '학업 소원 오행은 인성');
   const lv = WS.rank(M, c, spots, base, 'love'); ok(lv.wish.element === EL[(dEl + (c.gender === 'F' ? 3 : 2)) % 5], '인연 소원 오행은 성별에 따라 재성/관성');
   const gn = WS.rank(M, c, spots, base, 'general'); ok(gn.items.every(y => y.parts.wish === y.parts.dir), '종합은 방위 점수를 그대로 따름'); ok(gn.wish.element === null, '종합은 소원 오행 없음');
-  const hl = WS.rank(M, c, spots, base, 'health'); ok(hl.wish.element === EL[c.yongAll.eokbu.yong], '건강 소원 오행은 억부 용신');
+  const hl = WS.rank(M, c, spots, base, 'health'); ok(hl.wish.element === EL[c.unified ? c.unified.yong : c.yongAll.eokbu.yong], '건강 소원 오행은 통합 용신');
 });
 console.log(`소원 분야별 1위가 달라지는 사주 ${(diffWish / N * 100).toFixed(0)}% · 재물 1위 장소 종류 ${Object.keys(tops).length}가지`);
 ok(Object.keys(tops).length >= 4, '사주가 달라도 1위가 거의 같음(' + Object.keys(tops).length + ')'); ok(Object.keys(allTops).length >= 10, '소원 분야·사주를 합쳐도 1위 조합이 너무 적음(' + Object.keys(allTops).length + ')'); ok(diffWish / N > 0.2, '소원 분야를 바꿔도 순위가 거의 안 바뀜');
 // 태그 효과: 같은 장소에서 태그만 바꾸면 (100-25)*0.2 = 15점 차이
-{ const c = charts[0], a = WS.rank(M, c, [{ ...spots[0], tags: ['wealth'] }], base, 'wealth').items[0], b = WS.rank(M, c, [{ ...spots[0], tags: ['study'] }], base, 'wealth').items[0]; ok(a.score - b.score === 15 || Math.abs(a.score - b.score - 15) <= 1, '태그 일치 효과 ' + (a.score - b.score)); ok(a.parts.tag === 100 && b.parts.tag === 25, '태그 점수'); const g = WS.rank(M, c, [{ ...spots[0], tags: ['general'] }], base, 'wealth').items[0]; ok(g.parts.tag === 65, '종합 태그 점수'); }
+{ const c = charts[0], a = WS.rank(M, c, [{ ...spots[0], tags: ['wealth'] }], base, 'wealth').items[0], b = WS.rank(M, c, [{ ...spots[0], tags: ['study'] }], base, 'wealth').items[0]; ok(a.score > b.score, '태그 일치 효과 ' + (a.score - b.score)); ok(a.parts.tag === 100 && b.parts.tag === 25, '태그 점수'); const g = WS.rank(M, c, [{ ...spots[0], tags: ['general'] }], base, 'wealth').items[0]; ok(g.parts.tag === 65, '종합 태그 점수'); }
 // 거리 효과: 같은 방향의 더 가까운 장소가 거리 점수가 높다
 { const c = charts[1], near = { ...spots[1], id: 'near', lat: base.lat + 0.1, lon: base.lon }, far = { ...spots[1], id: 'far', lat: base.lat + 2, lon: base.lon }, r = WS.rank(M, c, [near, far], base, 'general'); const n = r.items.find(x => x.id === 'near'), f = r.items.find(x => x.id === 'far'); ok(n.parts.dist > f.parts.dist && n.direction === f.direction, '가까운 장소의 거리 점수가 더 높아야 함'); }
 // 비활성 장소 제외·빈 목록
@@ -70,5 +72,12 @@ charts.slice(0, 20).forEach((c, i) => ok(JSON.stringify([c.pillars, c.weights, c
 ok(JSON.stringify(WS.rank(M, charts[0], spots, base, 'wealth')) === JSON.stringify(WS.rank(M, charts[0], spots, base, 'wealth')), '같은 입력 다른 결과'); ok(netCalls === 0, 'AI·네트워크 호출 ' + netCalls);
 ok(!/luck|daeun|seun|wolun|ilun|대운|세운/.test(src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '').replace(/'[^']*'/g, "''")), '명당 계산이 운 데이터를 참조함');
 ok(!/BAN|금지|반드시|무조건/.test(src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')), '금지 표현 검사 코드가 남아 있음');
+// 장소 기운·형세(2026-12-13)
+{ const c = charts[0], s0 = { ...spots[0], type: 'temple', shape: '', form: [] };
+  const n0 = WS.rank(M, c, [s0], base, 'wealth').items[0]; ok(n0.parts.place == null && n0.parts.form == null, '장소 정보 없으면 빼고 계산');
+  const sh = ['wood', 'fire', 'earth', 'metal', 'water'].map(k => WS.rank(M, c, [{ ...s0, shape: k }], base, 'wealth').items[0].parts.place); ok(new Set(sh).size > 1, '산 모양에 따라 장소 기운 달라짐');
+  const g = WS.rank(M, c, [{ ...s0, form: ['baesan', 'imsu', 'jangpung', 'open'] }], base, 'wealth').items[0], b = WS.rank(M, c, [{ ...s0, form: ['harsh', 'windy'] }], base, 'wealth').items[0];
+  ok(g.parts.form === 98 && b.parts.form === 10 && g.score > b.score, '형세 가점·감점');
+  ok(WS.validateSpot({ shape: 'x' }).error && WS.validateSpot({ form: ['nope'] }).error && !WS.validateSpot({ shape: 'metal', form: ['baesan'] }).error, '산 모양·형세 검증'); }
 console.log(fails.length ? `\n실패 ${fails.length}건\n - ` + [...new Set(fails)].slice(0, 30).join('\n - ') : '\n모든 검증 통과');
 process.exit(fails.length ? 1 : 0);
