@@ -259,17 +259,17 @@ function healthMap(H){var sd=H&&H.sd;if(!sd||!sd.weakestEl)return null;
 /* ───── 후킹 큰 줄의 "내 답" 미리보기 ─────
    계산된 답이 있는 장은 후킹 큰 줄의 둘째 문장을 이 사람의 실제 답으로 쓴다(그래프·블록과 같은 값). 없으면 null → 일간별 문장을 쓴다. */
 // [kind, scope, 문구, 이름 뒤 조사('의' = 민준님의 …, '이' = 민준님이 …)]
-var TEASE_TIMING={timeline_wealth_06:['wealth','year','그물에 큰 고기가 드는 물때','의'],timeline_wealth_10:['wealth','month','돈이 익는 수확 철','의'],timeline_wealth_14:['wealth','year','재물 밀물이 가장 높은 때','의'],timeline_career_08:['move','year','날개를 펴기 좋은 바람이 부는 때','이']/* 2026-12-07 커리어 ④: 이 장 그래프(이직운) 1위 해와 같게 */,timeline_career_14:['career','year','일에 가장 좋은 파도가 오는 때','의'],timeline_self_24:['career','month','노를 저을 때','이'],timeline_love_14:['love','year','인연에 볕이 가장 잘 드는 때','의']};
+var TEASE_TIMING={timeline_wealth_06:['wealth','year','큰돈을 잡기 가장 좋은 해','이'],timeline_wealth_10:['wealth','month','돈이 가장 잘 모이는 달','의'],timeline_wealth_14:['wealth','year','재물운이 가장 강한 해','의'],timeline_career_08:['move','year','옮기기 가장 좋은 해','이']/* 2026-12-07 커리어 ④: 이 장 그래프(이직운) 1위 해와 같게 */,timeline_career_14:['career','year','일운이 가장 강한 해','의'],timeline_self_24:['career','month','움직이기 가장 좋은 달','이'],timeline_love_14:['love','year','인연운이 가장 강한 해','의']};
 var SEA_KW={opportunity:'기회',expansion:'확장',harvest:'수확',accumulation:'축적',transition:'전환',defense:'방어'};
 function tjo(w,a,b){var t=String(w),c=t.charCodeAt(t.length-1)-0xAC00;return t+(c>=0&&c<11172&&c%28?a:b);}
 function teaser(c){var id=c&&(c.editorialContractId||c.id),H=c&&c.readingFeature,vd=c&&c.readingVisualData||{},sd=H&&H.sd;
  var raw=String((H&&H.name)||vd.name||'').trim().replace(/님$/,''),who=raw?raw.slice(0,20)+'님':'당신';
  try{
-  if(id==='timeline_self_peak'){var ps=vd.peakPeriods||[],y=vd.peakSelected,p=ps.filter(function(x){return x.startYear===y;})[0];if(!p)return null;var a=Math.floor(p.startAge);return who+'의 꽃은 '+a+'~'+(a+10)+'세('+p.startYear+'~'+p.endYear+'년)에 가장 활짝 펴요.';}
+  if(id==='timeline_self_peak'){var ps=vd.peakPeriods||[],y=vd.peakSelected,p=ps.filter(function(x){return x.startYear===y;})[0];if(!p)return null;var a=Math.floor(p.startAge);return who+'의 전성기는 '+a+'~'+(a+10)+'세('+p.startYear+'~'+p.endYear+'년)예요.';}
   if(!sd)return null;
-  if(id==='timeline_self_20'){var cd=sd.currentDaewoon,sh=sd.daewoonShift;if(!cd)return null;if(sh&&sh.phase==='ending'&&sh.to)return sh.to.season===cd.season?who+'은 지금 10년의 길이 바뀌는 길목에 서 있지만, 다음 10년도 \''+(SEA_KW[cd.season]||'같은')+'\'의 계절이 이어져요.':who+'은 지금 \''+(SEA_KW[cd.season]||'지금')+'\'의 계절이 끝나고 \''+(SEA_KW[sh.to.season]||'새')+'\'의 계절로 넘어가는 길목에 서 있어요.';return who+'은 지금 \''+(SEA_KW[cd.season]||'지금')+'\'의 계절을 걷고 있어요.';}
-  if(id==='timeline_self_26'){var tg=sd.tenGods||{},k=TG_KEYS.slice().sort(function(a,b){return (+tg[b]||0)-(+tg[a]||0);})[0];if(!k||!TALENT[k]||!(+tg[k]))return null;return who+'은 '+TALENT[k][0].replace(/일$/,'일')+'에서 물 만난 고기가 돼요.';}
-  if(id==='timeline_self_35'){var w=sd.weakestEl;if(!w||!HB_ORG[w])return null;var o=HB_ORG[w].split('·').slice(0,2).join('·');return who+'의 몸은 '+o+'부터 경고등을 켜요.';}
+  if(id==='timeline_self_20'){var cd=sd.currentDaewoon,sh=sd.daewoonShift;if(!cd)return null;if(sh&&sh.phase==='ending'&&sh.to)return sh.to.season===cd.season?who+'은 지금 10년 흐름이 바뀌는 때지만, 다음 10년도 \''+(SEA_KW[cd.season]||'같은')+'\'에 힘이 실려요.':who+'은 지금 \''+(SEA_KW[cd.season]||'지금')+'\'의 10년이 끝나고 \''+(SEA_KW[sh.to.season]||'새')+'\'의 10년으로 넘어가는 때예요.';return who+'은 지금 \''+(SEA_KW[cd.season]||'지금')+'\'에 힘이 실리는 10년을 지나고 있어요.';}
+  if(id==='timeline_self_26'){var tg=sd.tenGods||{},k=TG_KEYS.slice().sort(function(a,b){return (+tg[b]||0)-(+tg[a]||0);})[0];if(!k||!TALENT[k]||!(+tg[k]))return null;return who+'은 '+TALENT[k][0].replace(/일$/,'일')+'에서 실력이 가장 잘 살아나요.';}
+  if(id==='timeline_self_35'){var w=sd.weakestEl;if(!w||!HB_ORG[w])return null;var o=HB_ORG[w].split('·').slice(0,2).join('·');return who+'의 몸은 '+o+'부터 먼저 탈이 나요.';}
   var T=TEASE_TIMING[id];if(T&&H.M){var rows=rowsOf(H,T[0],T[1]);if(rows.length<3)return null;var top=rows.slice().sort(function(a,b){return b.v-a.v||a.i-b.i;})[0],when=T[1]==='month'?'다가오는 '+String(top.label).split(' · ')[0]:String(top.label).split(' ')[0];return who+(T[3]==='이'?'이 ':'의 ')+tjo(T[2],'은','는')+' '+when+'이에요.';}
  }catch(e){}
  return null;}

@@ -529,8 +529,8 @@
   function worldSanctuaryHtml() {
     if (!R.Sanctuary || !S.rep || !S.sd) return '';
     try {
-      var N0 = S.sn = S.sn || { tab: 'remedy', type: '' }, rep = S.rep, done = rep.chapters.filter(function (c) { return S.ended[c.id]; }).length;
-      return R.Sanctuary.html(sanctuaryModel(), N0, { checks: (S.xp && S.xp.checks) || {}, readDone: done, readTotal: rep.chapters.length, unlocked: !!S.pdfUnlocked }, esc);
+      var N0 = S.sn = S.sn || { tab: 'remedy', type: '' }, rep = S.rep, done = rep.chapters.filter(function (c) { return !c.mergedInto && S.ended[c.id]; }).length;
+      return R.Sanctuary.html(sanctuaryModel(), N0, { checks: (S.xp && S.xp.checks) || {}, readDone: done, readTotal: rep.chapters.filter(function (c) { return !c.mergedInto; }).length, unlocked: !!S.pdfUnlocked }, esc);
     } catch (e) { return ''; }
   }
   $('#v-home').addEventListener('click', function (e) {
@@ -1085,8 +1085,8 @@
 
   // PDF 해금: 관리자 requiredCompletionRate(챕터 방문 비율) 또는 기본값(최종 챕터 도달)
   function checkUnlock() {
-    if (S.pdfUnlocked) return; var n = S.rep.chapters.length, rate = S.pack && S.pack.cfg && S.pack.cfg.project && S.pack.cfg.project.requiredCompletionRate; if (rate == null) rate = S.pack && S.pack.scoring && S.pack.scoring.requiredCompletionRate; var visited = Object.keys(S.visited).length;
-    var ok = rate != null ? visited / n >= rate : !!S.visited[S.rep.chapters[n - 1].id];
+    if (S.pdfUnlocked) return; var vis = S.rep.chapters.filter(function (c) { return !c.mergedInto; }), n = vis.length, rate = S.pack && S.pack.cfg && S.pack.cfg.project && S.pack.cfg.project.requiredCompletionRate; if (rate == null) rate = S.pack && S.pack.scoring && S.pack.scoring.requiredCompletionRate; var visited = vis.filter(function (c) { return S.visited[c.id]; }).length;
+    var ok = rate != null ? visited / n >= rate : !!(vis[n - 1] && S.visited[vis[n - 1].id]);
     if (ok) { S.pdfUnlocked = true; T('pdf_unlocked', {}); }
   }
 
@@ -1094,7 +1094,7 @@
   function finalView() {
     view('final'); funnel('movingtoon_complete'); T('report_completed', { viewed: Object.keys(S.visited).length }); checkUnlock();
     var rep = S.rep, a4 = rep.acts[rep.acts.length - 1], steps = rep.plan.strategy;
-    $('#v-final').innerHTML = '<div class="fin"><p class="kicker">運路</p><h2>' + (S.name ? esc(S.name) + '에게는,<br>' + esc(S.name) + "때가 있습니다." : "모든 사람에게는,<br>자신에게 맞는 때가 있습니다.") + '</h2><p>' + rep.chapters.length + "개의 챕터를 살펴봤습니다.<br>타고난 특징부터 운의 흐름,<br>일상에서 시도할 행동까지 정리했습니다.</p>" +
+    $('#v-final').innerHTML = '<div class="fin"><p class="kicker">運路</p><h2>' + (S.name ? esc(S.name) + '에게는,<br>' + esc(S.name) + "때가 있습니다." : "모든 사람에게는,<br>자신에게 맞는 때가 있습니다.") + '</h2><p>' + rep.chapters.filter(function (c) { return !c.mergedInto; }).length + "개의 챕터를 살펴봤습니다.<br>타고난 특징부터 운의 흐름,<br>일상에서 시도할 행동까지 정리했습니다.</p>" +
       '<div class="cap" style="margin-top:28px">다음 장면의 전략</div><div class="strategy">' + steps.map(function (x, i) { return (i ? '<i aria-hidden="true">→</i>' : '') + '<b>' + esc(x.label) + '</b>'; }).join('') + '</div>' +
       '<div class="btns"><button type="button" class="btn gold big" id="fShare">공유 카드 만들기</button><button type="button" class="btn" id="fCompat">궁합 볼 사람 추가하기</button><button type="button" class="btn" id="fBack">리포트 다시 보기</button></div>' + '<p class="fine">사주는 참고용 콘텐츠이며 미래를 단정하지 않습니다.</p></div>';
     if (EXPLORE) { var bk = $('#fBack'), mp = document.createElement('button'); mp.type = 'button'; mp.className = 'btn big'; mp.id = 'fMap'; mp.textContent = '다른 주제 보기'; bk.parentNode.insertBefore(mp, bk); mp.onclick = function () { showHome(); }; }

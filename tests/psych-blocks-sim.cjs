@@ -23,13 +23,13 @@ for (let y = 1958; y < 2008; y += 2) for (let mo = 1; mo <= 12; mo += 4) {
   ok(P.html({ id: 'timeline_self_01', readingFeature: { ch, now } }) === '', '다른 장에는 안 붙음');
   Object.keys(P.FIRST).forEach(id => { const h = P.firstHtml({ id, readingFeature: { ch, now, name: '민지' } }); if (!h) return; fcnt[id]++;
     const vis = h.replace(/<details>[\s\S]*?<\/details>/g, '').replace(/<[^>]+>/g, ' ');
-    ok(!BAN.test(h.replace(/<[^>]+>/g, ' ')), id + ' 첫 장 금지 표현'); ok(!TERMS.test(vis), id + ' 첫 장 접기 밖 용어 ' + (vis.match(TERMS) || [])[0]); ok(/민지님/.test(h), id + ' 이름'); ok(/\?/.test(vis), id + ' 첫 질문'); });
+    ok(!BAN.test(h.replace(/<[^>]+>/g, ' ')), id + ' 첫 장 금지 표현'); ok(!TERMS.test(vis), id + ' 첫 장 접기 밖 용어 ' + (vis.match(TERMS) || [])[0]); ok(/민지님/.test(h), id + ' 이름');  });
   ok(P.firstHtml({ id: 'timeline_self_18', readingFeature: { ch, now } }) === '', '첫 장 아닌 곳엔 없음');
 }
 ok(cnt.timeline_self_22 >= n * 0.95 && cnt.timeline_self_h3 >= n * 0.95, '사용설명서·스트레스 장은 거의 모두');
 ok(!cnt.timeline_self_18 && P.CHAPTERS.indexOf('timeline_self_18') < 0, '최악의 나 장에는 이제 결 블록 없음(첫 장으로 옮김)');
 ok(Object.values(fcnt).every(v => v >= n * 0.8), '첫 장 결 ' + JSON.stringify(fcnt));
-Object.keys(P.FIRST_COPY).forEach(k => ['self', 'wealth', 'career', 'love'].forEach(t => { const a = P.FIRST_COPY[k][t]; ok(Array.isArray(a) && a.length === 4 && a.every(x => typeof x === 'string' && x.length > 8), '첫 장 문안 ' + k + '/' + t); }));
+Object.keys(P.FIRST_COPY).forEach(k => ['self', 'wealth', 'career', 'love'].forEach(t => { const a = P.FIRST_COPY[k][t]; ok(Array.isArray(a) && a.length === 4 && a.every(x => typeof x === 'string' && x.length > 6) && a[0].length <= 20 && !/\?/.test(a[0]), '첫 장 문안 ' + k + '/' + t); }));
 ok(Object.keys(globalThis.MantraPsychData.PATTERNS).every(k => P.FIRST_COPY[k]), '결 12개 문안 모두');
 ok(cnt.timeline_love_06 > 0 && cnt.timeline_career_10 > 0 && cnt.timeline_wealth_07 > 0, '주제 장 한 번도 안 나옴');
 const rt = fs.readFileSync(path.join(root, 'report/v2/reading-text.js'), 'utf8'), ix = fs.readFileSync(path.join(root, 'report/v2/index.html'), 'utf8');
