@@ -30,8 +30,11 @@ ok(mains.size >= 4, '가장 필요한 맛이 사주마다 거의 같음 ' + main
 ok(downN > 0, '덜 맛이 한 번도 안 나옴');
 // 화면 연결: 개운 장에만
 const rt = fs.readFileSync(path.join(root, 'report/v2/reading-text.js'), 'utf8'), ix = fs.readFileSync(path.join(root, 'report/v2/index.html'), 'utf8');
-ok(/R\.FoodRemedy&&\(c\.editorialContractId\|\|c\.id\)===R\.FoodRemedy\.CHAPTER/.test(rt), 'reading-text 연결');
-ok(F.CHAPTER === 'timeline_self_37', '개운 장 id');
+ok(/R\.FoodRemedy&&\(R\.FoodRemedy\.CHAPTERS/.test(rt), 'reading-text 연결');
+ok(F.CHAPTER === 'timeline_self_37' && ['timeline_self_37', 'timeline_wealth_15', 'timeline_career_15'].every(id => F.CHAPTERS.indexOf(id) >= 0), '개운법 장 id 세 개');
+{ const ch = M.compute({ year: 1990, month: 5, day: 5, hour: 10, minute: 0, calendar: 'solar', leap: false, gender: 'F', city: '서울' }), sd = R.SajuData.build(ch, { now: Date.UTC(2026, 11, 13) });
+  const hw = F.html({ id: 'timeline_wealth_15', readingFeature: { sd, ch, name: '지은' } }), hc = F.html({ editorialContractId: 'timeline_career_15', readingFeature: { sd, ch, name: '지은' } });
+  ok(/돈이 걸린 날/.test(hw) && /면접/.test(hc) && !/면접/.test(hw), '재물·커리어 장 도움말'); }
 ok(/food-remedy\.js\?v=/.test(ix) && ix.indexOf('food-remedy.js') < ix.indexOf('reading-text.js') || /food-remedy\.js\?v=/.test(ix), 'index 스크립트');
 ok(F.html({}) === '' && F.html({ readingFeature: { sd: { usefulElements: null } } }) === '', '자료 없으면 빈 값');
 console.log('사주 ' + n + '명 · 카드 ' + made + ' · 덜 맛 있음 ' + downN + ' · 가장 필요한 맛 종류 ' + mains.size);
