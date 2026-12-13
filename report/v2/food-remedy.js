@@ -1,4 +1,4 @@
-/* 개운 음식(2026-12-13): 개운법 장(종합 timeline_self_37·재물 timeline_wealth_15·커리어 timeline_career_15) 끝에 붙는 '내 사주에 맞는 음식' 카드.
+/* 개운 음식(2026-12-13): 개운법 장(종합 timeline_self_37·재물 timeline_wealth_15·커리어 timeline_career_15·인연 timeline_love_15) 끝에 붙는 '내 사주에 맞는 음식' 카드.
  *  · 사용자 요청 흐름: 음식 → '맛만' → 다시 '맛보다는 음식으로'(12-13). 지금은 기운별 음식 칩 + 덜 먹을 음식, 맛은 작은 꼬리표.
  *  · 근거는 개운법 장과 같은 sd.usefulElements(가장 필요한 기운·돕는 기운·부담 기운) — 계산을 새로 하지 않는다.
  *  · 오행 ↔ 맛은 전통 오미(五味) 상징(목=신맛, 화=쓴맛, 토=단맛, 금=매운맛, 수=짠맛).
@@ -7,7 +7,7 @@
 (function (root) {
   'use strict';
   var R = root.ReportV2 = root.ReportV2 || {};
-  var VERSION = 'food-remedy-20261213-life5';
+  var VERSION = 'food-remedy-20261213-life6';
   var ELKEY = ['목', '화', '토', '금', '수'], EP = { 목: '나무', 화: '불', 토: '흙', 금: '쇠', 수: '물' };
   var ELC = { 목: '#58b88a', 화: '#e97a70', 토: '#d8b74e', 금: '#d8dee9', 수: '#7f9cc9' };
   var TASTE = { 목: '신맛', 화: '쓴맛', 토: '단맛', 금: '매운맛', 수: '짠맛' };
@@ -102,7 +102,8 @@
   var TIP = {
     timeline_self_37: '끼니마다 맞출 필요는 없어요. 메뉴를 고르다 망설여질 때 떠올리는 정도면 충분해요.',
     timeline_wealth_15: '끼니마다 맞출 필요는 없어요. 계약·큰 결제처럼 돈이 걸린 날, 메뉴를 고를 때 한 번 떠올려 보세요.',
-    timeline_career_15: '끼니마다 맞출 필요는 없어요. 면접·발표·중요한 회의가 있는 날, 메뉴를 고를 때 한 번 떠올려 보세요.'
+    timeline_career_15: '끼니마다 맞출 필요는 없어요. 면접·발표·중요한 회의가 있는 날, 메뉴를 고를 때 한 번 떠올려 보세요.',
+    timeline_love_15: '끼니마다 맞출 필요는 없어요. 소개팅·데이트처럼 마음 쓰이는 날, 장소와 메뉴를 고를 때 한 번 떠올려 보세요.'
   };
   function render(b, name, cid) {
     if (!b) return '';
@@ -126,6 +127,6 @@
     var f = c && c.readingFeature; if (!f) return '';
     var sd = f.sd || c.readingVisualData; try { css(); return render(withLife(build(sd), f.ch), f.name || (c.readingVisualData && c.readingVisualData.name), c.editorialContractId || c.id); } catch (e) { return ''; }
   }
-  var api = { VERSION: VERSION, TASTE: TASTE, FOOD: FOOD, LESS: LESS, LIFE: LIFE, LIFE_LESS: LIFE_LESS, build: build, render: render, html: html, CHAPTER: 'timeline_self_37', CHAPTERS: ['timeline_self_37', 'timeline_wealth_15', 'timeline_career_15'] };
+  var api = { VERSION: VERSION, TASTE: TASTE, FOOD: FOOD, LESS: LESS, LIFE: LIFE, LIFE_LESS: LIFE_LESS, build: build, render: render, html: html, CHAPTER: 'timeline_self_37', CHAPTERS: ['timeline_self_37', 'timeline_wealth_15', 'timeline_career_15', 'timeline_love_15'] };
   R.FoodRemedy = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
