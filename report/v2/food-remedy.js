@@ -7,7 +7,7 @@
 (function (root) {
   'use strict';
   var R = root.ReportV2 = root.ReportV2 || {};
-  var VERSION = 'food-remedy-20261213-life6';
+  var VERSION = 'food-remedy-20261214-herb';
   var ELKEY = ['목', '화', '토', '금', '수'], EP = { 목: '나무', 화: '불', 토: '흙', 금: '쇠', 수: '물' };
   var ELC = { 목: '#58b88a', 화: '#e97a70', 토: '#d8b74e', 금: '#d8dee9', 수: '#7f9cc9' };
   var TASTE = { 목: '신맛', 화: '쓴맛', 토: '단맛', 금: '매운맛', 수: '짠맛' };
@@ -84,6 +84,7 @@
     '.fdv-tp b{display:block;font-size:15px;font-weight:800;line-height:1.35}.fdv-tp span{display:block;font-size:12.5px;opacity:.8;margin-top:2px}' +
     '.fdv-tp small{font-size:11.5px;font-weight:600;opacity:.7;margin-left:6px}' +
     '.fdv-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}.fdv-chips i{font-style:normal;border-radius:999px;padding:3px 10px;font-size:13px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}' +
+    '.fdv-chips i .fdv-nat{font-size:10.5px;opacity:.6;margin-left:4px}' +
     '.fdv-tp .fdv-less{display:block;font-size:14px;font-weight:700;opacity:1;margin-top:4px}' +
     '.fdv-tp em{font-style:normal;color:#f1e6cc!important;-webkit-text-fill-color:#f1e6cc;filter:none!important;font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:3px;background:rgba(255,255,255,.1)}' +
     '.flat .fdv-flat{display:inline;margin-left:8px;font-weight:700}' +
@@ -110,7 +111,7 @@
     var nm = name ? String(name).replace(/님$/, '') + '님' : '나';
     var head = function (e, tag) { return '<b style="color:' + ELC[e] + '">' + EP[e] + ' 기운 음식' + (tag ? '<em>' + tag + '</em>' : '') + '<small>' + TASTE[e] + '</small></b>'; };
     var up = b.need.map(function (e, i) {
-      return '<div class="fdv-tp" style="--c:' + ELC[e] + '">' + head(e, i ? '곁들여' : '가장 자주') + '<span>' + esc(EP[e] + ' 기운이 ' + (i ? '힘을 보태 줘요' : '가장 필요해요')) + '</span><div class="fdv-chips">' + FOOD[e].map(function (x) { return '<i>' + esc(x) + '</i>'; }).join('') + '</div></div>';
+      return '<div class="fdv-tp" style="--c:' + ELC[e] + '">' + head(e, i ? '곁들여' : '가장 자주') + '<span>' + esc(EP[e] + ' 기운이 ' + (i ? '힘을 보태 줘요' : '가장 필요해요')) + '</span><div class="fdv-chips">' + chipsFor(e, b) + '</div></div>';
     }).join('');
     var down = b.down.map(function (e) { return '<div class="fdv-tp" style="--c:rgba(233,122,112,.7)"><b>' + EP[e] + ' 기운 쪽<small>' + TASTE[e] + '</small></b><span class="fdv-less">' + esc(LESS[e]) + '</span><span>' + esc(EP[e]) + ' 기운이 부담이 돼요</span></div>'; }).join('');
     var flat = b.rows.filter(function (r) { return r.kind === 'ok'; }).map(function (r) { return EP[r.el] + ' 기운 음식(' + FOOD[r.el].slice(0, 2).join(', ') + ')'; });
@@ -120,9 +121,15 @@
       (flat.length ? '<div class="fdv-band flat"><span class="fdv-lab">평소대로 괜찮아요</span><span class="fdv-flat">' + esc(flat.join(' · ')) + '</span></div>' : '') +
       (b.life || '') +
       '<p class="fdv-tip">' + (TIP[cid] || TIP.timeline_self_37) + '</p>' +
-      '<p class="fdv-note">전통 오행의 색·맛 상징에 기대어 고른 참고예요. 음식이 운을 정하지는 않아요. 알레르기·지병·식단 관리 중이라면 그 기준을 먼저 지키세요.</p></figure>';
+      '<p class="fdv-note">동의보감·본초강목에 적힌 음식의 맛·성질과 전통 오행의 색 상징으로 고른 참고예요. 작은 글씨는 음식의 성질(따뜻함·서늘함 등)이에요. 음식이 운을 정하지는 않아요. 알레르기·지병·식단 관리 중이라면 그 기준을 먼저 지키세요.</p></figure>';
   }
-  function withLife(b, ch) { if (b) b.life = lifeHtml(b, ch); return b; }
+  function withLife(b, ch) { if (b) { b.life = lifeHtml(b, ch); b.ch = ch; } return b; }
+  // 2026-12-14 동의보감·본초강목 자료(herbal-body.js): 그 기운의 맛 + 사주 온도에 맞는 음식을 먼저, 오색 상징 음식은 뒤에
+  function chipsFor(e, b) {
+    var hb = R.HerbalBody && b && b.ch ? R.HerbalBody.namesFor(e, b.ch, 3) : null;
+    var a = (hb || []).map(function (x) { return '<i>' + esc(x.name) + '<small class="fdv-nat">' + esc(x.nature) + '</small></i>'; });
+    return a.concat(FOOD[e].slice(0, hb ? 2 : 4).map(function (x) { return '<i>' + esc(x) + '</i>'; })).join('');
+  }
   function html(c) {
     var f = c && c.readingFeature; if (!f) return '';
     var sd = f.sd || c.readingVisualData; try { css(); return render(withLife(build(sd), f.ch), f.name || (c.readingVisualData && c.readingVisualData.name), c.editorialContractId || c.id); } catch (e) { return ''; }

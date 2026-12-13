@@ -1,0 +1,2626 @@
+{
+ "meta": {
+  "built": "2026-12-14",
+  "purpose": "생활 양생 음식 제안용 본초 기미 참고표(고객 문구 작성 전 원자료). 의학적 조언 아님.",
+  "nature_scale": "한(寒·冷) / 량(涼·微寒) / 평(平) / 온(溫·微溫·小溫·大溫) / 열(熱·大熱). 원문 微寒은 '량', 冷은 '한'으로 정리했고 원 표기는 note에 남김.",
+  "primary_text": "동의보감 탕액편 원문은 한국어 위키문헌(ko.wikisource.org) 입력본으로 확인, 본초강목은 중국어 위키문헌(zh.wikisource.org)으로 확인. 문구는 모두 의역.",
+  "organs_warning": "동의보감 탕액편·본초강목 원문 대부분은 귀경(歸經)을 적지 않음. organs 칸은 현대 본초학(중약학) 통상 귀경을 기억으로 채운 것이며 이번 작업에서 출처로 검증하지 못함(사실상 low). 고객 문구에 장부를 단정하려면 별도 확인 필요.",
+  "confidence_rule": "high = 동의보감 또는 본초강목 원문(위키문헌 입력본)에서 성질·맛·효능을 직접 확인. mid = 원문은 확인했으나 현대 식품과의 대응(예: 林檎=사과, 黃精=둥굴레)이 불확실하거나 성미가 다른 부위 항목. low = 기억에만 의존.",
+  "count": 111
+ },
+ "items": [
+  {
+   "name": "쌀(멥쌀)",
+   "hanja": "粳米",
+   "category": "곡식",
+   "nature": "평",
+   "taste": [
+    "단",
+    "쓴"
+   ],
+   "organs": [
+    "비",
+    "위"
+   ],
+   "dongui": "위의 기운을 고르게 하고 살을 붙이며 속을 데우고 설사를 멎게 한다고 적혀 있다.",
+   "bencao": "기운을 더하고 번갈과 설사를 멎게 한다고 하며, 마른 밥만 늘 먹으면 속에 열이 차 입이 마른다고 덧붙인다.",
+   "caution": "",
+   "season": "",
+   "source": [
+    "동의보감 탕액편 권1 곡부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권1/곡부",
+    "본초강목 穀之一 — https://zh.wikisource.org/wiki/本草綱目/穀之一"
+   ],
+   "confidence": "high",
+   "note": "본초강목: 날것은 차고 볶거나 태운 것은 뜨겁다고 구분."
+  },
+  {
+   "name": "찹쌀",
+   "hanja": "糯米",
+   "category": "곡식",
+   "nature": "한",
+   "taste": [
+    "단",
+    "쓴"
+   ],
+   "organs": [
+    "비",
+    "위",
+    "폐"
+   ],
+   "dongui": "속을 보하고 기운을 더하며 곽란을 멎게 하지만, 열이 많아지고 변이 굳어진다고 적혀 있다.",
+   "bencao": "밥으로 지어 먹으면 속을 데운다고 하며, 오래 먹으면 나른하고 몸이 늘어진다고 한다.",
+   "caution": "열이 많거나 변이 잘 굳는 사람은 많이 먹지 않는다; 아이와 환자는 특히 꺼린다(본초강목).",
+   "season": "",
+   "source": [
+    "동의보감 탕액편 권1 곡부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권1/곡부",
+    "본초강목 穀之一 — https://zh.wikisource.org/wiki/本草綱目/穀之一"
+   ],
+   "confidence": "high",
+   "note": "성질 불일치: 동의보감 寒(一云 微寒·涼), 본초강목 溫(또는 涼 설 병기). 규칙대로 동의보감 '한'을 택함. 현대 식품 설명은 대개 '따뜻함'이라 고객 문구에서는 단정을 피할 것."
+  },
+  {
+   "name": "좁쌀",
+   "hanja": "粟米",
+   "category": "곡식",
+   "nature": "량",
+   "taste": [
+    "신"
+   ],
+   "organs": [
+    "신",
+    "비",
+    "위"
+   ],
+   "dongui": "신장의 기운을 기르고 비위의 열을 없애며 기운을 돕고 소변을 잘 나가게 한다고 적혀 있다.",
+   "bencao": "",
+   "caution": "",
+   "season": "",
+   "source": [
+    "동의보감 탕액편 권1 곡부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권1/곡부"
+   ],
+   "confidence": "high",
+   "note": "원문 微寒."
+  },
+  {
+   "name": "기장",
+   "hanja": "黍米",
+   "category": "곡식",
+   "nature": "온",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "비",
+    "폐"
+   ],
+   "dongui": "기운을 더하고 속을 보하지만 오래 먹으면 열이 많아지고 답답해진다고 적혀 있다.",
+   "bencao": "",
+   "caution": "열이 많은 사람은 오래 먹지 않는다.",
+   "season": "",
+   "source": [
+    "동의보감 탕액편 권1 곡부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권1/곡부"
+   ],
+   "confidence": "high",
+   "note": ""
+  },
+  {
+   "name": "율무",
+   "hanja": "薏苡仁",
+   "category": "곡식",
+   "nature": "량",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "비",
+    "위",
+    "폐"
+   ],
+   "dongui": "폐가 약해져 피고름이 섞인 기침을 할 때 주로 쓴다고 적혀 있다.",
+   "bencao": "",
+   "caution": "",
+   "season": "",
+   "source": [
+    "동의보감 탕액편 권1 곡부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권1/곡부"
+   ],
+   "confidence": "high",
+   "note": "원문 微寒(一云 平). 귀경·효능 첫 문장만 확인, 나머지(습 제거 등)는 원문 미확인."
+  },
+  {
+   "name": "콩(흰콩·메주콩)",
+   "hanja": "大豆",
+   "category": "곡식",
+   "nature": "평",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "비",
+    "위",
+    "대장"
+   ],
+   "dongui": "오장을 보하고 속을 도우며 열두 경맥을 돕는다고 적혀 있다.",
+   "bencao": "누런콩(黃大豆)은 따뜻하며 속을 넓히고 기를 내리며 대장을 잘 통하게 한다고 하고, 많이 먹으면 기가 막히고 담이 생긴다고 한다.",
+   "caution": "많이 먹으면 속이 더부룩하고 가스가 찰 수 있다(본초강목 黃大豆).",
+   "season": "",
+   "source": [
+    "동의보감 탕액편 권1 곡부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권1/곡부",
+    "본초강목 穀之三 — https://zh.wikisource.org/wiki/本草綱目/穀之三"
+   ],
+   "confidence": "high",
+   "note": "본초강목은 黑大豆 甘平, 黃大豆 甘溫으로 나눔. 동의보감 大豆는 平, 맛은 甘(一云 鹹)."
+  },
+  {
+   "name": "검은콩(서리태·쥐눈이콩)",
+   "hanja": "穭豆",
+   "category": "곡식",
+   "nature": "온",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "비",
+    "신"
+   ],
+   "dongui": "속을 고르게 하고 기를 내리며 막힌 맥을 통하게 하고 광물성 약의 독을 누른다고 적혀 있다.",
+   "bencao": "검은콩(黑大豆)은 성질이 평하고, 오래 먹으면 몸이 무거워진다고 한다.",
+   "caution": "",
+   "season": "",
+   "source": [
+    "동의보감 탕액편 권1 곡부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권1/곡부",
+    "본초강목 穀之三 — https://zh.wikisource.org/wiki/本草綱目/穀之三"
+   ],
+   "confidence": "mid",
+   "note": "穭豆를 현대의 어느 검은콩(서리태·쥐눈이콩)과 맞출지는 해석차가 있음. 성질 불일치: 동의보감 穭豆 溫 vs 본초강목 黑大豆 平."
+  },
+  {
+   "name": "팥",
+   "hanja": "赤小豆",
+   "category": "곡식",
+   "nature": "평",
+   "taste": [
+    "단",
+    "신"
+   ],
+   "organs": [
+    "심",
+    "소장"
+   ],
+   "dongui": "부기를 빼고 종기의 고름과 피를 빼내며 소갈을 다스린다고 적혀 있다.",
+   "bencao": "부기를 내리고 고름을 빼낸다고 하며, 오래 먹으면 몸이 마르고 여윈다고 한다.",
+   "caution": "오래 많이 먹으면 몸이 마르고 여윈다고 한다.",
+   "season": "",
+   "source": [
+    "동의보감 탕액편 권1 곡부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권1/곡부",
+    "본초강목 穀之三 — https://zh.wikisource.org/wiki/本草綱目/穀之三"
+   ],
+   "confidence": "high",
+   "note": "동의보감 平(一云 微寒·溫)."
+  },
+  {
+   "name": "녹두",
+   "hanja": "菉豆",
+   "category": "곡식",
+   "nature": "한",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "심",
+    "위"
+   ],
+   "dongui": "단독(붉은 피부 열독), 열로 인한 답답함, 풍진 같은 열성 증상에 주로 쓴다고 적혀 있다.",
+   "bencao": "삶아 먹으면 부기를 빼고 열과 독을 누른다고 한다.",
+   "caution": "몸이 찬 사람은 많이 먹지 않는다; 녹두 가루는 소화가 약한 사람에게 맞지 않는다고 한다(본초강목).",
+   "season": "여름",
+   "source": [
+    "동의보감 탕액편 권1 곡부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권1/곡부",
+    "본초강목 穀之三 — https://zh.wikisource.org/wiki/本草綱目/穀之三"
+   ],
+   "confidence": "high",
+   "note": "동의보감 寒(一云 平·冷)."
+  },
+  {
+   "name": "밀(밀가루)",
+   "hanja": "小麥",
+   "category": "곡식",
+   "nature": "량",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "심",
+    "비",
+    "신"
+   ],
+   "dongui": "번열을 덜고 잠이 적은 것을 다스리며 마른 갈증을 멎게 하고 소변을 잘 나가게 한다고 적혀 있다.",
+   "bencao": "바깥에서 든 열을 없애고 번갈과 목마름을 멎게 한다고 한다.",
+   "caution": "",
+   "season": "",
+   "source": [
+    "동의보감 탕액편 권1 곡부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권1/곡부",
+    "본초강목 穀之一 — https://zh.wikisource.org/wiki/本草綱目/穀之一"
+   ],
+   "confidence": "high",
+   "note": "원문 微寒(一云 平). 두 책 일치."
+  },
+  {
+   "name": "보리",
+   "hanja": "大麥",
+   "category": "곡식",
+   "nature": "온",
+   "taste": [
+    "짠"
+   ],
+   "organs": [
+    "비",
+    "위"
+   ],
+   "dongui": "기운을 돕고 속을 고르게 하며 설사를 멎게 하고 오장을 보한다고 적혀 있다.",
+   "bencao": "소갈을 덜고 열을 없애며 기운을 더한다고 하고, 날로 먹으면 차서 해롭다고 한다.",
+   "caution": "",
+   "season": "",
+   "source": [
+    "동의보감 탕액편 권1 곡부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권1/곡부",
+    "본초강목 穀之一 — https://zh.wikisource.org/wiki/本草綱目/穀之一"
+   ],
+   "confidence": "high",
+   "note": "성질: 동의보감 溫(一云 微寒), 본초강목 '溫, 微寒' 병기. 현대 식품 설명은 대개 서늘함으로 봐서 엇갈림 큼."
+  },
+  {
+   "name": "메밀",
+   "hanja": "蕎麥",
+   "category": "곡식",
+   "nature": "량",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "비",
+    "위",
+    "대장"
+   ],
+   "dongui": "장과 위를 든든하게 하고 기력을 더한다고 적혀 있다.",
+   "bencao": "장위를 든든히 하고 기력과 정신을 잇는다고 하나, 오래 먹으면 어지럽고 비위가 허하고 찬 사람은 해롭다고 한다.",
+   "caution": "비위가 차고 약한 사람은 많이 먹지 않는다.",
+   "season": "여름",
+   "source": [
+    "동의보감 탕액편 권1 곡부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권1/곡부",
+    "본초강목 穀之一 — https://zh.wikisource.org/wiki/本草綱目/穀之一"
+   ],
+   "confidence": "high",
+   "note": "원문 '平寒'. 서늘함(량)으로 정리. 계절은 원문 근거 없음(관습)."
+  },
+  {
+   "name": "참깨·검은깨",
+   "hanja": "胡麻",
+   "category": "곡식",
+   "nature": "평",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "간",
+    "신"
+   ],
+   "dongui": "기력을 더하고 살을 붙이며 골수를 채우고 근골을 튼튼히 하며 오장을 윤택하게 한다고 적혀 있다.",
+   "bencao": "속이 상해 여윈 것을 보하고 오장을 채우며 기력을 더한다고 한다.",
+   "caution": "",
+   "season": "",
+   "source": [
+    "동의보감 탕액편 권1 곡부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권1/곡부",
+    "본초강목 穀之一 — https://zh.wikisource.org/wiki/本草綱目/穀之一"
+   ],
+   "confidence": "high",
+   "note": "동의보감 胡麻는 검은 참깨(흑임자)를 가리킴."
+  },
+  {
+   "name": "고구마",
+   "hanja": "甘藷",
+   "category": "곡식",
+   "nature": "평",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "비",
+    "위"
+   ],
+   "dongui": "",
+   "bencao": "허해서 모자란 것을 보하고 기운을 더한다고 한다.",
+   "caution": "",
+   "season": "가을",
+   "source": [
+    "본초강목 菜之二 — https://zh.wikisource.org/wiki/本草綱目/菜之二"
+   ],
+   "confidence": "high",
+   "note": "동의보감에는 없음(조선 후기 전래). 계절은 수확철 기준."
+  },
+  {
+   "name": "완두",
+   "hanja": "豌豆",
+   "category": "곡식",
+   "nature": "평",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "비",
+    "위"
+   ],
+   "dongui": "",
+   "bencao": "소갈에 담백하게 삶아 먹으면 좋다고 하며, 많이 먹으면 기가 동한다고 한다.",
+   "caution": "많이 먹으면 속에 가스가 찬다고 한다.",
+   "season": "",
+   "source": [
+    "본초강목 穀之三 — https://zh.wikisource.org/wiki/本草綱目/穀之三"
+   ],
+   "confidence": "high",
+   "note": "동의보감 미확인."
+  },
+  {
+   "name": "두부",
+   "hanja": "豆腐",
+   "category": "곡식",
+   "nature": "평",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "비",
+    "위",
+    "대장"
+   ],
+   "dongui": "기운을 돕고 비위를 고르게 한다고 적혀 있다.",
+   "bencao": "",
+   "caution": "",
+   "season": "",
+   "source": [
+    "동의보감 탕액편 권1 곡부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권1/곡부"
+   ],
+   "confidence": "high",
+   "note": "동의보감 원문은 平(一云 冷)에 '독이 있다(有毒)'고 적음. 고객 문구에서 '독' 표현은 빼는 것이 좋음."
+  },
+  {
+   "name": "된장·간장",
+   "hanja": "醬",
+   "category": "양념",
+   "nature": "한",
+   "taste": [
+    "짠",
+    "신"
+   ],
+   "organs": [
+    "비",
+    "위",
+    "신"
+   ],
+   "dongui": "열을 덜고 가슴이 그득하고 답답한 것을 멎게 한다고 적혀 있다.",
+   "bencao": "",
+   "caution": "짠맛이 강하므로 많이 먹지 않는다(오미 규칙 참조).",
+   "season": "",
+   "source": [
+    "동의보감 탕액편 권1 곡부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권1/곡부"
+   ],
+   "confidence": "high",
+   "note": "원문 冷. 동의보감 醬은 콩장류 전반."
+  },
+  {
+   "name": "식초",
+   "hanja": "醋",
+   "category": "양념",
+   "nature": "온",
+   "taste": [
+    "신"
+   ],
+   "organs": [
+    "간",
+    "위"
+   ],
+   "dongui": "종기를 삭이고 산후 어지럼을 깨우며 뭉친 덩어리를 깨뜨린다고 적혀 있다.",
+   "bencao": "",
+   "caution": "",
+   "season": "",
+   "source": [
+    "동의보감 탕액편 권1 곡부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권1/곡부"
+   ],
+   "confidence": "high",
+   "note": ""
+  },
+  {
+   "name": "엿·조청",
+   "hanja": "飴糖",
+   "category": "곡식",
+   "nature": "온",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "비",
+    "위",
+    "폐"
+   ],
+   "dongui": "허해서 지친 것을 보하고 기력을 더하며 오장을 윤택하게 한다고 적혀 있다.",
+   "bencao": "",
+   "caution": "",
+   "season": "",
+   "source": [
+    "동의보감 탕액편 권1 곡부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권1/곡부"
+   ],
+   "confidence": "high",
+   "note": ""
+  },
+  {
+   "name": "무",
+   "hanja": "萊菔",
+   "category": "채소",
+   "nature": "온",
+   "taste": [
+    "매운",
+    "단"
+   ],
+   "organs": [
+    "폐",
+    "위"
+   ],
+   "dongui": "음식을 삭이고 묵은 담을 없애며 소갈을 멎게 한다고 적혀 있다.",
+   "bencao": "기를 크게 내리고 소화를 돕고 담을 삭인다고 한다.",
+   "caution": "오래 많이 먹으면 영위(기혈)를 마르게 하고 머리가 일찍 센다고 한다.",
+   "season": "겨울",
+   "source": [
+    "동의보감 탕액편 권2 채부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/채부",
+    "본초강목 菜之一 — https://zh.wikisource.org/wiki/本草綱目/菜之一"
+   ],
+   "confidence": "high",
+   "note": "두 책 모두 辛甘溫. 계절은 관습(김장철)."
+  },
+  {
+   "name": "배추",
+   "hanja": "菘菜",
+   "category": "채소",
+   "nature": "평",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "위",
+    "대장"
+   ],
+   "dongui": "음식을 삭이고 기를 내리며 장과 위를 잘 통하게 한다고 적혀 있다.",
+   "bencao": "장위를 잘 통하게 하고 가슴의 답답함을 없애며 술 갈증을 푼다고 한다.",
+   "caution": "많이 먹으면 찬 병이 생길 수 있고, 생강으로 푼다고 한다.",
+   "season": "겨울",
+   "source": [
+    "동의보감 탕액편 권2 채부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/채부",
+    "본초강목 菜之一 — https://zh.wikisource.org/wiki/本草綱目/菜之一"
+   ],
+   "confidence": "high",
+   "note": "성질 불일치: 동의보감 平, 본초강목 溫."
+  },
+  {
+   "name": "생강",
+   "hanja": "生薑",
+   "category": "양념",
+   "nature": "온",
+   "taste": [
+    "매운"
+   ],
+   "organs": [
+    "폐",
+    "비",
+    "위"
+   ],
+   "dongui": "담을 없애고 기를 내리며 구역질을 멎게 한다고 적혀 있다.",
+   "bencao": "오래 먹으면 나쁜 냄새를 없애고 정신을 맑게 한다고 한다.",
+   "caution": "가을에 많이 먹으면 봄에 눈을 상하고, 밤에는 먹지 않는다고 한다.",
+   "season": "",
+   "source": [
+    "동의보감 탕액편 권2 채부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/채부",
+    "본초강목 菜之一 — https://zh.wikisource.org/wiki/本草綱目/菜之一"
+   ],
+   "confidence": "high",
+   "note": "원문 微溫. 말린 생강(乾薑)은 동의보감 大熱."
+  },
+  {
+   "name": "갓",
+   "hanja": "芥菜",
+   "category": "채소",
+   "nature": "온",
+   "taste": [
+    "매운"
+   ],
+   "organs": [
+    "폐",
+    "신"
+   ],
+   "dongui": "신장의 나쁜 기운을 없애고 몸의 구멍(이목구비)을 잘 통하게 한다고 적혀 있다.",
+   "bencao": "코를 잘 통하게 하고 신장 경락의 나쁜 기운을 없앤다고 한다.",
+   "caution": "삶아 먹으면 기를 동하게 한다고 한다.",
+   "season": "겨울",
+   "source": [
+    "동의보감 탕액편 권2 채부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/채부",
+    "본초강목 菜之一 — https://zh.wikisource.org/wiki/本草綱目/菜之一"
+   ],
+   "confidence": "high",
+   "note": ""
+  },
+  {
+   "name": "부추",
+   "hanja": "韭",
+   "category": "채소",
+   "nature": "온",
+   "taste": [
+    "매운",
+    "신"
+   ],
+   "organs": [
+    "간",
+    "신",
+    "위"
+   ],
+   "dongui": "허해서 지친 것을 보하고 허리와 무릎을 따뜻하게 한다고 적혀 있다.",
+   "bencao": "오장을 편안히 하고 위 속의 열을 없앤다고 한다.",
+   "caution": "냄새가 강해 마음을 닦는 사람(양성)은 꺼린다고 한다.",
+   "season": "봄",
+   "source": [
+    "동의보감 탕액편 권2 채부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/채부",
+    "본초강목 菜之一 — https://zh.wikisource.org/wiki/本草綱目/菜之一"
+   ],
+   "confidence": "high",
+   "note": "계절은 관습(초봄 부추)."
+  },
+  {
+   "name": "파(대파 흰 밑동)",
+   "hanja": "葱白",
+   "category": "채소",
+   "nature": "량",
+   "taste": [
+    "매운"
+   ],
+   "organs": [
+    "폐",
+    "위"
+   ],
+   "dongui": "찬 바람 기운을 흩어 감기 초기에 쓴다고 적혀 있다.",
+   "bencao": "국으로 끓여 감기의 오한·발열과 얼굴 부기를 다스린다고 한다.",
+   "caution": "많이 먹으면 정신이 흐려지고, 허약한 사람은 땀이 난다고 한다.",
+   "season": "",
+   "source": [
+    "동의보감 탕액편 권2 채부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/채부",
+    "본초강목 菜之一 — https://zh.wikisource.org/wiki/本草綱目/菜之一"
+   ],
+   "confidence": "high",
+   "note": "성질 불일치: 동의보감 涼, 본초강목 平(잎은 溫). 현대 설명은 대개 따뜻함."
+  },
+  {
+   "name": "마늘",
+   "hanja": "大蒜",
+   "category": "양념",
+   "nature": "온",
+   "taste": [
+    "매운"
+   ],
+   "organs": [
+    "비",
+    "위",
+    "폐"
+   ],
+   "dongui": "종기를 흩고 풍습을 없앤다고 적혀 있다.",
+   "bencao": "오장으로 들어가 종기를 흩고 독을 없앤다고 한다.",
+   "caution": "오래 먹으면 간과 눈을 상한다고 한다.",
+   "season": "",
+   "source": [
+    "동의보감 탕액편 권2 채부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/채부",
+    "본초강목 菜之一 — https://zh.wikisource.org/wiki/本草綱目/菜之一"
+   ],
+   "confidence": "high",
+   "note": "두 책 모두 '독이 있다(有毒)'고 적음."
+  },
+  {
+   "name": "달래",
+   "hanja": "小蒜",
+   "category": "채소",
+   "nature": "온",
+   "taste": [
+    "매운"
+   ],
+   "organs": [
+    "비",
+    "위"
+   ],
+   "dongui": "속을 데우고 토하고 설사하는 것을 멎게 한다고 적혀 있다.",
+   "bencao": "비와 신으로 들어가 곽란을 다스린다고 한다.",
+   "caution": "맵고 작은 독이 있다고 하여 많이 먹지 않는다.",
+   "season": "봄",
+   "source": [
+    "동의보감 탕액편 권2 채부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/채부",
+    "본초강목 菜之一 — https://zh.wikisource.org/wiki/本草綱目/菜之一"
+   ],
+   "confidence": "mid",
+   "note": "동의보감 원문에 달래라는 한글 풀이 없음(野蒜 ᄃᆞᆯ랑괴가 따로 있음). 小蒜=달래 대응은 해석."
+  },
+  {
+   "name": "동아(동과)",
+   "hanja": "冬瓜",
+   "category": "채소",
+   "nature": "량",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "폐",
+    "대장",
+    "방광"
+   ],
+   "dongui": "세 가지 소갈을 다스리고 쌓인 열을 푼다고 적혀 있다.",
+   "bencao": "배에 물이 찬 부기를 빼고 소변을 잘 나가게 한다고 한다.",
+   "caution": "오래 앓았거나 음이 허한 사람은 먹지 않는다.",
+   "season": "여름",
+   "source": [
+    "동의보감 탕액편 권2 채부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/채부",
+    "본초강목 菜之三 — https://zh.wikisource.org/wiki/本草綱目/菜之三"
+   ],
+   "confidence": "high",
+   "note": "원문 微寒. 두 책 일치."
+  },
+  {
+   "name": "오이",
+   "hanja": "胡瓜",
+   "category": "채소",
+   "nature": "한",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "위",
+    "소장"
+   ],
+   "dongui": "뚜렷한 효능은 적혀 있지 않고, 많이 먹으면 한열을 일으킨다고 경계한다.",
+   "bencao": "열을 식히고 갈증을 멎게 하며 소변을 잘 나가게 한다고 한다.",
+   "caution": "많이 먹으면 오한·발열이 생길 수 있어 몸이 찬 사람과 아이는 적게 먹는다.",
+   "season": "여름",
+   "source": [
+    "동의보감 탕액편 권2 채부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/채부",
+    "본초강목 菜之三 — https://zh.wikisource.org/wiki/本草綱目/菜之三"
+   ],
+   "confidence": "high",
+   "note": "본초강목은 작은 독(小毒)이 있다고 적음."
+  },
+  {
+   "name": "호박(늙은호박)",
+   "hanja": "南瓜",
+   "category": "채소",
+   "nature": "온",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "비",
+    "위"
+   ],
+   "dongui": "",
+   "bencao": "속을 보하고 기운을 더한다고 한다.",
+   "caution": "많이 먹으면 각기·황달이 생길 수 있고 양고기와 함께 먹지 않는다고 한다.",
+   "season": "가을",
+   "source": [
+    "본초강목 菜之三 — https://zh.wikisource.org/wiki/本草綱目/菜之三"
+   ],
+   "confidence": "high",
+   "note": "동의보감에 없음."
+  },
+  {
+   "name": "가지",
+   "hanja": "茄子",
+   "category": "채소",
+   "nature": "한",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "비",
+    "위",
+    "대장"
+   ],
+   "dongui": "한열과 오장이 지친 것을 다스린다고 적혀 있다.",
+   "bencao": "한열과 오장의 피로를 다스리며, 몸이 찬 사람은 많이 먹지 말라고 한다.",
+   "caution": "많이 먹으면 묵은 병을 건드리고, 몸이 찬 사람은 배가 아프고 설사할 수 있다.",
+   "season": "여름",
+   "source": [
+    "동의보감 탕액편 권2 채부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/채부",
+    "본초강목 菜之三 — https://zh.wikisource.org/wiki/本草綱目/菜之三"
+   ],
+   "confidence": "high",
+   "note": ""
+  },
+  {
+   "name": "상추",
+   "hanja": "萵苣",
+   "category": "채소",
+   "nature": "한",
+   "taste": [
+    "쓴"
+   ],
+   "organs": [
+    "위",
+    "대장"
+   ],
+   "dongui": "근골을 보하고 오장을 이롭게 한다고 적혀 있다.",
+   "bencao": "오장을 이롭게 하고 경맥을 통하게 하나 오래 먹으면 눈이 어두워진다고 한다.",
+   "caution": "몸이 찬 사람은 배가 차가워지므로 많이 먹지 않는다.",
+   "season": "여름",
+   "source": [
+    "동의보감 탕액편 권2 채부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/채부",
+    "본초강목 菜之二 — https://zh.wikisource.org/wiki/本草綱目/菜之二"
+   ],
+   "confidence": "high",
+   "note": "원문 冷, 微毒. 두 책 일치."
+  },
+  {
+   "name": "미나리",
+   "hanja": "水芹",
+   "category": "채소",
+   "nature": "평",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "폐",
+    "위",
+    "간"
+   ],
+   "dongui": "번갈을 멎게 하고 정신을 기르며 정을 더한다고 적혀 있다.",
+   "bencao": "피를 멎게 하고 정을 기른다고 한다.",
+   "caution": "",
+   "season": "봄",
+   "source": [
+    "동의보감 탕액편 권2 채부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/채부",
+    "본초강목 菜之一 — https://zh.wikisource.org/wiki/本草綱目/菜之一"
+   ],
+   "confidence": "high",
+   "note": ""
+  },
+  {
+   "name": "냉이",
+   "hanja": "薺菜",
+   "category": "채소",
+   "nature": "온",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "간",
+    "비"
+   ],
+   "dongui": "간의 기운을 이롭게 하고 속을 고르게 한다고 적혀 있다.",
+   "bencao": "간을 이롭게 하고 속을 고르게 한다고 한다.",
+   "caution": "",
+   "season": "봄",
+   "source": [
+    "동의보감 탕액편 권2 채부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/채부",
+    "본초강목 菜之二 — https://zh.wikisource.org/wiki/本草綱目/菜之二"
+   ],
+   "confidence": "high",
+   "note": "두 책 일치."
+  },
+  {
+   "name": "시금치",
+   "hanja": "菠薐",
+   "category": "채소",
+   "nature": "한",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "위",
+    "대장"
+   ],
+   "dongui": "",
+   "bencao": "오장을 이롭게 하고 장의 열을 씻어 낸다고 한다.",
+   "caution": "많이 먹으면 다리가 약해지고 허리가 아플 수 있다고 한다.",
+   "season": "겨울",
+   "source": [
+    "본초강목 菜之二 — https://zh.wikisource.org/wiki/本草綱目/菜之二"
+   ],
+   "confidence": "high",
+   "note": "동의보감에 없음. 원문 冷·滑."
+  },
+  {
+   "name": "죽순",
+   "hanja": "竹笋",
+   "category": "채소",
+   "nature": "한",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "위",
+    "폐"
+   ],
+   "dongui": "소갈을 멎게 하고 소변을 잘 통하게 하며 번열을 없앤다고 적혀 있다.",
+   "bencao": "갈증을 멎게 하고 소변을 잘 나가게 한다고 하나 소화가 잘 안 된다고 한다.",
+   "caution": "많이 먹으면 속이 차가워지고 소화가 더뎌 비위가 약한 사람은 적게 먹는다.",
+   "season": "봄",
+   "source": [
+    "동의보감 탕액편 권2 채부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/채부",
+    "본초강목 菜之二 — https://zh.wikisource.org/wiki/本草綱目/菜之二"
+   ],
+   "confidence": "high",
+   "note": "본초강목은 微寒."
+  },
+  {
+   "name": "고사리",
+   "hanja": "蕨菜",
+   "category": "채소",
+   "nature": "한",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "위",
+    "대장"
+   ],
+   "dongui": "갑자기 오른 열을 없애고 소변을 잘 나가게 한다고 적혀 있다.",
+   "bencao": "갑작스런 열을 없애고 잠을 잘 오게 한다고 하나, 많이 먹으면 눈이 어두워지고 머리카락이 빠진다고 한다.",
+   "caution": "오래 먹으면 양기가 줄고 다리가 약해진다고 하여 많이 먹지 않는다.",
+   "season": "봄",
+   "source": [
+    "동의보감 탕액편 권2 채부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/채부",
+    "본초강목 菜之二 — https://zh.wikisource.org/wiki/本草綱目/菜之二"
+   ],
+   "confidence": "high",
+   "note": "원문 寒·滑."
+  },
+  {
+   "name": "토란",
+   "hanja": "芋",
+   "category": "채소",
+   "nature": "평",
+   "taste": [
+    "매운"
+   ],
+   "organs": [
+    "비",
+    "위",
+    "대장"
+   ],
+   "dongui": "장과 위를 넓히고 살갗을 채운다고 적혀 있다.",
+   "bencao": "장을 넓히고 살을 채우나 소화가 더디다고 한다.",
+   "caution": "날것은 독이 있으므로 반드시 익혀 먹는다.",
+   "season": "가을",
+   "source": [
+    "동의보감 탕액편 권2 채부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/채부",
+    "본초강목 菜之二 — https://zh.wikisource.org/wiki/本草綱目/菜之二"
+   ],
+   "confidence": "high",
+   "note": "두 책 모두 날것은 독, 익히면 무독(본초강목 小毒)."
+  },
+  {
+   "name": "마(산약)",
+   "hanja": "薯蕷",
+   "category": "채소",
+   "nature": "온",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "비",
+    "폐",
+    "신"
+   ],
+   "dongui": "허해서 상한 것을 보하고 근을 튼튼히 하며 기운을 기른다고 적혀 있다.",
+   "bencao": "속이 상한 것을 고치고 허약함을 보한다고 한다.",
+   "caution": "익힌 마는 기를 막을 수 있어 많이 먹으면 더부룩하다고 한다.",
+   "season": "겨울",
+   "source": [
+    "동의보감 탕액편 권2 초부 상 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/초부_상",
+    "본초강목 菜之二 — https://zh.wikisource.org/wiki/本草綱目/菜之二"
+   ],
+   "confidence": "high",
+   "note": "동의보감 溫(一云 平), 본초강목 溫·平 병기."
+  },
+  {
+   "name": "연근",
+   "hanja": "藕",
+   "category": "채소",
+   "nature": "온",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "심",
+    "비",
+    "위"
+   ],
+   "dongui": "피를 토하는 것을 멎게 하고 어혈을 삭인다고 적혀 있다.",
+   "bencao": "",
+   "caution": "",
+   "season": "가을",
+   "source": [
+    "동의보감 탕액편 권2 과부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/과부"
+   ],
+   "confidence": "mid",
+   "note": "동의보감 藕汁(연근즙) 항목 기준 溫. 현대 식품 설명은 '생것은 차고 익히면 따뜻함'으로 흔히 나눔(기억, 미검증)."
+  },
+  {
+   "name": "도라지",
+   "hanja": "桔梗",
+   "category": "채소",
+   "nature": "온",
+   "taste": [
+    "매운",
+    "쓴"
+   ],
+   "organs": [
+    "폐"
+   ],
+   "dongui": "숨이 차고 기가 치미는 것, 목과 가슴이 아픈 것에 쓴다고 적혀 있다.",
+   "bencao": "",
+   "caution": "",
+   "season": "가을",
+   "source": [
+    "동의보감 탕액편 권2 채부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/채부"
+   ],
+   "confidence": "high",
+   "note": "원문 微溫(一云 平), 小毒. 채부에 실림."
+  },
+  {
+   "name": "더덕",
+   "hanja": "沙參",
+   "category": "채소",
+   "nature": "량",
+   "taste": [
+    "쓴"
+   ],
+   "organs": [
+    "폐",
+    "위"
+   ],
+   "dongui": "속을 보하고 폐의 기운을 도우며 풍기를 없앤다고 적혀 있다.",
+   "bencao": "",
+   "caution": "",
+   "season": "봄",
+   "source": [
+    "동의보감 탕액편 권2 채부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/채부"
+   ],
+   "confidence": "high",
+   "note": "원문 微寒. 동의보감 표기 沙參, 한글 풀이 '더덕'."
+  },
+  {
+   "name": "쑥",
+   "hanja": "艾葉",
+   "category": "채소",
+   "nature": "온",
+   "taste": [
+    "쓴"
+   ],
+   "organs": [
+    "간",
+    "비",
+    "신"
+   ],
+   "dongui": "오래된 여러 병에 쓰며 부인의 출혈을 멎게 하고 태를 편안히 한다고 적혀 있다.",
+   "bencao": "",
+   "caution": "약으로는 오래 묵힌 것을 쓴다.",
+   "season": "봄",
+   "source": [
+    "동의보감 탕액편 권3 초부 하 — https://ko.wikisource.org/wiki/동의보감/탕액편/권3/초부_하"
+   ],
+   "confidence": "high",
+   "note": "원문 溫(一云 熱)."
+  },
+  {
+   "name": "칡",
+   "hanja": "葛根",
+   "category": "채소",
+   "nature": "평",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "비",
+    "위"
+   ],
+   "dongui": "살갗의 막힌 것을 풀어 땀을 내고 땀구멍을 연다고 적혀 있다.",
+   "bencao": "",
+   "caution": "",
+   "season": "",
+   "source": [
+    "동의보감 탕액편 권3 초부 하 — https://ko.wikisource.org/wiki/동의보감/탕액편/권3/초부_하"
+   ],
+   "confidence": "high",
+   "note": "원문 平(一云 冷)."
+  },
+  {
+   "name": "민들레",
+   "hanja": "蒲公英",
+   "category": "채소",
+   "nature": "평",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "간",
+    "위"
+   ],
+   "dongui": "젖멍울 같은 종기에 쓴다고 적혀 있다.",
+   "bencao": "젖멍울과 부기를 다스린다고 한다.",
+   "caution": "",
+   "season": "봄",
+   "source": [
+    "동의보감 탕액편 권3 초부 하 — https://ko.wikisource.org/wiki/동의보감/탕액편/권3/초부_하",
+    "본초강목 菜之二 — https://zh.wikisource.org/wiki/本草綱目/菜之二"
+   ],
+   "confidence": "high",
+   "note": "동의보감 표제 蒲公草. 두 책 일치."
+  },
+  {
+   "name": "순무",
+   "hanja": "蔓菁",
+   "category": "채소",
+   "nature": "온",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "비",
+    "위"
+   ],
+   "dongui": "오장을 이롭게 하고 음식을 삭이며 기를 내리고, 여러 채소 가운데 이롭기만 하고 해가 없다고 적혀 있다.",
+   "bencao": "오장을 이롭게 하고 몸을 가볍게 하며 기운을 더한다고 한다.",
+   "caution": "",
+   "season": "겨울",
+   "source": [
+    "동의보감 탕액편 권2 채부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/채부",
+    "본초강목 菜之一 — https://zh.wikisource.org/wiki/本草綱目/菜之一"
+   ],
+   "confidence": "high",
+   "note": "맛 불일치: 동의보감 甘, 본초강목(蕪菁) 苦."
+  },
+  {
+   "name": "차조기(소엽)",
+   "hanja": "紫蘇",
+   "category": "채소",
+   "nature": "온",
+   "taste": [
+    "매운"
+   ],
+   "organs": [
+    "폐",
+    "비"
+   ],
+   "dongui": "가슴과 배가 그득한 것을 풀고 곽란을 멎게 한다고 적혀 있다.",
+   "bencao": "",
+   "caution": "",
+   "season": "",
+   "source": [
+    "동의보감 탕액편 권2 채부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/채부"
+   ],
+   "confidence": "high",
+   "note": "주의: 들깻잎(荏)과는 다른 식물. 깻잎 문구에 쓰지 말 것."
+  },
+  {
+   "name": "박하",
+   "hanja": "薄荷",
+   "category": "차",
+   "nature": "온",
+   "taste": [
+    "매운",
+    "쓴"
+   ],
+   "organs": [
+    "폐",
+    "간"
+   ],
+   "dongui": "감기로 머리가 아픈 것을 다스린다고 적혀 있다.",
+   "bencao": "",
+   "caution": "",
+   "season": "여름",
+   "source": [
+    "동의보감 탕액편 권2 채부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/채부"
+   ],
+   "confidence": "mid",
+   "note": "성질 불일치: 동의보감 溫, 현대 본초학은 대개 涼(기억, 미검증)."
+  },
+  {
+   "name": "미역",
+   "hanja": "海菜",
+   "category": "해조",
+   "nature": "한",
+   "taste": [
+    "짠"
+   ],
+   "organs": [
+    "간",
+    "위",
+    "신"
+   ],
+   "dongui": "열로 인한 답답함을 내리고 혹과 멍울을 삭이며 소변을 잘 나가게 한다고 적혀 있다.",
+   "bencao": "",
+   "caution": "몸이 찬 사람은 많이 먹지 않는다(성질이 차므로, 원문 명시 아님).",
+   "season": "",
+   "source": [
+    "동의보감 탕액편 권2 채부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/채부"
+   ],
+   "confidence": "high",
+   "note": "원문 한글 풀이 '머육'(=미역 옛말). 산후 미역국은 관습이며 원문 확인 아님."
+  },
+  {
+   "name": "다시마",
+   "hanja": "昆布",
+   "category": "해조",
+   "nature": "한",
+   "taste": [
+    "짠"
+   ],
+   "organs": [
+    "간",
+    "위",
+    "신"
+   ],
+   "dongui": "여러 가지 부종을 다스리고 물길을 잘 통하게 한다고 적혀 있다.",
+   "bencao": "",
+   "caution": "바닷물의 짠맛을 씻어 내고 먹는다.",
+   "season": "",
+   "source": [
+    "동의보감 탕액편 권2 채부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/채부"
+   ],
+   "confidence": "high",
+   "note": "본초강목 菜之三에는 독립 항목 없음."
+  },
+  {
+   "name": "김",
+   "hanja": "紫菜",
+   "category": "해조",
+   "nature": "한",
+   "taste": [
+    "짠"
+   ],
+   "organs": [
+    "폐",
+    "신"
+   ],
+   "dongui": "(甘苔 항목) 치질을 다스리고 벌레를 없애며 토하고 설사하는 것을 멎게 한다고 적혀 있다.",
+   "bencao": "열로 목이 막히고 답답한 것을 다스린다고 하며, 많이 먹으면 배가 아프고 가스가 찬다고 한다.",
+   "caution": "많이 먹으면 배가 아플 수 있다고 한다.",
+   "season": "겨울",
+   "source": [
+    "동의보감 탕액편 권2 채부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/채부",
+    "본초강목 菜之三 — https://zh.wikisource.org/wiki/本草綱目/菜之三"
+   ],
+   "confidence": "mid",
+   "note": "동의보감은 紫菜를 海菜의 다른 이름으로 적고 甘苔는 별도이며 한글 풀이 없음 → 김과의 대응이 불확실. 맛: 동의보감 鹹, 본초강목 甘."
+  },
+  {
+   "name": "표고버섯",
+   "hanja": "香蕈",
+   "category": "버섯",
+   "nature": "평",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "비",
+    "위"
+   ],
+   "dongui": "(蘑菰, 한글 풀이 '표고') 마음을 즐겁게 하고 위를 열며 구토와 설사를 멎게 한다고 적혀 있다.",
+   "bencao": "기운을 더하고 배고프지 않게 한다고 한다.",
+   "caution": "",
+   "season": "가을",
+   "source": [
+    "동의보감 탕액편 권2 채부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/채부",
+    "본초강목 菜之三 — https://zh.wikisource.org/wiki/本草綱目/菜之三"
+   ],
+   "confidence": "high",
+   "note": "동의보감은 蘑菰에 '표고'를 달았고, 본초강목에서는 香蕈(평)과 蘑菰(寒)가 따로 있음."
+  },
+  {
+   "name": "목이버섯",
+   "hanja": "木耳",
+   "category": "버섯",
+   "nature": "한",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "위",
+    "대장",
+    "폐"
+   ],
+   "dongui": "오장을 이롭게 하고 장위에 막힌 독기를 풀어 준다고 적혀 있다.",
+   "bencao": "기운을 더하고 배고프지 않게 한다고 하며, 색이 변하는 것은 독이 있다고 한다.",
+   "caution": "",
+   "season": "",
+   "source": [
+    "동의보감 탕액편 권2 채부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/채부",
+    "본초강목 菜之三 — https://zh.wikisource.org/wiki/本草綱目/菜之三"
+   ],
+   "confidence": "high",
+   "note": "성질 불일치: 동의보감 寒, 본초강목 平·小毒."
+  },
+  {
+   "name": "송이버섯",
+   "hanja": "松耳",
+   "category": "버섯",
+   "nature": "평",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "위"
+   ],
+   "dongui": "맛과 향이 매우 좋다고 적혀 있다.",
+   "bencao": "",
+   "caution": "",
+   "season": "가을",
+   "source": [
+    "동의보감 탕액편 권2 채부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/채부"
+   ],
+   "confidence": "high",
+   "note": "효능 기록은 거의 없음."
+  },
+  {
+   "name": "대추",
+   "hanja": "大棗",
+   "category": "과일",
+   "nature": "평",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "비",
+    "위"
+   ],
+   "dongui": "속을 편안히 하고 비를 기르며 오장을 보한다고 적혀 있다.",
+   "bencao": "말린 대추는 뱃속의 나쁜 기운을 다스리고 비의 기운을 기른다고 하며, 생대추는 덥고 많이 먹으면 한열과 갈증을 일으킨다고 한다.",
+   "caution": "생대추를 많이 먹으면 배가 붓고 여윈다고 한다.",
+   "season": "가을",
+   "source": [
+    "동의보감 탕액편 권2 과부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/과부",
+    "본초강목 果之一 — https://zh.wikisource.org/wiki/本草綱目/果之一"
+   ],
+   "confidence": "high",
+   "note": "말린 대추 平, 생대추 熱(본초강목)."
+  },
+  {
+   "name": "밤",
+   "hanja": "栗子",
+   "category": "과일",
+   "nature": "온",
+   "taste": [
+    "짠"
+   ],
+   "organs": [
+    "비",
+    "위",
+    "신"
+   ],
+   "dongui": "기운을 더하고 장위를 두텁게 하며 신장의 기운을 보한다고 적혀 있다.",
+   "bencao": "기운을 더하고 장위를 두텁게 하며 신장 기운을 보한다고 한다.",
+   "caution": "날것은 기를 동하고 푹 익힌 것은 기를 막으니 많이 먹지 않는다; 아이는 적게(본초강목).",
+   "season": "가을",
+   "source": [
+    "동의보감 탕액편 권2 과부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/과부",
+    "본초강목 果之一 — https://zh.wikisource.org/wiki/本草綱目/果之一"
+   ],
+   "confidence": "high",
+   "note": "두 책 일치(鹹溫)."
+  },
+  {
+   "name": "포도",
+   "hanja": "蒲萄",
+   "category": "과일",
+   "nature": "평",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "폐",
+    "비",
+    "신"
+   ],
+   "dongui": "습으로 저린 것을 다스리고 소변을 잘 통하게 한다고 적혀 있다.",
+   "bencao": "근골의 습비를 낫게 하고 기운과 힘을 더한다고 한다.",
+   "caution": "많이 먹으면 눈이 침침해진다고 한다.",
+   "season": "가을",
+   "source": [
+    "동의보감 탕액편 권2 과부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/과부",
+    "본초강목 果之五 — https://zh.wikisource.org/wiki/本草綱目/果之五"
+   ],
+   "confidence": "high",
+   "note": ""
+  },
+  {
+   "name": "감",
+   "hanja": "紅柿",
+   "category": "과일",
+   "nature": "한",
+   "taste": [
+    "단",
+    "떫은"
+   ],
+   "organs": [
+    "심",
+    "폐",
+    "대장"
+   ],
+   "dongui": "심과 폐를 적시고 갈증을 멎게 한다고 적혀 있다.",
+   "bencao": "귀와 코의 기운을 통하게 한다고 한다.",
+   "caution": "술 마실 때와 게와 함께 먹지 않는다; 몸이 찬 사람은 많이 먹지 않는다.",
+   "season": "가을",
+   "source": [
+    "동의보감 탕액편 권2 과부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/과부",
+    "본초강목 果之二 — https://zh.wikisource.org/wiki/本草綱目/果之二"
+   ],
+   "confidence": "high",
+   "note": "떫은맛(澀)은 본초강목 표기. 곶감(白柿)은 동의보감 冷, '따뜻하게 보한다'는 설명이 함께 있음."
+  },
+  {
+   "name": "배",
+   "hanja": "梨",
+   "category": "과일",
+   "nature": "한",
+   "taste": [
+    "단",
+    "신"
+   ],
+   "organs": [
+    "폐",
+    "위"
+   ],
+   "dongui": "바깥에서 든 열을 없애고 가슴의 답답함을 멎게 한다고 적혀 있다.",
+   "bencao": "열로 하는 기침에 좋고 갈증을 멎게 한다고 한다.",
+   "caution": "많이 먹으면 속이 차가워진다; 다친 사람과 산모는 특히 피한다.",
+   "season": "가을",
+   "source": [
+    "동의보감 탕액편 권2 과부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/과부",
+    "본초강목 果之二 — https://zh.wikisource.org/wiki/本草綱目/果之二"
+   ],
+   "confidence": "high",
+   "note": "두 책 일치."
+  },
+  {
+   "name": "사과(능금)",
+   "hanja": "林檎",
+   "category": "과일",
+   "nature": "온",
+   "taste": [
+    "신",
+    "단"
+   ],
+   "organs": [
+    "비",
+    "폐"
+   ],
+   "dongui": "갈증을 멎게 하고 곽란과 배앓이를 다스린다고 적혀 있다.",
+   "bencao": "기를 내리고 담을 삭인다고 한다.",
+   "caution": "많이 먹지 않는다.",
+   "season": "가을",
+   "source": [
+    "동의보감 탕액편 권2 과부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/과부",
+    "본초강목 果之二 — https://zh.wikisource.org/wiki/本草綱目/果之二"
+   ],
+   "confidence": "mid",
+   "note": "林檎은 재래 능금. 현대 사과(苹果)와 같다고 보기 어려워 mid."
+  },
+  {
+   "name": "복숭아",
+   "hanja": "桃",
+   "category": "과일",
+   "nature": "열",
+   "taste": [
+    "매운",
+    "신",
+    "단"
+   ],
+   "organs": [
+    "간",
+    "대장"
+   ],
+   "dongui": "",
+   "bencao": "말려 먹으면 얼굴빛이 좋아진다고 하며, 많이 먹으면 속에 열이 차고 부스럼이 난다고 한다.",
+   "caution": "많이 먹으면 속열과 부스럼이 생길 수 있고, 자라와 함께 먹지 않는다.",
+   "season": "여름",
+   "source": [
+    "본초강목 果之一 — https://zh.wikisource.org/wiki/本草綱目/果之一"
+   ],
+   "confidence": "high",
+   "note": "동의보감 과부에서는 복숭아씨(桃核仁)만 확인, 과육 항목 미확인. 본초강목 熱·微毒. 현대 설명은 대개 溫."
+  },
+  {
+   "name": "자두",
+   "hanja": "李",
+   "category": "과일",
+   "nature": "온",
+   "taste": [
+    "쓴",
+    "신"
+   ],
+   "organs": [
+    "간",
+    "신"
+   ],
+   "dongui": "",
+   "bencao": "오래된 열을 없애고 속을 고르게 한다고 한다.",
+   "caution": "많이 먹으면 배가 붓고 허열이 나며, 꿀과 함께 먹지 않는다.",
+   "season": "여름",
+   "source": [
+    "본초강목 果之一 — https://zh.wikisource.org/wiki/本草綱目/果之一"
+   ],
+   "confidence": "high",
+   "note": "동의보감은 씨(李核仁)만 확인. 원문 微溫."
+  },
+  {
+   "name": "살구",
+   "hanja": "杏實",
+   "category": "과일",
+   "nature": "열",
+   "taste": [
+    "신"
+   ],
+   "organs": [
+    "폐",
+    "대장"
+   ],
+   "dongui": "많이 먹으면 정신을 상하고 근골을 해친다고 경계하는 내용이 적혀 있다.",
+   "bencao": "말려 먹으면 갈증을 멎게 한다고 하며, 많이 먹으면 근골을 상하고 담열이 생긴다고 한다.",
+   "caution": "많이 먹지 않는다; 산후에는 피한다(본초강목).",
+   "season": "여름",
+   "source": [
+    "동의보감 탕액편 권2 과부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/과부",
+    "본초강목 果之一 — https://zh.wikisource.org/wiki/本草綱目/果之一"
+   ],
+   "confidence": "high",
+   "note": "두 책 모두 熱·有毒(본초 微毒). 씨(杏仁)는 동의보감 溫·有毒."
+  },
+  {
+   "name": "매실",
+   "hanja": "梅實",
+   "category": "과일",
+   "nature": "평",
+   "taste": [
+    "신"
+   ],
+   "organs": [
+    "간",
+    "비",
+    "폐"
+   ],
+   "dongui": "",
+   "bencao": "훈증한 오매는 기를 내리고 열과 답답함을 없앤다고 하며, 많이 먹으면 이와 근을 상한다고 한다.",
+   "caution": "많이 먹으면 치아와 근을 상하고 비위를 해친다고 한다.",
+   "season": "여름",
+   "source": [
+    "본초강목 果之一 — https://zh.wikisource.org/wiki/本草綱目/果之一"
+   ],
+   "confidence": "high",
+   "note": "동의보감 과부 해당 항목은 미확인."
+  },
+  {
+   "name": "앵두",
+   "hanja": "櫻桃",
+   "category": "과일",
+   "nature": "열",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "비",
+    "간"
+   ],
+   "dongui": "속을 고르고 비의 기운을 도우며 얼굴빛을 좋게 한다고 적혀 있다.",
+   "bencao": "속을 고르고 비의 기운을 돕는다고 하며, 많이 먹으면 토하고 아이는 열이 난다고 한다.",
+   "caution": "많이 먹으면 허열이 난다; 열이 있는 사람은 피한다.",
+   "season": "여름",
+   "source": [
+    "동의보감 탕액편 권2 과부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/과부",
+    "본초강목 果之二 — https://zh.wikisource.org/wiki/本草綱目/果之二"
+   ],
+   "confidence": "high",
+   "note": "두 책 일치(熱)."
+  },
+  {
+   "name": "석류",
+   "hanja": "石榴",
+   "category": "과일",
+   "nature": "온",
+   "taste": [
+    "단",
+    "신"
+   ],
+   "organs": [
+    "폐",
+    "대장"
+   ],
+   "dongui": "목이 마르고 갈증 나는 것을 다스린다고 적혀 있다.",
+   "bencao": "목마름을 다스리나 폐를 상하고 이를 검게 한다고 한다.",
+   "caution": "폐를 상하므로 많이 먹지 않는다.",
+   "season": "가을",
+   "source": [
+    "동의보감 탕액편 권2 과부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/과부",
+    "본초강목 果之二 — https://zh.wikisource.org/wiki/本草綱目/果之二"
+   ],
+   "confidence": "high",
+   "note": ""
+  },
+  {
+   "name": "귤",
+   "hanja": "橘",
+   "category": "과일",
+   "nature": "온",
+   "taste": [
+    "단",
+    "신"
+   ],
+   "organs": [
+    "폐",
+    "비"
+   ],
+   "dongui": "(귤껍질, 진피) 가슴 사이의 기를 다스리고 위를 열며 이질을 멎게 한다고 적혀 있다.",
+   "bencao": "단 것은 폐를 적시고 신 것은 담을 모은다고 하며, 많이 먹으면 담이 생겨 가슴이 막힌다고 한다.",
+   "caution": "많이 먹으면 담이 생기고 가슴이 답답할 수 있다.",
+   "season": "겨울",
+   "source": [
+    "동의보감 탕액편 권2 과부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/과부",
+    "본초강목 果之二 — https://zh.wikisource.org/wiki/本草綱目/果之二"
+   ],
+   "confidence": "high",
+   "note": "동의보감 확인분은 귤껍질(橘皮 溫, 苦辛). 과육 성미는 본초강목(甘酸溫). 동의보감 乳柑子(감귤류)는 大寒으로 별도."
+  },
+  {
+   "name": "유자",
+   "hanja": "柚子",
+   "category": "과일",
+   "nature": "한",
+   "taste": [
+    "단",
+    "신"
+   ],
+   "organs": [
+    "폐",
+    "위"
+   ],
+   "dongui": "위 속의 나쁜 기운을 없애고 술독을 푼다고 적혀 있다.",
+   "bencao": "음식을 삭이고 술독을 푼다고 한다.",
+   "caution": "",
+   "season": "겨울",
+   "source": [
+    "동의보감 탕액편 권2 과부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/과부",
+    "본초강목 果之二 — https://zh.wikisource.org/wiki/本草綱目/果之二"
+   ],
+   "confidence": "mid",
+   "note": "동의보감은 성질 미기재·맛 甘, 본초강목은 酸寒 → 성질은 본초강목 기준."
+  },
+  {
+   "name": "모과",
+   "hanja": "木瓜",
+   "category": "과일",
+   "nature": "온",
+   "taste": [
+    "신"
+   ],
+   "organs": [
+    "간",
+    "비"
+   ],
+   "dongui": "곽란으로 크게 토하고 설사하며 쥐가 나는 것을 다스린다고 적혀 있다.",
+   "bencao": "습으로 저린 것과 곽란의 토사를 다스린다고 한다.",
+   "caution": "많이 먹으면 치아와 뼈를 상한다.",
+   "season": "가을",
+   "source": [
+    "동의보감 탕액편 권2 과부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/과부",
+    "본초강목 果之二 — https://zh.wikisource.org/wiki/本草綱目/果之二"
+   ],
+   "confidence": "high",
+   "note": "두 책 일치."
+  },
+  {
+   "name": "산사(산사나무 열매)",
+   "hanja": "山査",
+   "category": "과일",
+   "nature": "한",
+   "taste": [
+    "신"
+   ],
+   "organs": [
+    "비",
+    "위",
+    "간"
+   ],
+   "dongui": "음식이 쌓여 체한 것을 삭인다고 적혀 있다.",
+   "bencao": "달여 먹으면 물 같은 설사를 멎게 한다고 하며, 날로 많이 먹으면 이를 상한다고 한다.",
+   "caution": "날로 많이 먹으면 속이 쓰리고 치아를 상한다.",
+   "season": "가을",
+   "source": [
+    "동의보감 탕액편 권2 과부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/과부",
+    "본초강목 果之二 — https://zh.wikisource.org/wiki/本草綱目/果之二"
+   ],
+   "confidence": "mid",
+   "note": "동의보감 성미 미기재. 본초강목 酸冷 → '한'. 현대 본초학은 대개 微溫(기억)으로 엇갈림."
+  },
+  {
+   "name": "호두",
+   "hanja": "胡桃",
+   "category": "견과",
+   "nature": "평",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "폐",
+    "신"
+   ],
+   "dongui": "경맥을 통하게 하고 혈맥을 적시며 머리카락을 검게 한다고 적혀 있다.",
+   "bencao": "먹으면 살찌고 튼튼해지며 피부를 윤택하게 한다고 하나, 많이 먹으면 담이 생긴다고 한다.",
+   "caution": "많이 먹지 않으며 여름에는 먹지 않는다고 한다.",
+   "season": "겨울",
+   "source": [
+    "동의보감 탕액편 권2 과부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/과부",
+    "본초강목 果之二 — https://zh.wikisource.org/wiki/本草綱目/果之二"
+   ],
+   "confidence": "high",
+   "note": "성질 불일치: 동의보감 平, 본초강목 溫."
+  },
+  {
+   "name": "잣",
+   "hanja": "海松子",
+   "category": "견과",
+   "nature": "온",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "폐",
+    "간",
+    "대장"
+   ],
+   "dongui": "뼈마디의 풍과 저림, 어지럼을 다스린다고 적혀 있다.",
+   "bencao": "",
+   "caution": "",
+   "season": "겨울",
+   "source": [
+    "동의보감 탕액편 권2 과부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/과부"
+   ],
+   "confidence": "high",
+   "note": "원문 小溫. 목부의 松子(溫)와 같은 계열."
+  },
+  {
+   "name": "은행",
+   "hanja": "銀杏",
+   "category": "견과",
+   "nature": "한",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "폐"
+   ],
+   "dongui": "폐와 위의 탁한 기운을 맑게 하고 천식과 기침을 멎게 한다고 적혀 있다.",
+   "bencao": "익혀 먹으면 이롭다고 하나 많이 먹으면 배가 붓고 아이는 어지럼이 생긴다고 한다.",
+   "caution": "날것은 목을 찌르고 아이가 먹으면 경기를 일으킬 수 있어 적게, 익혀 먹는다.",
+   "season": "가을",
+   "source": [
+    "동의보감 탕액편 권2 과부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/과부",
+    "본초강목 果之二 — https://zh.wikisource.org/wiki/本草綱目/果之二"
+   ],
+   "confidence": "high",
+   "note": "성질 불일치: 동의보감 寒·有毒, 본초강목 平(甘苦澀), 익히면 小毒."
+  },
+  {
+   "name": "개암",
+   "hanja": "榛子",
+   "category": "견과",
+   "nature": "평",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "비",
+    "위"
+   ],
+   "dongui": "기력을 더하고 장위를 넓힌다고 적혀 있다.",
+   "bencao": "기력을 더하고 장위를 든든히 한다고 한다.",
+   "caution": "",
+   "season": "가을",
+   "source": [
+    "동의보감 탕액편 권2 과부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/과부",
+    "본초강목 果之二 — https://zh.wikisource.org/wiki/本草綱目/果之二"
+   ],
+   "confidence": "high",
+   "note": "두 책 일치."
+  },
+  {
+   "name": "수박",
+   "hanja": "西瓜",
+   "category": "과일",
+   "nature": "한",
+   "taste": [
+    "단",
+    "담백"
+   ],
+   "organs": [
+    "심",
+    "위",
+    "방광"
+   ],
+   "dongui": "갈증과 더위 독을 풀고 소변을 잘 나가게 한다고 적혀 있다.",
+   "bencao": "답답함과 갈증을 덜고 더위를 푼다고 하며, 위가 약한 사람은 피하라고 한다.",
+   "caution": "위가 약하고 몸이 찬 사람은 많이 먹지 않는다.",
+   "season": "여름",
+   "source": [
+    "동의보감 탕액편 권2 채부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/채부",
+    "본초강목 果之五 — https://zh.wikisource.org/wiki/本草綱目/果之五"
+   ],
+   "confidence": "high",
+   "note": "동의보감 채부에 실림. 맛 담백(淡)은 두 책 모두 언급."
+  },
+  {
+   "name": "참외",
+   "hanja": "甛瓜",
+   "category": "과일",
+   "nature": "한",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "심",
+    "위"
+   ],
+   "dongui": "갈증과 번열을 덜고 소변을 잘 나가게 한다고 적혀 있다.",
+   "bencao": "갈증과 열을 덜고 소변을 잘 나가게 한다고 하며, 많이 먹으면 몸이 늘어진다고 한다.",
+   "caution": "많이 먹으면 묵은 냉병이 도지고, 각기나 뱃속 덩어리가 있는 사람은 피한다.",
+   "season": "여름",
+   "source": [
+    "동의보감 탕액편 권2 채부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/채부",
+    "본초강목 果之五 — https://zh.wikisource.org/wiki/本草綱目/果之五"
+   ],
+   "confidence": "high",
+   "note": "동의보감 有毒(一云 無毒), 본초강목도 독 유무 이견."
+  },
+  {
+   "name": "다래",
+   "hanja": "獼猴桃",
+   "category": "과일",
+   "nature": "한",
+   "taste": [
+    "신",
+    "단"
+   ],
+   "organs": [
+    "위",
+    "신"
+   ],
+   "dongui": "갑자기 심한 갈증과 번열을 푼다고 적혀 있다.",
+   "bencao": "갈증과 열을 푼다고 하나 많이 먹으면 비위를 상해 설사한다고 한다.",
+   "caution": "몸이 찬 사람은 많이 먹지 않는다; 서리 맞은 뒤에야 달고 맛있다.",
+   "season": "가을",
+   "source": [
+    "동의보감 탕액편 권2 과부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/과부",
+    "본초강목 果之五 — https://zh.wikisource.org/wiki/本草綱目/果之五"
+   ],
+   "confidence": "high",
+   "note": "키위(참다래)는 같은 다래나무속 개량종이지만 원문은 재래 다래."
+  },
+  {
+   "name": "오디",
+   "hanja": "桑椹",
+   "category": "과일",
+   "nature": "한",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "간",
+    "신"
+   ],
+   "dongui": "소갈을 멎게 하고 오장을 이롭게 하며 오래 먹으면 배고프지 않다고 적혀 있다.",
+   "bencao": "",
+   "caution": "",
+   "season": "여름",
+   "source": [
+    "동의보감 탕액편 권3 목부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권3/목부"
+   ],
+   "confidence": "high",
+   "note": ""
+  },
+  {
+   "name": "잉어",
+   "hanja": "鯉魚",
+   "category": "해산물",
+   "nature": "한",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "비",
+    "신"
+   ],
+   "dongui": "황달을 다스리고 소갈을 멎게 한다고 적혀 있다.",
+   "bencao": "",
+   "caution": "등줄기 양쪽 힘줄과 검은 피를 없애고 요리한다.",
+   "season": "",
+   "source": [
+    "동의보감 탕액편 권2 어부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/어부"
+   ],
+   "confidence": "high",
+   "note": "원문 寒, 無毒(一云 有毒)."
+  },
+  {
+   "name": "붕어",
+   "hanja": "鯽魚",
+   "category": "해산물",
+   "nature": "온",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "비",
+    "위"
+   ],
+   "dongui": "위의 기운을 고르게 하고 설사를 멎게 한다고 적혀 있다.",
+   "bencao": "",
+   "caution": "",
+   "season": "",
+   "source": [
+    "동의보감 탕액편 권2 어부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/어부"
+   ],
+   "confidence": "high",
+   "note": "원문 溫(一云 平)."
+  },
+  {
+   "name": "조기",
+   "hanja": "石首魚",
+   "category": "해산물",
+   "nature": "평",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "위"
+   ],
+   "dongui": "소화가 안 되고 배가 불러오는 것과 갑작스런 이질을 다스린다고 적혀 있다.",
+   "bencao": "",
+   "caution": "",
+   "season": "",
+   "source": [
+    "동의보감 탕액편 권2 어부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/어부"
+   ],
+   "confidence": "high",
+   "note": ""
+  },
+  {
+   "name": "숭어",
+   "hanja": "鯔魚",
+   "category": "해산물",
+   "nature": "평",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "비",
+    "위"
+   ],
+   "dongui": "위를 열고 오장을 잘 통하게 한다고 적혀 있다.",
+   "bencao": "",
+   "caution": "",
+   "season": "",
+   "source": [
+    "동의보감 탕액편 권2 어부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/어부"
+   ],
+   "confidence": "high",
+   "note": ""
+  },
+  {
+   "name": "대구",
+   "hanja": "大口魚",
+   "category": "해산물",
+   "nature": "평",
+   "taste": [
+    "짠"
+   ],
+   "organs": [
+    "비",
+    "신"
+   ],
+   "dongui": "기운을 보한다고 적혀 있다.",
+   "bencao": "",
+   "caution": "",
+   "season": "겨울",
+   "source": [
+    "동의보감 탕액편 권2 어부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/어부"
+   ],
+   "confidence": "high",
+   "note": "계절은 관습(겨울 대구)."
+  },
+  {
+   "name": "가자미",
+   "hanja": "比目魚",
+   "category": "해산물",
+   "nature": "평",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "비",
+    "위"
+   ],
+   "dongui": "허해서 모자란 것을 보하고 기력을 더한다고 적혀 있다.",
+   "bencao": "",
+   "caution": "많이 먹으면 기를 조금 동하게 한다고 한다.",
+   "season": "",
+   "source": [
+    "동의보감 탕액편 권2 어부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/어부"
+   ],
+   "confidence": "high",
+   "note": ""
+  },
+  {
+   "name": "미꾸라지",
+   "hanja": "鰍魚",
+   "category": "해산물",
+   "nature": "온",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "비",
+    "신"
+   ],
+   "dongui": "속을 보하고 설사를 멎게 한다고 적혀 있다.",
+   "bencao": "",
+   "caution": "",
+   "season": "가을",
+   "source": [
+    "동의보감 탕액편 권2 어부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/어부"
+   ],
+   "confidence": "high",
+   "note": "계절은 관습(추어탕)."
+  },
+  {
+   "name": "오징어",
+   "hanja": "烏賊魚",
+   "category": "해산물",
+   "nature": "평",
+   "taste": [
+    "신"
+   ],
+   "organs": [
+    "간",
+    "신"
+   ],
+   "dongui": "",
+   "bencao": "",
+   "caution": "",
+   "season": "",
+   "source": [
+    "동의보감 탕액편 권2 어부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/어부"
+   ],
+   "confidence": "low",
+   "note": "동의보감 확인분은 뼈(해표초, 微溫·鹹)뿐. 살(肉)의 성미(酸平, 기운을 더한다는 설)는 기억에 의존, 미검증."
+  },
+  {
+   "name": "장어(뱀장어)",
+   "hanja": "鰻鱺魚",
+   "category": "해산물",
+   "nature": "한",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "간",
+    "신"
+   ],
+   "dongui": "치질과 누창, 여러 벌레를 다스린다고 적혀 있다.",
+   "bencao": "",
+   "caution": "",
+   "season": "여름",
+   "source": [
+    "동의보감 탕액편 권2 어부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/어부"
+   ],
+   "confidence": "mid",
+   "note": "원문 寒(一云 平), 無毒(一云 微毒). 여름 보양 관습은 원문 근거 아님. 현대 설명은 대개 平으로 엇갈림."
+  },
+  {
+   "name": "굴",
+   "hanja": "牡蠣",
+   "category": "해산물",
+   "nature": "평",
+   "taste": [
+    "짠"
+   ],
+   "organs": [
+    "간",
+    "신"
+   ],
+   "dongui": "대소장을 거두어 설사와 소변·식은땀을 멎게 한다고 적혀 있다.",
+   "bencao": "",
+   "caution": "",
+   "season": "겨울",
+   "source": [
+    "동의보감 탕액편 권2 충부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/충부"
+   ],
+   "confidence": "mid",
+   "note": "확인한 성미·효능은 굴 껍데기(약재) 중심 항목. 굴 살(牡蠣肉)의 성미는 확인 못함."
+  },
+  {
+   "name": "조개(바지락·대합)",
+   "hanja": "蛤蜊",
+   "category": "해산물",
+   "nature": "한",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "위",
+    "신"
+   ],
+   "dongui": "오장을 적시고 소갈을 멎게 하며 위를 연다고 적혀 있다.",
+   "bencao": "",
+   "caution": "",
+   "season": "",
+   "source": [
+    "동의보감 탕액편 권2 충부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/충부"
+   ],
+   "confidence": "high",
+   "note": "원문 冷."
+  },
+  {
+   "name": "재첩(가막조개)",
+   "hanja": "蜆",
+   "category": "해산물",
+   "nature": "한",
+   "taste": [],
+   "organs": [
+    "간",
+    "방광"
+   ],
+   "dongui": "눈을 밝게 하고 소변을 잘 나가게 하며 열기를 내린다고 적혀 있다.",
+   "bencao": "",
+   "caution": "",
+   "season": "",
+   "source": [
+    "동의보감 탕액편 권2 충부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/충부"
+   ],
+   "confidence": "high",
+   "note": "원문 冷(一云 寒), 맛 미기재."
+  },
+  {
+   "name": "전복",
+   "hanja": "鰒",
+   "category": "해산물",
+   "nature": "량",
+   "taste": [
+    "짠"
+   ],
+   "organs": [
+    "간"
+   ],
+   "dongui": "먹으면 눈이 밝아진다고 적혀 있다.",
+   "bencao": "",
+   "caution": "",
+   "season": "",
+   "source": [
+    "동의보감 탕액편 권2 충부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/충부"
+   ],
+   "confidence": "high",
+   "note": "살은 涼. 껍데기(石決明)는 平·鹹으로 별도."
+  },
+  {
+   "name": "홍합",
+   "hanja": "淡菜",
+   "category": "해산물",
+   "nature": "온",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "간",
+    "신"
+   ],
+   "dongui": "오장을 보하고 허리와 다리를 이롭게 하며 양기를 돕는다고 적혀 있다.",
+   "bencao": "",
+   "caution": "",
+   "season": "",
+   "source": [
+    "동의보감 탕액편 권2 충부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/충부"
+   ],
+   "confidence": "high",
+   "note": ""
+  },
+  {
+   "name": "새우",
+   "hanja": "鰕",
+   "category": "해산물",
+   "nature": "평",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "간",
+    "신"
+   ],
+   "dongui": "치질을 다스린다고 적혀 있다.",
+   "bencao": "",
+   "caution": "오래 먹으면 풍을 동한다고 하여 피부 가려움이 잦은 사람은 적게 먹는다.",
+   "season": "",
+   "source": [
+    "동의보감 탕액편 권2 충부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/충부"
+   ],
+   "confidence": "high",
+   "note": "원문 작은 독(小毒)."
+  },
+  {
+   "name": "게",
+   "hanja": "蟹",
+   "category": "해산물",
+   "nature": "한",
+   "taste": [
+    "짠"
+   ],
+   "organs": [
+    "간",
+    "위"
+   ],
+   "dongui": "가슴에 맺힌 열을 풀고 위의 기운을 다스려 소화를 돕는다고 적혀 있다.",
+   "bencao": "",
+   "caution": "서리 내리기 전 게는 독이 있다고 하며, 감과 함께 먹지 않는다.",
+   "season": "가을",
+   "source": [
+    "동의보감 탕액편 권2 충부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/충부",
+    "동의보감 탕액편 권2 과부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/과부"
+   ],
+   "confidence": "high",
+   "note": "원문 寒(一云 涼), 有毒(一云 微毒)."
+  },
+  {
+   "name": "꿀",
+   "hanja": "白蜜",
+   "category": "양념",
+   "nature": "평",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "비",
+    "폐",
+    "대장"
+   ],
+   "dongui": "오장을 편안히 하고 기운을 더하며 속을 보한다고 적혀 있다.",
+   "bencao": "",
+   "caution": "",
+   "season": "",
+   "source": [
+    "동의보감 탕액편 권2 충부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/충부"
+   ],
+   "confidence": "high",
+   "note": "원문 平(一云 微溫)."
+  },
+  {
+   "name": "쇠고기",
+   "hanja": "牛肉",
+   "category": "고기",
+   "nature": "평",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "비",
+    "위"
+   ],
+   "dongui": "비위를 기르고 토하고 설사하는 것을 멎게 한다고 적혀 있다.",
+   "bencao": "누런 소 고기는 속을 편안히 하고 비위를 기른다고 한다.",
+   "caution": "병들어 죽은 소의 고기는 먹지 않는다.",
+   "season": "",
+   "source": [
+    "동의보감 탕액편 권1 수부(獸部) — https://ko.wikisource.org/wiki/동의보감/탕액편/권1/수부(獸)",
+    "본초강목 獸之一 — https://zh.wikisource.org/wiki/本草綱目/獸之一"
+   ],
+   "confidence": "high",
+   "note": "성질 불일치: 동의보감 平(一云 溫), 본초강목 黃牛肉 溫·水牛肉 平."
+  },
+  {
+   "name": "돼지고기",
+   "hanja": "豬肉",
+   "category": "고기",
+   "nature": "한",
+   "taste": [
+    "쓴"
+   ],
+   "organs": [
+    "비",
+    "위",
+    "신"
+   ],
+   "dongui": "열을 푼다고 적혀 있다.",
+   "bencao": "오래 먹으면 혈맥을 막고 근골을 약하게 한다고 한다.",
+   "caution": "오래 늘 먹지 않는다; 갑자기 살이 찔 수 있다고 한다.",
+   "season": "",
+   "source": [
+    "동의보감 탕액편 권1 수부(獸部) — https://ko.wikisource.org/wiki/동의보감/탕액편/권1/수부(獸)",
+    "본초강목 獸之一 — https://zh.wikisource.org/wiki/本草綱目/獸之一"
+   ],
+   "confidence": "high",
+   "note": "원문 寒(一云 涼), 微毒. 본초강목 苦·微寒. 현대 설명은 대개 平(甘鹹)으로 엇갈림."
+  },
+  {
+   "name": "닭고기",
+   "hanja": "雞肉",
+   "category": "고기",
+   "nature": "온",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "비",
+    "위"
+   ],
+   "dongui": "(누런 암탉) 갈증·잦은 소변·이질을 다스리고 오장과 정을 보한다고 적혀 있고, 닭고기는 작은 독이 있으나 허약을 보하는 데 가장 요긴하다고 한다.",
+   "bencao": "",
+   "caution": "풍이 있는 사람과 뼛속 열이 있는 사람은 먹지 않는 것이 좋다고 한다.",
+   "season": "여름",
+   "source": [
+    "동의보감 탕액편 권1 금부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권1/금부"
+   ],
+   "confidence": "mid",
+   "note": "닭 종류별로 다름: 丹雄雞·烏雄雞 微溫, 黃雌雞 平(一云 溫), 烏雌雞 溫 → 대표값 '온'. 여름 삼계탕은 관습."
+  },
+  {
+   "name": "달걀",
+   "hanja": "雞子",
+   "category": "고기",
+   "nature": "평",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "심",
+    "비",
+    "폐"
+   ],
+   "dongui": "열로 생긴 부스럼과 경기를 다스리고 마음을 안정시키며 목을 틔운다고 적혀 있다.",
+   "bencao": "",
+   "caution": "",
+   "season": "",
+   "source": [
+    "동의보감 탕액편 권1 금부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권1/금부"
+   ],
+   "confidence": "high",
+   "note": "누런 암탉의 알이 좋다고 함."
+  },
+  {
+   "name": "오리고기",
+   "hanja": "鴨肉",
+   "category": "고기",
+   "nature": "한",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "폐",
+    "비",
+    "신"
+   ],
+   "dongui": "(흰 오리) 허한 것을 보하고 열을 없애며 장부를 고르게 하고 소변을 잘 나가게 한다고 적혀 있다.",
+   "bencao": "",
+   "caution": "검은 오리는 많이 먹지 않는다고 한다.",
+   "season": "여름",
+   "source": [
+    "동의보감 탕액편 권1 금부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권1/금부"
+   ],
+   "confidence": "high",
+   "note": "흰 오리 寒, 微毒(一云 無毒). 들오리는 涼."
+  },
+  {
+   "name": "양고기",
+   "hanja": "羊肉",
+   "category": "고기",
+   "nature": "열",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "비",
+    "신"
+   ],
+   "dongui": "허로로 찬 것을 다스리고 속을 보하며 기운을 더한다고 적혀 있다.",
+   "bencao": "허약과 찬 기운으로 지친 것을 다스린다고 한다.",
+   "caution": "열병을 앓은 뒤 100일 안에는 먹지 않는다; 임신부는 피한다(본초강목).",
+   "season": "겨울",
+   "source": [
+    "동의보감 탕액편 권1 수부(獸部) — https://ko.wikisource.org/wiki/동의보감/탕액편/권1/수부(獸)",
+    "본초강목 獸之一 — https://zh.wikisource.org/wiki/本草綱目/獸之一"
+   ],
+   "confidence": "high",
+   "note": "원문 大熱(一云 溫)."
+  },
+  {
+   "name": "우유",
+   "hanja": "牛乳",
+   "category": "고기",
+   "nature": "량",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "폐",
+    "위"
+   ],
+   "dongui": "허약한 것을 보하고 번갈을 멎게 한다고 적혀 있다.",
+   "bencao": "허약함을 보하고 갈증을 멎게 하나 몸이 찬 사람에게는 맞지 않는다고 한다.",
+   "caution": "날로 마시면 설사할 수 있어 데워 마시되 너무 뜨겁지 않게; 신 음식과 함께 먹지 않는다.",
+   "season": "",
+   "source": [
+    "동의보감 탕액편 권1 수부(獸部) — https://ko.wikisource.org/wiki/동의보감/탕액편/권1/수부(獸)",
+    "본초강목 獸之一 — https://zh.wikisource.org/wiki/本草綱目/獸之一"
+   ],
+   "confidence": "high",
+   "note": "원문 微寒(一云 冷). 두 책 일치."
+  },
+  {
+   "name": "녹차",
+   "hanja": "茗(苦茶)",
+   "category": "차",
+   "nature": "량",
+   "taste": [
+    "단",
+    "쓴"
+   ],
+   "organs": [
+    "심",
+    "폐",
+    "위"
+   ],
+   "dongui": "기를 내리고 묵은 음식을 삭이며 머리와 눈을 맑게 하고 소변을 잘 나가게 한다고 적혀 있다.",
+   "bencao": "",
+   "caution": "따뜻하게 마신다(차게 마시면 담이 모인다); 오래 마시면 몸이 마른다고 한다.",
+   "season": "",
+   "source": [
+    "동의보감 탕액편 권3 목부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권3/목부"
+   ],
+   "confidence": "high",
+   "note": "원문 微寒(一云 寒)."
+  },
+  {
+   "name": "계피",
+   "hanja": "桂皮",
+   "category": "양념",
+   "nature": "열",
+   "taste": [
+    "단",
+    "매운"
+   ],
+   "organs": [
+    "심",
+    "간",
+    "비",
+    "신"
+   ],
+   "dongui": "속을 데우고 혈맥을 통하게 하며 간과 폐의 기운을 이롭게 한다고 적혀 있다.",
+   "bencao": "",
+   "caution": "임신 중에는 피한다(원문: 유산을 일으킬 수 있음); 열이 많은 사람은 적게.",
+   "season": "겨울",
+   "source": [
+    "동의보감 탕액편 권3 목부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권3/목부"
+   ],
+   "confidence": "high",
+   "note": "원문 熱, 小毒."
+  },
+  {
+   "name": "구기자",
+   "hanja": "枸杞子",
+   "category": "차",
+   "nature": "한",
+   "taste": [
+    "쓴"
+   ],
+   "organs": [
+    "간",
+    "신"
+   ],
+   "dongui": "속이 크게 지친 것을 보하고 근골을 튼튼히 하며 음을 강하게 한다고 적혀 있다.",
+   "bencao": "",
+   "caution": "",
+   "season": "가을",
+   "source": [
+    "동의보감 탕액편 권3 목부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권3/목부"
+   ],
+   "confidence": "mid",
+   "note": "원문 寒(一云 平), 苦(一云 甘) — 枸杞 전체(뿌리·줄기 포함) 항목일 가능성. 현대 본초학 枸杞子는 甘平(기억)."
+  },
+  {
+   "name": "오미자",
+   "hanja": "五味子",
+   "category": "차",
+   "nature": "온",
+   "taste": [
+    "신"
+   ],
+   "organs": [
+    "폐",
+    "신"
+   ],
+   "dongui": "허약을 보하고 눈을 밝게 하며 신장을 데우고 기침과 숨참을 다스린다고 적혀 있다.",
+   "bencao": "",
+   "caution": "",
+   "season": "",
+   "source": [
+    "동의보감 탕액편 권2 초부 상 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/초부_상"
+   ],
+   "confidence": "high",
+   "note": "원문 酸(一云 微苦). 이름대로 다섯 맛이 있다는 설은 원문 미확인."
+  },
+  {
+   "name": "결명자",
+   "hanja": "決明子",
+   "category": "차",
+   "nature": "평",
+   "taste": [
+    "짠",
+    "쓴"
+   ],
+   "organs": [
+    "간"
+   ],
+   "dongui": "눈이 침침하고 붉게 아픈 것을 다스리며 간의 기운과 정을 돕는다고 적혀 있다.",
+   "bencao": "",
+   "caution": "",
+   "season": "",
+   "source": [
+    "동의보감 탕액편 권2 초부 상 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/초부_상"
+   ],
+   "confidence": "high",
+   "note": "원문 平(一云 微寒)."
+  },
+  {
+   "name": "둥굴레",
+   "hanja": "黃精",
+   "category": "차",
+   "nature": "평",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "비",
+    "폐",
+    "신"
+   ],
+   "dongui": "속을 보하고 기운을 더하며 근과 비위·심폐를 돕는다고 적혀 있다.",
+   "bencao": "",
+   "caution": "",
+   "season": "",
+   "source": [
+    "동의보감 탕액편 권2 초부 상 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/초부_상"
+   ],
+   "confidence": "mid",
+   "note": "동의보감 黃精의 한글 풀이는 '듁댓불휘(죽대 뿌리)'. 둥굴레(玉竹)와 같은 속이지만 다른 종으로 보는 견해가 있어 대응 주의."
+  },
+  {
+   "name": "국화차",
+   "hanja": "甘菊花",
+   "category": "차",
+   "nature": "평",
+   "taste": [
+    "단"
+   ],
+   "organs": [
+    "간",
+    "폐"
+   ],
+   "dongui": "장위를 편안히 하고 어지럼과 두통을 다스리며 눈을 맑게 한다고 적혀 있다.",
+   "bencao": "",
+   "caution": "쓴 들국화는 쓰지 않는다.",
+   "season": "가을",
+   "source": [
+    "동의보감 탕액편 권2 초부 상 — https://ko.wikisource.org/wiki/동의보감/탕액편/권2/초부_상"
+   ],
+   "confidence": "high",
+   "note": ""
+  },
+  {
+   "name": "후추",
+   "hanja": "胡椒",
+   "category": "양념",
+   "nature": "온",
+   "taste": [
+    "매운"
+   ],
+   "organs": [
+    "위",
+    "대장"
+   ],
+   "dongui": "기를 내리고 속을 데우며 담을 없애고 장부의 찬 바람 기운을 없앤다고 적혀 있다.",
+   "bencao": "",
+   "caution": "열이 많은 사람은 적게(원문 명시 아님, 성질 기준).",
+   "season": "겨울",
+   "source": [
+    "동의보감 탕액편 권3 목부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권3/목부"
+   ],
+   "confidence": "high",
+   "note": "원문 大溫 → '온'으로 분류."
+  },
+  {
+   "name": "산초·초피",
+   "hanja": "蜀椒",
+   "category": "양념",
+   "nature": "열",
+   "taste": [
+    "매운"
+   ],
+   "organs": [
+    "비",
+    "위",
+    "신"
+   ],
+   "dongui": "속을 데우고 찬 습기로 저리고 아픈 것을 다스린다고 적혀 있다.",
+   "bencao": "",
+   "caution": "입이 닫힌 열매와 씨는 독이 있어 골라낸다.",
+   "season": "",
+   "source": [
+    "동의보감 탕액편 권3 목부 — https://ko.wikisource.org/wiki/동의보감/탕액편/권3/목부"
+   ],
+   "confidence": "high",
+   "note": "원문 熱, 有毒(一云 微毒)."
+  }
+ ],
+ "seasons": {
+  "source": [
+   "황제내경 소문 사기조신대론 — https://zh.wikisource.org/wiki/黃帝內經/素問第一卷",
+   "동의보감 내경편 권1 신형 '四氣調神' 조목이 이 대목을 옮겨 실은 것으로 알려져 있으나 이번에 원문 페이지는 확인 못함(confidence mid)"
+  ],
+  "principle": "봄·여름에는 양기를 기르고 가을·겨울에는 음기를 기른다(春夏養陽 秋冬養陰).",
+  "봄": {
+   "sleep": "조금 늦게 자고 일찍 일어난다(夜臥早起).",
+   "mood": "마음을 움츠리지 말고 새로 피어나게 둔다; 뜰을 느긋하게 걷는다.",
+   "organ": "어기면 간을 상한다.",
+   "keyword": "생(生)·피어남"
+  },
+  "여름": {
+   "sleep": "조금 늦게 자고 일찍 일어난다(夜臥早起).",
+   "mood": "화를 내지 말고 마음의 기운이 밖으로 잘 통하게 한다.",
+   "organ": "어기면 심(심장)을 상한다.",
+   "keyword": "장(長)·자람"
+  },
+  "가을": {
+   "sleep": "일찍 자고 일찍 일어난다(早臥早起).",
+   "mood": "마음을 가라앉혀 편안하게 하고 들뜬 기운을 거둔다.",
+   "organ": "어기면 폐를 상한다.",
+   "keyword": "수(收)·거둠"
+  },
+  "겨울": {
+   "sleep": "일찍 자고 해가 뜬 뒤에 늦게 일어난다(早臥晩起).",
+   "mood": "마음을 숨기듯 드러내지 않고 조용히 갈무리한다; 추위를 피하고 따뜻하게 지낸다.",
+   "organ": "어기면 신(신장)을 상한다.",
+   "keyword": "장(藏)·갈무리"
+  }
+ },
+ "organ_taste_rules": {
+  "source": [
+   "황제내경 소문 선명오기편(素問 第七卷) — https://zh.wikisource.org/wiki/黃帝內經/素問第七卷",
+   "황제내경 소문 오장생성편(素問 第三卷) — https://zh.wikisource.org/wiki/黃帝內經/素問第三卷",
+   "황제내경 소문 장기법시론(素問 第七卷) — 같은 페이지"
+  ],
+  "five_enter": {
+   "신맛": "간으로 들어간다",
+   "매운맛": "폐로 들어간다",
+   "쓴맛": "심으로 들어간다",
+   "짠맛": "신으로 들어간다",
+   "단맛": "비로 들어간다"
+  },
+  "organ_likes": "심은 쓴맛, 폐는 매운맛, 간은 신맛, 비는 단맛, 신은 짠맛과 잘 맞는다(五味之所合).",
+  "five_prohibitions": {
+   "매운맛": "기(氣)로 달리므로 기가 약하거나 병든 사람은 많이 먹지 않는다.",
+   "짠맛": "혈로 달리므로 혈에 병이 있으면 많이 먹지 않는다.",
+   "쓴맛": "뼈로 달리므로 뼈에 병이 있으면 많이 먹지 않는다.",
+   "단맛": "살로 달리므로 살에 병이 있으면 많이 먹지 않는다.",
+   "신맛": "근(힘줄)으로 달리므로 근에 병이 있으면 많이 먹지 않는다."
+  },
+  "overeating_harms": {
+   "짠맛": "너무 많이 먹으면 맥이 엉기고 얼굴빛이 변한다.",
+   "쓴맛": "너무 많이 먹으면 피부가 마르고 털이 빠진다.",
+   "매운맛": "너무 많이 먹으면 힘줄이 당기고 손발톱이 마른다.",
+   "신맛": "너무 많이 먹으면 살이 두꺼워지고 입술이 들뜬다.",
+   "단맛": "너무 많이 먹으면 뼈가 아프고 머리카락이 빠진다."
+  },
+  "remedy_examples": "간이 급하게 조이면 단맛으로 늦추고, 심이 늘어지면 신맛으로 거둔다(장기법시론, 다른 장부 조목은 이번에 미확인).",
+  "diet_balance": "곡식으로 기르고, 과일로 돕고, 고기로 보태고, 채소로 채운다(五穀為養 五果為助 五畜為益 五菜為充) — 맛과 기운을 고루 맞춰 먹으라는 뜻."
+ }
+}
