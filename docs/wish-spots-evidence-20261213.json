@@ -1,0 +1,4415 @@
+{
+ "version": "wish-spots-terrain-20261213",
+ "note": "명당별 산 모양·형세·물 흐름 태그와 근거(열어 본 출처·인용). 근거 없는 태그는 넣지 않음.",
+ "spots": {
+  "seed-01": {
+   "name": "지리산",
+   "shape": "earth",
+   "form": [
+    "spring",
+    "maek",
+    "recorded",
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "신라 때 남악으로 불리며 산신 제사를 지낸 산으로 전해져요",
+   "evidence": {
+    "shape": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0054156",
+      "quote": "산지 정상부는 둥근 모양을 나타내는… / 산세가 웅장하면서도 험하지는 않다 / 중후인자(重厚仁慈)"
+     },
+     {
+      "url": "https://ko.wikipedia.org/wiki/지리산",
+      "quote": "전체적으로 완만하고 샘이 많아"
+     }
+    ],
+    "spring": [
+     {
+      "url": "https://pressian.com/pages/articles/115067",
+      "quote": "하늘을 열고 오르다 보면 남강의 발원샘인 천왕샘이 보입니다. (해발 약 1,800m, 바위 밑에서 흘러 모인 샘)"
+     }
+    ],
+    "maek": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0054156",
+      "quote": "백두산을 시작으로 하여 지리산에서 끝나는 맥세를 백두대간이라고 부른다."
+     }
+    ],
+    "recorded": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0054156",
+      "quote": "도참서류에는 … 열 군데(十勝地)를 제시하고 있는데, 그 중 운봉두류산(雲峰頭流山), 즉 지리산이 반드시 포함되어 있다."
+     },
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0034001",
+      "quote": "정감록 「감결」 십승지 목록에 '운봉 두류산'이 들어 있다(몸을 보전할 땅 … 운봉 두류산 …)."
+     }
+    ],
+    "sacred": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0077003",
+      "quote": "축제의 이름은 지리산을 오악(五岳)의 하나인 ‘남악’이라 칭한 데서 유래하였다."
+     },
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0077003",
+      "quote": "제례는 고려 초까지는 노고단(老姑壇)에서 이루어졌으나 조선 초에 좌사리 당동의 남악사(南嶽祠)로 옮겨온 이후 1907년까지 그곳에서 행해졌다."
+     },
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0032848",
+      "quote": "남악은 지리산(地理山)"
+     }
+    ]
+   }
+  },
+  "seed-02": {
+   "name": "한라산",
+   "shape": "earth",
+   "form": [
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "탐라 시대부터 한라산 산신에게 제사를 올려 왔다고 전해져요",
+   "evidence": {
+    "shape": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/한라산",
+      "quote": "산의 중앙이 제일 높아 무지개 모양으로 둥글고, 사방 주위가 아래로 차차 낮아져… / 완만한 경사로를 가지고 있다"
+     },
+     {
+      "url": "https://m.seoul.co.kr/news/2009/01/15/20090115018001",
+      "quote": "한라산의 풍만한 허리 / 전체적으로 완만해"
+     }
+    ],
+    "sacred": [
+     {
+      "url": "https://jeju.grandculture.net/jeju/toc/GC00712123",
+      "quote": "한라산신에 대한 제사는 조선 시대 이전인 탐라국 시대부터 한라산 정상인 백록담에서 올렸다고 하는데"
+     },
+     {
+      "url": "https://jeju.grandculture.net/jeju/toc/GC00712123",
+      "quote": "1470년 제주 목사 이약동이 한라산신제를 지내기 위해 제주시 아라 1동 산천단에 만든 제단."
+     }
+    ]
+   }
+  },
+  "seed-03": {
+   "name": "낙산사",
+   "shape": "",
+   "form": [
+    "baesan",
+    "imsu",
+    "open",
+    "harsh",
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "홍련암이 있어 3대 관음 기도처 가운데 하나로 꼽혀요",
+   "evidence": {
+    "baesan": [
+     {
+      "url": "https://m.seoul.co.kr/news/2005/04/11/20050411023001",
+      "quote": "오봉산 품안에 넉넉하게 자리잡아… 동해를 벗하여"
+     }
+    ],
+    "imsu": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0011589",
+      "quote": "해변에 위치한 특이한 구조를 갖춘 사찰"
+     }
+    ],
+    "open": [
+     {
+      "url": "https://weekly.khan.co.kr/article/201412161110031",
+      "quote": "오른편으로 바다가 탁 트여 / 광막한 동해의 바다를 바라본다"
+     }
+    ],
+    "harsh": [
+     {
+      "url": "https://m.seoul.co.kr/news/2005/04/11/20050411023001",
+      "quote": "높이 100자가 넘는 해식 단애의 깎아지른 바위 틈"
+     }
+    ],
+    "sacred": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0023299",
+      "quote": "강원 양양군 낙산사 홍련암, 경기 강화도 보문사와 더불어 우리나라 3대 관음 기도처의 하나로 널리 알려져 있으며"
+     },
+     {
+      "url": "https://www.seoul.co.kr/news/2017/06/10/20170610016002",
+      "quote": "우리나라의 3대 관음성지(觀音聖地)로 양양 낙산사와 강화 보문사, 남해 보리암을 꼽는데"
+     }
+    ]
+   }
+  },
+  "seed-04": {
+   "name": "해인사",
+   "shape": "",
+   "form": [
+    "baesan",
+    "jangpung",
+    "imsu",
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "팔만대장경을 모신 삼보사찰의 법보사찰로 꼽혀요",
+   "evidence": {
+    "baesan": [
+     {
+      "url": "https://dh.aks.ac.kr/~heritage/wiki/index.php/%EA%B0%80%EC%95%BC%EC%82%B0_%ED%95%B4%EC%9D%B8%EC%82%AC_%EC%9D%BC%EC%9B%90",
+      "quote": "(가야산은) 법보종찰 해인사의 주산(主山)이며"
+     }
+    ],
+    "jangpung": [
+     {
+      "url": "https://weekly.khan.co.kr/article/201309101748531",
+      "quote": "1000m 내외의 연봉과 능선이 빙 둘러 큰 세를 이루는데, 그 산굽이 깊숙한 복판에 해인사가 들어앉은 품"
+     }
+    ],
+    "imsu": [
+     {
+      "url": "https://dh.aks.ac.kr/~heritage/wiki/index.php/%EA%B0%80%EC%95%BC%EC%82%B0_%ED%95%B4%EC%9D%B8%EC%82%AC_%EC%9D%BC%EC%9B%90",
+      "quote": "해인사 앞자락을 굽이쳐 도는 홍류동 계곡"
+     }
+    ],
+    "sacred": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0026609",
+      "quote": "해인사는 부처의 말씀을 기록한 대장경을 봉안한 곳이라고 해서 법보사찰(法寶寺刹)이라고 한다."
+     }
+    ]
+   }
+  },
+  "seed-05": {
+   "name": "불국사",
+   "shape": "",
+   "form": [
+    "baesan"
+   ],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {
+    "baesan": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0059222",
+      "quote": "토함산 서남쪽 중턱에 있는 불국사는"
+     }
+    ]
+   }
+  },
+  "seed-06": {
+   "name": "석굴암",
+   "shape": "",
+   "form": [
+    "baesan",
+    "open",
+    "spring"
+   ],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {
+    "baesan": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/석굴암",
+      "quote": "토함산 중턱에 있는 불국사 소속 호국암자"
+     }
+    ],
+    "open": [
+     {
+      "url": "https://brunch.co.kr/@jkhde/40",
+      "quote": "주차장 언덕에서 널찍하게 동해안 쪽으로 바라보며… 몇 걸음만 옮기면 동해안 쪽과 경주 시내 쪽을 다 볼 수 있어요"
+     }
+    ],
+    "spring": [
+     {
+      "url": "https://www.pressian.com/pages/articles/109920",
+      "quote": "석굴 내 석불 대좌 아래에서 굴 밖으로 용출하는데, 이를 요내정이라 한다 / 감로수 우물은 1913년 석굴암 안의 용출수를 굴 밖으로 끌어내며 생겨남"
+     }
+    ]
+   }
+  },
+  "seed-07": {
+   "name": "향일암",
+   "shape": "",
+   "form": [
+    "baesan",
+    "imsu",
+    "open",
+    "harsh",
+    "sacred"
+   ],
+   "hyeongguk": "거북 형국(영구암)",
+   "lore": "4대 관음 기도처 가운데 하나로 꼽혀요",
+   "evidence": {
+    "baesan": [
+     {
+      "url": "https://www.reportera.co.kr/?p=137911",
+      "quote": "돌산도 남쪽 끝 금오산 기슭 절벽에 자리한 향일암"
+     }
+    ],
+    "imsu": [
+     {
+      "url": "https://dh.aks.ac.kr/~heritage/wiki/index.php/%EC%97%AC%EC%88%98_%EA%B8%88%EC%98%A4%EC%82%B0_%ED%96%A5%EC%9D%BC%EC%95%94_%EC%9D%BC%EC%9B%90",
+      "quote": "금오산에서 바다를 내려다보는 곳에 위치한 향일암"
+     },
+     {
+      "url": "https://www.reportera.co.kr/?p=137911",
+      "quote": "남해 수평선을 가장 가까이에서 마주하는 입지"
+     }
+    ],
+    "open": [
+     {
+      "url": "https://www.reportera.co.kr/?p=137911",
+      "quote": "탁 트인 남해 풍광을 감상할 수 있다"
+     }
+    ],
+    "harsh": [
+     {
+      "url": "https://dh.aks.ac.kr/~heritage/wiki/index.php/%EC%97%AC%EC%88%98_%EA%B8%88%EC%98%A4%EC%82%B0_%ED%96%A5%EC%9D%BC%EC%95%94_%EC%9D%BC%EC%9B%90",
+      "quote": "자연 절벽, 그리고 기암괴석들이 있다"
+     }
+    ],
+    "sacred": [
+     {
+      "url": "https://www.seoul.co.kr/news/2017/06/10/20170610016002",
+      "quote": "여수 향일암을 합쳐 4대 성지라 부르기도 한다."
+     },
+     {
+      "url": "https://www.yeosu.go.kr/en/culture_festa/hyangiram",
+      "quote": "one of the 4 prayer spots for the Buddhist Goddess of Mercy"
+     }
+    ],
+    "hyeongguk": [
+     {
+      "url": "https://yeosu.grandculture.net/yeosu/toc/GC01300856",
+      "quote": "이곳은 예로부터 풍수지리설로 거북이의 형국이라고 해서 영구암으로도 널리 알려졌다."
+     },
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0062977",
+      "quote": "그 위치는 거북이 바다 쪽으로 팔을 휘저으며 들어가고 있는 형상을 취하고 있는 것이라 한다."
+     }
+    ]
+   }
+  },
+  "seed-08": {
+   "name": "법주사",
+   "shape": "",
+   "form": [
+    "baesan",
+    "jangpung",
+    "imsu"
+   ],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {
+    "baesan": [
+     {
+      "url": "https://brunch.co.kr/@photonuri/9",
+      "quote": "법주사 뒤편으로 펼쳐지는 속리산의 풍경이 압도적이다"
+     }
+    ],
+    "jangpung": [
+     {
+      "url": "https://brunch.co.kr/@photonuri/9",
+      "quote": "속리산 산중의 너른 평지에 산봉우리들을 병풍 삼아 배치된"
+     },
+     {
+      "url": "https://maily.so/namuwa/posts/g1o4546wrve",
+      "quote": "묘봉에서 천왕봉으로 이어지는 산줄기가 장막을 형성한다"
+     }
+    ],
+    "imsu": [
+     {
+      "url": "https://maily.so/namuwa/posts/g1o4546wrve",
+      "quote": "속리산에서 흘러내리는 물줄기는 마치 법주사를 사방으로 감싸 안듯… / 법주사 경내를 감싸 흐르고"
+     }
+    ]
+   }
+  },
+  "seed-09": {
+   "name": "통도사",
+   "shape": "",
+   "form": [
+    "baesan",
+    "imsu",
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "진신사리를 모신 불보사찰이자 5대 적멸보궁으로 꼽혀요",
+   "evidence": {
+    "baesan": [
+     {
+      "url": "https://weekly.khan.co.kr/article/201405121607201",
+      "quote": "그다지 높지 않은 영축산 능선이 절집 지붕 위로 출렁이며 흐르는 듯하다 / 취서산의 깊은 계곡에 자리잡은 통도사"
+     }
+    ],
+    "imsu": [
+     {
+      "url": "https://weekly.khan.co.kr/article/201405121607201",
+      "quote": "냇물을 따라 동서로 길게 배치되어 있으며"
+     }
+    ],
+    "sacred": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0026609",
+      "quote": "부처님의 진신사리를 모셨다고 하여 통도사를 불보사찰(佛寶寺刹)이라고 한다."
+     },
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0049146",
+      "quote": "이들 5대 적멸보궁은 불교도의 순례지로서, 또 기도처로서 가장 신봉되고 있는 성지이다."
+     }
+    ]
+   }
+  },
+  "seed-10": {
+   "name": "금산사",
+   "shape": "",
+   "form": [
+    "baesan",
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "미륵신앙의 성지이자 본산으로 꼽혀요",
+   "evidence": {
+    "baesan": [
+     {
+      "url": "https://www.sidae.com/article/2010073013418054513",
+      "quote": "절 뒤편으로 돌아가… 모악산 오르는 산길이 시작된다"
+     }
+    ],
+    "sacred": [
+     {
+      "url": "https://gimje.grandculture.net/gimje/toc/GC02600009",
+      "quote": "미륵신앙(彌勒信仰)의 메카인 금산사(金山寺)는"
+     },
+     {
+      "url": "https://gimje.grandculture.net/gimje/toc/GC02600009",
+      "quote": "미륵신앙의 본산으로 법맥을 이어 오고 있다"
+     }
+    ]
+   }
+  },
+  "seed-11": {
+   "name": "부석사",
+   "shape": "",
+   "form": [
+    "baesan",
+    "open",
+    "spring",
+    "maek",
+    "ansan"
+   ],
+   "hyeongguk": "봉황포란형",
+   "lore": "",
+   "evidence": {
+    "baesan": [
+     {
+      "url": "https://m.seoul.co.kr/news/life/2006/07/24/20060724017002",
+      "quote": "태백산에서 꺾어내린 봉황산 중턱에… 들어앉은 부석사"
+     }
+    ],
+    "open": [
+     {
+      "url": "https://m.seoul.co.kr/news/life/2006/07/24/20060724017002",
+      "quote": "여기서 내려보면 소백산맥의 봉우리와 줄기가 파도치듯 꿈틀거리며 첩첩이 펼쳐지는"
+     }
+    ],
+    "spring": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0024295",
+      "quote": "선묘정은 절의 동쪽에 있는데, 가뭄이 있을 때는 기우제를 드렸다고 한다."
+     }
+    ],
+    "maek": [
+     {
+      "url": "https://yeongju.grandculture.net/yeongju/toc/GC07400050",
+      "quote": "(선달산은) 백두대간 23구간에 속하며 … 선달산의 남서쪽으로 이어지는 능선에서 늦은목이를 넘어 갈곶산과 봉황산을 따라 이동하면 봉황산 자락에 … 부석사가 나온다."
+     }
+    ],
+    "ansan": [
+     {
+      "url": "https://www.earticle.net/Article/A227460",
+      "quote": "부석사의 주산과 안산은 아름다운 형상으로 서로 잘 어우러지는 모습이다. (박정해, 「부석사 입지의 풍수환경과 좌향에 관한 연구」, 동방학 30, 2014)"
+     }
+    ],
+    "hyeongguk": [
+     {
+      "url": "https://www.earticle.net/Article/A227460",
+      "quote": "마치 봉황이 알을 품고 있는 모습과 닮아 있어 봉황포란형이라 할만하다."
+     }
+    ]
+   }
+  },
+  "seed-12": {
+   "name": "명동성당",
+   "shape": "",
+   "form": [
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "천주교 서울 순례길의 순례지로 꼽혀요",
+   "evidence": {
+    "sacred": [
+     {
+      "url": "https://mediahub.seoul.go.kr/archives/1180541",
+      "quote": "아시아 최초의 교황청 공식 국제 순례지로 14일 선포된다."
+     },
+     {
+      "url": "https://mediahub.seoul.go.kr/archives/1180541",
+      "quote": "명동대성당, 삼성산 성지 등 순례지 24개소를 3개 코스(총 44.1km)로 잇는다."
+     }
+    ]
+   }
+  },
+  "seed-13": {
+   "name": "약현성당",
+   "shape": "",
+   "form": [
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "천주교 서울 순례길의 순례지로 꼽혀요",
+   "evidence": {
+    "sacred": [
+     {
+      "url": "https://mediahub.seoul.go.kr/archives/1180541",
+      "quote": "아시아 최초의 교황청 공식 국제 순례지로 14일 선포된다."
+     },
+     {
+      "url": "https://mediahub.seoul.go.kr/archives/1180541",
+      "quote": "약현성당~당고개순교성지~새남터순교성지~절두산순교성지~노고산~용산성심신학교~왜고개성지~삼성산성지"
+     }
+    ]
+   }
+  },
+  "seed-14": {
+   "name": "호미곶",
+   "shape": "",
+   "form": [
+    "imsu",
+    "open",
+    "windy"
+   ],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {
+    "imsu": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0048326",
+      "quote": "영일만을 이루면서 돌출한 곶이다. 서쪽은 영일만, 동쪽은 동해에 접한다"
+     }
+    ],
+    "open": [
+     {
+      "url": "https://www.reportera.co.kr/?p=147727",
+      "quote": "탁 트인 바다와 상징적인 조형물, 독특한 해안 지형이 한자리에"
+     }
+    ],
+    "windy": [
+     {
+      "url": "https://en.wikipedia.org/wiki/Homigot",
+      "quote": "바닷바람이 매우 강해 경북에서 처음 풍력발전 시험 가동 (the sea breeze is so strong that it is the first test run in North Gyeongsang Province)"
+     },
+     {
+      "url": "https://www.reportera.co.kr/?p=147727",
+      "quote": "해안 바람이 강하게 불 수 있어"
+     }
+    ]
+   }
+  },
+  "seed-15": {
+   "name": "변산반도",
+   "shape": "",
+   "form": [
+    "imsu",
+    "harsh"
+   ],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {
+    "imsu": [
+     {
+      "url": "https://wiki.onul.works/w/%EB%B6%80%EC%95%88_%EC%B1%84%EC%84%9D%EA%B0%95%C2%B7%EC%A0%81%EB%B2%BD%EA%B0%95_%EC%9D%BC%EC%9B%90",
+      "quote": "변산반도에서 서해 바다 쪽으로 가장 많이 돌출된 지역"
+     }
+    ],
+    "harsh": [
+     {
+      "url": "https://wiki.onul.works/w/%EB%B6%80%EC%95%88_%EC%B1%84%EC%84%9D%EA%B0%95%C2%B7%EC%A0%81%EB%B2%BD%EA%B0%95_%EC%9D%BC%EC%9B%90",
+      "quote": "채석강은 격포리에 위치한 해안 절벽 / 강한 파도의 영향으로 형성된 해안 절벽"
+     },
+     {
+      "url": "https://lady.khan.co.kr/travel/article/201208031606541",
+      "quote": "적벽강은… 변산반도 줄포 해안 절벽과 바닷가 일대의 명칭"
+     }
+    ]
+   }
+  },
+  "seed-16": {
+   "name": "남해 금산",
+   "shape": "fire",
+   "form": [
+    "harsh",
+    "open",
+    "imsu",
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "태조 이성계가 산 아래에서 하늘에 제사를 올렸다고 전해져요",
+   "evidence": {
+    "shape": [
+     {
+      "url": "https://m.seoul.co.kr/news/2001/03/08/20010308013001",
+      "quote": "이 좁은 산자락에 영봉과 기암괴석… 너무 즐비해 38경 / 관음상과 삼층석탑이 자리잡은 암봉"
+     },
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0012274",
+      "quote": "기암괴석을 형성하여 금산삼십팔경이라 불릴 정도로"
+     }
+    ],
+    "harsh": [
+     {
+      "url": "https://knnews.co.kr/news/articleView.php?idxno=389899",
+      "quote": "기암괴석이 산 전체를 둘러싸고 있어"
+     },
+     {
+      "url": "https://www.news-wa.com/amp/travel/tour-korea/2026/12/10/20261210500032",
+      "quote": "해발 681m 절벽에 자리한 보리암"
+     }
+    ],
+    "open": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0012274",
+      "quote": "정상에서는 남해에 있는 크고 작은 섬과 넓은 바다를 한눈에 볼 수 있어"
+     },
+     {
+      "url": "https://knnews.co.kr/news/articleView.php?idxno=389899",
+      "quote": "가슴이 탁 트이는 시원함"
+     }
+    ],
+    "imsu": [
+     {
+      "url": "https://knnews.co.kr/news/articleView.php?idxno=389899",
+      "quote": "청정한 바다 한려수도와 맞물려 절경을 이루고 있다"
+     }
+    ],
+    "sacred": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0023299",
+      "quote": "태조 이성계가 보광산 아래에서 하늘에 제사를 지냈으며"
+     },
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0023299",
+      "quote": "강원 양양군 낙산사 홍련암, 경기 강화도 보문사와 더불어 우리나라 3대 관음 기도처의 하나로 널리 알려져 있으며, 금산 일대는 2008년에 명승으로 지정되었다."
+     }
+    ]
+   }
+  },
+  "seed-17": {
+   "name": "도산서원",
+   "shape": "",
+   "form": [
+    "baesan",
+    "imsu"
+   ],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {
+    "baesan": [
+     {
+      "url": "https://knnews.co.kr/news/articleView.php?idxno=522483",
+      "quote": "작은 뜰에 울타리를 만들지 않고 자연스레 뒷산과 이어지게 했는데"
+     }
+    ],
+    "imsu": [
+     {
+      "url": "https://knnews.co.kr/news/articleView.php?idxno=522483",
+      "quote": "발 아래로 유유히 흐르는 낙동강"
+     },
+     {
+      "url": "https://www.imaeil.com/page/view/2018052512474129093",
+      "quote": "서원 앞마당을 가득 메운 매화나무와 멀리 낙동강이 조화를"
+     }
+    ]
+   }
+  },
+  "seed-18": {
+   "name": "병산서원",
+   "shape": "",
+   "form": [
+    "baesan",
+    "imsu",
+    "namhyang"
+   ],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {
+    "baesan": [
+     {
+      "url": "https://dh.aks.ac.kr/Encyves/wiki/index.php/%EC%95%88%EB%8F%99_%EB%B3%91%EC%82%B0%EC%84%9C%EC%9B%90",
+      "quote": "화산(花山)을 등지고 자리하고 있다"
+     }
+    ],
+    "imsu": [
+     {
+      "url": "https://dh.aks.ac.kr/Encyves/wiki/index.php/%EC%95%88%EB%8F%99_%EB%B3%91%EC%82%B0%EC%84%9C%EC%9B%90",
+      "quote": "낙동강 상류가 굽이치는 곳에 / 낙동강을 건너 병풍처럼 서 있는 병산과 마주하게 된다"
+     }
+    ],
+    "namhyang": [
+     {
+      "url": "https://andong.grandculture.net/andong/toc/GC02400692",
+      "quote": "안동시 서남쪽에 있는 화산(花山)의 동남쪽 경사지에 남향하여 …"
+     }
+    ]
+   }
+  },
+  "seed-19": {
+   "name": "참성단",
+   "shape": "",
+   "form": [
+    "open",
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "단군이 하늘에 제사를 올리려 쌓은 제단으로 전해져요",
+   "evidence": {
+    "open": [
+     {
+      "url": "https://www.khan.co.kr/article/200708230933331/amp",
+      "quote": "정상에 오르면 짙푸른 바다와 수도 서울, 인천국제공항이 있는 영종도가 한눈에 들어온다 / 단군왕검이 정상에 참성단을 만들어"
+     },
+     {
+      "url": "https://www.hankyung.com/article/202501282466K",
+      "quote": "바위 딛고 올라서면 서해가 한눈에 보이는"
+     }
+    ],
+    "sacred": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0055281",
+      "quote": "인천광역시 강화군 화도면 마니산(摩尼山)에 있는 단군이 하늘에 제를 올리기 위해 쌓은 것으로 전하는 제단."
+     },
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0055281",
+      "quote": "고려와 조선시대에는 국가제사의 제단으로 활용되었다."
+     }
+    ]
+   }
+  },
+  "seed-20": {
+   "name": "탄금대",
+   "shape": "",
+   "form": [
+    "imsu",
+    "harsh",
+    "hwanpo"
+   ],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {
+    "imsu": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0058228",
+      "quote": "대문산을 중심으로 남한강 상류와 달천이 합류하는 지점에 있으며"
+     }
+    ],
+    "harsh": [
+     {
+      "url": "https://bizhankook.com/articles/22639.html",
+      "quote": "탄금정 아래 가파른 절벽이 '열두대' / 삐죽이 고개를 내민 대문산 절벽 위에 탄금대가 자리 잡았다"
+     }
+    ],
+    "hwanpo": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0013753",
+      "quote": "달천이 남한강과 합류하는 지점인 강변에는 명승으로 지정된 탄금대가 있다."
+     }
+    ]
+   }
+  },
+  "seed-21": {
+   "name": "죽서루",
+   "shape": "",
+   "form": [
+    "imsu",
+    "harsh"
+   ],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {
+    "imsu": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0026861",
+      "quote": "삼척시의 서쪽을 흐르는 오십천을 내려다보는 절벽 위에 세워져 있는데"
+     }
+    ],
+    "harsh": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0026861",
+      "quote": "오십천을 내려다보는 절벽 위 / 자연암반 위에 직접 세운 것"
+     }
+    ]
+   }
+  },
+  "seed-22": {
+   "name": "경포대",
+   "shape": "",
+   "form": [
+    "imsu"
+   ],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {
+    "imsu": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0076930",
+      "quote": "경포호수의 뛰어난 자연경관과 잘 어울리는 곳에 있다"
+     },
+     {
+      "url": "https://hangyo.com/mobile/article.html?no=55070",
+      "quote": "이 경포호를 낮은 언덕 위에서 말없이 굽어보고 있는 소담한 정자"
+     }
+    ]
+   }
+  },
+  "seed-23": {
+   "name": "소쇄원",
+   "shape": "",
+   "form": [
+    "baesan",
+    "imsu"
+   ],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {
+    "baesan": [
+     {
+      "url": "https://www.news-wa.com/article/travel/tour-korea/2026/12/07/20261207500060",
+      "quote": "북쪽에는 장원봉 능선이 이어진다"
+     },
+     {
+      "url": "https://www.ajunews.com/view/20211229100842888",
+      "quote": "북쪽 장원봉에서 내려온 물길은 담장 오곡문을 거쳐 소쇄원 내부로"
+     }
+    ],
+    "imsu": [
+     {
+      "url": "https://www.news-wa.com/article/travel/tour-korea/2026/12/07/20261207500060",
+      "quote": "계곡물이 정원 안을 가로지르는 풍경"
+     },
+     {
+      "url": "https://www.ajunews.com/view/20211229100842888",
+      "quote": "소쇄원 공간의 한복판으로 힘찬 물길이 통과한다"
+     }
+    ]
+   }
+  },
+  "seed-24": {
+   "name": "외암민속마을",
+   "shape": "",
+   "form": [
+    "baesan",
+    "jangpung",
+    "imsu",
+    "maek",
+    "ansan",
+    "namhyang"
+   ],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {
+    "baesan": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0069057",
+      "quote": "마을 뒤쪽에 높게 설화산(해발 441m)이 솟아 있고"
+     }
+    ],
+    "jangpung": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0069057",
+      "quote": "설화산 자락이 동남쪽으로 감돌아 낮은 산이 되면서 마을의 동쪽을 감싸듯 자리잡고 있다"
+     }
+    ],
+    "imsu": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0069057",
+      "quote": "설화산 계곡에서부터 흘러온 개천이 마을 앞에서 광덕산으로부터 흘러온 개천과 합쳐져서"
+     }
+    ],
+    "maek": [
+     {
+      "url": "https://m.earticle.net/Article/A370986",
+      "quote": "주산인 설화산으로 들어온 용맥 … 태조산(속리산)에서 이어진 주 간룡맥(幹龍脈)으로써 기의 역량이 큰 것으로 판단"
+     }
+    ],
+    "ansan": [
+     {
+      "url": "https://m.earticle.net/Article/A370986",
+      "quote": "주산, 주작(案山), 청룡이 짜임새 있게 갖추어져 (논문 초록)"
+     }
+    ],
+    "namhyang": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0069057",
+      "quote": "이러한 지형조건에 따라 마을의 가옥은 대부분 서남향으로 자리를 잡고 있다."
+     }
+    ]
+   }
+  },
+  "seed-25": {
+   "name": "팔공산",
+   "shape": "",
+   "form": [
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "신라 오악의 중악으로 나라 제사를 받던 산으로 전해져요",
+   "evidence": {
+    "sacred": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0032848",
+      "quote": "중악은 부악［父嶽: 팔공산(八公山)］]이다."
+     },
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0032848",
+      "quote": "대사(大祀) · 중사(中祀) · 소사(小祀)로 구분되어 있는 신라통일기의 국가제사에서 중사에 편입되었다."
+     },
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0059697",
+      "quote": "지극한 정성으로 기도하면 한 가지 소원을 들어준다는 신앙 전설로 유명하여"
+     }
+    ]
+   }
+  },
+  "seed-26": {
+   "name": "마니산",
+   "shape": "",
+   "form": [
+    "open",
+    "harsh",
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "정상 참성단에서 단군이 하늘에 제사를 올렸다고 전해져요",
+   "evidence": {
+    "open": [
+     {
+      "url": "https://www.khan.co.kr/article/200708230933331/amp",
+      "quote": "정상에 오르면 짙푸른 바다와 수도 서울, 인천국제공항이 있는 영종도가 한눈에 들어온다"
+     },
+     {
+      "url": "https://www.hankyung.com/article/202501282466K",
+      "quote": "너른 평야와 비늘 같은 빛을 반사하는 서해가 조화를 이루는 풍경"
+     }
+    ],
+    "harsh": [
+     {
+      "url": "https://www.khan.co.kr/article/200708230933331/amp",
+      "quote": "암릉구간이 본격적으로 시작된다 / 칼로 베어 놓은 것 같은 모양의 바위가 불쑥 나타난다"
+     }
+    ],
+    "sacred": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0055281",
+      "quote": "인천광역시 강화군 화도면 마니산(摩尼山)에 있는 단군이 하늘에 제를 올리기 위해 쌓은 것으로 전하는 제단."
+     }
+    ]
+   }
+  },
+  "seed-27": {
+   "name": "태백산",
+   "shape": "earth",
+   "form": [
+    "windy",
+    "spring",
+    "maek",
+    "recorded",
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "정상 천제단에서 예부터 하늘에 제사를 올려 왔다고 전해져요",
+   "evidence": {
+    "shape": [
+     {
+      "url": "https://www.seoul.co.kr/news/2001/01/05/20010105016001",
+      "quote": "태백은 크고 거대한 능선과 봉우리로 이어진 육산(肉山)이다 / 평탄하다고 해도 좋을 만큼 둔중한 능선"
+     }
+    ],
+    "windy": [
+     {
+      "url": "https://www.seoul.co.kr/news/2001/01/05/20010105016001",
+      "quote": "정상의 천제단은 마른 체형의 사람을 금방이라도 날려버릴 것처럼 바람이 거세지만"
+     },
+     {
+      "url": "https://m.seoul.co.kr/news/2013/12/26/20131226016001",
+      "quote": "여기에 칼바람도 줄기차게 불어댄다"
+     }
+    ],
+    "spring": [
+     {
+      "url": "https://m.seoul.co.kr/news/2008/12/25/20081225020003",
+      "quote": "물 좋기로 소문난 망경사 용정(龍井)에서 목을 축이고"
+     }
+    ],
+    "maek": [
+     {
+      "url": "http://encykorea.aks.ac.kr/Contents/Item/E0022047",
+      "quote": "백두산에서 … 남쪽으로 뻗어 내리다 태백산 부근에서 서쪽으로 방향을 바꾸어 (백두대간 항목)"
+     }
+    ],
+    "recorded": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0034001",
+      "quote": "감결: 몸을 보전할 땅이 열 있으니 … 봉화, 운봉 두류산, 태백으로 길이 살 수 있는 땅이다 (정감록 십승지)"
+     }
+    ],
+    "sacred": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0058932",
+      "quote": "강원특별자치도 태백시 태백산(太白山)에 있는 천제를 지내는 제단."
+     },
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0058932",
+      "quote": "태백산은 일찍이 신라 삼산오악(三山五岳) 중 북악(北岳)으로 이를 진산으로 여겨 나라에서 제사한 기록이 『삼국사기』 제사조에 전하며"
+     }
+    ]
+   }
+  },
+  "seed-28": {
+   "name": "계룡산",
+   "shape": "fire",
+   "form": [
+    "harsh",
+    "maek",
+    "recorded",
+    "sacred"
+   ],
+   "hyeongguk": "금계포란형·비룡승천형",
+   "lore": "신라 오악의 서악이고 조선 때 나라에서 산신제를 올린 산으로 전해져요",
+   "evidence": {
+    "shape": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0003087",
+      "quote": "천황봉에서 연천봉·삼불봉으로 이어지는 능선이 마치 닭벼슬을 쓴 용의 모양 / 주변 암봉들과 같이 거친 단애면을 이루고 있다"
+     }
+    ],
+    "harsh": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0003087",
+      "quote": "능선의 양측 사면은 급경사의 단애로 구성되어 있으며 / 경사 70˚로 이루어진 타원형의 암석 단애가 높이 70m"
+     }
+    ],
+    "maek": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0003087",
+      "quote": "계룡산은 금남정맥의 끝부분에 해당하며"
+     }
+    ],
+    "recorded": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0003087",
+      "quote": "『정감록』에 적힌 계룡산은 크게 미래의 도읍지라는 것과 피란지라는 두 가지로 집약된다."
+     },
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0034001",
+      "quote": "여섯째는 공주 계룡산으로 … 난을 피할 수 있다 (감결 십승지)"
+     }
+    ],
+    "sacred": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0003093",
+      "quote": "조선시대 계룡산 산신에게 제를 올리기 위해 건립된 목조건물로 충청남도 공주시 계룡면 신원사 경내 위치하고 있는 산신각."
+     },
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0032848",
+      "quote": "서악은 계룡산(鷄龍山)"
+     }
+    ],
+    "hyeongguk": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0003087",
+      "quote": "무학대사가 산의 형국이 금계포란형(金鷄抱卵形)이요, 비룡승천형(飛龍昇天形)이라 일컬었는데"
+     }
+    ]
+   }
+  },
+  "seed-29": {
+   "name": "설악산",
+   "shape": "fire",
+   "form": [
+    "harsh",
+    "windy",
+    "spring",
+    "maek",
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "봉정암 적멸보궁이 있어 5대 적멸보궁 기도처로 꼽혀요",
+   "evidence": {
+    "shape": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/설악산",
+      "quote": "전형적인 한국의 화강암 산으로 설악산 공룡능선, 울산바위와 같은 험준한 봉우리 지형을 형성한다"
+     }
+    ],
+    "harsh": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/설악산",
+      "quote": "울산바위, 권금성, 금강굴… 등의 기암절벽과 폭포"
+     }
+    ],
+    "windy": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/설악산",
+      "quote": "중청대피소 부근은 일년내내 강한 바람이 불어 키가 큰 나무는 자라지 못하므로"
+     }
+    ],
+    "spring": [
+     {
+      "url": "https://www.sidae.com/article/2011021115008070371",
+      "quote": "설악산 기슭에 있는 양양 오색약수(제529호)"
+     }
+    ],
+    "maek": [
+     {
+      "url": "http://encykorea.aks.ac.kr/Contents/Item/E0022047",
+      "quote": "대간은 금강산(金剛山, 1,638m), 진부령(陳富嶺, 529m), 설악산(雪岳山, 1,708m), … (백두대간 항목)"
+     }
+    ],
+    "sacred": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0049146",
+      "quote": "강원도 인제군 북면 용대리 설악산 봉정암(鳳頂庵)에 있는 적멸보궁"
+     },
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0049146",
+      "quote": "이들 5대 적멸보궁은 불교도의 순례지로서, 또 기도처로서 가장 신봉되고 있는 성지이다."
+     }
+    ]
+   }
+  },
+  "seed-30": {
+   "name": "속리산",
+   "shape": "fire",
+   "form": [
+    "harsh",
+    "maek",
+    "recorded",
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "예부터 해마다 속리산 산신에게 제사를 지냈다고 전해져요",
+   "evidence": {
+    "shape": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/속리산",
+      "quote": "화강암 부분은 날카롭게 솟아오르고 변성퇴적암 부분은 깊게 패여 높고 깊은 봉우리와 계곡이"
+     }
+    ],
+    "harsh": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/속리산",
+      "quote": "신선대는 해발 1026m에 위치한 바위 암벽 / 산 꼭대기에 커다란 바위가 있는 특이한 형태(문장대)"
+     }
+    ],
+    "maek": [
+     {
+      "url": "http://encykorea.aks.ac.kr/Contents/Item/E0022047",
+      "quote": "대간의 본줄기는 … 소백산, 죽령, 계립령, 이화령, 속리산(俗離山, 1,508m)으로 뻗어내려 (백두대간 항목)"
+     }
+    ],
+    "recorded": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0034001",
+      "quote": "셋째는 보은 속리산 증항 근처로, 난리를 만나 몸을 숨기면 만에 하나도 다치지 않을 것이다 (감결 십승지)"
+     }
+    ],
+    "sacred": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0023496",
+      "quote": "이 대자재천왕제가 바로 속리산신제이다."
+     },
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0023496",
+      "quote": "지금은 속리산에 있는 산신당에서 유교식으로 제사하고 있다."
+     }
+    ]
+   }
+  },
+  "seed-31": {
+   "name": "월출산",
+   "shape": "fire",
+   "form": [
+    "harsh",
+    "recorded",
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "신라 때 나라에서 제사를 올리던 산으로 전해져요",
+   "evidence": {
+    "shape": [
+     {
+      "url": "https://www.wikitree.co.kr/articles/1151061",
+      "quote": "멀리서는 날카로운 산봉우리와 능선이 / 돔 형태의 암봉과 성곽을 연상시키는 암릉"
+     },
+     {
+      "url": "https://www.khan.co.kr/article/200101301725451/amp",
+      "quote": "금강과 설악의 암봉을 떠올릴 만큼 산세가 기기묘묘하다"
+     }
+    ],
+    "harsh": [
+     {
+      "url": "https://www.wikitree.co.kr/articles/1151061",
+      "quote": "천황봉과 구정봉을 중심으로 이어지는 기암절벽은 월출산을 대표하는 풍경"
+     }
+    ],
+    "recorded": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0034001",
+      "quote": "(남격암 산수십승보길지지 등) … 조령, 변산, 월출산, 내장산, 계룡산 … 등도 해당 장소로 들었다"
+     }
+    ],
+    "sacred": [
+     {
+      "url": "https://www.grandculture.net/yeongam/toc/GC04400035",
+      "quote": "[영암에] 월출산이 있다. 신라는 월내악(月奈岳)이라고 부르고 소사(小祀)에 올랐으며, 고려 초에 월생산(月生山)이라고 불렀다."
+     }
+    ]
+   }
+  },
+  "seed-32": {
+   "name": "북한산",
+   "shape": "metal",
+   "form": [
+    "harsh",
+    "spring",
+    "maek",
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "나라에서 삼각산 산신에게 제사를 지낸 산으로 전해져요",
+   "evidence": {
+    "shape": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0022242",
+      "quote": "화강암의 풍화에 의하여 형성된 화강암돔(granite dome) 지형의 대표적인 것 … 백운대와 같이 거대한 암반으로 노출되기도 한다"
+     }
+    ],
+    "harsh": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0024790",
+      "quote": "산세가 험준하고 경사가 심하며 암벽과 암봉 등이 주축을 이루고 있다 … 기암절벽의 지형 조건"
+     },
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0022242",
+      "quote": "험한 암벽을 노출하고 있다"
+     }
+    ],
+    "spring": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0024791",
+      "quote": "못 26개소, 우물 99개소가 있었다고 한다."
+     }
+    ],
+    "maek": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0061654",
+      "quote": "(한북정맥 항목, 산경표 목록) 도봉산(道峰山)·삼각산(三角山)·노고산(老姑山)…"
+     },
+     {
+      "url": "https://www.kyeongin.com/article/1693998",
+      "quote": "복주산~광덕산을 지나 도봉산~북한산~노고산으로 이어져 … 장명산에서 끝난다 (김우선 백두대간인문학연구소장)"
+     }
+    ],
+    "sacred": [
+     {
+      "url": "https://sillok.history.go.kr/id/kda_400020",
+      "quote": "산정(山頂)에 사당[祠宇]이 있어서 삼각산의 신을 제사 지내는데, 백악을 붙여서 지낸다. 중사(中祀)로 한다."
+     },
+     {
+      "url": "https://db.history.go.kr/id/sg_032r_0020_0200",
+      "quote": "부아악(負兒岳): 신라에서 소사(小祀)의 대상이 되었던 산으로, ... 북한산이다."
+     }
+    ]
+   }
+  },
+  "seed-33": {
+   "name": "모악산",
+   "shape": "earth",
+   "form": [
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "예부터 미륵신앙의 본거지로 곳곳에 기도처가 있다고 전해져요",
+   "evidence": {
+    "shape": [
+     {
+      "url": "https://v.daum.net/v/to0sUghDjn",
+      "quote": "모악산은 어머니의 품처럼 부드럽고 포근한 육산(肉山)의 면모를 지니고 있습니다"
+     }
+    ],
+    "sacred": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0018517",
+      "quote": "모악산은 저평한 호남평야에 우뚝 솟아 있어서, 예로부터 미륵신앙(彌勒信仰)의 본거지가 되었다."
+     },
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0018517",
+      "quote": "곳곳에 미륵신앙의 기도처가 있다."
+     }
+    ]
+   }
+  },
+  "seed-34": {
+   "name": "보문사",
+   "shape": "",
+   "form": [
+    "baesan",
+    "imsu",
+    "open",
+    "harsh",
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "3대 관음 기도처 가운데 하나로 꼽혀요",
+   "evidence": {
+    "baesan": [
+     {
+      "url": "https://dh.aks.ac.kr/Edu/wiki/index.php/보문사",
+      "quote": "낙가산 중턱의 일명 눈썹바위 암벽에 조각 … 절 뒤편 절벽에 높이 32척 너비 12척의 관음상을 새겼다"
+     }
+    ],
+    "imsu": [
+     {
+      "url": "https://www.seoul.co.kr/news/2017/06/10/20170610016002",
+      "quote": "관음보살이 절 앞에 드넓게 펼쳐진 서해바다를 바라보고 있다"
+     }
+    ],
+    "open": [
+     {
+      "url": "https://www.seoul.co.kr/news/2017/06/10/20170610016002",
+      "quote": "절 앞에 드넓게 펼쳐진 서해바다"
+     }
+    ],
+    "harsh": [
+     {
+      "url": "https://www.seoul.co.kr/news/2017/06/10/20170610016002",
+      "quote": "절 뒤편 바위 절벽에 새겨진 관음보살좌상이다"
+     }
+    ],
+    "sacred": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0023299",
+      "quote": "강원 양양군 낙산사 홍련암, 경기 강화도 보문사와 더불어 우리나라 3대 관음 기도처의 하나로 널리 알려져 있으며"
+     },
+     {
+      "url": "https://www.seoul.co.kr/news/2017/06/10/20170610016002",
+      "quote": "우리나라의 3대 관음성지(觀音聖地)로 양양 낙산사와 강화 보문사, 남해 보리암을 꼽는데"
+     }
+    ]
+   }
+  },
+  "seed-35": {
+   "name": "송광사",
+   "shape": "",
+   "form": [
+    "baesan",
+    "imsu",
+    "jangpung",
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "큰스님을 많이 배출한 삼보사찰의 승보사찰로 꼽혀요",
+   "evidence": {
+    "baesan": [
+     {
+      "url": "https://www.wikitree.co.kr/articles/1141733",
+      "quote": "송광사는 조계산 북서쪽 자락과 북쪽 기슭에 걸쳐 자리한다"
+     }
+    ],
+    "imsu": [
+     {
+      "url": "https://www.wikitree.co.kr/articles/1141733",
+      "quote": "조계산 계곡에서 흘러내리는 물줄기를 경내로 들이고, 그 위에 … 삼청교를 놓은 뒤 … 우화각을 얹었다"
+     }
+    ],
+    "jangpung": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0051571",
+      "quote": "송광사 일대는 연산봉을 비롯하여 여러 봉우리가 병풍처럼 둘러서 절경을 이루고 있어"
+     }
+    ],
+    "sacred": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0026609",
+      "quote": "송광사는 큰스님들이 많이 배출되었다고 해서 승보사찰(僧寶寺刹)이라고 한다."
+     }
+    ]
+   }
+  },
+  "seed-36": {
+   "name": "선암사",
+   "shape": "",
+   "form": [
+    "baesan",
+    "imsu"
+   ],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {
+    "baesan": [
+     {
+      "url": "https://www.khan.co.kr/article/200406293215072",
+      "quote": "선암사(仙巖寺)는 순천 조계산의 동남쪽 기슭에 자리잡은 고찰이다"
+     }
+    ],
+    "imsu": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0051571",
+      "quote": "선암사 경내에 이르는 길의 조계산 계류에 놓인 승선교(昇仙橋)"
+     },
+     {
+      "url": "https://www.khan.co.kr/article/200406293215072",
+      "quote": "산문(山門)을 지난 흙길 옆에는 계곡물이 한껏 불어 있다"
+     }
+    ]
+   }
+  },
+  "seed-37": {
+   "name": "정동진",
+   "shape": "",
+   "form": [
+    "imsu",
+    "open"
+   ],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {
+    "imsu": [
+     {
+      "url": "https://www.wikitree.co.kr/articles/1136174",
+      "quote": "기차에서 내리는 순간 이미 바다 앞에 도착한다는 점이 정동진역의 가장 큰 매력이다"
+     }
+    ],
+    "open": [
+     {
+      "url": "https://www.wikitree.co.kr/articles/1136174",
+      "quote": "동해의 수평선이 넓게 열리는 곳이라 이른 아침 풍경도 인기가 높다"
+     }
+    ]
+   }
+  },
+  "seed-38": {
+   "name": "해운대",
+   "shape": "",
+   "form": [
+    "imsu",
+    "open",
+    "spring"
+   ],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {
+    "imsu": [
+     {
+      "url": "https://www.ktriptips.com/kor/tourspot/126081",
+      "quote": "넓은 백사장과 아름다운 해안선을 자랑하고 있으며 얕은 수심과 잔잔한 물결로 해수욕장의 최적 조건을 갖추고 있다"
+     }
+    ],
+    "open": [
+     {
+      "url": "https://www.ktriptips.com/kor/tourspot/126081",
+      "quote": "넓은 백사장과 아름다운 해안선"
+     }
+    ],
+    "spring": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0062679",
+      "quote": "진성여왕이 어릴 적에 천연두를 앓아 해운대에 와서 온천욕을 하고 병이 나았다고 전해진다."
+     }
+    ]
+   }
+  },
+  "seed-39": {
+   "name": "산방산",
+   "shape": "metal",
+   "form": [
+    "harsh",
+    "imsu",
+    "open",
+    "spring"
+   ],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {
+    "shape": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0026234",
+      "quote": "산방산은 전형적인 종모양의 산이며, 해발 395m로서 조면암질 안산암으로 구성되어 있다"
+     }
+    ],
+    "harsh": [
+     {
+      "url": "https://xn--ok0b236bp0a.com/place/11512",
+      "quote": "용암돔 남측 절벽의 높이 150~300m 사이에는 다양한 모양과 크기의 풍화혈과 애추가 발달되어 있고"
+     }
+    ],
+    "imsu": [
+     {
+      "url": "https://xn--ok0b236bp0a.com/place/11512",
+      "quote": "산방산은 워낙 산 자체의 높이가 높고 해안에 접해있으므로"
+     }
+    ],
+    "open": [
+     {
+      "url": "https://xn--ok0b236bp0a.com/place/11512",
+      "quote": "제주도 서남부의 평야지대에 우뚝 서 있어 어디에서도 조망이 가능한"
+     }
+    ],
+    "spring": [
+     {
+      "url": "https://www.ktriptips.com/kor/tourspot/126457",
+      "quote": "바위 밑으로 한줄기의 물이 쉬지 않고 떨어지며 작은 샘을 이루고 있는데"
+     }
+    ]
+   }
+  },
+  "seed-40": {
+   "name": "오대산",
+   "shape": "earth",
+   "form": [
+    "jangpung",
+    "spring",
+    "maek",
+    "recorded",
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "중대 적멸보궁이 있어 5대 적멸보궁 기도처로 꼽혀요",
+   "evidence": {
+    "shape": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0038150",
+      "quote": "우리나라의 대표적인 흙산으로, 주요 산정부가 대부분 평정봉을 이루며 … 능선 또한 완만하거나 평탄한 특성"
+     }
+    ],
+    "jangpung": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0038150",
+      "quote": "중대(中臺)를 비롯하여 북대·남대·동대·서대가 오목하게 원을 그리고 있고 … 다섯 개의 연꽃잎에 싸인 연심(蓮心)과 같다"
+     }
+    ],
+    "spring": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0075006",
+      "quote": "오대산 서대(西臺)의 우통수를 한강의 발원지로 기록하였다. (해발 약 1,200m의 샘·우물)"
+     }
+    ],
+    "maek": [
+     {
+      "url": "http://encykorea.aks.ac.kr/Contents/Item/E0022047",
+      "quote": "오대산(五臺山, 1,563m), 대관령, 두타산, 태백산으로 이어 흐르다가 (백두대간 항목)"
+     }
+    ],
+    "recorded": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0034001",
+      "quote": "(남격암 산수십승보길지지 등) … 계룡산, 수산, 보미산, 오대산, 상원산 … 등도 해당 장소로 들었다"
+     }
+    ],
+    "sacred": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0049146",
+      "quote": "강원도 평창군 진부면 동산리 오대산 중대(中臺)에 있는 적멸보궁"
+     },
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0049146",
+      "quote": "이들 5대 적멸보궁은 불교도의 순례지로서, 또 기도처로서 가장 신봉되고 있는 성지이다."
+     }
+    ]
+   }
+  },
+  "seed-42": {
+   "name": "덕유산",
+   "shape": "earth",
+   "form": [
+    "windy",
+    "open",
+    "maek",
+    "recorded"
+   ],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {
+    "shape": [
+     {
+      "url": "https://www.imaeil.com/page/view/2018121118181251144",
+      "quote": "덕유산 능선은 청량한 얼음 계곡과 전형적인 육산의 아름다움이 백미다"
+     }
+    ],
+    "windy": [
+     {
+      "url": "https://www.imaeil.com/page/view/2018121118181251144",
+      "quote": "적설량이 많고 세찬 바람으로 인해 내린 눈이 잘 녹지 않고 계속 쌓이는 곳"
+     },
+     {
+      "url": "https://m.seoul.co.kr/news/2009/02/05/20090205018004",
+      "quote": "눈꽃터널을 벗어나면서 강풍이 몰아치자 정신이 번쩍 든다"
+     }
+    ],
+    "open": [
+     {
+      "url": "https://www.imaeil.com/page/view/2018121118181251144",
+      "quote": "능선에 키가 큰 나무가 별로 없어 확 뜨인 전경을 즐기며 산행을 할 수 있다"
+     }
+    ],
+    "maek": [
+     {
+      "url": "http://encykorea.aks.ac.kr/Contents/Item/E0022047",
+      "quote": "추풍령, 황학산, 삼도봉, 덕유산(德裕山, 1,614m), 육십령 … (백두대간 항목)"
+     }
+    ],
+    "recorded": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0034001",
+      "quote": "무주 무풍 북쪽 동굴 옆의 음지이니 덕유산은 난리를 피하지 못할 곳이 없다 / 남사고는 무풍을 복지(福地)라 하였다"
+     }
+    ]
+   }
+  },
+  "seed-43": {
+   "name": "내장산",
+   "shape": "fire",
+   "form": [
+    "jangpung",
+    "harsh",
+    "maek",
+    "recorded"
+   ],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {
+    "shape": [
+     {
+      "url": "https://inews24.com/view/2028081",
+      "quote": "산 아래에서 올려다봤을 때 줄지어 솟은 바위들이 써레의 이처럼 보였다. / 칼날처럼 늘어선 바위"
+     }
+    ],
+    "jangpung": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0050736",
+      "quote": "이들 준봉들이 내장사를 둘러싸고 여러 계곡들이 모여든다."
+     },
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0012557",
+      "quote": "내장사를 중심으로 타원형 연봉을 이루고 있다."
+     }
+    ],
+    "harsh": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0012556",
+      "quote": "서래봉 일대는 절리의 발달이 뚜렷하게 반영되어 기암괴석을 이룬다. / 깎아 세운 듯한 절벽"
+     }
+    ],
+    "maek": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0063704",
+      "quote": "(호남정맥 항목, 산경표 목록) 웅치 · 사자산 · 운주산 · 칠보산 · 내장산(內藏山) · 백암산 · 추월치"
+     }
+    ],
+    "recorded": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0034001",
+      "quote": "(남격암 산수십승보길지지 등) … 변산, 월출산, 내장산, 계룡산 … 등도 해당 장소로 들었다"
+     }
+    ]
+   }
+  },
+  "seed-44": {
+   "name": "가야산",
+   "shape": "fire",
+   "form": [
+    "harsh",
+    "spring",
+    "recorded"
+   ],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {
+    "shape": [
+     {
+      "url": "https://www.seoul.co.kr/news/2006/08/24/20060824309005",
+      "quote": "큰 바위 덩어리가 산 전체를 뒤덮고 있는 듯 불꽃처럼 솟아오른 석화성, 해발 1430m 상왕봉 정상이다."
+     },
+     {
+      "url": "https://knnews.co.kr/news/articleView.php?idxno=535972",
+      "quote": "(택리지) 오직 합천의 가야산만이 바위봉우리가 줄줄이 이어져 마치 불꽃이 공중으로 솟아오르는 듯하여"
+     }
+    ],
+    "harsh": [
+     {
+      "url": "https://www.seoul.co.kr/news/2006/08/24/20060824309005",
+      "quote": "가파른 암릉구간에 간간이 놓인 철계단을 디뎌야 하고, 고정로프를 매어 놓은 바위를 타넘기도 한다."
+     }
+    ],
+    "spring": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0000272",
+      "quote": "상왕봉 정상에는 가뭄이 들어도 물이 마르지 않는다는 우비정(牛鼻井)이 있으며"
+     }
+    ],
+    "recorded": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0034001",
+      "quote": "열째는 가야산 만수동으로 그 둘레가 200리나 되어 영원히 몸을 보전할 수 있다 (감결 십승지)"
+     }
+    ]
+   }
+  },
+  "seed-45": {
+   "name": "현충사",
+   "shape": "",
+   "form": [
+    "baesan"
+   ],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {
+    "baesan": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0034347",
+      "quote": "이곳 방화산 기슭의 현충사 안에는 ... 종가가 지금까지 전해오고 있다."
+     },
+     {
+      "url": "https://v.daum.net/v/20260318203806384",
+      "quote": "충남 아산의 방화산 기슭에 자리한 현충사 / 서쪽을 등지고 동쪽을 향한 터"
+     }
+    ]
+   }
+  },
+  "seed-46": {
+   "name": "갓바위",
+   "shape": "",
+   "form": [
+    "harsh",
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "정성껏 빌면 한 가지 소원은 들어준다는 이야기로 이름나 있다고 전해져요",
+   "evidence": {
+    "harsh": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0004853",
+      "quote": "후면에 병풍처럼 둘러쳐진 암벽이 광배의 구실을 하는 것처럼 보이나 / 병풍석과 같은 여러 개의 바위로 둘러싸인 공간"
+     },
+     {
+      "url": "https://kbmaeil.com/article/202211130347934",
+      "quote": "관봉(冠峰)의 정상에 병풍처럼 둘러쳐진 암벽을 배경으로 만들어진 좌불상"
+     }
+    ],
+    "sacred": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0059697",
+      "quote": "지극한 정성으로 기도하면 한 가지 소원을 들어준다는 신앙 전설로 유명하여"
+     },
+     {
+      "url": "https://m.ohmynews.com/NWS_Web/Mobile/at_pg.aspx?CNTN_CD=A0000822756",
+      "quote": "지성으로 기도하면 꼭 한 가지 소원은 반드시 이루어진다는 약사기도 성취도량으로 전국에서 가장 유명하여"
+     }
+    ]
+   }
+  },
+  "seed-47": {
+   "name": "보리암",
+   "shape": "",
+   "form": [
+    "baesan",
+    "imsu",
+    "open",
+    "harsh",
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "3대 관음 기도처 가운데 하나로 꼽혀요",
+   "evidence": {
+    "baesan": [
+     {
+      "url": "https://m.seoul.co.kr/news/2009/03/05/20090305019005",
+      "quote": "보리암을 지나 돌계단을 좀 더 오르면 금산 정상이다."
+     }
+    ],
+    "imsu": [
+     {
+      "url": "https://www.newsis.com/view/NISX20260524_0003642320",
+      "quote": "남해를 정면으로 바라보고 서 있는 '해수관세음보살상'"
+     },
+     {
+      "url": "https://knnews.co.kr/news/articleView.php?idxno=389899",
+      "quote": "눈 앞에 보이는 남해바다와 조화를 이루어"
+     }
+    ],
+    "open": [
+     {
+      "url": "https://www.newsis.com/view/NISX20260524_0003642320",
+      "quote": "남해 다도해의 파노라마 조망을 한눈에 담을 수 있는"
+     }
+    ],
+    "harsh": [
+     {
+      "url": "https://www.newsis.com/view/NISX20260524_0003642320",
+      "quote": "명승 제39호 '남해 금산'의 기암괴석 절벽 위에 자리 잡은 사찰"
+     },
+     {
+      "url": "https://m.seoul.co.kr/news/2009/03/05/20090305019005",
+      "quote": "제비 집터처럼 아슬아슬하게 벼랑 위에 세워졌다."
+     }
+    ],
+    "sacred": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0023299",
+      "quote": "강원 양양군 낙산사 홍련암, 경기 강화도 보문사와 더불어 우리나라 3대 관음 기도처의 하나로 널리 알려져 있으며"
+     }
+    ]
+   }
+  },
+  "seed-48": {
+   "name": "사직단",
+   "shape": "",
+   "form": [
+    "baesan",
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "나라의 평안과 풍년을 빌던 국가 제사터로 전해져요",
+   "evidence": {
+    "baesan": [
+     {
+      "url": "https://www.kukinews.com/article/view/kuk202104250058",
+      "quote": "사직단은 ... 경복궁에서 가장 가까운 인왕산 기슭에 자리잡았다."
+     },
+     {
+      "url": "https://encykorea.aks.ac.kr/Contents/Item/E0028073",
+      "quote": "우측의 인왕산 동남쪽 산줄기 끝에 ... 사직단을 건립하였다."
+     }
+    ],
+    "sacred": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0025971",
+      "quote": "나라에 큰 일이 있을 때의 제례와 가뭄에 비를 비는 기우제(祈雨祭)와 풍년을 비는 기곡제(祈穀祭) 등을 여기에서 지냈다."
+     }
+    ]
+   }
+  },
+  "seed-49": {
+   "name": "독립기념관",
+   "shape": "",
+   "form": [
+    "baesan"
+   ],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {
+    "baesan": [
+     {
+      "url": "https://www.segye.com/newsView/20260818517962",
+      "quote": "흑성산을 등지고 서 있는 '겨레의 집'"
+     }
+    ]
+   }
+  },
+  "seed-50": {
+   "name": "성산일출봉",
+   "shape": "earth",
+   "form": [
+    "harsh",
+    "imsu",
+    "open"
+   ],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {
+    "shape": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0047331",
+      "quote": "꼭대기는 평평하고 넓어 산 모양이 마치 성과 같다"
+     }
+    ],
+    "harsh": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0047331",
+      "quote": "북서 사면을 제외하고는 전면이 해안 절벽으로 이루어져 있어"
+     }
+    ],
+    "imsu": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0047331",
+      "quote": "얕은 바다에서 분출하여 해수면 위로 솟아오른"
+     }
+    ],
+    "open": [
+     {
+      "url": "https://en.wikipedia.org/wiki/Seongsan_Ilchulbong",
+      "quote": "The mountain offers views of Hallasan, the island Udo, and the ocean."
+     }
+    ]
+   }
+  },
+  "seed-51": {
+   "name": "종묘",
+   "shape": "",
+   "form": [
+    "baesan",
+    "jangpung",
+    "spring",
+    "maek",
+    "namhyang"
+   ],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {
+    "baesan": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Contents/Item/E0028073",
+      "quote": "응봉을 배경으로 한 산줄기 흐름의 남단에 종묘 터를 잡고"
+     }
+    ],
+    "jangpung": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/종묘",
+      "quote": "태종은 종묘 앞에 가산을 조성하여 종묘가 주변 언덕에 파묻혀 아늑한 기운이 깃들도록 한 다음"
+     }
+    ],
+    "spring": [
+     {
+      "url": "https://mediahub.seoul.go.kr/archives/1219280",
+      "quote": "마당 한쪽에 제사에 사용될 물을 긷는 우물인 제정(祭井)이 보인다."
+     }
+    ],
+    "maek": [
+     {
+      "url": "https://mediahub.seoul.go.kr/archives/2005123",
+      "quote": "일제는 풍수지리상 북한산의 주맥이 창경궁에서 종묘로 흐르게 되어 있는 것을 … 끊어버렸다."
+     },
+     {
+      "url": "https://sillok.history.go.kr/id/kaa_10309009_002",
+      "quote": "감방(坎方)의 산을 주맥으로 하고 임좌병향에 종묘의 터를 정하고서 도면을 그려서 바치었다. (태조실록 3년 9월 9일)"
+     }
+    ],
+    "namhyang": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0052928",
+      "quote": "9월 감산(坎山)을 주산(主山)으로 하는 임좌병향(壬坐丙向)한 그 곳에 종묘 터를 결정하였다."
+     }
+    ]
+   }
+  },
+  "seed-52": {
+   "name": "수원 화성",
+   "shape": "",
+   "form": [
+    "baesan",
+    "imsu",
+    "jangpung"
+   ],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {
+    "baesan": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0064671",
+      "quote": "화성이 위치한 지세는 서쪽에 팔달산이 있고"
+     }
+    ],
+    "imsu": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0064941",
+      "quote": "수원시내를 남북으로 흐르는 광교천(光敎川) ... 시내를 관통하는 개천이 범람하지 않도록 물길을 조정하는 구실"
+     }
+    ],
+    "jangpung": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0064671",
+      "quote": "서쪽에 팔달산이 있고 그 반대쪽인 동쪽에도 나지막한 구릉이 있으며 이 동서 경사지 사이를 북에서 남으로 개천이 흐르고"
+     }
+    ]
+   }
+  },
+  "seed-53": {
+   "name": "안동 하회마을",
+   "shape": "",
+   "form": [
+    "baesan",
+    "imsu",
+    "jangpung",
+    "hwanpo",
+    "maek",
+    "recorded"
+   ],
+   "hyeongguk": "연화부수형",
+   "lore": "",
+   "evidence": {
+    "baesan": [
+     {
+      "url": "https://www.imaeil.com/page/view/2007041707154307684",
+      "quote": "마을은 동쪽으로 화산이 받쳐 주고, 남쪽으로 남산, 서쪽으로 원지산 및 부용대가 강을 경계로 둘러싸고 있다."
+     }
+    ],
+    "imsu": [
+     {
+      "url": "https://dh.aks.ac.kr/~heritage/wiki/index.php/%EC%95%88%EB%8F%99_%ED%95%98%ED%9A%8C%EB%A7%88%EC%9D%84",
+      "quote": "낙동강이 'S'자 모양으로 마을을 감싸 안고 흐르는 데서 유래되었다."
+     }
+    ],
+    "jangpung": [
+     {
+      "url": "https://www.imaeil.com/page/view/2007051507121403741",
+      "quote": "하회마을은 그렇게 부용대와 낙동강, 화산(花山)에 둘러싸여 있었다."
+     }
+    ],
+    "hwanpo": [
+     {
+      "url": "https://www.imaeil.com/page/view/2015031705153063072",
+      "quote": "산과 강이 서로 휘돌아 맺혔으니 … 고가옥들의 좌향도 태극형으로 휘돌아 잡혀 있다."
+     },
+     {
+      "url": "https://bravo.etoday.co.kr/view/atc_view/11790",
+      "quote": "강의 젖을 물고 들어앉은 물동이동(洞) 하회마을도 한눈에 들어온다."
+     }
+    ],
+    "maek": [
+     {
+      "url": "https://andong.grandculture.net/andong/toc/GC024A010102",
+      "quote": "손목을 타고 화산의 주맥이 이어지며 마을 가운데서 손등처럼 봉우리를 이루다가"
+     },
+     {
+      "url": "https://www.andong.go.kr/csc/pungcheon/contents.do?mId=0300000000",
+      "quote": "태백산맥 줄기의 하나인 일월산의 지맥이 남서쪽으로 뻗어내려 … 하회의 주산인 화산이 자리잡고 있으며"
+     }
+    ],
+    "recorded": [
+     {
+      "url": "https://www.andong.go.kr/csc/pungcheon/contents.do?mId=0300000000",
+      "quote": "이중환이 쓴 택리지에서도 천하제일의 길지로 손꼽을 만큼 이름난 명당이다."
+     }
+    ],
+    "hyeongguk": [
+     {
+      "url": "https://andong.grandculture.net/andong/toc/GC02400847",
+      "quote": "지형은 풍수학적으로 태극형(太極形)·연화부수형(蓮花浮水形)·행주형(行舟形)이라고 한다."
+     },
+     {
+      "url": "https://andong.grandculture.net/andong/toc/GC024A010102",
+      "quote": "연꽃이 물에 뜬 것 같은 형상을 '연화부수형(蓮花浮水形)'이라고 하여 길지로 여긴다."
+     }
+    ]
+   }
+  },
+  "seed-54": {
+   "name": "절두산 순교성지",
+   "shape": "",
+   "form": [
+    "imsu",
+    "harsh",
+    "open",
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "천주교 순교 성지로 순례자가 찾는 곳으로 꼽혀요",
+   "evidence": {
+    "imsu": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/절두산_순교성지",
+      "quote": "한강의 동북쪽 강변에 있는"
+     }
+    ],
+    "harsh": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/절두산_순교성지",
+      "quote": "우뚝 솟은 벼랑 위에 3층으로 세워진 기념관"
+     },
+     {
+      "url": "https://mediahub.seoul.go.kr/archives/832849",
+      "quote": "절두산의 절벽과 성당이 이루는 모습이 한 편의 그림엽서 같다."
+     }
+    ],
+    "open": [
+     {
+      "url": "https://mediahub.seoul.go.kr/archives/1502256",
+      "quote": "푸른 한강을 굽어 보며 마음을 차분히 다스릴 수 있는 경치 좋은 곳이기도 하다."
+     }
+    ],
+    "sacred": [
+     {
+      "url": "https://mediahub.seoul.go.kr/archives/1180541",
+      "quote": "아시아 최초의 교황청 공식 국제 순례지로 14일 선포된다."
+     },
+     {
+      "url": "https://mediahub.seoul.go.kr/archives/1180541",
+      "quote": "약현성당~당고개순교성지~새남터순교성지~절두산순교성지~노고산~용산성심신학교~왜고개성지~삼성산성지"
+     }
+    ]
+   }
+  },
+  "seed-41": {
+   "name": "치악산",
+   "shape": "",
+   "form": [
+    "harsh",
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "조선 때 동악단을 쌓고 동악신에게 제를 올리던 산으로 전해져요",
+   "evidence": {
+    "harsh": [
+     {
+      "url": "https://kbmaeil.com/article/201502130122357",
+      "quote": "바위절벽을 타고 벼랑길에 사다리 타야하는데 그래서 이름 붙여진 게 '사다리병창길'이다 … 거대한 암벽군이 사다리꼴 모양"
+     },
+     {
+      "url": "https://m.seoul.co.kr/news/2007/05/31/20070531021003",
+      "quote": "바위능선으로 이루어진 사다리병창 코스는 가파르지만"
+     }
+    ],
+    "sacred": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0058374",
+      "quote": "조선시대에는 5악의 하나인 치악산에 동악단을 쌓고 원주, 횡성, 영월, 평창, 정선 등 인근 5개 고을의 수령이 매년 봄 · 가을에 동악신에게 함께 제를 올리기도 했다."
+     }
+    ]
+   }
+  },
+  "seed-55": {
+   "name": "옥산서원",
+   "shape": "",
+   "form": [
+    "baesan",
+    "imsu",
+    "ansan"
+   ],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {
+    "baesan": [
+     {
+      "url": "https://www.seoul.co.kr/news/2022/09/30/20220930023003",
+      "quote": "경주 안강뜰의 서쪽 자옥산(紫玉山) 아랫마을에 위치한 옥산서원은"
+     }
+    ],
+    "imsu": [
+     {
+      "url": "https://dh.aks.ac.kr/~heritage/wiki/index.php/%EC%84%B8%EC%8B%AC%EB%8C%80(%EA%B2%BD%EC%A3%BC_%EC%98%A5%EC%82%B0%EC%84%9C%EC%9B%90)",
+      "quote": "세심대는 옥산서원 앞으로 흐르는 자계천 가운데에 자리한 너럭바위 일대이다."
+     }
+    ],
+    "ansan": [
+     {
+      "url": "https://koreascience.kr/article/JAKO201020733098174.pdf",
+      "quote": "<그림 9> 옥산서원 안산(文筆峰); 옥산서원 主山 武曲星, 案山 貪狼星(文筆峰), 主·案山 混合形"
+     },
+     {
+      "url": "https://koreascience.kr/article/JAKO201020733088503.pdf",
+      "quote": "貪狼 木星體의 案山을 가진 서원으로는 … 옥산서원 … 등 13개 서원 (박정해·한동수, 서원건축의 주산과 안산의 풍수적 특징)"
+     }
+    ]
+   }
+  },
+  "seed-56": {
+   "name": "소수서원",
+   "shape": "",
+   "form": [
+    "baesan",
+    "imsu",
+    "hwanpo",
+    "ansan",
+    "namhyang"
+   ],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {
+    "baesan": [
+     {
+      "url": "https://www.pressian.com/pages/articles/2023030301002929827",
+      "quote": "거북이 엎드린 형상으로 자리한 영귀봉을 배경으로 영귀포란형(靈龜抱卵形)의 명당에 있는 숙수사 터는"
+     }
+    ],
+    "imsu": [
+     {
+      "url": "https://www.pressian.com/pages/articles/2023030301002929827",
+      "quote": "소백산에서 발원한 죽계의 맑은 여울이 바로 무릎 밑에 못을 이루고"
+     },
+     {
+      "url": "https://www.imaeil.com/page/view/2015072205142430571",
+      "quote": "죽계수는 … 선비촌과 선비문화수련원 소수서원을 돌아 흐르는 물길이다."
+     }
+    ],
+    "hwanpo": [
+     {
+      "url": "https://kbmaeil.com/article/202412040412886",
+      "quote": "영귀봉과 서원을 감돌고 흐르는 죽계천 맑은 물 … 서원을 감싸고 흐르는 죽계천"
+     }
+    ],
+    "ansan": [
+     {
+      "url": "https://koreascience.kr/article/JAKO201020733088503.pdf",
+      "quote": "武曲 金星體의 案山을 가진 서원으로는, 파산서원과 충렬서원, 무성서원, 노강서원, 소수서원, 흥암서원 등 6개 서원이 있다."
+     },
+     {
+      "url": "https://koreascience.kr/article/JAKO201020733098174.pdf",
+      "quote": "아름다운 형상의 案山을 선택한 案山重視形의 서원으로는 … 소수서원 … 등 7개의 서원이 있다."
+     }
+    ],
+    "namhyang": [
+     {
+      "url": "https://koreascience.kr/article/JAKO201020733098174.pdf",
+      "quote": "소수서원 入首龍 亥, 癸坐丁向 (書院別 坐向 現況表)"
+     }
+    ]
+   }
+  },
+  "seed-57": {
+   "name": "화엄사",
+   "shape": "",
+   "form": [
+    "baesan",
+    "maek",
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "어귀 남악사에서 지리산 산신제를 지내 온 곳으로 전해져요",
+   "evidence": {
+    "baesan": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0069837",
+      "quote": "화엄사는 지리산의 반야봉과 노고단 자락의 남쪽 해발 250m 지점의 산간 구릉지대에 자리잡고 있다."
+     }
+    ],
+    "maek": [
+     {
+      "url": "https://koreascience.kr/article/JAKO200029264790968.page",
+      "quote": "The location of Hwaeomsa temple is an end of The Baek-Doo Mountains and very important spot … of the theory of feng-shui. (이동영·최효승 2000)"
+     }
+    ],
+    "sacred": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0077003",
+      "quote": "광복을 맞아 화엄사에 단을 만들어 놓고 산신제를 단속적으로 지내다가 … 1969년 화엄사 일주문 가까이에 남악사를 짓고 1970년부터 그곳에서 제사를 지내오고 있다."
+     }
+    ]
+   }
+  },
+  "seed-58": {
+   "name": "직지사",
+   "shape": "",
+   "form": [
+    "baesan",
+    "imsu",
+    "maek"
+   ],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {
+    "baesan": [
+     {
+      "url": "https://www.imaeil.com/page/view/2012042007325091078",
+      "quote": "용이 능선을 따라 굽이 돌아 꼬리를 직지사 대웅전 뒤 북봉에 두었다"
+     }
+    ],
+    "imsu": [
+     {
+      "url": "https://brunch.co.kr/@photonuri/5",
+      "quote": "비로전에서부터 흐르는 작은 물줄기를 수로로 만들어 경내를 흐르게 만들었는데"
+     }
+    ],
+    "maek": [
+     {
+      "url": "https://www.imaeil.com/page/view/2009073014171710299",
+      "quote": "속리산에서 힘차게 뻗어온 백두대간 줄기는 질마재와 우두령에서 잠시 주춤하다가 황악산에서 다시 솟구친다. … 지기를 모아 절터를 포근히 감싸는 형국이다. (매일신문 2009)"
+     }
+    ]
+   }
+  },
+  "seed-59": {
+   "name": "수덕사",
+   "shape": "",
+   "form": [
+    "baesan",
+    "maek"
+   ],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {
+    "baesan": [
+     {
+      "url": "https://en.wikipedia.org/wiki/Sudeoksa",
+      "quote": "located on the southern slopes of Deoksungsan … the summit of Mt. Deoksungsan behind Sudeoksa Temple"
+     },
+     {
+      "url": "https://ko.wikipedia.org/wiki/수덕사",
+      "quote": "가야산 남쪽 덕숭산 중턱에 자리잡고 있으며"
+     }
+    ],
+    "maek": [
+     {
+      "url": "https://pressian.com/pages/articles/124442",
+      "quote": "<금북정맥 덕숭산 수덕사 구간> … 금북정맥 덕숭산 구간입니다. (프레시안, 백두대간학교 안내 2015)"
+     }
+    ]
+   }
+  },
+  "seed-60": {
+   "name": "봉정사",
+   "shape": "",
+   "form": [
+    "baesan"
+   ],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {
+    "baesan": [
+     {
+      "url": "https://www.heraldk.com/article/2025100120213623361",
+      "quote": "천등산(天燈山) 자락에 자리하고 있는 … 고운사의 말사이다."
+     }
+    ]
+   }
+  },
+  "seed-61": {
+   "name": "선운사",
+   "shape": "",
+   "form": [
+    "baesan",
+    "imsu",
+    "maek",
+    "ansan",
+    "namhyang",
+    "sacred"
+   ],
+   "hyeongguk": "봉황포란형",
+   "lore": "지장보살 신앙의 성지로 꼽혀요",
+   "evidence": {
+    "baesan": [
+     {
+      "url": "https://brunch.co.kr/@photonuri/36",
+      "quote": "도솔산 북쪽 자락에 자리 잡고 있고"
+     }
+    ],
+    "imsu": [
+     {
+      "url": "https://brunch.co.kr/@photonuri/36",
+      "quote": "절 앞쪽으로는 작은 내가 흐르고 넓은 평지 위에 주요 전각들이 배치되어 있는데"
+     },
+     {
+      "url": "https://m.seoul.co.kr/news/2009/11/12/20091112020007",
+      "quote": "선운사 담벼락을 따라 이어진 도솔계곡"
+     }
+    ],
+    "maek": [
+     {
+      "url": "https://koreascience.kr/article/JAKO202415080390407.pdf",
+      "quote": "선운사로 내려오는 입수룡을 보면 도솔산에서 내려온 중출맥이 선운사를 향해 곧장 내려와 영산전에서 혈을 맺고 있다. (배영한·박정해 2024)"
+     }
+    ],
+    "ansan": [
+     {
+      "url": "https://koreascience.kr/article/JAKO202415080390407.pdf",
+      "quote": "선운사의 안산은 형제봉, 구황봉, 그리고 인경봉으로 삼태봉을 이루고 선운천을 사이에 두고 선운사를 병풍처럼 둘러싸는 형국이다."
+     }
+    ],
+    "namhyang": [
+     {
+      "url": "https://koreascience.kr/article/JAKO202415080390407.pdf",
+      "quote": "주요 전각의 좌향은 해좌사향(亥坐巳向)으로 남향을 선호하였음을 확인할 수 있다."
+     }
+    ],
+    "sacred": [
+     {
+      "url": "https://www.khan.co.kr/article/202604211339001",
+      "quote": "577년 백제 위덕왕대 검단선사가 창건한 선운사는 지장신앙의 성지로 꼽힌다."
+     },
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0028832",
+      "quote": "조선시대 지장 신앙의 한 면을 보여 주는 귀중한 작품으로 평가된다."
+     }
+    ],
+    "hyeongguk": [
+     {
+      "url": "https://koreascience.kr/article/JAKO202415080390407.pdf",
+      "quote": "선운사의 형국은 … 삼선망월형이라 유추할 수 있으나, 주산의 지형에 바탕을 둔 형국은 봉황포란형이라 유추할 수 있다."
+     }
+    ]
+   }
+  },
+  "seed-62": {
+   "name": "백양사",
+   "shape": "",
+   "form": [
+    "baesan",
+    "imsu",
+    "harsh",
+    "hwanpo",
+    "maek"
+   ],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {
+    "baesan": [
+     {
+      "url": "https://sports.khan.co.kr/article/201110262048443",
+      "quote": "백암산 학바위(백학봉)를 등지고 연못을 꿰찬 쌍계루(雙溪樓)다. / 그 뒤로 병풍처럼 솟은 학바위가 눈길을 끈다."
+     }
+    ],
+    "imsu": [
+     {
+      "url": "https://sports.khan.co.kr/article/201110262048443",
+      "quote": "계류는 둑에 막혀 연못을 이루고, 물속에 제 몸을 비추는 정자가 번듯하게 서 있다."
+     }
+    ],
+    "harsh": [
+     {
+      "url": "https://sports.khan.co.kr/article/201110262048443",
+      "quote": "영천암 우측 가파른 철사다리가 거대한 바위절벽을 타고 이어진다. 그 끝에 학바위라 불리는 백학봉이 솟아 있다."
+     }
+    ],
+    "hwanpo": [
+     {
+      "url": "https://dh.aks.ac.kr/~heritage/wiki/index.php/백양사_쌍계루",
+      "quote": "운문암 계곡과 천진암 계곡의 물이 만나는 곳에 세워진 쌍계루는"
+     }
+    ],
+    "maek": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0022223",
+      "quote": "내장산(신선봉)과 백양산(백암산)의 백학봉 능선은 섬진강을 가르는 분수계로 호남정맥으로 이어진다. … 백양사 뒤의 흰 학바위(백학봉)"
+     },
+     {
+      "url": "https://m.seoul.co.kr/news/2004/08/05/20040805087001",
+      "quote": "백암산(741.2ｍ)은 호남정맥의 원줄기를 이룬다. (서울신문 2004)"
+     }
+    ]
+   }
+  },
+  "seed-63": {
+   "name": "용주사",
+   "shape": "",
+   "form": [
+    "baesan"
+   ],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {
+    "baesan": [
+     {
+      "url": "https://m.seoul.co.kr/news/2007/04/18/20070418026001",
+      "quote": "경기도 화성시 화산 아래 야트막한 언덕에 자리잡은 … 용주사"
+     },
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0039674",
+      "quote": "경기도 화성시 화산(花山)에 있는 조선 후기 현륭원의 능사로 창건된 사찰."
+     }
+    ]
+   }
+  },
+  "seed-64": {
+   "name": "봉은사",
+   "shape": "",
+   "form": [
+    "baesan",
+    "spring",
+    "maek",
+    "namhyang"
+   ],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {
+    "baesan": [
+     {
+      "url": "https://mediahub.seoul.go.kr/archives/2015919",
+      "quote": "코엑스 맞은편 수도산 기슭에 천년 고찰 봉은사가 자리하고 있다."
+     },
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0023980",
+      "quote": "서울특별시 강남구 수도산(修道山)에 있는 조선시대 사찰."
+     }
+    ],
+    "spring": [
+     {
+      "url": "https://www.gangnam.go.kr/board/B_000001/1074580/view.do?mid=ID0",
+      "quote": "2023년 2/4분기 약수터 수질검사 결과: 봉은사 — 음용적합"
+     }
+    ],
+    "maek": [
+     {
+      "url": "https://v.daum.net/v/20240423090109634",
+      "quote": "관악산에서 뻗어나간 지맥이 남태령과 서초동 우면산을 거쳐 … 선정릉을 지나 수도산에서 멈추는 모습이다. (안영배, 주간동아 2024)"
+     }
+    ],
+    "namhyang": [
+     {
+      "url": "https://v.daum.net/v/20240423090109634",
+      "quote": "남향을 하고 있는 봉은사를 중심으로 왼쪽(동쪽) 청룡으로는 흐르는 물인 탄천이 있고"
+     }
+    ]
+   }
+  },
+  "seed-65": {
+   "name": "조계사",
+   "shape": "",
+   "form": [],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {}
+  },
+  "seed-66": {
+   "name": "신륵사",
+   "shape": "",
+   "form": [
+    "baesan",
+    "imsu"
+   ],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {
+    "baesan": [
+     {
+      "url": "https://en.wikipedia.org/wiki/Silleuksa",
+      "quote": "situated against a low hill on the north side of the river Namhan (남한강 북쪽 낮은 언덕에 기대어 있음)"
+     },
+     {
+      "url": "https://ko.wikipedia.org/wiki/신륵사",
+      "quote": "경기도 여주시 봉미산에 위치한 대한불교조계종 소속의 사찰"
+     }
+    ],
+    "imsu": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/신륵사",
+      "quote": "신륵사는 남한강이 보이는 강변에 세워져 있다."
+     },
+     {
+      "url": "https://www.heraldk.com/article/2025081721293801547",
+      "quote": "신륵사는 산사가 아니라, 큰 강변에 세워진 보기 드문 절이다."
+     }
+    ]
+   }
+  },
+  "seed-67": {
+   "name": "간절곶",
+   "shape": "",
+   "form": [
+    "imsu",
+    "open"
+   ],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {
+    "imsu": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0074993",
+      "quote": "곶은 육지가 바다로 돌출해 있는 부분을 의미하므로 (간절곶이라 불림)"
+     }
+    ],
+    "open": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0074993",
+      "quote": "봉화산 산줄기가 내려오다 간절곶에 이르면 매우 평탄한 지형을 형성한다."
+     },
+     {
+      "url": "https://www.imaeil.com/page/view/2005011213283384546",
+      "quote": "벤치에 앉으면 한눈에 겨울바다 풍경이 담긴다."
+     }
+    ]
+   }
+  },
+  "seed-68": {
+   "name": "마이산",
+   "shape": "wood",
+   "form": [
+    "harsh",
+    "spring",
+    "maek",
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "조선 이전 나라의 평안을 빌던 소사 제사터로 전해져요",
+   "evidence": {
+    "shape": [
+     {
+      "url": "https://dh.aks.ac.kr/~heritage/wiki/index.php/%EC%A7%84%EC%95%88_%EB%A7%88%EC%9D%B4%EC%82%B0",
+      "quote": "봄에는 배의 돛대와 같다고 하여 돛대봉 … 겨울에는 붓끝처럼 보인다 해서 문필봉(文筆峰)"
+     },
+     {
+      "url": "https://m.seoul.co.kr/news/2006/08/31/20060831309003",
+      "quote": "맨 먼저 눈에 들어오는 것이 오롯이 솟은 마이산(馬耳山·673m)의 자태다."
+     },
+     {
+      "url": "https://www.etoday.co.kr/news/view/550474",
+      "quote": "불끈 솟아 마주한 두 봉우리는 쭈삣한 모양이 말의 귀를 닮아"
+     }
+    ],
+    "harsh": [
+     {
+      "url": "https://www.wikitree.co.kr/articles/1138734",
+      "quote": "수마이봉은 가파른 절벽으로 인해 일반인의 등반이 금지돼 있는 반면"
+     },
+     {
+      "url": "https://www.wikitree.co.kr/articles/1138734",
+      "quote": "탑사 주변의 거대한 암벽에는 마치 폭격을 맞은 듯한 구멍들이 숭숭 뚫려 있다."
+     }
+    ],
+    "spring": [
+     {
+      "url": "https://www.imaeil.com/page/view/2005012610253545894",
+      "quote": "숫마이봉에서 솟아나는 약수를 마시면 아들을 낳는다는 속설 … 사철 석간수가 흘러나오는"
+     }
+    ],
+    "maek": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0007640",
+      "quote": "연결된 주요산은 수분현·팔공산·성수산·마이산(馬耳山, 667m)·부귀산 등이며, 그 길이가 약 65㎞로 13개 정맥 중 가장 짧다. (금남호남정맥 항목)"
+     }
+    ],
+    "sacred": [
+     {
+      "url": "https://www.happycampus.com/paper-doc/31626682",
+      "quote": "마이산은 조선조 이전에는 국태민안과 시화년풍을 기원하는 소사(작은 제사터)로 공인될 만큼 호남의 명산이며"
+     },
+     {
+      "url": "https://jjan.kr/article/20160721587284",
+      "quote": "조선 태종 이방원이 1413년 10월 12일에 마이산에 와서 산제를 올렸다고 하여"
+     }
+    ]
+   }
+  },
+  "seed-69": {
+   "name": "주왕산",
+   "shape": "",
+   "form": [
+    "harsh",
+    "imsu",
+    "maek"
+   ],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {
+    "harsh": [
+     {
+      "url": "https://www.imaeil.com/page/view/2007122507330123573",
+      "quote": "수십m를 넘는 수직의 암봉들이 계곡 양쪽에서 하늘을 뚫을 듯이 치솟아 … 겹겹이 늘어선 수직 절벽"
+     },
+     {
+      "url": "https://m.seoul.co.kr/news/2009/10/22/20091022020003",
+      "quote": "보광전 뒤로 우뚝 솟은 기암은 주왕산의 상징으로"
+     }
+    ],
+    "imsu": [
+     {
+      "url": "https://m.seoul.co.kr/news/2009/10/22/20091022020003",
+      "quote": "대전사에서 내원동까지 이어진 계곡은 수려한 암봉 사이를 이리저리 휘돌아가며"
+     },
+     {
+      "url": "https://www.imaeil.com/page/view/2007122507330123573",
+      "quote": "제1폭포를 비롯하여 제2폭포, 제3폭포, 선녀탕 … 계곡 주류와 지류 여기저기 산재해"
+     }
+    ],
+    "maek": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0053367",
+      "quote": "주왕산은 해발 722.1m로, 태백산맥의 지맥인 낙동정맥 중간에 위치한다."
+     }
+    ]
+   }
+  },
+  "seed-70": {
+   "name": "무등산",
+   "shape": "earth",
+   "form": [
+    "open",
+    "harsh",
+    "maek",
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "신사와 천제단이 있던 국가 제사의 산으로 전해져요",
+   "evidence": {
+    "shape": [
+     {
+      "url": "https://koreascience.or.kr/article/JAKO201030853090154.page?lang=ko",
+      "quote": "형상이 둥글고 부드러워 넉넉한 느낌을 갖게 해준다."
+     },
+     {
+      "url": "https://www.seoul.co.kr/news/newsView.php?id=20090525028007",
+      "quote": "어느 방향에서 보더라도 한 덩어리처럼 육중하게 보인다."
+     }
+    ],
+    "open": [
+     {
+      "url": "https://koreascience.or.kr/article/JAKO201030853090154.page?lang=ko",
+      "quote": "무등산 서측은 광주광역시가 자리하는 평야지대이며"
+     },
+     {
+      "url": "https://www.seoul.co.kr/news/newsView.php?id=20090525028007",
+      "quote": "이 부근에 오르면 남서쪽은 나주평야와 월출산이 지척이다."
+     }
+    ],
+    "harsh": [
+     {
+      "url": "https://www.seoul.co.kr/news/newsView.php?id=20090525028007",
+      "quote": "이들 봉우리는 육지에서는 보기 드문 주상절리대를 형성하고 있다."
+     }
+    ],
+    "maek": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0018991",
+      "quote": "무등산은 호남정맥(湖南正脈)의 분수령(分水嶺)이면서 … 경계를 이루고 있다. / 호남 지역의 진산(鎭山)이자 호남정맥의 주봉"
+     }
+    ],
+    "sacred": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0018991",
+      "quote": "역사적으로 무등산은 신라와 고려 때에는 국가 제사를 지내던 중요한 산지로 신사와 천제단이 있었다."
+     }
+    ]
+   }
+  },
+  "seed-71": {
+   "name": "두륜산",
+   "shape": "fire",
+   "form": [
+    "open",
+    "harsh"
+   ],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {
+    "shape": [
+     {
+      "url": "https://www.news1.kr/articles/4875101",
+      "quote": "(가련봉) 우람한 바위산 정상이 뾰족하다. / 하늘로 치솟을 듯한 바위봉우리"
+     },
+     {
+      "url": "https://www.ktriptips.com/kor/tourspot/126241",
+      "quote": "8개의 암봉이 이룬 두륜산은 연꽃형 산세를 이루고 있다."
+     }
+    ],
+    "open": [
+     {
+      "url": "https://www.news1.kr/articles/4875101",
+      "quote": "평평한 두륜봉에 서면 광활한 다도해 / 거침없는 조망"
+     }
+    ],
+    "harsh": [
+     {
+      "url": "https://www.ktriptips.com/kor/tourspot/126241",
+      "quote": "8개의 암봉이 이룬 두륜산"
+     },
+     {
+      "url": "https://www.news1.kr/articles/4875101",
+      "quote": "두륜산의 바위봉우리들은 부처님이 누워있는 모습이다."
+     }
+    ]
+   }
+  },
+  "seed-72": {
+   "name": "소백산",
+   "shape": "earth",
+   "form": [
+    "open",
+    "windy",
+    "maek"
+   ],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {
+    "shape": [
+     {
+      "url": "https://www.khan.co.kr/article/200403021558211/amp",
+      "quote": "사방에 확 트인 장엄한 경관에 부드러운 산세를 지닌 소백은"
+     },
+     {
+      "url": "https://www.seoul.co.kr/news/2009/11/26/20091126020004",
+      "quote": "나무가 자라지 못하는 아고산(亞高山) 지대로 양탄자를 깔아놓은 듯 초원지대가 펼쳐진다."
+     }
+    ],
+    "open": [
+     {
+      "url": "https://www.khan.co.kr/article/200403021558211/amp",
+      "quote": "사방에 확 트인 장엄한 경관"
+     },
+     {
+      "url": "https://www.seoul.co.kr/news/2009/11/26/20091126020004",
+      "quote": "나무들이 드물어 조망이 좋다."
+     }
+    ],
+    "windy": [
+     {
+      "url": "https://www.khan.co.kr/article/200403021558211/amp",
+      "quote": "한겨울 매서운 북서풍을 정면으로 막아내는 것이 바로 소백산이다. / 겨울의 소백은 찬바람과 하얀 눈꽃의 세상이다."
+     },
+     {
+      "url": "https://kbmaeil.com/article/201506120132679",
+      "quote": "눈보라와 칼바람으로 한치 앞을 볼 수 없어 고생했던 때가 생각이 난다."
+     }
+    ],
+    "maek": [
+     {
+      "url": "https://www.hankyung.com/article/2025072236091",
+      "quote": "경상북도 영주시 봉현면의 소백산 비로봉은 한반도의 등뼈 같은 백두대간 줄기에 자리 잡고 있다."
+     }
+    ]
+   }
+  },
+  "seed-73": {
+   "name": "천지연 폭포",
+   "shape": "",
+   "form": [
+    "imsu",
+    "harsh"
+   ],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {
+    "imsu": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0056048",
+      "quote": "폭포 아래 형성된 폭호(瀑壺)는 너비 약 70m, 깊이 약 20m의 큰 못을 이룬다."
+     }
+    ],
+    "harsh": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0056048",
+      "quote": "폭포 벽면에는 조면안산암 용암류가 병풍처럼 드리워져 있어, 절벽의 높이는 30~40m에 달한다."
+     }
+    ]
+   }
+  },
+  "seed-74": {
+   "name": "경복궁",
+   "shape": "",
+   "form": [
+    "baesan",
+    "imsu",
+    "jangpung",
+    "open",
+    "spring",
+    "maek",
+    "ansan",
+    "namhyang",
+    "recorded"
+   ],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {
+    "baesan": [
+     {
+      "url": "https://mediahub.seoul.go.kr/archives/181722",
+      "quote": "북으로 북악산을 기대어 자리 잡았고"
+     },
+     {
+      "url": "https://www.khan.co.kr/article/200010011859591",
+      "quote": "백악(白岳, 현 청와대 뒷산)을 주산(主山), 목멱산(현 남산)을 안산(案山)으로 해"
+     }
+    ],
+    "imsu": [
+     {
+      "url": "https://www.khan.co.kr/article/200010011859591",
+      "quote": "청계천·중랑천·한강으로 이어지는 물줄기를 안고있는 풍수학상 명당 중 명당."
+     },
+     {
+      "url": "https://www.seoul.co.kr/news/2013/11/08/20131108025006",
+      "quote": "내(內) 명당수인 개천(청계천)을 둘러싼 풍수 논쟁"
+     }
+    ],
+    "jangpung": [
+     {
+      "url": "https://pressian.com/pages/articles/131021",
+      "quote": "북으로 주산인 백악이, 동쪽으로 좌청룡 낙산이, 서쪽으로 우백호 인왕산이, 남쪽으로 안산인 목멱산이 둘러싸고 있는"
+     },
+     {
+      "url": "https://weekly.khan.co.kr/article/201403181007121",
+      "quote": "주산인 북악산을 중심으로 인왕산이 우백호, 낙산은 좌청룡이다."
+     }
+    ],
+    "open": [
+     {
+      "url": "https://mediahub.seoul.go.kr/archives/181722",
+      "quote": "정문인 광화문 앞으로는 넓은 육조거리(지금의 세종로)가 펼쳐져있다."
+     }
+    ],
+    "spring": [
+     {
+      "url": "https://dh.aks.ac.kr/~soook/wiki/index.php/%EC%97%B4%EC%83%81%EC%A7%84%EC%9B%90",
+      "quote": "향원지로 흘러드는 샘물의 우물 뚜껑 측면에 새겨진 글이다."
+     }
+    ],
+    "maek": [
+     {
+      "url": "https://sillok.history.go.kr/id/kaa_10309009_002",
+      "quote": "태조실록 3년 9월 9일: 옛터 남쪽 해방(亥方) 산을 주맥으로 하여 임좌병향이 평탄하고 넓으며, 여러 산맥이 굽어 들어와서 지세가 좋으므로 궁궐터로 정함"
+     }
+    ],
+    "ansan": [
+     {
+      "url": "https://www.khan.co.kr/article/200010011859591",
+      "quote": "백악(白岳, 현 청와대 뒷산)을 주산(主山), 목멱산(현 남산)을 안산(案山)으로"
+     }
+    ],
+    "namhyang": [
+     {
+      "url": "https://sillok.history.go.kr/id/kaa_10309009_002",
+      "quote": "임좌병향(壬座丙向)이 평탄하고 넓으며 (남남동향)"
+     },
+     {
+      "url": "https://www.khan.co.kr/article/200010011859591",
+      "quote": "경복궁이 남향으로 앉혀졌다는 것이다"
+     }
+    ],
+    "recorded": [
+     {
+      "url": "https://sillok.history.go.kr/id/kaa_10309009_002",
+      "quote": "『태조실록』 3년 9월 9일: 여러 산맥이 굽어 들어와서 지세가 좋으므로 궁궐터로 정함"
+     },
+     {
+      "url": "https://www.ajunews.com/view/20261108232229108",
+      "quote": "『문종실록』 문종 2년 3월 3일 문맹검 상언: 참으로 천상북극(天上北極)의 자미원(紫微垣)이라 이를 만합니다 (조한규 칼럼 인용)"
+     }
+    ]
+   }
+  },
+  "seed-75": {
+   "name": "창덕궁",
+   "shape": "",
+   "form": [
+    "baesan",
+    "spring",
+    "maek",
+    "namhyang"
+   ],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {
+    "baesan": [
+     {
+      "url": "https://mediahub.seoul.go.kr/archives/1503612",
+      "quote": "창덕궁은 북악산 왼쪽 봉우리인 응봉자락에 자리 잡고 있는 조선의 궁궐이다."
+     },
+     {
+      "url": "https://m.seoul.co.kr/news/2013/11/01/20131101020002",
+      "quote": "응봉(성균관대 뒷산)을 주산으로 하면 창덕궁 인정전이 명당이 된다."
+     }
+    ],
+    "spring": [
+     {
+      "url": "https://mediahub.seoul.go.kr/archives/148702",
+      "quote": "사각형의 돌 아래로 샘솟는 어정(임금님의 우물)에서 기막히게 시원한 샘물을 받아 마시니"
+     }
+    ],
+    "maek": [
+     {
+      "url": "https://www.pressian.com/pages/articles/2022101223253415920",
+      "quote": "응봉의 산세는 도성 안쪽인 남쪽으로 힘차게 뻗음을 이어가면서 동궐인 창덕궁, 창경궁과"
+     },
+     {
+      "url": "https://m.seoul.co.kr/news/2013/11/01/20131101020002",
+      "quote": "응봉(성균관대 뒷산)을 주산으로 하면 창덕궁 인정전이 명당이 된다. (노주석 칼럼)"
+     }
+    ],
+    "namhyang": [
+     {
+      "url": "https://www.pressian.com/pages/articles/2022101223253415920",
+      "quote": "(창경궁 명정전은) 창덕궁의 정전과는 달리 남향이 아닌 동향인데 — 창덕궁 정전은 남향"
+     }
+    ]
+   }
+  },
+  "seed-76": {
+   "name": "영릉(세종대왕릉)",
+   "shape": "",
+   "form": [
+    "baesan",
+    "jangpung",
+    "maek",
+    "ansan",
+    "recorded"
+   ],
+   "hyeongguk": "회룡고조형",
+   "lore": "",
+   "evidence": {
+    "baesan": [
+     {
+      "url": "https://www.korean.go.kr/hangeul/data/iframe01.html",
+      "quote": "풍수지리설에 따라 주산인 칭성산을 뒤로 하고, 중허리에 봉분을 이룩하며"
+     }
+    ],
+    "jangpung": [
+     {
+      "url": "https://www.imaeil.com/page/view/2009040406185806793",
+      "quote": "주위의 봉긋하면서도 나지막한 산줄기들이 모두 영릉을 감싸듯 보듬고 있다."
+     },
+     {
+      "url": "https://www.korean.go.kr/hangeul/data/iframe01.html",
+      "quote": "그 좌우 측에는 청룡, 백호를 이루고 남쪽으로는 멀리 안산인 북성산을 바라보고 있다."
+     }
+    ],
+    "maek": [
+     {
+      "url": "https://www.imaeil.com/page/view/2009040406185806793",
+      "quote": "영릉은 이 북성산의 지맥이 한바퀴 돌아 결혈한 회룡고조혈이다. (하국근의 風水기행)"
+     },
+     {
+      "url": "https://m.korea.kr/briefing/pressReleaseView.do?newsId=156565421",
+      "quote": "북성산 산줄기가 북쪽으로 힘차게 뻗어 올라가 앵봉에 이어진다. 앵봉에서 아래로 내려온 산줄기는 주봉에서 청룡과 백호가 갈라져 (문화재청 보도자료)"
+     }
+    ],
+    "ansan": [
+     {
+      "url": "https://www.imaeil.com/page/view/2009040406185806793",
+      "quote": "영릉의 주산은 앞쪽에 위치한 북성산(北城山)이다. 북성산은 영릉의 주산(主山)이 되기도 하고 조산(朝山)이 되기도 한다."
+     }
+    ],
+    "recorded": [
+     {
+      "url": "https://dh.aks.ac.kr/sillokwiki/index.php/융릉(隆陵)",
+      "quote": "『정조실록』 13년 8월 9일 근거: 수원 터는 예전부터 최고의 길지로 손꼽히는 세 곳 가운데 하나였고, 나머지 두 곳에는 이미 영릉(여주)과 원릉이 들어서 있었다"
+     }
+    ],
+    "hyeongguk": [
+     {
+      "url": "https://www.imaeil.com/page/view/2009040406185806793",
+      "quote": "이른바 회룡고조형(回龍顧祖形)이다. (그 밖에 모란반개형·비봉포란형·군신조회형도 듦)"
+     }
+    ]
+   }
+  },
+  "seed-77": {
+   "name": "건원릉",
+   "shape": "",
+   "form": [
+    "baesan",
+    "namhyang",
+    "recorded"
+   ],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {
+    "baesan": [
+     {
+      "url": "https://www.segye.com/view/20090331003766",
+      "quote": "태조의 무덤은 양주 검암산 자락, 현재의 구리시 동구릉 일대에 조성된 이래 풍수지리상으로 명당이라"
+     }
+    ],
+    "namhyang": [
+     {
+      "url": "https://dh.aks.ac.kr/sillokwiki/index.php/건원릉(健元陵)",
+      "quote": "좌향: 계좌정향(癸坐丁向) — 북북동을 등지고 남남서를 바라봄"
+     }
+    ],
+    "recorded": [
+     {
+      "url": "https://dh.aks.ac.kr/sillokwiki/index.php/건원릉(健元陵)",
+      "quote": "같은 해 6월 28일에 하륜 등이 양주 검암촌에 길지가 있음을 아뢰자 (태종실록 1408년); 『현종실록』 즉위년 7월 2일: 태조가 무학과 더불어 친히 고른 땅"
+     },
+     {
+      "url": "https://www.segye.com/newsView/20090331003766",
+      "quote": "태종실록: 내가 사는 검암에 길지가 있다"
+     }
+    ]
+   }
+  },
+  "seed-78": {
+   "name": "융릉과 건릉",
+   "shape": "",
+   "form": [
+    "baesan",
+    "jangpung",
+    "imsu",
+    "maek",
+    "ansan",
+    "recorded"
+   ],
+   "hyeongguk": "반룡농주형",
+   "lore": "",
+   "evidence": {
+    "baesan": [
+     {
+      "url": "https://www.imaeil.com/page/view/2009053006265368971",
+      "quote": "이도 주산인 화산(花山)서 기세 좋게 내려온 산줄기의 끝에 맺혔다."
+     }
+    ],
+    "jangpung": [
+     {
+      "url": "https://www.imaeil.com/page/view/2009053006265368971",
+      "quote": "좌우의 용호(龍虎)는 첩첩으로 에워싸고"
+     }
+    ],
+    "imsu": [
+     {
+      "url": "https://www.imaeil.com/page/view/2009053006265368971",
+      "quote": "물도 이상적으로 능 앞을 감고 흐른다."
+     }
+    ],
+    "maek": [
+     {
+      "url": "https://www.imaeil.com/page/view/2009053006265368971",
+      "quote": "이도 주산인 화산(花山)서 기세 좋게 내려온 산줄기의 끝에 맺혔다. (하국근, 융릉)"
+     }
+    ],
+    "ansan": [
+     {
+      "url": "https://www.imaeil.com/page/view/2009053006265368971",
+      "quote": "안산과 조산도 적절히 능을 보듬어 생기를 북돋워 준다."
+     }
+    ],
+    "recorded": [
+     {
+      "url": "https://dh.aks.ac.kr/sillokwiki/index.php/융릉(隆陵)",
+      "quote": "『정조실록』 13년 8월 9일: 예전부터 최고의 길지로 손꼽히는 세 곳 가운데 하나였다 … 반룡이 여의주를 희롱하는 형국"
+     },
+     {
+      "url": "https://dh.aks.ac.kr/sillokwiki/index.php/%EB%B0%98%EB%A3%A1%EB%86%8D%EC%A3%BC(%E7%9B%A4%E9%BE%8D%E5%BC%84%E7%8F%A0)",
+      "quote": "1659년 윤선도가 효종 능지로 추천하며 반룡농주라 표현, 1789년 정조가 도선의 말을 빌려 반룡농주의 형국이라 함(『정조실록』 13년 7월 11일)"
+     }
+    ],
+    "hyeongguk": [
+     {
+      "url": "https://dh.aks.ac.kr/sillokwiki/index.php/%EB%B0%98%EB%A3%A1%EB%86%8D%EC%A3%BC(%E7%9B%A4%E9%BE%8D%E5%BC%84%E7%8F%A0)",
+      "quote": "서린 용이 여의주를 가지고 노는 형국이란 뜻으로 융릉(隆陵) 형국을 일컫는 말"
+     },
+     {
+      "url": "https://www.imaeil.com/page/view/2009053006265368971",
+      "quote": "윤선도는 '반룡농주형(盤龍弄珠形)의 대길지'라 했다."
+     }
+    ]
+   }
+  },
+  "seed-79": {
+   "name": "경주 양동마을",
+   "shape": "",
+   "form": [
+    "baesan",
+    "imsu",
+    "open",
+    "ansan",
+    "recorded"
+   ],
+   "hyeongguk": "물자형",
+   "lore": "",
+   "evidence": {
+    "baesan": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0041013",
+      "quote": "설창산을 풍수지리(風水地理)상의 주산(主山)으로 삼고 성주봉을 안산(案山)으로 삼아 입지하였다."
+     }
+    ],
+    "imsu": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0041013",
+      "quote": "경주에서 흘러드는 형산강을 서남방 역수로 안은 지형이다."
+     }
+    ],
+    "open": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0041013",
+      "quote": "넓은 평야에 임한 거꾸로 勿자형 산곡"
+     }
+    ],
+    "ansan": [
+     {
+      "url": "https://www.imaeil.com/page/view/2008031507403004508",
+      "quote": "오뚝하니 선 앞산, 즉 안산(案山)인 성주산(聖主山)은 그 무엇보다 아름답다."
+     }
+    ],
+    "recorded": [
+     {
+      "url": "https://m.seoul.co.kr/news/2019/07/09/20190709022005",
+      "quote": "이중환은 『택리지』에서 경주 양동, 안동 하회와 내앞, 봉화 닭실을 4대 길지로 꼽았다 (김봉렬 칼럼)"
+     }
+    ],
+    "hyeongguk": [
+     {
+      "url": "https://www.imaeil.com/page/view/2008031507403004508",
+      "quote": "양동은 풍수 형국론으로 보면 물(勿)자 형국이 된다."
+     }
+    ]
+   }
+  },
+  "seed-80": {
+   "name": "낙안읍성",
+   "shape": "",
+   "form": [
+    "baesan",
+    "jangpung",
+    "open",
+    "spring"
+   ],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {
+    "baesan": [
+     {
+      "url": "https://www.pressian.com/pages/articles/4636",
+      "quote": "뒤에 보이는 산은 북산인 금전산이다. (사진 설명)"
+     }
+    ],
+    "jangpung": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0011626",
+      "quote": "진산인 금전산, 오봉산, 개운산, 제석산, 백이산이 외곽을 두른 평지인 낙안들에 있는 읍성이다."
+     },
+     {
+      "url": "https://www.pressian.com/pages/articles/4636",
+      "quote": "읍성은 삼면이 산이다."
+     }
+    ],
+    "open": [
+     {
+      "url": "https://www.pressian.com/pages/articles/4636",
+      "quote": "오직 동남쪽으로만 트인 낙안평야를 보는 순간"
+     }
+    ],
+    "spring": [
+     {
+      "url": "https://brunch.co.kr/@yjwrcy/35",
+      "quote": "낙안읍성에는 큰샘 빨래터와 같은 옛 생활문화를 보여주는 장소들도 이어진다."
+     }
+    ]
+   }
+  },
+  "seed-81": {
+   "name": "해미읍성",
+   "shape": "",
+   "form": [
+    "baesan",
+    "spring",
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "천주교 순교 성지로 순례자가 찾는 곳으로 꼽혀요",
+   "evidence": {
+    "baesan": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0062584",
+      "quote": "배산(背山) 형식의 구릉 아래 동헌과 객사를 배치하고 / 북쪽으로는 구릉이 위치하고"
+     }
+    ],
+    "spring": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0062584",
+      "quote": "그 외에 성 안에 우물 3곳이 있고 … 내부에 세 개의 우물과 군창이 있다는 기록"
+     }
+    ],
+    "sacred": [
+     {
+      "url": "https://www.koreajoongangdaily.com/korea/haemi-martyrdom-shrine-proclaimed-an-intl-pilgrimage-site/11108707",
+      "quote": "the Vatican approved the Shrine of Haemi as an official international pilgrimage site"
+     },
+     {
+      "url": "https://dh.aks.ac.kr/Edu/wiki/index.php/해미순교성지(海美殉敎聖地)",
+      "quote": "'해미순교성지'라 표기된 것은 여숫골 뿐만 아니라 신앙 증거 터인 해미읍성의 동헌과 교수형이나 옥사로 순교한 옥 터"
+     }
+    ]
+   }
+  },
+  "seed-82": {
+   "name": "남한산성",
+   "shape": "",
+   "form": [
+    "jangpung",
+    "harsh",
+    "spring",
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "청량당에서 도당굿을 지내 온 무속 성지로 전해져요",
+   "evidence": {
+    "jangpung": [
+     {
+      "url": "https://www.pressian.com/pages/articles/2023011101161988269",
+      "quote": "분지 형태의 남한산성에는 80개의 우물과 45개의 연못이 있을 정도로"
+     },
+     {
+      "url": "https://www.seoul.co.kr/news/2014/09/29/20140929022009",
+      "quote": "안쪽은 낮고 얕으나 바깥쪽은 높고 험하다. / 험준한 지형을 따라 … 성벽을 쌓았는데 내부는 넓고 평평했다."
+     }
+    ],
+    "harsh": [
+     {
+      "url": "https://www.pressian.com/pages/articles/2023011101161988269",
+      "quote": "서북쪽은 깎아지른 듯한 협곡과 한수로 막혀 있고"
+     }
+    ],
+    "spring": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0012258",
+      "quote": "인조 때 축성 후 우물 80곳, 샘 45곳 등을 설치"
+     }
+    ],
+    "sacred": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0072674",
+      "quote": "10월 상달 남한산성 청량당에서 이회장군을 주신으로 모시고 행하는 마을굿. 무속의례."
+     }
+    ]
+   }
+  },
+  "seed-83": {
+   "name": "성균관·문묘",
+   "shape": "",
+   "form": [
+    "baesan",
+    "imsu",
+    "maek"
+   ],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {
+    "baesan": [
+     {
+      "url": "https://m.seoul.co.kr/news/2013/11/01/20131101020002",
+      "quote": "응봉(성균관대 뒷산)을 주산으로 하면"
+     }
+    ],
+    "imsu": [
+     {
+      "url": "https://koreascience.kr/article/JAKO201265251815951.page",
+      "quote": "The Bansu of Sunggyungwan … was the streams flowing at the east and west of the school campus and get together at the south. (반수: 학교 동서로 흘러 남쪽에서 합류)"
+     }
+    ],
+    "maek": [
+     {
+      "url": "https://www.earticle.net/Article/A206998",
+      "quote": "박정해·한동수, 서울 문묘입지의 풍수적 특징 분석: 문묘의 주산인 응봉은 우뚝하고 수려한 武曲 金星體의 형상으로 … (장 제목 '문묘의 주산과 입수룡의 특징')"
+     }
+    ]
+   }
+  },
+  "seed-84": {
+   "name": "해동 용궁사",
+   "shape": "",
+   "form": [
+    "imsu",
+    "harsh",
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "정성껏 빌면 한 가지 소원은 들어준다는 절로 전해져요",
+   "evidence": {
+    "imsu": [
+     {
+      "url": "https://www.imaeil.com/page/view/2013082914470156335",
+      "quote": "용궁사는 이름대로 바다와 맞닿아 있다. / 바닷물이 발아래서 철썩대는 수상법당"
+     }
+    ],
+    "harsh": [
+     {
+      "url": "https://www.news-wa.com/article/travel/tour-korea/2026/09/18/20260918500067",
+      "quote": "깎아지른 절벽이 산세를 대신한다. / 자연 암반을 그대로 활용한 굴법당"
+     }
+    ],
+    "sacred": [
+     {
+      "url": "https://www.ktriptips.com/kor/tourspot/126848",
+      "quote": "진심으로 기도를 하면 누구나 꼭 현몽을 받고 한 가지 소원을 이루는 곳으로 유명하다."
+     }
+    ]
+   }
+  },
+  "seed-85": {
+   "name": "월정사",
+   "shape": "",
+   "form": [
+    "baesan",
+    "imsu",
+    "jangpung",
+    "recorded",
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "5대 적멸보궁 가운데 하나를 품은 절로 꼽혀요",
+   "evidence": {
+    "baesan": [
+     {
+      "url": "https://en.wikipedia.org/wiki/Woljeongsa",
+      "quote": "Woljeongsa is located on the slopes of Odaesan mountain (오대산 비탈에 있음)"
+     }
+    ],
+    "imsu": [
+     {
+      "url": "https://en.wikipedia.org/wiki/Woljeongsa",
+      "quote": "the Diamond Pond to the south of the temple (절 남쪽 금강연)"
+     },
+     {
+      "url": "https://www.heraldk.com/article/2025111923330844656",
+      "quote": "전나무가 울창하게 자라고, 옆으로 계곡이 흐르고 있어"
+     }
+    ],
+    "jangpung": [
+     {
+      "url": "https://www.heraldk.com/article/2025111923330844656",
+      "quote": "오대산의 다섯 봉우리 비로봉 … 두로봉이 월정사와 상원사 주변을 감싼 형태로 자리잡고 있다."
+     }
+    ],
+    "recorded": [
+     {
+      "url": "https://m.earticle.net/Article/A414089",
+      "quote": "권기완(문광), 대각사상 37집: 이능화의 역사기록에서 '명당'으로 특필된 오대산과 적멸보궁, 상원사와 월정사를 풍수지리학적으로 재고찰; 오대산은 이미 『삼국유사』에서 명당으로 기록"
+     }
+    ],
+    "sacred": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0041062",
+      "quote": "우리나라에는 경상남도 양산의 통도사, 강원도특별자치도 인제의 봉정암, 영월의 법흥사, 정선의 정암사, 오대산 월정사 등 5대 적멸보궁이 전해온다."
+     }
+    ]
+   }
+  },
+  "seed-86": {
+   "name": "신흥사(설악산)",
+   "shape": "",
+   "form": [
+    "baesan",
+    "imsu",
+    "jangpung",
+    "recorded"
+   ],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {
+    "baesan": [
+     {
+      "url": "https://en.wikipedia.org/wiki/Sinheungsa",
+      "quote": "It is situated on the slopes of Seoraksan (설악산 비탈에 있음)"
+     }
+    ],
+    "imsu": [
+     {
+      "url": "https://www.heraldk.com/article/2025120321273451045",
+      "quote": "신흥사 앞에는 … 개천과 황철봉에서 발원한 개천이 만나 '쌍천(雙川)'을 이뤄"
+     }
+    ],
+    "jangpung": [
+     {
+      "url": "https://www.heraldk.com/article/2025120321273451045",
+      "quote": "울산바위, 달마봉, 세존봉 등의 아름다운 풍광으로 둘러싸인 신흥사는 외설악의 중심에서"
+     }
+    ],
+    "recorded": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0033614",
+      "quote": "1644년 세 승려 꿈에 신인(神人)이 이곳에 절을 지으면 수만 년이 가도 3재(災)가 범하지 못할 것이라고 하여 선정사 옛터 아래 10리에 다시 절을 짓고 신흥사라 함"
+     },
+     {
+      "url": "https://www.heraldk.com/article/2025120321273451045",
+      "quote": "신인(神人)이 길지(吉地)를 점지해 주어 흥(興)하게 됐다고 해 신흥사(神興寺)라 했다."
+     }
+    ]
+   }
+  },
+  "seed-87": {
+   "name": "대흥사(해남)",
+   "shape": "",
+   "form": [
+    "baesan",
+    "jangpung",
+    "imsu",
+    "spring"
+   ],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {
+    "baesan": [
+     {
+      "url": "https://www.sidae.com/article/2010040211408013567",
+      "quote": "용틀임하는 형상의 두륜산 산줄기에 포근히 안겨있는 대흥사"
+     },
+     {
+      "url": "https://www.reportera.co.kr/travel/haenam-duryunsan-daeheungsa/",
+      "quote": "산자락에는 … 대흥사가 자리한다."
+     }
+    ],
+    "jangpung": [
+     {
+      "url": "https://www.sidae.com/article/2010040211408013567",
+      "quote": "노승봉, 가련봉, 두륜봉, 도솔봉 등 여덟 봉우리로 둘러싸인 산기슭"
+     }
+    ],
+    "imsu": [
+     {
+      "url": "https://dh.aks.ac.kr/~biguni/wiki/index.php/%ED%95%B4%EB%82%A8_%EB%8C%80%ED%9D%A5%EC%82%AC(%EB%8C%80%EB%91%94%EC%82%AC)",
+      "quote": "가람배치는 절터의 북쪽에서 흘러내리는 금당천(金塘川)을 중심으로 … 남원과 북원으로 되어 있다."
+     },
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0069839",
+      "quote": "산내의 계곡에는 대흥사가 있다."
+     }
+    ],
+    "spring": [
+     {
+      "url": "https://www.seoul.co.kr/news/editOpinion/2004/08/07/20040807013002",
+      "quote": "저녁예불이 끝나고 유천(乳泉)의 샘물을 떠서 차 한잔을 마신다. (필자: 대흥사 일지암 암주)"
+     }
+    ]
+   }
+  },
+  "seed-88": {
+   "name": "금오산",
+   "shape": "",
+   "form": [
+    "harsh",
+    "spring"
+   ],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {
+    "harsh": [
+     {
+      "url": "https://www.imaeil.com/page/view/2004062415150364784",
+      "quote": "정상 일대가 분지를 이루고 있고 그 아래쪽을 칼날 같은 절벽이 병풍을 이루는 특이한 산세 … 바위산의 전형적인 특색"
+     }
+    ],
+    "spring": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0035320",
+      "quote": "이 절(약사암)의 동쪽 암벽에는 약수가 용출하고 있는데"
+     }
+    ]
+   }
+  },
+  "seed-89": {
+   "name": "정방 폭포",
+   "shape": "",
+   "form": [
+    "imsu",
+    "harsh"
+   ],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {
+    "imsu": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0050239",
+      "quote": "정방폭포는 하천수가 바다로 직접 낙하하는 국내 유일의 해안 폭포로"
+     }
+    ],
+    "harsh": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0050239",
+      "quote": "주상절리 위로 하천수가 낙하하면서 만들어진 폭포 / 절벽에서 붕괴된 암괴들도 다수 산재해 있으며"
+     }
+    ]
+   }
+  },
+  "seed-90": {
+   "name": "쌍계사(하동)",
+   "shape": "",
+   "form": [
+    "baesan",
+    "imsu",
+    "hwanpo"
+   ],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {
+    "baesan": [
+     {
+      "url": "https://knnews.co.kr/news/articleView.php?idxno=330600",
+      "quote": "일주문에서부터 대웅전으로 오르는 동선(動線)은 산비탈을 이용한 낮은 층단이 계속되고"
+     },
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0034076",
+      "quote": "경상남도 하동군 화개면 지리산(智異山)에 있는 … 사찰."
+     }
+    ],
+    "imsu": [
+     {
+      "url": "https://knnews.co.kr/news/articleView.php?idxno=328604",
+      "quote": "절의 좌우 골짜기에서 내려오는 두 갈래의 물이 만나 합쳐진 것으로 쌍계(雙溪)인 연유를"
+     },
+     {
+      "url": "https://knnews.co.kr/news/articleView.php?idxno=330600",
+      "quote": "물줄기가 … 두 줄기로 갈라져 타원형으로 일주문과 금강문을 휘감고 흘러내려 다시 일주문 앞에서 본류와 만난다."
+     }
+    ],
+    "hwanpo": [
+     {
+      "url": "https://knnews.co.kr/news/articleView.php?idxno=330600",
+      "quote": "물줄기가 금강문 부근에서 두 줄기로 갈라져 … 일주문과 금강문을 휘감고 흘러내려 다시 일주문 앞에서 본류와 만난다."
+     }
+    ]
+   }
+  },
+  "seed-91": {
+   "name": "대둔산",
+   "shape": "fire",
+   "form": [
+    "harsh",
+    "maek"
+   ],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {
+    "shape": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0014301",
+      "quote": "대둔산은 천여 개의 암봉으로 이루어진 암석산으로 '호남의 금강산'이라고 불린다."
+     },
+     {
+      "url": "https://www.jjan.kr/article/20081022286470",
+      "quote": "기암괴석의 능선이 줄줄이 서있는 옥계동 계곡 / 큰바위 위에 또 큰바위가 곧 떨어질 듯 어우러 있다."
+     }
+    ],
+    "harsh": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0014301",
+      "quote": "기암단애(奇岩斷崖)는 주로 낙조대(859m) – 마천대(878m) – 천등산(707m)의 남북 줄기를 따라 형성되어 있다."
+     },
+     {
+      "url": "https://www.seoul.co.kr/news/2009/11/19/20091119021002",
+      "quote": "기암단애가 절경을 이루는 대둔산의 강건한 기상은"
+     }
+    ],
+    "maek": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0014301",
+      "quote": "대둔산은 노령산맥에 속하며, 산줄기로는 주화산에서 부여의 조룡대까지 이어지는 금남정맥에 속한다."
+     }
+    ]
+   }
+  },
+  "seed-92": {
+   "name": "선릉과 정릉",
+   "shape": "",
+   "form": [
+    "namhyang",
+    "recorded"
+   ],
+   "hyeongguk": "",
+   "lore": "",
+   "evidence": {
+    "namhyang": [
+     {
+      "url": "https://dh.aks.ac.kr/sillokwiki/index.php/선릉(宣陵)",
+      "quote": "성종 능은 임좌병향(壬坐丙向): 서북쪽을 등지고 동남쪽을 바라봄"
+     },
+     {
+      "url": "https://dh.aks.ac.kr/sillokwiki/index.php/정릉(靖陵)",
+      "quote": "정릉 좌향: 임좌병향(壬坐丙向)"
+     }
+    ],
+    "recorded": [
+     {
+      "url": "https://dh.aks.ac.kr/sillokwiki/index.php/선릉(宣陵)",
+      "quote": "『연산군일기』 1년 1월: 간심사 윤필상 등이 광평대군의 묏자리를 최고의 길지로 낙점; 묘의 좌향만 바꾸면 더 없이 좋은 길지"
+     }
+    ]
+   }
+  },
+  "pray-hongryeonam": {
+   "name": "낙산사 홍련암",
+   "new": true,
+   "shape": "",
+   "form": [
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "의상대사가 7일 기도 끝에 관음보살을 만난 자리로 전해져요",
+   "evidence": {
+    "sacred": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0064043",
+      "quote": "굴 앞에서 밤낮으로 7일 동안 기도를 하였다. / 7일 후 바다 위에 홍련(紅蓮)이 솟아 그 가운데 관음보살이 현신하였으므로 이 암자 이름을 홍련암이라 하였다고 전한다."
+     }
+    ],
+    "coords": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/홍련암",
+      "quote": "북위 38.12639° 동경 128.62944° / 강원특별자치도 양양군 강현면 전진리 산5-2번지"
+     }
+    ]
+   }
+  },
+  "pray-bongjeongam": {
+   "name": "설악산 봉정암",
+   "new": true,
+   "shape": "",
+   "form": [
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "5대 적멸보궁 가운데 하나로 꼽혀요",
+   "evidence": {
+    "sacred": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0024010",
+      "quote": "대표적 불교 성지인 5대 적멸보궁 중의 하나로 알려져 있다."
+     }
+    ],
+    "coords": [
+     {
+      "url": "https://nominatim.openstreetmap.org/search?q=봉정암&format=json&countrycodes=kr",
+      "quote": "봉정암, 비법정탐방로(용아장성), 북면, 인제군, 강원특별자치도 — lat 38.1286389, lon 128.4480127"
+     }
+    ]
+   }
+  },
+  "pray-odaesan-jeokmyeol": {
+   "name": "오대산 중대 적멸보궁(상원사 위)",
+   "new": true,
+   "shape": "",
+   "form": [
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "부처님 진신사리를 모신 곳으로 전해져요",
+   "evidence": {
+    "sacred": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0041062",
+      "quote": "적멸보궁이란 부처의 진신사리(眞身舍利)를 봉안한 건물로 / 불상이 없는 내부에서 뒷벽에 뚫린 창을 통해 뒤쪽 어딘가에 묻혀있을 불사리를 예배하게 된다."
+     }
+    ],
+    "coords": [
+     {
+      "url": "https://nominatim.openstreetmap.org/search?q=적멸보궁 진부면&format=json&countrycodes=kr",
+      "quote": "평창 오대산 중대 적멸보궁, 오대산 비로봉 코스, 진부면, 평창군 — lat 37.7897305, lon 128.5563330"
+     }
+    ]
+   }
+  },
+  "pray-jeongamsa": {
+   "name": "정선 정암사",
+   "new": true,
+   "shape": "",
+   "form": [
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "자장율사가 진신사리를 모셨다고 전해져요",
+   "evidence": {
+    "sacred": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0050538",
+      "quote": "5대 적멸보궁(寂滅寶宮)의 하나로서 갈래사(葛來寺)라고도 한다."
+     }
+    ],
+    "coords": [
+     {
+      "url": "https://nominatim.openstreetmap.org/search?q=정암사&format=json&countrycodes=kr",
+      "quote": "정암사, 함백산로, 고한읍, 정선군, 강원특별자치도 — lat 37.1830427, lon 128.8926904"
+     }
+    ]
+   }
+  },
+  "pray-beopheungsa": {
+   "name": "영월 사자산 법흥사",
+   "new": true,
+   "shape": "",
+   "form": [
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "5대 적멸보궁 가운데 하나로 꼽혀요",
+   "evidence": {
+    "sacred": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0022783",
+      "quote": "우리나라 5대 적멸보궁 중 한 곳으로, 자장율사가 당나라에서 가져온 석가의 진신 사리를 봉안하였다."
+     }
+    ],
+    "coords": [
+     {
+      "url": "https://nominatim.openstreetmap.org/search?q=법흥사 영월군&format=json&countrycodes=kr",
+      "quote": "법흥사, 무릉법흥로, 법흥리, 무릉도원면, 영월군 — lat 37.3751493, lon 128.2614506 (소재지: 영월군 무릉도원면 무릉법흥로 1352)"
+     }
+    ]
+   }
+  },
+  "pray-taebaek-cheonjedan": {
+   "name": "태백산 천제단",
+   "new": true,
+   "shape": "",
+   "form": [
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "하늘에 제사 지내던 자리로 전해져요",
+   "evidence": {
+    "sacred": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0058932",
+      "quote": "『고려사』에 무녀(巫女)가 참여하여 제의를 행한 기록 / 개천절에 천제 또는 천왕제를 지낸다"
+     },
+     {
+      "url": "https://ko.wikipedia.org/wiki/태백산_천제단",
+      "quote": "이 주변의 계곡 일대에는 치성을 드리는 기도처로 사용된 크고 작은 적석탑과 석단(石檀)들이 있으며"
+     }
+    ],
+    "coords": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/태백산_천제단",
+      "quote": "북위 37° 5′ 56″ 동경 128° 54′ 54″ (37.09889, 128.91500)"
+     }
+    ]
+   }
+  },
+  "pray-inwangsan-guksadang": {
+   "name": "인왕산 국사당·선바위",
+   "new": true,
+   "shape": "",
+   "form": [
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "선바위는 아이를 비는 바위로 알려져 있어요",
+   "evidence": {
+    "sacred": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0046978",
+      "quote": "단골신도들이 개인적으로, 또는 집단적으로 찾아와 참배하고 기도를 드리는 곳이다. / 정월에 가장 많고 그 다음이 2월 · 3월 · 9월의 순이다."
+     },
+     {
+      "url": "https://ko.wikipedia.org/wiki/국사당",
+      "quote": "이 당에서 주로 행하는 굿은 사업 번창을 비는 경사굿과 병(病)굿 또는 우환굿 그리고 부모의 사령(死靈)이 극락왕생하기를 비는 진오귀굿이다. / 기자암(祈子岩)으로 이름난 선(禪)바위가 있고"
+     }
+    ],
+    "coords": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/국사당",
+      "quote": "북위 37° 34′ 48″ 동경 126° 57′ 34″ (37.58000, 126.95944) / 서울특별시 종로구 통일로18가길 20"
+     }
+    ]
+   }
+  },
+  "pray-gamaksan": {
+   "name": "파주 감악산",
+   "new": true,
+   "shape": "",
+   "form": [
+    "sacred",
+    "harsh"
+   ],
+   "hyeongguk": "",
+   "lore": "산신 굿으로 자식과 장수를 빌던 산으로 전해져요",
+   "evidence": {
+    "sacred": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0000789",
+      "quote": "경기 5악의 하나로 지정되어 춘추로 국가에서 제를 지냈다."
+     },
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0000792",
+      "quote": "산을 쓰면, 자식이 없는 사람은 자식을 낳을 수 있고, 또 자식 있는 경우에는 수명 장수 한다고 믿는다."
+     }
+    ],
+    "harsh": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0000789",
+      "quote": "산세가 험하고, 폭포, 계곡, 암벽 등이 발달한 파주시에서 가장 높은 산이다."
+     }
+    ],
+    "coords": [
+     {
+      "url": "https://nominatim.openstreetmap.org/search?q=감악산&format=json&countrycodes=kr",
+      "quote": "감악산, 양주시, 경기도 — lat 37.9411560, lon 126.9700763 (type peak)"
+     }
+    ]
+   }
+  },
+  "pray-gyeryong-jungakdan": {
+   "name": "계룡산 중악단(신원사)",
+   "new": true,
+   "shape": "",
+   "form": [
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "나라에서 산신께 제사 올리던 자리로 전해져요",
+   "evidence": {
+    "sacred": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0003093",
+      "quote": "중악단은 나라에서 계룡산(鷄龍山)의 산신에게 제사 지내기 위해 마련한 조선시대의 건축물이다. / 1879년(고종 16) 명성황후(明成皇后)가 재건하여 제사를 올리게 하였다."
+     }
+    ],
+    "coords": [
+     {
+      "url": "https://nominatim.openstreetmap.org/search?q=신원사&format=json&countrycodes=kr",
+      "quote": "신원사, 신원사로, 양화리, 공주시, 충청남도 — lat 36.3353790, lon 127.1841640 (중악단은 신원사 경내)"
+     }
+    ]
+   }
+  },
+  "pray-nogodan": {
+   "name": "지리산 노고단",
+   "new": true,
+   "shape": "",
+   "form": [
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "산신 할미를 모시던 제단 자리로 전해져요",
+   "evidence": {
+    "sacred": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0012644",
+      "quote": "노고단이라는 지명은 할미당에서 유래한 것으로 / 종석대(鍾石臺, 1,361m) 기슭으로 할미당을 옮겨 산제를 드렸다."
+     },
+     {
+      "url": "https://ko.wikipedia.org/wiki/노고단",
+      "quote": "신라시대 때부터 제사 지내던 제단이 있다."
+     }
+    ],
+    "coords": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/노고단",
+      "quote": "북위 35° 17′ 37″ 동경 127° 31′ 56″ (35.2937, 127.5322)"
+     }
+    ]
+   }
+  },
+  "pray-doseonsa": {
+   "name": "북한산 도선사",
+   "new": true,
+   "shape": "",
+   "form": [
+    "sacred",
+    "recorded"
+   ],
+   "hyeongguk": "",
+   "lore": "마애관음 앞 기도가 영험하다고 전해져요",
+   "evidence": {
+    "sacred": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0015707",
+      "quote": "영험이 있다고 하여 축수객들이 끊일 날이 없으며, 석불 앞에는 석탑과 석등이 있다. / 1904년 국가기원도량(國家祈願道場)으로 지정받았다."
+     }
+    ],
+    "recorded": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0015707",
+      "quote": "도선은 이곳의 산세가 1,000년 뒤의 말법시대(末法時代)에 불법을 다시 일으킬 곳이라고 예견하고"
+     }
+    ],
+    "coords": [
+     {
+      "url": "https://nominatim.openstreetmap.org/search?q=도선사 강북구&format=json&countrycodes=kr",
+      "quote": "도선사, 삼양로173길, 우이동, 강북구, 서울특별시 — lat 37.6551326, lon 126.9896090"
+     }
+    ]
+   }
+  },
+  "pray-jeondeungsa": {
+   "name": "강화 전등사",
+   "new": true,
+   "shape": "",
+   "form": [
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "병 낫기를 비는 약사전이 있는 절로 알려져 있어요",
+   "evidence": {
+    "sacred": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0049362",
+      "quote": "고려 후기에는 충렬왕의 원비인 정화궁주의 원찰(願刹)이었고 / 내부에는 중생의 병을 고쳐준다는 약사여래 석불좌상을 봉안하고 있다."
+     },
+     {
+      "url": "https://ko.wikipedia.org/wiki/전등사",
+      "quote": "불교 신자들이 병을 고칠 목적으로 이곳에서 불공을 드리곤 하였다."
+     }
+    ],
+    "coords": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/전등사",
+      "quote": "북위 37° 37′ 55″ 동경 126° 29′ 4″ (37.63194, 126.48444) / 인천광역시 강화군 길상면 전등사로 37-41"
+     }
+    ]
+   }
+  },
+  "pray-sancheondan": {
+   "name": "제주 산천단(한라산신제단)",
+   "new": true,
+   "shape": "",
+   "form": [
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "한라산 산신께 제를 올리던 곳으로 전해져요",
+   "evidence": {
+    "sacred": [
+     {
+      "url": "https://jeju.grandculture.net/jeju/toc/GC00712123",
+      "quote": "1470년 제주 목사 이약동이 한라산신제를 지내기 위해 제주시 아라 1동 산천단에 만든 제단. / 한라산신제는 1908년 일제에 의해 폐지되었다가 광복 이후 산천단 마을 주민들에 의해 부활되었다."
+     }
+    ],
+    "coords": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/산천단",
+      "quote": "북위 33° 26′ 48″ 동경 126° 33′ 17″ (33.44667, 126.55472)"
+     }
+    ]
+   }
+  },
+  "pray-chilmeoridang": {
+   "name": "제주 칠머리당(사라봉 기슭)",
+   "new": true,
+   "shape": "",
+   "form": [
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "바다 일의 풍요와 마을 안녕을 빌던 당으로 전해져요",
+   "evidence": {
+    "sacred": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0051400",
+      "quote": "칠머리당은 어촌의 안녕과 풍어를 기원하였던 당이다."
+     },
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0051466",
+      "quote": "칠머리당은 본래 칠머리(건입동의 속칭)라는 곳에 있었는데, 시가지 확장으로 지금은 사라봉(沙羅峰) 기슭에 옮겨져 있다."
+     }
+    ],
+    "coords": [
+     {
+      "url": "https://nominatim.openstreetmap.org/search?q=사라봉&format=json&countrycodes=kr",
+      "quote": "사라봉, 제주시 — lat 33.5181076, lon 126.5448002 (type peak; 당 자체 좌표 아님, 근사값)"
+     }
+    ]
+   }
+  },
+  "pray-daegwallyeong-seonghwang": {
+   "name": "대관령 국사성황사",
+   "new": true,
+   "shape": "",
+   "form": [
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "범일국사가 고장의 수호신이 되었다고 전해져요",
+   "evidence": {
+    "sacred": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0014036",
+      "quote": "구전설화에 의하면 서낭신은 신라의 국사 범일(梵日)이 죽어서 되었다고 한다. / 대관령 국사서낭은 대관령 산신과 함께 강릉단오제의 주신으로 모셔지는데"
+     }
+    ],
+    "coords": [
+     {
+      "url": "https://nominatim.openstreetmap.org/search?q=대관령국사성황사&format=json&countrycodes=kr",
+      "quote": "대관령국사성황사, 백두대간 등산로, 대관령면, 평창군 — lat 37.6964809, lon 128.7541854"
+     }
+    ]
+   }
+  },
+  "pray-suseongdang": {
+   "name": "부안 죽막동 수성당",
+   "new": true,
+   "shape": "",
+   "form": [
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "바다 여신이 뱃사람을 지켜 준다고 전해져요",
+   "evidence": {
+    "sacred": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0031469",
+      "quote": "매년 정월 초사흗날 주 · 과 · 포를 차려놓고 제사를 지내 풍어와 어부들의 무사고를 빈다."
+     }
+    ],
+    "coords": [
+     {
+      "url": "https://nominatim.openstreetmap.org/search?q=수성당 부안&format=json&countrycodes=kr",
+      "quote": "수성당, 죽막길, 격포리, 부안군 — lat 35.6347937, lon 126.4603716"
+     }
+    ]
+   }
+  },
+  "pray-samseonghyeol": {
+   "name": "제주 삼성혈",
+   "new": true,
+   "shape": "",
+   "form": [
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "탐라 세 시조가 땅에서 솟아난 곳으로 전해져요",
+   "evidence": {
+    "sacred": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0026674",
+      "quote": "세 신인(神人)이 솟아났다는 구멍이다. / 매년 12월 10일에는 삼을나의 탐라개벽을 기려 봉향하는 건시대제(乾始大祭)가 제주도민제로 열린다."
+     }
+    ],
+    "coords": [
+     {
+      "url": "https://nominatim.openstreetmap.org/search?q=삼성혈&format=json&countrycodes=kr",
+      "quote": "삼성혈, 이도일동, 제주시 — lat 33.5043441, lon 126.5288519"
+     }
+    ]
+   }
+  },
+  "pray-gwanchoksa": {
+   "name": "논산 관촉사(은진미륵)",
+   "new": true,
+   "shape": "",
+   "form": [
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "은진미륵에 얽힌 영험 이야기가 전해져요",
+   "evidence": {
+    "sacred": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0019927",
+      "quote": "관촉사에는 1006년(목종 9)에 완성된 미륵석불상이 현재까지 남아 있다. 이 미륵불상에 얽힌 영험설화는 당시 사회에 미륵신앙이 폭넓게 유포 되었음을 알게 해준다."
+     }
+    ],
+    "coords": [
+     {
+      "url": "https://nominatim.openstreetmap.org/search?q=관촉사&format=json&countrycodes=kr",
+      "quote": "관촉사, 관촉로1번길, 관촉동, 논산시 — lat 36.1884477, lon 127.1130246 (encykorea 소재지: 충남 논산시 관촉로1번길 25)"
+     }
+    ]
+   }
+  },
+  "pray-solmoe": {
+   "name": "당진 솔뫼성지",
+   "new": true,
+   "shape": "",
+   "form": [
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "김대건 신부가 태어난 곳으로 전해져요",
+   "evidence": {
+    "sacred": [
+     {
+      "url": "https://www.grandculture.net/dangjin/toc/GC06401440",
+      "quote": "전국의 많은 신자들이 솔뫼로 순례를 올 뿐만 아니라 여름이 되면 정기적으로 행해지는 도보 성지 순례의 출발점이 되었다. / 순례자들에게 중요한 기도처가 된다."
+     }
+    ],
+    "coords": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/솔뫼성지",
+      "quote": "북위 36° 49′ 15″ 동경 126° 47′ 8″ (36.82083, 126.78556) / 충청남도 당진시 우강면 송산리"
+     }
+    ]
+   }
+  },
+  "pray-baeron": {
+   "name": "제천 배론성지",
+   "new": true,
+   "shape": "",
+   "form": [
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "박해 시대 신앙을 지킨 성지로 꼽혀요",
+   "evidence": {
+    "sacred": [
+     {
+      "url": "https://www.grandculture.net/jecheon/toc/GC03300711",
+      "quote": "이곳은 우리나라 천주교 성립 과정에 있어 중요한 성지로, 지금도 전국 각지의 성지순례 신자들이 끊임없이 찾고 있다."
+     }
+    ],
+    "coords": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/배론성지",
+      "quote": "북위 37° 09′ 38.8″ 동경 128° 04′ 56.7″ (37.160778, 128.082417) / 충청북도 제천시 배론성지길 296"
+     }
+    ]
+   }
+  },
+  "pray-nabawi": {
+   "name": "익산 나바위성지",
+   "new": true,
+   "shape": "",
+   "form": [
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "김대건 신부가 귀국해 처음 닿은 곳으로 전해져요",
+   "evidence": {
+    "sacred": [
+     {
+      "url": "https://iksan.grandculture.net/iksan/toc/GC07500519",
+      "quote": "1845년 조선 땅에 발을 디딘 장소로, 한국 천주교 역사에서 중요한 의미를 담고 있는 성지이다. / 성지순례길로 기차순례와 도보순례코스가 있다."
+     }
+    ],
+    "coords": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/나바위성당",
+      "quote": "북위 36° 8′ 17″ 동경 126° 59′ 58″ (36.13806, 126.99944) / 익산시 망성면 나바위1길 146"
+     }
+    ]
+   }
+  },
+  "pray-saenamteo": {
+   "name": "서울 새남터 순교성지",
+   "new": true,
+   "shape": "",
+   "form": [
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "김대건 신부가 순교한 자리로 전해져요",
+   "evidence": {
+    "sacred": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0027439",
+      "quote": "많은 천주교신자들의 순교지가 되었다. / '가톨릭순교성지'라는 기념탑을 세웠고 / 1984년에는 새남터순교기념대성전을 착공하여 1987년에 축성식을 거행했는데"
+     }
+    ],
+    "coords": [
+     {
+      "url": "https://nominatim.openstreetmap.org/search?q=새남터&format=json&countrycodes=kr",
+      "quote": "천주교 순교성지 새남터 기념성당, 80-8, 이촌로, 용산구 — lat 37.5249455, lon 126.9568709"
+     }
+    ]
+   }
+  },
+  "pray-yeongsan-seongji": {
+   "name": "영광 원불교 영산성지",
+   "new": true,
+   "shape": "",
+   "form": [
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "소태산 대종사가 깨달음을 얻은 곳으로 전해져요",
+   "evidence": {
+    "sacred": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0040674",
+      "quote": "전남광주통합특별시 영광군 백수읍 길룡리에 있는 원불교 성지. / 1916년 4월 28일 이곳에서 대각(大覺)을 이룬 것을 기념해서"
+     }
+    ],
+    "coords": [
+     {
+      "url": "https://nominatim.openstreetmap.org/search?q=영산성지&format=json&countrycodes=kr",
+      "quote": "영산성지고등학교, 성지로, 길용리, 백수읍, 영광군 — lat 35.3222390, lon 126.4368550 (encykorea: 영산성지에 성지고등학교가 있다)"
+     }
+    ]
+   }
+  },
+  "pray-yongdam-seongji": {
+   "name": "경주 용담성지(용담정)",
+   "new": true,
+   "shape": "",
+   "form": [
+    "sacred"
+   ],
+   "hyeongguk": "",
+   "lore": "수운 최제우가 도를 깨친 곳으로 전해져요",
+   "evidence": {
+    "sacred": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0039427",
+      "quote": "경상북도 경주시 현곡면 가정리에 있는 천도교 성지. / 그 산 계곡에 용담정이 있다. / 1860년 4월 5일 ‘오심즉여심(吾心卽汝心)’이라는 한울님의 계시를 받아 무극대도를 이루었다."
+     }
+    ],
+    "coords": [
+     {
+      "url": "https://nominatim.openstreetmap.org/search?q=용담정 경주&format=json&countrycodes=kr",
+      "quote": "용담정, 용담로, 현곡면, 경주시 — lat 35.8899732, lon 129.1445586"
+     }
+    ]
+   }
+  },
+  "pray-uiryeong-sotbawi": {
+   "name": "의령 정암 솥바위",
+   "new": true,
+   "shape": "",
+   "form": [
+    "recorded"
+   ],
+   "hyeongguk": "",
+   "lore": "반경 20리 안에 부귀가 끊이지 않는다는 이야기가 전해져요",
+   "evidence": {
+    "recorded": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0043155",
+      "quote": "솥바위 반경 20리[8㎞] 안에서는 부귀가 끊이지 않는다는 이야기가 전한다."
+     },
+     {
+      "url": "https://www.uiryeong.go.kr/board/view.uiryeong?boardId=ATTRACTION&dataSid=121917&menuCd=DOM_000000301001000000",
+      "quote": "솥바위 반경 30리(12km)에서 부자가 난다는 전설과 함께 (의령군청, 반경 수치가 다름)"
+     }
+    ],
+    "coords": [
+     {
+      "url": "https://nominatim.openstreetmap.org/search?q=정암루&format=json&countrycodes=kr",
+      "quote": "정암루, 정암리, 의령군 — lat 35.3138877, lon 128.2948229 (솥바위 자체가 아닌 바로 앞 정암루 좌표)"
+     },
+     {
+      "url": "https://ko.wikipedia.org/wiki/정암루",
+      "quote": "정암루 앞 남강에는 정암[鼎岩, 솥바위]라는 이름의 암석이 드러나 있다."
+     }
+    ]
+   }
+  },
+  "pray-jisu-seungsan": {
+   "name": "진주 지수 승산마을",
+   "new": true,
+   "shape": "",
+   "form": [
+    "recorded"
+   ],
+   "hyeongguk": "",
+   "lore": "천석꾼 부자가 많던 마을로 이야기돼요",
+   "evidence": {
+    "recorded": [
+     {
+      "url": "https://jinju.grandculture.net/jinju/toc/GC00401404",
+      "quote": "한양에서 진주는 몰라도 승산은 안다고 할 만큼 천석군 부자들이 많이 사는 동네라는 구전이 있으며"
+     }
+    ],
+    "coords": [
+     {
+      "url": "https://www.jinju.go.kr/02232/02818/06920.web",
+      "quote": "지수승산부자마을 — 경상남도 진주시 지수면 지수로 506, 지도 링크 좌표 35.2364589894247, 128.270669964462"
+     }
+    ]
+   }
+  },
+  "pray-gyeongju-choibuja": {
+   "name": "경주 최부자댁",
+   "new": true,
+   "shape": "",
+   "form": [
+    "recorded"
+   ],
+   "hyeongguk": "",
+   "lore": "요석궁터라는 길지에 지은 집으로 전해져요",
+   "evidence": {
+    "recorded": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0002927",
+      "quote": "최씨의 9대조가 요석궁터[瑤石宮址]라 전해오는 길지(吉地)에 건축한 집이라고 알려져 있으나 정확한 건립 시기는 알 수 없다."
+     }
+    ],
+    "coords": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/경주_최부자댁",
+      "quote": "북위 35° 49′ 51″ 동경 129° 13′ 00″ (35.83083, 129.21667) / 경상북도 경주시 교동 69번지"
+     }
+    ]
+   }
+  },
+  "pray-cheongwadae-site": {
+   "name": "청와대 터(북악산 아래)",
+   "new": true,
+   "shape": "",
+   "form": [
+    "recorded",
+    "baesan"
+   ],
+   "hyeongguk": "",
+   "lore": "고려 때부터 길지로 알려진 터로 이야기돼요",
+   "evidence": {
+    "recorded": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0056565",
+      "quote": "옛날부터 풍수지리학상 길지(吉地)로 알려져 890년 전인 고려시대에 이곳에는 남경의 이궁이 있었다."
+     },
+     {
+      "url": "https://ko.wikipedia.org/wiki/청와대",
+      "quote": "그 당시에도 이곳은 명당으로 주목받았다 (같은 문서에 1993년 흉지 주장도 소개)"
+     }
+    ],
+    "baesan": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0056565",
+      "quote": "북악산을 배경으로 한 이 건물은"
+     }
+    ],
+    "coords": [
+     {
+      "url": "https://ko.wikipedia.org/wiki/청와대",
+      "quote": "북위 37° 35′ 12″ 동경 126° 58′ 34″ (37.58667, 126.97611) / 서울특별시 종로구 청와대로 1"
+     }
+    ]
+   }
+  },
+  "pray-punggi-geumgye": {
+   "name": "풍기 금계촌(정감록촌)",
+   "new": true,
+   "shape": "",
+   "form": [
+    "recorded"
+   ],
+   "hyeongguk": "",
+   "lore": "정감록 십승지의 첫째 자리로 꼽혀요",
+   "evidence": {
+    "recorded": [
+     {
+      "url": "https://yeongju.grandculture.net/yeongju/toc/GC07400272",
+      "quote": "몸을 보전할 땅이 열 있으니, 풍기 금계촌, 안동 화곡, 개령 용궁, 가야, 단춘, 공주 정산·마곡·진천, 목천, 봉화, 운봉 두류산, 태백으로 길이 살 수 있는 땅이다."
+     },
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0034001",
+      "quote": "조선시대에 사회의 난리를 피하여 몸을 보전할 수 있고 거주 환경이 좋은 10여 곳의 피난처. (감결 첫째: 풍기 차암 금계촌)"
+     }
+    ],
+    "coords": [
+     {
+      "url": "https://nominatim.openstreetmap.org/search?q=금계리, 영주시&format=json&countrycodes=kr",
+      "quote": "금계리, 영주시, 경상북도 — lat 36.8922800, lon 128.5177000 (행정리 중심점)"
+     }
+    ]
+   }
+  },
+  "pray-yecheon-geumdangsil": {
+   "name": "예천 금당실 마을",
+   "new": true,
+   "shape": "",
+   "form": [
+    "recorded"
+   ],
+   "hyeongguk": "",
+   "lore": "난리가 닿지 않는 십승지로 꼽혀요",
+   "evidence": {
+    "recorded": [
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0034001",
+      "quote": "예천 금당실: 이 땅에는 난의 해가 미치지 않는다. 그러나 이곳에 임금의 수레가 닥치면 그렇지 않다. (감결 십승지 다섯째)"
+     }
+    ],
+    "coords": [
+     {
+      "url": "https://nominatim.openstreetmap.org/search?q=상금곡리 예천&format=json&countrycodes=kr",
+      "quote": "상금곡리, 예천군, 경상북도 — lat 36.6959000, lon 128.4085200 (행정리 중심점)"
+     },
+     {
+      "url": "https://encykorea.aks.ac.kr/Article/E0075186",
+      "quote": "금당실 송림 소재지: 경북 예천군 용문면 상금곡리 542-1번지"
+     }
+    ]
+   }
+  },
+  "pray-muju-mupung": {
+   "name": "무주 무풍(십승지)",
+   "new": true,
+   "shape": "",
+   "form": [
+    "recorded"
+   ],
+   "hyeongguk": "",
+   "lore": "난세의 피란처 십승지로 이야기돼요",
+   "evidence": {
+    "recorded": [
+     {
+      "url": "https://www.grandculture.net/muju/toc/GC06500331",
+      "quote": "전북특별자치도 무주 지역의 무풍(茂豊) / 임진왜란 때에 많은 사람들이 무주군 무풍 지역으로 난리를 피해 정착하기도 하였다."
+     }
+    ],
+    "coords": [
+     {
+      "url": "https://nominatim.openstreetmap.org/search?q=무풍면 무주군&format=json&countrycodes=kr",
+      "quote": "무풍면, 무주군, 전북특별자치도 — lat 35.9327600, lon 127.8471100 (면 중심점)"
+     }
+    ]
+   }
+  }
+ }
+}
