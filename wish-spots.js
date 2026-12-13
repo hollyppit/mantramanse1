@@ -123,19 +123,27 @@
     return { version: VERSION, wish: { id: w.id, name: w.name, element: wEl ? EL[wEl.el] : null, label: wEl ? wEl.label : null }, base: { name: base.name || '기준 위치', lat: base.lat, lon: base.lon }, weights: W, items: items,
       note: '점수는 이 앱의 해석 모델에서 장소끼리 비교하기 위한 상대값(0~100)이며 확률이나 효과를 뜻하지 않습니다. 방위오행은 전통적인 상징 해석입니다.' };
   }
-  // 거주지 후보 순위: 이미 고른 후보(시·군·구)를 방위 적합도 80 + 근접성 20으로 점수화한다. 후보를 새로 만들지 않는다.
-  var RW = { dir: 80, dist: 20 };
+  // 거주지 후보 순위: 이미 고른 후보(시·군·구)를 방위 적합도 60 + 땅 기운 25 + 근접성 15로 점수화한다. 후보를 새로 만들지 않는다.
+  // 땅 기운(2026-12-13): region-terrain-data.js 의 지형(바다·큰 강=수, 깊은 산=목, 넓은 들=토, 분지=화) × 이 사주의 통합 용신 역할. 표에 없는 곳(뚜렷한 지형 없음)은 보통(60)으로 둔다 — 빼고 나누면 지형 있는 곳만 불리해지기 때문.
+  var RW = { dir: 60, land: 25, dist: 15 };
+  function landOf(ch, id) {
+    var T = G.MantraRegionTerrain; if (!T) return null; var t = T.of(id); if (!t) return { score: 60, labels: [], els: [], none: true, text: '땅 기운: 바다·큰 강·깊은 산·넓은 들·분지 같은 뚜렷한 지형이 없어 보통으로 봅니다.' };
+    var sw = 0, sv = 0, seen = {}, bits = [];
+    t.parts.forEach(function (p) { var r = uRole(ch, p.el), v = ROLE_S[r] != null ? ROLE_S[r] : 60; sw += p.w; sv += p.w * v; if (!seen[p.el]) { seen[p.el] = 1; bits.push(EL[p.el] + '=' + (r || '중립')); } });
+    return { score: Math.round(sv / sw), labels: t.parts.map(function (p) { return p.label; }), els: Object.keys(seen).map(function (e) { return EL[e]; }), text: '땅 기운: ' + t.parts.map(function (p) { return p.label + '(' + EL[p.el] + ')'; }).join('·') + ' → 이 사주에서 ' + bits.join(', ') + '입니다.' };
+  }
   function rankCandidates(M, ch, cands, opts) {
     opts = opts || {}; var RR = G.MantraRegionReading; if (!RR) throw new Error('region-reading.js 가 필요합니다');
     var seen = {}, items = [];
     (cands || []).forEach(function (c) {
       if (seen[c.id]) return; seen[c.id] = 1;
-      var E = EL.indexOf(c.element), a = RR.analyze(M, ch, E, opts.mode), dir = Math.round(clamp(50 + a.net * 22, 0, 100)), ds = distScore(c.distKm);
-      items.push({ id: c.id, name: c.name, direction: c.direction, element: c.element, near: c.near || null, distKm: c.distKm, sameProv: !!c.sameProv, role: c.role || null, tone: a.tone, parts: { dir: dir, dist: ds }, score: Math.round((RW.dir * dir + RW.dist * ds) / 100) });
+      var E = EL.indexOf(c.element), a = RR.analyze(M, ch, E, opts.mode), dir = Math.round(clamp(50 + a.net * 22, 0, 100)), ds = distScore(c.distKm), ld = landOf(ch, c.id);
+      var comp = [[RW.dir, dir], [RW.land, ld ? ld.score : null], [RW.dist, ds]].filter(function (x) { return x[1] != null; }), wsum = comp.reduce(function (s, x) { return s + x[0]; }, 0);
+      items.push({ id: c.id, name: c.name, direction: c.direction, element: c.element, near: c.near || null, distKm: c.distKm, sameProv: !!c.sameProv, role: c.role || null, tone: a.tone, parts: { dir: dir, land: ld ? ld.score : null, dist: ds }, land: ld, score: Math.round(comp.reduce(function (s, x) { return s + x[0] * x[1]; }, 0) / wsum) });
     });
     items.sort(function (x, y) { return y.score - x.score || x.distKm - y.distKm || (x.name < y.name ? -1 : 1); });
     items.forEach(function (it, i) { it.rank = i + 1; });
-    return { weights: RW, items: items, note: '점수는 이 앱의 해석 모델에서 후보끼리 비교하기 위한 상대값(0~100)입니다. 방위 적합도가 같은 방향끼리는 가까운 곳이 앞섭니다.' };
+    return { weights: RW, items: items, note: '점수는 이 앱의 해석 모델에서 후보끼리 비교하기 위한 상대값(0~100)입니다. 땅 기운은 바다·큰 강·깊은 산·넓은 들·분지 같은 큰 지형을 오행으로 본 것이며, 뚜렷한 지형이 없는 곳은 방위와 거리로만 비교합니다.' };
   }
   G.MantraWishSpots = { VERSION: VERSION, SHAPE: SHAPE, FORM: FORM, rank: rank, rankCandidates: rankCandidates, RESIDENCE_WEIGHTS: RW, validateSpot: validateSpot, WISH: WISH, TYPES: TYPES, WEIGHTS: W, ID_RE: ID_RE };
 })(typeof window !== 'undefined' ? window : globalThis);

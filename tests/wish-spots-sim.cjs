@@ -5,7 +5,7 @@ const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'engine.js'), 'utf8'), a0 = html.indexOf('var MANSE_DATA'), b0 = html.indexOf('})(typeof window', a0);
 vm.runInThisContext(html.slice(a0, html.indexOf('\n', b0)));
 const M = globalThis.Manse; let netCalls = 0; globalThis.fetch = () => { netCalls++; throw new Error('network call'); };
-for (const f of ['region-gu-data.js', 'region-data.js', 'region-reading-data.js', 'region-reading.js']) vm.runInThisContext(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f });
+for (const f of ['region-gu-data.js', 'region-data.js', 'region-reading-data.js', 'region-reading.js', 'region-terrain-data.js']) vm.runInThisContext(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f });
 const src = fs.readFileSync(path.join(root, 'wish-spots.js'), 'utf8'); vm.runInThisContext(src, { filename: 'wish-spots.js' });
 const WS = globalThis.MantraWishSpots, RG = globalThis.MantraRegion, RR = globalThis.MantraRegionReading;
 const fails = [], ok = (c, m) => { if (!c) fails.push(m); };
@@ -64,8 +64,11 @@ ok(Object.keys(tops).length >= 4, '사주가 달라도 1위가 거의 같음(' +
 // 거주지 후보 순위: 점수 = round((80*방위 + 20*거리)/100), 내림차순, 후보를 만들지 않음, 원국 불변
 { const c = charts[3], b2 = RG.get('jeonju'), sg = RG.suggestBasis(b2, c.yongAll.eokbu.roles, null, 'eokbu'); const cands = sg ? sg.groups.reduce((x, g) => x.concat(g.list), []) : [];
   const r = WS.rankCandidates(M, c, cands.concat(cands.slice(0, 3)), { mode: 'eokbu' });
-  ok(r.items.length === new Set(cands.map(x => x.id)).size, '후보 중복 제거·개수'); ok(r.weights.dir + r.weights.dist === 100, '거주지 가중치 합');
-  r.items.forEach((x, i) => { ok(x.rank === i + 1 && (i === 0 || r.items[i - 1].score >= x.score), '거주지 순위 정렬'); ok(Math.round((80 * x.parts.dir + 20 * x.parts.dist) / 100) === x.score, '거주지 총점 계산'); ok(cands.some(y => y.id === x.id), '새 후보가 생김'); });
+  ok(r.items.length === new Set(cands.map(x => x.id)).size, '후보 중복 제거·개수'); ok(r.weights.dir + r.weights.land + r.weights.dist === 100, '거주지 가중치 합');
+  r.items.forEach(x => { const K = ['dir', 'land', 'dist'].filter(k => x.parts[k] != null), v = Math.round(K.reduce((s, k) => s + r.weights[k] * x.parts[k], 0) / K.reduce((s, k) => s + r.weights[k], 0)); ok(v === x.score, '거주지 가중 평균'); ok(!x.land || !/undefined|NaN/.test(x.land.text), '땅 기운 문장'); });
+  { const T = globalThis.MantraRegionTerrain, G2 = globalThis.MantraRegionGu; ok(Object.keys(T.GU).every(k => G2.GU.some(g => g[0] === k)), '땅 기운 표 코드가 모두 실제 시·군·구'); ok(Object.keys(T.GU).length > 150, '땅 기운 표 범위 ' + Object.keys(T.GU).length);
+    const land = id => WS.rankCandidates(M, c, [{ id, name: 'x', direction: '동', element: '목', distKm: 10 }], {}).items[0]; ok(land('gu:21090').land && land('gu:21090').land.els.includes('수') && land('gu:11010').land.none && land('gu:11010').parts.land === 60, '바다 땅 기운·도심 없음'); }
+  r.items.forEach((x, i) => { ok(x.rank === i + 1 && (i === 0 || r.items[i - 1].score >= x.score), '거주지 순위 정렬'); ok(cands.some(y => y.id === x.id), '새 후보가 생김'); });
   ok(WS.rankCandidates(M, c, [], {}).items.length === 0, '빈 후보'); }
 // 불변식
 charts.slice(0, 20).forEach((c, i) => ok(JSON.stringify([c.pillars, c.weights, c.yongAll, c.strength]) === snaps[i], '명당 분석이 원국을 바꿈'));
