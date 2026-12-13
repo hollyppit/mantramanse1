@@ -27,6 +27,7 @@ for (let i = 0; i < N; i++) {
     ok(!/합니다\.|입니다\./.test(t), '말투(해요체) ' + c.id + ': ' + (t.match(/.{12}(합니다|입니다)\./) || [])[0]);
     ok(!/\.\./.test(t), '마침표 두 번 ' + c.id);
     ok(c.readingCore.strength && /^① [^—\n]+ — /m.test(c.readingCore.strength), '1위 후보 없음 ' + c.id);
+    ok(c.placeVisual && /class="pcv"/.test(c.placeVisual.reality || '') && /<svg/.test(c.placeVisual.strength || '') && /pcv-mo/.test(c.placeVisual.practice || '') && !/NaN|undefined|\d+점/.test(JSON.stringify(c.placeVisual)), '그림(기운·방향·순위·달 그래프) ' + c.id);
     ok(c.readingLabels && c.readingLabels.strength && c.readingSealLabels && c.readingSealLabels.why && c.readingHookLine, '쉬운 소제목·여는 말 ' + c.id);
     ok((c.readingCore.strength.match(/^[①②③④⑤⑥] /gm) || []).length <= 3, '후보는 3곳까지 ' + c.id);
     ok(!/(용신|희신|기신|구신|십성|관성|재성|인성|식상|비겁)/.test([c.readingCore.reality, c.readingCore.strength, c.readingCore.practice].join(' ')), '본문에 명리 용어 ' + c.id);

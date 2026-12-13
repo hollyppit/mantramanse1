@@ -112,7 +112,7 @@
     var d0 = p.daeun && p.daeun[0], y = p.years || [];
     return [(d0 ? '지금 10년 운(' + d0.startYear + '년부터)은 이 소원에 ' + (GRADE_P[d0.grade] || d0.grade) + '이고, ' : '') + (y[0] ? (y[1] && y[1].grade === y[0].grade ? '올해와 내년 모두 ' + (GRADE_P[y[0].grade] || y[0].grade) : '올해는 ' + (GRADE_P[y[0].grade] || y[0].grade) + (y[1] ? ', 내년은 ' + (GRADE_P[y[1].grade] || y[1].grade) : '')) + '이에요.' : ''),
       p.bestMonths.length ? '특히 좋은 때는 ' + fmtList(mergeRanges(p.bestMonths.map(function (m) { return m.label; }))) + '이에요.' : '앞으로 열두 달 안에는 뚜렷이 좋은 달이 없어요. 서두르기보다 준비하는 해로 써요.',
-      p.bestDays.length ? '가까운 좋은 날은 ' + fmtList(p.bestDays.map(function (d) { return d.label; })) + '이에요.' : ''];
+      p.bestDays.length ? '가까운 좋은 날은 그래프 아래 날짜로 표시했어요.' : ''];
   }
   // 올해 방위 금기(삼살·오황) — 공간 엔진 그대로
   function yearTaboo(C) {
@@ -125,6 +125,73 @@
     return '다음 입춘(' + (tb.Y + 1) + '년 2월 4일 무렵)까지는 ' + parts.join(', ') + '이 들어요. 옛 풍수에서 그해 탈이 나기 쉽다고 보는 방향이라, 이쪽으로 ' + verb + ' 피하라고 해요.';
   }
   var NUM = ['①', '②', '③', '④', '⑤', '⑥'];
+  // ── 그림(2026-12-13): 본문 위에 붙는 한눈에 보기. reading-text.js 가 c.placeVisual[역할] 을 그 절 맨 앞에 넣는다 ──
+  var ELC = ['#58b88a', '#e97a70', '#d8b74e', '#d8dee9', '#7f9cc9'], ELK = ['목', '화', '토', '금', '수'];
+  var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (x) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[x]; }); };
+  var DIR8 = ['북', '북동', '동', '남동', '남', '남서', '서', '북서'];
+  var CSS = '.pcv{margin:4px 0 18px;padding:14px 14px 12px;border:1px solid rgba(213,185,127,.28);border-radius:14px;background:rgba(255,255,255,.035);font-size:14px;line-height:1.5;color:inherit}' +
+    '.pcv h4{margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:.02em;color:#D5B97F}' +
+    '.pcv-els{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.pcv-el{min-width:0;text-align:center;border-radius:10px;padding:8px 2px 6px;border:1px solid rgba(255,255,255,.12);opacity:.45}' +
+    '.pcv-el b{display:block;font-size:17px}.pcv-el small{display:block;font-size:11px;margin-top:2px}.pcv-el.good,.pcv-el.jo{opacity:1}.pcv-el.good{box-shadow:inset 0 0 0 2px var(--c)}.pcv-el.bad{opacity:.75;text-decoration:line-through;text-decoration-color:rgba(233,122,112,.8)}' +
+    '.pcv-cards{display:flex;flex-direction:column;gap:10px}.pcv-card{border-radius:12px;padding:10px 12px;background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.08)}' +
+    '.pcv-top{display:flex;align-items:center;gap:8px}.pcv-rk{flex:0 0 auto;font-weight:800;font-size:21px;line-height:1;color:#D5B97F}' +
+    '.pcv-nm{flex:1;font-weight:700;font-size:15px;min-width:0}.pcv-nm small{display:block;font-weight:400;font-size:12px;opacity:.75}.pcv-sc{font-weight:800;font-size:13px;white-space:nowrap}.pcv-sc small{font-size:11px;font-weight:400;opacity:.7}' +
+    '.pcv-bar{height:7px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden;margin:7px 0 4px}.pcv-bar i{display:block;height:100%;border-radius:4px}' +
+    '.pcv-fx{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;align-items:center;font-size:12px;opacity:.9;margin-top:6px}.pcv-fx .pcv-bar{margin:0;height:5px}' +
+    '.pcv-cmp{display:flex;gap:12px;align-items:center}.pcv-cmp svg{flex:0 0 150px;width:150px;height:150px}.pcv-leg{font-size:12px;line-height:1.7}.pcv-leg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}' +
+    '.pcv-mo{display:flex;align-items:flex-end;gap:3px;height:96px;padding-top:6px}.pcv-mo div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:10.5px}' +
+    '.pcv-mo span{display:block;width:100%;border-radius:4px 4px 0 0;min-height:4px}.pcv-mo em{font-style:normal;margin-top:3px;opacity:.8;white-space:nowrap;font-size:10px;letter-spacing:-.04em}.pcv-mo .best em{font-weight:800;opacity:1;color:#E8D3A2}.pcv-mo .best span{box-shadow:0 0 0 2px #E8D3A2}' +
+    '.pcv-key{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;margin-top:8px;opacity:.85}.pcv-key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}' +
+    '.pcv-lv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}.pcv-lv div{border-radius:10px;padding:7px 4px;text-align:center;background:rgba(0,0,0,.18);font-size:12px}.pcv-lv b{display:block;font-size:14px;margin-top:1px}' +
+    '.pcv-days{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.pcv-days span{border-radius:999px;padding:4px 10px;font-size:12.5px;background:rgba(213,185,127,.14);border:1px solid rgba(213,185,127,.35)}' +
+    '.pcv .g{background:#58b88a}.pcv .o{background:#8c93a3}.pcv .c{background:#e97a70}.pcv-t-g{color:#7fd3a8}.pcv-t-o{color:#c3c8d3}.pcv-t-c{color:#f0948b}' +
+    '@media (max-width:380px){.pcv-cmp{flex-direction:column;align-items:flex-start}.pcv{padding:12px 10px}}';
+  function css() { var d = root.document; if (!d || d.getElementById('pcv-css')) return; var s = d.createElement('style'); s.id = 'pcv-css'; s.textContent = CSS; (d.head || d.documentElement).appendChild(s); }
+  function tier(g) { return g === '좋음' || g === '괜찮음' || g === '길일' ? 'g' : g === '불리' ? 'c' : 'o'; }
+  var TIER_N = { g: '좋음', o: '무난', c: '조심' };
+  function bar(v, color) { v = Math.max(0, Math.min(100, Math.round(v))); return '<div class="pcv-bar"><i style="width:' + v + '%;background:' + color + '"></i></div>'; }
+  function scoreColor(v) { return v >= 75 ? '#58b88a' : v >= 55 ? '#D5B97F' : '#8c93a3'; }
+  function needVis(an) {
+    var st = ELK.map(function (k, e) {
+      var n = an.needs.filter(function (x) { return x.el === e; })[0], bad = an.avoid.some(function (a) { return a.el === e; });
+      var main = n && !(n.kinds.length === 1 && n.kinds[0] === '조후');
+      return '<div class="pcv-el ' + (main ? 'good' : n ? 'jo' : bad ? 'bad' : '') + '" style="--c:' + ELC[e] + '"><b style="color:' + ELC[e] + '">' + EP[e] + '</b><small>' + (main ? (n.w >= 0.99 ? '가장 필요' : '도움') : n ? '곁들임' : bad ? '피함' : '무난') + '</small></div>';
+    }).join('');
+    return '<figure class="pcv"><h4>내 소원에 맞는 기운</h4><div class="pcv-els">' + st + '</div></figure>';
+  }
+  function bearing(a, b) { var r = Math.PI / 180, y = Math.sin((b.lon - a.lon) * r) * Math.cos(b.lat * r), x = Math.cos(a.lat * r) * Math.sin(b.lat * r) - Math.sin(a.lat * r) * Math.cos(b.lat * r) * Math.cos((b.lon - a.lon) * r); return (Math.atan2(y, x) / r + 360) % 360; }
+  function compass(base, pts, tb) {
+    var cx = 75, cy = 75, R = 62, s = '<svg viewBox="0 0 150 150" role="img" aria-label="국토 중심에서 본 방향">';
+    var sector = function (dir, fill) { var i = DIR8.indexOf(dir); if (i < 0) return ''; var a0 = (i * 45 - 22.5 - 90) * Math.PI / 180, a1 = (i * 45 + 22.5 - 90) * Math.PI / 180; return '<path d="M' + cx + ' ' + cy + ' L' + (cx + R * Math.cos(a0)).toFixed(1) + ' ' + (cy + R * Math.sin(a0)).toFixed(1) + ' A' + R + ' ' + R + ' 0 0 1 ' + (cx + R * Math.cos(a1)).toFixed(1) + ' ' + (cy + R * Math.sin(a1)).toFixed(1) + ' Z" fill="' + fill + '"/>'; };
+    s += '<circle cx="75" cy="75" r="62" fill="rgba(255,255,255,.04)" stroke="rgba(213,185,127,.35)"/><circle cx="75" cy="75" r="31" fill="none" stroke="rgba(255,255,255,.08)"/>';
+    if (tb) { s += sector(tb.five, 'rgba(233,122,112,.30)'); s += sector(tb.samsal, 'rgba(233,122,112,.18)'); }
+    DIR8.forEach(function (d, i) { var a = (i * 45 - 90) * Math.PI / 180; s += '<line x1="75" y1="75" x2="' + (cx + R * Math.cos(a)).toFixed(1) + '" y2="' + (cy + R * Math.sin(a)).toFixed(1) + '" stroke="rgba(255,255,255,.07)"/>'; if (i % 2 === 0) s += '<text x="' + (cx + (R + 0) * Math.cos(a) * 0.82).toFixed(1) + '" y="' + (cy + R * Math.sin(a) * 0.82 + 4).toFixed(1) + '" text-anchor="middle" font-size="11" fill="rgba(255,255,255,.55)">' + d + '</text>'; });
+    s += '<circle cx="75" cy="75" r="3.5" fill="#D5B97F"/>';
+    pts.forEach(function (p, i) { var a = (p.deg - 90) * Math.PI / 180, rr = 40 + i * 6; s += '<circle cx="' + (cx + rr * Math.cos(a)).toFixed(1) + '" cy="' + (cy + rr * Math.sin(a)).toFixed(1) + '" r="8.5" fill="' + p.color + '" stroke="#1b1b22" stroke-width="1.5"/><text x="' + (cx + rr * Math.cos(a)).toFixed(1) + '" y="' + (cy + rr * Math.sin(a) + 4).toFixed(1) + '" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1b1b22">' + NUM[i] + '</text>'; });
+    return s + '</svg>';
+  }
+  function rankVis(title, base, items, factors, tb, unit) {
+    var pts = items.map(function (x) { var E = ELK.indexOf(x.element); return { deg: x.deg != null ? x.deg : x.lat != null ? bearing(base, x) : DIR8.indexOf(x.direction) * 45, color: ELC[E] || '#D5B97F' }; });
+    var leg = items.map(function (x, i) { return '<div><i style="background:' + pts[i].color + '"></i>' + NUM[i] + ' ' + esc(x.name) + ' · ' + esc(x.direction) + '쪽</div>'; }).join('') + (tb && (tb.five || tb.samsal) ? '<div><i style="background:rgba(233,122,112,.6);border-radius:2px"></i>올해 피할 방향(' + [tb.five, tb.samsal].filter(Boolean).join('·') + ')</div>' : '');
+    var cards = items.map(function (x, i) {
+      var E = ELK.indexOf(x.element), fx = factors.map(function (f) { var v = x.parts && x.parts[f[0]]; return v == null ? '' : '<span>' + f[1] + '</span>' + bar(v, scoreColor(v)); }).join('');
+      return '<div class="pcv-card"><div class="pcv-top"><span class="pcv-rk">' + NUM[i] + '</span><span class="pcv-nm">' + esc(x.name) + '<small>' + esc(x.direction) + '쪽 · <span style="color:' + ELC[E] + '">' + EP[E] + ' 기운</span>' + (x.typeName && x.typeName !== '기타' ? ' · ' + esc(x.typeName) : '') + '</small></span><span class="pcv-sc" style="color:' + scoreColor(x.score) + '">' + (x.score >= 80 ? '아주 잘 맞음' : x.score >= 65 ? '잘 맞음' : '맞는 편') + '</span></div>' + bar(x.score, scoreColor(x.score)) + (fx ? '<div class="pcv-fx">' + fx + '</div>' : '') + '</div>';
+    }).join('');
+    return '<figure class="pcv"><h4>' + esc(title) + '</h4><div class="pcv-cmp">' + compass(base, pts, tb) + '<div class="pcv-leg">' + leg + '</div></div></figure><figure class="pcv"><h4>' + esc(unit) + ' 얼마나 잘 맞을까 <span style="font-weight:400;opacity:.7">(막대가 길수록 잘 맞아요)</span></h4><div class="pcv-cards">' + cards + '</div></figure>';
+  }
+  function timeVis(p, marks, days, title) {
+    if (!p || !p.months || !p.months.length) return '';
+    var mk = {}; (marks || []).forEach(function (l) { var m = /^(\d{4})\.(\d+)\./.exec(String(l)); if (m) mk[m[1] + '-' + (+m[2])] = 1; });
+    var lv = [['10년 운', p.daeun && p.daeun[0]], ['올해', p.years && p.years[0]], ['내년', p.years && p.years[1]]].filter(function (x) { return x[1]; }).map(function (x) { var t = tier(x[1].grade); return '<div>' + x[0] + '<b class="pcv-t-' + t + '">' + TIER_N[t] + '</b></div>'; }).join('');
+    var mo = p.months.slice(0, 12).map(function (m) {
+      var mm = /^(\d{4})\.(\d+)\./.exec(m.label) || [], t = tier(m.grade), best = mk[mm[1] + '-' + (+mm[2])];
+      return '<div class="' + (best ? 'best' : '') + '" title="' + esc(m.label) + '"><span class="' + t + '" style="height:' + Math.max(8, Math.round(m.v)) + '%"></span><em>' + (+mm[2]) + '월</em></div>';
+    }).join('');
+    var y0 = (/^(\d{4})/.exec(p.months[0].label) || [])[1];
+    return '<figure class="pcv"><h4>' + esc(title) + '</h4>' + (lv ? '<div class="pcv-lv">' + lv + '</div>' : '') + '<div style="font-size:12px;opacity:.75;margin-bottom:2px">앞으로 열두 달(' + y0 + '년 ' + (+(/^\d{4}\.(\d+)/.exec(p.months[0].label) || [])[1]) + '월부터, 절기 기준 달)</div><div class="pcv-mo">' + mo + '</div>' +
+      '<div class="pcv-key"><span><i class="g"></i>좋음</span><span><i class="o"></i>무난</span><span><i class="c"></i>조심</span><span><i style="box-shadow:0 0 0 2px #E8D3A2"></i>추천 달</span></div>' +
+      (days && days.length ? '<div class="pcv-days">' + days.map(function (d) { return '<span>' + esc(fmtList([d])) + '</span>'; }).join('') + '</div>' : '') + '</figure>';
+  }
   // ── 명당 장 ──
   function spotCh(C, sp, spots) {
     var WS = root.MantraWishSpots, an = root.MantraWishSaju.analyze(C.M, C.ch, sp.wish), base = BASE(), plan = planOf(C, an);
@@ -159,7 +226,9 @@
         '장소 근거 — 산 모양(오성)·물·형세는 출처 문장을 확인한 것만 썼고, 현공은 지금 9운(2024~2043)과 그해·그달 그 방향에 드는 별(오황·이흑 조심, 팔백·구자·일백 길)을 봤어요. 좌향은 출처가 있는 곳만, 운반은 좌향과 지은 해가 모두 확인된 곳만 계산했어요.',
         '순위 점수 — 방위 · 소원에 필요한 기운과의 맞춤 · 장소 기운 · 형세 · 분야 · 현공 · 거리를 합친 상대값이에요.', NOTE])
     };
-    return chapter(sp, core, { wish: sp.wish, top: top.map(function (x) { return { id: x.id, name: x.name, score: x.score }; }) });
+    var c = chapter(sp, core, { wish: sp.wish, top: top.map(function (x) { return { id: x.id, name: x.name, score: x.score }; }) });
+    c.placeVisual = { reality: needVis(an), strength: rankVis('국토 중심에서 본 명당 방향', base, top, [['dir', '방향'], ['wish', '소원 맞춤'], ['place', '장소 기운'], ['form', '터 모양']], tb, '명당'), practice: timeVis(plan, plan && plan.bestMonths.map(function (m) { return m.label; }), plan && plan.bestDays.map(function (d) { return d.label; }), '이 소원에 맞는 때') };
+    return c;
   }
   // ── 사는 곳·직장터·사업장 장 ──
   function terrainLine(an, id) {
@@ -207,12 +276,15 @@
       reality: para(needText(C, an, true).concat([(sp.wish === 'general' ? '그래서 오래 머물 곳은' : '그래서 ' + J.은(word)) + ' 이 기운이 실리는 방향과 땅, 고을의 내력, 날씨까지 함께 보고 골랐어요.'])),
       strength: para([word + ' 후보예요. 이 사주에 맞는 방향 안에서 땅·고을 내력·날씨가 잘 맞는 순서로 골랐어요.'].concat(top.map(one))),
       reinforce: para((more.length ? [more.map(function (x) { return x.name + '(' + x.direction + '쪽)'; }).join(', ') + '도 이 사주에 잘 맞는 지역이에요.'] : []).concat(useTip)),
-      practice: para(mv ? [mv.monthsText.length ? '옮기기 좋은 때는 ' + fmtList(mergeRanges(mv.monthsText.slice(0, 3))) + '이에요.' : '앞으로 열두 달 안에는 뚜렷이 좋은 달이 없어요.', mv.daysText.length ? '이사·입주 날로는 ' + fmtList(mv.daysText.slice(0, 4)) + '이 좋아요.' : ''] : []),
+      practice: para(mv ? [mv.monthsText.length ? '옮기기 좋은 때는 ' + fmtList(mergeRanges(mv.monthsText.slice(0, 3))) + '이에요.' : '앞으로 열두 달 안에는 뚜렷이 좋은 달이 없어요.', mv.daysText.length ? '이사·입주에 좋은 날은 그래프 아래 날짜로 표시했어요.' : ''] : []),
       risk: para([tabooLine(tb, '이사하는 일은'), tb ? '위 지역이 지금 사는 집에서 그쪽이면 이듬해로 미뤄 보세요. 만세력 ‘나의 운명 지도’에서 내 집을 고르면 정확한 이사 시기를 볼 수 있어요.' : '']),
       why: para([basisText(an), '방향 근거 — 국토 중심(대전 근처)에서 본 8방위오행이에요(' + (sg.mode === 'both' ? '억부·조후 두 기준 모두 맞는 방향' : sg.mode === 'johu' ? '조후 기준' : '억부 기준') + '). 실제로는 지금 사는 곳에서 본 방향이 달라질 수 있어요.',
         '땅·내력·날씨 근거 — 땅은 바다·큰 강·깊은 산·들·분지 지형, 고을 내력은 산림청·한국민족문화대백과·지역문화대전 등 출처 문장을 확인한 큰 산줄기·두 물이 만나는 곳·옛 기록·진산, 날씨는 기상청 1991~2020 평년값이에요.', NOTE])
     };
-    return chapter(sp, core, { wish: sp.wish, top: top.map(function (x) { return { id: x.id, name: x.name, score: x.score }; }), more: more.map(function (x) { return x.name; }) });
+    var hp = planOf(C, an), ri = top.map(function (x) { var g = RG.get ? RG.get(x.id) : null; return Object.assign({ lat: g && g.lat, lon: g && g.lon }, x, { parts: { land: x.land && !x.land.none ? x.land.score : null, form: x.form && x.form.score, climate: x.climate && x.climate.score } }); });
+    var c = chapter(sp, core, { wish: sp.wish, top: top.map(function (x) { return { id: x.id, name: x.name, score: x.score }; }), more: more.map(function (x) { return x.name; }) });
+    c.placeVisual = { reality: needVis(an), strength: rankVis('국토 중심에서 본 지역 방향', base, ri, [['land', '땅 기운'], ['form', '고을 내력'], ['climate', '날씨']], tb, word.split('·')[0].replace(/와 사는 곳$/, '')), practice: timeVis(hp, mv && mv.monthsText, mv && mv.daysText.slice(0, 4), '이 목적에 맞는 달 · 이사 추천 달') };
+    return c;
   }
   function buildAll(M, ch, name, now, spots) {
     var C = ctx(M, ch, name, now), out = {};
@@ -263,6 +335,7 @@
   }
   function readyWithin(ms) { return Promise.race([ready(), new Promise(function (ok) { setTimeout(function () { ok(false); }, ms || 4000); })]); }
   if (root.document && root.fetch) { try { ready(); } catch (e) { } }
+  css();
   R.PlaceChapters = { VERSION: VERSION, SPEC: SPEC, IDS: IDS, TITLES: TITLES, BANNED: BANNED, NOTE: NOTE, buildAll: buildAll, add: add, ready: ready, readyWithin: readyWithin, localFlag: localFlag, _setSpots: function (s) { spotsData = s; } };
   if (typeof module !== 'undefined' && module.exports) module.exports = R.PlaceChapters;
 })(typeof window !== 'undefined' ? window : globalThis);
