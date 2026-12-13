@@ -19,7 +19,7 @@ for (let y = 1955; y < 2010; y += 2) for (let mo = 1; mo <= 12; mo += 3) {
   ok(b.rows.length === 5 && b.rows.filter(r => r.kind === 'main').length === 1, '다섯 맛 줄 ' + y);
   if (b.down.length) downN++; mains.add(b.need[0]);
   const h = F.html({ readingFeature: { sd, ch, name: '지은' }, readingVisualData: sd }), txt = h.replace(/<[^>]+>/g, ' ');
-  ok(/지은님에게 맞는 맛/.test(h) && /class="fdv-row"/.test(h) && /참고예요/.test(h), '카드 구성 ' + y + '/' + mo);
+  ok(/지은님에게 맞는 맛/.test(h) && /class="fdv-band up"/.test(h) && /참고예요/.test(h), '카드 구성 ' + y + '/' + mo);
   ok(txt.indexOf(F.TASTE[u.yong]) >= 0, '용신 맛 없음 ' + y);
   ok(!FOODS.test(txt), '구체 음식 이름 ' + y + ': ' + (txt.match(FOODS) || [])[0]);
   ok(!BAN.test(txt), '금지 표현 ' + y + '/' + mo + ': ' + (txt.match(BAN) || [])[0]);
