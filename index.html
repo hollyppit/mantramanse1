@@ -285,6 +285,19 @@ button.pill { border: 0; cursor: pointer; font-family: inherit; }
 .zr-row > b { font-size: 0.8rem; color: var(--ink-3); }
 .zr-row p { margin: 0; font-size: 0.94rem; line-height: 1.75; color: var(--ink-2); }
 .easy-row p { margin: 0; font-size: 0.98rem; line-height: 1.7; }
+.yl { margin-top: 14px; border: 1px solid var(--line, rgba(0,0,0,.1)); border-radius: 14px; overflow: hidden; }
+.yl-h { padding: 11px 14px; background: var(--surface-2); font-size: 1rem; }
+.yl-head, .yl-r { display: grid; grid-template-columns: 82px minmax(0,1fr) minmax(0,1fr); gap: 10px; padding: 9px 14px; align-items: start; }
+.yl-head { font-size: .86rem; font-weight: 700; border-bottom: 1px solid var(--line, rgba(0,0,0,.1)); }
+.yl-up { color: #2f8f5b; } .yl-down { color: #c8463b; }
+.yl-r + .yl-r { border-top: 1px dashed var(--line, rgba(0,0,0,.08)); }
+.yl-k { font-size: .86rem; font-weight: 700; opacity: .7; padding-top: 1px; }
+.yl-c { display: grid; gap: 2px; font-size: .95rem; line-height: 1.5; }
+.yl-c.up { color: inherit; } .yl-c.down .yl-v:not(.sub) { color: #b9483e; }
+.yl-v { display: flex; gap: 6px; align-items: baseline; } .yl-v.sub { opacity: .6; font-size: .88rem; }
+.yl-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; display: inline-block; background: var(--c, currentColor); transform: translateY(-1px); }
+.yl .note { padding: 8px 14px 12px; margin: 0; }
+@media (max-width: 560px) { .yl-head, .yl-r { grid-template-columns: 58px minmax(0,1fr) minmax(0,1fr); gap: 8px; padding: 8px 10px; } .yl-c { font-size: .88rem; } .yl-v.sub { font-size: .82rem; } }
 .tk-g b { color: var(--good); } .tk-b b { color: var(--bad); } .tk-g, .tk-b { line-height: 1.6; }
 /* 궁합(두 사람) */
 .pr-hero { text-align: center; justify-items: center; gap: 10px; background: linear-gradient(160deg, var(--surface), var(--accent-soft)); }
@@ -7084,6 +7097,35 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     '용신': ['가장 필요한 기운', '가까이할수록 힘이 나요'], '희신': ['도움이 되는 기운', '용신을 거들어 줘요'],
     '한신': ['중립인 기운', '돕지도 해치지도 않아요'], '구신': ['부담이 되는 기운', '많아지면 지치기 쉬워요'], '기신': ['가장 조심할 기운', '많아지면 힘들어져요'],
   };
+  // 2026-12-13 용신 한눈에 보기: 가까이할 기운(용신·희신)과 줄일 기운(기신·구신)을 방향·색·맛·때·숫자·물건·행동·사람으로 한 표에
+  const YG_LIFE = {
+    dir: ['동쪽', '남쪽', '중앙·남서·북동', '서쪽', '북쪽'],
+    place: ['숲·공원·수목원', '햇빛 좋은 광장·활기찬 번화가', '산·들판·너른 평지', '바위산·전망대·정갈한 건물', '물가·바다·강·호수'],
+    color: ['초록·청록', '빨강·주황·보라', '노랑·베이지·갈색', '흰색·은색·금색', '검정·남색·짙은 파랑'],
+    taste: ['신맛', '쓴맛', '단맛', '매운맛', '짠맛'],
+    time: ['봄 · 아침', '여름 · 한낮', '환절기 · 오후', '가을 · 저녁', '겨울 · 밤'],
+    num: ['3·8', '2·7', '5·10', '4·9', '1·6'],
+    thing: ['나무·화분·책·면 소재', '밝은 조명·햇빛 드는 자리', '도자기·흙·가죽, 안정된 자리', '금속·유리·돌, 정돈된 책상', '물·어항·유리, 조용한 자리'],
+    act: ['배우기·계획 세우기·산책', '사람 만나기·발표·운동', '꾸준한 루틴·저축·중재', '정리·결단·마감 지키기', '휴식·충분한 잠·공부·생각 정리'],
+  };
+  // 사람: 일간 기준 그 오행의 십성 무리
+  const YG_PEOPLE = [['비겁', '동료·친구·형제'], ['식상', '후배·제자, 내가 챙기는 사람'], ['재성', '거래처·고객, 실속 있는 사람'], ['관성', '상사·조직, 기준을 주는 사람'], ['인성', '스승·멘토·윗사람']];
+  const YG_ROWS = [['장소', 'place'], ['방향', 'dir'], ['색', 'color'], ['맛', 'taste'], ['계절·때', 'time'], ['숫자', 'num'], ['물건·공간', 'thing'], ['행동', 'act'], ['사람', 'people']];
+  function renderYongLife(ch, roles) {
+    const find = r => { const k = Object.keys(roles).find(x => roles[x] === r); return k == null ? null : +k; };
+    const up = ['용신', '희신'].map(find).filter(e => e != null), down = ['기신', '구신'].map(find).filter(e => e != null);
+    if (!up.length) return '';
+    const dEl = M.stemEl(ch.pillars.day.s);
+    const val = (key, e) => key === 'people' ? (YG_PEOPLE[(e - dEl + 5) % 5][1] + ` <span class="muted">(${YG_PEOPLE[(e - dEl + 5) % 5][0]})</span>`) : YG_LIFE[key][e];
+    const cell = (key, els) => els.map((e, i) => `<span class="yl-v${i ? ' sub' : ''}"><i class="yl-dot ${ECLS[e]}"></i>${val(key, e)}</span>`).join('');
+    const tag = e => `<b class="eltxt ${ECLS[e]}">${M.EL[e]}(${M.EL_K[e]})</b>`;
+    return `<div class="yl">
+      <div class="yl-h"><b>한눈에 보기 · 생활에서 이렇게 써요</b></div>
+      <div class="yl-head"><span></span><span class="yl-up">가까이 ${up.map(tag).join(' ')}</span><span class="yl-down">줄이기 ${down.map(tag).join(' ')}</span></div>
+      ${YG_ROWS.map(([lab, key]) => `<div class="yl-r"><span class="yl-k">${lab}</span><span class="yl-c up">${cell(key, up)}</span><span class="yl-c down">${down.length ? cell(key, down) : '<span class="muted">—</span>'}</span></div>`).join('')}
+      <p class="note">앞에 쓴 것이 용신·기신, 뒤에 흐리게 쓴 것이 희신·구신이에요. 방향·색·숫자는 전통 오행 상징이라 참고로 쓰고, 행동과 사람 쪽이 실제로 차이를 크게 만들어요.</p>
+    </div>`;
+  }
   function renderYongEasy() {
     const ch = S.ch, roles = ch.yong.roles, pct = ch.weights.pct;
     const rows = ['용신', '희신', '한신', '구신', '기신'].map(role => {
@@ -7094,6 +7136,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       <div class="card-h"><h2>나에게 필요한 기운 쉽게 보기</h2><span class="note">용신·희신·기신이 무슨 뜻인지부터 알려 드려요</span></div>
       <p class="small">사주는 다섯 기운(목·화·토·금·수)의 균형이에요. <b>용신</b>은 그중 나에게 가장 필요한 기운이고, 가까이 둘수록 일이 잘 풀려요. <b>기신</b>은 반대로 많아지면 힘들어지는 기운이에요.</p>
       <div class="easy-list">${rows}</div>
+      ${renderYongLife(ch, roles)}
       <p class="note">기본은 억부(강약 균형)이고 조후(계절 온도)를 함께 봅니다.</p>
     </section>`;
   }
