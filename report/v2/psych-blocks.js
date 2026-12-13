@@ -12,7 +12,7 @@
 (function (root) {
   'use strict';
   var R = root.ReportV2 = root.ReportV2 || {};
-  var VERSION = 'psych-blocks-20261213';
+  var VERSION = 'psych-blocks-20261213-first';
   var CH = { self18: 'timeline_self_18', selfH3: 'timeline_self_h3', self22: 'timeline_self_22', love06: 'timeline_love_06', career10: 'timeline_career_10', wealth07: 'timeline_wealth_07' };
   var LOVE_W = ['close', 'silenced', 'alone', 'antenna', 'roots'];
   var WORK_W = ['burnout', 'burden', 'pressed', 'unseen', 'taken', 'frozen', 'storm'];
@@ -41,7 +41,9 @@
     '.psb-t{border-radius:10px;padding:9px 11px;background:rgba(0,0,0,.2);margin-bottom:6px}.psb-t b{color:#dfe2ff}.psb-t small{opacity:.6;margin-left:6px}.psb-t ol{margin:5px 0 0;padding-left:18px;font-size:13px}' +
     '.psb-acts{margin:0;padding-left:18px;font-size:13.5px}.psb-tr{border-radius:10px;padding:9px 11px;border:1px dashed rgba(154,163,234,.5);font-size:13.5px;margin-top:8px}' +
     '.psb-help{margin-top:12px;border-radius:10px;padding:9px 11px;background:rgba(233,122,112,.08);border:1px solid rgba(233,122,112,.35);font-size:12.5px}.psb-help b{color:#f3b7ae}.psb-help a{color:inherit;font-weight:800;white-space:nowrap}' +
-    '.psb-note{margin-top:8px;font-size:11.5px;opacity:.6}';
+    '.psb-note{margin-top:8px;font-size:11.5px;opacity:.6}'+
+    '.psb-first{border-color:rgba(233,122,112,.45);background:rgba(233,122,112,.06)}.psb-first h4{color:#f3b7ae;font-size:17px}.psb-first .psb-w{border-left-color:#e97a70}'+
+    '.psb-w .hq{margin:0 0 6px;font-size:15.5px;font-weight:800;line-height:1.5;color:#fff1ec}.psb-w .nw{margin:4px 0 2px;font-size:14px;font-weight:600;color:#f3b7ae}';
   function css() { var d = root.document; if (!d || d.getElementById('psb-css')) return; var s = d.createElement('style'); s.id = 'psb-css'; s.textContent = CSS; (d.head || d.documentElement).appendChild(s); }
   var NOTE = '<p class="psb-note">사주로 읽은 마음의 결이에요. 실제 경험을 판정하거나 진단하지 않아요. 맞지 않는 부분은 가볍게 넘기세요.</p>';
   function wound(w, full) {
@@ -62,7 +64,8 @@
     return '<div class="psb-help"><b>' + esc(S.head) + '</b> — ' + esc(S.body) + '<br>' + S.lines.map(function (l) { return esc(l.name) + ' <a href="tel:' + esc(l.tel) + '">' + esc(l.tel) + '</a>'; }).join(' · ') + '</div>';
   }
   var B = {};
-  B[CH.self18] = function (r) {
+  /* 2026-12-13 마음의 결은 주제별 무료 첫 장 초반(firstHtml)으로 옮김 */
+  var unusedSelf18 = function (r) {
     if (!r.wounds.length) return '';
     return '<figure class="psb"><h4>마음에 남은 결</h4><p class="psb-sub">최악의 나는 대개 오래전에 배운 반응에서 나와요. 사주로 보면 이런 결이 먼저 보여요.</p>' +
       r.wounds.slice(0, 2).map(function (w) { return wound(w, true); }).join('') + NOTE + '</figure>';
@@ -89,11 +92,11 @@
       (el && el.mind ? '<div class="psb-tr"><b>마음을 받쳐 주는 기운</b> — ' + esc(el.mind) + ' (' + esc(el.acts.slice(0, 3).join(' · ')) + ')</div>' : '') +
       help() + NOTE + '</figure>';
   };
-  function areaBlock(r, ids, title, sub) {
+  function areaBlock(r, ids, title, sub) {   // 마음의 결 자체는 첫 장에서 보여 주고, 여기는 그 결의 반응·필요한 것 + 연습만
     var ws = r.wounds.filter(function (w) { return ids.indexOf(w.id) >= 0; }).slice(0, 2); if (!ws.length) return '';
     var ts = toolsFor(r, ids);
-    return '<figure class="psb"><h4>' + title + '</h4><p class="psb-sub">' + sub + '</p>' + ws.map(function (w) { return wound(w, false); }).join('') +
-      (ts.length ? '<div class="psb-k">이렇게 연습해 봐요</div>' + ts.map(tool).join('') : '') + NOTE + '</figure>';
+    return '<figure class="psb"><h4>' + title + '</h4><p class="psb-sub">' + sub + '</p>' + ws.map(function (w) { return '<div class="psb-w"><b class="n">' + esc(w.name) + '</b><div class="psb-two"><div class="g"><small>이럴 때 이렇게 반응해요</small>' + esc(w.guard) + '</div><div class="h"><small>필요한 건</small>' + esc(w.heal) + '</div></div></div>'; }).join('') +
+      (ts.length ? '<div class="psb-k">반복을 끊는 연습</div>' + ts.map(tool).join('') : '') + NOTE + '</figure>';
   }
   B[CH.love06] = function (r) { return areaBlock(r, LOVE_W, '관계에서 반복되는 마음의 결', '같은 실수가 반복된다면, 마음이 먼저 배운 반응 때문일 수 있어요.'); };
   B[CH.career10] = function (r) { return areaBlock(r, WORK_W, '일에서 나를 붙잡는 마음의 결', '습관 뒤에는 대개 오래된 마음이 있어요. 사주로 보면 이런 결이 보여요.'); };
@@ -104,12 +107,107 @@
     return '<figure class="psb"><h4>지금 돈 결정에 섞이기 쉬운 마음</h4><p class="psb-sub">나쁜 선택은 정보보다 마음 상태에서 먼저 나와요. 지금 시기에 이런 마음이 끼어들기 쉬워요.</p><div class="psb-e">' +
       list.slice(0, 3).map(function (e) { return '<div><b>' + esc(e.name) + '</b><span>' + esc(e.when) + '</span><em>' + esc(MONEY_TIP[e.id] || e.care) + '</em></div>'; }).join('') + '</div>' + NOTE + '</figure>';
   };
+  // 2026-12-13 주제별 무료 첫 장 초반: 같은 사람의 상위 마음의 결 2개를 주제 장면으로 다시 쓴 문안 — [첫 질문, 장면1, 장면2, 그래서 지금]
+  var FIRST = { timeline_self_03: 'self', timeline_wealth_01: 'wealth', timeline_career_01: 'career', timeline_love_01: 'love' };
+  var FIRST_HEAD = {
+    self: ['혹시, 이런 적 있지 않나요?', '사주에 남은 마음의 결로 보면, {님}은 이런 장면이 익숙했을 가능성이 커요.'],
+    wealth: ['돈 앞에서, 이런 적 있지 않나요?', '돈 버릇은 숫자보다 마음에서 먼저 생겨요. {님}의 사주에 남은 결로 보면 이래요.'],
+    career: ['일하면서, 이런 적 있지 않나요?', '일하는 방식은 실력보다 오래된 마음에서 먼저 정해져요. {님}의 사주에 남은 결로 보면 이래요.'],
+    love: ['사람 사이에서, 이런 적 있지 않나요?', '연애가 늘 비슷하게 흘러간다면, 마음이 먼저 배운 반응 때문일 수 있어요. {님}의 사주에 남은 결로 보면 이래요.']
+  };
+  var FIRST_COPY = {
+    unseen: {
+      self: ['잘해 놓고도 "그 정도는 당연하지"로 끝났던 적, 한두 번이 아니죠?', '성적표를 들고 가면 틀린 문제부터 물어보던 집', '힘들다는 말보다 "알아서 할게"가 먼저 나오던 어린 나', '그래서 지금도 칭찬을 들으면 어색하고, 인정 못 받으면 이유 없이 서운해요.'],
+      wealth: ['돈 문제로 고생한 건 나인데, 고맙다는 말은 못 들어 본 적 있죠?', '집안 돈 일에 보탰는데 아무도 기억하지 않던 일', '내가 아껴 둔 돈이 원래 있던 돈처럼 취급되던 순간', '그래서 지금도 내 몫을 당당히 말하기보다, 일단 더 해 주고 속으로 서운해해요.'],
+      career: ['일은 내가 다 했는데 공은 다른 사람이 가져간 적, 있죠?', '밤새 만든 결과물이 "수고했어" 한마디로 끝났던 날', '잘한 건 조용히 지나가고 실수만 크게 남던 회의', '그래서 지금도 연봉이나 직급 얘기는 꺼내기 어렵고, 묵묵히 더 일하는 쪽을 골라요.'],
+      love: ['내가 더 많이 챙기는데, 상대는 그걸 당연하게 여겼던 적 있죠?', '기념일 준비는 늘 내 몫이었던 연애', '"고마워"보다 "이건 왜 안 했어"를 더 많이 들은 관계', '그래서 지금도 사랑받으려고 먼저 맞춰 주다가, 혼자 지쳐요.']
+    },
+    pressed: {
+      self: ['누가 언성만 높여도 심장이 먼저 쿵 내려앉죠?', '문 닫는 소리만 커도 눈치를 보던 집', '실수 하나에 오래 혼나서, 틀리는 게 무서웠던 시절', '그래서 지금도 내 뜻보다 분위기를 먼저 읽고 맞춰요.'],
+      wealth: ['돈을 쓸 때마다 누군가의 허락을 받아야 할 것 같은 느낌, 알죠?', '용돈 하나 받는 데도 이유를 길게 대야 했던 집', '내가 산 물건을 두고 한소리 들었던 날', '그래서 지금도 나를 위해 돈을 쓰면 괜히 죄지은 기분이 들어요.'],
+      career: ['윗사람 표정 하나에 하루 기분이 정해진 적, 있죠?', '보고하러 들어가기 전에 할 말을 몇 번이고 연습하던 날', '질문 하나 했다가 "그것도 몰라?"를 들은 기억', '그래서 지금도 맞는 말도 세게 못 하고, 결정은 남에게 넘기게 돼요.'],
+      love: ['상대가 기분 나빠 보이면 내가 뭘 잘못했나부터 떠올리죠?', '연락이 늦었다고 크게 다투던 연애', '상대 기분을 맞추느라 하고 싶은 걸 접던 날들', '그래서 지금도 연애하면 나를 줄이고 상대에게 맞추는 쪽으로 기울어요.']
+    },
+    silenced: {
+      self: ['하고 싶은 말을 머릿속으로만 열 번 하고, 결국 안 한 적 많죠?', '"말대꾸하지 마"를 듣고 입을 닫았던 기억', '내 감정을 꺼내면 분위기가 싸해지던 식탁', '그래서 지금도 서운한 걸 쌓아 두다가, 어느 날 한꺼번에 터지거나 조용히 멀어져요.'],
+      wealth: ['빌려준 돈 돌려 달라는 말, 끝내 못 한 적 있죠?', '"그 돈 언제 줄 거야" 한마디가 목에 걸렸던 날', '깎아 달라는 말을 못 해서 그냥 낸 돈', '그래서 지금도 돈 얘기만 나오면 손해 보는 쪽을 먼저 골라요.'],
+      career: ['회의에서 내 생각이 맞았는데, 끝내 말 안 하고 넘긴 적 있죠?', '나중에 다른 사람이 같은 말을 해서 칭찬받던 순간', '부당한 지시에 "네" 하고 집에 와서 곱씹던 밤', '그래서 지금도 할 말을 삼키고, 대신 혼자 더 일해요.'],
+      love: ['"괜찮아"라고 했지만 사실 전혀 안 괜찮았던 적, 많죠?', '서운한 걸 말하면 싸움이 될까 봐 넘긴 날들', '헤어질 때가 돼서야 쌓인 말을 한꺼번에 꺼낸 기억', '그래서 지금도 상대는 내가 괜찮은 줄 알고, 나만 속으로 멀어져요.']
+    },
+    taken: {
+      self: ['"쟤는 하는데 너는 왜 못 해"라는 말, 아직도 귀에 남아 있죠?', '형제나 친구와 늘 비교당하던 집', '내 것을 양보해야 착한 아이가 되던 시절', '그래서 지금도 남과 나를 저울질하고, 내 몫을 챙기는 게 어색해요.'],
+      wealth: ['남들 돈 번 얘기만 들으면 괜히 마음이 급해지죠?', '형제와 비교해 용돈이나 지원이 달랐던 기억', '내 몫이라 생각한 걸 다른 사람이 가져간 일', '그래서 지금도 남이 번 얘기에 흔들려 무리하거나, 반대로 아예 손을 놓아요.'],
+      career: ['동기가 먼저 승진하면 축하보다 속이 먼저 쓰리죠?', '늘 누군가와 성과를 비교당하던 자리', '내 아이디어가 다른 사람 이름으로 올라간 기억', '그래서 지금도 이기려고 무리하거나, 질 것 같으면 아예 시작을 안 해요.'],
+      love: ['상대의 옛 연인이나 주변 사람과 나를 자꾸 비교하게 되죠?', '"누구는 이렇게 해 주던데"를 들었던 연애', '내가 덜 소중한 사람처럼 느껴지던 순간', '그래서 지금도 사랑을 확인받고 싶어서, 작은 일에도 마음이 흔들려요.']
+    },
+    burden: {
+      self: ['어릴 때부터 "네가 해야지"를 들으며 컸죠?', '집안 사정을 너무 일찍 알아 버린 시절', '동생이나 부모를 챙기느라 내 것을 미뤘던 기억', '그래서 지금도 쉬면 불안하고, 남의 짐까지 들어야 마음이 놓여요.'],
+      wealth: ['내가 번 돈인데 내 것 같지 않은 느낌, 알죠?', '일찍부터 집에 보태거나 집안 돈 걱정을 하던 시절', '내가 사고 싶은 건 늘 마지막 순서였던 기억', '그래서 지금도 벌어도 남는 게 없고, 남 챙기는 돈은 쉽게 나가요.'],
+      career: ['남이 안 하면 결국 내가 다 떠안게 되죠?', '팀의 빈자리를 늘 내가 메우던 날들', '"너라면 해 줄 줄 알았어"를 몇 번이고 들은 기억', '그래서 지금도 일이 넘쳐도 거절을 못 하고, 몸이 먼저 신호를 보내요.'],
+      love: ['연애하면 어느새 내가 보호자가 돼 있죠?', '상대 문제를 내 일처럼 해결해 주던 관계', '기대고 싶었는데 늘 기대받기만 했던 기억', '그래서 지금도 챙겨 주는 사랑엔 익숙하고, 받는 사랑은 어색해요.']
+    },
+    roots: {
+      self: ['좋은 일이 생겨도 "이거 곧 깨지겠지" 싶은 마음, 있죠?', '이사나 전학, 집안 변화가 잦았던 시절', '집 안 공기가 늘 살얼음 같던 기억', '그래서 지금도 안정이 오면 오히려 불안하고, 먼저 떠날 준비를 해요.'],
+      wealth: ['통장에 돈이 있어도 마음이 편하지 않죠?', '집안 형편이 갑자기 바뀌던 시절', '있던 게 한순간에 없어지는 걸 본 기억', '그래서 지금도 불안해서 모으기만 하거나, 반대로 있을 때 써 버려요.'],
+      career: ['한곳에 오래 있으면 괜히 불안해지죠?', '환경이 자주 바뀌어 적응만 하다 끝난 시절', '믿었던 자리가 갑자기 흔들렸던 기억', '그래서 지금도 자리가 잡힐 즈음 다른 길을 찾거나, 늘 다른 계획을 품고 있어요.'],
+      love: ['관계가 편안해질수록 "언제 끝날까"가 먼저 떠오르죠?', '가족 분위기가 자주 흔들리던 어린 시절', '좋던 관계가 갑자기 끝났던 기억', '그래서 지금도 너무 가까워지면 먼저 거리를 두거나, 마음을 자꾸 확인해요.']
+    },
+    close: {
+      self: ['남한테는 괜찮은데, 제일 가까운 사람한테 제일 크게 다치죠?', '믿었던 사람에게 실망했던 기억', '가까워질수록 다투거나 멀어지던 관계', '그래서 지금도 마음을 열기 전에 오래 재고, 열면 너무 깊게 들어가요.'],
+      wealth: ['돈 문제는 늘 가까운 사람한테서 터지지 않았나요?', '가족이나 친구에게 빌려준 돈이 관계까지 가져간 일', '믿고 맡겼다가 손해 본 기억', '그래서 지금도 가까운 사람 부탁엔 약하고, 돈 얘기로 관계가 틀어질까 봐 겁나요.'],
+      career: ['일보다 사람 때문에 그만두고 싶었던 적이 더 많죠?', '믿고 따르던 선배나 동료에게 배신감을 느낀 일', '친했던 동료와 일 때문에 멀어진 기억', '그래서 지금도 일터에선 마음을 덜 주려 하지만, 결국 사람에게 또 흔들려요.'],
+      love: ['사랑할수록 더 아프게 끝나는 패턴, 반복되지 않았나요?', '가장 믿은 사람에게 가장 크게 실망했던 연애', '가까워질수록 다툼이 잦아지던 관계', '그래서 지금도 다칠까 봐 먼저 거리를 두거나, 반대로 놓칠까 봐 매달려요.']
+    },
+    antenna: {
+      self: ['방에 들어가자마자 분위기부터 읽히죠?', '어른들 기분을 살피며 행동했던 어린 시절', '작은 말 한마디를 밤새 곱씹은 날', '그래서 지금도 남들보다 먼저 알아채고, 그만큼 먼저 지쳐요.'],
+      wealth: ['돈을 쓸 때 남의 눈치가 먼저 보이죠?', '계산할 때 누가 낼지 분위기부터 살피던 자리', '비싼 걸 사고 나서 누가 뭐라 할까 신경 쓰인 기억', '그래서 지금도 나보다 남의 시선에 맞춰 돈을 쓰고, 끝나고 피곤해요.'],
+      career: ['상사 메시지의 말투 하나로 하루가 흔들리죠?', '회의 분위기가 싸해지면 내 탓 같던 날들', '동료 표정 하나를 두고 퇴근길 내내 생각한 기억', '그래서 지금도 일보다 사람 기분을 챙기는 데 힘을 더 써요.'],
+      love: ['답장 속도, 말투 하나로 마음이 오르락내리락하죠?', '읽고 답 없는 메시지를 한참 들여다보던 밤', '상대 표정이 조금만 달라도 "무슨 일 있어?"라고 묻던 연애', '그래서 지금도 연애하면 마음이 너무 바빠지고, 쉽게 지쳐요.']
+    },
+    alone: {
+      self: ['"도와줘" 한마디가 제일 어렵죠?', '힘든 일을 아무에게도 말하지 않고 넘긴 시절', '기대면 짐이 될까 봐 참았던 기억', '그래서 지금도 다 끝난 다음에야 "사실 힘들었어"라고 말해요.'],
+      wealth: ['돈이 급해도 누구한테 손 벌리는 건 정말 싫죠?', '어려울 때 혼자 해결하려고 버틴 기억', '도움을 받으면 빚진 기분이 들던 경험', '그래서 지금도 혼자 다 짊어지느라 기회도, 도움도 놓쳐요.'],
+      career: ['일이 많아도 "제가 할게요"가 먼저 나오죠?', '모르는 걸 묻지 못해 혼자 밤새 찾던 날', '도움을 청하면 무능해 보일까 걱정한 기억', '그래서 지금도 혼자 다 해내다가, 인정보다 피로가 먼저 쌓여요.'],
+      love: ['힘든 날에도 연인에게 "괜찮아"부터 말하죠?', '기대고 싶은데 기대는 법을 몰랐던 연애', '혼자 감당하다 "왜 말 안 했어"를 들은 기억', '그래서 지금도 상대는 나를 강한 사람으로만 알고, 나는 외로워요.']
+    },
+    burnout: {
+      self: ['멈추면 큰일 날 것 같아서 계속 달리다가, 한 번에 방전되죠?', '밤새 몰아치고 며칠 앓아누운 기억', '쉬는 날에도 머리가 계속 돌아가던 시기', '그래서 지금도 쉬는 법을 몰라서, 몸이 멈춰 세울 때까지 가요.'],
+      wealth: ['벌 땐 정신없이 벌고, 쓸 땐 한 번에 터지듯 쓰죠?', '바쁘게 번 돈을 지친 날 보상으로 써 버린 기억', '열심히 했는데 통장은 그대로였던 시기', '그래서 지금도 버는 속도만큼 새는 속도도 빨라요.'],
+      career: ['일에 꽂히면 끝을 봐야 하는데, 끝나고 나면 텅 비죠?', '프로젝트가 끝나고 며칠 아무것도 못 한 기억', '주말에도 일 생각이 꺼지지 않던 시기', '그래서 지금도 성과는 내는데, 오래 가지 못하고 갑자기 지쳐요.'],
+      love: ['처음엔 불꽃처럼 뜨거웠다가 갑자기 식어 버린 적 있죠?', '몰아서 쏟아붓다 내가 먼저 지친 연애', '바빠서 연락이 끊기며 멀어진 기억', '그래서 지금도 연애에 쓸 힘이 남아 있지 않은 때가 많아요.']
+    },
+    frozen: {
+      self: ['하고 싶은 건 있는데, 시작하기 전에 이미 지쳐 있죠?', '의욕보다 걱정이 먼저였던 시절', '누가 등을 떠밀어야 겨우 움직였던 기억', '그래서 지금도 "내일부터"를 자주 말하고, 그런 나를 또 탓해요.'],
+      wealth: ['돈 관리 해야지 하면서도 통장 앱은 열기 싫죠?', '고지서나 카드값을 미뤄 두다 몰아서 본 기억', '저축이든 투자든 "나중에"로 넘긴 시간', '그래서 지금도 돈 생각만 하면 마음이 무거워져서, 그냥 덮어 둬요.'],
+      career: ['이직이든 새 일이든, 생각만 몇 년째 하고 있지 않나요?', '이력서 파일만 열었다 닫은 날들', '기회가 왔는데 "아직 준비가 안 됐어"로 넘긴 기억', '그래서 지금도 실력보다 시작이 제일 어려워요.'],
+      love: ['좋은 사람이 다가와도 마음이 잘 데워지지 않죠?', '설레야 할 때 피곤함이 먼저 오던 만남', '연락을 미루다 흐지부지된 인연', '그래서 지금도 연애를 원하면서도, 시작하는 게 귀찮고 무서워요.']
+    },
+    storm: {
+      self: ['한 번 꽂히면 끝을 보고, 참다가 한 번에 크게 터지죠?', '극단적으로 좋거나 나쁜 시기가 번갈아 온 기억', '참다가 크게 부딪혀 관계가 끊긴 일', '그래서 지금도 중간이 어렵고, 지나고 나서 "좀 덜 할걸" 해요.'],
+      wealth: ['돈 결정은 늘 크게, 한 번에 하지 않나요?', '확 질렀다가 크게 벌거나 크게 잃은 기억', '홧김에 쓴 돈을 오래 후회한 날', '그래서 지금도 돈이 롤러코스터처럼 오르내려요.'],
+      career: ['참다 참다 판을 엎듯 그만둔 적 있죠?', '윗사람과 정면으로 부딪혔던 날', '잘 나가다 한 번에 무너졌던 시기', '그래서 지금도 일에서 큰 변화가 몇 년마다 한 번씩 꼭 와요.'],
+      love: ['사랑도 싸움도 늘 세게 하지 않나요?', '크게 싸우고 연락을 끊었던 연애', '뜨겁게 시작해 극적으로 끝난 기억', '그래서 지금도 잔잔한 관계는 심심하고, 센 관계에서는 다쳐요.']
+    }
+  };
+  function firstHtml(c) {
+    var id = c && (c.editorialContractId || c.id), topic = FIRST[id], f = c && c.readingFeature;
+    if (!topic || !f || !f.ch) return '';
+    var r = data(f.ch, f.now); if (!r || !r.wounds || !r.wounds.length) return '';
+    var ws = r.wounds.filter(function (w) { return FIRST_COPY[w.id]; }).slice(0, 2); if (!ws.length) return '';
+    var head = FIRST_HEAD[topic], who = f.name ? esc(f.name) + '님' : '당신';
+    try {
+      css();
+      return '<figure class="psb psb-first"><h4>' + esc(head[0]) + '</h4><p class="psb-sub">' + esc(head[1]).replace('{님}', who) + '</p>' +
+        ws.map(function (w) { var t = FIRST_COPY[w.id][topic]; return '<div class="psb-w"><p class="hq">' + esc(t[0]) + '</p><ul>' + '<li>' + esc(t[1]) + '</li><li>' + esc(t[2]) + '</li></ul><p class="nw">' + esc(t[3]) + '</p>' +
+          '<details><summary>근거 자세히 · ' + esc(w.name) + '</summary>' + esc(w.myeongri) + '</details></div>'; }).join('') + NOTE + '</figure>';
+    } catch (e) { return ''; }
+  }
   function html(c) {
     var id = c && (c.editorialContractId || c.id), fn = B[id], f = c && c.readingFeature;
     if (!fn || !f || !f.ch) return '';
     var r = data(f.ch, f.now); if (!r) return '';
     try { css(); return fn(r); } catch (e) { return ''; }
   }
-  var api = { VERSION: VERSION, CHAPTERS: Object.keys(B), html: html, data: data };
+  var api = { VERSION: VERSION, CHAPTERS: Object.keys(B), html: html, data: data, firstHtml: firstHtml, FIRST: FIRST, FIRST_COPY: FIRST_COPY };
   R.PsychBlocks = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
