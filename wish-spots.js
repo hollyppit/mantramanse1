@@ -134,12 +134,13 @@
     t.parts.forEach(function (p) { var r = uRole(ch, p.el), v = ROLE_S[r] != null ? ROLE_S[r] : 60; sw += p.w; sv += p.w * v; if (!seen[p.el]) { seen[p.el] = 1; bits.push(EL[p.el] + '=' + (r || '중립')); } });
     return { score: Math.round(sv / sw), labels: t.parts.map(function (p) { return p.label; }), els: Object.keys(seen).map(function (e) { return EL[e]; }), text: '땅 기운: ' + t.parts.map(function (p) { return p.label + '(' + EL[p.el] + ')'; }).join('·') + ' → 이 사주에서 ' + bits.join(', ') + '입니다.' };
   }
+  // opts.noDist: 기준점이 특정 지역이 아닐 때(전국) 거리 점수를 빼고 방위·땅 기운만 본다.
   function rankCandidates(M, ch, cands, opts) {
     opts = opts || {}; var RR = G.MantraRegionReading; if (!RR) throw new Error('region-reading.js 가 필요합니다');
     var seen = {}, items = [];
     (cands || []).forEach(function (c) {
       if (seen[c.id]) return; seen[c.id] = 1;
-      var E = EL.indexOf(c.element), a = RR.analyze(M, ch, E, opts.mode), dir = Math.round(clamp(50 + a.net * 22, 0, 100)), ds = distScore(c.distKm), ld = landOf(ch, c.id);
+      var E = EL.indexOf(c.element), a = RR.analyze(M, ch, E, opts.mode), dir = Math.round(clamp(50 + a.net * 22, 0, 100)), ds = opts.noDist ? null : distScore(c.distKm), ld = landOf(ch, c.id);
       var comp = [[RW.dir, dir], [RW.land, ld ? ld.score : null], [RW.dist, ds]].filter(function (x) { return x[1] != null; }), wsum = comp.reduce(function (s, x) { return s + x[0]; }, 0);
       items.push({ id: c.id, name: c.name, direction: c.direction, element: c.element, near: c.near || null, distKm: c.distKm, sameProv: !!c.sameProv, role: c.role || null, tone: a.tone, parts: { dir: dir, land: ld ? ld.score : null, dist: ds }, land: ld, score: Math.round(comp.reduce(function (s, x) { return s + x[0] * x[1]; }, 0) / wsum) });
     });
