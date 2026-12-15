@@ -24,8 +24,14 @@
     '.wp-box{border:1px dashed var(--line);border-radius:10px;padding:9px 12px;font-size:.84rem;line-height:1.6;background:var(--surface-2)}.wp-box b{color:var(--ink)}' +
     '.wp-tb{width:100%;border-collapse:collapse;font-size:.8rem}.wp-tb th,.wp-tb td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:center;white-space:nowrap}.wp-tb th:first-child,.wp-tb td:first-child{text-align:left}.wp-tb tr.on td{font-weight:700;background:color-mix(in srgb,var(--wc) 10%,transparent)}.wp-tb tr.on td:first-child{box-shadow:inset 3px 0 0 var(--wc)}.wp-y{color:var(--good,#2DB36B)}.wp-x{color:var(--ink-3)}.wp-w{color:var(--bad,#E8622C)}' +
     '.wp-tri{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}.wp-tri>div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:.82rem;line-height:1.55}.wp-tri b{display:block;margin-bottom:3px;font-size:.86rem}.wp-tri .v{font-weight:800;color:var(--ink)}' +
-    '.wp-ch{overflow-x:auto}.wp-ch svg{display:block;width:100%}.wp-ch text{font-size:10px;fill:var(--ink-3)}.wp-ch .lv{font-size:9px}' +
-    '.wp-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(70px,1fr);gap:6px;overflow-x:auto;padding-bottom:4px}' +
+    '.wp-ch{overflow-x:auto}.wp-ch svg{display:block}.wp-ch text{font-size:11px;fill:var(--ink-3)}.wp-ch .lv{font-size:10px}' +
+    // 2026-12-16 그래프 보기 편하게: 붙박이 눈금 · 실제 크기 글자 · 지금/전성기 표시 · 한눈에 칩 · 칩 범례
+    '.wp-chw{display:flex;align-items:flex-start;margin:2px 0}.wp-ax{flex:0 0 auto;display:block}.wp-ax text{font-size:11px;fill:var(--ink-3)}.wp-chw .wp-ch{flex:1 1 auto;min-width:0;scrollbar-width:thin}' +
+    '.wp-chw .wp-ch .wp-xl{font-size:12px;fill:var(--ink-2)}.wp-chw .wp-ch .wp-xl.now{fill:var(--surface,#fff);font-weight:700}.wp-chw .wp-ch .wp-fw{font-size:11px;fill:#fff;font-weight:700}.wp-chw .wp-ch .wp-qw{font-size:12px}.wp-chw .wp-ch .wp-pk{font-size:10.5px}.wp-chw .wp-ch .wp-star{font-size:14px;fill:#1F8A52}.wp-chw .wp-ch .wp-dv{font-size:10px;fill:var(--ink-3)}' +
+    '.wp-col{cursor:pointer}.wp-col:hover .wp-hit{fill:color-mix(in srgb,var(--ink,#000) 6%,transparent)}' +
+    '.wp-glance{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}.wp-gl{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:.8rem;line-height:1.5;background:var(--surface);color:var(--ink-2)}.wp-gl b{color:var(--ink)}.wp-gl.now{border-color:var(--ink)}.wp-gl.best{border-color:#2DB36B;background:color-mix(in srgb,#2DB36B 8%,var(--surface,#fff))}.wp-gl .q-peak{color:#1F8A52}.wp-gl .q-push{color:#C2491B}.wp-gl .wp-note{font-size:.72rem}' +
+    '.wp-leg{margin:2px 0}.wp-leg>span{white-space:nowrap}.wp-lline{display:inline-block;width:16px;height:2px;background:var(--ink-2);vertical-align:middle;margin-right:4px}.wp-lw{display:inline-block;border-radius:999px;padding:0 6px;margin-left:3px;color:#fff!important;font-size:.68rem;font-weight:700}.wp-lw.lw-g{background:#2DB36B}.wp-lw.lw-o{background:#B5BDCB}.wp-lw.lw-c{background:#E8622C}.wp-lstar{color:#1F8A52}.wp-lnow{display:inline-block;background:var(--ink);color:var(--surface);border-radius:999px;padding:0 7px;font-size:.68rem}' +
+    '.wp-row{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(70px,1fr);gap:6px;overflow-x:auto;padding-bottom:4px}' +
     '.wp-c{border:1px solid var(--line);border-radius:10px;padding:6px 6px 7px;font-size:.72rem;text-align:center;display:grid;gap:4px;background:var(--surface);cursor:pointer;font:inherit;font-size:.72rem;color:inherit}.wp-c.wp-now{outline:2px solid var(--accent);outline-offset:-1px}.wp-c.sel{background:color-mix(in srgb,var(--wc) 12%,var(--surface))}.wp-c .t{color:var(--ink-3)}.wp-c .g{font-weight:800;font-size:.86rem}' +
     '.wp-a{border-radius:6px;padding:1px 4px;font-weight:700}.wp-a.on2{background:var(--wi);color:#fff}.wp-a.on1{background:color-mix(in srgb,var(--wc) 30%,var(--surface));color:var(--wi)}.wp-a.shk{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--wc) 30%,var(--surface)) 0 4px,var(--surface-2) 4px 8px);color:var(--wi)}.wp-a.sup{border:1px solid var(--wc);color:var(--wi)}.wp-a.qt{color:var(--ink-3)}.wp-a.hit{background:var(--surface-2);color:var(--ink-2);text-decoration:line-through}.wp-a.trm{background:var(--surface-2);color:var(--ink-2);border:1px dashed var(--line)}' +
     '.wp-f{border-radius:6px;padding:1px 4px;font-size:.68rem;border:1px solid var(--line);color:var(--ink-2)}.wp-f.good{border-color:#2DB36B;color:#1d7a47}.wp-f.care{border-color:#E8622C;color:#b2461a}' +
@@ -34,7 +40,11 @@
     '.wp-dl{margin:0;padding:0;list-style:none;display:grid;gap:6px}.wp-dl li{border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-size:.84rem;line-height:1.55}.wp-dl .when{font-weight:700}';
   var bound = false;
   function onClick(ev) {
-    var t = ev.target && ev.target.closest ? ev.target.closest('.wp-c[data-wpd]') : null; if (!t) return;
+    if (G.requestAnimationFrame && ev.currentTarget && ev.currentTarget.querySelectorAll) { var dc = ev.currentTarget; G.requestAnimationFrame(function () { centerNow(dc); }); }   // 탭을 바꿔 그래프가 보이게 됐을 때
+    var t = ev.target && ev.target.closest ? ev.target.closest('.wp-c[data-wpd]') : null, fromChart = false;
+    if (!t && ev.target && ev.target.closest) { var gc = ev.target.closest('[data-wpc]'), gs = gc && gc.closest('.wp'); t = gs ? gs.querySelector('.wp-c[data-wpd="' + gc.getAttribute('data-wpc') + '"]') : null; fromChart = !!t; }   // 그래프 칸을 눌러도 같은 풀이
+    if (!t) return;
+    if (fromChart && t.scrollIntoView) try { t.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) { }
     var sec = t.closest('.wp'); if (!sec) return;
     var id = t.getAttribute('data-wpd'), row = t.getAttribute('data-wpr'), was = t.classList.contains('sel');
     sec.querySelectorAll('.wp-det[data-wpr="' + row + '"]').forEach(function (d) { d.classList.remove('on'); });
@@ -42,7 +52,7 @@
     if (!was) { var d = sec.querySelector('#' + id); if (d) d.classList.add('on'); t.classList.add('sel'); }
   }
   function injectCss(doc) {
-    try { doc = doc || G.document; if (!doc) return; if (!doc.getElementById('wp-css')) { var s = doc.createElement('style'); s.id = 'wp-css'; s.textContent = CSS; doc.head.appendChild(s); } if (!bound) { doc.addEventListener('click', onClick); bound = true; } } catch (e) { }
+    try { doc = doc || G.document; if (!doc) return; if (!doc.getElementById('wp-css')) { var s = doc.createElement('style'); s.id = 'wp-css'; s.textContent = CSS; doc.head.appendChild(s); } if (!bound) { doc.addEventListener('click', onClick); bound = true; if (G.MutationObserver && doc.body && G.requestAnimationFrame) { var qd = false; new G.MutationObserver(function () { if (qd) return; qd = true; G.requestAnimationFrame(function () { qd = false; centerNow(doc); }); }).observe(doc.body, { childList: true, subtree: true }); } } } catch (e) { }
   }
   function sigOf(A) { return A.status + ':' + A.candidates.join(','); }
   function opts(o) { o = o || {}; return { E: o.esc || esc0, T: o.term || function (k, l) { return (o.esc || esc0)(l || k); }, L: o.link || function () { return ''; } }; }
@@ -233,30 +243,65 @@
     var picks = c.filter(function (x) { return x.q <= 2; }).slice(0, 3); if (picks.length < 2) picks = c.filter(function (x) { return x.k !== 'care'; }).slice(0, Math.max(2, picks.length));
     return picks;
   }
-  function chart(rows, labels, nowIdx, marks) {
+  // 2026-12-16 보기 편하게(사용자 "주특기 발현 그래프가 보기 불편하다"): 계산·판정은 그대로, 그리기만 바꿈
+  //  · 그래프를 줄이지 않는다(글자 실제 11~12px) — 칸이 많으면 가로로 넘기고, 왼쪽 눈금(기량·바람·구간)은 붙박이
+  //  · 지금 칸 = 세로 띠 + 검은 이름표, 처음 열 때 지금 칸이 가운데 오게(centerNow) · 가장 좋은 때 = 전성기 칸에 ★(대운은 전성기 순위 숫자)
+  //  · 그래프 위 '한눈에' 칩 한 줄(지금 구간 · 가장 좋은 때) · 바탕 칠과 방식 줄은 뺌(바람 칩과 겹침, 방식은 점 설명·풀이 카드 '활용 결'에 그대로)
+  //  · 그래프 칸을 눌러도 아래 칸과 같은 풀이가 열린다(data-wpc)
+  function qOf(r) { var a = r && r.best; if (!a || !r.favor) return null; return r.q2 ? r.q2.q : quad(a, r.favor.k); }
+  function chart(rows, labels, nowIdx, marks, row, bestHtml) {
     var n = rows.length; if (!n) return '';
-    var CW = 44, LM = 52, H = 162, top = 22, step = 15, yOf = function (y) { return top + (4 - y) * step; }, yX = 104, yM = 122, yF = 136, yQ = 152;   // top 22: 전성기 순위 표시 자리
-    var MW = ['추진', '표현', '전략', '관리', '연구'], FC = { good: '#2DB36B', ok: '#B5BDCB', care: '#E8622C' }, WN = { good: '순풍', ok: '보통', care: '역풍' }, BG = { good: 'rgba(45,179,107,.10)', ok: 'rgba(0,0,0,0)', care: 'rgba(232,98,44,.10)' };
-    var wd = LM + n * CW, pts = [], dots = '', xl = '', mw = '', fw = '', dvd = '', bg = '', qw = '';
+    var CW = n <= 12 ? 58 : 46, top = 26, step = 16, yOf = function (y) { return top + (4 - y) * step; }, yX = yOf(0) + 22, yF = yX + 21, yQ = yF + 22, H = yQ + 8, AXW = 58;
+    var MW = ['추진', '표현', '전략', '관리', '연구'], FC = { good: '#2DB36B', ok: '#B5BDCB', care: '#E8622C' }, WN = { good: '순풍', ok: '보통', care: '역풍' };
+    var wd = n * CW, pts = [], cols = '', dvd = '', nowBand = '';
     rows.forEach(function (r, i) {
-      var x = LM + i * CW + CW / 2, a = r && r.best; if (!a) return;
-      if (r.daeunGz && i > 0 && rows[i - 1] && rows[i - 1].daeunGz !== r.daeunGz) dvd += '<line x1="' + (x - CW / 2) + '" x2="' + (x - CW / 2) + '" y1="2" y2="' + (yX - 10) + '" stroke="var(--ink-3)" stroke-dasharray="2 3"/><text class="lv" x="' + (x - CW / 2 + 3) + '" y="8" style="text-anchor:start">' + esc0(r.daeunGz) + ' 대운</text>';
+      var x = i * CW + CW / 2, a = r && r.best; if (!a) return;
+      var isNow = i === nowIdx, q = qOf(r), c = '';
+      if (isNow) nowBand = '<rect x="' + (x - CW / 2 + 2) + '" y="2" width="' + (CW - 4) + '" height="' + (H - 4) + '" rx="9" fill="var(--accent,#5b5bd6)" opacity=".10"/>';
+      if (r.daeunGz && i > 0 && rows[i - 1] && rows[i - 1].daeunGz !== r.daeunGz) dvd += '<line x1="' + (x - CW / 2) + '" x2="' + (x - CW / 2) + '" y1="2" y2="' + (yOf(0) + 6) + '" stroke="var(--ink-3)" stroke-dasharray="2 3"/><text class="wp-dv" x="' + (x - CW / 2 + 3) + '" y="11">' + esc0(r.daeunGz) + ' 대운</text>';
       var y = yOf(a.y); pts.push(x + ',' + y);
-      if (marks && marks[i]) dvd += '<circle cx="' + x + '" cy="' + (y - 13) + '" r="7" fill="' + (marks[i].q === 0 ? '#1F8A52' : marks[i].q === 1 ? 'var(--ink)' : '#8A94A6') + '"><title>' + esc0('전성기 ' + marks[i].rank + '위 · ' + marks[i].name) + '</title></circle><text x="' + x + '" y="' + (y - 10) + '" text-anchor="middle" class="wp-pk">' + marks[i].rank + '</text>';
+      if (row) c += '<rect class="wp-hit" x="' + (x - CW / 2) + '" y="0" width="' + CW + '" height="' + H + '" rx="6" fill="transparent"/>';
+      if (marks && marks[i]) c += '<circle cx="' + x + '" cy="' + (y - 15) + '" r="8" fill="' + (marks[i].q === 0 ? '#1F8A52' : marks[i].q === 1 ? 'var(--ink)' : '#8A94A6') + '"><title>' + esc0('전성기 ' + marks[i].rank + '위 · ' + marks[i].name) + '</title></circle><text x="' + x + '" y="' + (y - 11.5) + '" text-anchor="middle" class="wp-pk">' + marks[i].rank + '</text>';
+      else if (!marks && q && q[2] === 'peak') c += '<text x="' + x + '" y="' + (y - 9) + '" text-anchor="middle" class="wp-star"><title>' + esc0(labels[i] + ' 전성기 — ' + q[1]) + '</title>★</text>';
       var col = a.y === 0 ? 'var(--ink-3,#999)' : r.b != null ? EC[[4, 2, 0, 0, 2, 1, 1, 2, 3, 3, 2, 4][r.b]] : EC[Math.floor((r.s == null ? 0 : r.s) / 2)];   // 2026-12-16 점 색 = 지지 오행(예전 천간)
-      dots += '<circle cx="' + x + '" cy="' + y + '" r="' + (i === nowIdx ? 6 : 4.5) + '" fill="' + (a.level === 'shaky' ? 'var(--surface,#fff)' : col) + '" stroke="' + (i === nowIdx ? 'var(--ink)' : col) + '" stroke-width="2"' + (a.level === 'shaky' ? ' stroke-dasharray="2 2"' : '') + '><title>' + esc0(labels[i] + ' ' + r.gz + ' · 주특기 ' + a.levelK) + '</title></circle>';
-      xl += '<text x="' + x + '" y="' + yX + '" text-anchor="middle"' + (i === nowIdx ? ' style="font-weight:700;fill:var(--ink)"' : '') + '>' + esc0(labels[i]) + '</text>';
-      var g = a.use ? a.use.group : null, dim = a.y <= 1;   // 잠재·제약 시기는 방식 글자를 흐리게
-      if (g != null) mw += '<text x="' + x + '" y="' + yM + '" text-anchor="middle" class="wp-mw" style="' + (dim ? 'opacity:.45' : 'font-weight:600') + '"><title>' + esc0(labels[i] + ' 주특기를 쓰는 결: ' + MW[g] + '(운 천간 ' + a.use.tg + ')') + '</title>' + MW[g] + '</text>';
-      var f = r.favor; if (f) { bg += '<rect x="' + (x - CW / 2) + '" y="' + (top - 6) + '" width="' + CW + '" height="' + (yOf(0) - top + 12) + '" fill="' + (BG[f.k] || BG.ok) + '"/>';
-        fw += '<rect x="' + (x - 15) + '" y="' + (yF - 9) + '" width="30" height="13" rx="6" fill="' + (FC[f.k] || FC.ok) + '" opacity=".9"><title>' + esc0('바람 ' + (WN[f.k] || f.n) + ' — ' + (f.metric || '흐름') + ' ' + f.n) + '</title></rect><text x="' + x + '" y="' + (yF + 1) + '" text-anchor="middle" class="wp-fw">' + esc0(WN[f.k] || f.n) + '</text>';
-        var qn = r.q2 ? r.q2.q : quad(a, f.k), qt = r.q2 ? ' (인생 흐름 ' + r.q2.n + '점 ' + r.q2.tierN + ' · 1순위 주특기 ' + r.q2.levelK + ')' : ''; qw += '<text x="' + x + '" y="' + yQ + '" text-anchor="middle" class="wp-qw q-' + qn[2] + '"><title>' + esc0(labels[i] + ' ' + qn[0] + ': ' + qn[1] + qt) + '</title>' + qn[0].slice(0, 2) + '</text>'; }
+      var g = a.use ? a.use.group : null;
+      c += '<circle cx="' + x + '" cy="' + y + '" r="' + (isNow ? 6.5 : 5) + '" fill="' + (a.level === 'shaky' ? 'var(--surface,#fff)' : col) + '" stroke="' + (isNow ? 'var(--ink)' : col) + '" stroke-width="2"' + (a.level === 'shaky' ? ' stroke-dasharray="2 2"' : '') + '><title>' + esc0(labels[i] + ' ' + r.gz + ' · 주특기 ' + a.levelK + (g != null ? ' · 쓰는 결 ' + MW[g] + '(운 천간 ' + a.use.tg + ')' : '')) + '</title></circle>';
+      c += isNow ? '<rect x="' + (x - CW / 2 + 4) + '" y="' + (yX - 13) + '" width="' + (CW - 8) + '" height="18" rx="9" fill="var(--ink)"/><text x="' + x + '" y="' + yX + '" text-anchor="middle" class="wp-xl now">' + esc0(labels[i]) + '</text>' : '<text x="' + x + '" y="' + yX + '" text-anchor="middle" class="wp-xl">' + esc0(labels[i]) + '</text>';
+      var f = r.favor; if (f && q) {
+        c += '<rect x="' + (x - CW / 2 + 5) + '" y="' + (yF - 12) + '" width="' + (CW - 10) + '" height="17" rx="8.5" fill="' + (FC[f.k] || FC.ok) + '"><title>' + esc0('바람 ' + (WN[f.k] || f.n) + ' — ' + (f.metric || '흐름') + ' ' + f.n) + '</title></rect><text x="' + x + '" y="' + (yF + 1) + '" text-anchor="middle" class="wp-fw">' + esc0(WN[f.k] || f.n) + '</text>';
+        var qt = r.q2 ? ' (인생 흐름 ' + r.q2.n + '점 ' + r.q2.tierN + ' · 1순위 주특기 ' + r.q2.levelK + ')' : '';
+        c += '<text x="' + x + '" y="' + yQ + '" text-anchor="middle" class="wp-qw q-' + q[2] + '"><title>' + esc0(labels[i] + ' ' + q[0] + ': ' + q[1] + qt) + '</title>' + q[0] + '</text>'; }
+      cols += row ? '<g class="wp-col" data-wpc="wpd-' + row + '-' + i + '">' + c + '</g>' : c;
     });
-    var area = pts.length > 1 ? '<polygon points="' + pts[0].split(',')[0] + ',' + yOf(0) + ' ' + pts.join(' ') + ' ' + pts[pts.length - 1].split(',')[0] + ',' + yOf(0) + '" fill="var(--wc,#888)" opacity=".08"/>' : '';
-    var grid = [[4, '기량 높음'], [2, '보조·강화'], [0, '눌림·조정']].map(function (g) { var y = yOf(g[0]); return '<line x1="' + LM + '" x2="' + wd + '" y1="' + y + '" y2="' + y + '" stroke="var(--line)" stroke-width="1"' + (g[0] === 2 ? ' stroke-dasharray="3 3"' : '') + '/><text class="lv" x="' + (LM - 4) + '" y="' + (y + 3) + '" text-anchor="end">' + g[1] + '</text>'; }).join('');
-    return '<div class="wp-ch"><svg viewBox="0 0 ' + wd + ' ' + H + '" style="min-width:' + Math.round(wd * 0.82) + 'px;max-width:' + Math.round(wd * 1.3) + 'px" role="img" aria-label="바람(운 흐름) 속 주특기 기량 그래프">' + bg + grid + dvd + area +
-      '<polyline points="' + pts.join(' ') + '" fill="none" stroke="var(--ink-2)" stroke-width="2"/>' + dots + xl +
-      '<text class="lv" x="' + (LM - 4) + '" y="' + yM + '" text-anchor="end">방식</text>' + mw + '<text class="lv" x="' + (LM - 4) + '" y="' + (yF + 1) + '" text-anchor="end">바람</text>' + fw + '<text class="lv" x="' + (LM - 4) + '" y="' + yQ + '" text-anchor="end">구간</text>' + qw + '</svg></div>';
+    var area = pts.length > 1 ? '<polygon points="' + pts[0].split(',')[0] + ',' + yOf(0) + ' ' + pts.join(' ') + ' ' + pts[pts.length - 1].split(',')[0] + ',' + yOf(0) + '" fill="var(--wc,#888)" opacity=".10"/>' : '';
+    var GL = [[4, '기량 높음'], [2, '보조·강화'], [0, '눌림·조정']];
+    var grid = GL.map(function (g) { var y = yOf(g[0]); return '<line x1="0" x2="' + wd + '" y1="' + y + '" y2="' + y + '" stroke="var(--line)" stroke-width="1"' + (g[0] === 2 ? ' stroke-dasharray="3 3"' : '') + '/>'; }).join('');
+    var axis = '<svg class="wp-ax" width="' + AXW + '" height="' + H + '" viewBox="0 0 ' + AXW + ' ' + H + '" aria-hidden="true">' + GL.map(function (g) { return '<text x="' + (AXW - 6) + '" y="' + (yOf(g[0]) + 4) + '" text-anchor="end">' + g[1] + '</text>'; }).join('') +
+      '<text x="' + (AXW - 6) + '" y="' + (yF + 1) + '" text-anchor="end">바람</text><text x="' + (AXW - 6) + '" y="' + yQ + '" text-anchor="end">구간</text></svg>';
+    // 한눈에: 지금 구간 · 가장 좋은 때(대운은 전성기 순위 칩을 받아 씀)
+    var gl = [], nr = nowIdx >= 0 ? rows[nowIdx] : null, nq = qOf(nr);
+    if (nr && nq) gl.push('<span class="wp-gl now"><b>지금</b> ' + esc0(labels[nowIdx] + ' ' + nr.gz) + ' · <b class="q-' + nq[2] + '">' + esc0(nq[0]) + '</b></span>');
+    if (bestHtml) gl.push(bestHtml);
+    else {
+      var fut = rows.map(function (r, i) { return { i: i, q: qOf(r) }; }).filter(function (o) { return o.q && o.i >= Math.max(0, nowIdx); });
+      var pk = fut.filter(function (o) { return o.q[2] === 'peak'; }), use = pk.length ? pk : fut.filter(function (o) { return o.q[2] === 'show'; });
+      if (use.length) gl.push('<span class="wp-gl best"><b>' + (pk.length ? '★ 가장 좋은 때' : '기량이 서는 때') + '</b> ' + esc0(use.slice(0, 4).map(function (o) { return labels[o.i]; }).join(' · ') + (use.length > 4 ? ' 외 ' + (use.length - 4) + '번' : '')) + ' · ' + (pk.length ? '전성기' : '발휘기') + '</span>');
+      else if (fut.length) gl.push('<span class="wp-gl">' + (nowIdx >= 0 ? '앞으로 ' : '') + '전성기·발휘기 없음 — 기량을 다지는 구간</span>');
+    }
+    return (gl.length ? '<div class="wp-glance">' + gl.join('') + '</div>' : '') +
+      '<div class="wp-chw">' + axis + '<div class="wp-ch"' + (nowIdx >= 0 ? ' data-nx="' + (nowIdx * CW + CW / 2) + '"' : '') + '><svg width="' + wd + '" height="' + H + '" viewBox="0 0 ' + wd + ' ' + H + '" role="img" aria-label="바람(운 흐름) 속 주특기 기량 그래프">' + nowBand + grid + dvd + area +
+      '<polyline points="' + pts.join(' ') + '" fill="none" stroke="var(--ink-2)" stroke-width="2"/>' + cols + '</svg></div></div>';
+  }
+  // 범례: 긴 문장 대신 칩 한 줄
+  function legendChips(one) {
+    return '<div class="wp-leg"><span><i class="wp-lline"></i>선 = ' + (one ? '1순위 ' : '') + '주특기 기량</span><span>바람<b class="wp-lw lw-g">순풍</b><b class="wp-lw lw-o">보통</b><b class="wp-lw lw-c">역풍</b></span><span>구간 = 바람 × 기량 (전성·발휘·돌파·순항·정비)</span><span><b class="wp-lstar">★</b> 전성기 · <span class="wp-pkn">1</span> 대운 전성기 순위</span><span><b class="wp-lnow">지금</b></span><span>점 색 = 그 시기 지지 오행</span><span>그래프·칸을 누르면 풀이</span></div>';
+  }
+  // 처음 그릴 때 가로로 넘기는 그래프·칸 줄을 지금 칸이 가운데 오게(숨은 탭이면 보일 때 다시)
+  function centerNow(doc) {
+    try {
+      doc.querySelectorAll('.wp-ch[data-nx]:not([data-sc])').forEach(function (el) { if (!el.clientWidth) return; el.setAttribute('data-sc', '1'); if (el.scrollWidth > el.clientWidth + 4) el.scrollLeft = Math.max(0, +el.getAttribute('data-nx') - el.clientWidth / 2); });
+      doc.querySelectorAll('.wp-row:not([data-sc])').forEach(function (el) { var b = el.querySelector('.wp-now'); if (!b || !el.clientWidth) return; el.setAttribute('data-sc', '1'); if (el.scrollWidth > el.clientWidth + 4) el.scrollLeft = Math.max(0, b.offsetLeft + b.offsetWidth / 2 - el.clientWidth / 2); });
+    } catch (e) { }
   }
   // 4판(2026-11-26) 상세 카드: ① 핵심 해석 ② 작용 유형 ③ 작용 근거 ④ 활용 방향 ⑤ 발현 지원 ⑥ 제약 ⑦ 운의 유불리
   //  판정은 MantraWeapon.luck 그대로(별도 판정 없음). 지원·제약은 근거가 있을 때만 그린다.
@@ -397,7 +442,7 @@
     var du = ch.daeun.list, curDi = -1; du.forEach(function (x, i) { if (x.startMs <= now) curDi = i; });
     var curWi = -1; tl.wolun.forEach(function (r, i) { if (r && r.startMs <= now) curWi = i; }); if (wolY !== curY) curWi = -1;
     var names = L.slice(0, 2).map(function (w) { return EL_H[w.el] + ' ' + D().el[w.el].title; }).join(' · ');
-    var legend = '<p class="wp-note">바탕·바람 = 운 흐름(초록 순풍 · 회색 보통 · 주황 역풍) · 선 = 그 바람 속 주특기 기량(얼마나 살아나고 잘 통하는지) · 방식 = 기량을 쓰는 결 · 구간 = 바람×기량(전성·발휘·돌파·순항·정비). 칸을 누르면 풀이가 열려요.</p>';
+    var legend = legendChips(false);   // 2026-12-16 긴 문장 범례 → 칩
     var dLab = du.map(function (x) { return x.startAge + '세'; }), sLab = tl.seun.map(function (r) { return String(r.year); }), wLab = tl.wolun.map(function (r) { return r.month + '월'; });
     // 대운 그래프: 전성기 1~3위(바람 = 이 탭 흐름 등급, 기량 = 1순위 주특기 발현도)
     // 2026-11-28 유료 상세풀이 '내 인생의 전성기는 언제?'와 같은 계산: 같은 사주 데이터(SajuData) + 같은 고르기(PeakReading) + 같은 기량 표(MantraWeapon.daeunBlades). 바람 = 인생 흐름 점수
@@ -414,16 +459,18 @@
     if (!same) pk = peakRank(tl.daeun, du, now);
     var pkMarks = {}; pk.forEach(function (x, n) { pkMarks[x.i] = { rank: n + 1, q: x.q, name: x.name }; });
     var pkLine = pk.length ? '<p class="wp-note wp-pkl"><b>전성기 순위</b> ' + pk.map(function (x, n) { var dx = du[x.i]; return '<span class="wp-pkn">' + (n + 1) + '</span> ' + E(dx.startAge + '세 ' + M.gzName(dx) + '(' + dx.startYear + '~) ' + (same ? '바람 ' + x.n + '점 ' + x.tier + ' · 기량 ' + x.levelK + ' → ' : '') + x.name); }).join(' · ') + '</p>' : '';
+    // 2026-12-16 전성기 순위는 그래프 위 '한눈에' 칩으로(1위 초록), 점수·기량은 칩 안 작은 글씨. 그래프 없는 원국 탭은 예전 한 줄 그대로
+    var pkChips = pk.map(function (x, n) { var dx = du[x.i]; return '<span class="wp-gl' + (n === 0 ? ' best' : '') + '">' + (n === 0 ? '<b>전성기</b> ' : '') + '<span class="wp-pkn">' + (n + 1) + '</span> ' + E(dx.startAge + '세 ' + M.gzName(dx) + '(' + dx.startYear + '~)') + ' · <b>' + E(x.name) + '</b>' + (same ? ' <span class="wp-note">바람 ' + E(x.n + '점 ' + x.tier) + ' · 기량 ' + E(x.levelK) + '</span>' : '') + '</span>'; }).join('');
     var block = function (row, rows, labs, subs, nowIdx, secT) {
-      return '<p class="wp-sec">' + E(secT) + '</p>' + (opt.noChart ? '' : chart(rows, labs, nowIdx, row === 'd' ? pkMarks : null)) +   // noChart(2026-12-10): 만세력 원국 탭은 그래프 없이 칸만
-        (row === 'd' ? pkLine : '') + '<div class="wp-row">' + rows.map(function (r, i) { return cell(r, labs[i], subs[i], i === nowIdx, 'wpd-' + row + '-' + i, row); }).join('') + '</div>' +
+      return '<p class="wp-sec">' + E(secT) + '</p>' + (opt.noChart ? '' : chart(rows, labs, nowIdx, row === 'd' ? pkMarks : null, row, row === 'd' && pkChips ? pkChips : null)) +   // noChart(2026-12-10): 만세력 원국 탭은 그래프 없이 칸만
+        (row === 'd' && opt.noChart ? pkLine : '') + '<div class="wp-row">' + rows.map(function (r, i) { return cell(r, labs[i], subs[i], i === nowIdx, 'wpd-' + row + '-' + i, row); }).join('') + '</div>' +
         rows.map(function (r, i) { return r ? detail('wpd-' + row + '-' + i, row, r, labs[i], E, L, ch) : ''; }).join('');
     };
     // 그래프 카드 아래에 붙는 한 단위(대운·세운·월운) — 같은 판정, 같은 칸·상세 카드
-    var short = '<p class="wp-note">바탕·바람 = 운 흐름(초록 순풍 · 회색 보통 · 주황 역풍, 위 그래프 등급과 같음) · 선 = 그 바람 속 주특기 기량 · 방식 = 기량을 쓰는 결 · 구간 = 바람×기량(전성·발휘·돌파·순항·정비). 칸을 누르면 풀이가 열려요.</p>' + mNote;
+    var short = function (one) { return legendChips(one) + mNote; };
     var PART = { daeun: ['d', tl.daeun, dLab, du.map(function (x) { return x.startYear + '~'; }), curDi, '대운별'], seun: ['s', tl.seun, sLab, tl.seun.map(function (r) { return r.age ? r.age + '세' : ''; }), tl.seun.findIndex(function (r) { return r.year === curY; }), opt.seunTitle || (sFrom + '~' + (sFrom + sYears - 1) + '년')], wolun: ['w', tl.wolun, wLab, tl.wolun.map(function (r) { return r.termName; }), curWi, wolY + '년 달별'] };
     var pickRow = part === 'seun' ? '<div class="wp-dpk"><span class="wp-note">대운 고르기</span><button type="button" class="wp-dp' + (opt.seunDaeun == null ? ' on' : '') + '" data-pick="seun:' + curY + '">지난 10년 + 앞 10년</button>' + du.map(function (x, i) { return '<button type="button" class="wp-dp' + (opt.seunDaeun === i ? ' on' : '') + (i === curDi ? ' wp-dnow' : '') + '" data-pick="daeun:' + i + '">' + E(x.startAge + '세 ' + M.gzName(x)) + '</button>'; }).join('') + '</div>' : '';
-    if (PART[part]) { var p = PART[part]; return '<div class="wp wp-part wp-e' + L[0].el + '" id="weapon-luck-' + part + '" data-wp="' + E(sigOf(A)) + '" style="margin:10px 0 14px;padding:10px 0;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line)"><h3 style="margin:0;font-size:.95rem">주특기 발현도 · ' + E(p[5]) + ' <span class="wp-note" style="font-weight:400">' + E(names) + '</span></h3>' + (opt.noChart ? '<p class="wp-note">칸 = 대운마다 1순위 주특기가 얼마나 살아나는지예요(강하게 발현 · 발현 · 보조·강화 · 잠재·유지 · 제약·조정). 칸을 누르면 풀이가 열려요.</p>' : PART[part] && PART[part][1].some(function (r) { return r && r.q2 && r.q2.all; }) ? short.replace(', 위 그래프 등급과 같음', '').replace('선 = 그 바람 속 주특기 기량', '선 = 그 바람 속 1순위 주특기 기량') : short) + pickRow + block(p[0], p[1], p[2], p[3], p[4], '').replace('<p class="wp-sec"></p>', '') + '</div>'; }
+    if (PART[part]) { var p = PART[part]; return '<div class="wp wp-part wp-e' + L[0].el + '" id="weapon-luck-' + part + '" data-wp="' + E(sigOf(A)) + '" style="margin:10px 0 14px;padding:10px 0;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line)"><h3 style="margin:0;font-size:.95rem">주특기 발현도 · ' + E(p[5]) + ' <span class="wp-note" style="font-weight:400">' + E(names) + '</span></h3>' + (opt.noChart ? '<p class="wp-note">칸 = 대운마다 1순위 주특기가 얼마나 살아나는지예요(강하게 발현 · 발현 · 보조·강화 · 잠재·유지 · 제약·조정). 칸을 누르면 풀이가 열려요.</p>' : short(PART[part][1].some(function (r) { return r && r.q2 && r.q2.all; }))) + pickRow + block(p[0], p[1], p[2], p[3], p[4], '').replace('<p class="wp-sec"></p>', '') + '</div>'; }
     // 8판: 지금 대운·올해의 시기별 핵심 역량(타고난 주특기와 함께)
     var curS = tl.seun.filter(function (r) { return r && r.year === curY; })[0] || null, KK = d.core || {};
     var coreLine = function (when, r) { var c = r.core && r.core.pick, Lw = L[0]; if (!c) return '<li><span class="when">' + E(when) + '</span> — 시기 역량 뚜렷하지 않음 · 타고난 주특기 중심</li>'; var rel = (KK.rel || {})[c.relRaw] || ''; return '<li><span class="when">' + E(when) + '</span> — 시기 역량 <b>' + E(EL_K[c.el] + '(' + c.groupName + ')') + '</b> ' + c.pts + '점 · <b>' + E(c.relK) + '</b><br>' + E(fixJ5(rel.replace(/\{X\}/g, EL_K[c.el] + '(' + c.groupName + ')').replace(/\{xf\}/g, ((d.card && d.card.fn) || [])[c.group] || '')).split('. ')[0] + '.') + '</li>'; };
