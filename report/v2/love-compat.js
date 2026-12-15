@@ -472,7 +472,8 @@
       '<h4>양방향 근거(십성·오행)</h4><div class="lc-2">' + evDir(D.ab) + evDir(D.ba) + '</div>' +
       '<h4>일간으로 본 서로의 자리 · 강약</h4><ul>' + tgLine(a, b, Rr.stems.aSeesB) + tgLine(b, a, Rr.stems.bSeesA) + (Rr.stems.hap ? '<li><b>일간끼리 천간합</b> — 마음이 쉽게 끌리는 인연이에요.</li>' : '') + (Rr.stems.chung ? '<li><b>일간끼리 천간충</b> — 생각이 정면으로 맞서 말다툼이 잦아요.</li>' : '') + '<li>강약: ' + esc(a) + ' ' + esc(Rr.strength.a) + ' · ' + esc(b) + ' ' + esc(Rr.strength.b) + '</li>' + (Rr.balanceNotes || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
       (ip.length ? '<h4>원국 상호작용</h4>' + ul(ip.map(function (x) { return x.text; })) : '') + (res.hourKnown && !res.hourKnown.b ? '<p class="lc-note">상대의 태어난 시각을 몰라 시주 없이 비교했어요.</p>' : '') + '</details>';
-    return hero + glance + dirs + relSec + amhapCard(res) + dayCard(res) + aptPairCard(Rr) + evidence + '<p class="lc-note">궁합 점수는 두 사람의 사주를 견준 상대적인 참고 지표이며, 관계가 잘될 확률이 아닙니다. 같은 점수라도 서로 맞춰 가는 노력에 따라 관계는 달라집니다.</p>';
+    var cvx = root.MantraCompatVerdict, verdictCard = res.verdict && cvx ? (cvx.injectCss(), '<div class="lc-card lc-cv"><h3>관계 흐름, 솔직하게</h3>' + cvx.plainHtml(res.verdict, { rel: S.rel, esc: esc }) + '</div>') : '';
+    return hero + glance + verdictCard + dirs + relSec + amhapCard(res) + dayCard(res) + aptPairCard(Rr) + evidence + '<p class="lc-note">궁합 점수는 두 사람의 사주를 견준 상대적인 참고 지표이며, 관계가 잘될 확률이 아닙니다. 같은 점수라도 서로 맞춰 가는 노력에 따라 관계는 달라집니다.</p>';
   }
 
   // 두 사람이 함께 하면 좋은 활동(2026-11-25, aptitude-chapters.js pairHtml — 스위치 aptChapters). 서버 호출 없이 두 명식을 화면에서 계산한다

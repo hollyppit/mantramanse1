@@ -1,0 +1,41 @@
+// 두 사람 관계 솔직 판정·시기별 흐름(compat-verdict.js) 시험 — 2026-12-16
+//  · 엔진·궁합 점수를 바꾸지 않는다(같은 입력이면 PairCompat 점수 그대로)
+//  · 고객용 쉬운 말: % 없음, 명리 용어(충·형·원진·대운·세운·일지·배우자성) 없음, '나가' 같은 조사 틀림 없음, 단정 금지어 없음
+//  · 만세력용: 판정·끌림·충돌·세운 길·세운 위기 줄, 연인일 때 결혼 적기
+//  · 길한 해와 위기 해가 겹치지 않음, 연도는 올해부터 12년 안
+//  · 판정 유형이 한쪽으로 쏠리지 않음
+'use strict';
+const path = require('path');
+const root = path.join(__dirname, '..');
+require(path.join(root, 'engine.js'));
+require(path.join(root, 'compat-pair.js'));
+require(path.join(root, 'compat-verdict.js'));
+const M = globalThis.Manse, P = globalThis.PairCompat, V = globalThis.MantraCompatVerdict;
+const assert = (c, m) => { if (!c) { console.error('FAIL', m); process.exit(1); } };
+let seed = 7; const rnd = n => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n; };
+const mk = g => M.compute({ year: 1960 + rnd(45), month: 1 + rnd(12), day: 1 + rnd(28), hour: rnd(24), minute: 0, calendar: 'solar', gender: g, lon: 126.98 });
+const NOW = Date.UTC(2026, 11, 16), Y0 = M.yearPillarAt(NOW).sajuYear;
+const BAN = [/%/, /충|원진|대운|세운|일지|배우자성|천간합|육합/, /나가 |나의 생활/, /반드시|무조건|절대|확실히/];
+const types = {};
+for (let i = 0; i < 300; i++) {
+  const rel = ['lover', 'lover', 'work', 'friend', 'family'][i % 5];
+  const a = mk(i % 2 ? 'M' : 'F'), b = mk(i % 2 ? 'F' : 'M');
+  const s1 = P.evaluate(M, a, b, rel, { a: '나', b: '상대' }).score;
+  const v = V.build(M, a, b, { names: { a: '나', b: i % 3 ? '지은' : '민수' }, rel, score: s1, now: NOW });
+  assert(v, 'build null');
+  assert(P.evaluate(M, a, b, rel, { a: '나', b: '상대' }).score === s1, 'pair score changed');
+  types[v.type] = (types[v.type] || 0) + 1;
+  const gy = new Set(v.good.map(q => q.y)); v.bad.forEach(q => assert(!gy.has(q.y), 'good/bad overlap ' + q.y));
+  v.years.forEach(q => assert(q.y >= Y0 && q.y <= Y0 + 11, 'year range'));
+  const plain = V.plainHtml(v, { rel }).replace(/<[^>]+>/g, ' ');
+  BAN.forEach(re => assert(!re.test(plain), 'plain banned ' + re + ' :: ' + (plain.match(re) || [])[0] + ' in ' + plain.slice(0, 400)));
+  assert(/솔직하게, 두 사람 관계는/.test(plain) && /옛 명리 방식/.test(plain), 'plain heads');
+  if (rel !== 'lover') assert(!/배우자감|결혼까지/.test(plain), 'non-lover mentions spouse');
+  const con = V.consultHtml(v, { rel }).replace(/<[^>]+>/g, ' ');
+  ['판정', '끌림', '충돌', '세운 길', '세운 위기'].forEach(k => assert(con.includes(k), 'consult row ' + k));
+  if (rel === 'lover') assert(con.includes('결혼 적기'), 'consult marriage row');
+}
+const n = Object.values(types).reduce((x, y) => x + y, 0);
+Object.keys(types).forEach(k => assert(types[k] / n < 0.6, 'type skew ' + k));
+assert(Object.keys(types).length >= 4, 'too few types ' + JSON.stringify(types));
+console.log('compat-verdict-sim OK — 300 쌍', JSON.stringify(types));

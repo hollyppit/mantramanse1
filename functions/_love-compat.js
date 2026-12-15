@@ -14,6 +14,7 @@ import '../amhap.js';
 import '../luck-grade.js';
 import '../luck-element-theme.js';
 import '../compat-group.js';
+import '../compat-verdict.js';
 import { kstDay, cleanDevice } from './_deep-quota.js';
 
 export const CHAPTER_ID = 'timeline_love_compat';
@@ -77,7 +78,9 @@ export function evaluateAll(chA, chB, names, { dayCompat = false } = {}) {
       if (at >= 0) { const x = list[at]; day = { rank: at + 1, of: list.length, score: x.score, type: x.type || '', condition: x.condition || '', reasons: (x.reasons || []).slice(0, 2), cautions: (x.cautions || []).slice(0, 2), version: dayCompat ? 2 : 1 }; }
     } finally { G.MANTRA_FLAGS = prev; }
   } catch (e) { day = null; }
-  return { names: nm, gz: { a: gz(chA.pillars.day), b: gz(chB.pillars.day) }, hourKnown: { a: !!chA.pillars.hour, b: !!chB.pillars.hour }, views, partPlain: Pair.PART_PLAIN || {}, amhap, amhapNote: Amhap.NOTE, day };
+  // 2026-12-16 관계 솔직 판정·시기별 흐름(compat-verdict.js). 구매자 결과에만 실린다(미리보기 teaserOf 는 싣지 않음).
+  let verdict = null; try { verdict = G.MantraCompatVerdict.build(M, chA, chB, { names: nm, rel: 'lover', score: views.lover && views.lover.score }); } catch (e) { verdict = null; }
+  return { names: nm, gz: { a: gz(chA.pillars.day), b: gz(chB.pillars.day) }, hourKnown: { a: !!chA.pillars.hour, b: !!chB.pillars.hour }, views, verdict, partPlain: Pair.PART_PLAIN || {}, amhap, amhapNote: Amhap.NOTE, day };
 }
 
 // ── 여러 명 궁합(2026-11-25, compat-group.js — 만세력 궁합 탭 '여러 명'과 같은 계산). 관계 네 가지를 한 번에 돌려 관계를 바꿔도 횟수를 다시 쓰지 않는다.
