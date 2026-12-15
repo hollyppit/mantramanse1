@@ -73,11 +73,19 @@
   var CALM = { wealth: '올해 돈 문제로 크게 걸리는 신호는 없어요', career: '올해 일에서 크게 걸리는 신호는 없어요', love: '올해 인연 문제로 크게 걸리는 신호는 없어요', health: '올해 다치거나 수술을 조심할 신호는 뚜렷하지 않아요' };
   var LABEL = { wealth: '돈', career: '일', love: '인연', health: '몸' };
   // 분야 장에 붙일 절 하나: { id:'honest', title, paras:[{ role:'verdict', cards, text }] } — text 는 문장 검사(quality.js·sentences)용
+  // 안내 한 줄은 카드 색에 맞춘다(2026-12-16 사용자: 좋음 카드 아래 '막아 두자'가 어색) — 좋음만·조심만·섞임
+  function noteOf(cs) {
+    if (!cs.length) return '';
+    var good = cs.some(function (c) { return c.tone === 'good'; }), bad = cs.some(function (c) { return c.tone !== 'good'; });
+    if (good && bad) return '꼭 그렇게 된다는 뜻은 아니에요. 좋은 신호는 잡고, 조심 신호는 미리 막아 두자는 뜻이에요.';
+    if (good) return '꼭 그렇게 된다는 뜻은 아니에요. 들어오는 기회를 놓치지 않게 미리 준비해 두자는 뜻이에요.';
+    return '꼭 그렇게 된다는 뜻은 아니에요. 미리 알고 막아 두자는 신호예요.';
+  }
   function section(H, key) {
     if (!H || !H[key]) return null;
     var cards = H[key].length ? H[key] : [C('calm', LABEL[key], CALM[key], '', '')];
     return { id: 'honest', title: '솔직하게, 올해 ' + LABEL[key], paras: [{ role: 'verdict', cards: cards, text: cards.map(function (c) { return [c.key + '.', c.text, c.tip].filter(Boolean).join(' '); }).join(' '),
-      note: H[key].some(function (c) { return /^평소 /.test(c.label); }) ? '‘평소’ 카드는 올해 따로 걸린 해는 아니지만, 늘 조심하면 좋은 쪽이에요.' : H[key].length ? '꼭 그렇게 된다는 뜻은 아니에요. 미리 알고 막아 두자는 신호예요.' : '' }] };
+      note: H[key].some(function (c) { return /^평소 /.test(c.label); }) ? '‘평소’ 카드는 올해 따로 걸린 해는 아니지만, 늘 조심하면 좋은 쪽이에요.' : noteOf(H[key]) }] };
   }
   root.NewyearHonest = { build: build, section: section };
 })(typeof window !== 'undefined' ? window : globalThis);

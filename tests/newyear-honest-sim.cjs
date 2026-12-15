@@ -25,3 +25,13 @@ const keep = G.NewyearHonest; G.NewyearHonest = null;
 const r0 = G.NewyearCompose.compose({ birth: { year: 1990, month: 3, day: 3, calendar: 'solar', gender: 'F' }, targetYear: 2027, mode: 'public' });
 assert(!JSON.stringify(r0.chapters).includes('"verdict"'), '판정 없을 때도 솔직 절이 생김'); G.NewyearHonest = keep;
 console.log('newyear-honest-sim ok: ' + n + '명 × 분야 4장, 카드 종류 ' + Object.keys(tally).length + ' — ' + JSON.stringify(tally));
+// 2026-12-16 안내 한 줄은 카드 색에 맞춘다: 좋음 카드만 있을 때 '막아 두자'가 나오지 않게
+{
+  const NH = globalThis.NewyearHonest;
+  const note = cs => NH.section({ wealth: cs }, 'wealth').paras[0].note;
+  const g = { tone: 'good', label: '집·계약', key: 'x', text: '', tip: '' }, w = { tone: 'warn', label: '관계', key: 'y', text: '', tip: '' };
+  if (/막아/.test(note([g]))) { console.error('FAIL 좋음만인데 막아 두자'); process.exit(1); }
+  if (!/막아/.test(note([w]))) { console.error('FAIL 조심 안내 빠짐'); process.exit(1); }
+  if (!/좋은 신호는 잡고/.test(note([g, w]))) { console.error('FAIL 섞임 안내'); process.exit(1); }
+  console.log('newyear-honest-sim 안내 한 줄 PASS');
+}
