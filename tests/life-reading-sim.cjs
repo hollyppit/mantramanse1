@@ -1,5 +1,5 @@
 // 상세풀이 솔직 판정(report/v2/life-reading.js) 검사: node tests/life-reading-sim.cjs
-// 1단계 배우자·자식·10년 운 지도, 2단계 재물·직업·해마다 운 지도, 3단계 건강(몸 조심 해)·10년 운 지도(부모·형제) 장에 쉬운 말 블록이 들어가는지,
+// 1단계 배우자·자식·10년 운 지도, 2단계 재물·직업·해마다 운 지도, 3단계 건강(몸 조심 해)·10년 운 지도(부모·형제), 4단계 당부(배우자 장 이성 관계·장단점 마음) 장에 쉬운 말 블록이 들어가는지,
 // 금지어(바람·외도·저지르는 쪽 어두운 내면)·%·명리 용어가 본문에 없는지, 해 이름이 기회·방어 해와 어긋나지 않는지, 끄는 스위치가 듣는지
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -18,13 +18,13 @@ vm.runInThisContext(fs.readFileSync(path.join(root, 'report/v2/saju-data.js'), '
 srcs.forEach(s => { const p = path.join(root, 'report/v2', s); vm.runInThisContext(fs.readFileSync(p, 'utf8'), { filename: s }); });
 const M = globalThis.Manse, R = globalThis.ReportV2, D = R.Deep, L = R.LifeReading;
 if (!L) fail('LifeReading 없음');
-const flags = fs.readFileSync(path.join(root, 'functions/api/luck-flags.js'), 'utf8'); ['lifeRead1Off', 'lifeRead2Off', 'lifeRead3Off'].forEach(k => { if (!flags.includes("'" + k + "'")) fail('서버 스위치 이름 없음: ' + k); });
+const flags = fs.readFileSync(path.join(root, 'functions/api/luck-flags.js'), 'utf8'); ['lifeRead1Off', 'lifeRead2Off', 'lifeRead3Off', 'lifeRead4Off'].forEach(k => { if (!flags.includes("'" + k + "'")) fail('서버 스위치 이름 없음: ' + k); });
 const strip = h => h.replace(/<details[\s\S]*?<\/details>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 const BAN = /바람|외도|불륜|범죄|도박|거짓말|폭력|집착|의존|중독|\d+\s*%|편관|정관|편재|정재|상관|식신|비견|겁재|편인|정인|일지|시주|대운|세운|12운성|용신|오형인|음양이십오인|재다신약|군겁쟁재|그릇/;
 let seed = 21; const rnd = n => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n; };
 const now = Date.UTC(2026, 11, 16);
 const ST = [['deep_spouse', /솔직하게, 어떤 (아내를|남편을) 만나/, 1], ['deep_children', /솔직하게, 아들·딸은 어떤 아이일까/, 1], ['deep_daewoon', /인생 전체로 보면, 언제 풀릴까/, 1],
-  ['deep_wealth', /솔직하게, 돈이 새는 곳과 당하기 쉬운 일/, 1], ['deep_health', /솔직하게, 다치거나 수술을 조심할 해/, 0], ['deep_daewoon', /솔직하게, 부모·형제와의 인연/, 1], ['deep_jobs', /솔직하게, 일에서 오르는 해와 흔들리는 해/, 0], ['deep_seun', /좋은 해에는 무엇이 좋을까/, 0]];
+  ['deep_wealth', /솔직하게, 돈이 새는 곳과 당하기 쉬운 일/, 1], ['deep_health', /솔직하게, 다치거나 수술을 조심할 해/, 0], ['deep_daewoon', /솔직하게, 부모·형제와의 인연/, 1], ['deep_spouse', /솔직하게, 이성 관계에서 조심할 것/, 0], ['deep_proscons', /솔직하게, 마음이 기울기 쉬운 쪽/, 0], ['deep_jobs', /솔직하게, 일에서 오르는 해와 흔들리는 해/, 0], ['deep_seun', /좋은 해에는 무엇이 좋을까/, 0]];
 const cnt = {};
 for (let i = 0; i < 80; i++) {
   const hour = i % 10 === 9 ? null : rnd(24);
@@ -46,12 +46,16 @@ for (let i = 0; i < 80; i++) {
       (body.match(/20\d\d년/g) || []).forEach(t => { const q = acc.find(a => a.y === +t.slice(0, 4)); if (!q) fail('몸 조심 해가 10년 밖 ' + t + ' #' + i); if (q.s < med) fail('몸 조심 해 ' + t + ' 가 사고수 지수 아래쪽 #' + i); }); }
     // 해 이름 일치: 좋은 해로 말한 해가 해마다 운 지도에서 흐름 낮은 해(42 이하)·방어 해면 안 되고, 조심 해로 말한 해가 흐름 60 이상이면 안 된다
     const yearsIn = t => (t.match(/20\d\d년/g) || []).map(y => +y.slice(0, 4));
-    [...sc.html.matchAll(/<li><b>([^<]*)<\/b>([^<]*)/g)].forEach(([, lab, txt]) => { const ys = yearsIn(lab + ' ' + txt).filter(y => rows[y]);
-      if (/오르는 해|시험·합격|집·부동산|도와주는 사람/.test(lab)) ys.forEach(y => { if (rows[y].pct <= 42 || rows[y].season === 'defense') fail(id + ' 좋은 해 ' + y + ' 가 운 지도에선 낮음(' + rows[y].pct + ') #' + i); });
-      if (/흔들리는 해|나가는 해|조심|20\d\d년/.test(lab) && !/오르는 해|시험·합격|집·부동산|도와주는 사람/.test(lab)) ys.forEach(y => { if (rows[y].pct >= 60 && rows[y].season !== 'defense') fail(id + ' 조심 해 ' + y + ' 가 운 지도에선 높음(' + rows[y].pct + ') #' + i); }); });
+    [...sc.html.matchAll(/data-yk="(good|bad)">([\s\S]*?)<\/div>/g)].forEach(([, yk, chips]) => { const ys = yearsIn(strip(chips)).filter(y => rows[y]);
+      if (yk === 'good') ys.forEach(y => { if (rows[y].pct <= 42 || rows[y].season === 'defense') fail(id + ' 좋은 해 ' + y + ' 가 운 지도에선 낮음(' + rows[y].pct + ') #' + i); });
+      else ys.forEach(y => { if (rows[y].pct >= 60 && rows[y].season !== 'defense') fail(id + ' 조심 해 ' + y + ' 가 운 지도에선 높음(' + rows[y].pct + ') #' + i); }); });
+    if ((sc.html.match(/20\d\d년/g) || []).length && !/data-yk=/.test(sc.html) && id !== 'deep_health') fail(id + ' 해가 칩 밖에 있음 #' + i);
   });
 }
 ['deep_jobs', 'deep_seun'].forEach(id => { if (!cnt[id] || cnt[id] < 20) fail(id + ' 블록이 너무 드묾: ' + (cnt[id] || 0) + '/80'); });
+// 4단계 이성 관계 카드는 배우자 판정 블록 바로 다음(앞에 끼면 안 됨)
+{ let seen = 0; for (let k = 0; k < 60; k++) { const c2 = M.compute({ year: 1960 + k, month: 1 + k % 12, day: 1 + k % 27, hour: (k * 7) % 24, minute: 0, calendar: 'solar', gender: k % 2 ? 'M' : 'F', city: '서울' }), s2 = R.SajuData.build(c2, { now }), sc = D.SECTIONS.deep_spouse({ M, ch: c2, sd: s2, now, name: '', assets: {} }).scenes.map(x => x.html);
+  const a = sc.findIndex(h => /이성 관계에서 조심할 것/.test(h)), b = sc.findIndex(h => /만나 어떻게 살까/.test(h)); if (a >= 0) { seen++; if (a !== b + 1) fail('이성 관계 카드 자리 틀림 ' + a + '/' + b); } } if (!seen) fail('이성 관계 카드를 60명 중 못 봄'); }
 // 끄는 스위치
 { const ch = M.compute({ year: 1990, month: 3, day: 15, hour: 14, minute: 0, calendar: 'solar', gender: 'F', city: '서울' }), sd = R.SajuData.build(ch, { now }), H = () => ({ M, ch, sd, now, name: '', assets: {} });
   globalThis.MANTRA_FLAGS = { lifeRead1Off: true };
@@ -63,8 +67,11 @@ for (let i = 0; i < 80; i++) {
   globalThis.MANTRA_FLAGS = { lifeRead3Off: true };
   if (D.SECTIONS.deep_daewoon(H()).scenes.some(s => /부모·형제와의 인연/.test(s.html))) fail('3단계 끄는 스위치가 안 들음');
   if (!D.SECTIONS.deep_daewoon(H()).scenes.some(s => /언제 풀릴까/.test(s.html))) fail('3단계를 껐는데 1단계도 꺼짐');
+  globalThis.MANTRA_FLAGS = { lifeRead4Off: true };
+  { let hit = 0; for (let k = 0; k < 40 && !hit; k++) { const c2 = M.compute({ year: 1960 + k, month: 1 + k % 12, day: 1 + k % 27, hour: k % 24, minute: 0, calendar: 'solar', gender: k % 2 ? 'M' : 'F', city: '서울' }), s2 = R.SajuData.build(c2, { now }); globalThis.MANTRA_FLAGS = {}; const on1 = D.SECTIONS.deep_proscons({ M, ch: c2, sd: s2, now, name: '', assets: {} }).scenes.some(x => /마음이 기울기 쉬운 쪽/.test(x.html)); globalThis.MANTRA_FLAGS = { lifeRead4Off: true }; const off1 = D.SECTIONS.deep_proscons({ M, ch: c2, sd: s2, now, name: '', assets: {} }).scenes.some(x => /마음이 기울기 쉬운 쪽/.test(x.html)); if (on1) { hit = 1; if (off1) fail('4단계 끄는 스위치가 안 들음'); } } if (!hit) fail('4단계 블록을 40명 중 한 번도 못 봄'); }
   globalThis.MANTRA_FLAGS = {}; }
 // 어두운 내면은 당하는 쪽 3축만
 const src = fs.readFileSync(path.join(root, 'report/v2/life-reading.js'), 'utf8');
-if (/consultHtml/.test(src) || !/a\.hurt/.test(src)) fail('life-reading.js 가 어두운 내면을 당하는 쪽 말고도 씀');
+if (/consultHtml/.test(src)) fail('life-reading.js 가 만세력 상담자용 카드를 그대로 씀');
+if (/그런 사람이에요|하는 사람이에요/.test(src.slice(src.indexOf('DOER_P')))) fail('당부 카드에 이름 붙이기');
 console.log('life-reading-sim OK — 블록 수 ' + JSON.stringify(cnt) + ' /80명, 금지어·% 없음, 해 이름 일치, 단계별 끄는 스위치 동작');
