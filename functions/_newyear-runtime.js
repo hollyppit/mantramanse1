@@ -9,6 +9,7 @@ import '../report/v2/saju-data.js';   // 솔직하게, 올해(honest.js) — 상
 import '../marriage-verdict.js';
 import '../life-verdict.js';
 import '../shadow-verdict.js';
+import '../psych-life.js';   // 마음 다루기 문안(만세력 심리 솔루션·상세풀이와 같은 DOM)
 import '../report/newyear/honest.js';
 import '../report/newyear/quality.js';
 import '../report/newyear/texts/tojeong-kyu1077.js';

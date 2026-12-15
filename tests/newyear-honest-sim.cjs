@@ -47,3 +47,26 @@ console.log('newyear-honest-sim ok: ' + n + '명 × 분야 4장, 카드 종류 '
   }
   console.log('newyear-honest-sim 어린이 거름 PASS (' + kids + '명)');
 }
+// 2026-12-16 마음 다루기 절(honest-mind): 솔직 절 바로 뒤, 올해 카드가 고른 것만, 감정 칩·문장 목록 모양, 금지어 없음, 이성 관계 없음
+{
+  let n = 0, items = 0;
+  for (let i = 0; i < 160; i++) {
+    const birth = { year: 1950 + (i * 7) % 55, month: 1 + (i * 5) % 12, day: 1 + (i * 11) % 28, hour: (i * 3) % 24, minute: 0, calendar: 'solar', gender: i % 2 ? 'M' : 'F' };
+    const r = G.NewyearCompose.compose({ birth, targetYear: 2027, mode: 'public' });
+    ['wealth', 'career', 'love', 'health'].forEach(id => {
+      const c = r.chapters.find(x => x.id === id), ss = c.sections || [], hi = ss.findIndex(s => s.id === 'honest'), mi = ss.findIndex(s => s.id === 'honest-mind');
+      if (mi < 0) return; n++;
+      if (mi !== hi + 1) { console.error('FAIL 마음 절이 솔직 절 바로 뒤가 아님 ' + id); process.exit(1); }
+      const hc = ss[hi].paras[0].cards.filter(k => k.tone !== 'calm' && !/^평소 /.test(k.label));
+      ss[mi].paras[0].items.forEach(x => { items++;
+        if (!x.emo.length || !x.mind.length || !x.act.length) { console.error('FAIL 마음 카드 모양 ' + id); process.exit(1); }
+        const t = [x.label, x.key, x.emo.join(' '), x.mind.join(' '), x.act.join(' ')].join(' ');
+        if (BAN.test(t)) { console.error('FAIL 마음 카드 금지어 ' + t.match(BAN)[0]); process.exit(1); }
+        if (/이성/.test(x.label)) { console.error('FAIL 이성 관계 마음 카드'); process.exit(1); }
+        x.mind.concat(x.act).forEach(l => { if (/\.\s/.test(l)) { console.error('FAIL 한 줄에 두 문장: ' + l); process.exit(1); } }); });
+      if (!hc.length) { console.error('FAIL 올해 카드 없이 마음 절 ' + id); process.exit(1); }
+    });
+  }
+  if (n < 40) { console.error('FAIL 마음 절이 너무 드묾 ' + n); process.exit(1); }
+  console.log('newyear-honest-sim 마음 다루기 PASS (절 ' + n + '개, 카드 ' + items + '장)');
+}

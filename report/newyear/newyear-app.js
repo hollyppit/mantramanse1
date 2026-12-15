@@ -213,9 +213,19 @@
         (c.text ? '<p class="ny-vt">' + esc(c.text) + '</p>' : '') + (c.tip ? '<p class="ny-vtip"><b>이렇게 →</b> ' + esc(c.tip) + '</p>' : '') + '</div>'; }).join('') + '</div>' +
       (x.note ? '<p class="ny-vnote">' + esc(x.note) + '</p>' : '');
   }
+  // 마음 다루기(honest.js mindSection, 2026-12-16): 요지 한 줄 / 올라오기 쉬운 마음 칩 / 마음 다루기·이렇게 해 보세요 줄 목록
+  function mindBox(x) {
+    var li = function (a) { return '<ul>' + (a || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>'; };
+    return '<div class="ny-vgrid">' + (x.items || []).map(function (c) { var t = c.tone === 'good' ? ['is-good', '설렘·부담'] : ['is-warn', '마음 조심'];
+      return '<div class="ny-card ny-vc ny-mind ' + t[0] + '"><p class="ny-card-k"><span class="ny-vb">' + t[1] + '</span>' + esc(c.label) + '</p><p class="ny-vk">' + esc(c.key) + '</p>' +
+        '<p class="ny-emo"><small>올라오기 쉬운 마음</small>' + (c.emo || []).map(function (e) { return '<span>' + esc(e) + '</span>'; }).join('') + '</p>' +
+        '<div class="ny-mt"><b>마음 다루기</b>' + li(c.mind) + '<b>이렇게 해 보세요</b>' + li(c.act) + '</div></div>'; }).join('') + '</div>' +
+      (x.note ? '<p class="ny-vnote">' + esc(x.note) + '</p>' : '');
+  }
   function p(x) {
     if (x.merged) return '';
     if (x.role === 'verdict') return verdictBox(x);
+    if (x.role === 'mind') return mindBox(x);
     if (x.role === 'rows') return rowsBox(x);
     if (x.role === 'tips') return tipsBox(x);
     if (x.verses && x.verses.length) return verseBox(x);
@@ -235,7 +245,7 @@
      장 칸 끝 '명리 근거 보기' 접기로 옮긴다(근거 문단도 문장마다 보고, 쉬운 연결 문장은 본문에 남긴다). 원문 서찰·목록·할 일·좋은 점/조심할 점·토정 풀이는 그 자리 그대로. 문장 자체는 바꾸지 않는다. */
   var TECH = /[\u3400-\u9FFF]|일간|천간|십신|십성|비견|겁재|식신|상관(?!없|이 없)|편재|정재|편관|정관|편인|정인|용신|희신|기신|구신|한신|원국|하늘 글자|땅 글자|대운|세운|월운|격국|지장간|지수[는가]? \d|\d+점\(|괘는 \d|괘예요/;
   var YEARNAME = /[㐀-鿿]{2}(\([가-힣]{2}\))?[년월일]/g;   // 丙午년·癸卯(계묘)월 같은 해·달·날 이름만으로는 근거로 보지 않는다(날짜 줄이 본문에 남아야 '이 무렵'이 이어진다)
-  var KEEP = { rows: 1, tips: 1, good: 1, caution: 1, tojeong: 1 };
+  var KEEP = { rows: 1, tips: 1, good: 1, caution: 1, tojeong: 1, mind: 1 };   // mind: 마음 다루기 카드(문장을 쪼개 근거로 옮기지 않음)
   /* 2026-12-05 사용자 요청 2차: "전문적인 명리 용어는 다 쉬운 생활 언어로 바꾸고 명리 근거에만 따로" —
      한자·지수·점수·괘 번호가 든 문장(HARD)만 근거로 옮기고, 용어만 든 문장은 생활 말(report/plain-terms.js)로 바꿔 본문에 둔다.
      바꾼 문장의 원래 글(용어 그대로)은 근거 접기에 함께 남긴다. 목록·할 일·좋은 점/조심할 점도 생활 말로. 옛 글귀(verses)는 그대로. */

@@ -524,8 +524,9 @@
     var HON = (deps && deps.NewyearHonest) || root.NewyearHonest, HV = null;
     try { HV = HON ? HON.build(input.birth, Y, M, deps) : null; } catch (e) { HV = null; }
     var addHonest = function (c, key) { var s = HV && HON.section(HV, key); if (!s) return c;
-      if (c.sections) { var ti = c.sections.findIndex(function (x) { return x.id === 'tips'; }); c.sections.splice(ti < 0 ? c.sections.length : ti, 0, s); }
-      else c.paras = (c.paras || []).concat(s.paras); return c; };
+      var ms = HON.mindSection ? HON.mindSection(HV, key) : null;   // 2026-12-16 마음 다루기 절은 솔직 절 바로 뒤
+      if (c.sections) { var ti = c.sections.findIndex(function (x) { return x.id === 'tips'; }); c.sections.splice(ti < 0 ? c.sections.length : ti, 0, s); if (ms) c.sections.splice(c.sections.indexOf(s) + 1, 0, ms); }
+      else c.paras = (c.paras || []).concat(s.paras, ms ? ms.paras : []); return c; };
     var chapters = [open, total,
       addHonest(domainChapter('wealth', '재물운'), 'wealth'), addHonest(domainChapter('career', '직업·사업운'), 'career'), addHonest(domainChapter('love', '연애·인연운'), 'love'), addHonest(health, 'health'),
       { id: 'months', title: '12개월 운세', note: months.some(function (m) { return (m.paras || []).some(function (p) { return p.role === 'tojeong'; }); })

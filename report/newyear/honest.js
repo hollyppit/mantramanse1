@@ -15,6 +15,25 @@
   var axHit = function (sh, k, Y) { var a = axis(sh, k); return a && a.lv !== 'low' && has(a.years, Y) ? a : null; };
   var C = function (tone, label, key, text, tip) { return { tone: tone, label: label, key: key, text: text || '', tip: tip || '' }; };
 
+  /* 2026-12-16 사용자 "신년운세에도 마음 다루기 카드, 글만 주르륵 말고 가독성 있게": 만세력 심리 솔루션·상세풀이 5단계와 같은 문안(psych-life.js DOM)으로,
+     위 '솔직하게, 올해' 카드가 이미 고른 올해 신호만 영역으로 옮겨 올라오기 쉬운 마음(칩)·마음 다루기·이렇게 해 보세요(문장마다 한 줄)로 돌려준다. 이성 관계 카드는 옮기지 않는다. */
+  var MIND_MAP = { '큰돈 나가는 해': ['money', 'bad'], '사기·배신': ['money', 'bad'], '돈 떼임·보증': ['money', 'bad'], '흔들리는 해': ['work', 'bad'], '오르는 해': ['work', 'good'], '구설·다툼': ['law', 'bad'],
+    '결혼': ['love', 'good'], '부부 사이': ['split', 'bad'], '몸 조심': ['body', 'bad'] };
+  var MIND_NAME = { love: '연애·결혼', split: '부부 사이', kid: '자녀', law: '구설·다툼', money: '큰돈 나갈 일', work: '일·직장', body: '몸' };
+  var lines = function (t) { return String(t || '').split(/\.\s+/).map(function (x) { return x.replace(/\.$/, '').trim(); }).filter(Boolean); };
+  function mindOf(out, PL) {
+    var res = { wealth: [], career: [], love: [], health: [] }; if (!PL || !PL.DOM) return res;
+    Object.keys(res).forEach(function (key) {
+      var seen = {};
+      (out[key] || []).forEach(function (c) {
+        var m = MIND_MAP[c.label] || (c.label === '관계' ? ['love', c.tone === 'good' ? 'good' : 'bad'] : c.label === '자녀' ? ['kid', c.tone === 'good' ? 'good' : 'bad'] : null);
+        if (!m || seen[m[0] + m[1]]) return; seen[m[0] + m[1]] = 1;
+        var d = PL.DOM[m[0]], s = d && d[m[1]]; if (!s) return;
+        res[key].push({ tone: m[1] === 'good' ? 'good' : 'warn', label: MIND_NAME[m[0]], key: s.stress.split(' — ')[0], emo: s.emo.slice(), mind: lines(s.mind), act: lines(s.act) });
+      });
+    });
+    return res;
+  }
   function build(birth, Y, M, deps) {
     var g = function (n) { return (deps && deps[n]) || root[n]; };
     var LV = g('MantraLife'), SH = g('MantraShadow'), MV = g('MantraMarriage'), RV = g('ReportV2'), SD = RV && RV.SajuData;
@@ -59,6 +78,7 @@
     // 건강
     var B = lv && lv.body;
     if (B && has(B.years, Y)) out.health.push(C('warn', '몸 조심', '다치거나 수술을 조심할 해예요', '몸이 받는 부담이 한꺼번에 겹쳐요.', '운전·운동·높은 곳 작업은 한 단계 더 조심하고, 미뤄 둔 검진은 상반기에 끝내 두세요.'));
+    out.mind = mindOf(out, g('MantraPsychLife'));   // 2026-12-16 올해 카드가 고른 것만 마음 다루기로('평소' 카드 앞에서)
     // 올해 해에 걸린 건 없어도, 평소 기울기가 뚜렷한 것은 '평소' 카드로(분야마다 최대 2장, 올해 카드가 이미 말한 축은 빼고)
     var std = function (key, list) { var n = 0; list.forEach(function (x) { if (x && n < 2) { out[key].push(x); n++; } }); };
     var stdAx = function (a, hitNow, label, key, tip) { return a && a.lv !== 'low' && !hitNow ? C('warn', '평소 ' + label, key, '', tip) : null; };
@@ -89,5 +109,12 @@
     return { id: 'honest', title: '솔직하게, 올해 ' + LABEL[key], paras: [{ role: 'verdict', cards: cards, text: cards.map(function (c) { return [c.key + '.', c.text, c.tip].filter(Boolean).join(' '); }).join(' '),
       note: H[key].some(function (c) { return /^평소 /.test(c.label); }) ? '‘평소’ 카드는 올해 따로 걸린 해는 아니지만, 늘 조심하면 좋은 쪽이에요.' : noteOf(H[key]) }] };
   }
-  root.NewyearHonest = { build: build, section: section };
+  // 마음 다루기 절: { id:'honest-mind', paras:[{ role:'mind', items, text, note }] } — 올해 카드가 없으면 절 없음
+  function mindSection(H, key) {
+    var it = H && H.mind && H.mind[key]; if (!it || !it.length) return null;
+    return { id: 'honest-mind', title: '올해 흔들릴 때, 마음 다루는 법', paras: [{ role: 'mind', items: it,
+      text: it.map(function (x) { return [x.key + '.', x.mind.join('. ') + '.', x.act.join('. ') + '.'].join(' '); }).join(' '),
+      note: '일이 꼭 생긴다는 뜻은 아니에요. 그 해에 마음이 먼저 지치지 않도록 미리 챙길 것을 적었어요.' }] };
+  }
+  root.NewyearHonest = { build: build, section: section, mindSection: mindSection };
 })(typeof window !== 'undefined' ? window : globalThis);

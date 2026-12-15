@@ -373,4 +373,12 @@ a.ny-ico, a.ny-btn { display: inline-flex; align-items: center; justify-content:
 .ny-vtip { margin-top: 8px !important; padding-top: 8px; border-top: 1px dashed rgba(255, 255, 255, .16); font-size: .93rem; }
 .ny-vtip b { color: var(--gold); }
 .ny-vnote { margin: 4px 0 12px; font-size: .84rem; opacity: .7; }
+/* 마음 다루기 카드(2026-12-16) */
+.ny-emo { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin: 2px 0 0 !important; }
+.ny-emo small { font-size: .8rem; opacity: .72; margin-right: 2px; }
+.ny-emo span { font-size: .82rem; font-weight: 700; padding: 2px 10px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .24); }
+.ny-mt { margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(255, 255, 255, .16); display: grid; gap: 3px; }
+.ny-mt b { font-size: .84rem; color: var(--gold); }
+.ny-mt ul { margin: 0 0 4px; padding-left: 18px; }
+.ny-mt li { font-size: .93rem; line-height: 1.55; margin: 2px 0; }
 @media (max-width: 520px) { .ny-vgrid { grid-template-columns: 1fr; } .ny-vk { font-size: 1.08rem; } .ny-vt, .ny-vtip { font-size: 1rem; } }
