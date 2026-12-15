@@ -26,8 +26,8 @@ const strip = h => h.replace(/<details[\s\S]*?<\/details>/g, ' ').replace(/<[^>]
 const BAN = /바람|외도|불륜|범죄|도박|거짓말|폭력|집착|의존|중독|\d+\s*%|편관|정관|편재|정재|상관|식신|비견|겁재|편인|정인|일지|시주|대운|세운|12운성|용신|오형인|음양이십오인|재다신약|군겁쟁재|그릇/;
 let seed = 21; const rnd = n => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n; };
 const now = Date.UTC(2026, 11, 16);
-const ST = [['deep_spouse', /솔직하게, 어떤 (아내를|남편을) 만나/, 1], ['deep_children', /솔직하게, 아들·딸은 어떤 아이일까/, 1], ['timeline_self_20', /인생 전체로 보면, 언제 풀릴까/, 1],
-  ['deep_wealth', /솔직하게, 돈이 새는 곳과 당하기 쉬운 일/, 0], ['deep_health', /솔직하게, 다치거나 수술을 조심할 해/, 0], ['timeline_love_10', /솔직하게, 부모·형제와의 인연/, 1], ['deep_spouse', /솔직하게, 이성 관계에서 조심할 것/, 0], ['deep_proscons', /솔직하게, 마음이 기울기 쉬운 쪽/, 0], ['deep_jobs', /솔직하게, 일에서 오르는 해와 흔들리는 해/, 0], ['timeline_self_24', /좋은 해에는 무엇이 좋을까/, 0]];
+const ST = [['timeline_love_07', /솔직하게, 어떤 (아내를|남편을) 어디서 만나/, 1], ['timeline_love_08', /솔직하게, 결혼은 할까, 하면 어떻게 살까/, 1], ['timeline_love_09', /솔직하게, 부부 사이가 흔들릴 때/, 0], ['timeline_love_11', /솔직하게, 자녀 인연과 아이 모습/, 1], ['timeline_wealth_07', /솔직하게, 돈 앞에서 흔들리기 쉬운 마음/, 1], ['timeline_wealth_09', /솔직하게, 사람 때문에 새는 돈/, 1], ['timeline_career_07', /솔직하게, 조직에서 부딪히기 쉬운 것/, 1], ['timeline_career_08', /솔직하게, 옮길까 머물까, 혼자 설까/, 1], ['timeline_career_09', /솔직하게, 사업에서 조심할 것/, 1], ['deep_spouse', /솔직하게, 어떤 (아내를|남편을) 만나/, 1], ['deep_children', /솔직하게, 아들·딸은 어떤 아이일까/, 1], ['timeline_self_20', /인생 전체로 보면, 언제 풀릴까/, 1],
+  ['deep_wealth', /솔직하게, 돈이 새는 곳/, 0], ['deep_health', /솔직하게, 다치거나 수술을 조심할 해/, 0], ['timeline_love_10', /솔직하게, 부모·형제와의 인연/, 1], ['deep_spouse', /솔직하게, 이성 관계에서 조심할 것/, 0], ['deep_proscons', /솔직하게, 마음이 기울기 쉬운 쪽/, 0], ['deep_jobs', /솔직하게, 일에서 오르는 해와 흔들리는 해/, 0], ['timeline_self_24', /좋은 해에는 무엇이 좋을까/, 0]];
 const cnt = {};
 for (let i = 0; i < 80; i++) {
   const hour = i % 10 === 9 ? null : rnd(24);

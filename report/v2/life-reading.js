@@ -10,7 +10,7 @@
   var R = root.ReportV2 = root.ReportV2 || {}, D = R.Deep; if (!D) return;
   var S = D.SECTIONS, esc = D.esc, scene = D.scene, sec = D.sec, cap = D.cap;
   var basis = D.basis || function (h) { return h ? '<details class="reading-why-fold dp-basis"><summary>명리 근거 보기</summary>' + h + '</details>' : ''; };
-  var VERSION = 'life-reading-6-2026-12-16';
+  var VERSION = 'life-reading-7-2026-12-16';
 
   // ── 스위치(사용자 "단계별 스위치는 자동 켜짐"): 단계마다 기본 켜짐. 관리자에서 끄는 스위치 /api/luck-flags lifeRead1Off·lifeRead2Off(true 면 숨김). 미리보기 ?mantraFlags=lifeRead2Off 로 꺼 볼 수 있음
   var OFF = 'lifeRead1Off', OFF2 = 'lifeRead2Off', OFF3 = 'lifeRead3Off', OFF4 = 'lifeRead4Off';
@@ -205,12 +205,11 @@
     (Mo.leak || []).forEach(function (k) { var p = LEAK_P[k]; if (p) cs.push(card({ tone: 'warn', label: '돈이 새는 길', key: p[0], text: p[1], tip: p[2] })); });
     if (Mo.loss && Mo.loss.lv !== 'low') cs.push(card({ tone: Mo.loss.lv === 'high' ? 'hot' : 'warn', label: '큰돈 나가는 해', key: Mo.loss.lv === 'high' ? '큰돈이 한 번에 빠져나가기 쉬워요' : '가끔 목돈이 한꺼번에 나가요',
       years: keep(H, Mo.loss.years, false), tip: '그해엔 큰 투자·큰 구매를 한 번 더 미루고 따져 보세요.' }));
-    cs = cs.concat(hurtCards(H, sh, ['vfraud', 'vlend']));
     // 걸리는 게 없으면 넣지 않는다(바로 위 '보관과 누수' 장면이 이미 새는 정도를 말함)
     if (!cs.length) return '';
     var body = grid(cs) + sure;
-    return cap('솔직하게, 돈이 새는 곳과 당하기 쉬운 일') + body +
-      basis('<p class="dp-note">' + esc('누수: ' + ((Mo.leak || []).join('·') || '없음') + ' · 큰 손실 ' + (Mo.loss ? Mo.loss.lv + ' (' + Mo.loss.why.join(', ') + ')' : '') + ' · 사기·떼임: ' + ((sh && sh.axes) || []).filter(function (a) { return a.k === 'vfraud' || a.k === 'vlend'; }).map(function (a) { return a.label + ' ' + a.lv + (a.why.length ? '(' + a.why.join(', ') + ')' : ''); }).join(' / ')) + '</p>');
+    return cap('솔직하게, 돈이 새는 곳') + body +
+      basis('<p class="dp-note">' + esc('누수: ' + ((Mo.leak || []).join('·') || '없음') + ' · 큰 손실 ' + (Mo.loss ? Mo.loss.lv + ' (' + Mo.loss.why.join(', ') + ')' : '') + '') + '</p>');
   }
   function workHtml(H, lv, sh) {
     var W = lv && lv.work; if (!W) return '';
@@ -219,7 +218,7 @@
     var up = working(keep(H, W.up, true)), fire = working(keep(H, W.fire, false)), cs = [];
     if (up.length) cs.push(card({ tone: 'good', label: '오르는 해', key: '인정받고 올라가기 좋아요', years: up, tip: '승진·평가·자격증을 노리거나, 더 좋은 자리로 옮겨 보세요.' }));
     if (fire.length) cs.push(card({ tone: 'warn', label: '흔들리는 해', key: '윗사람과 부딪히거나 자리가 바뀌기 쉬워요', years: fire, tip: '홧김에 그만두지 말고, 다음 자리부터 정해 두세요.' }));
-    var hurt = hurtCards(H, sh, ['vsuit']); cs = cs.concat(hurt);
+    var hurt = [];
     if (!cs.length) return '';
     return cap('솔직하게, 일에서 오르는 해와 흔들리는 해') + grid(cs) + (fire.length || hurt.length ? sure : '') +
       basis('<p class="dp-note">' + esc('오르는 해: ' + (W.up || []).map(function (q) { return q.y + ' ' + q.gz + '(' + q.why.join(', ') + ')'; }).join(' / ') + ' · 흔들리는 해: ' + (W.fire || []).map(function (q) { return q.y + ' ' + q.gz + '(' + q.why.join(', ') + ')'; }).join(' / ')) + '</p>');
@@ -343,14 +342,139 @@
       return r;
     };
   });
+
+  // ───────── 심화 주제(2026-12-16 사용자 "인연·재물·커리어 심화는 종합풀이보다 더 세세하게, 그렇다고 줄만 주르륵은 말고"): 주제의 맞는 장마다 카드로 나눠 붙인다 ─────────
+  // 한 주제 안에서는 같은 판정을 두 번 말하지 않는다. 그 장이 이미 순위로 보여 주는 '좋은 해'와 부딪히지 않게, 해 칩은 좋은 일은 좋은 해만·조심은 조심 해만(keep).
+  var nowY = function (H) { return (H.sd && H.sd.nowYear) || new Date(H.now || Date.now()).getFullYear(); };
+  var ageOk = function (H, a, lo, hi) { var by = birthYear(H); return (a || []).filter(function (q) { var g = by ? q.y - by : q.age; return q.y >= nowY(H) && (g == null || (g >= lo && g <= hi)); }); };
+  var axOf = function (sh, k) { return ((sh && sh.axes) || []).filter(function (a) { return a.k === k; })[0] || null; };
+  var plainCut = function (t) { return String(t || '').split(' · ').map(function (u) { var i = u.indexOf('— '); return (i >= 0 ? u.slice(i + 2) : u).replace(/\([^)]*\)/g, '').replace(/\s+/g, ' ').trim(); }).filter(Boolean).join(' · '); };
+  var okLine = function (t) { return '<div class="lr-ok">' + t + '</div>'; };
+  var axBasis = function (list) { return basis('<p class="dp-note">' + esc(list.filter(Boolean).map(function (a) { return a.label + ' ' + a.lv + (a.why && a.why.length ? '(' + a.why.join(', ') + ')' : ''); }).join(' / ')) + '</p>'); };
+  // 인연운 · 나에게 잘 맞는 배우자의 성향(love_07): 어떤 사람 + 어디서·몇 살 차이·무슨 일 하는 사람 + 집안
+  var MARRY_K = { high: ['good', '결혼 인연이 뚜렷해요'], mid: ['calm', '결혼은 하는데, 고르는 데 시간이 걸려요'], low: ['warn', '결혼이 늦거나 쉽게 성사되지 않는 편이에요'] };
+  var FORM_K = { apart: '떨어져 지내야 오래가는 부부', own: '각자 생활이 뚜렷한 부부', together: '한집에서 같이 꾸리는 부부' };
+  var TIMES_K = { '1': '한 번으로 이어지기 쉬워요', '1~2': '대개 한 번, 흔들린 뒤 다시 꾸리기도 해요', '2+': '두 번 이상 이어질 수 있어요', '0~1': '안 하거나, 늦게 한 번', '0~2': '늦거나, 한 번에 끝까지 안 갈 수도' };
+  function lSpouseHtml(H, v) {
+    var sp = v && v.types && v.types.spouse; if (!sp) return '';
+    var base = spouseHtml(v); if (!base) return '';
+    var mt = sp.meet || {}, fam = String(mt.family || '').split(' · ').map(function (t) { var i = t.indexOf('— '); return i >= 0 ? t.slice(i + 2) : ''; }).filter(Boolean);
+    var job = plainCut(mt.job).split(' · ').filter(Boolean).slice(0, 3).join(' · ');
+    var prof = rows([['만나는 곳', (mt.where || []).map(plainCut).join(' · ')], ['나이', plainCut(mt.age)], ['하는 일', job], ['집안', fam.join(' · ')]]);
+    var IL = mt.inlaw && mt.inlaw.lv !== 'low' ? card({ tone: mt.inlaw.lv === 'high' ? 'hot' : 'warn', label: v.male ? '처가와 나' : '시댁과 나', key: v.male ? '처가 일로 부부가 부딪히기 쉬워요' : '시댁 일로 부부가 부딪히기 쉬워요', text: '내 부모님과 배우자 사이에서 내가 끼기 쉬운 자리예요.', tip: '양가 일은 각자 자기 집 쪽을 맡아 말하기로 처음부터 정해 두세요.' }) : '';
+    var body = base.replace(/<details class="reading-why-fold[\s\S]*$/, '').replace(/만나 어떻게 살까/, '어디서 만나 어떻게 살까');
+    return body + (/<dt>/.test(prof) ? '<p class="lr-sub">이런 곳에서, 이런 사람을</p>' + prof : '') + (IL ? grid([IL], 'lr-g1') : '') +
+      '<p class="lr-note">만나는 곳·하는 일은 그런 쪽 인연이 닿기 쉽다는 뜻이에요. 그 밖의 사람을 만나면 안 된다는 말은 아니에요.</p>' +
+      basis('<p class="dp-note">' + esc('배우자별 ' + (sp.star || '약함') + ' · 배우자 자리(일지) ' + (sp.seat || '') + ' · 배우자 덕: ' + (sp.power || '') + ' · 만나는 곳: ' + (mt.where || []).join(', ') + ' · 나이: ' + (mt.age || '') + ' · 직업: ' + (mt.job || '') + ' · 집안: ' + (mt.family || '') + (mt.inlaw ? ' · 양가 ' + mt.inlaw.lv + '(' + (mt.inlaw.why || []).join(', ') + ')' : '')) + '</p>');
+  }
+  // 인연운 · 결혼운은 언제 강해질까(love_08): 결혼 인연 세기 · 몇 번 · 결혼하면 사는 모양 · 결혼하기 좋은 해
+  function lMarryHtml(H, v) {
+    var Mr = v && v.marry; if (!Mr) return '';
+    var P = root.MantraMarriage && root.MantraMarriage.PLAIN || {}, mk = MARRY_K[Mr.lv] || MARRY_K.mid, cs = [];
+    var al = v.alone && v.alone.lv !== 'low' ? (v.alone.lv === 'high' ? '혼자 지내는 시기가 길 수 있어요. 인연이 저절로 오지 않으니, 때가 오면 내가 먼저 움직여야 이어져요.' : '혼자 지내는 시기가 길어질 수 있어요. 마음먹고 움직이면 충분히 만나요.') : '';
+    cs.push(card({ tone: mk[0], badge: mk[0] !== 'calm', badgeText: mk[0] === 'good' ? '좋음' : '조심', label: '결혼 인연', key: mk[1], text: al || (Mr.lv === 'high' ? '때가 오면 자연스럽게 이어지는 편이에요.' : '') }));
+    if (TIMES_K[Mr.times]) cs.push(card({ tone: 'calm', badge: false, label: '결혼은 몇 번', key: TIMES_K[Mr.times], tip: /2|0~2/.test(Mr.times) ? '첫 결혼을 서두르지 않을수록 흔들림이 줄어요.' : '' }));
+    if (Mr.form && FORM_K[Mr.form.lv]) cs.push(card({ tone: 'calm', badge: false, label: '결혼하면', key: FORM_K[Mr.form.lv], text: Mr.form.lv === 'apart' ? '주말부부·장거리처럼 거리가 있어야 사이가 오래가요.' : Mr.form.lv === 'own' ? '각자 시간과 각자 쓰는 돈이 자연스러운 쪽이에요.' : '떨어져 지내는 기간이 길면 오히려 식기 쉬워요.', tip: Mr.form.lv === 'together' ? '' : '처음부터 그 모양을 받아들이면 덜 다퉈요.' }));
+    var ys = keep(H, ageOk(H, Mr.years, 20, 60), true).filter(function (q) { return seunRows(H)[q.y]; });
+    if (ys.length) cs.push(card({ tone: 'good', badge: false, label: '결혼하기 좋은 해', key: '배우자 인연이 직접 들어와요', years: ys, tip: '만나는 사람이 있다면 이 해에 결혼 이야기를 꺼내 보세요.' }));
+    return cap('솔직하게, 결혼은 할까, 하면 어떻게 살까') + grid(cs) +
+      '<p class="lr-note">옛 방식으로 읽은 결이에요. 지금은 결혼을 안 하는 것도 하나의 선택이고, 마음먹기에 따라 얼마든지 달라져요.</p>' +
+      basis('<p class="dp-note">' + esc((Mr.why || []).map(function (x) { return x.term; }).join(' · ') + ' · 결혼 횟수 ' + Mr.times + ' · 생활 모양 ' + (Mr.form ? Mr.form.lv + '(' + (Mr.form.why || []).join('·') + ')' : '') + ' · 결혼 적기 ' + (Mr.years || []).map(function (q) { return q.y; }).join(', ')) + '</p>');
+  }
+  // 인연운 · 결혼생활에서 가장 조심해야 할 갈등(love_09): 이성 관계 · 다시 꾸리는 결 · 크게 흔들릴 해
+  function lConflictHtml(H, v) {
+    if (!v) return ''; var cs = [], aff = affairHtml(H, v), Re = v.remarry || { lv: 'low' };
+    var acs = aff ? (aff.match(/<div class="lr-c [\s\S]*?<\/div>(?=<div class="lr-c |<\/div><p class="lr-note)/g) || []) : [];
+    cs = cs.concat(acs);
+    if (Re.lv !== 'low') { var dy = keep(H, ageOk(H, Re.divYears, 20, 80), false);
+      cs.push(card({ tone: Re.lv === 'high' ? 'hot' : 'warn', badgeText: Re.lv === 'high' ? '꼭 당부' : '가끔 점검', label: '부부 사이', key: Re.lv === 'high' ? '첫 인연이 끝까지 안 갈 수 있는 결이에요' : '한 번 크게 흔들리는 때가 와요',
+        text: Re.lv === 'high' ? '서두른 결혼일수록 흔들리기 쉬워요.' : '그때 대화를 끊지 않는 게 관건이에요.', years: dy, tip: '이 해에는 이별·별거 같은 큰 결정을 미루고, 감정이 가라앉은 뒤에 정하세요.' })); }
+    if (!cs.length) return '';
+    return cap('솔직하게, 부부 사이가 흔들릴 때') + grid(cs) + '<p class="lr-note">꼭 그런 일이 생긴다는 뜻은 아니에요. 흔들리기 쉬운 때를 미리 알고 지키자는 당부예요.</p>' +
+      basis('<p class="dp-note">' + esc((v.affair ? '이성 관계 ' + v.affair.lv + (v.affair.why.length ? '(' + v.affair.why.join(', ') + ')' : '') : '') + ' · 재혼·이혼 경향 ' + Re.lv + ' · 흔들릴 해 ' + (Re.divYears || []).map(function (q) { return q.y + '(' + (q.why || []).join('·') + ')'; }).join(', ')) + '</p>');
+  }
+  // 인연운 · 나의 자식운과 부모가 되었을 때의 모습(love_11): 자녀 인연 · 몇 명 · 들어오는 해 · 마음 쓸 해 + 아들·딸 모습
+  var KID_K = { high: ['good', '자녀 인연이 뚜렷해요'], mid: ['calm', '자녀 인연은 보통이에요'], low: ['warn', '자녀 인연이 늦거나 약한 편이에요'] };
+  var KIDS_K = { '0~1': '없거나 한 명 쪽', '1~2': '한두 명 쪽', '2~3': '두세 명 쪽' }, SEX_W = { son: '아들 기운이 더 커요', dau: '딸 기운이 더 커요', both: '아들·딸 기운이 고르게 있어요', none: '' };
+  function lKidsHtml(H, v) {
+    var K = v && v.child; if (!K) return '';
+    var kk = KID_K[K.lv] || KID_K.mid, cs = [], by = birthYear(H), age = by ? nowY(H) - by : v.age;
+    var ys = age <= 45 ? keep(H, ageOk(H, K.years, 20, 48), true).filter(function (q) { return seunRows(H)[q.y]; }) : [];
+    cs.push(card({ tone: kk[0], badge: kk[0] !== 'calm', badgeText: kk[0] === 'good' ? '좋음' : '조심', label: '자녀 인연', key: kk[1], text: [KIDS_K[K.count] ? '옛 방식으로 세면 ' + KIDS_K[K.count] + '이에요.' : '', SEX_W[K.sex] ? SEX_W[K.sex] + '.' : ''].filter(Boolean).join(' '), years: ys, yk: 'good', tip: ys.length ? '아이를 바란다면 이 해에 맞춰 준비해 보세요.' : (K.lv === 'low' ? '아예 없다는 뜻은 아니에요. 바란다면 시기를 정해 두고 준비하면 돼요.' : '') }));
+    var kb = age <= 50 ? keep(H, ageOk(H, K.bad, 0, 75), false) : [];
+    if (kb.length) cs.push(card({ tone: 'warn', label: '아이 일로 마음 쓸 해', key: '아이 일로 신경 쓸 일이 생기기 쉬워요', years: kb, tip: '이 해에는 아이 건강과 마음을 한 번 더 들여다보세요.' }));
+    var ch = childHtml(v).replace(/<details class="reading-why-fold[\s\S]*$/, '').replace(/^[\s\S]*?(<div class="lr-grid)/, '$1');
+    return cap('솔직하게, 자녀 인연과 아이 모습') + grid(cs) + (ch ? '<p class="lr-sub">아들·딸이라면</p>' + ch : '') +
+      basis('<p class="dp-note">' + esc((K.why || []).map(function (x) { return x.term; }).join(' · ') + ' · 자녀 수 ' + K.count + ' · 아들 ' + K.sonTG + '·딸 ' + K.dauTG + ' · 자녀 적기 ' + (K.years || []).map(function (q) { return q.y; }).join(', ') + ' · 자녀 조심 ' + (K.bad || []).map(function (q) { return q.y; }).join(', ')) + '</p>');
+  }
+  // 재물운 · 돈 때문에 가장 조심해야 할 선택(wealth_07): 한 방 유혹 · 씀씀이 · 기대는 마음
+  var WD = { gamble: ['한 방 유혹', '한 번에 크게 벌고 싶은 마음이 강해요', '빚내서 하는 투자는 멀리하고, 잃어도 되는 돈을 미리 정해 두세요.'],
+    party: ['씀씀이', '기분에 따라 지갑이 쉽게 열려요', '노는 돈의 한도를 달마다 정해 두세요.'],
+    depend: ['기대는 마음', '누가 불려 주겠지 하고 맡기기 쉬워요', '남에게 맡긴 돈도 한 달에 한 번은 직접 확인하세요.'] };
+  function axisCards(sh, P) { var cs = [], hi = false;
+    Object.keys(P).forEach(function (k) { var a = axOf(sh, k); if (!a) return; var p = P[k], on = a.lv !== 'low'; hi = hi || on;
+      cs.push(card({ tone: a.lv === 'high' ? 'hot' : on ? 'warn' : 'calm', badge: on, badgeText: a.lv === 'high' ? '꼭 당부' : '가끔 점검', label: p[0], key: on ? p[1] : '이쪽은 무난한 편이에요', tip: on ? p[2] : '' })); });
+    return { cs: cs, hi: hi }; }
+  function wChoiceHtml(H, sh) {
+    var x = axisCards(sh, WD); if (!x.cs.length) return '';
+    return cap('솔직하게, 돈 앞에서 흔들리기 쉬운 마음') + (x.hi ? grid(x.cs) : okLine('한 방 욕심, 씀씀이, 남에게 기대는 마음 모두 <b>무난한 편</b>이에요. 돈 앞에서 크게 흔들릴 신호는 뚜렷하지 않아요.')) +
+      axBasis(Object.keys(WD).map(function (k) { return axOf(sh, k); }));
+  }
+  // 재물운 · 사람 때문에 돈을 잃기 쉬울까(wealth_09): 사기·배신 · 떼임·보증 · 형제와 돈
+  function wPeopleHtml(H, lv, sh) {
+    var cs = hurtCards(H, sh, ['vfraud', 'vlend']), sib = lv && (lv.family || []).filter(function (a) { return a.k === 'sibling'; })[0];
+    if (sib && sib.lv !== 'low') cs.push(card({ tone: sib.lv === 'high' ? 'hot' : 'warn', label: '형제·가까운 사람', key: sib.lv === 'high' ? '형제와 돈이 얽히면 크게 다투기 쉬워요' : '형제와 돈을 섞으면 서운한 일이 생겨요', tip: '형제와 동업·보증·공동 명의는 피하세요.' }));
+    var ax = [axOf(sh, 'vfraud'), axOf(sh, 'vlend'), sib];
+    if (!cs.length) return cap('솔직하게, 사람 때문에 새는 돈') + okLine('사기·돈 떼임·형제와 돈 문제 모두 <b>크게 걸리는 신호가 없어요</b>. 그래도 보증은 거절하는 게 좋아요.') + axBasis(ax);
+    return cap('솔직하게, 사람 때문에 새는 돈') + grid(cs) + sure + axBasis(ax);
+  }
+  // 커리어운 · 조직생활에서 내가 부딪히는 문제(career_07): 구설 · 화 · 힘 조절 · 말
+  var CD = { anger: ['화 다스리기', '참다가 한 번에 터지기 쉬워요', '화가 오르면 자리부터 뜨고, 답은 다음 날 하세요.'],
+    tyrant: ['힘 조절', '자리가 높아지면 목소리가 커지기 쉬워요', '아랫사람 말을 끝까지 먼저 들으세요.'],
+    lie: ['말 지키기', '곤란할 때 말을 돌리고 싶어져요', '못 지킬 약속은 처음부터 하지 마세요.'] };
+  function cOrgHtml(H, sh) {
+    var su = hurtCards(H, sh, ['vsuit']), x = axisCards(sh, CD), cs = su.concat(x.cs);
+    if (!su.length && !x.hi) return cap('솔직하게, 조직에서 부딪히기 쉬운 것') + okLine('구설, 욱하는 성미, 힘 조절, 말 실수 모두 <b>무난한 편</b>이에요. 사람 문제로 크게 걸릴 신호는 뚜렷하지 않아요.') + axBasis([axOf(sh, 'vsuit')].concat(Object.keys(CD).map(function (k) { return axOf(sh, k); })));
+    return cap('솔직하게, 조직에서 부딪히기 쉬운 것') + grid(cs) + '<p class="lr-note">그런 사람이라는 뜻이 아니에요. 그쪽으로 기울기 쉬우니 미리 다잡자는 당부예요.</p>' + axBasis([axOf(sh, 'vsuit')].concat(Object.keys(CD).map(function (k) { return axOf(sh, k); })));
+  }
+  // 커리어운 · 이직과 독립(career_08): 옮겨 다니는 기운 · 해외 · 사람을 쓰면
+  var UNDER_K = { high: ['good', '사람을 잘 키워요', '내가 챙긴 사람이 잘 되고, 따르는 사람이 생겨요.'], mid: ['calm', '사람 덕은 보통이에요', '챙기는 만큼 돌아와요.'], low: ['warn', '사람에게 맡기면 속 터지기 쉬워요', '혼자 하는 일, 작은 팀이 더 맞아요.'] };
+  function cMoveHtml(H, lv, v) {
+    var cs = [], mv = lv && lv.move;
+    if (mv) cs.push(card({ tone: mv.lv === 'low' ? 'calm' : 'good', badge: false, label: '움직이는 기운', key: mv.lv === 'high' ? '한자리보다 옮겨 다닐 때 풀려요' : mv.lv === 'mid' ? '몇 번은 크게 옮기게 돼요' : '한자리에서 오래 쌓을 때 풀려요', tip: mv.lv === 'low' ? '옮길 때는 충분히 준비하고, 옮긴 뒤엔 오래 버티세요.' : '옮길 때는 다음 자리를 먼저 정하고 움직이세요.' }));
+    if (lv && lv.abroad) cs.push(card({ tone: 'good', badge: false, label: '해외', key: '멀리 나가서 일이 풀리는 기운이 있어요', tip: '해외 근무·출장·유학 기회가 오면 붙잡아 보세요.' }));
+    var U = v && v.under, uk = U && UNDER_K[U.lv];
+    if (uk) cs.push(card({ tone: uk[0], badge: false, label: '독립해서 사람을 쓰면', key: uk[1], text: uk[2], tip: U.clash && U.clash.length ? '믿던 사람과 틀어지는 일이 한 번은 생기기 쉬워요. 돈과 권한은 처음부터 선을 그어 두세요.' : '' }));
+    if (!cs.length) return '';
+    return cap('솔직하게, 옮길까 머물까, 혼자 설까') + grid(cs) + basis('<p class="dp-note">' + esc((mv ? '이동 ' + mv.lv + '(' + (mv.why || []).join(', ') + ')' : '') + ' · 해외 ' + (lv && lv.abroad ? '있음' : '없음') + (U ? ' · 아랫사람 ' + U.lv + (U.clash && U.clash.length ? '(' + U.clash.join(', ') + ')' : '') : '')) + '</p>');
+  }
+  // 커리어운 · 창업과 사업에서 조심할 것(career_09): 동업 배신 · 한 방 투자 · 사업 자금 큰 손실
+  function cBizHtml(H, lv, sh) {
+    var cs = hurtCards(H, sh, ['vfraud']).map(function (h) { return h.replace('사기·배신', '동업·거래처'); }), g = axOf(sh, 'gamble'), L = lv && lv.money && lv.money.loss;
+    if (g && g.lv !== 'low') cs.push(card({ tone: g.lv === 'high' ? 'hot' : 'warn', badgeText: g.lv === 'high' ? '꼭 당부' : '가끔 점검', label: '판 키우기', key: '한 번에 판을 크게 키우고 싶어져요', tip: '확장은 번 돈 안에서만, 빚으로 키우지 마세요.' }));
+    if (L && L.lv !== 'low') cs.push(card({ tone: L.lv === 'high' ? 'hot' : 'warn', label: '사업 자금', key: '자금이 한꺼번에 빠져나가는 때가 있어요', years: keep(H, ageOk(H, L.years, 20, 75), false), tip: '석 달 치 운영비는 늘 따로 떼어 두세요.' }));
+    if (!cs.length) return cap('솔직하게, 사업에서 조심할 것') + okLine('동업 배신, 무리한 확장, 큰 자금 손실 모두 <b>크게 걸리는 신호가 없어요</b>. 그래도 동업은 지분·권한을 글로 남기세요.') + axBasis([axOf(sh, 'vfraud'), g, L]);
+    return cap('솔직하게, 사업에서 조심할 것') + grid(cs) + sure + axBasis([axOf(sh, 'vfraud'), g, L]);
+  }
   // 운영 목차에 없는 장(10년 운 지도·해마다 운 지도)에 넣었던 세 블록은 보이는 장의 조각으로 옮긴다(2026-12-16).
   // reading-feature.js 가 SPEC 의 {custom:'lr:…'} 조각을 이 render 로 그린다: 전체 인생 흐름(timeline_self_20)·움직여야 될 때(timeline_self_24)·가족운(timeline_love_10).
   var FEAT = {
     'lr:life': [function () { return enabled(); }, function (H) { return lifeHtml(lvOf(H)); }, ''],
     'lr:good': [function () { return enabled2(); }, function (H) { return goodHtml(H, lvOf(H)); }, 'lr-s2'],
-    'lr:family': [function () { return enabled3(); }, function (H) { return familyHtml(lvOf(H)); }, 'lr-s3']
+    'lr:family': [function () { return enabled3(); }, function (H) { return familyHtml(lvOf(H)); }, 'lr-s3'],
+    'lr:lspouse': [function () { return enabled(); }, function (H) { return lSpouseHtml(H, mvOf(H)); }, ''],
+    'lr:lmarry': [function () { return enabled(); }, function (H) { return lMarryHtml(H, mvOf(H)); }, ''],
+    'lr:lconflict': [function () { return enabled4(); }, function (H) { return lConflictHtml(H, mvOf(H)); }, 'lr-s4'],
+    'lr:lkids': [function () { return enabled(); }, function (H) { return lKidsHtml(H, mvOf(H)); }, ''],
+    'lr:wchoice': [function () { return enabled2(); }, function (H) { return wChoiceHtml(H, shOf(H)); }, 'lr-s2'],
+    'lr:wpeople': [function () { return enabled2(); }, function (H) { return wPeopleHtml(H, lvOf(H), shOf(H)); }, 'lr-s2'],
+    'lr:corg': [function () { return enabled2(); }, function (H) { return cOrgHtml(H, shOf(H)); }, 'lr-s2'],
+    'lr:cmove': [function () { return enabled2(); }, function (H) { return cMoveHtml(H, lvOf(H), mvOf(H)); }, 'lr-s2'],
+    'lr:cbiz': [function () { return enabled2(); }, function (H) { return cBizHtml(H, lvOf(H), shOf(H)); }, 'lr-s2']
   };
-  var FEAT_AT = { timeline_self_20: 'lr:life', timeline_self_24: 'lr:good', timeline_love_10: 'lr:family' };
+  var FEAT_AT = { timeline_self_20: 'lr:life', timeline_self_24: 'lr:good', timeline_love_10: 'lr:family',
+    timeline_love_07: 'lr:lspouse', timeline_love_08: 'lr:lmarry', timeline_love_09: 'lr:lconflict', timeline_love_11: 'lr:lkids',
+    timeline_wealth_07: 'lr:wchoice', timeline_wealth_09: 'lr:wpeople', timeline_career_07: 'lr:corg', timeline_career_08: 'lr:cmove', timeline_career_09: 'lr:cbiz' };
   function featHas(k) { return !!FEAT[k]; }
   function featRender(part, H) {
     var x = FEAT[part && part.custom]; if (!x || !x[0]() || !H || !H.sd) return '';
