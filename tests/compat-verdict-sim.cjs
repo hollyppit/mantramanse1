@@ -27,13 +27,27 @@ for (let i = 0; i < 300; i++) {
   types[v.type] = (types[v.type] || 0) + 1;
   const gy = new Set(v.good.map(q => q.y)); v.bad.forEach(q => assert(!gy.has(q.y), 'good/bad overlap ' + q.y));
   v.years.forEach(q => assert(q.y >= Y0 && q.y <= Y0 + 11, 'year range'));
-  const plain = V.plainHtml(v, { rel }).replace(/<[^>]+>/g, ' ');
+  const plainRaw = V.plainHtml(v, { rel });
+  // 명리 용어는 접힌 '근거 보기' 안에만(본문에서는 금지)
+  const plain = plainRaw.replace(/<details class="cvp-basis">[\s\S]*?<\/details>/g, ' ').replace(/<[^>]+>/g, ' ');
+  // 시기별 카드(2판): 올해·내년 카드 + 그 뒤 3년 묶음, 카드마다 장면·조심·해 볼 것·근거
+  const cards = (plainRaw.match(/class="cvp-card /g) || []).length;
+  assert(cards >= 4, 'period cards ' + cards);
+  assert(plainRaw.includes('>' + Y0 + '년</b><span class="cvp-tag">올해') && plainRaw.includes('>' + (Y0 + 1) + '년</b><span class="cvp-tag">내년'), 'this/next year cards');
+  assert((plainRaw.match(/일어나기 쉬운 장면/g) || []).length === 2 && (plainRaw.match(/>해마다</g) || []).length === cards - 2, 'card sections');
+  assert((plainRaw.match(/조심할 점/g) || []).length === cards && (plainRaw.match(/해 볼 것/g) || []).length === cards && (plainRaw.match(/근거 보기/g) || []).length === cards, 'care/try/basis per card');
+  assert(!/\{[NM]/.test(plainRaw) && !/undefined|null|NaN/.test(plain), 'template leftovers');
+  // 12년이 카드에 빠짐없이 한 번씩
+  const yrs = [...plainRaw.matchAll(/<b>(\d{4})(?:~(\d{4}))?년<\/b>/g)].filter(m => +m[1] >= Y0);
+  const covered = new Set(); [...plainRaw.matchAll(/<li class="c-[gbmn]"><b>(\d{4})년/g)].forEach(m => covered.add(+m[1])); covered.add(Y0); covered.add(Y0 + 1);
+  for (let y = Y0; y <= Y0 + 11; y++) assert(covered.has(y), 'year missing in cards ' + y);
   BAN.forEach(re => assert(!re.test(plain), 'plain banned ' + re + ' :: ' + (plain.match(re) || [])[0] + ' in ' + plain.slice(0, 400)));
   assert(/솔직하게, 두 사람 관계는/.test(plain) && /옛 명리 방식/.test(plain), 'plain heads');
   if (rel !== 'lover') assert(!/배우자감|결혼까지/.test(plain), 'non-lover mentions spouse');
   const con = V.consultHtml(v, { rel }).replace(/<[^>]+>/g, ' ');
   ['판정', '끌림', '충돌', '세운 길', '세운 위기'].forEach(k => assert(con.includes(k), 'consult row ' + k));
   if (rel === 'lover') assert(con.includes('결혼 적기'), 'consult marriage row');
+  assert(con.includes('시기별 상세') && /근거/.test(con), 'consult period cards');
 }
 const n = Object.values(types).reduce((x, y) => x + y, 0);
 Object.keys(types).forEach(k => assert(types[k] / n < 0.6, 'type skew ' + k));
