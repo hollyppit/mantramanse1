@@ -85,7 +85,13 @@ ok(netCalls === 0, '네트워크 호출 ' + netCalls);
 // 4) 화면 코드: 좌표를 서버로 보내지 않음·저장은 기억하기 켤 때만
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), s0 = html.indexOf('// ───────────── 내 위치 풍수'), s1 = html.indexOf('function renderSpace(force)', s0), ui = html.slice(s0, s1);
 ok(s0 > 0 && s1 > s0, '화면 코드 구간 못 찾음');
-ok(!/fetch\(|XMLHttpRequest|sendBeacon|navigator\.sendBeacon|gtag\(|dataLayer/.test(ui), '위치 화면 코드에 서버 전송·분석 호출');
+ok(!/XMLHttpRequest|sendBeacon|gtag\(|dataLayer/.test(ui), '위치 화면 코드에 서버 전송·분석 호출');
+// 서버 호출은 카카오 주소 찾기(/api/geocode) 두 곳뿐: 상태 확인(GET, 보내는 값 없음)과 단추를 눌렀을 때 적은 주소 글자만(POST { q })
+{ const calls = ui.match(/fetch\([^)]*\)?/g) || []; ok(calls.length === 2 && calls.every(c => /^fetch\('\/api\/geocode'/.test(c)), '위치 화면의 서버 호출이 /api/geocode 말고도 있음: ' + calls.join(' | '));
+  ok(/body: JSON\.stringify\(\{ q: String\(q\)\.slice\(0, 80\) \}\)/.test(ui), '카카오로 보내는 값이 주소 글자(q) 하나가 아님');
+  ok(/if \(g\.dataset\.shGeo\) return shGeoFind\(HERE\.q\)/.test(ui) && (ui.match(/shGeoFind\(/g) || []).length === 2, '카카오 찾기는 단추를 눌렀을 때만');
+  ok(!/HERE\.lat[^;]*\/api\/geocode|\/api\/geocode[^;]*HERE\.lat/.test(ui), '좌표를 서버로 보냄'); }
+{ const pv = fs.readFileSync(path.join(root, 'report/legal/privacy.html'), 'utf8'); ok(/공간·명당 위치 풍수/.test(pv) && /주소를 지도 좌표로 바꾸기/.test(pv), '개인정보처리방침에 위치·주소 찾기 안내 없음'); }
 ok(/HERE\.keep && HERE\.lat != null \? \{ keep: true, lat: r\(HERE\.lat\)/.test(ui), '기억하기 켤 때만 좌표 저장(줄여서)');
 ok(/: \{ choices: HERE\.choices \}/.test(ui), '기억하기 끄면 고른 항목만 저장');
 ok(/enableHighAccuracy/.test(ui) && /e && e\.code === 1 \? 'denied'/.test(ui), '권한 거부 처리');

@@ -10871,27 +10871,49 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     const res = HERE.res;
     return `<form class="sh-addr" data-sh-addr="1" onsubmit="return false"><input type="search" name="q" enterkeyhint="search" autocomplete="off" placeholder="주소나 동네 이름 (예: 해운대구 우동, 청운효자동)" value="${esc(HERE.q || '')}" aria-label="주소나 동네 이름"><button type="submit" class="btn">🔎 찾기</button></form>
       ${res ? (res.length ? `<div class="sh-cs">${res.map((r, k) => `<button type="button" class="sh-c" data-sh-res="${k}">${esc(r.name)}</button>`).join('')}</div><p class="small muted">맞는 곳을 눌러 주세요.</p>` : '<p class="small sh-warn">찾지 못했어요. 시·군·구나 동 이름으로 다시 적어 보세요(예: 강남구 역삼동).</p>') : ''}
-      <p class="small muted">시·도·시·군·구·읍·면·동 이름으로 이 기기 안에서 찾아요. 도로명·번지는 동네 중심으로 봐요.</p>`;
+      ${shGeoBox()}
+      <p class="small muted">시·도·시·군·구·읍·면·동 이름은 이 기기 안에서 찾아요.${SHG.on ? ' 도로명·번지·건물·장소 이름은 「카카오로 정확히 찾기」를 누르면 찾아 드려요.' : ' 도로명·번지는 동네 중심으로 봐요.'}</p>`;
   }
+  // 카카오 주소 찾기(/api/geocode): 이용자가 단추를 눌렀을 때만, 적은 주소 글자 하나만 보낸다(사주·이름·GPS 좌표는 보내지 않음).
+  const SHG = { on: null, busy: false, items: null, err: '' };
+  function shGeoStatus() { if (SHG.on !== null) return; SHG.on = false; try { fetch('/api/geocode').then(r => r.ok ? r.json() : null).then(d => { if (d && d.enabled) { SHG.on = true; if (S.tab === 'space') render(); } }).catch(() => { }); } catch (e) { } }
+  function shGeoFind(q) {
+    if (!SHG.on || SHG.busy || !q) return; SHG.busy = true; SHG.err = ''; SHG.items = null; render();
+    fetch('/api/geocode', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ q: String(q).slice(0, 80) }) })
+      .then(r => r.json().catch(() => ({})).then(d => ({ st: r.status, d })))
+      .then(({ st, d }) => { SHG.busy = false; if (d && d.ok) { SHG.items = d.items || []; if (SHG.items.length === 1) return shKApply(SHG.items[0]); } else SHG.err = st === 429 || (d && d.error === 'limit') ? '오늘 정확히 찾기 횟수를 다 썼어요. 내일 다시 하거나 동네 이름으로 찾아 주세요.' : '지금은 정확히 찾기를 쓸 수 없어요. 동네 이름으로 찾아 주세요.'; render(); })
+      .catch(() => { SHG.busy = false; SHG.err = '연결이 안 돼요. 잠시 뒤 다시 해 주세요.'; render(); });
+  }
+  function shKApply(it) { Object.assign(HERE, { lat: it.lat, lon: it.lon, acc: null, src: 'kakao', guId: '', addr: it.name, dropped: [], status: 'ok', res: null }); SHG.items = null; hereSave(); regEnsureDong(); render(); }
+  function shGeoBox() {
+    if (!SHG.on || !HERE.q) return '';
+    return `<div class="sh-geo"><button type="button" class="btn" data-sh-geo="1"${SHG.busy ? ' disabled' : ''}>${SHG.busy ? '찾는 중…' : '📮 카카오로 정확히 찾기'}</button><span class="small muted">누르면 적은 주소 글자만 ㈜카카오로 보내 좌표로 바꿔요. 저장하지 않아요.</span></div>
+      ${SHG.items ? (SHG.items.length ? `<div class="sh-cs">${SHG.items.map((it, k) => `<button type="button" class="sh-c sh-k2" data-sh-kres="${k}"><b>${esc(it.name)}</b>${it.sub ? `<small>${esc(it.sub)}</small>` : ''}</button>`).join('')}</div><p class="small muted">맞는 곳을 눌러 주세요.</p>` : '<p class="small sh-warn">카카오에서도 찾지 못했어요. 주소를 다시 확인해 주세요.</p>') : ''}${SHG.err ? `<p class="small sh-warn">${esc(SHG.err)}</p>` : ''}`;
+  }
+  document.addEventListener('click', ev => {
+    const g = ev.target.closest && ev.target.closest('[data-sh-geo],[data-sh-kres]'); if (!g) return;
+    if (g.dataset.shGeo) return shGeoFind(HERE.q);
+    const it = SHG.items && SHG.items[+g.dataset.shKres]; if (it) shKApply(it);
+  });
   function shApply(r) { Object.assign(HERE, { lat: r.lat, lon: r.lon, acc: null, src: 'addr', guId: r.guId || '', addr: r.name, dropped: r.dropped || [], status: 'ok', res: null }); hereSave(); regEnsureDong(); render(); }
   document.addEventListener('submit', ev => {
     const f = ev.target.closest && ev.target.closest('form[data-sh-addr]'); if (!f) return; ev.preventDefault();
-    const SH = window.MantraSpaceHere; if (!SH) return; HERE.q = String(f.q.value || '').trim().slice(0, 60); if (!HERE.q) return;
+    const SH = window.MantraSpaceHere; if (!SH) return; HERE.q = String(f.q.value || '').trim().slice(0, 60); if (!HERE.q) return; SHG.items = null; SHG.err = '';
     const res = SH.search(HERE.q, 8); if (res.length === 1) return shApply(res[0]); HERE.res = res; render();
   });
   document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-sh-res]'); if (!b || !HERE.res) return; const r = HERE.res[+b.dataset.shRes]; if (r) shApply(r); });
   function spHere() {
     const SH = window.MantraSpaceHere, RG = window.MantraRegion, FD = window.MantraFengshuiData; if (!SH || !RG || !FD) return '<section class="card"><p class="small">위치 풍수 모듈을 불러오지 못했습니다.</p></section>';
-    regEnsureDong(); wsLoad();
+    regEnsureDong(); wsLoad(); shGeoStatus();
     const st = HERE.status, has = HERE.lat != null;
     const msg = { asking: '위치를 확인하는 중이에요… 브라우저가 위치 권한을 물으면 「허용」을 눌러 주세요.', denied: '위치 권한이 꺼져 있어요. 브라우저(또는 휴대폰) 설정에서 이 사이트의 위치를 허용하거나, 아래에서 지도·동네를 직접 골라 주세요.', error: '위치를 찾지 못했어요(실내·신호 약함). 잠시 뒤 다시 누르거나, 아래에서 직접 골라 주세요.', nosupport: '이 브라우저는 위치 찾기를 지원하지 않아요. 아래에서 직접 골라 주세요.' }[st];
     let an = null; if (has) { try { an = SH.analyze({ M, ch: S.ch, lat: HERE.lat, lon: HERE.lon, acc: HERE.acc, guId: HERE.guId || '', home: RG.get(REG.home), birth: RG.REGIONS.find(r => r.name === S.inp.city) || null, spots: wsSpots || [] }); } catch (e) { an = { error: e.message }; } }
-    const loc = an && an.place, srcTxt = { addr: '주소·동네로 찾음(동네 중심)', gps: 'GPS' + (HERE.acc != null ? ` · 오차 약 ${HERE.acc < 1000 ? Math.round(HERE.acc) + 'm' : (HERE.acc / 1000).toFixed(1) + 'km'}` : ''), map: '지도에서 고름(대략)', pick: '동네를 직접 고름' }[HERE.src] || '';
+    const loc = an && an.place, srcTxt = { kakao: '주소로 찾음(카카오)', addr: '주소·동네로 찾음(동네 중심)', gps: 'GPS' + (HERE.acc != null ? ` · 오차 약 ${HERE.acc < 1000 ? Math.round(HERE.acc) + 'm' : (HERE.acc / 1000).toFixed(1) + 'km'}` : ''), map: '지도에서 고름(대략)', pick: '동네를 직접 고름' }[HERE.src] || '';
     let h = `<section class="card sh-top"><div class="card-h"><h2>📍 내 위치 풍수</h2></div>`;
     if (!has) h += `<p class="small">지금 있는 곳(또는 이사 갈 동네)의 땅 기운·고을 형세·기후, 내 사주로 본 방향, 근처 명당을 한 번에 봐 드려요. 집 방향처럼 자동으로 알 수 없는 것은 아래에서 고르면 돼요.</p>
       <div class="sh-start"><button type="button" class="btn sh-gps" data-sh-act="gps">📍 내 위치로 보기</button><span class="small muted">또는</span></div>${shAddr()}`;
-    else h += `<div class="sh-where"><b>${esc(HERE.src === 'addr' && HERE.addr ? HERE.addr : loc ? (loc.name + (loc.dong ? ' ' + loc.dong.name : '')) : '위치')}</b> 근처<span class="small muted"> · ${esc(srcTxt)}</span></div>
-      ${HERE.src === 'addr' && HERE.dropped && HERE.dropped.length ? `<p class="small sh-warn">「${esc(HERE.dropped.join(' '))}」은(는) 도로명·번지라 이 기기 안에서는 좌표로 바꿀 수 없어서, ${esc(HERE.addr || '')} 중심으로 봤어요.</p>` : ''}
+    else h += `<div class="sh-where">${HERE.src === 'kakao' && HERE.addr ? `<b>${esc(HERE.addr)}</b>${loc ? ` <span class="small muted">(${esc(loc.name + (loc.dong ? ' ' + loc.dong.name : ''))})</span>` : ''}` : `<b>${esc(HERE.src === 'addr' && HERE.addr ? HERE.addr : loc ? (loc.name + (loc.dong ? ' ' + loc.dong.name : '')) : '위치')}</b> 근처`}<span class="small muted"> · ${esc(srcTxt)}</span></div>
+      ${HERE.src === 'addr' && HERE.dropped && HERE.dropped.length ? `<p class="small sh-warn">「${esc(HERE.dropped.join(' '))}」은(는) 도로명·번지라 이 기기 안에서는 좌표로 바꿀 수 없어서, ${esc(HERE.addr || '')} 중심으로 봤어요.${SHG.on ? ' 아래 「카카오로 정확히 찾기」를 누르면 번지까지 찾아요.' : ''}</p>` : ''}
       <div class="sh-btns"><button type="button" class="btn" data-sh-act="gps">📍 내 위치로 다시 찾기</button><button type="button" class="btn" data-sh-act="clear">위치 지우기</button></div>${shAddr()}
       ${loc && loc.auto && (HERE.src === 'gps' || HERE.src === 'map') ? '<p class="small muted">동네 이름은 행정구역 중심점과의 거리로 고른 추정이라, 경계 근처에서는 옆 동네로 나올 수 있어요. 다르면 주소를 적거나 「목록·지도에서 고르기」로 고쳐 주세요.</p>' : ''}`;
     if (msg) h += `<p class="small ${st === 'asking' ? '' : 'sh-warn'}">${msg}</p>`;
@@ -10988,7 +11010,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     else return;
     hereSave(); render();
   });
-  { const st = document.createElement('style'); st.textContent = '.sh-gps{font-size:1.05rem;padding:12px 18px;margin:8px 0}.sh-start{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.sh-addr{display:flex;gap:6px;margin:6px 0}.sh-addr input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:inherit;font:inherit;font-size:16px}.sh-where{font-size:1.05rem;margin:4px 0 8px}.sh-btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}.sh-warn{color:#b3402f}.sh-map{max-width:340px;cursor:crosshair}.sh-me{fill:#c0392b;stroke:#fff;stroke-width:2}.sh-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.sh-tile{border:1px solid var(--line);border-left:4px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;min-width:0;cursor:pointer}.sh-tile b{font-size:.95rem;word-break:keep-all}.sh-k{font-size:.8rem;color:var(--ink-2)}.sh-s{font-size:.8rem;color:var(--ink-2);word-break:keep-all}.sh-tile.sh-g{border-left-color:#2e7d4f}.sh-tile.sh-b{border-left-color:#b3402f}.sh-tile.sh-m{border-left-color:#c9a227}.sh-tile.sh-u{border-left-style:dashed;border-left-color:var(--ink-2)}.sh-bd{display:inline-block;font-size:.78rem;padding:1px 8px;border-radius:999px;border:1px solid var(--line);margin-left:6px;white-space:nowrap}.sh-bd.sh-g{color:#2e7d4f;border-color:#2e7d4f}.sh-bd.sh-b{color:#b3402f;border-color:#b3402f}.sh-bd.sh-m{color:#8a6d0b;border-color:#c9a227}.sh-bd.sh-u{border-style:dashed;color:var(--ink-2)}.sh-row{border-top:1px solid var(--line);padding:8px 0}.sh-row:first-of-type{border-top:0}.sh-rh{display:flex;align-items:center;flex-wrap:wrap;gap:4px}.sh-row p{margin:4px 0 0}.sh-q{border-top:1px solid var(--line);padding:10px 0}.sh-q p{margin:2px 0 6px}.sh-cs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.sh-c{border:1px solid var(--line);background:var(--surface);color:inherit;border-radius:999px;padding:7px 12px;font:inherit;font-size:.88rem;cursor:pointer;min-height:36px}.sh-c.on{background:var(--accent-soft);border-color:var(--accent,#4a5bd4);font-weight:700}@media(max-width:700px){.sh-tiles{grid-template-columns:repeat(2,1fr)}}'; document.head.appendChild(st); }
+  { const st = document.createElement('style'); st.textContent = '.sh-gps{font-size:1.05rem;padding:12px 18px;margin:8px 0}.sh-start{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.sh-addr{display:flex;gap:6px;margin:6px 0}.sh-geo{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}.sh-k2{display:flex;flex-direction:column;align-items:flex-start;border-radius:12px;text-align:left}.sh-k2 small{color:var(--ink-2);font-size:.78rem}.sh-addr input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:inherit;font:inherit;font-size:16px}.sh-where{font-size:1.05rem;margin:4px 0 8px}.sh-btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}.sh-warn{color:#b3402f}.sh-map{max-width:340px;cursor:crosshair}.sh-me{fill:#c0392b;stroke:#fff;stroke-width:2}.sh-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.sh-tile{border:1px solid var(--line);border-left:4px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;min-width:0;cursor:pointer}.sh-tile b{font-size:.95rem;word-break:keep-all}.sh-k{font-size:.8rem;color:var(--ink-2)}.sh-s{font-size:.8rem;color:var(--ink-2);word-break:keep-all}.sh-tile.sh-g{border-left-color:#2e7d4f}.sh-tile.sh-b{border-left-color:#b3402f}.sh-tile.sh-m{border-left-color:#c9a227}.sh-tile.sh-u{border-left-style:dashed;border-left-color:var(--ink-2)}.sh-bd{display:inline-block;font-size:.78rem;padding:1px 8px;border-radius:999px;border:1px solid var(--line);margin-left:6px;white-space:nowrap}.sh-bd.sh-g{color:#2e7d4f;border-color:#2e7d4f}.sh-bd.sh-b{color:#b3402f;border-color:#b3402f}.sh-bd.sh-m{color:#8a6d0b;border-color:#c9a227}.sh-bd.sh-u{border-style:dashed;color:var(--ink-2)}.sh-row{border-top:1px solid var(--line);padding:8px 0}.sh-row:first-of-type{border-top:0}.sh-rh{display:flex;align-items:center;flex-wrap:wrap;gap:4px}.sh-row p{margin:4px 0 0}.sh-q{border-top:1px solid var(--line);padding:10px 0}.sh-q p{margin:2px 0 6px}.sh-cs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.sh-c{border:1px solid var(--line);background:var(--surface);color:inherit;border-radius:999px;padding:7px 12px;font:inherit;font-size:.88rem;cursor:pointer;min-height:36px}.sh-c.on{background:var(--accent-soft);border-color:var(--accent,#4a5bd4);font-weight:700}@media(max-width:700px){.sh-tiles{grid-template-columns:repeat(2,1fr)}}'; document.head.appendChild(st); }
 
   // 2026-12-16 쉬운 구성: 메뉴를 "무엇을 보고 싶은지" 카드로 고르게 하고, 첫 메뉴는 내 위치 풍수(GPS)
   const SP_SECS = [
