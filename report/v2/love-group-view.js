@@ -117,7 +117,7 @@
         var g = MO.good.indexOf(i) >= 0, c = MO.care.indexOf(i) >= 0;
         return '<div class="lg-m' + (g ? ' is-good' : '') + (c ? ' is-care' : '') + '" style="border-top-color:' + EL_C[r.el] + '" title="' + esc(r.year + '년 ' + r.label + ' ' + r.gz + ' · 두드러지는 기운 ' + EL_K[r.el]) + '"><span class="lg-ml">' + esc(r.label) + '</span><b>' + esc(r.gz) + '</b><span class="lg-dots">' +
           r.vals.map(function (v) { return '<i style="background:' + (v.g ? GC[v.g] : 'rgba(255,255,255,.2)') + '" title="' + esc(P[v.i] ? P[v.i].name : '') + ': ' + (v.g ? GN[v.g] : '계산 범위 밖') + '"></i>'; }).join('') + '</span>' + (g ? '<em class="lg-mt" style="color:' + GC.good + '">함께 좋음</em>' : c ? '<em class="lg-mt" style="color:' + GC.care + '">예민</em>' : '') + '</div>';
-      }).join('') + '</div><p class="lc-muted">점 순서: ' + P.map(function (p) { return esc(p.name); }).join(' · ') + ' — <i class="lg-dot" style="background:' + GC.good + '"></i>좋음 <i class="lg-dot" style="background:' + GC.ok + '"></i>무난 <i class="lg-dot" style="background:' + GC.care + '"></i>조심 · 칸 위 색은 그 달에 두드러지는 오행</p>' +
+      }).join('') + '</div><p class="lc-muted">점 순서: ' + P.map(function (p) { return esc(p.name); }).join(' · ') + ' — <span style="white-space:nowrap"><i class="lg-dot" style="background:' + GC.good + '"></i>좋음</span> <span style="white-space:nowrap"><i class="lg-dot" style="background:' + GC.ok + '"></i>무난</span> <span style="white-space:nowrap"><i class="lg-dot" style="background:' + GC.care + '"></i>조심</span> · 칸 위 색은 그 달에 두드러지는 오행</p>' +
         monthRows(MO, P, 'good') + monthRows(MO, P, 'care') + '</div>';
     }
     var tipsLeft = V.tips.filter(function (t) { return tipOnce(t); });
