@@ -56,6 +56,10 @@ for (let k = 0; k < N; k++) {
   ok(!/<p><\/p>|<b><\/b>/.test(html), '화면 빈 문단');
   ok(/무리 성격/.test(html) && /사람별 역할/.test(html) && /이럴 땐 이 사람/.test(html), '화면 카드 셋');
   r.top.concat(r.low).forEach(p => ok(p.dir && p.dir.toA && p.dir.toB, '쌍 양쪽 방향 문장'));
+  // 칩은 쉬운 말만(PairCompat 없는 상세풀이 화면 기준), 잘 맞는 쌍엔 요령 없음
+  const ctx2 = ctx.PairCompat; ctx.PairCompat = undefined;
+  r.top.forEach(p => { const h = GC.pairHtml(r, p, 'good', { esc }); ok(!/십성|일지|배우자궁|용신|간지|일간/.test((h.match(/gd-chip[^>]*>[^<]*/g) || []).join()), '칩에 명리 용어'); ok(!/gd-tip/.test(h), '잘 맞는 쌍에 요령'); });
+  ctx.PairCompat = ctx2;
 }
 // ④ 쏠림
 const roleKinds = Object.keys(st.roles);

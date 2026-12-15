@@ -243,14 +243,15 @@
   function pairHtml(V, p, side, opt) {
     opt = opt || {};
     const esc = opt.esc || (s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
-    const PCm = G.PairCompat || {}, PL = PCm.PART_PLAIN || {};
+    // 강점·맞춰 갈 점 칩은 쉬운 말(상세풀이 화면엔 PairCompat 이 없어 같은 표를 여기 둔다)
+    const PL = Object.assign({ yong: '서로 부족한 기운을 채워 주는 점', dayStem: '타고난 성향', dayBranch: '속마음과 생활 리듬', harmony: '두 사람 사주 전체의 어울림', tenGod: '서로 맡아 주는 역할', relation: '이 관계에서 기대하는 역할' }, (G.PairCompat && G.PairCompat.PART_PLAIN) || {});
     const P = V.people, A = esc(P[p.a].name), B = esc(P[p.b].name), d = p.dir || {};
     const pickL = x => firstSent(side === 'good' ? (x && x.help[0]) : (x && (x.burden[0] || x.help[0])));
-    const ba = pickL(d.toA), ab = pickL(d.toB), adv = (side === 'good' ? null : ((d.toA && d.toA.advice[0]) || (d.toB && d.toB.advice[0]))) || (d.toA && d.toA.advice[0]) || '';
-    const lab = k => PL[k] || (p.best && p.best.key === k ? p.best.label : p.worst && p.worst.label) || '';
+    const ba = pickL(d.toA), ab = pickL(d.toB), adv = side === 'good' ? '' : ((d.toA && d.toA.advice[0]) || (d.toB && d.toB.advice[0]) || '');   // 요령은 맞춰 갈 쌍에만(잘 맞는 쌍마다 같은 요령이 되풀이되던 것)
+    const lab = k => PL[k] || '';
     return `<article class="gd-pair ${p.band === 'good' ? 'good' : p.band === 'care' ? 'care' : 'mid'}">
       <div class="gd-ph"><b>${A} · ${B}</b><span class="gd-sc big">${p.score}점</span><span class="gd-avg ${p.band}">${esc(p.bandName)}</span></div>
-      <div class="gd-chips">${p.best ? `<span class="gd-chip good">강점 · ${esc(lab(p.best.key))}</span>` : ''}${p.worst && (!p.best || p.worst.key !== p.best.key) ? `<span class="gd-chip care">맞춰 갈 점 · ${esc(lab(p.worst.key))}</span>` : ''}</div>
+      <div class="gd-chips">${p.best && lab(p.best.key) ? `<span class="gd-chip good">강점 · ${esc(lab(p.best.key))}</span>` : ''}${p.worst && lab(p.worst.key) && (!p.best || p.worst.key !== p.best.key) ? `<span class="gd-chip care">맞춰 갈 점 · ${esc(lab(p.worst.key))}</span>` : ''}</div>
       <ul class="gd-dir">${ab ? `<li><span class="gd-arr">${A} → ${B}</span><p>${esc(fixMe(ab))}</p></li>` : ''}${ba ? `<li><span class="gd-arr">${B} → ${A}</span><p>${esc(fixMe(ba))}</p></li>` : ''}</ul>
       ${adv ? `<p class="gd-tip"><b>이렇게 해 보세요</b> ${esc(adv)}</p>` : ''}</article>`;
   }

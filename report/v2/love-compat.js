@@ -30,7 +30,7 @@
   // ───────── 장 만들기·끼우기 ─────────
   var S = { me: null, name: '', gender: 'M', chapter: null, status: null, statusP: null, inp: null, res: null, rel: 'lover', editing: true, busy: false, err: '', locked: null, list: [], mode: 'pair' };
   // 여러 명 보기(2026-11-25, 스위치 loveGroup — 서버 status.group 이 true 일 때만 전환 단추가 보인다). 고른 사람·역할은 이 기기에만 저장
-  var GROUP_KEY = 'mt_love_compat_group', VIEW_SRC = '/report/v2/love-group-view.js?v=20261216-gd', GC_SRC = '/compat-group.js?v=20261216-gd';
+  var GROUP_KEY = 'mt_love_compat_group', VIEW_SRC = '/report/v2/love-group-view.js?v=20261216-gd', GC_SRC = '/compat-group.js?v=20261216-gd2';
   var GS = (function () { var d = {}; try { d = JSON.parse(store.get(GROUP_KEY) || '{}') || {}; } catch (e) { } return { me: d.me !== false, sel: Array.isArray(d.sel) ? d.sel.filter(function (x) { return typeof x === 'string'; }) : [], roles: d.roles && typeof d.roles === 'object' ? d.roles : {}, rel: REL[d.rel] ? d.rel : 'family', res: null, editing: true, busy: false, err: '', adding: false, more: false }; })();
   function gSave() { store.set(GROUP_KEY, JSON.stringify({ me: GS.me, sel: GS.sel, roles: GS.roles, rel: GS.rel })); }
   var groupOn = function () { return !!(S.status && S.status.group); };
