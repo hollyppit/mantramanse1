@@ -221,5 +221,5 @@
     items.forEach(function (it, i) { it.rank = i + 1; });
     return { weights: RW, saju: an, items: items, note: '점수는 이 앱의 해석 모델에서 후보끼리 비교하기 위한 상대값(0~100)입니다. 땅 기운은 바다·큰 강·깊은 산·넓은 들·분지 같은 큰 지형을 오행으로 본 것이며, 뚜렷한 지형이 없는 곳은 보통으로 봅니다. 고을 형세는 큰 산줄기·큰 물의 만남·옛 기록·근처 명당 같은 출처 있는 근거만, 기후는 기상청 평년값만 씁니다. 모두 전통적 상징 해석과 참고용 비교입니다.' };
   }
-  G.MantraWishSpots = { VERSION: VERSION, SHAPE: SHAPE, FORM: FORM, rank: rank, rankCandidates: rankCandidates, visitWindows: visitWindows, RESIDENCE_WEIGHTS: RW, formOfRegion: formOfRegion, climateOf: climateOf, validateSpot: validateSpot, WISH: WISH, TYPES: TYPES, WEIGHTS: W, ID_RE: ID_RE };
+  G.MantraWishSpots = { VERSION: VERSION, SHAPE: SHAPE, FORM: FORM, rank: rank, rankCandidates: rankCandidates, visitWindows: visitWindows, RESIDENCE_WEIGHTS: RW, formOfRegion: formOfRegion, climateOf: climateOf, landOf: landOf, validateSpot: validateSpot, WISH: WISH, TYPES: TYPES, WEIGHTS: W, ID_RE: ID_RE };
 })(typeof window !== 'undefined' ? window : globalThis);

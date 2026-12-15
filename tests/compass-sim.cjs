@@ -39,7 +39,7 @@ ok(load({ navigator: { maxTouchPoints: 5 } }).supported() === false, '센서 API
 
 // 화면 연결
 ok(html.includes('<script src="compass.js"></script>'), 'index.html이 compass.js를 읽지 않음');
-ok(/data-compass="\$\{kind\}:\$\{i\}">나침반으로 재기<\/button>/.test(html), '향 입력칸에 버튼이 없음');
+ok(/data-compass="\$\{kind\}:\$\{i\}"><b>🧭<\/b><span>나침반<\/span><\/button>/.test(html), '향 고르기(나침반 단추 판)에 나침반 버튼이 없음');   // 2026-12-16 방향 단추 판 가운데로 옮김
 ok(/window\.MantraCompass && window\.MantraCompass\.supported\(\)/.test(html), '지원할 때만 버튼을 보여야 함');
 ok(/SP\[k\]\[\+i\]\.facing = String\(deg\)/.test(html), '읽은 각도가 향 입력칸(facing)에 들어가지 않음');
 ok(/spField\(kind, i, 'facing'/.test(html) && /min="0" max="359"/.test(html), '향 입력칸(0~359)이 바뀌었음');

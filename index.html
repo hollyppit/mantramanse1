@@ -1280,13 +1280,14 @@ table.dt td.gz, table.dt td.num { white-space: nowrap; }
 <script src="region-data.js"></script>
 <script src="region-reading-data.js"></script>
 <script src="region-reading.js"></script>
-<script src="region-terrain-data.js?v=20261213b"></script><script src="region-climate-data.js?v=20261213"></script><script src="wish-spots.js?v=20261213-plain"></script><script src="place-timing.js?v=20261213"></script><script src="wish-saju.js?v=20261213-place"></script><script src="wish-timing.js?v=20261213"></script><script src="place-fengshui.js?v=20261213"></script>
+<script src="region-terrain-data.js?v=20261213b"></script><script src="region-climate-data.js?v=20261213"></script><script src="wish-spots.js?v=20261216-here"></script><script src="place-timing.js?v=20261213"></script><script src="wish-saju.js?v=20261213-place"></script><script src="wish-timing.js?v=20261213"></script><script src="place-fengshui.js?v=20261213"></script>
 <script src="fengshui-data.js"></script>
 <script src="fengshui-engine.js"></script>
 <script src="bearing.js"></script>
 <script src="mansions-data.js"></script>
 <script src="mansions-engine.js"></script>
 <script src="space-integrate.js"></script>
+<script src="space-here.js?v=20261216"></script>
 <script src="mansions-day-data.js"></script>
 <script src="mansions-day.js"></script>
 <script src="macro-era.js"></script>
@@ -10414,7 +10415,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
   const spOn = () => !!(window.MANTRA_FLAGS && window.MANTRA_FLAGS.space === true && window.MantraFengshui);
   const SP_KEY = 'mantra-space-v1';
   const spBlank = n => ({ name: n, facing: '', built: '', reno: '', form: {}, hazards: [], rooms: {}, m: {} });
-  const SP = (() => { try { const v = JSON.parse(localStorage.getItem(SP_KEY) || '{}'); const l = a => Array.isArray(a) && a.length ? a.slice(0, 3) : null; return { sec: ['home', 'biz', 'wish', 'fs'].includes(v.sec) ? v.sec : 'home', home: l(v.home) || [spBlank('후보 1')], biz: l(v.biz) || [spBlank('후보 1')], sel: v.sel || { home: 0, biz: 0 }, ind: v.ind || 'food', mv: typeof v.mv === 'string' ? v.mv : '' }; } catch (e) { return { sec: 'home', home: [spBlank('후보 1')], biz: [spBlank('후보 1')], sel: { home: 0, biz: 0 }, ind: 'food', mv: '' }; } })();
+  const SP = (() => { try { const v = JSON.parse(localStorage.getItem(SP_KEY) || '{}'); const l = a => Array.isArray(a) && a.length ? a.slice(0, 3) : null; return { sec: ['here', 'home', 'biz', 'wish', 'fs'].includes(v.sec) ? v.sec : 'here', home: l(v.home) || [spBlank('후보 1')], biz: l(v.biz) || [spBlank('후보 1')], sel: v.sel || { home: 0, biz: 0 }, ind: v.ind || 'food', mv: typeof v.mv === 'string' ? v.mv : '' }; } catch (e) { return { sec: 'here', home: [spBlank('후보 1')], biz: [spBlank('후보 1')], sel: { home: 0, biz: 0 }, ind: 'food', mv: '' }; } })();
   const spSave = () => { try { localStorage.setItem(SP_KEY, JSON.stringify(SP)); } catch (e) { } };
   const SP_DIRS = [['N', '북', 0], ['NE', '북동', 45], ['E', '동', 90], ['SE', '남동', 135], ['S', '남', 180], ['SW', '남서', 225], ['W', '서', 270], ['NW', '북서', 315]];
   const SP_HOME_ROOMS = ['door', 'bed', 'desk', 'stove', 'wc'], SP_BIZ_ROOMS = ['door', 'owner', 'cashier', 'consult', 'work'];
@@ -10434,15 +10435,18 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
   function spInputs(kind, i) {
     const FD = window.MantraFengshuiData, c = SP[kind][i], isHome = kind === 'home';
     const dirOpts = SP_DIRS.map(([k, n]) => [k, n + '쪽']);
-    let h = `<div class="frow">${spField(kind, i, 'name', '이름', 'text', 'maxlength="20"')}${spField(kind, i, 'facing', '건물이 바라보는 방향(향) 각도 0~359°', 'number', 'min="0" max="359" step="1" inputmode="numeric"')}
-      <label class="field"><span class="small">방향 바로 고르기</span><select data-sp-dir="${kind}:${i}"><option value="">—</option>${SP_DIRS.map(([k, n, d]) => `<option value="${d}">${n}향(${d}°)</option>`).join('')}</select></label>
-      ${window.MantraCompass && window.MantraCompass.supported() ? `<div class="field"><span class="small">휴대폰 센서로 재기</span><button type="button" class="btn" data-compass="${kind}:${i}">나침반으로 재기</button></div>` : ''}
-      ${spField(kind, i, 'built', '준공(입주) 연도', 'number', 'min="1864" max="2103" inputmode="numeric"')}${spField(kind, i, 'reno', '전면 개축·대수리 연도(선택)', 'number', 'min="1864" max="2103" inputmode="numeric"')}</div>
-      <p class="small muted">향은 현관이 아니라 <b>거실(또는 매장) 큰 창이 바라보는 쪽</b>을 나침반 앱으로 재세요. 모르면 비워 두면 해당 분석을 건너뜁니다.</p>`;
+    const fv = c.facing === '' ? null : +c.facing, fOn = d => fv != null && Math.round(((fv % 360) + 360) % 360 / 45) % 8 === SP_DIRS.findIndex(x => x[2] === d);
+    const fb = ([k, n, d]) => `<button type="button" class="sp-fb${fOn(d) ? ' on' : ''}" data-sp-face="${kind}:${i}:${d}" aria-pressed="${fOn(d)}"><b>${n}</b><span>${n}향</span></button>`, D = k => SP_DIRS.find(x => x[0] === k);
+    const mid = window.MantraCompass && window.MantraCompass.supported() ? `<button type="button" class="sp-fb sp-fc" data-compass="${kind}:${i}"><b>🧭</b><span>나침반</span></button>` : `<div class="sp-fb sp-fc"><b>${fv == null ? '?' : Math.round(fv) + '°'}</b><span>${fv == null ? '모름' : '지금 값'}</span></div>`;
+    let h = `<div class="sp-step"><b>① 이 ${isHome ? '집' : '가게·사무실'}은 어느 쪽을 바라보나요?</b><p class="small muted">현관이 아니라 <b>거실(매장) 큰 창이 바라보는 쪽</b>이에요. 휴대폰 나침반 앱이나 지도로 확인해 고르세요.</p>
+      <div class="sp-face">${fb(D('NW'))}${fb(D('N'))}${fb(D('NE'))}${fb(D('W'))}${mid}${fb(D('E'))}${fb(D('SW'))}${fb(D('S'))}${fb(D('SE'))}</div></div>
+      <details class="adv"${c.built ? ' open' : ''}><summary>② 더 정확하게(선택) — 정확한 각도·지은 해·이름</summary><div class="frow">${spField(kind, i, 'facing', '향 각도 0~359°', 'number', 'min="0" max="359" step="1" inputmode="numeric"')}
+      ${spField(kind, i, 'built', '준공(입주) 연도', 'number', 'min="1864" max="2103" inputmode="numeric"')}${spField(kind, i, 'reno', '전면 개축·대수리 연도', 'number', 'min="1864" max="2103" inputmode="numeric"')}${spField(kind, i, 'name', '후보 이름', 'text', 'maxlength="20"')}</div>
+      <p class="small muted">지은 해를 넣으면 집의 운(현공)을 정확히 계산해요. 모르면 비워 두세요.</p></details>`;
     h += spBearingInputs(kind, i);
-    h += '<details class="adv"><summary>주변 형세 입력(선택)</summary><div class="frow">' + Object.entries(FD.FORM).map(([k, f]) => spSelect(kind, i, 'form.' + k, f.label, Object.entries(f.opts).map(([v, o]) => [v, o[1].split('.')[0].slice(0, 30)]))).join('') + spSelect(kind, i, 'openDir', '물·큰길·트인 공간 방위', SP_DIRS.map(([k, n]) => [k, n + '쪽'])) + spSelect(kind, i, 'highDir', '산·높은 건물 방위', SP_DIRS.map(([k, n]) => [k, n + '쪽'])) + '</div>'
+    h += '<details class="adv"><summary>③ 집 주변 모습(선택) — 뒤·앞·좌우·물길·도로</summary><div class="frow">' + Object.entries(FD.FORM).map(([k, f]) => spSelect(kind, i, 'form.' + k, f.label, Object.entries(f.opts).map(([v, o]) => [v, o[1].split('.')[0].slice(0, 30)]))).join('') + spSelect(kind, i, 'openDir', '물·큰길·트인 공간 방위', SP_DIRS.map(([k, n]) => [k, n + '쪽'])) + spSelect(kind, i, 'highDir', '산·높은 건물 방위', SP_DIRS.map(([k, n]) => [k, n + '쪽'])) + '</div>'
       + '<div class="small">' + Object.entries(FD.HAZARD).map(([k, d]) => `<label class="spchk"><input type="checkbox" data-sp-hz="${kind}:${i}:${k}"${c.hazards.includes(k) ? ' checked' : ''}> ${esc(d[0])}</label>`).join('') + '</div></details>';
-    h += '<details class="adv"><summary>실내 배치 입력(선택)</summary><div class="frow">' + (isHome ? SP_HOME_ROOMS : SP_BIZ_ROOMS).map(r => spSelect(kind, i, 'rooms.' + r, FD.ROOM_LABEL[r] + ' 위치', dirOpts)).join('') + '</div></details>';
+    h += '<details class="adv"><summary>④ 지금 방 배치 점검(선택)</summary><div class="frow">' + (isHome ? SP_HOME_ROOMS : SP_BIZ_ROOMS).map(r => spSelect(kind, i, 'rooms.' + r, FD.ROOM_LABEL[r] + ' 위치', dirOpts)).join('') + '</div></details>';
     if (isHome) h += '<details class="adv"><summary>환경·가격 지표(직접 입력)</summary><div class="frow">' + FD.HOME_METRICS.map(m => spField(kind, i, 'm.' + m.id, m.name + ' (' + m.unit + ')', 'number', 'step="any"')).join('') + '</div><p class="small muted">소음·일조·침수·가격은 이 앱이 자동으로 가져오지 않습니다. 직접 방문·조사한 값을 넣으면 후보끼리 비교해 보여 드립니다.</p></details>';
     if (!isHome) h += '<details class="adv"><summary>상권·사업성 지표(직접 입력)</summary><div class="frow">' + FD.BIZ_METRICS.map(m => spField(kind, i, 'm.' + m.id, m.name + ' (' + m.unit + ')', 'number', 'step="any"')).join('') + '</div><p class="small muted">이 앱은 상권·유동인구·임대료 데이터를 자동으로 가져오지 않습니다. 직접 조사한 값을 입력하면 후보끼리 비교해 보여 드립니다.</p></details>';
     return h;
@@ -10490,20 +10494,20 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
   }
   function spResult(kind, i, an) {
     const F = window.MantraFengshui, FD = window.MantraFengshuiData, xk = an.xuankong, bz = an.bazhai, fm = an.form, c = SP[kind][i];
-    let h = spGlance(kind, i, an) + `<section class="card"><div class="card-h"><h2>집의 기운 배치 <span class="muted small">현공비성 · ${esc(xk.pattern.name)}</span></h2><span class="note">${xk.period}운(${spPeriodYears(xk.period)}) 건물 · 지금 ${xk.nowPeriod}운</span></div>
+    let h = spGlance(kind, i, an), x = `<section class="card"><div class="card-h"><h2>집의 기운 배치 <span class="muted small">현공비성 · ${esc(xk.pattern.name)}</span></h2><span class="note">${xk.period}운(${spPeriodYears(xk.period)}) 건물 · 지금 ${xk.nowPeriod}운</span></div>
       <div class="sumbox">${esc(xk.pattern.text)} 향은 <b>${esc(xk.facing.mt.label)}</b>${xk.facing.kim ? '(겸향)' : ''}, 좌는 <b>${esc(xk.sitting.mt.label)}</b>입니다.</div>
       ${an.warnings.length ? '<ul class="pos-ul small">' + an.warnings.map(w => `<li>${esc(w)}</li>`).join('') + '</ul>' : ''}${xk.assumptions.length ? '<ul class="pos-ul small muted">' + xk.assumptions.map(w => `<li>${esc(w)}</li>`).join('') + '</ul>' : ''}${spGrid(xk)}
       <details class="adv"><summary>방위별 해석 보기</summary><div class="list">${xk.palaces.filter(p => p.idx < 8).map(p => `<div class="li"><span class="k">${p.dir}</span><span class="v small"><b>산성 ${p.shan}</b> ${esc(spState(p.shanState))} — ${esc(p.shanText)}<br><b>향성 ${p.xiang}</b> ${esc(spState(p.xiangState))} — ${esc(p.xiangText)}${p.notes.map(n => '<br>' + esc(n.text)).join('')}${p.remedy ? '<br><i>보완: ' + esc(p.remedy) + '</i>' : ''}</span><span></span></div>`).join('')}</div></details></section>`;
     if (bz.house || bz.person) {
-      h += `<section class="card"><div class="card-h"><h2>나와 집의 궁합 <span class="muted small">팔택(八宅)</span></h2><span class="note">${bz.person ? esc(bz.person.groupName) + ' · 본명괘 ' + esc(bz.person.gua) : ''}</span></div>${bz.matchText ? `<div class="sumbox">${esc(bz.matchText)}</div>` : ''}${bz.warnings.map(w => `<p class="small muted">${esc(w)}</p>`).join('')}
+      x += `<section class="card"><div class="card-h"><h2>나와 집의 궁합 <span class="muted small">팔택(八宅)</span></h2><span class="note">${bz.person ? esc(bz.person.groupName) + ' · 본명괘 ' + esc(bz.person.gua) : ''}</span></div>${bz.matchText ? `<div class="sumbox">${esc(bz.matchText)}</div>` : ''}${bz.warnings.map(w => `<p class="small muted">${esc(w)}</p>`).join('')}
         ${bz.personStars ? `<h3>내 길흉 방위</h3><div class="sp-chips">${bz.personStars.map(s => `<span class="chip ${s.good ? 'sp-gc' : 'sp-bc'}" title="${esc(s.topic + ' — ' + s.tip)}">${s.dir} ${s.name}</span>`).join('')}</div>` : ''}
         ${bz.person && bz.person.note ? `<p class="small muted">${esc(bz.person.note)}</p>` : ''}</section>`;
     }
-    h += `<section class="card"><div class="card-h"><h2>집 주변 지형 <span class="muted small">형세풍수</span></h2><span class="note">${fm.given}/${fm.total} 항목 입력</span></div><div class="sumbox">${esc(fm.verdict)}</div>
+    x += `<section class="card"><div class="card-h"><h2>집 주변 지형 <span class="muted small">형세풍수</span></h2><span class="note">${fm.given}/${fm.total} 항목 입력</span></div><div class="sumbox">${esc(fm.verdict)}</div>
       ${fm.cons.length ? '<h3>보완이 필요한 점</h3><ul class="pos-ul small">' + fm.cons.map(x => `<li><b>${esc(x.label)}</b> — ${esc(x.text)}</li>`).join('') + '</ul>' : ''}${fm.pros.length ? '<h3>좋은 점</h3><ul class="pos-ul small">' + fm.pros.map(x => `<li><b>${esc(x.label)}</b> — ${esc(x.text)}</li>`).join('') + '</ul>' : ''}</section>`;
-    if (an.land && an.land.items.length) h += `<section class="card"><div class="card-h"><h2>물·큰길·산과 별의 관계</h2></div><ul class="pos-ul small">${an.land.items.map(x => `<li class="${x.tone > 0 ? 'sp-g' : x.tone < 0 ? 'sp-b' : ''}">${esc(x.text)}</li>`).join('')}</ul><p class="small muted">전통 현공에서 향성이 좋은 방위는 트여 있어야, 산성이 좋은 방위는 받쳐 주어야 힘을 받는다고 봅니다. 입력하신 방위만 해석합니다.</p></section>`;
+    if (an.land && an.land.items.length) x += `<section class="card"><div class="card-h"><h2>물·큰길·산과 별의 관계</h2></div><ul class="pos-ul small">${an.land.items.map(x => `<li class="${x.tone > 0 ? 'sp-g' : x.tone < 0 ? 'sp-b' : ''}">${esc(x.text)}</li>`).join('')}</ul><p class="small muted">전통 현공에서 향성이 좋은 방위는 트여 있어야, 산성이 좋은 방위는 받쳐 주어야 힘을 받는다고 봅니다. 입력하신 방위만 해석합니다.</p></section>`;
     if (an.saju) {
-      h += `<section class="card"><div class="card-h"><h2>내 사주와 이 공간</h2></div><p class="small">사주는 <b>나에게 필요한 기운</b>을, 풍수는 <b>이 건물이 가진 조건</b>을 말합니다. 서로 다른 기준이라 점수를 합치지 않고 방위마다 나란히 놓았습니다.</p>
+      x += `<section class="card"><div class="card-h"><h2>내 사주와 이 공간</h2></div><p class="small">사주는 <b>나에게 필요한 기운</b>을, 풍수는 <b>이 건물이 가진 조건</b>을 말합니다. 서로 다른 기준이라 점수를 합치지 않고 방위마다 나란히 놓았습니다.</p>
         <div class="list">${an.saju.map(s => { const p = xk.palaces[s.idx], b = bz.personStars ? bz.personStars[s.idx] : null, lv = v => v >= 1 ? 1 : v <= -1 ? -1 : 0; return `<div class="li"><span class="k">${s.dir}</span><span class="v small">내 사주: ${spLv(s.level)} ${esc(spPlainSaju(s.text))}<br>이 집: 건강 ${spLv(lv(p.shanTone))} · 재물 ${spLv(lv(p.xiangTone))}${b ? ' · 나와의 궁합: ' + spLv(b.good ? 1 : -1) + ' ' + esc(b.name) : ''}</span><span></span></div>`; }).join('')}</div></section>`;
     }
     const roles = kind === 'home' ? SP_HOME_ROOMS : SP_BIZ_ROOMS, placed = roles.filter(r => c.rooms[r]);
@@ -10515,7 +10519,8 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     h += `<section class="card"><div class="card-h"><h2>${kind === 'home' ? '방 쓰임 추천' : '사업장 자리 배치 제안'}</h2></div><p class="small muted">집의 별(현공)·나와의 궁합(팔택)·내 사주 세 가지 기준이 같은 쪽을 가리키는 자리부터 보여 드립니다. 점수를 합치지는 않습니다.</p>${want.map(r => `<div style="border-top:1px solid var(--line);padding:8px 0"><b>${esc(FD.ROOM_LABEL[r])}</b> 후보: ${sg[r].slice(0, 2).map(j => `<span class="chip ${/good/.test(j.verdict) ? 'sp-gc' : ''}">${j.dir}쪽 · ${esc(SP_VERDICT[j.verdict] || '')}</span>`).join(' ')}<div class="small muted">피할 자리: ${sg[r].slice(-1).map(j => j.dir + '쪽').join('')}</div></div>`).join('')}</section>`;
     const y0 = new Date().getFullYear();
     h += `<section class="card"><div class="card-h"><h2>해마다 조심할 방향 <span class="muted small">연비성</span></h2></div><p class="small muted">해마다 옮겨 다니는 별 가운데 <b>오황</b>(사고·공사 조심)과 <b>이흑</b>(건강 조심), 그해 공사·이사를 피하는 <b>삼살</b> 방향만 골라 보여 드립니다.</p>${[y0, y0 + 1, y0 + 2].map(y => { const o = F.overlay(xk, y, null); const bad = o.cells.filter(x => x.notes.some(n => n.tone < 0)); return `<div style="border-top:1px solid var(--line);padding:8px 0"><b>${y}년</b> 중궁 ${o.yearCenter} · ${esc(o.samsal.text)}<div class="small">${bad.map(x => spD(x.dir) + ': ' + esc(x.notes.filter(n => n.tone < 0)[0].text)).join('<br>') || '특별히 조심할 방위가 두드러지지 않습니다.'}</div></div>`; }).join('')}</section>`;
-    h += `<p class="note">${esc(an.disclaimer)}</p><details class="adv"><summary>계산 기준과 예외</summary><ul class="pos-ul small"><li>${esc(an.school.name)}</li><li>${esc(an.school.periodBoundary)}</li><li>${esc(an.school.chartBasis)}</li>${an.exceptions.map(e => `<li>${esc(e)}</li>`).join('')}</ul><p class="small muted">${esc(an.limits)}</p></details>`;
+    x += `<p class="note">${esc(an.disclaimer)}</p><details class="adv"><summary>계산 기준과 예외</summary><ul class="pos-ul small"><li>${esc(an.school.name)}</li><li>${esc(an.school.periodBoundary)}</li><li>${esc(an.school.chartBasis)}</li>${an.exceptions.map(e => `<li>${esc(e)}</li>`).join('')}</ul><p class="small muted">${esc(an.limits)}</p></details>`;
+    h += `<section class="card"><details class="adv sp-exp"><summary><b>전문 풀이 펼치기</b> — 현공 아홉 칸·팔택 궁합·주변 형세·방위별 사주</summary>${x}</details></section>`;
     return h;
   }
   function spCompare(kind) {
@@ -10531,7 +10536,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
   }
   function spCandidates(kind) {
     const list = SP[kind], i = Math.min(SP.sel[kind], list.length - 1);
-    return `<section class="card"><div class="card-h"><h2>${kind === 'home' ? '살펴볼 집' : '살펴볼 사업장'}</h2><span class="note">최대 3곳까지 비교</span></div>
+    return `<section class="card"><div class="card-h"><h2>${kind === 'home' ? '우리 집 살펴보기' : '가게·사무실 살펴보기'}</h2><span class="note">후보 3곳까지 비교</span></div>
       <div class="seg" role="tablist">${list.map((c, k) => `<button type="button" class="${k === i ? 'on' : ''}" data-sp-pick="${kind}:${k}">${esc(c.name || '후보 ' + (k + 1))}</button>`).join('')}${list.length < 3 ? `<button type="button" data-sp-add="${kind}">+ 후보 추가</button>` : ''}${list.length > 1 ? `<button type="button" data-sp-del="${kind}:${i}">이 후보 삭제</button>` : ''}</div>${spInputs(kind, i)}</section>`;
   }
   function spBizHead() {
@@ -10545,8 +10550,12 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
   function spRegion() {
     const RG = window.MantraRegion, RR = window.MantraRegionReading, RD = window.MantraRegionReadingData; if (!RG || !RR || !RD) return '';
     const P = window.MantraFengshuiData.PALACE, home = RG.get(REG.home), ch = S.ch, adv = M.methodAdvice(ch), mode = adv.verdict === '병행' ? 'both' : adv.verdict === '조후' ? 'johu' : 'eokbu';
-    const rows = P.map(p => { const t = RR.toneOfElement(M, ch, SP_EL[p.el], mode); return `<span class="chip" title="${p.dir}쪽 지역(${SP_EL[p.el]} 기운)">${p.dir}쪽 · ${esc((RD.TONE_LABEL || {})[t.tone] || t.tone)}</span>`; }).join(' ');
-    return `<section class="card"><div class="card-h"><h2>내 사주에 맞는 지역</h2><span class="note">${home ? esc(home.name) + ' 기준' : '기준 지역 미선택'}</span></div><p class="small">지금 사는 곳에서 <b>어느 방향의 지역</b>이 내 사주(기운 균형·태어난 계절)와 어울리는지입니다.</p><div class="sp-chips">${rows}</div></section>`;
+    const ts = P.map(p => ({ p, t: RR.toneOfElement(M, ch, SP_EL[p.el], mode) })), chip = (x, cls) => `<span class="chip ${cls}" title="${x.p.dir}쪽 지역(${SP_EL[x.p.el]} 기운) · ${esc((RD.TONE_LABEL || {})[x.t.tone] || x.t.tone)}">${x.p.dir}쪽</span>`;
+    const good = ts.filter(x => /good/.test(x.t.tone)), bad = ts.filter(x => /caution/.test(x.t.tone));
+    return `<section class="card"><div class="card-h"><h2>이사 간다면 어느 방향?</h2><span class="note">${home ? esc(home.name) + '에서' : '사는 곳 미설정 — 국토 중심 기준'}</span></div><p class="small">지금 사는 곳에서 <b>어느 방향의 동네</b>가 내 사주(기운 균형·태어난 계절)와 어울리는지예요.</p>
+      <div class="sh-row"><div class="sh-rh"><b>잘 맞는 방향</b></div><div class="sp-chips">${good.length ? good.map(x => chip(x, 'sp-gc')).join('') : '<span class="small muted">뚜렷하게 맞는 방향이 없어요</span>'}</div></div>
+      <div class="sh-row"><div class="sh-rh"><b>덜 맞는 방향</b></div><div class="sp-chips">${bad.length ? bad.map(x => chip(x, 'sp-bc')).join('') : '<span class="small muted">뚜렷하게 피할 방향이 없어요</span>'}</div></div>
+      <p class="small muted">나머지 방향은 특별한 영향이 없어요. 동네 하나하나는 「📍 내 위치 풍수」에서 위치를 고르면 땅 기운·기후까지 함께 봐 드려요.</p></section>`;
   }
   const SP_WGRP = { mountain: ['natural', '자연 명소'], sea: ['natural', '자연 명소'], spring: ['natural', '자연 명소'], temple: ['prayer', '기도 명소'], church: ['prayer', '기도 명소'], shrine: ['trad', '전통 명당'], other: ['trad', '전통 명당'] };
   // 등록 장소(출처·좌표 검증 완료)만 지도에 점으로 표시. 외부 지도 서비스를 쓰지 않는 기존 지도 그림을 재사용한다.
@@ -10813,26 +10822,204 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       <p class="small muted"><b>한계</b> — 두 판본 모두 원문만 보여 주며 길흉은 판정하지 않습니다.</p></section>`;
   }
 
+  // ───────────── 내 위치 풍수(space-here.js, 2026-12-16) ─────────────
+  // GPS(또는 직접 고른 동네) 좌표 하나로, 지금 엔진이 계산할 수 있는 풍수 관점을 한 화면에 모은다.
+  // 좌표는 이 기기 안에서만 계산하고 서버로 보내지 않는다. '이 기기에 기억하기'를 켰을 때만 소수 셋째 자리(약 100m)로 줄여 이 브라우저에 저장한다.
+  // 자동으로 알 수 없는 것(집 방향·뒤/앞/좌우·물길·도로·주변 시설)은 사용자가 고르고, 고르면 바로 다시 판정한다.
+  const HERE_KEY = 'mantra-space-here-v1';
+  const HERE = (() => {
+    const blank = () => ({ form: {}, hazards: [], facing: '', built: '', openDir: '', highDir: '' });
+    try {
+      const v = JSON.parse(localStorage.getItem(HERE_KEY) || '{}'), ok = v.keep && Number.isFinite(v.lat) && Number.isFinite(v.lon);
+      const c = Object.assign(blank(), v.choices && typeof v.choices === 'object' ? v.choices : {}); if (!Array.isArray(c.hazards)) c.hazards = []; if (!c.form || typeof c.form !== 'object') c.form = {};
+      return { keep: !!v.keep, lat: ok ? v.lat : null, lon: ok ? v.lon : null, acc: ok && Number.isFinite(v.acc) ? v.acc : null, src: ok ? v.src || '' : '', guId: ok && /^gu:\d+$/.test(v.guId || '') ? v.guId : '', addr: ok && typeof v.addr === 'string' ? v.addr.slice(0, 60) : '', status: ok ? 'ok' : '', choices: c };
+    } catch (e) { return { keep: false, lat: null, lon: null, acc: null, src: '', guId: '', status: '', choices: blank() }; }
+  })();
+  const hereSave = () => { try { const SH = window.MantraSpaceHere, r = v => SH ? SH.roundCoord(v) : Math.round(v * 1000) / 1000; localStorage.setItem(HERE_KEY, JSON.stringify(HERE.keep && HERE.lat != null ? { keep: true, lat: r(HERE.lat), lon: r(HERE.lon), acc: HERE.acc == null ? null : Math.round(HERE.acc), src: HERE.src, guId: HERE.guId, addr: HERE.addr || '', choices: HERE.choices } : { choices: HERE.choices })); } catch (e) { } };
+  const SH_Q = {   // 질문과 짧은 보기 이름(판정 문구는 fengshui-data.js FORM 그대로)
+    back: ['집 뒤쪽은 어떤가요?', { mountain: '산·언덕', building: '건물', open: '허전하게 트임', road: '도로', cliff: '낭떠러지·급경사' }],
+    front: ['집 앞쪽은 어떤가요?', { open: '시원하게 트임', water: '잔잔한 물', building: '건물이 가까움', blocked: '바로 막힘', road: '큰길', slopedown: '급한 내리막' }],
+    left: ['집에서 밖을 볼 때 왼쪽은?', { higher: '조금 높게 감쌈', level: '평평함', empty: '비어 있음', sharp: '뾰족한 모서리' }],
+    right: ['집에서 밖을 볼 때 오른쪽은?', { lower: '조금 낮음', level: '평평함', higher: '왼쪽보다 높음', empty: '비어 있음', sharp: '뾰족한 모서리' }],
+    water: ['가까운 물길(하천·개울)은?', { none: '없음', embrace: '감싸 돌아 흐름', awayfast: '곧장 빠져나감', toward: '집 쪽으로 들이침', stagnant: '고인 물·악취' }],
+    road: ['집 앞 도로 모양은?', { none: '특별한 것 없음', embrace: '감싸 돌아감', rush: '집을 정면으로 찌름', tjunction: 'T자 길 끝', fork: '갈림길' }],
+  };
+  const SH_G = { good: ['sh-g', '좋음'], mid: ['sh-m', '보통'], bad: ['sh-b', '아쉬움'] };
+  const shBadge = (g, txt) => g ? `<span class="sh-bd ${(SH_G[g] || SH_G.mid)[0]}">${esc(txt || (SH_G[g] || SH_G.mid)[1])}</span>` : `<span class="sh-bd sh-u">${esc(txt || '자료 없음')}</span>`;
+  const shTile = (k, v, g, sub, act) => `<div class="sh-tile ${g ? (SH_G[g] || SH_G.mid)[0] : 'sh-u'}"${act ? ` role="button" tabindex="0" data-sh-go="${act}"` : ''}><span class="sh-k">${k}</span><b>${v}</b>${sub ? `<span class="sh-s">${sub}</span>` : ''}</div>`;
+  function hereLocate() {
+    if (!navigator.geolocation) { HERE.status = 'nosupport'; render(); return; }
+    HERE.status = 'asking'; render();
+    navigator.geolocation.getCurrentPosition(p => {
+      HERE.lat = p.coords.latitude; HERE.lon = p.coords.longitude; HERE.acc = p.coords.accuracy; HERE.src = 'gps'; HERE.guId = ''; HERE.addr = ''; HERE.res = null; HERE.status = 'ok'; hereSave(); regEnsureDong(); render();
+    }, e => { HERE.status = e && e.code === 1 ? 'denied' : 'error'; render(); }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+  }
+  // 지도(외부 지도 서비스 없이 기존 국토 윤곽 그림)를 눌러 대략 위치 고르기
+  const shPx = lo => (lo - 125.8) / 4.6 * 300, shPy = la => (38.6 - la) / 5.8 * 330;
+  function shMap() {
+    const me = HERE.lat != null ? `<circle class="sh-me" cx="${shPx(HERE.lon).toFixed(1)}" cy="${shPy(HERE.lat).toFixed(1)}" r="6"></circle>` : '';
+    return `<svg class="rg-map sh-map" viewBox="0 0 340 340" role="img" aria-label="지도를 눌러 대략 위치 고르기" data-sh-map="1">${RG_LAND}${me}</svg>`;
+  }
+  function shPickers() {
+    const RG = window.MantraRegion; if (!RG) return '';
+    const cur = HERE.guId || (HERE.lat != null && window.MantraSpaceHere ? (window.MantraSpaceHere.locate(HERE.lat, HERE.lon) || {}).guId : '') || '', pv = cur ? cur.slice(3, 5) : '';
+    const pvs = RG.provinces(), gus = pv ? RG.guList(pv) : [];
+    return `<div class="frow"><label class="field"><span class="small">시·도</span><select data-sh-prov="1"><option value="">고르기</option>${pvs.map(p => `<option value="${p.code}"${p.code === pv ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>
+      <label class="field"><span class="small">시·군·구</span><select data-sh-gu="1"${gus.length ? '' : ' disabled'}><option value="">고르기</option>${gus.map(g => `<option value="${g.id}"${g.id === cur ? ' selected' : ''}>${esc(g.name)}</option>`).join('')}</select></label></div>`;
+  }
+  function shAddr() {
+    const res = HERE.res;
+    return `<form class="sh-addr" data-sh-addr="1" onsubmit="return false"><input type="search" name="q" enterkeyhint="search" autocomplete="off" placeholder="주소나 동네 이름 (예: 해운대구 우동, 청운효자동)" value="${esc(HERE.q || '')}" aria-label="주소나 동네 이름"><button type="submit" class="btn">🔎 찾기</button></form>
+      ${res ? (res.length ? `<div class="sh-cs">${res.map((r, k) => `<button type="button" class="sh-c" data-sh-res="${k}">${esc(r.name)}</button>`).join('')}</div><p class="small muted">맞는 곳을 눌러 주세요.</p>` : '<p class="small sh-warn">찾지 못했어요. 시·군·구나 동 이름으로 다시 적어 보세요(예: 강남구 역삼동).</p>') : ''}
+      <p class="small muted">시·도·시·군·구·읍·면·동 이름으로 이 기기 안에서 찾아요. 도로명·번지는 동네 중심으로 봐요.</p>`;
+  }
+  function shApply(r) { Object.assign(HERE, { lat: r.lat, lon: r.lon, acc: null, src: 'addr', guId: r.guId || '', addr: r.name, dropped: r.dropped || [], status: 'ok', res: null }); hereSave(); regEnsureDong(); render(); }
+  document.addEventListener('submit', ev => {
+    const f = ev.target.closest && ev.target.closest('form[data-sh-addr]'); if (!f) return; ev.preventDefault();
+    const SH = window.MantraSpaceHere; if (!SH) return; HERE.q = String(f.q.value || '').trim().slice(0, 60); if (!HERE.q) return;
+    const res = SH.search(HERE.q, 8); if (res.length === 1) return shApply(res[0]); HERE.res = res; render();
+  });
+  document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-sh-res]'); if (!b || !HERE.res) return; const r = HERE.res[+b.dataset.shRes]; if (r) shApply(r); });
+  function spHere() {
+    const SH = window.MantraSpaceHere, RG = window.MantraRegion, FD = window.MantraFengshuiData; if (!SH || !RG || !FD) return '<section class="card"><p class="small">위치 풍수 모듈을 불러오지 못했습니다.</p></section>';
+    regEnsureDong(); wsLoad();
+    const st = HERE.status, has = HERE.lat != null;
+    const msg = { asking: '위치를 확인하는 중이에요… 브라우저가 위치 권한을 물으면 「허용」을 눌러 주세요.', denied: '위치 권한이 꺼져 있어요. 브라우저(또는 휴대폰) 설정에서 이 사이트의 위치를 허용하거나, 아래에서 지도·동네를 직접 골라 주세요.', error: '위치를 찾지 못했어요(실내·신호 약함). 잠시 뒤 다시 누르거나, 아래에서 직접 골라 주세요.', nosupport: '이 브라우저는 위치 찾기를 지원하지 않아요. 아래에서 직접 골라 주세요.' }[st];
+    let an = null; if (has) { try { an = SH.analyze({ M, ch: S.ch, lat: HERE.lat, lon: HERE.lon, acc: HERE.acc, guId: HERE.guId || '', home: RG.get(REG.home), birth: RG.REGIONS.find(r => r.name === S.inp.city) || null, spots: wsSpots || [] }); } catch (e) { an = { error: e.message }; } }
+    const loc = an && an.place, srcTxt = { addr: '주소·동네로 찾음(동네 중심)', gps: 'GPS' + (HERE.acc != null ? ` · 오차 약 ${HERE.acc < 1000 ? Math.round(HERE.acc) + 'm' : (HERE.acc / 1000).toFixed(1) + 'km'}` : ''), map: '지도에서 고름(대략)', pick: '동네를 직접 고름' }[HERE.src] || '';
+    let h = `<section class="card sh-top"><div class="card-h"><h2>📍 내 위치 풍수</h2></div>`;
+    if (!has) h += `<p class="small">지금 있는 곳(또는 이사 갈 동네)의 땅 기운·고을 형세·기후, 내 사주로 본 방향, 근처 명당을 한 번에 봐 드려요. 집 방향처럼 자동으로 알 수 없는 것은 아래에서 고르면 돼요.</p>
+      <div class="sh-start"><button type="button" class="btn sh-gps" data-sh-act="gps">📍 내 위치로 보기</button><span class="small muted">또는</span></div>${shAddr()}`;
+    else h += `<div class="sh-where"><b>${esc(HERE.src === 'addr' && HERE.addr ? HERE.addr : loc ? (loc.name + (loc.dong ? ' ' + loc.dong.name : '')) : '위치')}</b> 근처<span class="small muted"> · ${esc(srcTxt)}</span></div>
+      ${HERE.src === 'addr' && HERE.dropped && HERE.dropped.length ? `<p class="small sh-warn">「${esc(HERE.dropped.join(' '))}」은(는) 도로명·번지라 이 기기 안에서는 좌표로 바꿀 수 없어서, ${esc(HERE.addr || '')} 중심으로 봤어요.</p>` : ''}
+      <div class="sh-btns"><button type="button" class="btn" data-sh-act="gps">📍 내 위치로 다시 찾기</button><button type="button" class="btn" data-sh-act="clear">위치 지우기</button></div>${shAddr()}
+      ${loc && loc.auto && (HERE.src === 'gps' || HERE.src === 'map') ? '<p class="small muted">동네 이름은 행정구역 중심점과의 거리로 고른 추정이라, 경계 근처에서는 옆 동네로 나올 수 있어요. 다르면 주소를 적거나 「목록·지도에서 고르기」로 고쳐 주세요.</p>' : ''}`;
+    if (msg) h += `<p class="small ${st === 'asking' ? '' : 'sh-warn'}">${msg}</p>`;
+    h += `<details class="adv"${!has && (st === 'denied' || st === 'error' || st === 'nosupport') ? ' open' : ''}><summary>목록·지도에서 고르기</summary>${shPickers()}<p class="small muted">또는 지도를 눌러 대략 위치를 고르세요.</p>${shMap()}</details>
+      <label class="spchk small"><input type="checkbox" data-sh-keep="1"${HERE.keep ? ' checked' : ''}> 이 기기에 위치 기억하기</label>
+      <p class="small muted">🔒 위치는 이 휴대폰·컴퓨터 안에서만 계산하고 서버로 보내지 않아요. 기억하기를 켜면 약 100m 단위로 줄여 이 브라우저에만 저장해요.</p></section>`;
+    if (!has) return h + shChoices(null);
+    if (an && an.error) return h + `<section class="card"><p class="err small">${esc(an.error)}</p></section>`;
+    // ① 한눈에 보기
+    const c = HERE.choices, hs = (() => { try { return SH.house({ ch: S.ch, choices: c }); } catch (e) { return null; } })(), miss = SH.missing(c);
+    const dHome = an.dirs.find(d => d.key === 'home'), dBirth = an.dirs.find(d => d.key === 'birth');
+    const dirTxt = d => d.center ? '같은 동네' : `${d.direction}쪽 ${d.distKm}km`;
+    h += `<section class="card"><div class="card-h"><h2>한눈에 보기</h2><span class="note">칸을 누르면 자세히</span></div><div class="sh-tiles">
+      ${shTile('땅 기운', an.land ? (an.land.none ? '뚜렷한 지형 없음' : esc(an.land.labels.join('·'))) : '자료 없음', an.land && an.land.grade ? an.land.grade.k : null, an.land && an.land.grade ? an.land.grade.t : '', 'land')}
+      ${shTile('고을 형세', an.form ? (an.form.none ? '특별한 근거 없음' : esc(an.form.plus.length + '가지 좋은 근거')) : '자료 없음', an.form && an.form.grade ? an.form.grade.k : null, an.form && an.form.grade ? an.form.grade.t : '', 'land')}
+      ${shTile('기후', an.climate ? esc(an.climate.feel || '평균적') : '자료 없음', an.climate && an.climate.grade ? an.climate.grade.k : null, an.climate ? (an.climate.grade ? an.climate.grade.t : '사주와 상관없음') : '', 'land')}
+      ${shTile('지금 사는 곳에서', dHome ? esc(dirTxt(dHome)) : '사는 곳 미설정', dHome && !dHome.center ? dHome.grade : null, dHome && !dHome.center ? esc(dHome.toneLabel || '') : (dHome ? '' : '눌러서 정하기'), 'dir')}
+      ${dBirth ? shTile('태어난 곳에서', esc(dirTxt(dBirth)), dBirth.center ? null : dBirth.grade, dBirth.center ? '' : esc(dBirth.toneLabel || ''), 'dir') : ''}
+      ${shTile('근처 명당', an.spots.length ? an.spots.length + '곳' : '없음', an.spots.length ? 'good' : null, an.spots.length ? esc(an.spots[0].name) + ' ' + an.spots[0].distKm + 'km' : SH.SPOT_KM + 'km 안', 'spot')}
+      ${shTile('집 방향', c.facing !== '' ? esc(SP_DIRS.find(d => +d[2] === +c.facing) ? SP_DIRS.find(d => +d[2] === +c.facing)[1] + '향' : c.facing + '°') : '골라 주세요', c.facing !== '' && hs && hs.an && hs.an.bazhai.match ? (hs.an.bazhai.match === 'match' ? 'good' : 'bad') : null, c.facing !== '' && hs && hs.an && hs.an.bazhai.match ? (hs.an.bazhai.match === 'match' ? '나와 잘 맞음' : '나와 계열 다름') : '', 'pick')}
+      ${shTile('집 주변 모습', (6 - miss.filter(k => k !== 'facing').length) + '/6 고름', hs && hs.form.tone !== 'unknown' ? ({ good: 'good', ok: 'good', mixed: 'mid', caution: 'bad' }[hs.form.tone]) : null, hs && hs.form.tone !== 'unknown' ? esc(hs.form.label) : '3개 이상 고르면 판정', 'pick')}
+    </div>${an.notes.map(n => `<p class="small muted">${esc(n)}</p>`).join('')}</section>`;
+    // ② 이 동네의 땅(자동)
+    if (an.land || an.form || an.climate) {
+      const row = (k, o, extra) => `<div class="sh-row"><div class="sh-rh"><b>${k}</b>${o ? shBadge(o.grade ? o.grade.k : null, o.grade ? o.grade.t : (k === '기후' ? '사주와 상관없음' : '')) : shBadge(null)}</div><p class="small">${o ? esc(o.text) : '이 동네 자료가 없어요.'}</p>${extra || ''}</div>`;
+      h += `<section class="card" id="sh-land"><div class="card-h"><h2>이 동네의 땅 <span class="muted small">자동으로 본 것</span></h2><span class="note">${esc(loc.name)} 기준</span></div>
+        ${row('땅 기운', an.land)}${row('고을 형세', an.form)}${row('기후', an.climate)}
+        <p class="small muted">시·군·구 단위의 큰 지형·옛 기록·기상청 평년값으로 본 전통적 상징 해석이에요. 측량 자료가 아니라서 집 한 채의 터는 아래 「직접 골라 주세요」로 봐야 정확해요.</p></section>`;
+    }
+    // ③ 내 사주로 본 방향
+    {
+      const PT = window.MantraPlaceTiming, home = RG.get(REG.home);
+      let mv = ''; if (dHome && !dHome.center && PT && window.MantraFengshui) { try { const t = PT.moveFor(PT.moveBase(M, S.ch, window.MantraFengshui, TODAY, NOW), dHome.direction, TODAY), y0 = t && t.years[0]; if (y0) mv = `<div class="sh-row"><div class="sh-rh"><b>이쪽으로 이사한다면</b>${shBadge(y0.ok ? 'good' : 'bad', y0.ok ? '올해 가능' : '올해는 피함')}</div><p class="small">${esc(y0.ok ? (t.monthsText[0] ? '좋은 달 ' + t.monthsText.slice(0, 2).join(' · ') : '올해 이 방향에 걸리는 방위 금기가 없어요') + (t.daysText[0] ? ' · 좋은 날 ' + t.daysText.slice(0, 2).map(x => x.replace(/ (길일|양호)$/, '')).join(' · ') : '') : '올해는 ' + y0.why.join('·') + ' 방향이라 피하는 게 좋아요' + (t.years.find(y => y.ok) ? '. ' + t.years.find(y => y.ok).Y + '년부터 괜찮아요' : ''))}</p></div>`; } catch (e) { } }
+      const dRow = d => `<div class="sh-row"><div class="sh-rh"><b>${esc(d.label)}</b> <span class="small muted">${esc(d.from)}</span>${d.center ? shBadge('mid', '같은 동네') : shBadge(d.grade, d.toneLabel || '')}</div><p class="small">${d.center ? '3km 안이라 방향을 따지지 않아요.' : `<b>${d.direction}쪽</b>${d.deg != null ? ' ' + Math.round(d.deg) + '°' : ''} · ${d.distKm}km — 전통 방위로는 ${SP_EL_PLAIN[d.element] || d.element} 기운 방향이고, 내 사주에는 <b>${esc(d.toneLabel || '판단 보류')}</b>이에요.${d.conflict ? ' (사주 균형과 계절 기준이 엇갈려요.)' : ''}${d.near ? ` 방위 경계라 ${d.near.direction}쪽으로도 볼 수 있어요.` : ''}`}</p></div>`;
+      h += `<section class="card" id="sh-dir"><div class="card-h"><h2>내 사주로 본 방향</h2></div>
+        ${an.dirs.map(dRow).join('')}${mv}
+        ${home ? '' : '<p class="small">지금 사는 곳을 정하면 「사는 곳에서 이곳은 어느 쪽인지」와 이사 시기를 함께 봐 드려요.</p>'}
+        ${loc && (!home || home.id !== loc.guId) ? `<button type="button" class="btn" data-sh-act="sethome">여기(${esc(loc.name)})를 지금 사는 곳으로 정하기</button>` : '<p class="small muted">여기가 지금 사는 곳으로 정해져 있어요.</p>'}
+        ${an.dirs.length ? '<p class="small muted">방위오행은 방향의 상징적 대응이라 원국 오행·용신에 더하지 않아요.</p>' : ''}</section>`;
+    }
+    // ④ 근처 명당
+    if (an.spots.length) h += `<section class="card" id="sh-spot"><div class="card-h"><h2>근처 명당 <span class="muted small">${SH.SPOT_KM}km 안</span></h2><button type="button" class="btn" data-sp-sec="wish">소원 명당 ›</button></div><div class="sp-chips">${an.spots.slice(0, 8).map(s => `<span class="chip">${esc(s.name)} · ${esc(s.direction)}쪽 ${s.distKm}km</span>`).join('')}</div><p class="small muted">출처를 확인해 등록한 장소만 나와요. 소원별로 어느 곳이 맞는지는 「소원 명당」 메뉴에서 볼 수 있어요.</p></section>`;
+    return h + shChoices(hs);
+  }
+  // ⑤ 직접 골라 주세요 + 고른 것으로 본 판정
+  function shChoices(hs) {
+    const FD = window.MantraFengshuiData, c = HERE.choices, chip = (attr, on, t) => `<button type="button" class="sh-c${on ? ' on' : ''}" ${attr}>${esc(t)}</button>`;
+    let h = `<section class="card" id="sh-pick"><div class="card-h"><h2>직접 골라 주세요 <span class="muted small">자동으로 알 수 없는 것</span></h2><span class="note">고르면 바로 판정</span></div>
+      <div class="sh-q"><b>집(건물)이 바라보는 방향</b><p class="small muted">현관이 아니라 거실 큰 창이 바라보는 쪽이에요. 모르면 비워 두세요.</p><div class="sh-cs">${SP_DIRS.map(([k, n, d]) => chip(`data-sh-face="${d}"`, String(c.facing) === String(d), n)).join('')}${window.MantraCompass && window.MantraCompass.supported() ? '<button type="button" class="sh-c" data-sh-compass="1">🧭 나침반으로 재기</button>' : ''}${c.facing !== '' && !SP_DIRS.some(d => String(d[2]) === String(c.facing)) ? chip('data-sh-face=""', true, c.facing + '° (지우기)') : ''}</div></div>`;
+    for (const [k, [q, opts]] of Object.entries(SH_Q)) h += `<div class="sh-q"><b>${q}</b><div class="sh-cs">${Object.entries(opts).filter(([v]) => FD.FORM[k] && FD.FORM[k].opts[v]).map(([v, t]) => chip(`data-sh-f="${k}:${v}"`, c.form[k] === v, t)).join('')}</div></div>`;
+    h += `<div class="sh-q"><b>가까이 있는 것 (있으면 모두)</b><div class="sh-cs">${Object.entries(FD.HAZARD).map(([k, d]) => chip(`data-sh-hz="${k}"`, c.hazards.includes(k), d[0])).join('')}</div></div>
+      <details class="adv"><summary>더 정확하게(선택)</summary><div class="frow">
+        <label class="field"><span class="small">준공(입주) 연도</span><input type="number" min="1864" max="2103" inputmode="numeric" data-sh-in="built" value="${esc(c.built || '')}"></label>
+        <label class="field"><span class="small">물·큰길·트인 곳 방향</span><select data-sh-in="openDir"><option value="">모름</option>${SP_DIRS.map(([k, n]) => `<option value="${k}"${c.openDir === k ? ' selected' : ''}>${n}쪽</option>`).join('')}</select></label>
+        <label class="field"><span class="small">산·높은 건물 방향</span><select data-sh-in="highDir"><option value="">모름</option>${SP_DIRS.map(([k, n]) => `<option value="${k}"${c.highDir === k ? ' selected' : ''}>${n}쪽</option>`).join('')}</select></label></div></details>
+      ${Object.keys(c.form).length || c.hazards.length || c.facing !== '' ? '<button type="button" class="btn" data-sh-act="reset">고른 것 모두 지우기</button>' : ''}</section>`;
+    if (!hs) return h;
+    const fm = hs.form, an = hs.an;
+    h += `<section class="card"><div class="card-h"><h2>고른 것으로 본 판정</h2><span class="note">${fm.given}/${fm.total} 항목</span></div>`;
+    h += `<div class="sh-row"><div class="sh-rh"><b>집 주변 형세</b>${fm.tone === 'unknown' ? shBadge(null, '3개 이상 골라 주세요') : shBadge({ good: 'good', ok: 'good', mixed: 'mid', caution: 'bad' }[fm.tone], fm.label)}</div>
+      ${fm.pros.length ? `<div class="sp-chips">${fm.pros.map(x => `<span class="chip sp-gc" title="${esc(x.text)}">👍 ${esc(x.label)}</span>`).join('')}</div>` : ''}${fm.cons.length ? `<ul class="pos-ul small">${fm.cons.map(x => `<li><b>${esc(x.label)}</b> — ${esc(x.text)}</li>`).join('')}</ul>` : ''}</div>`;
+    if (an) h += `</section>` + spGlance('home', 0, an).replace('<h2>한눈에 보기</h2>', '<h2>이 집 방향으로 본 풀이</h2>') + `<section class="card"><p class="small">방 쓰임·올해 조심할 방향·현공 아홉 칸까지 자세히 보려면 우리 집 메뉴로 옮겨 보세요.</p><button type="button" class="btn" data-sh-act="tohome">🏠 우리 집 메뉴에서 자세히 보기</button>`;
+    else h += `<p class="small muted">집이 바라보는 방향을 고르면 「나와 집의 궁합」·「방 쓰임」·「올해 조심할 방향」도 나와요.</p>`;
+    return h + '</section>';
+  }
+  document.addEventListener('click', ev => {
+    const t = ev.target.closest && ev.target.closest('[data-sh-act],[data-sh-face],[data-sh-f],[data-sh-hz],[data-sh-go],[data-sh-compass]'); if (!t) return;
+    const c = HERE.choices, d = t.dataset;
+    if (d.shAct === 'gps') return hereLocate();
+    if (d.shAct === 'clear') { Object.assign(HERE, { lat: null, lon: null, acc: null, src: '', guId: '', addr: '', dropped: [], status: '', res: null, q: '' }); }
+    else if (d.shAct === 'reset') HERE.choices = { form: {}, hazards: [], facing: '', built: '', openDir: '', highDir: '' };
+    else if (d.shAct === 'sethome') { const loc = window.MantraSpaceHere.locate(HERE.lat, HERE.lon, HERE.guId); if (loc) { REG.home = loc.guId; regSave(); } }
+    else if (d.shAct === 'tohome') { const nc = spBlank('내 위치'); nc.facing = String(c.facing); nc.built = c.built || ''; nc.form = Object.assign({}, c.form); nc.hazards = c.hazards.slice(); if (c.openDir) nc.openDir = c.openDir; if (c.highDir) nc.highDir = c.highDir; nc.br = { src: c.src === 'sensor' ? 'sensor' : 'select', at: new Date().toISOString() }; if (SP.home.length >= 3) SP.home[SP.sel.home] = nc; else { SP.home.push(nc); SP.sel.home = SP.home.length - 1; } SP.sec = 'home'; spSave(); hereSave(); render(); window.scrollTo(0, 0); return; }
+    else if (d.shFace !== undefined) { c.facing = String(c.facing) === d.shFace ? '' : d.shFace; c.src = 'select'; }
+    else if (d.shF) { const [k, v] = d.shF.split(':'); if (c.form[k] === v) delete c.form[k]; else c.form[k] = v; }
+    else if (d.shHz) { const k = d.shHz; c.hazards = c.hazards.includes(k) ? c.hazards.filter(x => x !== k) : c.hazards.concat(k); }
+    else if (d.shGo) { const el = document.getElementById({ land: 'sh-land', dir: 'sh-dir', spot: 'sh-spot', pick: 'sh-pick' }[d.shGo]); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    else if (d.shCompass !== undefined) { if (window.MantraCompass) window.MantraCompass.open(deg => { c.facing = String(deg); c.src = 'sensor'; hereSave(); render(); }); return; }
+    hereSave(); render();
+  });
+  document.addEventListener('keydown', ev => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.dataset && ev.target.dataset.shGo) { ev.preventDefault(); ev.target.click(); } });
+  document.addEventListener('click', ev => {   // 지도 누르기 → 대략 좌표
+    const svg = ev.target.closest && ev.target.closest('svg[data-sh-map]'); if (!svg) return;
+    const m = svg.getScreenCTM(); if (!m) return; const p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; const q = p.matrixTransform(m.inverse());
+    const lon = 125.8 + q.x / 300 * 4.6, lat = 38.6 - q.y / 330 * 5.8; if (lat < 32.8 || lat > 38.8 || lon < 124.3 || lon > 132) return;
+    Object.assign(HERE, { lat, lon, acc: null, src: 'map', guId: '', addr: '', status: 'ok' }); hereSave(); render();
+  });
+  document.addEventListener('change', ev => {
+    const t = ev.target; if (!t || !t.dataset) return; const d = t.dataset, RG = window.MantraRegion;
+    if (d.shProv) { const g = RG.guList(t.value)[0]; if (g) { const o = RG.get(g.id); Object.assign(HERE, { lat: o.lat, lon: o.lon, acc: null, src: 'pick', guId: g.id, addr: '', status: 'ok' }); } }
+    else if (d.shGu) { const o = RG.get(t.value); if (o) Object.assign(HERE, { lat: o.lat, lon: o.lon, acc: null, src: 'pick', guId: t.value, addr: '', status: 'ok' }); }
+    else if (d.shKeep) HERE.keep = t.checked;
+    else if (d.shIn) HERE.choices[d.shIn] = t.value;
+    else return;
+    hereSave(); render();
+  });
+  { const st = document.createElement('style'); st.textContent = '.sh-gps{font-size:1.05rem;padding:12px 18px;margin:8px 0}.sh-start{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.sh-addr{display:flex;gap:6px;margin:6px 0}.sh-addr input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:inherit;font:inherit;font-size:16px}.sh-where{font-size:1.05rem;margin:4px 0 8px}.sh-btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}.sh-warn{color:#b3402f}.sh-map{max-width:340px;cursor:crosshair}.sh-me{fill:#c0392b;stroke:#fff;stroke-width:2}.sh-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.sh-tile{border:1px solid var(--line);border-left:4px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;min-width:0;cursor:pointer}.sh-tile b{font-size:.95rem;word-break:keep-all}.sh-k{font-size:.8rem;color:var(--ink-2)}.sh-s{font-size:.8rem;color:var(--ink-2);word-break:keep-all}.sh-tile.sh-g{border-left-color:#2e7d4f}.sh-tile.sh-b{border-left-color:#b3402f}.sh-tile.sh-m{border-left-color:#c9a227}.sh-tile.sh-u{border-left-style:dashed;border-left-color:var(--ink-2)}.sh-bd{display:inline-block;font-size:.78rem;padding:1px 8px;border-radius:999px;border:1px solid var(--line);margin-left:6px;white-space:nowrap}.sh-bd.sh-g{color:#2e7d4f;border-color:#2e7d4f}.sh-bd.sh-b{color:#b3402f;border-color:#b3402f}.sh-bd.sh-m{color:#8a6d0b;border-color:#c9a227}.sh-bd.sh-u{border-style:dashed;color:var(--ink-2)}.sh-row{border-top:1px solid var(--line);padding:8px 0}.sh-row:first-of-type{border-top:0}.sh-rh{display:flex;align-items:center;flex-wrap:wrap;gap:4px}.sh-row p{margin:4px 0 0}.sh-q{border-top:1px solid var(--line);padding:10px 0}.sh-q p{margin:2px 0 6px}.sh-cs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.sh-c{border:1px solid var(--line);background:var(--surface);color:inherit;border-radius:999px;padding:7px 12px;font:inherit;font-size:.88rem;cursor:pointer;min-height:36px}.sh-c.on{background:var(--accent-soft);border-color:var(--accent,#4a5bd4);font-weight:700}@media(max-width:700px){.sh-tiles{grid-template-columns:repeat(2,1fr)}}'; document.head.appendChild(st); }
+
+  // 2026-12-16 쉬운 구성: 메뉴를 "무엇을 보고 싶은지" 카드로 고르게 하고, 첫 메뉴는 내 위치 풍수(GPS)
+  const SP_SECS = [
+    ['here', '📍', '내 위치 풍수', '지금 있는 곳·이사 갈 동네를 한 번에'],
+    ['home', '🏠', '우리 집 방향', '집이 바라보는 방향으로 방 배치·궁합'],
+    ['biz', '🏪', '가게·사무실', '업종과 자리 배치'],
+    ['wish', '🙏', '소원 명당', '소원별로 가 볼 만한 곳'],
+    ['fs', '✅', '생활 풍수 점검', '방향 몰라도 고르기만'],
+  ];
   function renderSpace(force) {
     if (force) SP.sec = force;
-    const secs = [['home', '내 사주에 맞는 거주지'], ['biz', '내 사주에 맞는 사업장'], ['wish', '나의 소원성취 명당'], ['fs', '우리 집·사업장 풍수']];
+    if (SP.sec === 'here' && !window.MantraSpaceHere) SP.sec = 'home';
     let body = '';
-    if (SP.sec === 'fs') body = renderFs();
+    if (SP.sec === 'here') body = spHere();
+    else if (SP.sec === 'fs') body = renderFs();
     else if (SP.sec === 'wish') body = spWish();
     else {
       const kind = SP.sec, i = Math.min(SP.sel[kind], SP[kind].length - 1);
-      body = (kind === 'home' ? spRegion() : spBizHead()) + spCandidates(kind);
+      body = (kind === 'home' ? '' : spBizHead()) + spCandidates(kind);
       let an = null; try { an = spRun(kind, i); } catch (e) { body += `<section class="card"><p class="err small">${esc(e.message)}</p></section>`; }
-      body += an ? spResult(kind, i, an) : '<section class="card"><p class="small"><b>다음 단계</b> — 위 칸에 이 ' + (kind === 'home' ? '집' : '사업장') + '이 바라보는 방향(향)을 넣어 주세요. 각도를 모르면 「방향 바로 고르기」에서 남향·동향처럼 골라도 됩니다. 그러면 <b>한눈에 보기</b>와 ' + (kind === 'home' ? '방 쓰임' : '자리') + ' 추천이 나타납니다.</p></section>';
+      if (an) body += spResult(kind, i, an);
+      if (kind === 'home') body += spRegion();
       body += spMansionSection(kind, i, an);
       body += spCompare(kind);
     }
-    const SP_SEC_HELP = { home: '살 집(또는 지금 집)의 방향을 넣으면, 내 사주와 맞는 방향·방 쓰임·올해 조심할 방향을 알려 드립니다.', biz: '가게·사무실의 업종과 방향을 넣으면, 내 사주와 맞는지와 자리 배치를 알려 드립니다.', wish: '출처가 확인된 기도·자연·전통 명당을 지도로 보여 드립니다.', fs: '방향을 몰라도 됩니다. 집 주변과 실내 모습을 고르기만 하면 생활 풍수 점검표가 나옵니다.' };
-    return `<section class="card"><nav class="seg sp-nav" role="tablist" aria-label="공간·명당 메뉴">${secs.map(([k, l]) => `<button type="button" class="${SP.sec === k ? 'on' : ''}" data-sp-sec="${k}">${l}</button>`).join('')}</nav><p class="small muted" style="margin:8px 2px 0">${SP_SEC_HELP[SP.sec] || ''}</p></section>${body}`;
+    return `<section class="card sp-menu"><nav class="sp-tiles" role="tablist" aria-label="공간·명당 메뉴">${SP_SECS.filter(s => s[0] !== 'here' || window.MantraSpaceHere).map(([k, ic, t, d]) => `<button type="button" role="tab" aria-selected="${SP.sec === k}" class="sp-tile${SP.sec === k ? ' on' : ''}" data-sp-sec="${k}"><span class="sp-ic">${ic}</span><b>${t}</b><span class="sp-td">${d}</span></button>`).join('')}</nav></section>${body}`;
   }
   document.addEventListener('click', ev => {
-    const t = ev.target.closest && ev.target.closest('[data-sp-sec],[data-sp-pick],[data-sp-add],[data-sp-del]'); if (!t) return;
-    if (t.dataset.spSec) SP.sec = t.dataset.spSec;
+    const t = ev.target.closest && ev.target.closest('[data-sp-sec],[data-sp-pick],[data-sp-add],[data-sp-del],[data-sp-face]'); if (!t) return;
+    if (t.dataset.spSec) { SP.sec = t.dataset.spSec; if (t.closest('.sp-menu') === null) window.scrollTo(0, 0); }
+    else if (t.dataset.spFace) { const [k, i, d] = t.dataset.spFace.split(':'), c = SP[k][+i]; c.facing = d; spBrSet(c, { src: 'select', at: new Date().toISOString() }); }
     else if (t.dataset.spPick) { const [k, i] = t.dataset.spPick.split(':'); SP.sel[k] = +i; }
     else if (t.dataset.spAdd) { const k = t.dataset.spAdd; SP[k].push(spBlank('후보 ' + (SP[k].length + 1))); SP.sel[k] = SP[k].length - 1; }
     else if (t.dataset.spDel) { const [k, i] = t.dataset.spDel.split(':'); SP[k].splice(+i, 1); SP.sel[k] = 0; }
@@ -10852,7 +11039,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     const [k, i] = b.dataset.compass.split(':');
     window.MantraCompass.open((deg, meta) => { if (SP[k] && SP[k][+i]) { SP[k][+i].facing = String(deg); spBrSet(SP[k][+i], { src: 'sensor', at: new Date().toISOString(), ref: meta && meta.trueNorth ? 'true' : 'magnetic', decl: meta && meta.trueNorth ? String(meta.declination) : (SP[k][+i].br || {}).decl || '' }); spSave(); render(); } });
   });
-  { const st = document.createElement('style'); st.textContent = '.sp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}.sp-c{border:1px solid var(--line);border-radius:10px;padding:6px;display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start;min-height:92px;font-size:.78rem}.sp-c b{width:100%;font-size:.8rem}.sp-ctr{background:var(--accent-soft)}.sp-s{padding:1px 6px;border-radius:8px;border:1px solid var(--line)}.sp-c em{width:100%;font-style:normal;color:#b3402f;font-size:.72rem}.sp-g{color:#2e7d4f;font-weight:600}.sp-b{color:#b3402f;font-weight:600}.sp-n{color:var(--ink-2)}.sp-s.sp-g{border-color:#2e7d4f}.sp-s.sp-b{border-color:#b3402f}.sp-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.sp-gc{border-color:#2e7d4f}.sp-bc{border-color:#b3402f}.spw{stroke:#fff;stroke-width:1.5}.spw.natural{fill:#2e7d4f}.spw.prayer{fill:#7a4fc0}.spw.trad{fill:#c27a1e}.spw.me{fill:none;stroke:var(--ink);stroke-width:2.5}.sp-nav{flex-wrap:wrap}.spchk{display:inline-block;margin:4px 10px 4px 0}.sp-tb{border-collapse:collapse;width:100%;font-size:.85rem}.sp-tb th,.sp-tb td{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}@media(max-width:480px){.sp-c{font-size:.72rem;padding:4px}}'; document.head.appendChild(st); }
+  { const st = document.createElement('style'); st.textContent = '.sp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}.sp-c{border:1px solid var(--line);border-radius:10px;padding:6px;display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start;min-height:92px;font-size:.78rem}.sp-c b{width:100%;font-size:.8rem}.sp-ctr{background:var(--accent-soft)}.sp-s{padding:1px 6px;border-radius:8px;border:1px solid var(--line)}.sp-c em{width:100%;font-style:normal;color:#b3402f;font-size:.72rem}.sp-g{color:#2e7d4f;font-weight:600}.sp-b{color:#b3402f;font-weight:600}.sp-n{color:var(--ink-2)}.sp-s.sp-g{border-color:#2e7d4f}.sp-s.sp-b{border-color:#b3402f}.sp-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.sp-gc{border-color:#2e7d4f}.sp-bc{border-color:#b3402f}.spw{stroke:#fff;stroke-width:1.5}.spw.natural{fill:#2e7d4f}.spw.prayer{fill:#7a4fc0}.spw.trad{fill:#c27a1e}.spw.me{fill:none;stroke:var(--ink);stroke-width:2.5}.sp-nav{flex-wrap:wrap}.sp-tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.sp-tile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1px solid var(--line);background:var(--surface);color:inherit;border-radius:12px;padding:10px;font:inherit;cursor:pointer;min-width:0}.sp-tile b{font-size:.95rem;word-break:keep-all}.sp-tile .sp-ic{font-size:1.3rem;line-height:1}.sp-td{font-size:.78rem;color:var(--ink-2);word-break:keep-all;line-height:1.35}.sp-tile.on{border-color:var(--accent,#4a5bd4);background:var(--accent-soft);box-shadow:0 0 0 1px var(--accent,#4a5bd4) inset}.sp-step{margin:4px 0 8px}.sp-step p{margin:4px 0 8px}.sp-face{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:360px}.sp-fb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:58px;border:1px solid var(--line);background:var(--surface);color:inherit;border-radius:12px;font:inherit;cursor:pointer}.sp-fb b{font-size:1rem}.sp-fb span{font-size:.75rem;color:var(--ink-2)}.sp-fb.on{background:var(--accent-soft);border-color:var(--accent,#4a5bd4);box-shadow:0 0 0 1px var(--accent,#4a5bd4) inset}.sp-fc{border-style:dashed}.sp-exp>summary{padding:4px 0}.sp-exp>.card,.sp-exp>section{box-shadow:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 0 4px;margin:0;background:none}@media(max-width:860px){.sp-tiles{grid-template-columns:repeat(3,1fr)}}@media(max-width:520px){.sp-tiles{grid-template-columns:repeat(2,1fr)}.sp-tile{padding:8px}.sp-tile:first-child{grid-column:1/-1}}.spchk{display:inline-block;margin:4px 10px 4px 0}.sp-tb{border-collapse:collapse;width:100%;font-size:.85rem}.sp-tb th,.sp-tb td{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}@media(max-width:480px){.sp-c{font-size:.72rem;padding:4px}}'; document.head.appendChild(st); }
 
   function renderFs() {
     const sel = PK.fs, { sum, picked } = pkSum(FS, sel);
