@@ -7,11 +7,11 @@ const root = path.join(__dirname, '..');
 const fail = m => { console.error('FAIL ' + m); process.exit(1); };
 // 실제 상세풀이 화면(report/v2/index.html)과 같은 순서로 불러온다 — 2026-12-16 life-reading 이 deep-time 앞에 있어 10년 운 지도 블록이 빠졌던 일 재발 방지
 const idx = fs.readFileSync(path.join(root, 'report/v2/index.html'), 'utf8');
-const want = ['deep.js', 'deep-life.js', 'deep-time.js', 'deep-wealth.js', 'deep-love.js', 'marriage-verdict.js', 'life-verdict.js', 'shadow-verdict.js', 'life-reading.js', 'reading-feature-data-1.js', 'reading-feature-data-2.js', 'reading-feature.js'];
-const srcs = [...idx.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]).filter(s => want.includes(path.basename(s)));
+const want = ['deep.js', 'deep-life.js', 'deep-time.js', 'deep-wealth.js', 'deep-love.js', 'marriage-verdict.js', 'life-verdict.js', 'shadow-verdict.js', 'psych-life.js', 'life-reading.js', 'reading-feature-data-1.js', 'reading-feature-data-2.js', 'reading-feature.js'];
+const srcs = [...idx.matchAll(/<script src="([^"?]+)/g)].map(m => m[1].replace(/^\.\.\/\.\.\//, '../../')).filter(s => want.includes(path.basename(s)));
 want.forEach(w => { if (!srcs.some(s => path.basename(s) === w)) fail('상세풀이 index.html 에 없음: ' + w); });
 const pos = w => srcs.findIndex(s => path.basename(s) === w);
-['deep-life.js', 'deep-time.js', 'deep-wealth.js', 'deep-love.js', 'marriage-verdict.js', 'life-verdict.js', 'shadow-verdict.js'].forEach(w => { if (pos(w) > pos('life-reading.js')) fail('life-reading.js 가 ' + w + ' 보다 먼저 불림'); });
+['deep-life.js', 'deep-time.js', 'deep-wealth.js', 'deep-love.js', 'marriage-verdict.js', 'life-verdict.js', 'shadow-verdict.js', 'psych-life.js'].forEach(w => { if (pos(w) > pos('life-reading.js')) fail('life-reading.js 가 ' + w + ' 보다 먼저 불림'); });
 vm.runInThisContext(fs.readFileSync(path.join(root, 'engine.js'), 'utf8'), { filename: 'engine.js' });
 globalThis.window = globalThis;
 vm.runInThisContext(fs.readFileSync(path.join(root, 'report/v2/saju-data.js'), 'utf8'), { filename: 'saju-data.js' });
@@ -21,13 +21,15 @@ const M = globalThis.Manse, R = globalThis.ReportV2, D = R.Deep, L = R.LifeReadi
 if (pos('reading-feature.js') < pos('life-reading.js')) fail('reading-feature.js 가 life-reading.js 보다 먼저 불림');
 const SEC = id => /^timeline_/.test(id) ? (H) => { const o = R.ReadingFeature.build({ id, readingFeature: H }); return { scenes: o ? [{ html: (o.lead || '') + (o.rest || '') }] : [] }; } : D.SECTIONS[id];
 if (!L) fail('LifeReading 없음');
-const flags = fs.readFileSync(path.join(root, 'functions/api/luck-flags.js'), 'utf8'); ['lifeRead1Off', 'lifeRead2Off', 'lifeRead3Off', 'lifeRead4Off'].forEach(k => { if (!flags.includes("'" + k + "'")) fail('서버 스위치 이름 없음: ' + k); });
+const flags = fs.readFileSync(path.join(root, 'functions/api/luck-flags.js'), 'utf8'); ['lifeRead1Off', 'lifeRead2Off', 'lifeRead3Off', 'lifeRead4Off', 'lifeRead5Off'].forEach(k => { if (!flags.includes("'" + k + "'")) fail('서버 스위치 이름 없음: ' + k); });
 const strip = h => h.replace(/<details[\s\S]*?<\/details>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 const BAN = /바람|외도|불륜|범죄|도박|거짓말|폭력|집착|의존|중독|\d+\s*%|편관|정관|편재|정재|상관|식신|비견|겁재|편인|정인|일지|시주|대운|세운|12운성|용신|오형인|음양이십오인|재다신약|군겁쟁재|그릇/;
 let seed = 21; const rnd = n => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n; };
 const now = Date.UTC(2026, 11, 16);
 const ST = [['timeline_love_07', /솔직하게, 어떤 (아내를|남편을) 어디서 만나/, 1], ['timeline_love_08', /솔직하게, 결혼은 할까, 하면 어떻게 살까/, 1], ['timeline_love_09', /솔직하게, 부부 사이가 흔들릴 때/, 0], ['timeline_love_11', /솔직하게, 자녀 인연과 아이 모습/, 1], ['timeline_wealth_07', /솔직하게, 돈 앞에서 흔들리기 쉬운 마음/, 1], ['timeline_wealth_09', /솔직하게, 사람 때문에 새는 돈/, 1], ['timeline_career_07', /솔직하게, 조직에서 부딪히기 쉬운 것/, 1], ['timeline_career_08', /솔직하게, 옮길까 머물까, 혼자 설까/, 1], ['timeline_career_09', /솔직하게, 사업에서 조심할 것/, 1], ['deep_spouse', /솔직하게, 어떤 (아내를|남편을) 만나/, 1], ['deep_children', /솔직하게, 아들·딸은 어떤 아이일까/, 1], ['timeline_self_20', /인생 전체로 보면, 언제 풀릴까/, 1],
   ['deep_wealth', /솔직하게, 돈이 새는 곳/, 0], ['deep_health', /솔직하게, 다치거나 수술을 조심할 해/, 0], ['timeline_love_10', /솔직하게, 부모·형제와의 인연/, 1], ['deep_spouse', /솔직하게, 이성 관계에서 조심할 것/, 0], ['deep_proscons', /솔직하게, 마음이 기울기 쉬운 쪽/, 0], ['deep_jobs', /솔직하게, 일에서 오르는 해와 흔들리는 해/, 0], ['timeline_self_24', /좋은 해에는 무엇이 좋을까/, 0]];
+// 5단계(2026-12-16) 흔들리는 해 마음 다루기 — 같은 조각 안에 붙으므로 키 뒤에 #mind 를 달아 따로 센다
+['timeline_self_20', 'timeline_love_08', 'timeline_love_09', 'timeline_love_11', 'timeline_wealth_09', 'timeline_career_07', 'timeline_career_08'].forEach(id => ST.push([id + '#mind', id === 'timeline_self_20' ? /솔직하게, 마음이 바쁜 해/ : /흔들리는 해, 마음 다루는 법/, 0]));
 const cnt = {};
 for (let i = 0; i < 80; i++) {
   const hour = i % 10 === 9 ? null : rnd(24);
@@ -35,7 +37,7 @@ for (let i = 0; i < 80; i++) {
   const sd = R.SajuData.build(ch, { now }), H = { M, ch, sd, now, name: '', assets: {} };
   const seun = D.SECTIONS.deep_seun(H), rows = {}; seun.rows.forEach(r => { rows[r.year] = r; });
   ST.forEach(([id, re, must]) => {
-    let o; try { o = SEC(id)(H); } catch (e) { fail(id + ' 오류 ' + e.message); }
+    const id0 = id.split('#')[0]; let o; try { o = SEC(id0)(H); } catch (e) { fail(id + ' 오류 ' + e.message); }
     const segs = o.scenes.flatMap(s => [...(s.html || '').matchAll(/<!--lr-->([\s\S]*?)<!--\/lr-->/g)].map(m => ({ html: m[1], host: s.html }))).concat(o.scenes.filter(s => /class="scene[^"]*lr-sec/.test(s.html)));
     const hits = segs.filter(s => re.test(s.html));
     if (hits.length > 1) fail(id + ' 두 번 들어감 #' + i);
@@ -57,6 +59,7 @@ for (let i = 0; i < 80; i++) {
     if ((sc.html.match(/20\d\d년/g) || []).length && !/data-yk=/.test(sc.html) && id !== 'deep_health') fail(id + ' 해가 칩 밖에 있음 #' + i);
   });
 }
+{ const mind = Object.keys(cnt).filter(k => /#mind$/.test(k)).reduce((t, k) => t + cnt[k], 0); if (mind < 80) fail('5단계 마음 다루기 블록이 너무 드묾: ' + mind); }
 ['deep_jobs', 'timeline_self_24'].forEach(id => { if (!cnt[id] || cnt[id] < 20) fail(id + ' 블록이 너무 드묾: ' + (cnt[id] || 0) + '/80'); });
 // 새 장면을 만들지 않는다: 스위치를 다 켜도 끈 때와 장면 수가 같다. 블록은 같은 주제 장면 안에 들어간다.
 { const HOST = { deep_spouse: [[/이성 관계에서 조심할 것/, />\s*솔직하게, 부딪힐 수 있는 부분/], [/만나 어떻게 살까/, />\s*이런 사람일 가능성이 높아요/]], deep_children: [[/아들·딸은 어떤 아이일까/, />\s*솔직하게, 자녀는 생길까/]], deep_wealth: [[/돈이 새는 곳/, /보관과 누수/]], deep_jobs: [[/오르는 해와 흔들리는 해/, />\s*솔직하게, 힘들 수 있는 일/]], deep_health: [[/다치거나 수술을 조심할 해/, />\s*특히 챙길 시기/]], deep_proscons: [[/마음이 기울기 쉬운 쪽/, />\s*장점과 단점 짝 맞춰 보기/]] };

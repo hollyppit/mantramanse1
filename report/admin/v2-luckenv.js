@@ -249,6 +249,10 @@
     flagBox += '<div class="card" style="margin-top:12px"><p style="margin:0 0 8px"><b>상세풀이 솔직 판정 1단계</b> — 현재: <b style="color:' + (fl && !fl.lifeRead1Off ? '#62C2AE' : '#E0BC74') + '">' + (!fl ? '알 수 없음' : fl.lifeRead1Off ? '○ 꺼짐' : '● 켜짐') + '</b></p>' +
       '<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button class="btn" id="leLR1"' + (fl ? '' : ' disabled') + '>' + (fl && !fl.lifeRead1Off ? '1단계 끄기' : '1단계 켜기') + '</button></div>' +
       '<p class="muted" style="margin:8px 0 0">만세력 솔직 판정과 같은 판정을 쉬운 말로: <b>배우자 장</b>(어떤 사람·둘이 살면·배우자 덕), <b>자식운 장</b>(아들·딸이라면·생김새와 속마음·재능·독립 시기), <b>10년 운 지도</b>(언제 풀릴까·말년 고독은 강할 때만). 기본 켜짐.</p></div>';
+      // 상세풀이 5단계(2026-12-16): 흔들리는 해 마음 다루기(psych-life.js) — 기본 켜짐, 끄는 스위치 lifeRead5Off
+    flagBox += '<div class="card" style="margin-top:12px"><p style="margin:0 0 8px"><b>상세풀이 5단계(흔들리는 해 마음 다루기)</b> — 현재: <b style="color:' + (fl && !fl.lifeRead5Off ? '#62C2AE' : '#E0BC74') + '">' + (!fl ? '알 수 없음' : fl.lifeRead5Off ? '○ 꺼짐' : '● 켜짐') + '</b></p>' +
+      '<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button class="btn" id="leLR5"' + (fl ? '' : ' disabled') + '>' + (fl && !fl.lifeRead5Off ? '5단계 끄기' : '5단계 켜기') + '</button></div>' +
+      '<p class="muted" style="margin:8px 0 0">만세력 심리 솔루션의 삶의 사건 판정을 쉬운 말로: <b>전체 인생 흐름</b>(마음이 바쁜 해), <b>결혼·부부 갈등·자식운</b>, <b>사람 때문에 새는 돈</b>, <b>조직·이직</b> 장에 그 해 올라오기 쉬운 마음·마음 다루기·할 일 카드. 이성 문제·어두운 내면은 넣지 않아요. 기본 켜짐.</p></div>';
       // 상세풀이 솔직 판정 4단계(2026-12-16): 기본 켜짐 — 끄는 스위치 lifeRead4Off
     flagBox += '<div class="card" style="margin-top:12px"><p style="margin:0 0 8px"><b>상세풀이 솔직 판정 4단계(당부)</b> — 현재: <b style="color:' + (fl && !fl.lifeRead4Off ? '#62C2AE' : '#E0BC74') + '">' + (!fl ? '알 수 없음' : fl.lifeRead4Off ? '○ 꺼짐' : '● 켜짐') + '</b></p>' +
       '<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button class="btn" id="leLR4"' + (fl ? '' : ' disabled') + '>' + (fl && !fl.lifeRead4Off ? '4단계 끄기' : '4단계 켜기') + '</button></div>' +
@@ -270,6 +274,10 @@
       var v = !(S.flags && S.flags.aptChapters);
       if (v && !confirm('운명의 타임라인 종합풀이·커리어운 심화에 특기·적성 장 3개와 연결 블록을 모든 사용자에게 공개합니다.\n켜시겠습니까?')) return;
       putFlags({ flags: { aptChapters: v } }, v ? '특기·적성 장을 켰습니다(약 1분 안에 반영)' : '특기·적성 장을 껐습니다(약 1분 안에 반영)');
+    };
+    if ($('#leLR5')) $('#leLR5').onclick = function () {   // 상세풀이 5단계(끄는 스위치)
+      var off = !(S.flags && S.flags.lifeRead5Off);
+      putFlags({ flags: { lifeRead5Off: off } }, off ? '5단계를 껐습니다(약 1분 안에 반영)' : '5단계를 켰습니다(약 1분 안에 반영)');
     };
     if ($('#leLR4')) $('#leLR4').onclick = function () {   // 상세풀이 솔직 판정 4단계(끄는 스위치)
       var off = !(S.flags && S.flags.lifeRead4Off);

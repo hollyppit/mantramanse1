@@ -10,10 +10,10 @@
   var R = root.ReportV2 = root.ReportV2 || {}, D = R.Deep; if (!D) return;
   var S = D.SECTIONS, esc = D.esc, scene = D.scene, sec = D.sec, cap = D.cap;
   var basis = D.basis || function (h) { return h ? '<details class="reading-why-fold dp-basis"><summary>명리 근거 보기</summary>' + h + '</details>' : ''; };
-  var VERSION = 'life-reading-7-2026-12-16';
+  var VERSION = 'life-reading-8-2026-12-16';
 
   // ── 스위치(사용자 "단계별 스위치는 자동 켜짐"): 단계마다 기본 켜짐. 관리자에서 끄는 스위치 /api/luck-flags lifeRead1Off·lifeRead2Off(true 면 숨김). 미리보기 ?mantraFlags=lifeRead2Off 로 꺼 볼 수 있음
-  var OFF = 'lifeRead1Off', OFF2 = 'lifeRead2Off', OFF3 = 'lifeRead3Off', OFF4 = 'lifeRead4Off';
+  var OFF = 'lifeRead1Off', OFF2 = 'lifeRead2Off', OFF3 = 'lifeRead3Off', OFF4 = 'lifeRead4Off', OFF5 = 'lifeRead5Off';   // 5단계 = 흔들리는 해 마음 다루기(psych-life.js)
   function localOff(k) {
     try { var f = root.MANTRA_FLAGS; if (f && f[k] === true) return true; var h = root.location && root.location.hostname || '';
       if (/^(localhost|127\.0\.0\.1)$/.test(h) || /^[a-z0-9][a-z0-9-]*\.mantramanse\.pages\.dev$/i.test(h)) return new RegExp('[?&]mantraFlags=[A-Za-z0-9,]*\\b' + k + '\\b').test(root.location.search || ''); } catch (e) { }
@@ -456,6 +456,48 @@
     if (!cs.length) return cap('솔직하게, 사업에서 조심할 것') + okLine('동업 배신, 무리한 확장, 큰 자금 손실 모두 <b>크게 걸리는 신호가 없어요</b>. 그래도 동업은 지분·권한을 글로 남기세요.') + axBasis([axOf(sh, 'vfraud'), g, L]);
     return cap('솔직하게, 사업에서 조심할 것') + grid(cs) + sure + axBasis([axOf(sh, 'vfraud'), g, L]);
   }
+  // ───────── 5단계(2026-12-16, 사용자 "상세풀이에도 삶의 사건 솔루션 넣어 줘, 기존 장에 넣는 식으로"): 흔들리는 해의 마음 다루기 ─────────
+  // 판정은 만세력 심리 솔루션과 하나(psych-life.js, 결혼·자녀/가족·돈·일·몸/당하는 쪽 판정이 뽑은 해). 고객 화면이라 이성 문제·저지르는 쪽은 빼고(plain),
+  // 해 칩은 다른 블록과 같은 규칙(keep: 좋은 일은 좋은 해만·조심은 조심 해만, 앞으로의 해만). 영역마다 올라오기 쉬운 마음 + 마음 다루기 + 할 일.
+  var PL_NAME = { love: '연애·결혼', split: '부부 사이', kid: '자녀', law: '구설·다툼', money: '큰돈 나갈 일', work: '일·직장', body: '몸', move: '이사·이동' };
+  var plOf = function (H) { if (H.__lrPl !== undefined) return H.__lrPl; var v = null, X = root.MantraPsychLife; try { if (X) v = X.build(H.M, H.ch, H.sd, { now: H.now || Date.now(), plain: true }); } catch (e) { v = null; } try { Object.defineProperty(H, '__lrPl', { value: v }); } catch (e) { } return v; };
+  var plYears = function (H, v, dom, kind) { var a = []; (v ? v.years : []).forEach(function (r) { r.items.forEach(function (it) { if (it.dom === dom && it.kind === kind) a.push({ y: r.y, why: it.why }); }); }); return keep(H, a.filter(function (q) { return q.y >= nowY(H); }), kind === 'good'); };
+  function mindCards(H, doms) {
+    var v = plOf(H), X = root.MantraPsychLife; if (!v || !X) return null;
+    var cs = [], why = [];
+    doms.forEach(function (dk) { var d = X.DOM[dk[0]], s = d && d[dk[1]]; if (!s || !PL_NAME[dk[0]]) return;
+      var ys = plYears(H, v, dk[0], dk[1]); if (!ys.length) return;
+      cs.push(card({ tone: dk[1] === 'good' ? 'good' : 'warn', badgeText: dk[1] === 'good' ? '설렘·부담' : '마음 조심', label: PL_NAME[dk[0]], key: s.stress, text: '올라오기 쉬운 마음은 ' + s.emo.join('·') + '이에요. ' + s.mind, years: ys, tip: s.act }));
+      why.push(PL_NAME[dk[0]] + ': ' + ys.map(function (q) { return q.y + (q.why && q.why.length ? '(' + q.why.join(', ') + ')' : ''); }).join(' / ')); });
+    if (!cs.length) return null;
+    return { html: cap('흔들리는 해, 마음 다루는 법') + grid(cs) + '<p class="lr-note">일이 꼭 생긴다는 뜻은 아니에요. 그 해에 마음이 먼저 지치지 않도록 미리 챙길 것을 적었어요.</p>', why: why };
+  }
+  // 앞으로 12년 가운데 흔들림이 두 영역 이상 겹치는 해(많아야 3개): 전체 인생 흐름 장
+  function mindHeavy(H) {
+    var v = plOf(H); if (!v) return null;
+    var rs = v.years.map(function (r) { var bad = r.items.filter(function (it) { return it.kind === 'bad' && PL_NAME[it.dom]; }); return { y: r.y, bad: bad }; })
+      .filter(function (r) { return r.y >= nowY(H) && r.bad.length >= 2 && keep(H, [{ y: r.y }], false).length; })
+      .sort(function (a, b) { return b.bad.length - a.bad.length || a.y - b.y; }).slice(0, 3).sort(function (a, b) { return a.y - b.y; });
+    if (!rs.length) return null;
+    var cs = rs.map(function (r) { var ns = r.bad.map(function (it) { return PL_NAME[it.dom]; }).filter(function (q, i, a) { return a.indexOf(q) === i; });
+      return card({ tone: ns.length >= 3 ? 'hot' : 'warn', badgeText: ns.length >= 3 ? '특히 조심' : '마음 조심', label: '마음이 바쁜 해', key: ns.join(' · ') + '이(가) 한꺼번에 흔들려요', years: [{ y: r.y }], tip: '큰 결정은 한 번에 하나씩. 잠·끼니·운동 같은 기본 일과를 먼저 지키고, 혼자 버티기 힘들면 일찍 도움을 청하세요.' }); });
+    return { html: cap('솔직하게, 마음이 바쁜 해') + '<p class="lr-t">여러 일이 한 해에 몰리면 일보다 마음이 먼저 지쳐요. 미리 알면 하나씩 풀 수 있어요.</p>' + grid(cs), why: rs.map(function (r) { return r.y + ': ' + r.bad.map(function (it) { return it.labels.join('·') + (it.why.length ? '(' + it.why.join(', ') + ')' : ''); }).join(' / '); }) };
+  }
+  // 기존 블록(h) 뒤, 근거 접기 앞에 끼우고 근거는 한 접기로 합친다
+  function withMind(h, m) {
+    if (!m) return h; var note = '<p class="dp-note">' + esc('마음 다루기 해: ' + m.why.join(' · ')) + '</p>';
+    if (!h) return m.html + basis(note);
+    var k = h.lastIndexOf('<details class="reading-why-fold'); if (k < 0) return h + m.html + basis(note);
+    var e = h.lastIndexOf('</details>'); return h.slice(0, k) + m.html + h.slice(k, e) + note + h.slice(e);
+  }
+  var MIND_AT = { 'lr:life': function (H) { return mindHeavy(H); },
+    'lr:lconflict': function (H) { return mindCards(H, [['split', 'bad'], ['love', 'bad']]); },
+    'lr:lmarry': function (H) { return mindCards(H, [['love', 'good'], ['split', 'good']]); },
+    'lr:lkids': function (H) { return mindCards(H, [['kid', 'bad'], ['kid', 'good']]); },
+    'lr:wpeople': function (H) { return mindCards(H, [['money', 'bad']]); },
+    'lr:corg': function (H) { return mindCards(H, [['work', 'bad'], ['law', 'bad']]); },
+    'lr:cmove': function (H) { return mindCards(H, [['move', 'bad'], ['work', 'good']]); } };
+
   // 운영 목차에 없는 장(10년 운 지도·해마다 운 지도)에 넣었던 세 블록은 보이는 장의 조각으로 옮긴다(2026-12-16).
   // reading-feature.js 가 SPEC 의 {custom:'lr:…'} 조각을 이 render 로 그린다: 전체 인생 흐름(timeline_self_20)·움직여야 될 때(timeline_self_24)·가족운(timeline_love_10).
   var FEAT = {
@@ -478,9 +520,11 @@
   function featHas(k) { return !!FEAT[k]; }
   function featRender(part, H) {
     var x = FEAT[part && part.custom]; if (!x || !x[0]() || !H || !H.sd) return '';
-    var h = ''; try { h = x[1](H) || ''; } catch (e) { h = ''; } if (!h) return '';
+    var h = ''; try { h = x[1](H) || ''; } catch (e) { h = ''; }
+    try { if (MIND_AT[part.custom] && on(OFF5)) h = withMind(h, MIND_AT[part.custom](H)); } catch (e) { }
+    if (!h) return '';
     css(); return '<section class="dp-embed dp lr-sec ' + x[2] + '"><!--lr--><div class="lr-sec lr-in lr-feat ' + x[2] + '">' + h + '</div><!--/lr--></section>';
   }
   function featWire(SPEC) { if (!SPEC) return; Object.keys(FEAT_AT).forEach(function (id) { var k = FEAT_AT[id], sp = SPEC[id] || (SPEC[id] = { title: '', parts: [] }); if (!sp.parts.some(function (p) { return p.custom === k; })) sp.parts = sp.parts.concat([{ custom: k }]); }); }
-  R.LifeReading = { has: featHas, render: featRender, wire: featWire, FEAT_AT: FEAT_AT, VERSION: VERSION, enabled: enabled, enabled2: enabled2, enabled3: enabled3, enabled4: enabled4, OFF: OFF, OFF2: OFF2, OFF3: OFF3, OFF4: OFF4, heartHtml: heartHtml, affairHtml: affairHtml, bodyHtml: bodyHtml, familyHtml: familyHtml, moneyHtml: moneyHtml, workHtml: workHtml, goodHtml: goodHtml, spouseHtml: spouseHtml, childHtml: childHtml, lifeHtml: lifeHtml };
+  R.LifeReading = { has: featHas, render: featRender, wire: featWire, FEAT_AT: FEAT_AT, VERSION: VERSION, enabled: enabled, enabled2: enabled2, enabled3: enabled3, enabled4: enabled4, OFF: OFF, OFF2: OFF2, OFF3: OFF3, OFF4: OFF4, OFF5: OFF5, heartHtml: heartHtml, affairHtml: affairHtml, bodyHtml: bodyHtml, familyHtml: familyHtml, moneyHtml: moneyHtml, workHtml: workHtml, goodHtml: goodHtml, spouseHtml: spouseHtml, childHtml: childHtml, lifeHtml: lifeHtml };
 })(typeof window !== 'undefined' ? window : globalThis);
