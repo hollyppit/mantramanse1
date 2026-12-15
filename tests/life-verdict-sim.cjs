@@ -9,7 +9,8 @@ const fail = m => { console.error('FAIL ' + m); process.exit(1); };
 const idx = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 if (!/life-verdict\.js\?v=/.test(idx) || !/\$\{lifeCard\(ch\)\}/.test(idx)) fail('index.html 연결 없음');
 const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
-walk(path.join(ROOT, 'report')).filter(f => /\.(html|js)$/.test(f)).forEach(f => { if (/life-verdict|MantraLife\b/.test(fs.readFileSync(f, 'utf8'))) fail('고객 화면에서 불러옴: ' + f); });
+// 2026-12-16 상세풀이 1단계: report/v2/index.html·life-reading.js 만 쓸 수 있다(쉬운 말 층). 그 밖의 고객 화면은 안 됨
+walk(path.join(ROOT, 'report')).filter(f => /\.(html|js)$/.test(f) && !/report[\\/]v2[\\/](index\.html|life-reading\.js)$/.test(f)).forEach(f => { if (/life-verdict|MantraLife\b/.test(fs.readFileSync(f, 'utf8'))) fail('고객 화면에서 불러옴: ' + f); });
 let seed = 11; const rnd = n => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n; };
 const NOW = Date.UTC(2026, 11, 16), hi = {}, cap = {};
 for (let i = 0; i < 200; i++) {

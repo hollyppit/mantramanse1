@@ -6,7 +6,7 @@
  */
 (function (root) {
   'use strict';
-  var VERSION = 'life-2-2026-12-16';
+  var VERSION = 'life-3-2026-12-16';
   var PIL = ['year', 'month', 'day', 'hour'], PIL_K = { year: '연주', month: '월주', day: '일주', hour: '시주' };
   var r0 = function (v) { return Math.round(+v || 0); };
   var YM = { 0: 2, 4: 2, 8: 2, 2: 8, 6: 8, 10: 8, 5: 11, 9: 11, 1: 11, 11: 5, 3: 5, 7: 5 };   // 삼합 첫 글자 충 = 역마
@@ -138,7 +138,14 @@
       : stage[0].avg > stage[1].avg && stage[1].avg > stage[2].avg && stage[0].avg - stage[2].avg >= 20 ? '초년에 핌 · 갈수록 지킴이 중요'
         : stage[1].avg >= stage[0].avg + 10 && stage[1].avg >= stage[2].avg + 10 ? '중년에 핌 · 초년·말년은 평범'
           : stage[1].avg <= stage[0].avg - 10 && stage[1].avg <= stage[2].avg - 10 ? '중년이 고비 · 버티면 말년에 회복'
-            : '굴곡 고른 편 · 한 시기에 몰리지 않음';
+            // 2026-12-16 평균 차로 못 가른 경우 등급으로 다시 본다(초년 좋음·중년 힘듦인데 '고른 편'으로 나오던 것 수정)
+            : stage[0].grade === '좋음' && (stage[1].grade === '힘듦' || stage[2].grade === '힘듦') ? '초년에 핌 · 갈수록 지킴이 중요'
+              : stage[1].grade === '힘듦' && stage[2].grade !== '힘듦' ? '중년이 고비 · 버티면 말년에 회복'
+                : stage[1].grade === '좋음' ? '중년에 핌 · 초년·말년은 평범'
+                  : stage[0].grade === '힘듦' && stage[2].grade !== '힘듦' ? '초년 고생 · 갈수록 핌(대기만성)'
+                    : stage[2].grade === '힘듦' && stage[0].grade !== '힘듦' ? '초년에 핌 · 갈수록 지킴이 중요'
+                    : stage[0].grade === '좋음' && stage[2].grade !== '좋음' ? '초년에 핌 · 갈수록 지킴이 중요'
+                      : '굴곡 고른 편 · 한 시기에 몰리지 않음';
     if (stage[2].grade === '힘듦' && out.lonely) add('lonely', 1, '말년 대운 약함');
 
     var now = opt.now || Date.now(), Y0 = M.yearPillarAt ? M.yearPillarAt(now).sajuYear : new Date(now).getFullYear();
