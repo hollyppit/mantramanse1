@@ -382,3 +382,7 @@ a.ny-ico, a.ny-btn { display: inline-flex; align-items: center; justify-content:
 .ny-mt ul { margin: 0 0 4px; padding-left: 18px; }
 .ny-mt li { font-size: .93rem; line-height: 1.55; margin: 2px 0; }
 @media (max-width: 520px) { .ny-vgrid { grid-template-columns: 1fr; } .ny-vk { font-size: 1.08rem; } .ny-vt, .ny-vtip { font-size: 1rem; } }
+
+/* 2026-12-16 사용자 요청 "토정비결 원문 해석 글씨가 흰색은 어색 — 검은색 명조체로": 카드의 .ny-vk(흰 굵은 글씨)가 같은 이름이라 한지 상자 원문 해석까지 덮었다 → 원문 상자 안은 먹색 명조 */
+.ny-verse .ny-vk { font-family: var(--f-serif); font-weight: 600; font-size: 1rem; line-height: 1.75; color: #1E160F; text-shadow: none; margin: 6px 0 0 !important; }
+@media (max-width: 520px) { .ny-verse .ny-vk { font-size: 1rem; } }
