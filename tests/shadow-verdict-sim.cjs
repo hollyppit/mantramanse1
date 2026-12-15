@@ -19,10 +19,11 @@ const NOW = Date.UTC(2026, 11, 16), Y0 = M.yearPillarAt(NOW).sajuYear, high = {}
 for (let i = 0; i < 300; i++) {
   const ch = M.compute({ year: 1955 + rnd(55), month: 1 + rnd(12), day: 1 + rnd(28), hour: rnd(24), minute: 0, calendar: 'solar', gender: i % 2 ? 'M' : 'F', lon: 126.98 });
   const v = X.build(M, ch, R.SajuData.build(ch, { now: NOW }), { now: NOW });
-  if (!v || v.axes.length !== 5) fail('axes');
+  if (!v || v.axes.length !== 13) fail('axes');
   v.axes.forEach(a => { if (a.lv === 'high') high[a.k] = (high[a.k] || 0) + 1; a.years.forEach(q => { if (q.y < Y0 || q.y > Y0 + 11) fail('year range'); }); });
   const h = X.consultHtml(v).replace(/<[^>]+>/g, ' ');
-  ['범법·관재', '거짓말·사기', '도박·투기', '유흥·주색', '중독·도피', '상담 참고'].forEach(k => { if (!h.includes(k)) fail('consult missing ' + k); });
+  v.axes.filter(a => a.lv === 'low').forEach(a => { if (/sv-use/.test(X.consultHtml({ axes: [a], from: v.from, to: v.to }))) fail('low row shows use line ' + a.k); });
+  ['범법·관재', '거짓말·사기', '도박·투기', '유흥·주색', '중독·도피', '분노·폭력', '집착·질투·의심', '갑질·권력욕', '의존·게으름', '정신 불안·자기 파괴', '사기·배신 당함', '돈 떼임·보증 사고', '구설·소송 휘말림', '내가 저지르는 쪽', '당하는 쪽', '상담 참고'].forEach(k => { if (!h.includes(k)) fail('consult missing ' + k); });
 }
-Object.keys(high).forEach(k => { if (high[k] / 300 >= 0.2) fail('too many high ' + k + ' ' + high[k]); });
+Object.keys(high).forEach(k => { if (high[k] / 300 >= 0.12) fail('too many high ' + k + ' ' + high[k]); });
 console.log('shadow-verdict-sim OK — 300 명 강:', JSON.stringify(high));
