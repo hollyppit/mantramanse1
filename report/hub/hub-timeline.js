@@ -636,13 +636,20 @@
 
     /* ── 영역 2: 인생 전체의 흐름 ── */
     var LIFE_AFTER = '';
+    // 2026-12-16 사용자 "'지금 나의 운'은 '인생의 큰 물줄기' 카드랑 합쳐서 대운(10년)-세운-월운 순으로": 간단 보기(홈)는 두 영역을 한 영역(now)으로.
+    //   ① 10년(대운) 칸 + 고른 10년 풀이 → ② 그 10년 안의 해 칸 + 고른 해 풀이 → ③ 그해 달 칸 + 고른 달 풀이. 대운을 누르면 해가 그 10년 안으로(올해가 들어 있으면 올해) 옮겨 간다
+    var MERGE = !!SIMPLE;
+    function yearsChart(sel) {
+      var ys = years(sel.startYear);
+      return '<h4 class="tq-h4">' + sel.startYear + '~' + sel.endYear + '년 · 이 10년 안의 해</h4><p class="tq-sub">해를 누르면 바로 아래에 그해의 운과 달마다의 운이 열려요.</p>' + barChart(ys, { label: sel.ganzhi + ' 대운 안의 해별 흐름', cls: 'seun', attr: function (it) { return 'data-y="' + it.year + '"'; }, sel: function (it) { return st.y === it.year; }, now: function (it) { return !!it.isNow; }, name: function (it) { return it.year + '년 ' + it.ganzhi + ' 세운'; }, top: function (it) { return String(it.year).slice(2) + '년'; }, head: function (it) { return it.year + (it.age != null ? ' · ' + it.age + '세' : ''); }, sub: function (it) { return it.age + '세'; }, sj: function (it) { return sjAt(it.year); } }) + (ys.some(function (it) { return sjAt(it.year); }) ? sjLegend() : '');
+    }
     function flowHtml() {
       var graph = G.daeun ? barChart(dl, { label: '대운 흐름 그래프', cls: 'daeun', attr: function (it) { return 'data-d="' + it.idx + '"'; }, sel: function (it) { return st.d === it.idx; }, now: function (it) { return !!it.isCurrent; }, name: function (it) { return it.startAge + '~' + it.endAge + '세 ' + it.ganzhi + ' 대운'; }, top: function (it) { return it.startAge + '세'; }, head: function (it) { return it.startAge + '세 · ' + it.startYear; }, sub: function (it) { return it.ganzhi; } })
         : '<div class="tq-chips">' + real.map(function (it) { return '<button type="button" class="tq-chip ' + KEYC(it) + (st.d === it.idx ? ' sel' : '') + '" data-d="' + it.idx + '"><b>' + it.startAge + '~' + it.endAge + '세</b><span>' + esc(it.ganzhi) + ' · ' + esc(TGN(it)) + '</span></button>'; }).join('') + '</div>';
       var sel = real.filter(function (x) { return x.idx === st.d; })[0], body = '';
       if (sel) {
         body = detail(sel, SIMPLE ? sel.startYear + '~' + sel.endYear + '년 (만 ' + sel.startAge + '~' + sel.endAge + '세)의 10년 운 · ' + sel.ganzhi + ' 대운' : '대운 ' + sel.ganzhi + ' · ' + sel.startYear + '~' + sel.endYear + '년 (만 ' + sel.startAge + '~' + sel.endAge + '세)', 'daeun');
-        if (G.seun) {
+        if (G.seun && !MERGE) {
           var ys = years(sel.startYear);
           body += unitWrap('seun', (SIMPLE ? '<h4 class="tq-h4">이 10년 안의 해</h4><p class="tq-sub">해를 누르면 위 ‘지금 나의 운’에서 그해와 달마다의 운이 열려요.</p>' : '<h4 class="tq-h4">' + esc(sel.ganzhi) + ' 대운 10년 안의 해</h4><p class="tq-sub">해를 누르면 아래 “지금과 앞으로”에서 그 해의 세운과 월운이 열립니다.</p>') + barChart(ys, { label: sel.ganzhi + ' 대운 안의 해별 흐름', cls: 'seun', attr: function (it) { return 'data-y="' + it.year + '"'; }, sel: function (it) { return st.y === it.year; }, now: function (it) { return !!it.isNow; }, name: function (it) { return it.year + '년 ' + it.ganzhi + ' 세운'; }, top: function (it) { return String(it.year).slice(2) + '년'; }, head: function (it) { return it.year + (it.age != null ? ' · ' + it.age + '세' : ''); }, sub: function (it) { return it.age + '세'; }, sj: function (it) { return sjAt(it.year); } }) + (ys.some(function (it) { return sjAt(it.year); }) ? sjLegend() : ""), { d: sel });
         }
@@ -661,6 +668,8 @@
       var dy = dOf(st.y);
       // 만트라 개운 5계 '그해의 개운 원칙' 상자는 2026-12-01 사용자 요청으로 뺐다(개운법은 상세풀이 개운법 장에서 명리 근거와 함께 본다)
       var gwH = '';
+      if (MERGE) { var dsel = real.filter(function (x) { return x.idx === st.d; })[0] || dy; return flowHtml() + unitWrap('seun', (dsel && G.seun ? yearsChart(dsel) : '') + yr + seun + gwH + (LV && LV.quick ? '' : pairHtml()), { d: dy }) +
+        (mon ? unitWrap('wolun', mon + monthCard + '<p class="tq-sub">달은 절기 기준이에요(1월 칸은 소한부터). 날짜별 운은 <a class="tq-lnk" href="#/today">일진 캘린더</a>에서 볼 수 있어요.</p>', { d: dy }) : '<p class="tq-sub">날짜별 운은 <a class="tq-lnk" href="#/today">일진 캘린더</a>에서 볼 수 있어요.</p>'); }
       return (TG ? metricBar(true) + tenHtml() : '') + unitWrap('seun', yr + seun + gwH + (LV && LV.quick ? '' : pairHtml()), { d: dy }) +
         (mon ? unitWrap('wolun', mon + monthCard + '<p class="tq-sub">달은 절기 기준이에요(1월 칸은 소한부터). 날짜별 운은 <a class="tq-lnk" href="#/today">일진 캘린더</a>에서 볼 수 있어요.</p>', { d: dy }) : '<p class="tq-sub">날짜별 운은 <a class="tq-lnk" href="#/today">일진 캘린더</a>에서 볼 수 있어요.</p>');
     }
@@ -791,7 +800,7 @@
     var build = function (id) { var h = TNm(id, builders[id]()); return id === 'glance' && !PREVIEW && !SIMPLE && secs.some(function (x) { return x.id === 'themes'; }) ? h + themePromoHtml() : h; };
     // 2026-11-24 홈 구성: 사람들이 먼저 궁금한 '지금'을 위로, 전문 표(태어난 순간)는 아래로. 켜고 끄기는 관리자 설정을 따른다
     var SEC_ORDER = ['glance', 'now', 'themes', 'birth', 'free', 'flow', 'mine'], SEC_NAME = { now: ['지금 나의 운', '올해 · 이번 달 — 지금 내게 오는 흐름'], free: ['오늘 무료로 보기', '오늘의 일진 · 타로 카드 · 일진 캘린더'], flow: ['인생의 큰 물줄기', '10년마다 바뀌는 계절(대운)과 그 안의 해'], themes: ['주제별 상세풀이', '돈 · 일 · 인연… 내 사주로 깊이 읽는 유료 풀이와 가격'], birth: ['태어난 순간의 명부', '원국표 · 오행 · 십성 — 명리를 아는 분을 위한 기록'] };
-    if (SIMPLE) { SEC_ORDER = ['free', 'glance', 'themes', 'birth', 'now', 'flow', 'mine'];   /* 2026-12-01 사용자 요청: 타고난 나의 명부를 3번째로. 2026-12-08 주제별 상세풀이를 6번째→4번째(명부 바로 아래)로. 2026-12-10 사용자 '명부 위로 올리기': 운영 모바일에서 목록이 긴 명부 아래라 '접혀 있는' 것처럼 보여 주제별 상세풀이 3번째·명부 4번째 */ SEC_NAME.free = ['오늘 무료로 보기', '오늘의 운 · 운이 작동하는 방식 · 일진 캘린더 · 타로 카드 — 누구나 바로']; SEC_NAME.now = ['지금 나의 운', '올해와 이번 달 — 핵심 먼저, 자세한 건 펼쳐서']; SEC_NAME.flow = ['인생의 큰 물줄기', '10년마다 바뀌는 인생의 계절 · 칸을 누르면 그 10년이 열려요']; }
+    if (SIMPLE) { SEC_ORDER = ['free', 'glance', 'themes', 'birth', 'now', 'mine']; secs = secs.filter(function (x) { return x.id !== 'flow'; });   /* 2026-12-16 '인생의 큰 물줄기'는 '지금 나의 운'에 합침(MERGE) */   /* 2026-12-01 사용자 요청: 타고난 나의 명부를 3번째로. 2026-12-08 주제별 상세풀이를 6번째→4번째(명부 바로 아래)로. 2026-12-10 사용자 '명부 위로 올리기': 운영 모바일에서 목록이 긴 명부 아래라 '접혀 있는' 것처럼 보여 주제별 상세풀이 3번째·명부 4번째 */ SEC_NAME.free = ['오늘 무료로 보기', '오늘의 운 · 운이 작동하는 방식 · 일진 캘린더 · 타로 카드 — 누구나 바로']; SEC_NAME.now = ['지금 나의 운', '10년(대운) → 올해(세운) → 이번 달(월운) — 큰 흐름부터 차례로']; SEC_NAME.flow = ['인생의 큰 물줄기', '10년마다 바뀌는 인생의 계절 · 칸을 누르면 그 10년이 열려요']; }
     secs = secs.map(function (x) { var nm2 = SEC_NAME[x.id]; return nm2 ? Object.assign({}, x, { title: nm2[0], sub: nm2[1] }) : x; }).sort(function (a, b) { var ia = SEC_ORDER.indexOf(a.id), ib = SEC_ORDER.indexOf(b.id); return (ia < 0 ? 50 : ia) - (ib < 0 ? 50 : ib); });
     var builders = { glance: glanceHtml, free: freeHtml, birth: birthHtml, flow: flowHtml, now: nowHtml, themes: themesHtml, mine: mineHtml };
     var heroBg = asset('archive'), pos = Q.assetFocus(cfg, 'archive', mobile);
@@ -839,7 +848,7 @@
         });
     })();
 
-    function redraw(id) { var b = $('#tqb-' + id, root0); if (b) { var y = root.scrollY; b.innerHTML = build(id); swPaint(b); root.scrollTo(0, y); } }
+    function redraw(id) { if (MERGE && id === 'flow') id = 'now'; var b = $('#tqb-' + id, root0); if (b) { var y = root.scrollY; b.innerHTML = build(id); swPaint(b); root.scrollTo(0, y); } }
     root0.addEventListener('click', function (e) {
       var t = e.target, b;
       if ((b = t.closest('[data-ny-go]'))) {   // 신년운세로 지금 사주 넘기기(report/newyear/newyear-app.js 가 mt_ny_input 을 읽는다)
@@ -858,10 +867,10 @@
         if (first) track.scrollBy({ left: (+b.getAttribute('data-topic-slide')) * (first.getBoundingClientRect().width + 16), behavior: H.reduce ? 'auto' : 'smooth' });
         return;
       }
-      if ((b = t.closest('[data-d]'))) { st.d = +b.getAttribute('data-d'); st.ev = null; redraw('flow'); return; }
-      if ((b = t.closest('[data-metric]'))) { st.metric = b.getAttribute('data-metric'); st.ev = null; try { sessionStorage.setItem('mt_tl_metric', st.metric); } catch (e) { } H.track('timeline_metric_select', { m: st.metric }); redraw('flow'); redraw('now'); return; }
-      if ((b = t.closest('[data-y]'))) { st.y = +b.getAttribute('data-y'); st.m = null; st.ev = null; Ob.track('timeline_year_select', {}); redraw('flow'); if ($('#tqb-now', root0)) { redraw('now'); var s3 = $('#tq-now', root0); if (s3) s3.scrollIntoView({ behavior: H.reduce ? 'auto' : 'smooth', block: 'start' }); } return; }
-      if ((b = t.closest('[data-yy]'))) { st.y = Math.max(1000, Math.min(2098, st.y + (+b.getAttribute('data-yy')))); st.m = null; st.ev = null; var dd = dOf(st.y); if (dd) st.d = dd.idx; redraw('now'); redraw('flow'); return; }
+      if ((b = t.closest('[data-d]'))) { st.d = +b.getAttribute('data-d'); st.ev = null; if (MERGE) { var dd2 = real.filter(function (x) { return x.idx === st.d; })[0]; if (dd2) { st.y = nowY >= dd2.startYear && nowY <= dd2.endYear ? nowY : dd2.startYear; st.m = null; } } redraw('flow'); return; }
+      if ((b = t.closest('[data-metric]'))) { st.metric = b.getAttribute('data-metric'); st.ev = null; try { sessionStorage.setItem('mt_tl_metric', st.metric); } catch (e) { } H.track('timeline_metric_select', { m: st.metric }); redraw('flow'); if (!MERGE) redraw('now'); return; }
+      if ((b = t.closest('[data-y]'))) { st.y = +b.getAttribute('data-y'); st.m = null; st.ev = null; Ob.track('timeline_year_select', {}); redraw('flow'); if ($('#tqb-now', root0)) { if (!MERGE) redraw('now'); var s3 = MERGE ? null : $('#tq-now', root0); if (s3) s3.scrollIntoView({ behavior: H.reduce ? 'auto' : 'smooth', block: 'start' }); } return; }
+      if ((b = t.closest('[data-yy]'))) { st.y = Math.max(1000, Math.min(2098, st.y + (+b.getAttribute('data-yy')))); st.m = null; st.ev = null; var dd = dOf(st.y); if (dd) st.d = dd.idx; redraw('now'); if (!MERGE) redraw('flow'); return; }
       if ((b = t.closest('[data-m]'))) { var mm = +b.getAttribute('data-m'); st.m = st.m === mm ? null : mm; st.ev = null; redraw('now'); return; }
       if ((b = t.closest('[data-ev]'))) { var lvl = b.getAttribute('data-ev'), key = lvl + ':' + (lvl === 'daeun' ? st.d : lvl === 'seun' ? st.y : st.m); st.ev = st.ev === key ? null : key; redraw(lvl === 'daeun' ? 'flow' : 'now'); return; }
       if ((b = t.closest('.tip'))) { e.preventDefault(); var open = b.classList.contains('open'); $$('.tip.open', root0).forEach(function (x) { x.classList.remove('open'); }); if (!open) b.classList.add('open'); return; }
