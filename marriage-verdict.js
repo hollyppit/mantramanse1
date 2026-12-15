@@ -167,6 +167,41 @@
     var under = sik >= 25 ? 'high' : sik >= 8 ? 'mid' : 'low';
     if (hRel.some(function (r) { return r.type === '충'; }) && under === 'high') under = 'mid';
 
+    /* ── 바람기(2026-12-16, 만세력 상담자용 전용 — 상세풀이·고객 화면에는 내지 않는다) ──
+       본인: 도화·홍염·함지(일주 목욕)·일지 자오묘유, 배우자성 혼잡·과다(남 편재 / 여 편관·상관), 일간·일지 쟁합, 배우자성 여러 곳 투간.
+       배우자 쪽: 비겁 과다(내 배우자를 노리는 사람)·일지 겁재. 해: 세운이 도화 자리이면서 일지 육합·배우자성(편)·상관이 겹치는 해. */
+    var af = 0, aw = [], pf = 0, pw = [], dB = ch.pillars && ch.pillars.day ? ch.pillars.day.b : -1;
+    var plist = function (n) { return (st[n] || []).map(function (p) { return PIL_K[p]; }).join('·'); };
+    if (st['도화살']) { var dIn = st['도화살'].indexOf('day') >= 0 || st['도화살'].indexOf('hour') >= 0; af += dIn ? 3 : 2; aw.push('도화살(' + plist('도화살') + ')'); }
+    if (st['홍염살']) { af += 2; aw.push('홍염살(' + plist('홍염살') + ')'); }
+    if (day.unseong === '목욕') { af += 2; aw.push('일주 목욕(함지)'); }
+    if ([0, 3, 6, 9].indexOf(dB) >= 0) { af += 1; aw.push('일지 자오묘유(도화 자리)'); }
+    if (M_.some(function (x) { return x.k === 'mix'; })) { af += 2; aw.push(male ? '정편재 혼잡' : '관살혼잡'); }
+    if (M_.some(function (x) { return x.k === 'over'; })) { af += 2; aw.push(male ? '재다' : '관살태과'); }
+    if (sideV >= 20) { af += 1; aw.push(sp.side + ' ' + r0(sideV) + '%'); }
+    if (!male && (tg['상관'] || 0) >= 20) { af += 1; aw.push('상관 ' + r0(tg['상관']) + '%'); }
+    var dSH = rel.filter(function (r) { return r.kind === 'stem' && r.type === '천간합' && (r.members || []).indexOf('day') >= 0; }).length;
+    var dBH = rel.filter(function (r) { return r.kind === 'branch' && r.type === '육합' && (r.members || []).indexOf('day') >= 0; }).length;
+    if (dSH >= 2) { af += 2; aw.push('일간 쟁합'); }
+    if (dBH >= 2) { af += 2; aw.push('일지 쟁합'); }
+    if (seen.stems >= 2) { af += 1; aw.push('배우자성 천간 ' + seen.stems + '곳 투출'); }
+    var affLv = af >= 6 ? 'high' : af >= 3 ? 'mid' : 'low';
+    if (bi >= 35) { pf += 2; pw.push('비겁 ' + r0(bi) + '%'); }
+    if (dTG === '겁재') { pf += 2; pw.push('일지 겁재'); }
+    if (M_.some(function (x) { return x.k === 'rob'; })) { pf += 1; pw.push(male ? '군겁쟁재' : '군비쟁부'); }
+    if (dHits.some(function (r) { return r.type === '원진' || r.type === '형'; })) { pf += 1; pw.push('배우자궁 원진·형'); }
+    var pLv = pf >= 4 ? 'high' : pf >= 2 ? 'mid' : 'low';
+    var DOH = function (b) { return [9, 6, 3, 0][[8, 0, 4].indexOf(b) >= 0 ? 0 : [2, 6, 10].indexOf(b) >= 0 ? 2 : [5, 9, 1].indexOf(b) >= 0 ? 1 : 3]; };   // 申子辰→酉 · 寅午戌→卯 · 巳酉丑→午 · 亥卯未→子
+    var yB = ch.pillars && ch.pillars.year ? ch.pillars.year.b : -1, dohs = [DOH(yB), DOH(dB)];
+    var affYears = seun.filter(function (x) { return x.year <= nowY + 11; }).map(function (x) {
+      var w = [];
+      if (dohs.indexOf(x.b) >= 0) w.push('도화 세운');
+      if (dB >= 0 && (x.b + dB) % 12 === 1) w.push('일지 육합');
+      if (x.stemTG === sp.side) w.push(sp.side);
+      if (!male && x.stemTG === '상관') w.push('상관');
+      return { y: x.year, age: x.year - by, why: w, n: w.length + (w.indexOf('도화 세운') >= 0 ? 1 : 0) };
+    }).filter(function (q) { var d = q.why.indexOf('도화 세운') >= 0; return (d && q.why.length >= 2) || (q.why.indexOf('일지 육합') >= 0 && q.why.indexOf(sp.side) >= 0); }).slice(0, 4);
+
     /* ── 결혼 생활 모양: 떨어져 삶·주말부부·각자 생활(배우자궁 충·역마·고신과숙·공망·배우자성이 먼 자리에만) ── */
     var fp = 0, fw = [], cdy = ch.cells && ch.cells.day || {};
     if (dHits.some(function (r) { return r.type === '충'; })) { fp += 3; fw.push('배우자궁 충'); }
@@ -202,6 +237,7 @@
     return { male: male, age: age, hourKnown: hourKnown, spouseGroup: sp.grp, childGroup: kid.grp, dominant: dom, hourGroup: hourGrp,
       marry: { lv: mLv, score: mScore, why: M_, times: times, years: marryYears, form: form, flow: dwFlow, good: yGood, bad: yBad }, alone: { lv: aLv, score: aScore }, remarry: { lv: reLv, score: reScore },
       child: { lv: kLv, score: kScore, why: K_, count: kids, sex: sex, sonTG: sonTG, dauTG: dauTG, years: kidYears, bad: kidBad },
+      affair: { lv: affLv, score: af, why: aw, partner: { lv: pLv, score: pf, why: pw }, years: affYears },
       under: { lv: under, hourGroup: hourGrp, clash: hRel.map(function (r) { return r.name || r.type; }) },
       windows: { spouse: win, child: kw } };
   }
@@ -241,6 +277,8 @@
     single: { M: '미혼 시 재성이 재물·사업으로 발현 — 일·재테크 중심의 독립 생활', F: '미혼 시 관성이 직장·조직·명예로 발현 — 직업적 성취 중심' },
     singleDom: { 비겁: '비겁 주도: 친구·동료 중심', 식상: '식상 주도: 취미·창작·향유 중심', 재성: '재성 주도: 재물 축적 중심', 관성: '관성 주도: 직위·조직 중심', 인성: '인성 주도: 학문·종교·내면 중심' },
     unusedKid: { M: '무자 시 관성(자녀성)이 부하·후배·책임 맡은 조직으로 발현', F: '무자 시 식상(자녀성)이 작품·결과물·제자로 발현' },
+    affair: { high: '바람기 뚜렷 · 기회 오면 넘어가는 형', mid: '바람기 있음 · 유혹에 흔들리는 시기 있음', low: '바람기 약함 · 한 사람형' },
+    affairP: { M: { high: '아내 쪽 외도·다른 남자 개입 경향 뚜렷', mid: '아내 주변 경쟁자 신호 있음', low: '배우자 외도 신호 약함' }, F: { high: '남편 쪽 외도·다른 여자 개입 경향 뚜렷', mid: '남편 주변 경쟁자 신호 있음', low: '배우자 외도 신호 약함' } },
     under: { high: '식상 강 — 아랫사람·제자 복 있음', mid: '식상 보통 — 아랫사람 인연 보통', low: '식상 약 — 아랫사람 덕 약함, 독자 처리형' },
     underHour: { 비겁: '시주 비겁 — 아랫사람이 경쟁자로 돌아섬', 식상: '시주 식상 — 키운 사람이 성공', 재성: '시주 재성 — 아랫사람이 재물을 가져옴', 관성: '시주 관성 — 아랫사람 일로 책임 짐', 인성: '시주 인성 — 아랫사람에게 도움 받음' }
   };
@@ -302,7 +340,7 @@
       row('미혼 시', '', BLUNT.single[g] + ' · ' + (BLUNT.singleDom[v.dominant] || '')) +
       row('자녀', v.child.lv, BLUNT.child[v.child.lv]) + row('자녀 수', '', BLUNT.kids[v.child.count] + ' · ' + BLUNT.sex[v.child.sex] + ' (아들 ' + v.child.sonTG + '·딸 ' + v.child.dauTG + ')') +
       row('자녀 적기', '', v.age > 45 ? '45세 초과 — 산정 생략' : yrs(v.child.years, function (y) { return SEX_K[y.sex] ? ' ' + SEX_K[y.sex] : ''; })) + (v.hourKnown ? '' : '<p class="note">시주 미상 — 자녀궁 판단 제외</p>') + li(v.child.why) +
-      row('자녀 위험', '', yrs(v.child.bad, function (y) { return ' ' + y.why.join('·'); })) + row('무자 시', '', BLUNT.unusedKid[g]) + row('아랫사람', v.under.lv, BLUNT.under[v.under.lv] + (v.under.hourGroup ? ' · ' + BLUNT.underHour[v.under.hourGroup] : '') + (v.under.clash.length ? ' · 시주 ' + v.under.clash.join('·') + ' — 아랫사람과 틀어짐' : '')) +
+      row('자녀 위험', '', yrs(v.child.bad, function (y) { return ' ' + y.why.join('·'); })) + row('무자 시', '', BLUNT.unusedKid[g]) + row('바람기', BLUNT.affair[v.affair.lv], esc(v.affair.why.join(' · ') || '도화·혼잡·쟁합 없음')) + row('배우자 외도', BLUNT.affairP[g][v.affair.partner.lv], esc(v.affair.partner.why.join(' · ') || '비겁·겁재 신호 없음')) + row('바람 조심 해', '', yrs(v.affair.years, function (y) { return ' ' + y.why.join('·'); })) + row('아랫사람', v.under.lv, BLUNT.under[v.under.lv] + (v.under.hourGroup ? ' · ' + BLUNT.underHour[v.under.hourGroup] : '') + (v.under.clash.length ? ' · 시주 ' + v.under.clash.join('·') + ' — 아랫사람과 틀어짐' : '')) +
       '<p class="note">원국 구조·신살·남은 대운·세운을 규칙으로 합산한 경향 판정입니다. 결혼 횟수·자녀 수·성별은 전통 명리 방식(남명 편관=아들·정관=딸, 여명 상관=아들·식신=딸)의 추정이며, 의학적 임신 가능 여부와 무관합니다.</p></section>';
   }
   root.MantraMarriage = { build: build, plainHtml: plainHtml, consultHtml: consultHtml, injectCss: injectCss, PLAIN: PLAIN, BLUNT: BLUNT };

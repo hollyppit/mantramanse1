@@ -25,6 +25,9 @@ for (let i = 0; i < 300; i++) {
   if (v.child.lv === 'low') assert(/아예 없다는 뜻은 아니에요/.test(txt), '자녀 낮음인데 덧붙임 없음 #' + i);
   assert(/옛 명리 방식/.test(txt) && /병원/.test(txt), '오해 방지 안내');
   const con = V.consultHtml(v).replace(/<[^>]+>/g, ' ');
+  // 바람기는 만세력(상담자용)에만: 상세풀이 쉬운 말에는 바람·외도 말이 없어야 한다
+  if (!/바람기/.test(con) || !/배우자 외도/.test(con) || !/바람 조심 해/.test(con)) { console.error('FAIL affair rows'); process.exit(1); }
+  if (/바람|외도|도화/.test(strip(V.plainHtml(v, { basis: function (x) { return x; } })))) { console.error('FAIL affair leaked to plain'); process.exit(1); }
   assert(/배우자성 (재성|관성)/.test(con) && /결혼 횟수/.test(con) && /부부 생활/.test(con) && /대운 흐름/.test(con) && /아랫사람/.test(con), '만세력 항목');
   assert(!/아예 못 한다는/.test(con), '만세력은 완곡어 없이');
   v.marry.years.forEach(x => assert(!v.marry.bad.some(b => b.y === x.y), '결혼 적기와 위기 해가 겹침 ' + x.y));
