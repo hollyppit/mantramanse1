@@ -27,7 +27,7 @@
     if (!sp || !sp.length || !sp[0].season) return cycle30Old(E);
     var du = null; try { du = M.daeunAt(ch, now); } catch (e) { }
     var ck = du ? L.spanIndexOf(sp, ch.daeun.list.indexOf(du)) : -1, s = sp[ck >= 0 ? ck : 0];
-    var li = sp.map(function (x, k) { return '<li><b>' + E((k === ck ? '지금 · ' : k < ck ? '지난 · ' : '') + '인생의 ' + x.season + ' · ' + x.startAge + '~' + x.endAge + '세') + '</b> ' + E(String(x.hook || '').replace(/^인생의 [^·]+· /, '')) + ' <small>' + E(x.startYear + '~' + x.endYear + '년 · 대운 지지 ' + x.items.map(function (q) { return M.BR[q.b]; }).join('·')) + '</small></li>'; }).join('');
+    var li = sp.map(function (x, k) { return '<li><b>' + E((k === ck ? '지금 · ' : k < ck ? '지난 · ' : '') + '인생의 ' + x.season + ' · ' + x.startAge + '~' + x.endAge + '세') + '</b> ' + E(String(x.hook || '').replace(/^인생의 [^·]+· /, '')) + ' <small>' + E(x.startYear + '~' + x.endYear + '년 · ' + x.items.map(function (q) { return M.BR[q.b]; }).join('') + ' 대운') + '</small></li>'; }).join('');
     var dec = s.decades.map(function (d) { return '<li><b>' + E(d.head) + '</b> <small>' + E(d.posWord) + '</small> ' + E(d.text) + '</li>'; }).join('');
     var sh = ''; try { var ls = L.longSummary ? L.longSummary(M, ch, { ms: now }) : null; sh = ls ? ls.shifts.map(function (t) { return '<li>' + E(t.text) + '</li>'; }).join('') : ''; } catch (e) { sh = ''; }
     return box('運路 · 인생의 사계절', '대운을 인생의 계절로 묶어 보면', '대운 지지가 같은 계절(인·묘·진은 봄, 사·오·미는 여름, 신·유·술은 가을, 해·자·축은 겨울)인 대운을 최대 30년씩 묶어, 지금이 인생의 어느 계절인지 짚어요.',
