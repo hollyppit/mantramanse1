@@ -6,7 +6,7 @@
 (function (root) {
   'use strict';
   var R = root.ReportV2 = root.ReportV2 || {};
-  var VERSION = 'love-group-view-20261216-2';
+  var VERSION = 'love-group-view-20261216-3';
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var EL_K = ['목', '화', '토', '금', '수'], EL_H = ['木', '火', '土', '金', '水'];
   var EL_C = ['#46C27E', '#F2604F', '#EDBB3A', '#C9CED9', '#6A8FEA'];
@@ -86,15 +86,18 @@
       '<div class="lc-acts"><button type="button" class="btn lc-btn" data-lc="gedit">사람 바꾸기</button>' + relSeg + '</div>' + (opt.quota || '') + '</div>';
     // 2026-12-16 가독성: 같은 조언 문장은 화면 전체에서 한 번만(두 사람 카드·요령 카드)
     var usedTip = {}, tipOnce = function (t) { if (!t || usedTip[t]) return ''; usedTip[t] = 1; return t; };
+    // 2026-12-16 자세히: 두 사람 카드는 공용 GroupCompat.pairHtml(양쪽 방향·강점/맞춰 갈 점). 예전 결과(dir 없음)는 아래 짧은 카드
+    var GCm = root.GroupCompat;
     var pc = function (p, side) {
+      if (GCm && GCm.pairHtml && p.dir) return GCm.pairHtml(V, p, side, { esc: esc });
       var line = String((side === 'good' ? p.help[0] : p.burden[0]) || '').split(/(?<=[요다]\.)\s+/)[0], adv = tipOnce(p.advice[0]);   // 첫 문장만
       return '<div class="lc-box lg-pc ' + (p.band === 'good' ? 'good' : p.band === 'care' ? 'bad' : '') + '"><b>' + nm(p.a) + ' · ' + nm(p.b) + ' <span class="lg-sc">' + p.score + '</span></b> <span class="lc-muted">' + esc(p.bandName) + '</span>' + (line ? '<p>' + esc(line) + '</p>' : '') + (adv ? '<p class="lc-tip"><b>이렇게 해 보세요</b> ' + esc(adv) + '</p>' : '') + '</div>';
     };
     var lows = V.low.length ? V.low : V.softLow;
     var mapCard = '<div class="lc-card"><h3>관계 지도</h3><p class="lc-sub">선이 굵을수록 잘 맞물려요 · ' + esc(V.relLabel) + ' 기준</p><div class="lg-wrap">' + mapSvg(V) +
       '<div class="lg-legend">' + '<span>' + lg(GC.good) + '잘 맞물림(' + band.good + '점 이상)</span><span>' + lg(GC.ok) + '무난</span><span>' + lg(GC.care, 1) + '맞춰 갈 곳이 많음(' + band.care + '점 미만)</span></div></div>' +
-      '<h4>잘 맞물리는 두 사람</h4><div class="lc-2">' + V.top.map(function (p) { return pc(p, 'good'); }).join('') + '</div>' +
-      (lows.length ? '<h4>' + (V.low.length ? '서로 맞춰 갈 곳이 많은 두 사람' : '조금 더 신경 쓰면 좋은 두 사람') + '</h4><div class="lc-2">' + lows.map(function (p) { return pc(p, 'care'); }).join('') + '</div>' : '') +
+      '<h4>잘 맞물리는 두 사람</h4><div class="' + (GCm && GCm.pairHtml ? 'gd-pairs' : 'lc-2') + '">' + V.top.map(function (p) { return pc(p, 'good'); }).join('') + '</div>' +
+      (lows.length ? '<h4>' + (V.low.length ? '서로 맞춰 갈 곳이 많은 두 사람' : '조금 더 신경 쓰면 좋은 두 사람') + '</h4><div class="' + (GCm && GCm.pairHtml ? 'gd-pairs' : 'lc-2') + '">' + lows.map(function (p) { return pc(p, 'care'); }).join('') + '</div>' : '') +
       groupMind(lows, rel, nm) +
       '<details class="lc-fold"><summary>모든 조합 ' + V.pairs.length + '개 점수 보기</summary><ul>' + V.pairs.slice().sort(function (a, b) { return b.score - a.score; }).map(function (p) { return '<li>' + nm(p.a) + ' · ' + nm(p.b) + ' <b>' + p.score + '점</b> <span class="lc-muted">' + esc(p.bandName) + '</span></li>'; }).join('') + '</ul></details></div>';
     var cap = V.n + (res.arrowCap || 2), shown = opt.moreArrows ? V.arrows : V.arrows.slice(0, cap);
@@ -122,12 +125,13 @@
     }
     var tipsLeft = V.tips.filter(function (t) { return tipOnce(t); });
     var tips = tipsLeft.length ? '<div class="lc-card"><h3>무리를 편하게 하는 요령</h3>' + ul(tipsLeft) + '</div>' : '';
-    return hero + mapCard + arrowCard + balCard + medCard + monCard + tips +
+    var detail = GCm && GCm.detailHtml && V.detail ? GCm.detailHtml(V, { esc: esc, months: res.months }) : '';
+    return hero + detail + mapCard + arrowCard + balCard + medCard + monCard + tips +
       '<p class="lc-note">여러 명 궁합은 두 사람씩 견준 궁합 점수와 각자의 월운 흐름을 모아 본 참고 지표예요. 누가 좋고 나쁜 사람인지를 정하지 않으며, 같은 무리라도 역할과 대화 방식에 따라 관계는 달라집니다.</p>';
   }
 
   function css() {
-    return '.lg-hero{display:grid;justify-items:center;gap:6px}.lg-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.lg-chip{display:inline-flex;align-items:baseline;gap:5px;border:1px solid rgba(255,255,255,.16);border-left:4px solid;border-radius:99px;padding:4px 10px;font-size:.9rem}.lg-chip em{font-style:normal;font-size:.75rem;color:var(--gold,#D5B97F)}.lg-chip span{font-size:.8rem;color:var(--ink3,#8A8678)}.lg-sum{text-align:left;justify-self:stretch;margin:4px 0;padding-left:1.1em}' +
+    return ((root.GroupCompat && root.GroupCompat.DETAIL_CSS) || '') + '.lg-hero{display:grid;justify-items:center;gap:6px}.lg-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.lg-chip{display:inline-flex;align-items:baseline;gap:5px;border:1px solid rgba(255,255,255,.16);border-left:4px solid;border-radius:99px;padding:4px 10px;font-size:.9rem}.lg-chip em{font-style:normal;font-size:.75rem;color:var(--gold,#D5B97F)}.lg-chip span{font-size:.8rem;color:var(--ink3,#8A8678)}.lg-sum{text-align:left;justify-self:stretch;margin:4px 0;padding-left:1.1em}' +
       '.lg-wrap{display:grid;justify-items:center;gap:6px;margin:8px 0}.lg-svg{width:100%;max-width:400px;height:auto;overflow:visible}.lg-nn{font-size:12px;font-weight:700;text-anchor:middle;fill:var(--ink,#EDE8DC)}.lg-ng{font-size:10px;text-anchor:middle;fill:var(--ink3,#8A8678)}.lg-lab rect{fill:var(--bg2,#0D1120)}.lg-lab text{font-size:11px;font-weight:700;text-anchor:middle;fill:var(--ink,#EDE8DC)}' +
       '.lg-legend{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;font-size:.8rem;color:var(--ink3,#8A8678)}.lg-lg{display:inline-block;width:22px;height:0;border-top:3px solid;vertical-align:middle;margin-right:5px}.lg-pc p{margin:4px 0 0}.lg-sc{color:var(--gold,#D5B97F)}' +
       '.lg-bal{display:grid;gap:6px;margin:8px 0}.lg-bal-r{display:grid;grid-template-columns:62px 1fr 50px;align-items:center;gap:8px;font-size:.88rem}.lg-bar{position:relative;height:12px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}.lg-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px}.lg-bar em{position:absolute;left:50%;top:-2px;bottom:-2px;border-left:2px dotted rgba(255,255,255,.45)}.lg-bal-r b{text-align:right}' +

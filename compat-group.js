@@ -13,7 +13,7 @@
    브라우저: window.GroupCompat · Node: module.exports */
 (function (G) {
   'use strict';
-  const VERSION = 'group-compat-2026-12-16';
+  const VERSION = 'group-compat-2026-12-16b';
   const MIN = 3, MAX = 6;
   const EL_K = ['목', '화', '토', '금', '수'], EL_H = ['木', '火', '土', '金', '水'];
   const elN = e => `${EL_K[e]}(${EL_H[e]})`;
@@ -106,6 +106,172 @@
     return { help: d.best ? [fixMe(T.good[d.best.g](y, m))] : [], burden: d.worst ? [fixMe(T.bad[d.worst.g](y, m))] : [], advice: d.worst ? [KID.tip[d.worst.g]] : d.best ? [KID.tip[d.best.g]] : [] };
   }
 
+  // ── 2026-12-16 자세히 보기(사용자 "여러 명 궁합 풀이가 빈약하다 — 더 디테일하게, 글만 주르륵 말고 가독성 있게") ──
+  //   계산은 위 결과(쌍 점수·방향 문장·기운 방향·오행 균형)를 다시 읽기만 한다. 새 판정 없음.
+  //   ① 무리 성격(가장 많은 기운 → 빛나는 장면·부딪치는 장면, 관계별)
+  //   ② 사람별 역할 카드(받는·주는 기운 방향 → 무리 안 역할, 가장 잘 맞는 사람·맞춰 갈 사람과 그 이유, 내가 채우는 기운, 요령)
+  //   ③ 두 사람 깊이 보기(양쪽 방향 문장·강점/맞춰 갈 점 칩)
+  //   ④ 이럴 땐 이 사람(오행별 상황 → 그 기운이 가장 많은 사람)
+  const GROUP_CHAR = [
+    { t: '뻗어 가는 무리', v: '새 일을 벌이고 함께 앞으로 나가려는 힘이 센 무리예요.' },
+    { t: '달아오르는 무리', v: '모이면 금방 분위기가 뜨거워지고 말과 감정이 많아지는 무리예요.' },
+    { t: '버티는 무리', v: '쉽게 흩어지지 않고 하던 것을 지켜 내는 힘이 센 무리예요.' },
+    { t: '따지는 무리', v: '기준이 분명하고 옳고 그름을 또렷하게 가리는 무리예요.' },
+    { t: '생각 많은 무리', v: '말보다 속으로 재고, 정보를 모은 뒤 움직이는 무리예요.' },
+  ];
+  // [빛나는 장면, 부딪치는 장면] — 관계 × 무리에 가장 많은 기운
+  const SCENE = {
+    work: [
+      ['새 프로젝트를 띄울 때 아이디어가 쏟아지고 추진력이 붙어요.', '일을 벌이기만 하고 마무리할 사람이 없어 일이 쌓이기 쉬워요.'],
+      ['발표·홍보·영업처럼 사람 앞에 나서는 일에서 확 살아나요.', '회의가 감정싸움으로 번지거나, 말만 많고 결론이 늦어지기 쉬워요.'],
+      ['마감과 숫자를 지키는 꾸준한 일에서 믿음직해요.', '바꿔야 할 때도 하던 방식을 고집해 변화가 늦어지기 쉬워요.'],
+      ['규칙을 세우고 품질을 따지는 일에서 실수가 적어요.', '서로 지적이 날카로워져 분위기가 딱딱해지기 쉬워요.'],
+      ['조사·기획·전략처럼 머리를 쓰는 일에서 빛나요.', '고민만 길어지고 결정을 서로 미루기 쉬워요.'],
+    ],
+    friend: [
+      ['같이 새로운 걸 배우거나 여행 계획을 세울 때 제일 신나요.', '서로 자기 계획을 밀다가 약속이 엇갈리기 쉬워요.'],
+      ['모이면 웃음이 끊이지 않고, 축하 자리를 잘 만들어요.', '말 한마디에 서운함이 확 번지고 단톡방이 시끄러워지기 쉬워요.'],
+      ['오래 가는 모임이에요. 연락이 뜸해도 다시 모이면 그대로예요.', '늘 같은 곳, 같은 얘기만 반복해 지루해지기 쉬워요.'],
+      ['약속과 의리를 지키고, 뒤에서 말이 새지 않는 모임이에요.', '돈 계산이나 약속 시간 같은 작은 일로 날이 서기 쉬워요.'],
+      ['깊은 고민을 털어놓기 좋은, 속 얘기 하는 모임이에요.', '서로 눈치만 보다 아무도 먼저 연락하지 않아 멀어지기 쉬워요.'],
+    ],
+    family: [
+      ['이사·입학처럼 변화를 함께 헤쳐 갈 때 힘이 모여요.', '저마다 자기 일만 챙겨 집안일이 뒤로 밀리기 쉬워요.'],
+      ['명절·생일처럼 모이는 날 집이 환해지고 정이 넘쳐요.', '작은 말투 하나로 언성이 높아지고 감정이 오래 남기 쉬워요.'],
+      ['어려운 일이 생겨도 흩어지지 않고 서로를 지켜요.', '서운한 걸 말하지 않고 쌓아 두다 한 번에 터지기 쉬워요.'],
+      ['집안 규칙과 역할이 분명해 살림이 반듯해요.', '잘잘못을 따지다 서로 상처 주는 말을 하기 쉬워요.'],
+      ['말없이도 서로를 챙기는 조용한 정이 있어요.', '속마음을 말하지 않아 오해가 오래 풀리지 않기 쉬워요.'],
+    ],
+    lover: [
+      ['함께 미래 계획을 세우고 꿈을 키울 때 가장 가까워져요.', '각자 하고 싶은 게 많아 함께하는 시간이 줄기 쉬워요.'],
+      ['설렘과 표현이 많아 같이 있으면 즐거워요.', '질투와 서운함이 쉽게 달아올라 다툼이 잦기 쉬워요.'],
+      ['편하고 안정적인 사이예요. 오래 갈수록 단단해져요.', '익숙함에 기대 표현이 줄고 무뎌지기 쉬워요.'],
+      ['서로 선을 지키고 약속을 소중히 여겨요.', '바라는 기준이 높아 서로를 평가하는 말이 늘기 쉬워요.'],
+      ['말하지 않아도 마음을 알아채는 깊은 사이예요.', '혼자 생각하고 혼자 결론 내려 거리가 생기기 쉬워요.'],
+    ],
+  };
+  const ROLE_TAG = {
+    support: { t: '버팀목', d: '힘들 때 다른 사람이 기대는 사람', tip: '받쳐 주는 만큼 내 쉬는 시간도 챙기세요. 다 들어주다 혼자 지치기 쉬워요.' },
+    spark: { t: '분위기 메이커', d: '다른 사람의 말과 행동을 끌어내는 사람', tip: '분위기를 띄우되, 조용한 사람에게도 말할 틈을 남겨 주세요.' },
+    anchor: { t: '중심 잡는 사람', d: '방향과 기준을 세워 주는 사람', tip: '기준은 짧게 한 번만 말하고, 고르는 건 상대에게 맡겨 보세요.' },
+    pressure: { t: '기준이 센 사람', d: '뜻은 좋은데 말이 무겁게 닿기 쉬운 사람', tip: '조언하기 전에 "도와줄까?"를 먼저 물어보면 말이 훨씬 가볍게 닿아요.' },
+    receive: { t: '응원받는 사람', d: '여러 사람에게서 힘을 받는 사람', tip: '받은 도움에 고맙다는 말을 자주 해 주세요. 그 한마디가 무리를 단단하게 해요.' },
+    solo: { t: '자기 속도형', d: '무리에 휩쓸리지 않고 제 속도로 가는 사람', tip: '내 속도를 지키되, 큰 결정은 무리에 먼저 알려 주세요.' },
+  };
+  const EL_ROLE = ['새 길을 여는 사람', '분위기를 띄우는 사람', '모으고 다지는 사람', '결정하고 마무리하는 사람', '생각하고 정보를 모으는 사람'];
+  const SIT = [
+    { k: '새로 시작할 일·계획 짜기', why: '앞으로 나아가게 하는 나무 기운이 가장 많아요.' },
+    { k: '분위기 띄우기·축하·연락 돌리기', why: '마음을 표현하게 하는 불 기운이 가장 많아요.' },
+    { k: '돈·일정·살림 챙기기', why: '모으고 안정시키는 흙 기운이 가장 많아요.' },
+    { k: '결정 내리기·마감 챙기기', why: '결정하고 마무리하는 쇠 기운이 가장 많아요.' },
+    { k: '정보 찾기·고민 들어주기', why: '한발 물러서 생각하는 물 기운이 가장 많아요.' },
+  ];
+  // 첫 문장만. 앞 문장에 기대는 '다만 같은 이유로'는 따로 떼어 보이면 어색해 '가끔은'으로
+  const firstSent = t => String(t || '').split(/(?<=[요다]\.)\s+/)[0].replace(/^다만 같은 이유로\s*/, '가끔은 ');
+  function buildDetail(P, S, pairs, arrows, balance, rel) {
+    const n = P.length;
+    const nmOf = i => P[i].name;
+    // 쌍에서 '상대 → 나' 방향 문장
+    const toMe = (pr, me) => (pr.a === me ? pr.dir.toA : pr.dir.toB) || { help: [], burden: [], advice: [] };
+    const fromMe = (pr, me) => (pr.a === me ? pr.dir.toB : pr.dir.toA) || { help: [], burden: [], advice: [] };
+    const domE = balance.group.indexOf(Math.max(...balance.group));
+    const weakE = balance.group.indexOf(Math.min(...balance.group));
+    const sc = (SCENE[rel] || SCENE.friend)[domE];
+    const character = { e: domE, weakE, title: GROUP_CHAR[domE].t, vibe: GROUP_CHAR[domE].v, shine: sc[0], clash: sc[1] };
+    const lackBy = {}; balance.lack.forEach(l => l.by.forEach(x => { (lackBy[x.i] = lackBy[x.i] || []).push(l.e); }));
+    const people = P.map(p => {
+      const i = p.i, others = P.filter(q => q.i !== i).map(q => S[i][q.i]);
+      const avg = Math.round(others.reduce((s, pr) => s + pr.score, 0) / others.length);
+      const out = arrows.filter(a => a.from === i), inn = arrows.filter(a => a.to === i);
+      const cnt = k => out.filter(a => a.kind === k).reduce((s, a) => s + 1 + a.strength, 0);
+      // 받쳐 줌·표현·중심 중 가장 센 것. 압박만 주는 사람만 '기준이 센 사람'(같은 사람이 받쳐 주기도 하면 좋은 쪽 역할로 읽는다)
+      const kinds = ['support', 'spark', 'anchor'].map(k => ({ k, v: cnt(k) })).sort((x, y) => y.v - x.v || ['support', 'spark', 'anchor'].indexOf(x.k) - ['support', 'spark', 'anchor'].indexOf(y.k));
+      const role = kinds[0].v > 0 ? kinds[0].k : cnt('pressure') > 0 ? 'pressure' : inn.length >= 2 ? 'receive' : 'solo';
+      const each = balance.each[i], topE = each.indexOf(Math.max(...each));
+      const other0 = pr => pr.a === i ? pr.b : pr.a;
+      const sorted = others.slice().sort((x, y) => y.score - x.score || (P[other0(x)].name < P[other0(y)].name ? -1 : 1));
+      const best = sorted[0], worst = others.slice().sort((x, y) => x.score - y.score || (P[other0(x)].name < P[other0(y)].name ? -1 : 1))[0];
+      const other = pr => pr.a === i ? pr.b : pr.a;
+      const bestLine = firstSent(toMe(best, i).help[0] || fromMe(best, i).help[0]);
+      const hasCare = worst !== best && worst.score < BAND.good;
+      const careLine = hasCare ? firstSent(toMe(worst, i).burden[0] || fromMe(worst, i).burden[0]) : '';
+      const tip = (hasCare && (toMe(worst, i).advice[0] || fromMe(worst, i).advice[0])) || ROLE_TAG[role].tip;
+      return { i, avg, band: bandOf(avg), role, roleT: ROLE_TAG[role].t, roleD: ROLE_TAG[role].d, elRole: EL_ROLE[topE], topE,
+        fills: (lackBy[i] || []).map(e => elN(e)),
+        best: { with: other(best), score: best.score, line: fixMe(bestLine) },
+        care: hasCare ? { with: other(worst), score: worst.score, line: fixMe(careLine) } : null,
+        gives: out.length, gets: inn.length, tip: fixMe(tip) };
+    });
+    const sit = SIT.map((s, e) => {
+      let bi = -1, bv = -1; P.forEach(p => { const v = balance.each[p.i][e]; if (v > bv || (v === bv && P[bi] && p.name < P[bi].name)) { bv = v; bi = p.i; } });
+      return { e, k: s.k, by: bv >= BAL.fill ? bi : -1, pct: bv, why: s.why };
+    });
+    return { character, people, sit };
+  }
+
+  // 화면(상세풀이·만세력 공용). esc 는 부르는 쪽 것을 쓴다. months: 같은 무리의 달 흐름(있으면 사람별 좋은 달 칩)
+  const EL_DOT = ['#3FAE6E', '#E0604F', '#D6A532', '#9AA3B2', '#4F7FD6'];
+  function detailHtml(V, opt) {
+    opt = opt || {};
+    const D = V && V.detail; if (!D) return '';
+    const esc = opt.esc || (s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
+    const P = V.people, nm = i => esc(P[i].name), MO = opt.months;
+    const C = D.character;
+    const charCard = `<div class="gd-card gd-char"><div class="gd-h"><span class="gd-k">무리 성격</span><b class="gd-t" style="color:${EL_DOT[C.e]}">${esc(C.title)}</b></div>
+      <p class="gd-lead">${esc(C.vibe)}</p>
+      <div class="gd-chips"><span class="gd-chip" style="border-color:${EL_DOT[C.e]}">가장 많은 기운 <b>${elN(C.e)}</b></span><span class="gd-chip" style="border-color:${EL_DOT[C.weakE]}">가장 적은 기운 <b>${elN(C.weakE)}</b></span></div>
+      <div class="gd-two"><div class="gd-row good"><span class="gd-lab">이럴 때 빛나요</span><p>${esc(C.shine)}</p></div><div class="gd-row care"><span class="gd-lab">이럴 때 부딪쳐요</span><p>${esc(C.clash)}</p></div></div></div>`;
+    const goodMonths = i => MO && MO.rows ? MO.rows.filter(r => r.vals.some(v => v.i === i && v.g === 'good')).slice(0, 3).map(r => r.label) : [];
+    const pcards = D.people.map(x => {
+      const gm = goodMonths(x.i);
+      return `<article class="gd-p">
+        <div class="gd-ph"><b style="border-left-color:${EL_DOT[x.topE]}">${nm(x.i)}</b><span class="gd-tag">${esc(x.roleT)}</span><span class="gd-avg ${x.band}">무리 안 평균 ${x.avg}점</span></div>
+        <p class="gd-role">${esc(x.roleD)} · ${esc(x.elRole)}</p>
+        <ul class="gd-l">
+          <li class="good"><span class="gd-lab">잘 맞는 사람</span><b>${nm(x.best.with)}</b> <span class="gd-sc">${x.best.score}점</span>${x.best.line ? `<p>${esc(x.best.line)}</p>` : ''}</li>
+          ${x.care ? `<li class="care"><span class="gd-lab">맞춰 갈 사람</span><b>${nm(x.care.with)}</b> <span class="gd-sc">${x.care.score}점</span>${x.care.line ? `<p>${esc(x.care.line)}</p>` : ''}</li>` : ''}
+          ${x.fills.length ? `<li class="fill"><span class="gd-lab">내가 채우는 기운</span>무리에 적은 <b>${x.fills.join('·')}</b> 기운을 가장 많이 가졌어요.</li>` : ''}
+          ${gm.length ? `<li class="mon"><span class="gd-lab">내 흐름이 좋은 달</span>${gm.map(m => `<span class="gd-mc">${esc(m)}</span>`).join('')}</li>` : ''}
+        </ul>
+        <p class="gd-tip"><b>이렇게 해 보세요</b> ${esc(x.tip)}</p></article>`;
+    }).join('');
+    const peopleCard = `<div class="gd-card"><div class="gd-h"><span class="gd-k">사람별 역할</span><b class="gd-t">이 무리에서 각자 맡는 자리</b></div><div class="gd-ps">${pcards}</div></div>`;
+    const sitCard = `<div class="gd-card"><div class="gd-h"><span class="gd-k">이럴 땐 이 사람</span><b class="gd-t">상황별로 맡기면 좋은 사람</b></div><ul class="gd-sit">${D.sit.map(s => `<li><span class="gd-dot" style="background:${EL_DOT[s.e]}"></span><span class="gd-sk">${esc(s.k)}</span>${s.by >= 0 ? `<b>${nm(s.by)}</b><span class="gd-why">${esc(s.why)}</span>` : `<b class="gd-none">돌아가며</b><span class="gd-why">이 기운이 두드러진 사람이 없어요. 한 사람에게 몰리지 않게 번갈아 맡아 보세요.</span>`}</li>`).join('')}</ul></div>`;
+    return charCard + peopleCard + sitCard;
+  }
+  // 두 사람 깊이 보기 카드(양쪽 방향). side: 'good' | 'care'
+  function pairHtml(V, p, side, opt) {
+    opt = opt || {};
+    const esc = opt.esc || (s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
+    const PCm = G.PairCompat || {}, PL = PCm.PART_PLAIN || {};
+    const P = V.people, A = esc(P[p.a].name), B = esc(P[p.b].name), d = p.dir || {};
+    const pickL = x => firstSent(side === 'good' ? (x && x.help[0]) : (x && (x.burden[0] || x.help[0])));
+    const ba = pickL(d.toA), ab = pickL(d.toB), adv = (side === 'good' ? null : ((d.toA && d.toA.advice[0]) || (d.toB && d.toB.advice[0]))) || (d.toA && d.toA.advice[0]) || '';
+    const lab = k => PL[k] || (p.best && p.best.key === k ? p.best.label : p.worst && p.worst.label) || '';
+    return `<article class="gd-pair ${p.band === 'good' ? 'good' : p.band === 'care' ? 'care' : 'mid'}">
+      <div class="gd-ph"><b>${A} · ${B}</b><span class="gd-sc big">${p.score}점</span><span class="gd-avg ${p.band}">${esc(p.bandName)}</span></div>
+      <div class="gd-chips">${p.best ? `<span class="gd-chip good">강점 · ${esc(lab(p.best.key))}</span>` : ''}${p.worst && (!p.best || p.worst.key !== p.best.key) ? `<span class="gd-chip care">맞춰 갈 점 · ${esc(lab(p.worst.key))}</span>` : ''}</div>
+      <ul class="gd-dir">${ab ? `<li><span class="gd-arr">${A} → ${B}</span><p>${esc(fixMe(ab))}</p></li>` : ''}${ba ? `<li><span class="gd-arr">${B} → ${A}</span><p>${esc(fixMe(ba))}</p></li>` : ''}</ul>
+      ${adv ? `<p class="gd-tip"><b>이렇게 해 보세요</b> ${esc(adv)}</p>` : ''}</article>`;
+  }
+  const DETAIL_CSS = '.gd-card{border:1px solid rgba(127,127,127,.28);border-radius:14px;padding:14px 14px 12px;margin:12px 0;background:rgba(127,127,127,.05)}'
+    + '.gd-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 8px}.gd-k{font-size:.74rem;font-weight:800;letter-spacing:.06em;opacity:.65}.gd-t{font-size:1.06rem;font-weight:800}'
+    + '.gd-lead{margin:0 0 8px;font-weight:700;line-height:1.6;word-break:keep-all}'
+    + '.gd-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.gd-chip{display:inline-block;border:1px solid rgba(127,127,127,.4);border-radius:99px;padding:2px 10px;font-size:.8rem;white-space:nowrap}.gd-chip.good{border-color:#2fa866;color:#2fa866}.gd-chip.care{border-color:#e0703a;color:#e0703a}'
+    + '.gd-two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}.gd-row{border-left:4px solid;border-radius:8px;padding:8px 10px;background:rgba(127,127,127,.07)}.gd-row p{margin:4px 0 0;line-height:1.55;word-break:keep-all}.gd-row.good{border-color:#2fa866}.gd-row.care{border-color:#e0703a}'
+    + '.gd-lab{display:inline-block;font-size:.74rem;font-weight:800;opacity:.75;margin-right:6px}.gd-row.good .gd-lab,.gd-l li.good .gd-lab{color:#2fa866;opacity:1}.gd-row.care .gd-lab,.gd-l li.care .gd-lab{color:#e0703a;opacity:1}'
+    + '.gd-ps{display:grid;gap:10px}.gd-p,.gd-pair{border:1px solid rgba(127,127,127,.25);border-radius:12px;padding:10px 12px;background:rgba(127,127,127,.04)}'
+    + '.gd-ph{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.gd-ph>b{font-size:1rem;border-left:4px solid transparent;padding-left:7px}.gd-pair .gd-ph>b{border:0;padding:0}.gd-tag{font-size:.78rem;font-weight:800;padding:2px 9px;border-radius:99px;background:rgba(213,160,60,.18);color:#c08a1e;white-space:nowrap}'
+    + '.gd-avg{font-size:.76rem;opacity:.75;white-space:nowrap}.gd-avg.good{color:#2fa866;opacity:1}.gd-avg.care{color:#e0703a;opacity:1}.gd-sc{font-size:.8rem;font-weight:800;opacity:.8}.gd-sc.big{font-size:.95rem;opacity:1}'
+    + '.gd-role{margin:4px 0 6px;font-size:.86rem;opacity:.8;word-break:keep-all}'
+    + '.gd-l{list-style:none;margin:0;padding:0;display:grid;gap:6px}.gd-l li{border-left:3px solid rgba(127,127,127,.35);padding:2px 0 2px 9px;line-height:1.5;word-break:keep-all}.gd-l li.good{border-color:#2fa866}.gd-l li.care{border-color:#e0703a}.gd-l li.fill{border-color:#c08a1e}.gd-l li p{margin:3px 0 0;font-size:.9rem}'
+    + '.gd-mc{display:inline-block;font-size:.78rem;font-weight:700;border-radius:99px;padding:1px 8px;margin:0 4px 0 0;background:rgba(47,168,102,.15);color:#2fa866}'
+    + '.gd-tip{margin:8px 0 0;padding:7px 10px;border-radius:8px;background:rgba(127,127,127,.09);font-size:.9rem;line-height:1.55;word-break:keep-all}.gd-tip b{margin-right:4px}'
+    + '.gd-dir{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}.gd-dir li{line-height:1.5;word-break:keep-all}.gd-dir p{margin:2px 0 0}.gd-arr{display:inline-block;font-size:.78rem;font-weight:800;padding:1px 8px;border-radius:6px;background:rgba(127,127,127,.14)}'
+    + '.gd-pair.good{border-left:4px solid #2fa866}.gd-pair.care{border-left:4px solid #e0703a}.gd-pairs{display:grid;gap:10px;margin:6px 0}'
+    + '.gd-sit{list-style:none;margin:0;padding:0;display:grid;gap:2px}.gd-sit li{display:grid;grid-template-columns:10px minmax(0,1fr) auto;align-items:center;gap:4px 8px;padding:7px 0;border-top:1px dashed rgba(127,127,127,.3)}.gd-sit li:first-child{border-top:0}.gd-dot{width:10px;height:10px;border-radius:50%}.gd-sk{font-weight:700;word-break:keep-all}.gd-sit b{white-space:nowrap}.gd-none{opacity:.6}.gd-why{grid-column:2/4;font-size:.8rem;opacity:.7;word-break:keep-all}'
+    + '@media(max-width:520px){.gd-two{grid-template-columns:1fr}.gd-card{padding:12px 11px 10px}}';
+
   // 이름이 비었거나 겹치면 구분되는 이름으로 바꾼다
   function uniqNames(members) {
     const seen = {};
@@ -138,6 +304,7 @@
       const D = R.directions || {};
       const kidA = ageOf(P[a].ch, NOWY) < MINOR_AGE, kidB = ageOf(P[b].ch, NOWY) < MINOR_AGE;
       // ab = B → A(주는 쪽 B), ba = A → B
+      const one = x => ({ help: ((x && x.help) || []).slice(0, 1), burden: ((x && x.burden) || []).slice(0, 1), advice: ((x && x.advice) || []).slice(0, 1) });
       const pl = d => (d && (d === D.ab ? (kidA || kidB) && kidLines(d, kidB, kidA) : d === D.ba ? (kidA || kidB) && kidLines(d, kidA, kidB) : null)) || (d && d.plain) || { help: d ? d.help : [], burden: d ? d.burden : [], advice: d ? d.advice : [] };
       const pr = { a, b, score: R.score, band: bandOf(R.score), bandName: BAND_NAME[bandOf(R.score)],
         best: sorted[0] ? { key: sorted[0].key, label: sorted[0].label, score: sorted[0].score } : null,
@@ -145,6 +312,7 @@
         help: [...(pl(D.ab).help || []).slice(0, 1), ...(pl(D.ba).help || []).slice(0, 1)],
         burden: [...(pl(D.ab).burden || []).slice(0, 1), ...(pl(D.ba).burden || []).slice(0, 1)],
         advice: [...(pl(D.ab).advice || []).slice(0, 1), ...(pl(D.ba).advice || []).slice(0, 1)],
+        dir: { toA: one(pl(D.ab)), toB: one(pl(D.ba)) },   // toA = B → A(A가 받는 것), toB = A → B
         _r: R };
       pairs.push(pr); S[a][b] = S[b][a] = pr;
     }
@@ -224,6 +392,9 @@
     // ── ⑤ 함께 좋은 시기(월운) ──
     const months = togetherMonths(M, P, opts);
 
+    // ── ⑥ 자세히 보기(무리 성격·사람별 역할·이럴 땐 이 사람) ──
+    const detail = buildDetail(P, S, pairs, arrows, balance, rel);
+
     // ── 요약 ──
     const nm = pr => `${P[pr.a].name}${pick(P[pr.a].name, '과', '와')} ${P[pr.b].name}`, last = pr => P[pr.b].name;
     const summary = [];
@@ -242,7 +413,7 @@
     return { ok: true, version: VERSION, rel, relLabel: (PC.REL_TYPES[rel] || {}).label || '', n, avg,
       people: P.map(p => ({ i: p.i, id: p.id, name: p.name, role: p.role, roleLabel: p.roleLabel, me: p.me, dayGz: p.dayGz, dayEl: p.dayEl })),
       pairs: pairs.map(strip), top: top.map(strip), low: low.map(strip), softLow: softLow.map(strip),
-      arrows, giver, balance, mediators, months, summary: fixAll(summary), tips,
+      arrows, giver, balance, mediators, months, summary: fixAll(summary), tips, detail,
       pairResult: (a, b) => (S[a] && S[a][b] ? S[a][b]._r : null) };
   }
 
@@ -286,7 +457,7 @@
     return { rows, good: goodM, care: careM, lines };
   }
 
-  const api = { VERSION, MIN, MAX, BAND, BAND_NAME, ARROW, BAL, ROLES, evaluate, togetherMonths, bandOf };
+  const api = { VERSION, MIN, MAX, BAND, BAND_NAME, ARROW, BAL, ROLES, evaluate, togetherMonths, bandOf, detailHtml, pairHtml, DETAIL_CSS, SCENE, GROUP_CHAR };
   G.GroupCompat = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

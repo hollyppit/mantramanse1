@@ -1325,7 +1325,7 @@ table.dt td.gz, table.dt td.num { white-space: nowrap; }
 <script src="luck-grade.js?v=20261125-strict"></script>
 <script src="luck-care.js?v=20261206-nat"></script>
 <script src="luck-element-theme.js?v=20261216-br"></script>
-<script src="compat-group.js?v=20261216-kid"></script>
+<script src="compat-group.js?v=20261216-gd"></script>
 <script src="compat-flow.js"></script>
 <script src="compat-natal.js?v=20261216-mob4"></script>
 <script src="luck-natal-map.js?v=20261216-lbl"></script>
@@ -12842,7 +12842,8 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     const chips = P.map(p => `<span class="gr-chip" style="--ec:var(--elc-${GR_EV[p.dayEl]})"><b>${esc(p.name)}</b>${p.roleLabel ? `<em>${esc(p.roleLabel)}</em>` : ''}<span class="small muted">${esc(p.dayGz)}</span></span>`).join('');
     const meKeyOf = i => (GR.mem && GR.mem[i] && GR.mem[i].me) ? 'me' : null;
     const pairLink = p => { const ia = meKeyOf(p.a) ? p.b : meKeyOf(p.b) ? p.a : -1; return ia >= 0 && GR.mem[ia] ? `<button type="button" class="btn ghost sm" data-gact="pair:${esc(GR.mem[ia].id)}">두 사람 궁합으로 자세히 ›</button>` : ''; };
-    const pairCard = (p, side) => `<article class="gr-pc tone-${p.band === 'good' ? 'good' : p.band === 'care' ? 'bad' : 'mid'}">
+    // 2026-12-16 자세히: 공용 GroupCompat.pairHtml(양쪽 방향·강점/맞춰 갈 점) — 상세풀이와 같은 카드
+    const pairCard = (p, side) => GroupCompat.pairHtml && p.dir ? GroupCompat.pairHtml(R, p, side, { esc }).replace(/<\/article>$/, `${pairLink(p)}</article>`) : `<article class="gr-pc tone-${p.band === 'good' ? 'good' : p.band === 'care' ? 'bad' : 'mid'}">
         <div class="gr-pc-h"><b>${nm(p.a)} · ${nm(p.b)}</b><span class="pr-sc num">${p.score}</span><span class="small muted">${esc(p.bandName)}</span></div>
         ${side === 'good' ? (p.help[0] ? `<p class="small">${esc(p.help[0])}</p>` : '') : (p.burden[0] ? `<p class="small">${esc(p.burden[0])}</p>` : '')}
         ${p.advice[0] ? `<p class="small rel-tip"><b>이렇게 해 보세요</b> ${esc(p.advice[0])}</p>` : ''}${pairLink(p)}</article>`;
@@ -12850,8 +12851,8 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     const mapCard = `<section class="card">
       <div class="card-h"><h2>관계 지도</h2><span class="note">선이 굵을수록 잘 맞물려요 · ${esc(R.relLabel)} 기준</span></div>
       <div class="gr-wrap">${grMapSvg(R)}<div class="gr-legend small"><span><i class="gr-lg gr-e-good"></i>잘 맞물림(${GroupCompat.BAND.good}점 이상)</span><span><i class="gr-lg gr-e-mid"></i>무난</span><span><i class="gr-lg gr-e-care"></i>맞춰 갈 곳이 많음(${GroupCompat.BAND.care}점 미만)</span></div></div>
-      <h3 class="cp-h3">잘 맞물리는 두 사람</h3><div class="gr-pcs">${R.top.map(p => pairCard(p, 'good')).join('')}</div>
-      ${lows.length ? `<h3 class="cp-h3">${R.low.length ? '서로 맞춰 갈 곳이 많은 두 사람' : '조금 더 신경 쓰면 좋은 두 사람'}</h3><div class="gr-pcs">${lows.map(p => pairCard(p, 'care')).join('')}</div>` : ''}${(() => { const X = window.MantraCompatVerdict; if (!X || !X.mindHtml) return ''; try { X.injectCss(); } catch (e) { } return (lows.length ? `<p class="small muted" style="margin:10px 0 0">${lows.map(p => `${nm(p.a)} · ${nm(p.b)}`).join(' / ')}</p>` : '') + X.mindHtml({ rel: R.rel, tone: lows.length ? 'bad' : 'good', title: lows.length ? '이 두 사람, 마음 다루기' : '잘 맞는 무리, 마음 다루기', esc }); })()}
+      <h3 class="cp-h3">잘 맞물리는 두 사람</h3><div class="gr-pcs gd-pairs">${R.top.map(p => pairCard(p, 'good')).join('')}</div>
+      ${lows.length ? `<h3 class="cp-h3">${R.low.length ? '서로 맞춰 갈 곳이 많은 두 사람' : '조금 더 신경 쓰면 좋은 두 사람'}</h3><div class="gr-pcs gd-pairs">${lows.map(p => pairCard(p, 'care')).join('')}</div>` : ''}${(() => { const X = window.MantraCompatVerdict; if (!X || !X.mindHtml) return ''; try { X.injectCss(); } catch (e) { } return (lows.length ? `<p class="small muted" style="margin:10px 0 0">${lows.map(p => `${nm(p.a)} · ${nm(p.b)}`).join(' / ')}</p>` : '') + X.mindHtml({ rel: R.rel, tone: lows.length ? 'bad' : 'good', title: lows.length ? '이 두 사람, 마음 다루기' : '잘 맞는 무리, 마음 다루기', esc }); })()}
       <details class="rel-more"><summary>모든 조합 ${R.pairs.length}개 점수 보기</summary><ul class="pr-list">${R.pairs.slice().sort((a, b) => b.score - a.score).map(p => `<li>${nm(p.a)} · ${nm(p.b)} <b class="num">${p.score}점</b> <span class="small muted">${esc(p.bandName)}</span></li>`).join('')}</ul></details>
     </section>`;
     const cap = R.n + GroupCompat.ARROW.cap, shown = GR.moreArrows ? R.arrows : R.arrows.slice(0, cap);
@@ -12888,11 +12889,11 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       <div class="pr-ring" style="--p:${R.avg}"><div><b class="num">${R.avg}</b><span>평균</span></div></div>
       <ul class="pr-list gr-sum">${R.summary.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
       <div class="pr-acts"><button type="button" class="btn" data-gact="edit">사람 바꾸기</button>${grRelSeg()}</div>
-    </section>${mapCard}${pfGroupCard()}${arrowCard}${balCard}${medCard}${monCard}
+    </section>${GroupCompat.detailHtml ? `<div class="gr-detail">${GroupCompat.detailHtml(R, { esc, months: R.months })}</div>` : ''}${mapCard}${pfGroupCard()}${arrowCard}${balCard}${medCard}${monCard}
     <section class="card"><div class="card-h"><h2>무리를 편하게 하는 요령</h2></div><ul class="pr-list">${R.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul></section>
     <p class="note">여러 명 궁합은 두 사람씩 견준 궁합 점수와 각자의 월운 흐름을 모아 본 참고 지표예요. 누가 좋고 나쁜 사람인지를 정하지 않으며, 같은 무리라도 역할과 대화 방식에 따라 관계는 달라집니다.</p>`;
   }
-  { const st = document.createElement('style'); st.textContent = '.gr-mode{margin:0 0 10px}.gr-picks{display:grid;gap:6px;margin:6px 0 10px}.gr-pick{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;border:1px solid var(--line);border-radius:10px;padding:8px 10px}.gr-pick.on{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 6%,var(--surface))}.gr-pick .check{display:flex;align-items:center;gap:8px;flex:1 1 220px;margin:0}.gr-pick .check .small{margin-left:4px}.gr-role{font:inherit;padding:4px 6px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:inherit}'
+  { const st = document.createElement('style'); st.textContent = ((window.GroupCompat && GroupCompat.DETAIL_CSS) || '') + '.gr-mode{margin:0 0 10px}.gr-picks{display:grid;gap:6px;margin:6px 0 10px}.gr-pick{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;border:1px solid var(--line);border-radius:10px;padding:8px 10px}.gr-pick.on{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 6%,var(--surface))}.gr-pick .check{display:flex;align-items:center;gap:8px;flex:1 1 220px;margin:0}.gr-pick .check .small{margin-left:4px}.gr-role{font:inherit;padding:4px 6px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:inherit}'
     + '.gr-hero{display:grid;gap:12px;justify-items:center;text-align:left}.gr-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.gr-chip{display:inline-flex;align-items:baseline;gap:5px;border:1px solid var(--line);border-left:4px solid var(--ec);border-radius:999px;padding:4px 10px;background:var(--surface)}.gr-chip em{font-style:normal;font-size:.74rem;color:var(--accent)}.gr-sum{justify-self:stretch}'
     + '.gr-wrap{display:grid;gap:6px;justify-items:center}.gr-svg{width:100%;max-width:420px;height:auto;overflow:visible}.gr-nn{font-size:12px;font-weight:700;text-anchor:middle;fill:var(--ink)}.gr-ng{font-size:10px;text-anchor:middle;fill:var(--muted)}'
     + '.gr-e{stroke-linecap:round}.gr-e-good{stroke:var(--sg-good);opacity:.85}.gr-e-mid{stroke:var(--sg-ok);opacity:.8}.gr-e-care{stroke:var(--sg-care);stroke-dasharray:6 5;opacity:.85}.gr-lab rect{fill:var(--surface);stroke:var(--line)}.gr-lab text{font-size:11px;font-weight:700;text-anchor:middle;fill:var(--ink)}.gr-lab-good rect{stroke:var(--sg-good)}.gr-lab-care rect{stroke:var(--sg-care)}'

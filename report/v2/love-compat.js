@@ -30,7 +30,7 @@
   // ───────── 장 만들기·끼우기 ─────────
   var S = { me: null, name: '', gender: 'M', chapter: null, status: null, statusP: null, inp: null, res: null, rel: 'lover', editing: true, busy: false, err: '', locked: null, list: [], mode: 'pair' };
   // 여러 명 보기(2026-11-25, 스위치 loveGroup — 서버 status.group 이 true 일 때만 전환 단추가 보인다). 고른 사람·역할은 이 기기에만 저장
-  var GROUP_KEY = 'mt_love_compat_group', VIEW_SRC = '/report/v2/love-group-view.js?v=20261216-mob3';
+  var GROUP_KEY = 'mt_love_compat_group', VIEW_SRC = '/report/v2/love-group-view.js?v=20261216-gd', GC_SRC = '/compat-group.js?v=20261216-gd';
   var GS = (function () { var d = {}; try { d = JSON.parse(store.get(GROUP_KEY) || '{}') || {}; } catch (e) { } return { me: d.me !== false, sel: Array.isArray(d.sel) ? d.sel.filter(function (x) { return typeof x === 'string'; }) : [], roles: d.roles && typeof d.roles === 'object' ? d.roles : {}, rel: REL[d.rel] ? d.rel : 'family', res: null, editing: true, busy: false, err: '', adding: false, more: false }; })();
   function gSave() { store.set(GROUP_KEY, JSON.stringify({ me: GS.me, sel: GS.sel, roles: GS.roles, rel: GS.rel })); }
   var groupOn = function () { return !!(S.status && S.status.group); };
@@ -278,8 +278,11 @@
     try { return root.MantraNatalCompare.groupHTML(root.Manse, mem, { dark: true }); } catch (e) { return ''; }
   }
   function viewScript() {
-    if (R.LoveGroupView || !root.document) return Promise.resolve();
-    return viewP || (viewP = new Promise(function (ok) { var s = root.document.createElement('script'); s.src = VIEW_SRC; s.onload = function () { styleGroup(); ok(); paint(); }; s.onerror = function () { viewP = null; ok(); }; root.document.head.appendChild(s); }));
+    if ((R.LoveGroupView && root.GroupCompat) || !root.document) return Promise.resolve();
+    var js = function (src) { return new Promise(function (ok, no) { var s = root.document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; root.document.head.appendChild(s); }); };
+    // 2026-12-16: 여러 명 궁합 자세히 보기(무리 성격·사람별 역할·이럴 땐 이 사람·두 사람 양쪽 방향)는 compat-group.js 공용 화면을 쓴다
+    return viewP || (viewP = (root.GroupCompat ? Promise.resolve() : js(GC_SRC).catch(function () { })).then(function () { return R.LoveGroupView ? null : js(VIEW_SRC); })
+      .then(function () { styleGroup(); paint(); }, function () { viewP = null; }));
   }
   function styleGroup() { var d = root.document; if (!d || !R.LoveGroupView || d.getElementById('lg-style')) return; var s = d.createElement('style'); s.id = 'lg-style'; s.textContent = R.LoveGroupView.css(); d.head.appendChild(s); }
   function modeSeg() { return groupOn() && !GS.adding ? '<div class="lc-seg lg-mode" role="group" aria-label="궁합 방식"><button type="button" data-lc="mode-pair" aria-pressed="' + (S.mode !== 'group') + '">두 사람</button><button type="button" data-lc="mode-group" aria-pressed="' + (S.mode === 'group') + '">여러 명</button></div>' : ''; }
