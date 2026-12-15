@@ -13,8 +13,8 @@ const M = globalThis.Manse, R = globalThis.ReportV2, X = globalThis.MantraShadow
 const fail = m => { console.error('FAIL', m); process.exit(1); };
 if (!/shadow-verdict\.js/.test(fs.readFileSync(path.join(root, 'index.html'), 'utf8'))) fail('index.html does not load shadow-verdict.js');
 const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
-// 2026-12-16 상세풀이 2단계: report/v2/index.html·life-reading.js 만 불러올 수 있고, 당하는 쪽(hurt) 3축만 쓴다(tests/life-reading-sim.cjs 가 본문 검사)
-walk(path.join(root, 'report')).filter(f => /\.(html|js)$/.test(f) && !/report[\\/]v2[\\/](index\.html|life-reading\.js)$/.test(f)).forEach(f => { if (/shadow-verdict|MantraShadow/.test(fs.readFileSync(f, 'utf8'))) fail('customer screen loads shadow verdict: ' + f); });
+// 2026-12-16 상세풀이 2단계: report/v2/index.html·life-reading.js 만 불러올 수 있고(신년운세 서버 조립 honest.js·node-loader.js 도 허용), 당하는 쪽(hurt) 3축만 쓴다(tests/life-reading-sim.cjs 가 본문 검사)
+walk(path.join(root, 'report')).filter(f => /\.(html|js)$/.test(f) && !/report[\\/]v2[\\/](index\.html|life-reading\.js)$/.test(f) && !/report[\\/]newyear[\\/](honest|node-loader)\.js$/.test(f)).forEach(f => { if (/shadow-verdict|MantraShadow/.test(fs.readFileSync(f, 'utf8'))) fail('customer screen loads shadow verdict: ' + f); });
 let seed = 11; const rnd = n => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n; };
 const NOW = Date.UTC(2026, 11, 16), Y0 = M.yearPillarAt(NOW).sajuYear, high = {};
 for (let i = 0; i < 300; i++) {
