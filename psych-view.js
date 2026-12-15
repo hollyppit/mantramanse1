@@ -36,6 +36,9 @@
     inject();
     var esc = o.esc, D = G.MantraPsychData, P = G.MantraPsych, r;
     try { r = P.build(M, ch, { now: o.now }); } catch (e) { r = { ok: false, reason: '계산 중 문제가 생겼어요' }; }
+    // 2026-12-16 삶의 사건(연애·결혼·이혼·이성·자식·관재·돈·직장·건강·이동) 판정을 해마다 모아 스트레스·솔루션으로(psych-life.js, 만세력 전용)
+    var PL = G.MantraPsychLife, pl = null;
+    try { if (PL && G.ReportV2 && G.ReportV2.SajuData) { PL.injectCss(); pl = PL.build(M, ch, G.ReportV2.SajuData.build(ch, { now: o.now }), { now: o.now }); } } catch (e) { pl = null; }
     if (!r || !r.ok) return '<section class="card"><div class="card-h"><h2>' + esc(D ? D.TITLE : '심리 솔루션') + '</h2></div><p class="note">' + esc((r && r.reason) || '결과를 만들 수 없어요') + '</p></section>';
     var lv = function (p) { return '<span class="psy-lv ' + p.level + '">' + esc(p.levelK) + '</span>'; };
     var chips = function (a) { return '<div class="psy-ec">' + a.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>'; };
@@ -94,7 +97,7 @@
         '<span class="psy-rt">' + esc(p.theme) + '</span>' + chips(p.emotions.map(function (e) { return e.name; })) + '</summary>' + emoBox(p) +
         (p.mood ? '<p><span class="lbl">마음의 온도</span><b>' + esc(p.mood.k) + '</b> — ' + esc(p.mood.t) + '</p>' : '') +
         (p.react && p.react.length ? '<p><span class="lbl">다시 건드려지는 결</span>' + esc(D.REACTIVATE.replace('{name}', p.react.map(function (x) { return x.name; }).join('", "'))) + '</p>' : '') +
-        (p.hits.length ? '<p><span class="lbl">흔들리는 자리</span>' + esc(p.hits.map(function (h) { return h.text + '(' + h.name + ')'; }).join(' · ')) + '</p>' : '') + '</details>';
+        (p.hits.length ? '<p><span class="lbl">흔들리는 자리</span>' + esc(p.hits.map(function (h) { return h.text + '(' + h.name + ')'; }).join(' · ')) + '</p>' : '') + (pl && p.year && !p.startMs ? PL.yearChips(pl, p.year, { esc: esc }) : '') + (pl && p.startYear && p.startAge != null && !p.year ? PL.rangeChips(pl, p.startYear, p.startYear + 10, { esc: esc }) : '') + '</details>';
     };
     var dRow = function (p) { return row(p, esc(p.startAge + '세~') + ' <span class="gz">' + esc(p.gz + ' 대운 · ' + p.stemTG + '/' + p.branchTG) + '</span>'); };
     var ci = -1; r.daeun.forEach(function (p, k) { if (p.now) ci = k; }); if (ci < 0) ci = 0;
@@ -108,11 +111,11 @@
     var nowM = r.months.filter(function (p) { return p.now; })[0];
     // 대운 → 세운 → 월운 순서(사용자 지시 2026-11-25). 대운 묶음에 교운기·곡선을 함께 둔다
     var timeSec = '<section class="card psy" id="psyTime"><div class="card-h"><h2>시기별 스트레스와 감정 해석</h2></div>' +
-      '<p class="psy-intro">대운 → 세운 → 월운 순서로, 시기마다 스트레스 원천과 올라오기 쉬운 감정을 정리했어요. "변화 큼"은 나쁜 시기가 아니라 살펴볼 것이 많은 시기예요.</p>' +
+      '<p class="psy-intro">대운 → 세운 → 월운 순서로, 시기마다 스트레스 원천과 올라오기 쉬운 감정을 정리했어요.' + (pl ? ' 마지막 ④에는 연애·결혼·이혼·이성·자식·관재·돈·직장·건강 사건이 들어오는 해와 그때의 솔루션을 모았어요.' : '') + ' "변화 큼"은 나쁜 시기가 아니라 살펴볼 것이 많은 시기예요.</p>' +
       '<h3 class="psy-sub">① 대운 — 10년의 흐름</h3>' + trBox + graph + dPane +
       '<h3 class="psy-sub">② 세운 — ' + r.year + '~' + (r.year + 2) + '년</h3>' + sPane +
       '<h3 class="psy-sub">③ 월운 — ' + r.year + '년 달별</h3>' + (nowM ? row(nowM, '이번 달 <span class="gz">' + esc(nowM.gz + ' · ' + nowM.stemTG + '/' + nowM.branchTG) + '</span>', true) : '') + mPane +
-      '<p class="psy-small">월운은 절기(입춘~) 기준이에요. 날짜는 그 달이 시작되는 절입일이에요.</p></section>';
+      '<p class="psy-small">월운은 절기(입춘~) 기준이에요. 날짜는 그 달이 시작되는 절입일이에요.</p>' + (pl ? PL.timeHtml(pl, { esc: esc }) : '') + '</section>';
 
     // ── 4. 심리 솔루션 ──
     // 종합 카드: 왼쪽 현대 심리학 기법 · 오른쪽 명리적 솔루션(사용자 지시 2026-11-25)
@@ -127,7 +130,7 @@
       (MS.transition ? '<p class="psy-lb">' + esc(MS.transition.inWindow ? '교운기를 지나는 방향' : '다음 대운을 준비하는 방향') + '</p><p class="psy-tx">' + esc(MS.transition.from) + '에서 <b>' + esc(MS.transition.to) + '</b>(으)로 무게를 옮기세요. 계속 지킬 것과 내려놓을 것을 나눠 보는 것이 출발점이에요.</p>' : '') + '</div>';
     var sf = D.SAFETY;
     var safe = '<div class="psy-safe"><b>' + esc(sf.head) + '</b><p style="margin:4px 0">' + esc(sf.body) + '</p><ul>' + sf.lines.map(function (l) { return '<li>' + esc(l.name) + ' <a href="tel:' + esc(l.tel) + '">' + esc(l.tel) + '</a></li>'; }).join('') + '</ul><p class="psy-small" style="margin:0">' + esc(sf.tail) + '</p></div>';
-    var solSec = '<section class="card psy" id="psySol"><div class="card-h"><h2>심리 솔루션</h2></div><div class="psy-sol">' + left + right + '</div>' + safe + '</section>';
+    var solSec = '<section class="card psy" id="psySol"><div class="card-h"><h2>심리 솔루션</h2></div><div class="psy-sol">' + left + right + '</div>' + (pl ? PL.solHtml(pl, { esc: esc }) : '') + safe + '</section>';
 
     var bodySec = G.MantraPsychBody ? G.MantraPsychBody.html(M, ch, { esc: esc, now: o.now }) : '';   // 2026-12-14 한의 고전 체질·행동(psych-body.js)
     return ov + patSec + bodySec + timeSec + solSec;
