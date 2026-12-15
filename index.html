@@ -1314,7 +1314,7 @@ table.dt td.gz, table.dt td.num { white-space: nowrap; }
 <script src="weapon-view.js?v=20261216-fs12"></script>
 <script src="report/v2/saju-data.js?v=20261128-pk"></script><script src="report/v2/reading-peak.js?v=20261209-fb"></script><!-- 2026-11-28 전성기 순위: 유료 전성기 장과 같은 계산 -->
 <script src="psych-data.js?v=20261210-pct"></script>
-<script src="psych.js?v=20261125-p6"></script><script src="marriage-verdict.js?v=20261216-mv7"></script><script src="compat-verdict.js?v=20261216-cvp5"></script><script src="shadow-verdict.js?v=20261216-sv3"></script><script src="life-verdict.js?v=20261216-lv4"></script><!-- 2026-12-16 결혼·독신·자녀 판정(상담자용 솔직, 상세풀이와 같은 판정) -->
+<script src="psych.js?v=20261125-p6"></script><script src="marriage-verdict.js?v=20261216-mv7"></script><script src="compat-verdict.js?v=20261216-cvp6m"></script><script src="shadow-verdict.js?v=20261216-sv3"></script><script src="life-verdict.js?v=20261216-lv4"></script><!-- 2026-12-16 결혼·독신·자녀 판정(상담자용 솔직, 상세풀이와 같은 판정) -->
 <script src="report/v2/herbal-foods-data.js?v=20261214-hj"></script><script src="report/v2/herbal-body.js?v=20261214-c"></script><script src="herbal-view.js?v=20261214"></script><!-- 2026-12-14 오행·강약 탭 체질과 식재료(동의보감·본초강목, 상세풀이와 같은 계산) -->
 <script src="psych-body.js?v=20261214-c"></script><script src="psych-life.js?v=20261216-pl2"></script><script src="psych-view.js?v=20261216-pl1"></script>
 <script src="future-sim.js?v=20261211-fs1"></script><script src="future-sim-view.js?v=20261211-fs3"></script><!-- 2026-12-11 미래 시뮬레이션(천명감찰관): 엔진 읽기 전용 어댑터 + 대화 화면, 서버 /api/future-sim -->
@@ -12851,7 +12851,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       <div class="card-h"><h2>관계 지도</h2><span class="note">선이 굵을수록 잘 맞물려요 · ${esc(R.relLabel)} 기준</span></div>
       <div class="gr-wrap">${grMapSvg(R)}<div class="gr-legend small"><span><i class="gr-lg gr-e-good"></i>잘 맞물림(${GroupCompat.BAND.good}점 이상)</span><span><i class="gr-lg gr-e-mid"></i>무난</span><span><i class="gr-lg gr-e-care"></i>맞춰 갈 곳이 많음(${GroupCompat.BAND.care}점 미만)</span></div></div>
       <h3 class="cp-h3">잘 맞물리는 두 사람</h3><div class="gr-pcs">${R.top.map(p => pairCard(p, 'good')).join('')}</div>
-      ${lows.length ? `<h3 class="cp-h3">${R.low.length ? '서로 맞춰 갈 곳이 많은 두 사람' : '조금 더 신경 쓰면 좋은 두 사람'}</h3><div class="gr-pcs">${lows.map(p => pairCard(p, 'care')).join('')}</div>` : ''}
+      ${lows.length ? `<h3 class="cp-h3">${R.low.length ? '서로 맞춰 갈 곳이 많은 두 사람' : '조금 더 신경 쓰면 좋은 두 사람'}</h3><div class="gr-pcs">${lows.map(p => pairCard(p, 'care')).join('')}</div>` : ''}${(() => { const X = window.MantraCompatVerdict; if (!X || !X.mindHtml) return ''; try { X.injectCss(); } catch (e) { } return (lows.length ? `<p class="small muted" style="margin:10px 0 0">${lows.map(p => `${nm(p.a)} · ${nm(p.b)}`).join(' / ')}</p>` : '') + X.mindHtml({ rel: R.rel, tone: lows.length ? 'bad' : 'good', title: lows.length ? '이 두 사람, 마음 다루기' : '잘 맞는 무리, 마음 다루기', esc }); })()}
       <details class="rel-more"><summary>모든 조합 ${R.pairs.length}개 점수 보기</summary><ul class="pr-list">${R.pairs.slice().sort((a, b) => b.score - a.score).map(p => `<li>${nm(p.a)} · ${nm(p.b)} <b class="num">${p.score}점</b> <span class="small muted">${esc(p.bandName)}</span></li>`).join('')}</ul></details>
     </section>`;
     const cap = R.n + GroupCompat.ARROW.cap, shown = GR.moreArrows ? R.arrows : R.arrows.slice(0, cap);

@@ -16,7 +16,7 @@ let seed = 7; const rnd = n => { seed = (seed * 1103515245 + 12345) % 2147483648
 const mk = g => M.compute({ year: 1960 + rnd(45), month: 1 + rnd(12), day: 1 + rnd(28), hour: rnd(24), minute: 0, calendar: 'solar', gender: g, lon: 126.98 });
 const NOW = Date.UTC(2026, 11, 16), Y0 = M.yearPillarAt(NOW).sajuYear;
 const BAN = [/%/, /충|원진|대운|세운|일지|배우자성|천간합|육합/, /나가 |나의 생활/, /반드시|무조건|절대|확실히/];
-const types = {};
+const types = {}; let mindN = 0;
 for (let i = 0; i < 300; i++) {
   const rel = ['lover', 'lover', 'work', 'friend', 'family'][i % 5];
   const a = mk(i % 2 ? 'M' : 'F'), b = mk(i % 2 ? 'F' : 'M');
@@ -28,6 +28,11 @@ for (let i = 0; i < 300; i++) {
   const gy = new Set(v.good.map(q => q.y)); v.bad.forEach(q => assert(!gy.has(q.y), 'good/bad overlap ' + q.y));
   v.years.forEach(q => assert(q.y >= Y0 && q.y <= Y0 + 11, 'year range'));
   const plainRaw = V.plainHtml(v, { rel });
+  // 2026-12-16 마음 다루기: 올해·내년 카드 중 잔잔하지 않은 해마다 하나, 관계 종류 문안, 칩·두 목록
+  { const nm = (plainRaw.match(/class="cvm /g) || []).length, cards = [...plainRaw.matchAll(/<div class="cvp-card c-(\w)">/g)].slice(0, 2).filter(m => m[1] !== 'n').length;
+    assert(nm === cards, 'mind count ' + nm + ' vs ' + cards); mindN += nm;
+    if (nm) { const set = V.MIND[rel]; const eq = t => t.replace(/"/g, "&quot;"); assert(plainRaw.includes(eq(set.bad.k)) || plainRaw.includes(eq(set.good.k)) || plainRaw.includes(V.MIND_MID[rel]), 'mind rel text ' + rel);
+      assert(/<p class="cvm-emo"><small>올라오기 쉬운 마음<\/small><span>/.test(plainRaw) && /<b>마음 다루기<\/b><ul><li>/.test(plainRaw) && /<b>이렇게 해 보세요<\/b><ul><li>/.test(plainRaw), 'mind shape'); } }
   // 명리 용어는 접힌 '근거 보기' 안에만(본문에서는 금지)
   const plain = plainRaw.replace(/<details class="cvp-basis">[\s\S]*?<\/details>/g, ' ').replace(/<[^>]+>/g, ' ');
   // 시기별 카드(2판): 올해·내년 카드 + 그 뒤 3년 묶음, 카드마다 장면·조심·해 볼 것·근거
@@ -61,4 +66,7 @@ for (let i = 0; i < 300; i++) {
 const n = Object.values(types).reduce((x, y) => x + y, 0);
 Object.keys(types).forEach(k => assert(types[k] / n < 0.6, 'type skew ' + k));
 assert(Object.keys(types).length >= 4, 'too few types ' + JSON.stringify(types));
-console.log('compat-verdict-sim OK — 300 쌍', JSON.stringify(types));
+// 마음 다루기 문안: 금지어·%·한 줄 두 문장 없음
+Object.keys(V.MIND).forEach(r => ['bad', 'good'].forEach(t => { const m = V.MIND[r][t]; [m.k, ...m.mind, ...m.act].forEach(x => { assert(!/%|바람|외도|불륜|충|대운|세운|반드시|무조건/.test(x), 'mind ban ' + x); assert(!/\.\s/.test(x), 'two sentences ' + x); }); assert(m.emo.length >= 2 && m.mind.length >= 2 && m.act.length >= 2, 'mind size ' + r + t); }));
+assert(mindN > 200, 'mind too rare ' + mindN);
+console.log('compat-verdict-sim OK — 300 쌍', JSON.stringify(types), '마음 카드', mindN);

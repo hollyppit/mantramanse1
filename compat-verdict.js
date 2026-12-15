@@ -9,7 +9,7 @@
  */
 (function (root) {
   'use strict';
-  var VERSION = 'compat-verdict-3-2026-12-16';
+  var VERSION = 'compat-verdict-4-2026-12-16';
   var SPOUSE = { M: ['편재', '정재'], F: ['편관', '정관'] };
   var CUT = { M: ['겁재', '비견'], F: ['상관'] };
   var WONJIN = [[0, 7], [1, 6], [2, 9], [3, 8], [4, 11], [5, 10]];
@@ -143,6 +143,48 @@
     },
   };
   var esc0 = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  // ── 마음 다루기(2026-12-16 사용자 "궁합에도 마음 다루기 카드, 두 사람·여러 명 다"): 만세력 심리 솔루션·상세풀이·신년운세와 같은 모양
+  //    요지 한 줄 / 올라오기 쉬운 마음 칩 / 마음 다루기·이렇게 해 보세요(문장마다 한 줄). 관계 종류(rel) × 결(bad 흔들림·good 가까워짐)
+  var MIND = {
+    lover: { bad: { k: '서운함이 쌓여 다툼·이별 고민이 커지기 쉬워요', emo: ['서운함', '불안', '외로움'],
+                    mind: ['서운한 말을 바로 던지지 말고 "나는 ~해서 서운했어"로 바꿔 말하기', '하루 한 번 감정을 적어 내 몫과 상대 몫을 나눠 보기'],
+                    act: ['헤어짐·동거·혼인신고 같은 큰 결정은 석 달 두고 보기', '돈 문제는 관계 문제와 섞지 않기'] },
+             good: { k: '가까워지는 만큼 "꼭 잡아야 한다"는 부담도 커져요', emo: ['설렘', '조급함'],
+                    mind: ['좋을 때일수록 서두르지 않아도 된다고 스스로에게 말해 주기', '함께할 때 꼭 맞춰야 할 것 세 가지(가치관·돈 습관·가족)를 미리 적어 두기'],
+                    act: ['미뤄 둔 이야기(인사·여행·집)는 이때 꺼내 보기', '상대 가족·돈 습관은 일찍 자연스럽게 확인하기'] } },
+    work: { bad: { k: '역할과 몫 때문에 억울함이 쌓이기 쉬워요', emo: ['억울함', '답답함', '긴장'],
+                    mind: ['"왜 나만"이 떠오르면 한 일과 맡은 일을 종이에 나눠 적어 보기', '감정이 올라온 날에는 답장을 하루 묵히기'],
+                    act: ['역할·마감·돈 나누기는 글로 남기기', '부딪친 일은 사람 말고 일 기준(자료·숫자)으로 이야기하기'] },
+             good: { k: '손발이 맞아 일을 키우고 싶은 마음이 커져요', emo: ['기대', '의욕'],
+                    mind: ['잘 맞을 때일수록 약속을 말로만 두지 않기', '기대가 커지면 실망도 커지니, 기대치를 서로 한 번 맞춰 보기'],
+                    act: ['함께 할 일을 하나 정해 날짜까지 잡아 보기', '몫과 책임은 시작 전에 숫자로 정해 두기'] } },
+    friend: { bad: { k: '서운함을 말 못 하고 거리를 두기 쉬워요', emo: ['서운함', '섭섭함', '거리감'],
+                    mind: ['연락이 뜸해도 마음이 식었다고 먼저 단정하지 않기', '서운한 건 쌓아 두지 말고 가볍게 한 번 말해 보기'],
+                    act: ['돈을 빌려주거나 보증 서는 일은 이 시기엔 피하기', '짧은 안부라도 끊기지 않게 이어 가기'] },
+             good: { k: '마음이 잘 통해 기대고 싶은 마음이 커져요', emo: ['든든함', '반가움'],
+                    mind: ['고마운 마음은 말로 꺼내야 전해진다고 생각하기', '기대는 만큼 나도 받쳐 줄 수 있는지 돌아보기'],
+                    act: ['같이 하고 싶던 일(여행·모임)을 이때 잡아 보기', '고맙다는 말을 한 번 더 해 보기'] } },
+    family: { bad: { k: '가까운 만큼 말 한마디에 상처가 커지기 쉬워요', emo: ['서운함', '답답함', '죄책감'],
+                    mind: ['"가족이니까 알아주겠지"를 내려놓고 원하는 걸 말로 하기', '화가 날 때는 그 자리를 잠깐 떠나 숨 고르기'],
+                    act: ['돈·집·부양 같은 큰일은 한 사람이 정하지 말고 함께 정하기', '잔소리 대신 부탁으로 바꿔 말하기'] },
+             good: { k: '함께하는 시간이 늘어 마음이 풀리는 때예요', emo: ['편안함', '고마움'],
+                    mind: ['지난 서운함을 풀 기회로 삼기', '좋은 때에 쌓은 대화가 힘든 때를 버티게 한다고 생각하기'],
+                    act: ['밥 한 끼·짧은 여행처럼 함께하는 자리를 만들어 보기', '미뤄 둔 고마운 말이나 사과를 이때 해 보기'] } },
+  };
+  // 엇갈리는 해(c-m)는 같은 문안에 요지만 부드럽게
+  var MIND_MID = { lover: '마음이 엇갈려 서운함이 쌓이기 쉬워요', work: '속도가 달라 답답함이 쌓이기 쉬워요', friend: '형편이 달라 서운함이 생기기 쉬워요', family: '서로 바빠 서운함이 쌓이기 쉬워요' };
+  // 카드 HTML: o = { rel, tone:'bad'|'mid'|'good', title, esc }
+  function mindHtml(o) {
+    o = o || {}; var esc = o.esc || esc0, set = MIND[o.rel] || (o.rel && o.rel !== 'lover' ? MIND.friend : MIND.lover), m = set[o.tone === 'good' ? 'good' : 'bad'], good = o.tone === 'good', key = o.tone === 'mid' ? (MIND_MID[o.rel] || MIND_MID.friend) : m.k;
+    var li = function (a) { return '<ul>' + a.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>'; };
+    return '<div class="cvm ' + (good ? 'g' : 'b') + '"><p class="cvm-h"><span class="cvm-b">' + (good ? '설렘·부담' : '마음 조심') + '</span>' + esc(o.title || '마음 다루기') + '</p>' +
+      '<p class="cvm-k">' + esc(key) + '</p><p class="cvm-emo"><small>올라오기 쉬운 마음</small>' + m.emo.map(function (e) { return '<span>' + esc(e) + '</span>'; }).join('') + '</p>' +
+      '<div class="cvm-t"><b>마음 다루기</b>' + li(m.mind) + '<b>이렇게 해 보세요</b>' + li(m.act) + '</div></div>';
+  }
+  var MIND_CSS = '.cvm{margin:10px 0 4px;padding:10px 12px;border-radius:10px;border:1px dashed rgba(160,120,70,.45);background:rgba(160,120,70,.06);line-height:1.55}.cvm.g{border-color:rgba(63,143,90,.55)}.cvm.b{border-color:rgba(210,70,47,.5)}' +
+    '.cvm p{margin:0}.cvm-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:.86em;font-weight:800;opacity:.85}.cvm-b{font-size:.86em;padding:1px 8px;border-radius:999px;color:#fff;background:#d2462f}.cvm.g .cvm-b{background:#3f8f5a}' +
+    '.cvm-k{font-weight:800;margin:4px 0 2px!important}.cvm-emo{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:4px 0!important}.cvm-emo small{font-size:.8em;opacity:.72}.cvm-emo span{font-size:.82em;font-weight:700;padding:1px 9px;border-radius:999px;border:1px solid rgba(160,120,70,.45)}' +
+    '.cvm-t{margin-top:6px;padding-top:6px;border-top:1px dashed rgba(160,120,70,.35);display:grid;gap:2px}.cvm-t b{font-size:.84em;color:#b8893a}.cvm-t ul{margin:0 0 4px!important;padding-left:18px!important}.cvm-t li{font-size:.95em;margin:2px 0}';
   function plainHtml(v, o) {
     if (!v) return ''; o = o || {}; var esc = o.esc || esc0, rel = o.rel || v.rel, lover = rel === 'lover';
     var uniq = function (a) { var s = {}; return a.filter(function (x) { if (!x || s[x]) return false; s[x] = 1; return true; }); };
@@ -255,6 +297,7 @@
       var q = by(y); if (!q) return; var md = moodOf(q, lover), t = yearText(v, q, lover);
       h += '<div class="cvp-card c-' + md.c + '"><div class="cvp-hd"><b>' + y + '년</b><span class="cvp-tag">' + (i ? '내년' : '올해') + (consult ? ' · ' + esc(q.gz) : '') + '</span><span class="cvp-badge">' + esc(md.t) + '</span></div>' +
         '<p class="cvp-mood">' + esc(s1(md.m)) + '</p>' + grid([['장면', s1(t.sc[0]), 'sc'], ['조심', s1(t.ca[0]), 'ca'], ['해 볼 것', s1(t.tr[0]), 'tr']]) +
+        (md.c === 'n' ? '' : mindHtml({ rel: o.rel || v.rel, tone: md.c === 'g' ? 'good' : md.c === 'm' ? 'mid' : 'bad', title: (i ? '내년' : '올해') + ' 마음 다루기', esc: esc })) +
         more('<p>' + esc(md.m) + '</p>' + sec('일어나기 쉬운 장면', t.sc) + sec('조심할 점', t.ca) + sec('해 볼 것', t.tr), basisYear(v, q, esc)) + '</div>';
     });
     var rest = ys.filter(function (q) { return q.y >= Y0 + 2; }), groups = [];
@@ -336,6 +379,6 @@
     // 휴대폰(2026-12-16 모바일 점검): 카드 여백·해마다 줄 칸을 줄여 글 칸을 넓힌다
     '@media (max-width:520px){.cvp-card{padding:10px 11px}.cvp-rib{gap:3px}.cvp-g{gap:4px 8px}.cvp-g dt{padding:1px 6px}.cvp-yrs li{grid-template-columns:36px auto 1fr;gap:5px}.cvp-hd .cvp-badge{font-size:.78em}}' +
     '.cv-card .cv-row{display:grid;grid-template-columns:84px 1fr;gap:8px;padding:7px 0;border-top:1px dashed var(--line,#ddd);font-size:14px;line-height:1.55}.cv-card .cv-k{color:var(--ink-3,#888);font-weight:700}.cv-card .cv-s{display:block;color:var(--ink-3,#888);font-size:12.5px}.cv-g{color:var(--good,#3f8f5a)}.cv-b{color:var(--bad,#d2462f)}';
-  function injectCss() { try { var d = root.document; if (!d || d.getElementById('cv-style')) return; var s = d.createElement('style'); s.id = 'cv-style'; s.textContent = CSS; d.head.appendChild(s); } catch (e) { } }
-  root.MantraCompatVerdict = { build: build, plainHtml: plainHtml, consultHtml: consultHtml, injectCss: injectCss, VERSION: VERSION, _brRel: brRel, periodsHtml: periodsHtml };
+  function injectCss() { try { var d = root.document; if (!d || d.getElementById('cv-style')) return; var s = d.createElement('style'); s.id = 'cv-style'; s.textContent = CSS + MIND_CSS; d.head.appendChild(s); } catch (e) { } }
+  root.MantraCompatVerdict = { build: build, plainHtml: plainHtml, consultHtml: consultHtml, injectCss: injectCss, VERSION: VERSION, _brRel: brRel, periodsHtml: periodsHtml, mindHtml: mindHtml, MIND: MIND, MIND_MID: MIND_MID };
 })(typeof window !== 'undefined' ? window : globalThis);

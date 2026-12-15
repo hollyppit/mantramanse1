@@ -70,6 +70,13 @@
     }).join('') + '</ul><p class="lc-muted">' + (good ? '이 달에 함께 일을 벌이거나 모이면 좋아요. 이름이 나온 사람이 앞장서면 더 잘 풀려요.' : '이 달에는 큰 결정이나 무리한 일정을 피하고, 이름이 나온 사람끼리는 말투를 한 번 더 살피세요.') + '</p>';
   }
 
+  // 2026-12-16 마음 다루기(compat-verdict.js mindHtml, 두 사람 궁합과 같은 카드): 맞춰 갈 곳이 많은 쌍이 있으면 그 쌍 이름과 흔들림 쪽, 없으면 가까워짐 쪽
+  function groupMind(lows, rel, nm) {
+    var X = root.MantraCompatVerdict; if (!X || !X.mindHtml) return '';
+    try { X.injectCss(); } catch (e) { }
+    var who = lows.length ? '<p class="lc-muted" style="margin:10px 0 0">' + lows.map(function (p) { return nm(p.a) + ' · ' + nm(p.b); }).join(' / ') + '</p>' : '';
+    return who + X.mindHtml({ rel: rel, tone: lows.length ? 'bad' : 'good', title: lows.length ? '이 두 사람, 마음 다루기' : '잘 맞는 무리, 마음 다루기', esc: esc });
+  }
   function html(res, rel, opt) {
     opt = opt || {};
     var V = res.views[rel] || res.views.lover, P = V.people, nm = function (i) { return esc(P[i].name); }, band = res.band || { good: 72, care: 58 };
@@ -88,6 +95,7 @@
       '<div class="lg-legend">' + '<span>' + lg(GC.good) + '잘 맞물림(' + band.good + '점 이상)</span><span>' + lg(GC.ok) + '무난</span><span>' + lg(GC.care, 1) + '맞춰 갈 곳이 많음(' + band.care + '점 미만)</span></div></div>' +
       '<h4>잘 맞물리는 두 사람</h4><div class="lc-2">' + V.top.map(function (p) { return pc(p, 'good'); }).join('') + '</div>' +
       (lows.length ? '<h4>' + (V.low.length ? '서로 맞춰 갈 곳이 많은 두 사람' : '조금 더 신경 쓰면 좋은 두 사람') + '</h4><div class="lc-2">' + lows.map(function (p) { return pc(p, 'care'); }).join('') + '</div>' : '') +
+      groupMind(lows, rel, nm) +
       '<details class="lc-fold"><summary>모든 조합 ' + V.pairs.length + '개 점수 보기</summary><ul>' + V.pairs.slice().sort(function (a, b) { return b.score - a.score; }).map(function (p) { return '<li>' + nm(p.a) + ' · ' + nm(p.b) + ' <b>' + p.score + '점</b> <span class="lc-muted">' + esc(p.bandName) + '</span></li>'; }).join('') + '</ul></details></div>';
     var cap = V.n + (res.arrowCap || 2), shown = opt.moreArrows ? V.arrows : V.arrows.slice(0, cap);
     var arrowCard = '<div class="lc-card"><h3>기운 방향</h3><p class="lc-sub">누가 누구를 받쳐 주고, 누구의 기준이 누구에게 무겁게 느껴지는지</p>' +

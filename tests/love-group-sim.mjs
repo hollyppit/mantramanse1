@@ -41,10 +41,12 @@ const BAN = /안 맞는|맞지 않는 사람|상극|최악|나쁜 사람|헤어�
   // ── 4. 화면
   globalThis.window = globalThis;
   const V = require(path.join(root, 'report/v2/love-group-view.js'));
+  require(path.join(root, 'compat-verdict.js'));   // 2026-12-16 마음 다루기 카드(mindHtml)
   for (const rel of L.RELS) {
     const html = V.html(JSON.parse(JSON.stringify(r)), rel, { quota: '<p>q</p>' });
     for (const t of ['관계 지도', '기운 방향', '무리의 오행 균형', '함께 좋은 시기', '무리를 편하게 하는 요령', '사람 바꾸기', 'data-lc-grel="work"', '<svg'])
       ok(html.includes(t), `${rel} 화면에 없음: ${t}`);
+    ok(html.includes('class="cvm ') && html.includes('올라오기 쉬운 마음') && html.includes(globalThis.MantraCompatVerdict.MIND[rel] ? '이렇게 해 보세요' : ''), `${rel} 마음 다루기 카드 없음`);
     const bad = html.replace(/<[^>]+>/g, ' ').replace('누가 좋고 나쁜 사람인지를 정하지 않으며', '').match(BAN);   // 바닥 안내문의 부정 문장은 뺀다 ok(!bad, `${rel} 금지 표현 '${bad && bad[0]}'`);
   }
   const evil = JSON.parse(JSON.stringify(r)); evil.views.lover.people[1].name = '<img src=x onerror=1>';
