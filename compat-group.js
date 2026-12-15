@@ -13,7 +13,7 @@
    브라우저: window.GroupCompat · Node: module.exports */
 (function (G) {
   'use strict';
-  const VERSION = 'group-compat-2026-11-25';
+  const VERSION = 'group-compat-2026-12-16';
   const MIN = 3, MAX = 6;
   const EL_K = ['목', '화', '토', '금', '수'], EL_H = ['木', '火', '土', '金', '水'];
   const elN = e => `${EL_K[e]}(${EL_H[e]})`;
@@ -67,6 +67,44 @@
   // 이름이 '나'일 때 '나가'는 '내가'로(문장을 만든 뒤 한 번에 고친다)
   const fixMe = t => typeof t === 'string' ? t.replace(/(^|[\s·(])나가 /g, '$1내가 ') : t;
   const fixAll = a => a.map(fixMe);
+  // 2026-12-16 나이 거르기: 19세 미만이 낀 두 사람은 돈·일·살림 같은 어른 문장 대신 아이에 맞는 문장(십성 판단은 그대로)
+  const MINOR_AGE = 19;
+  const tp = n => n + pick(n, '은', '는'), sj = n => n + pick(n, '이', '가'), ob = n => n + pick(n, '을', '를'), wa = n => n + pick(n, '과', '와');
+  const KID = {
+    // 아이가 주는 쪽(아이 → 어른)
+    fromKid: {
+      good: [(y, m) => `${tp(y)} ${m}에게 든든한 같은 편이 되어 주는 아이예요. 함께 있으면 서로 편을 들어 줘요.`,
+        (y, m) => `${tp(y)} ${m}에게서 웃음과 대화를 끌어내는 아이예요. 같이 있으면 집 안에 활기가 돌아요.`,
+        (y, m) => `${tp(y)} ${m}에게 생활을 차근차근 챙기게 만드는 아이예요. 아이를 위해 계획을 세우면서 생활이 단단해져요.`,
+        (y, m) => `${tp(y)} ${m}에게 책임감을 일깨우는 아이예요. 아이를 보며 생활의 중심을 다잡게 돼요.`,
+        (y, m) => `${tp(y)} ${m}의 마음을 편하게 해 주는 아이예요. 같이 있으면 마음이 쉬어 가요.`],
+      bad: [(y, m) => `가끔은 ${y}의 고집이 ${m}에게 버겁게 느껴질 수 있어요.`,
+        (y, m) => `가끔은 ${y}의 말대꾸나 산만함이 ${m}의 기운을 빼기 쉬워요.`,
+        (y, m) => `가끔은 ${y}에게 드는 손과 비용이 ${m}에게 부담으로 느껴질 수 있어요.`,
+        (y, m) => `가끔은 ${y} 걱정이 ${m}에게 마음의 짐이 되기 쉬워요.`,
+        (y, m) => `가끔은 ${sj(m)} ${y}에게 마음으로 너무 기대게 될 수 있어요.`] },
+    // 아이가 받는 쪽(어른 → 아이, 또는 아이끼리)
+    toKid: {
+      good: [(y, m) => `${tp(y)} ${m}에게 친구처럼 편하게 어울려 주는 사람이에요.`,
+        (y, m) => `${tp(y)} ${m}의 생각과 재능을 끌어내 주는 사람이에요. 같이 있으면 ${sj(m)} 더 표현하게 돼요.`,
+        (y, m) => `${tp(y)} ${m}에게 생활 습관과 용돈 관리 같은 현실 감각을 가르쳐 주는 사람이에요.`,
+        (y, m) => `${tp(y)} ${m}에게 규칙과 바른 습관을 잡아 주는 사람이에요.`,
+        (y, m) => `${tp(y)} ${ob(m)} 감싸 주고 배우게 해 주는 사람이에요.`],
+      bad: [(y, m) => `가끔은 ${wa(y)} ${sj(m)} 서로 고집을 꺾지 않아 부딪치기 쉬워요.`,
+        (y, m) => `가끔은 ${y}의 말이 많아 ${sj(m)} 지치거나 흘려듣기 쉬워요.`,
+        (y, m) => `가끔은 ${sj(y)} 성적·결과를 따지는 모습이 ${m}에게 부담으로 느껴질 수 있어요.`,
+        (y, m) => `가끔은 ${y}의 잔소리와 통제가 ${m}에게 압박으로 느껴질 수 있어요.`,
+        (y, m) => `가끔은 ${sj(y)} 너무 챙겨 주어 ${sj(m)} 스스로 해 볼 기회를 놓치기 쉬워요.`] },
+    tip: ['역할을 나눠 맡기고, 아이가 이겨 보는 경험도 갖게 해 주세요.', '아이 이야기를 끝까지 들어 준 뒤, 하고 싶은 말은 한 가지씩만 해 주세요.',
+      '성적·돈 이야기는 짧게 하고, 칭찬은 결과보다 과정에 해 주세요.', '규칙은 몇 가지만 정하고, 지적은 짧게 해 주세요.', '아이가 혼자 해 볼 일을 정해 두고 기다려 주세요.'],
+  };
+  function ageOf(ch, Y) { const y = (ch && ch.solar && ch.solar.year) || (ch && ch.input && ch.input.year); return y ? Y - y : 99; }
+  // d: compat-pair directionText 결과(from=주는 쪽 이름, to=받는 쪽 이름), kidFrom/kidTo: 각 쪽이 아이인지
+  function kidLines(d, kidFrom, kidTo) {
+    if (!d) return { help: [], burden: [], advice: [] };
+    const T = kidFrom && !kidTo ? KID.fromKid : KID.toKid, y = d.from, m = d.to;
+    return { help: d.best ? [fixMe(T.good[d.best.g](y, m))] : [], burden: d.worst ? [fixMe(T.bad[d.worst.g](y, m))] : [], advice: d.worst ? [KID.tip[d.worst.g]] : d.best ? [KID.tip[d.best.g]] : [] };
+  }
 
   // 이름이 비었거나 겹치면 구분되는 이름으로 바꾼다
   function uniqNames(members) {
@@ -87,6 +125,7 @@
     if (list.length > MAX) return { ok: false, error: `한 번에 ${MAX}명까지 볼 수 있어요.` };
     rel = PC.REL_TYPES && PC.REL_TYPES[rel] ? rel : 'lover';
     const names = uniqNames(list);
+    const NOWY = new Date(opts.now != null ? +opts.now : Date.now()).getUTCFullYear();
     const P = list.map((m, i) => ({ i, id: m.id != null ? String(m.id) : String(i), name: names[i], role: ROLES[m.role] != null ? m.role : '', roleLabel: ROLES[m.role] || '', me: !!m.me, ch: m.ch,
       dayGz: M.STEM[m.ch.pillars.day.s] + M.BR[m.ch.pillars.day.b], dayEl: M.stemEl(m.ch.pillars.day.s) }));
     const n = P.length;
@@ -96,8 +135,10 @@
     for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) {
       const R = PC.evaluate(M, P[a].ch, P[b].ch, rel, { a: P[a].name, b: P[b].name });
       const sorted = (R.parts || []).slice().sort((x, y) => y.score - x.score);
-      const pl = d => (d && d.plain) || { help: d ? d.help : [], burden: d ? d.burden : [], advice: d ? d.advice : [] };
       const D = R.directions || {};
+      const kidA = ageOf(P[a].ch, NOWY) < MINOR_AGE, kidB = ageOf(P[b].ch, NOWY) < MINOR_AGE;
+      // ab = B → A(주는 쪽 B), ba = A → B
+      const pl = d => (d && (d === D.ab ? (kidA || kidB) && kidLines(d, kidB, kidA) : d === D.ba ? (kidA || kidB) && kidLines(d, kidA, kidB) : null)) || (d && d.plain) || { help: d ? d.help : [], burden: d ? d.burden : [], advice: d ? d.advice : [] };
       const pr = { a, b, score: R.score, band: bandOf(R.score), bandName: BAND_NAME[bandOf(R.score)],
         best: sorted[0] ? { key: sorted[0].key, label: sorted[0].label, score: sorted[0].score } : null,
         worst: sorted.length ? { key: sorted[sorted.length - 1].key, label: sorted[sorted.length - 1].label, score: sorted[sorted.length - 1].score } : null,

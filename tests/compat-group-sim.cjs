@@ -87,6 +87,19 @@ for (let k = 0; k < 30; k++) {
   const bad = textOf(r).match(/(^|[\s·("])나가 |나이에요|나은 /); ok(!bad, `'나' 조사 '${bad && bad[0]}'`);
 }
 
+// 2026-12-16 나이 거르기: 19세 미만이 낀 두 사람 문장에 돈·일·살림 같은 어른 말이 없어야 한다
+{
+  const kidYears = [2010, 2012, 2014, 2016, 2018, 2020];
+  for (let k = 0; k < 24; k++) {
+    const mem = [{ name: '나', me: true, ch: charts[k % charts.length] }, { name: '엄마', ch: charts[(k + 7) % charts.length] },
+      { name: '첫째', ch: mk(kidYears[k % 6], 1 + k % 12, 3 + k % 20, 6 + k % 12, k % 2 ? 'M' : 'F') }, { name: '막내', ch: mk(kidYears[(k + 3) % 6], 1 + (k * 5) % 12, 2 + k % 25, 9, k % 2 ? 'F' : 'M') }];
+    const r = GC.evaluate(M, mem, 'family', { now: NOW });
+    r.pairs.forEach(pr => { const kid = [pr.a, pr.b].some(i => i >= 2); if (!kid) return;
+      const t = [...pr.help, ...pr.burden, ...pr.advice].join(' ');
+      const bad = t.match(/욕심|살림|계산적|경제|과로|성과|일·돈|돈·일|넘치는 힘/); ok(!bad, `아이 쌍 어른 말 '${bad && bad[0]}': ${t.slice(0, 80)}`);
+      ok(pr.help.length + pr.burden.length > 0, '아이 쌍 문장 없음'); });
+  }
+}
 const mean = a => a.reduce((x, y) => x + y, 0) / (a.length || 1);
 console.log(`무리 ${N}개 · 화살표 비율(가능한 방향 중) 평균 ${(mean(stats.arrows) * 100).toFixed(0)}% · 종류 ${JSON.stringify(stats.kinds)}`);
 console.log(`맞춰 갈 쌍이 있는 무리 ${stats.low}/${N} · 중재자 ${stats.medBy}/${stats.med} · 오행 적은 기운 있는 무리 ${stats.lack} · 많은 기운 ${stats.over}`);
