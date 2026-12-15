@@ -10872,11 +10872,11 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     return `<form class="sh-addr" data-sh-addr="1" onsubmit="return false"><input type="search" name="q" enterkeyhint="search" autocomplete="off" placeholder="주소나 동네 이름 (예: 해운대구 우동, 청운효자동)" value="${esc(HERE.q || '')}" aria-label="주소나 동네 이름"><button type="submit" class="btn">🔎 찾기</button></form>
       ${res ? (res.length ? `<div class="sh-cs">${res.map((r, k) => `<button type="button" class="sh-c" data-sh-res="${k}">${esc(r.name)}</button>`).join('')}</div><p class="small muted">맞는 곳을 눌러 주세요.</p>` : '<p class="small sh-warn">찾지 못했어요. 시·군·구나 동 이름으로 다시 적어 보세요(예: 강남구 역삼동).</p>') : ''}
       ${shGeoBox()}
-      <p class="small muted">시·도·시·군·구·읍·면·동 이름은 이 기기 안에서 찾아요.${SHG.on ? ' 도로명·번지·건물·장소 이름은 「카카오로 정확히 찾기」를 누르면 찾아 드려요.' : ' 도로명·번지는 동네 중심으로 봐요.'}</p>`;
+      <p class="small muted">시·도·시·군·구·읍·면·동 이름은 이 기기 안에서 찾아요.${SHG.on ? ` ${SHG.kakao ? '도로명·번지·건물·장소 이름' : ''}${SHG.kakao && SHG.world ? '과 ' : ''}${SHG.world ? '해외 주소' : ''}는 「정확히 찾기」를 누르면 찾아 드려요.` : ' 도로명·번지는 동네 중심으로 봐요.'}</p>`;
   }
-  // 카카오 주소 찾기(/api/geocode): 이용자가 단추를 눌렀을 때만, 적은 주소 글자 하나만 보낸다(사주·이름·GPS 좌표는 보내지 않음).
-  const SHG = { on: null, busy: false, items: null, err: '' };
-  function shGeoStatus() { if (SHG.on !== null) return; SHG.on = false; try { fetch('/api/geocode').then(r => r.ok ? r.json() : null).then(d => { if (d && d.enabled) { SHG.on = true; if (S.tab === 'space') render(); } }).catch(() => { }); } catch (e) { } }
+  // 주소 정확히 찾기(/api/geocode — 국내 ㈜카카오, 해외 구글): 이용자가 단추를 눌렀을 때만, 적은 주소 글자 하나만 보낸다(사주·이름·GPS 좌표는 보내지 않음).
+  const SHG = { on: null, kakao: false, world: false, busy: false, items: null, err: '' };
+  function shGeoStatus() { if (SHG.on !== null) return; SHG.on = false; try { fetch('/api/geocode').then(r => r.ok ? r.json() : null).then(d => { if (d && d.enabled) { SHG.on = true; SHG.kakao = d.kakao !== false; SHG.world = !!d.world; if (S.tab === 'space') render(); } }).catch(() => { }); } catch (e) { } }
   function shGeoFind(q) {
     if (!SHG.on || SHG.busy || !q) return; SHG.busy = true; SHG.err = ''; SHG.items = null; render();
     fetch('/api/geocode', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ q: String(q).slice(0, 80) }) })
@@ -10884,11 +10884,11 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       .then(({ st, d }) => { SHG.busy = false; if (d && d.ok) { SHG.items = d.items || []; if (SHG.items.length === 1) return shKApply(SHG.items[0]); } else SHG.err = st === 429 || (d && d.error === 'limit') ? '오늘 정확히 찾기 횟수를 다 썼어요. 내일 다시 하거나 동네 이름으로 찾아 주세요.' : '지금은 정확히 찾기를 쓸 수 없어요. 동네 이름으로 찾아 주세요.'; render(); })
       .catch(() => { SHG.busy = false; SHG.err = '연결이 안 돼요. 잠시 뒤 다시 해 주세요.'; render(); });
   }
-  function shKApply(it) { Object.assign(HERE, { lat: it.lat, lon: it.lon, acc: null, src: 'kakao', guId: '', addr: it.name, dropped: [], status: 'ok', res: null }); SHG.items = null; hereSave(); regEnsureDong(); render(); }
+  function shKApply(it) { Object.assign(HERE, { lat: it.lat, lon: it.lon, acc: null, src: it.by === 'google' ? 'google' : 'kakao', guId: '', addr: it.name, dropped: [], status: 'ok', res: null }); SHG.items = null; hereSave(); regEnsureDong(); render(); }
   function shGeoBox() {
     if (!SHG.on || !HERE.q) return '';
-    return `<div class="sh-geo"><button type="button" class="btn" data-sh-geo="1"${SHG.busy ? ' disabled' : ''}>${SHG.busy ? '찾는 중…' : '📮 카카오로 정확히 찾기'}</button><span class="small muted">누르면 적은 주소 글자만 ㈜카카오로 보내 좌표로 바꿔요. 저장하지 않아요.</span></div>
-      ${SHG.items ? (SHG.items.length ? `<div class="sh-cs">${SHG.items.map((it, k) => `<button type="button" class="sh-c sh-k2" data-sh-kres="${k}"><b>${esc(it.name)}</b>${it.sub ? `<small>${esc(it.sub)}</small>` : ''}</button>`).join('')}</div><p class="small muted">맞는 곳을 눌러 주세요.</p>` : '<p class="small sh-warn">카카오에서도 찾지 못했어요. 주소를 다시 확인해 주세요.</p>') : ''}${SHG.err ? `<p class="small sh-warn">${esc(SHG.err)}</p>` : ''}`;
+    return `<div class="sh-geo"><button type="button" class="btn" data-sh-geo="1"${SHG.busy ? ' disabled' : ''}>${SHG.busy ? '찾는 중…' : '📮 정확히 찾기' + (SHG.kakao && SHG.world ? '(번지·해외)' : SHG.world ? '(해외)' : '(번지·건물)')}</button><span class="small muted">누르면 적은 주소 글자만 ${SHG.kakao ? '㈜카카오' : ''}${SHG.kakao && SHG.world ? '(국내)·' : ''}${SHG.world ? '구글(해외, 미국 서버)' : ''}로 보내 좌표로 바꿔요. 저장하지 않아요.</span></div>
+      ${SHG.items ? (SHG.items.length ? `<div class="sh-cs">${SHG.items.map((it, k) => `<button type="button" class="sh-c sh-k2" data-sh-kres="${k}"><b>${esc(it.name)}</b>${it.sub ? `<small>${esc(it.sub)}</small>` : ''}</button>`).join('')}</div><p class="small muted">맞는 곳을 눌러 주세요.</p>` : '<p class="small sh-warn">정확히 찾기로도 찾지 못했어요. 주소를 다시 확인해 주세요.</p>') : ''}${SHG.err ? `<p class="small sh-warn">${esc(SHG.err)}</p>` : ''}`;
   }
   document.addEventListener('click', ev => {
     const g = ev.target.closest && ev.target.closest('[data-sh-geo],[data-sh-kres]'); if (!g) return;
@@ -10908,12 +10908,12 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     const st = HERE.status, has = HERE.lat != null;
     const msg = { asking: '위치를 확인하는 중이에요… 브라우저가 위치 권한을 물으면 「허용」을 눌러 주세요.', denied: '위치 권한이 꺼져 있어요. 브라우저(또는 휴대폰) 설정에서 이 사이트의 위치를 허용하거나, 아래에서 지도·동네를 직접 골라 주세요.', error: '위치를 찾지 못했어요(실내·신호 약함). 잠시 뒤 다시 누르거나, 아래에서 직접 골라 주세요.', nosupport: '이 브라우저는 위치 찾기를 지원하지 않아요. 아래에서 직접 골라 주세요.' }[st];
     let an = null; if (has) { try { an = SH.analyze({ M, ch: S.ch, lat: HERE.lat, lon: HERE.lon, acc: HERE.acc, guId: HERE.guId || '', home: RG.get(REG.home), birth: RG.REGIONS.find(r => r.name === S.inp.city) || null, spots: wsSpots || [] }); } catch (e) { an = { error: e.message }; } }
-    const loc = an && an.place, srcTxt = { kakao: '주소로 찾음(카카오)', addr: '주소·동네로 찾음(동네 중심)', gps: 'GPS' + (HERE.acc != null ? ` · 오차 약 ${HERE.acc < 1000 ? Math.round(HERE.acc) + 'm' : (HERE.acc / 1000).toFixed(1) + 'km'}` : ''), map: '지도에서 고름(대략)', pick: '동네를 직접 고름' }[HERE.src] || '';
+    const loc = an && an.place, srcTxt = { kakao: '주소로 찾음(카카오)', google: '주소로 찾음(구글)', addr: '주소·동네로 찾음(동네 중심)', gps: 'GPS' + (HERE.acc != null ? ` · 오차 약 ${HERE.acc < 1000 ? Math.round(HERE.acc) + 'm' : (HERE.acc / 1000).toFixed(1) + 'km'}` : ''), map: '지도에서 고름(대략)', pick: '동네를 직접 고름' }[HERE.src] || '';
     let h = `<section class="card sh-top"><div class="card-h"><h2>📍 내 위치 풍수</h2></div>`;
     if (!has) h += `<p class="small">지금 있는 곳(또는 이사 갈 동네)의 땅 기운·고을 형세·기후, 내 사주로 본 방향, 근처 명당을 한 번에 봐 드려요. 집 방향처럼 자동으로 알 수 없는 것은 아래에서 고르면 돼요.</p>
       <div class="sh-start"><button type="button" class="btn sh-gps" data-sh-act="gps">📍 내 위치로 보기</button><span class="small muted">또는</span></div>${shAddr()}`;
-    else h += `<div class="sh-where">${HERE.src === 'kakao' && HERE.addr ? `<b>${esc(HERE.addr)}</b>${loc ? ` <span class="small muted">(${esc(loc.name + (loc.dong ? ' ' + loc.dong.name : ''))})</span>` : ''}` : `<b>${esc(HERE.src === 'addr' && HERE.addr ? HERE.addr : loc ? (loc.name + (loc.dong ? ' ' + loc.dong.name : '')) : '위치')}</b> 근처`}<span class="small muted"> · ${esc(srcTxt)}</span></div>
-      ${HERE.src === 'addr' && HERE.dropped && HERE.dropped.length ? `<p class="small sh-warn">「${esc(HERE.dropped.join(' '))}」은(는) 도로명·번지라 이 기기 안에서는 좌표로 바꿀 수 없어서, ${esc(HERE.addr || '')} 중심으로 봤어요.${SHG.on ? ' 아래 「카카오로 정확히 찾기」를 누르면 번지까지 찾아요.' : ''}</p>` : ''}
+    else h += `<div class="sh-where">${(HERE.src === 'kakao' || HERE.src === 'google') && HERE.addr ? `<b>${esc(HERE.addr)}</b>${loc && loc.inKorea ? ` <span class="small muted">(${esc(loc.name + (loc.dong ? ' ' + loc.dong.name : ''))})</span>` : ''}` : `<b>${esc(HERE.src === 'addr' && HERE.addr ? HERE.addr : loc ? (loc.name + (loc.dong ? ' ' + loc.dong.name : '')) : '위치')}</b> 근처`}<span class="small muted"> · ${esc(srcTxt)}</span></div>
+      ${HERE.src === 'addr' && HERE.dropped && HERE.dropped.length ? `<p class="small sh-warn">「${esc(HERE.dropped.join(' '))}」은(는) 도로명·번지라 이 기기 안에서는 좌표로 바꿀 수 없어서, ${esc(HERE.addr || '')} 중심으로 봤어요.${SHG.kakao ? ' 아래 「정확히 찾기」를 누르면 번지까지 찾아요.' : ''}</p>` : ''}
       <div class="sh-btns"><button type="button" class="btn" data-sh-act="gps">📍 내 위치로 다시 찾기</button><button type="button" class="btn" data-sh-act="clear">위치 지우기</button></div>${shAddr()}
       ${loc && loc.auto && (HERE.src === 'gps' || HERE.src === 'map') ? '<p class="small muted">동네 이름은 행정구역 중심점과의 거리로 고른 추정이라, 경계 근처에서는 옆 동네로 나올 수 있어요. 다르면 주소를 적거나 「목록·지도에서 고르기」로 고쳐 주세요.</p>' : ''}`;
     if (msg) h += `<p class="small ${st === 'asking' ? '' : 'sh-warn'}">${msg}</p>`;
@@ -10951,7 +10951,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       h += `<section class="card" id="sh-dir"><div class="card-h"><h2>내 사주로 본 방향</h2></div>
         ${an.dirs.map(dRow).join('')}${mv}
         ${home ? '' : '<p class="small">지금 사는 곳을 정하면 「사는 곳에서 이곳은 어느 쪽인지」와 이사 시기를 함께 봐 드려요.</p>'}
-        ${loc && (!home || home.id !== loc.guId) ? `<button type="button" class="btn" data-sh-act="sethome">여기(${esc(loc.name)})를 지금 사는 곳으로 정하기</button>` : '<p class="small muted">여기가 지금 사는 곳으로 정해져 있어요.</p>'}
+        ${loc && !loc.inKorea ? '<p class="small muted">해외 위치는 국내 시·군·구 목록에 없어서 「지금 사는 곳」으로 정할 수 없어요. 방향은 지구 위 가장 짧은 길(대권) 기준이에요.</p>' : loc && (!home || home.id !== loc.guId) ? `<button type="button" class="btn" data-sh-act="sethome">여기(${esc(loc.name)})를 지금 사는 곳으로 정하기</button>` : '<p class="small muted">여기가 지금 사는 곳으로 정해져 있어요.</p>'}
         ${an.dirs.length ? '<p class="small muted">방위오행은 방향의 상징적 대응이라 원국 오행·용신에 더하지 않아요.</p>' : ''}</section>`;
     }
     // ④ 근처 명당
