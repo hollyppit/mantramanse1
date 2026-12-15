@@ -291,6 +291,7 @@ function build(c){var f=c&&c.readingFeature,id=c&&(c.editorialContractId||c.id),
   if(part.custom==='late'){var lt=lateLuck(f);if(lt)scenes.push(lt);return;}
   if(part.custom==='timing'){var t=timingRank(f,part.kind,part.scope);if(t)scenes.push(t);return;}
   if(part.custom==='lnmap'){var lm=R.LuckMapPlain&&R.LuckMapPlain.block?R.LuckMapPlain.block(f,part.topic):null;if(lm)scenes.push(lm);return;}   // 왜 이 해일까? 타고난 사주↔그해 운 작용 지도(2026-12-12, luck-map-plain.js)
+  if(part.custom&&R.LifeReading&&R.LifeReading.has&&R.LifeReading.has(part.custom)){var lr=R.LifeReading.render(part,f,id);if(lr)scenes.push(lr);return;}   // 상세풀이 솔직 판정(2026-12-16, life-reading.js — 언제 풀릴까·좋은 해·부모형제)
   if(part.custom&&R.FateBlocks&&R.FateBlocks.has(part.custom)){var fb=R.FateBlocks.render(part,f,id);if(fb)scenes.push(fb);return;}   // fate-blocks.js(구성 다양화)
   if(part.custom&&R.WeaponChapters&&R.WeaponChapters.has(part.custom)){var wp=R.WeaponChapters.render(part,f,id);if(wp)scenes.push(wp);return;}   // 주특기 블록(2026-11-26, weapon-chapters.js — 스위치 weaponChapters, 장별 연결 /api/weapon-links)
   if(part.custom&&R.SceneBlocks&&R.SceneBlocks.has(part.custom)){var sb=R.SceneBlocks.render(part,f,id);if(sb)scenes.push(sb);return;}   // 그림으로 보는 나(scene-blocks.js)
@@ -316,6 +317,7 @@ Object.keys(root.MantraFeatureData||{}).forEach(function(k){if(!SPEC[k])SPEC[k]=
 [['timeline_career_14','career'],['timeline_love_14','love'],['timeline_wealth_14','wealth']].forEach(function(x){var sp=SPEC[x[0]];if(sp&&!sp.parts.some(function(p){return p.custom==='tev';}))sp.parts=sp.parts.concat([{custom:'tev',topic:x[1]}]);});   // 타이밍 장 끝 '언제 무엇을' 사건별 표(2026-11-26, timing-events.js)
 [['timeline_career_08','career'],['timeline_wealth_06','wealth'],['timeline_love_08','love']].forEach(function(x){var sp=SPEC[x[0]];if(sp&&!sp.parts.some(function(p){return p.custom==='lnmap';}))sp.parts=sp.parts.concat([{custom:'lnmap',topic:x[1]}]);});   // 시기 순위 장 끝에 '왜 이 해일까?' 작용 지도(2026-12-12)
 [['timeline_self_37',{custom:'gw'}]].forEach(function(x){var sp=SPEC[x[0]];if(sp&&!sp.parts.some(function(p){return p.custom==='gw';}))sp.parts=[x[1]].concat(sp.parts);});   // 종합 개운법 장 맨 앞에 '만트라 개운 5계'(2026-11-28, /gaewoon.js)
+if(R.LifeReading&&R.LifeReading.wire)R.LifeReading.wire(SPEC);   // 상세풀이 솔직 판정 조각을 보이는 장 끝에 붙인다(2026-12-16)
 R.ReadingFeature={build:build,teaser:teaser,rank:rank,talentBlock:talentBlock,healthMap:healthMap,placeRank:placeRank,timingRank:timingRank,SPEC:SPEC};
 if(typeof module!=='undefined'&&module.exports)module.exports=R.ReadingFeature;
 })(typeof window!=='undefined'?window:globalThis);

@@ -10,7 +10,7 @@
   var R = root.ReportV2 = root.ReportV2 || {}, D = R.Deep; if (!D) return;
   var S = D.SECTIONS, esc = D.esc, scene = D.scene, sec = D.sec, cap = D.cap;
   var basis = D.basis || function (h) { return h ? '<details class="reading-why-fold dp-basis"><summary>명리 근거 보기</summary>' + h + '</details>' : ''; };
-  var VERSION = 'life-reading-5-2026-12-16';
+  var VERSION = 'life-reading-6-2026-12-16';
 
   // ── 스위치(사용자 "단계별 스위치는 자동 켜짐"): 단계마다 기본 켜짐. 관리자에서 끄는 스위치 /api/luck-flags lifeRead1Off·lifeRead2Off(true 면 숨김). 미리보기 ?mantraFlags=lifeRead2Off 로 꺼 볼 수 있음
   var OFF = 'lifeRead1Off', OFF2 = 'lifeRead2Off', OFF3 = 'lifeRead3Off', OFF4 = 'lifeRead4Off';
@@ -167,8 +167,7 @@
   var S0 = {}; ['deep_seun'].forEach(function (k) { S0[k] = S[k]; });
   var WRAP = [
     ['deep_spouse', function (H) { return spouseHtml(mvOf(H)); }, />\s*이런 사람일 가능성이 높아요/, 3],
-    ['deep_children', function (H) { return childHtml(mvOf(H)); }, />\s*솔직하게, 자녀는 생길까\s*</, 2],
-    ['deep_daewoon', function (H) { return lifeHtml(lvOf(H)); }, />\s*10년 운 지도 · 10년마다/, 1]];
+    ['deep_children', function (H) { return childHtml(mvOf(H)); }, />\s*솔직하게, 자녀는 생길까\s*</, 2]];
   WRAP.forEach(function (w) {
     var f0 = S[w[0]]; if (!f0) return;
     S[w[0]] = function (H) {
@@ -238,8 +237,7 @@
   }
   var WRAP2 = [
     ['deep_wealth', function (H) { return moneyHtml(H, lvOf(H), shOf(H)); }, />[^<]*보관과 누수/, 3],
-    ['deep_jobs', function (H) { return workHtml(H, lvOf(H), shOf(H)); }, />\s*솔직하게, 힘들 수 있는 일/, 9],
-    ['deep_seun', function (H) { return goodHtml(H, lvOf(H)); }, />[^<]*기회의 해 · 방어의 해/, 9]];
+    ['deep_jobs', function (H) { return workHtml(H, lvOf(H), shOf(H)); }, />\s*솔직하게, 힘들 수 있는 일/, 9]];
   WRAP2.forEach(function (w) {
     var f0 = S[w[0]]; if (!f0) return;
     S[w[0]] = function (H) {
@@ -286,8 +284,7 @@
       basis('<p class="dp-note">' + esc(F.filter(function (a) { return a.k !== 'kid'; }).map(function (a) { return a.label + ' ' + a.lv + (a.why.length ? '(' + a.why.join(', ') + ')' : ''); }).join(' / ') + (lv.who && lv.who.length ? ' · 더 엷은 쪽: ' + lv.who.join('·') : '')) + '</p>');
   }
   var WRAP3 = [
-    ['deep_health', function (H) { return bodyHtml(H, lvOf(H)); }, />\s*특히 챙길 시기/, 3],
-    ['deep_daewoon', function (H) { return familyHtml(lvOf(H)); }, />\s*10년 운 지도 · 10년마다/, 1]];
+    ['deep_health', function (H) { return bodyHtml(H, lvOf(H)); }, />\s*특히 챙길 시기/, 3]];
   WRAP3.forEach(function (w) {
     var f0 = S[w[0]]; if (!f0) return;
     S[w[0]] = function (H) {
@@ -346,5 +343,20 @@
       return r;
     };
   });
-  R.LifeReading = { VERSION: VERSION, enabled: enabled, enabled2: enabled2, enabled3: enabled3, enabled4: enabled4, OFF: OFF, OFF2: OFF2, OFF3: OFF3, OFF4: OFF4, heartHtml: heartHtml, affairHtml: affairHtml, bodyHtml: bodyHtml, familyHtml: familyHtml, moneyHtml: moneyHtml, workHtml: workHtml, goodHtml: goodHtml, spouseHtml: spouseHtml, childHtml: childHtml, lifeHtml: lifeHtml };
+  // 운영 목차에 없는 장(10년 운 지도·해마다 운 지도)에 넣었던 세 블록은 보이는 장의 조각으로 옮긴다(2026-12-16).
+  // reading-feature.js 가 SPEC 의 {custom:'lr:…'} 조각을 이 render 로 그린다: 전체 인생 흐름(timeline_self_20)·움직여야 될 때(timeline_self_24)·가족운(timeline_love_10).
+  var FEAT = {
+    'lr:life': [function () { return enabled(); }, function (H) { return lifeHtml(lvOf(H)); }, ''],
+    'lr:good': [function () { return enabled2(); }, function (H) { return goodHtml(H, lvOf(H)); }, 'lr-s2'],
+    'lr:family': [function () { return enabled3(); }, function (H) { return familyHtml(lvOf(H)); }, 'lr-s3']
+  };
+  var FEAT_AT = { timeline_self_20: 'lr:life', timeline_self_24: 'lr:good', timeline_love_10: 'lr:family' };
+  function featHas(k) { return !!FEAT[k]; }
+  function featRender(part, H) {
+    var x = FEAT[part && part.custom]; if (!x || !x[0]() || !H || !H.sd) return '';
+    var h = ''; try { h = x[1](H) || ''; } catch (e) { h = ''; } if (!h) return '';
+    css(); return '<section class="dp-embed dp lr-sec ' + x[2] + '"><!--lr--><div class="lr-sec lr-in lr-feat ' + x[2] + '">' + h + '</div><!--/lr--></section>';
+  }
+  function featWire(SPEC) { if (!SPEC) return; Object.keys(FEAT_AT).forEach(function (id) { var k = FEAT_AT[id], sp = SPEC[id] || (SPEC[id] = { title: '', parts: [] }); if (!sp.parts.some(function (p) { return p.custom === k; })) sp.parts = sp.parts.concat([{ custom: k }]); }); }
+  R.LifeReading = { has: featHas, render: featRender, wire: featWire, FEAT_AT: FEAT_AT, VERSION: VERSION, enabled: enabled, enabled2: enabled2, enabled3: enabled3, enabled4: enabled4, OFF: OFF, OFF2: OFF2, OFF3: OFF3, OFF4: OFF4, heartHtml: heartHtml, affairHtml: affairHtml, bodyHtml: bodyHtml, familyHtml: familyHtml, moneyHtml: moneyHtml, workHtml: workHtml, goodHtml: goodHtml, spouseHtml: spouseHtml, childHtml: childHtml, lifeHtml: lifeHtml };
 })(typeof window !== 'undefined' ? window : globalThis);
