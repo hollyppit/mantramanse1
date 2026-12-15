@@ -6,7 +6,7 @@
 (function (root) {
   'use strict';
   var R = root.ReportV2 = root.ReportV2 || {};
-  var VERSION = 'love-group-view-20261125-1';
+  var VERSION = 'love-group-view-20261216-2';
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var EL_K = ['목', '화', '토', '금', '수'], EL_H = ['木', '火', '土', '金', '水'];
   var EL_C = ['#46C27E', '#F2604F', '#EDBB3A', '#C9CED9', '#6A8FEA'];
@@ -48,6 +48,28 @@
   var lg = function (color, dash) { return '<i class="lg-lg" style="border-top-color:' + color + (dash ? ';border-top-style:dashed' : '') + '"></i>'; };
   var ul = function (a) { return '<ul>' + a.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>'; };
 
+  // 2026-12-16 가독성: 기운 방향은 종류별로 묶고 설명은 종류마다 한 번(이름 짝은 칩으로)
+  var AK = [['support', '받쳐 줌', GC.good, '힘들 때 기대기 좋은 사이예요.', '기대는 쪽도 스스로 할 일을 정해 두면 도움이 성장으로 이어져요.'],
+    ['spark', '표현을 끌어냄', GC.good, '같이 있으면 받는 쪽의 말과 행동이 활발해져요.', '아이디어는 함께 내되, 끝맺는 일정은 한 사람이 챙기세요.'],
+    ['anchor', '중심을 잡아 줌', '#D5B97F', '받는 쪽에게 기준과 방향을 잡아 줘요.', '기준은 짧고 분명하게 전할수록 힘이 돼요.'],
+    ['pressure', '압박으로 느껴지기 쉬움', GC.care, '뜻은 좋아도 받는 쪽이 무겁게 느끼기 쉬워요.', '화살표를 보내는 쪽이 지적을 짧게 하고, 기대하는 것을 미리 말로 정해 두세요.']];
+  function arrowGroups(list, nm) {
+    return '<div class="lg-ak">' + AK.map(function (k) {
+      var xs = list.filter(function (a) { return a.kind === k[0]; }); if (!xs.length) return '';
+      return '<div class="lg-akr" style="border-left-color:' + k[2] + '"><b style="color:' + k[2] + '">' + k[1] + '</b><p class="lg-akp">' + xs.map(function (a) { return '<span class="lg-pair">' + nm(a.from) + ' → ' + nm(a.to) + '</span>'; }).join('') + '</p><p>' + esc(k[3]) + ' <span class="lc-muted">' + esc(k[4]) + '</span></p></div>';
+    }).join('') + '</div>';
+  }
+  // 함께 좋은·예민한 달: 달마다 한 줄(누가) + 조언은 한 번
+  function monthRows(MO, P, kind) {
+    var idx = MO[kind] || [], good = kind === 'good';
+    var h = '<h4>' + (good ? '함께 움직이기 좋은 달' : '서로 예민해지기 쉬운 달') + '</h4>';
+    if (!idx.length) return h + ul(MO.lines[kind] || []);
+    return h + '<ul class="lg-rows">' + idx.slice().sort(function (a, b) { return a - b; }).map(function (i) {
+      var r = MO.rows[i], who = r.vals.filter(function (v) { return v.g === (good ? 'good' : 'care'); }).map(function (v) { return P[v.i] ? P[v.i].name : ''; }).filter(Boolean);
+      return '<li><b>' + r.year + '년 ' + esc(r.label) + '</b><span class="lc-muted">' + esc(r.gz) + '</span><span>' + (who.length ? esc(who.join('·')) : '모두 무난') + '</span></li>';
+    }).join('') + '</ul><p class="lc-muted">' + (good ? '이 달에 함께 일을 벌이거나 모이면 좋아요. 이름이 나온 사람이 앞장서면 더 잘 풀려요.' : '이 달에는 큰 결정이나 무리한 일정을 피하고, 이름이 나온 사람끼리는 말투를 한 번 더 살피세요.') + '</p>';
+  }
+
   function html(res, rel, opt) {
     opt = opt || {};
     var V = res.views[rel] || res.views.lover, P = V.people, nm = function (i) { return esc(P[i].name); }, band = res.band || { good: 72, care: 58 };
@@ -55,9 +77,11 @@
     var relSeg = '<div class="lc-seg" role="group" aria-label="관계">' + Object.keys(REL).map(function (k) { return '<button type="button" data-lc-grel="' + k + '" aria-pressed="' + (rel === k) + '">' + REL[k] + '</button>'; }).join('') + '</div>';
     var hero = '<div class="lc-hero lg-hero"><div class="lg-chips">' + chips + '</div><div class="lc-ring" style="--p:' + V.avg + '"><div><b>' + V.avg + '</b><span>평균</span></div></div>' + ul(V.summary).replace('<ul>', '<ul class="lg-sum">') +
       '<div class="lc-acts"><button type="button" class="btn lc-btn" data-lc="gedit">사람 바꾸기</button>' + relSeg + '</div>' + (opt.quota || '') + '</div>';
+    // 2026-12-16 가독성: 같은 조언 문장은 화면 전체에서 한 번만(두 사람 카드·요령 카드)
+    var usedTip = {}, tipOnce = function (t) { if (!t || usedTip[t]) return ''; usedTip[t] = 1; return t; };
     var pc = function (p, side) {
-      var line = side === 'good' ? p.help[0] : p.burden[0];
-      return '<div class="lc-box lg-pc ' + (p.band === 'good' ? 'good' : p.band === 'care' ? 'bad' : '') + '"><b>' + nm(p.a) + ' · ' + nm(p.b) + ' <span class="lg-sc">' + p.score + '</span></b> <span class="lc-muted">' + esc(p.bandName) + '</span>' + (line ? '<p>' + esc(line) + '</p>' : '') + (p.advice[0] ? '<p class="lc-tip"><b>이렇게 해 보세요</b> ' + esc(p.advice[0]) + '</p>' : '') + '</div>';
+      var line = String((side === 'good' ? p.help[0] : p.burden[0]) || '').split(/(?<=[요다]\.)\s+/)[0], adv = tipOnce(p.advice[0]);   // 첫 문장만
+      return '<div class="lc-box lg-pc ' + (p.band === 'good' ? 'good' : p.band === 'care' ? 'bad' : '') + '"><b>' + nm(p.a) + ' · ' + nm(p.b) + ' <span class="lg-sc">' + p.score + '</span></b> <span class="lc-muted">' + esc(p.bandName) + '</span>' + (line ? '<p>' + esc(line) + '</p>' : '') + (adv ? '<p class="lc-tip"><b>이렇게 해 보세요</b> ' + esc(adv) + '</p>' : '') + '</div>';
     };
     var lows = V.low.length ? V.low : V.softLow;
     var mapCard = '<div class="lc-card"><h3>관계 지도</h3><p class="lc-sub">선이 굵을수록 잘 맞물려요 · ' + esc(V.relLabel) + ' 기준</p><div class="lg-wrap">' + mapSvg(V) +
@@ -68,7 +92,7 @@
     var cap = V.n + (res.arrowCap || 2), shown = opt.moreArrows ? V.arrows : V.arrows.slice(0, cap);
     var arrowCard = '<div class="lc-card"><h3>기운 방향</h3><p class="lc-sub">누가 누구를 받쳐 주고, 누구의 기준이 누구에게 무겁게 느껴지는지</p>' +
       (V.arrows.length ? '<div class="lg-wrap">' + arrowSvg(V, shown) + '<div class="lg-legend"><span>' + lg(GC.good) + '받쳐 줌 · 표현을 끌어냄</span><span>' + lg('#D5B97F') + '중심을 잡아 줌</span><span>' + lg(GC.care, 1) + '압박으로 느껴지기 쉬움</span></div></div>' +
-        '<ul>' + shown.map(function (a) { return '<li><b>' + nm(a.from) + ' → ' + nm(a.to) + '</b> <span class="lc-muted">' + esc(a.label) + '</span><br>' + esc(a.line) + ' <span class="lc-muted">' + esc(a.tip) + '</span></li>'; }).join('') + '</ul>' +
+        arrowGroups(shown, nm) + '<details class="lc-fold"><summary>화살표마다 자세히</summary><ul>' + shown.map(function (a) { return '<li><b>' + nm(a.from) + ' → ' + nm(a.to) + '</b> <span class="lc-muted">' + esc(a.label) + '</span><br>' + esc(a.line) + ' <span class="lc-muted">' + esc(a.tip) + '</span></li>'; }).join('') + '</ul></details>' +
         (V.arrows.length > cap ? '<button type="button" class="btn lc-btn" data-lc="garrows">' + (opt.moreArrows ? '센 것만 보기' : '나머지 ' + (V.arrows.length - cap) + '개 더 보기') + '</button>' : '')
         : '<p>한쪽이 다른 쪽을 뚜렷하게 받쳐 주거나 누르는 방향은 없어요. 서로 비슷한 무게로 주고받는 무리예요.</p>') +
       '<p class="lc-note">십성(상대 사주가 내게 어떤 역할로 들어오는지)과 그 기운이 내게 필요한지로 판단해요. 화살표는 좋고 나쁨이 아니라 힘이 흐르는 방향이에요.</p></div>';
@@ -76,7 +100,8 @@
     var balCard = '<div class="lc-card"><h3>무리의 오행 균형</h3><p class="lc-sub">모두의 오행 세력을 평균했어요 · 가운데 점선이 고른 상태(20%)</p><div class="lg-bal">' +
       B.group.map(function (v, e) { return '<div class="lg-bal-r"><span>' + elN(e) + '</span><span class="lg-bar"><i style="width:' + Math.min(100, v / 40 * 100).toFixed(1) + '%;background:' + EL_C[e] + '"></i><em></em></span><b>' + v + '%</b></div>'; }).join('') + '</div>' + ul(B.lines) +
       '<p class="lc-muted">사람마다 가장 많은 기운: ' + P.map(function (p, i) { return esc(p.name) + ' ' + elN(topEl(B.each[i])); }).join(' · ') + '</p></div>';
-    var medCard = V.mediators.length ? '<div class="lc-card"><h3>이어 주는 사람</h3><p class="lc-sub">맞춰 갈 곳이 많은 두 사람 모두와 잘 맞는 사람</p><ul>' + V.mediators.map(function (m) { return '<li>' + esc(m.line) + (m.by >= 0 ? ' <span class="lc-muted">(' + nm(m.by) + '–' + nm(m.pair[0]) + ' ' + m.scores[0] + '점 · ' + nm(m.by) + '–' + nm(m.pair[1]) + ' ' + m.scores[1] + '점)</span>' : '') + '</li>'; }).join('') + '</ul></div>' : '';
+    var medBy = V.mediators.filter(function (m) { return m.by >= 0; });
+    var medCard = V.mediators.length ? '<div class="lc-card"><h3>이어 주는 사람</h3><p class="lc-sub">맞춰 갈 곳이 많은 두 사람 모두와 잘 맞는 사람</p>' + (medBy.length ? '<ul class="lg-rows">' + medBy.map(function (m) { return '<li><span>' + nm(m.pair[0]) + ' · ' + nm(m.pair[1]) + ' 사이</span><b>→ ' + nm(m.by) + '</b><span class="lc-muted">' + m.scores[0] + '·' + m.scores[1] + '점</span></li>'; }).join('') + '</ul><p>다리 역할을 하는 사람은 두 사람 모두와 잘 맞물려요. 의견이 갈릴 때 이 사람이 한 번 정리해 주면 대화가 부드러워져요.</p>' : '') + '<ul>' + V.mediators.filter(function (m) { return m.by < 0; }).map(function (m) { return '<li>' + esc(m.line) + (m.by >= 0 ? ' <span class="lc-muted">(' + nm(m.by) + '–' + nm(m.pair[0]) + ' ' + m.scores[0] + '점 · ' + nm(m.by) + '–' + nm(m.pair[1]) + ' ' + m.scores[1] + '점)</span>' : '') + '</li>'; }).join('') + '</ul></div>' : '';
     var MO = res.months, monCard = '';
     if (MO && MO.rows && MO.rows.length) {
       // 달별 점은 사람 순서(서버 계산 순서)대로 — 관계와 무관해 한 번만 받는다
@@ -85,9 +110,10 @@
         return '<div class="lg-m' + (g ? ' is-good' : '') + (c ? ' is-care' : '') + '" style="border-top-color:' + EL_C[r.el] + '" title="' + esc(r.year + '년 ' + r.label + ' ' + r.gz + ' · 두드러지는 기운 ' + EL_K[r.el]) + '"><span class="lg-ml">' + esc(r.label) + '</span><b>' + esc(r.gz) + '</b><span class="lg-dots">' +
           r.vals.map(function (v) { return '<i style="background:' + (v.g ? GC[v.g] : 'rgba(255,255,255,.2)') + '" title="' + esc(P[v.i] ? P[v.i].name : '') + ': ' + (v.g ? GN[v.g] : '계산 범위 밖') + '"></i>'; }).join('') + '</span>' + (g ? '<em class="lg-mt" style="color:' + GC.good + '">함께 좋음</em>' : c ? '<em class="lg-mt" style="color:' + GC.care + '">예민</em>' : '') + '</div>';
       }).join('') + '</div><p class="lc-muted">점 순서: ' + P.map(function (p) { return esc(p.name); }).join(' · ') + ' — <i class="lg-dot" style="background:' + GC.good + '"></i>좋음 <i class="lg-dot" style="background:' + GC.ok + '"></i>무난 <i class="lg-dot" style="background:' + GC.care + '"></i>조심 · 칸 위 색은 그 달에 두드러지는 오행</p>' +
-        '<h4>함께 움직이기 좋은 달</h4>' + ul(MO.lines.good) + '<h4>서로 예민해지기 쉬운 달</h4>' + ul(MO.lines.care) + '</div>';
+        monthRows(MO, P, 'good') + monthRows(MO, P, 'care') + '</div>';
     }
-    var tips = '<div class="lc-card"><h3>무리를 편하게 하는 요령</h3>' + ul(V.tips) + '</div>';
+    var tipsLeft = V.tips.filter(function (t) { return tipOnce(t); });
+    var tips = tipsLeft.length ? '<div class="lc-card"><h3>무리를 편하게 하는 요령</h3>' + ul(tipsLeft) + '</div>' : '';
     return hero + mapCard + arrowCard + balCard + medCard + monCard + tips +
       '<p class="lc-note">여러 명 궁합은 두 사람씩 견준 궁합 점수와 각자의 월운 흐름을 모아 본 참고 지표예요. 누가 좋고 나쁜 사람인지를 정하지 않으며, 같은 무리라도 역할과 대화 방식에 따라 관계는 달라집니다.</p>';
   }
@@ -100,6 +126,8 @@
       '.lg-months{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:8px 0}.lg-m{border:1px solid rgba(255,255,255,.12);border-top:5px solid;border-radius:10px;padding:6px 3px 8px;display:grid;justify-items:center;gap:2px;background:rgba(255,255,255,.03);min-width:0}.lg-m.is-good{border-color:#5FDC8F;background:rgba(95,220,143,.08)}.lg-m.is-care{border-color:#FF8A4C;background:rgba(255,138,76,.08)}.lg-ml{font-size:.76rem;color:var(--ink3,#8A8678)}.lg-m b{font-size:.95rem;font-family:var(--f-serif,serif)}.lg-dots{display:flex;flex-wrap:wrap;gap:3px;justify-content:center}.lg-dots i,.lg-dot{display:inline-block;width:8px;height:8px;border-radius:50%;vertical-align:middle}.lg-mt{font-style:normal;font-size:.68rem;font-weight:700}' +
       '.lg-pick{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:8px 12px;margin:6px 0}.lg-pick.on{border-color:var(--gold,#D5B97F);background:rgba(213,185,127,.08)}.lg-pick label{display:flex;align-items:center;gap:8px;flex:1 1 200px;min-height:40px;cursor:pointer}.lg-pick label span{font-size:.82rem;color:var(--ink3,#8A8678)}.lg-pick input{width:18px;height:18px;accent-color:var(--gold,#D5B97F)}' +
       '.lg-mode{margin:0 0 12px}' +
+      '.lg-ak{display:grid;gap:8px;margin:8px 0}.lg-akr{border-left:4px solid;padding:4px 0 4px 10px}.lg-akr p{margin:4px 0 0}.lg-akp{display:flex;flex-wrap:wrap;gap:4px 6px}.lg-pair{font-size:.88rem;font-weight:700;padding:1px 9px;border-radius:99px;background:rgba(255,255,255,.08)}' +
+      '.lg-rows{list-style:none;padding:0;margin:6px 0}.lg-rows li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:6px 0;border-top:1px dashed rgba(255,255,255,.12)}.lg-rows li:first-child{border-top:0}' +
       '@media(max-width:560px){.lg-months{grid-template-columns:repeat(4,minmax(0,1fr))}.lg-bal-r{grid-template-columns:54px 1fr 46px}}';
   }
 

@@ -238,7 +238,7 @@
     const nm = r => r.vals.filter(x => x.g === 'care').map(x => P[x.i].name);
     const gm = r => r.vals.filter(x => x.g === 'good').map(x => P[x.i].name);
     const lines = { good: [], care: [] };
-    goodM.forEach(i => { const r = rows[i], w = gm(r); lines.good.push(`${when(r)}(${r.gz})에는 ${w.length ? `${w.join('·')}의 흐름이 함께 좋아` : '모두의 흐름이 고르게 무난해'} 함께 일을 벌이거나 모이기 좋아요. 이 달에 두드러지는 기운은 ${elN(r.el)}${'목토'.includes(EL_K[r.el]) ? '이에요' : '예요'}.`); });
+    goodM.forEach(i => { const r = rows[i], w = gm(r); lines.good.push(`${when(r)}(${r.gz})에는 ${w.length ? `${w.join('·')}의 흐름이 함께 좋아` : '모두의 흐름이 고르게 무난해'} 함께 일을 벌이거나 모이기 좋아요. 이 달에 두드러지는 기운은 ${elN(r.el)}${'목금'.includes(EL_K[r.el]) ? '이에요' : '예요'}.`); });
     careM.forEach(i => { const r = rows[i], w = nm(r); lines.care.push(`${when(r)}(${r.gz})에는 ${w.join('·')}의 흐름이 예민해지기 쉬워요. 큰 결정이나 무리한 일정은 피하고, 서로 말투를 한 번 더 살피세요.`); });
     if (!lines.good.length) lines.good.push('앞으로 12달 안에 모두의 흐름이 함께 크게 오르는 달은 뚜렷하지 않아요. 각자 흐름이 좋은 달에 그 사람이 앞장서는 방식이 잘 맞아요.');
     if (!lines.care.length) lines.care.push('여러 사람이 동시에 예민해지는 달은 뚜렷하지 않아요.');
