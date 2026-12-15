@@ -10,7 +10,7 @@
   var R = root.ReportV2 = root.ReportV2 || {}, D = R.Deep; if (!D) return;
   var S = D.SECTIONS, esc = D.esc, scene = D.scene, sec = D.sec, cap = D.cap;
   var basis = D.basis || function (h) { return h ? '<details class="reading-why-fold dp-basis"><summary>명리 근거 보기</summary>' + h + '</details>' : ''; };
-  var VERSION = 'life-reading-8-2026-12-16';
+  var VERSION = 'life-reading-9-2026-12-16';
 
   // ── 스위치(사용자 "단계별 스위치는 자동 켜짐"): 단계마다 기본 켜짐. 관리자에서 끄는 스위치 /api/luck-flags lifeRead1Off·lifeRead2Off(true 면 숨김). 미리보기 ?mantraFlags=lifeRead2Off 로 꺼 볼 수 있음
   var OFF = 'lifeRead1Off', OFF2 = 'lifeRead2Off', OFF3 = 'lifeRead3Off', OFF4 = 'lifeRead4Off', OFF5 = 'lifeRead5Off';   // 5단계 = 흔들리는 해 마음 다루기(psych-life.js)
@@ -136,6 +136,8 @@
     '.lr-good .lr-b{background:rgba(95,191,154,.22);color:#8fe0bd}.lr-warn .lr-b{background:rgba(255,150,60,.22);color:#ffb878}.lr-hot .lr-b{background:rgba(255,95,80,.25);color:#ff9a8c}' +
     '.lr-k{margin:2px 0 0;font-size:16.5px;font-weight:800;line-height:1.4}.lr-t{margin:0;font-size:14.5px;line-height:1.6;opacity:.92}.lr-m{margin:0;font-size:14px;line-height:1.55;color:#ffb878}.lr-m::before{content:"－ "}' +
     '.lr-y{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}.lr-y span{font-size:13px;font-weight:800;padding:3px 9px;border-radius:8px;background:rgba(255,255,255,.1)}.lr-good .lr-y span{color:#8fe0bd;background:rgba(95,191,154,.18)}.lr-warn .lr-y span,.lr-hot .lr-y span{color:#ffb4a6;background:rgba(255,95,80,.16)}' +
+    '.lr-emo{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:4px}.lr-emo small{font-size:12.5px;opacity:.72;margin-right:2px}.lr-emo span{font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.24)}' +
+    '.lr-mt{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(255,255,255,.15);display:grid;gap:3px}.lr-mt b{font-size:13px;color:#e0bc74}.lr-mt ul{margin:0 0 4px;padding-left:18px}.lr-mt li{font-size:14.5px;line-height:1.55;margin:2px 0}' +
     '.lr-tip{margin:6px 0 0;padding-top:7px;border-top:1px dashed rgba(255,255,255,.15);font-size:13.5px;line-height:1.55}.lr-tip::before{content:"이렇게 → ";font-weight:800;color:#e0bc74}' +
     '.lr-head{margin:6px 0 2px;font-size:19px;font-weight:800}.lr-sub{margin:12px 0 4px;font-size:13px;font-weight:800;opacity:.8}' +
     '.lr-dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.1)}.lr-dl dt{font-size:13px;font-weight:800;opacity:.75;white-space:nowrap}.lr-dl dd{margin:0;font-size:14.5px;line-height:1.5;word-break:keep-all}' +
@@ -462,12 +464,22 @@
   var PL_NAME = { love: '연애·결혼', split: '부부 사이', kid: '자녀', law: '구설·다툼', money: '큰돈 나갈 일', work: '일·직장', body: '몸', move: '이사·이동' };
   var plOf = function (H) { if (H.__lrPl !== undefined) return H.__lrPl; var v = null, X = root.MantraPsychLife; try { if (X) v = X.build(H.M, H.ch, H.sd, { now: H.now || Date.now(), plain: true }); } catch (e) { v = null; } try { Object.defineProperty(H, '__lrPl', { value: v }); } catch (e) { } return v; };
   var plYears = function (H, v, dom, kind) { var a = []; (v ? v.years : []).forEach(function (r) { r.items.forEach(function (it) { if (it.dom === dom && it.kind === kind) a.push({ y: r.y, why: it.why }); }); }); return keep(H, a.filter(function (q) { return q.y >= nowY(H); }), kind === 'good'); };
+  // 2026-12-16 사용자 "글만 주르륵 아닌지 가독성": 감정은 칩, 마음 다루기·할 일은 문장마다 줄을 나눈다(한 문단으로 붙이지 않음)
+  var lines = function (t) { return String(t || '').split(/\.\s+/).map(function (x) { return x.replace(/\.$/, '').trim(); }).filter(Boolean); };
+  var ul = function (t) { return '<ul>' + lines(t).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'; };
+  function mindCard(o) {
+    var ys = (o.years || []).map(function (q) { return '<span>' + esc(q.y + '년') + '</span>'; }).join('');
+    return '<div class="lr-c lr-mind lr-' + o.tone + '"><div class="lr-h"><span class="lr-b">' + esc(o.badgeText) + '</span><span class="lr-l">' + esc(o.label) + '</span></div>' +
+      '<p class="lr-k">' + esc(o.key) + '</p>' + (ys ? '<div class="lr-y" data-yk="' + (o.tone === 'good' ? 'good' : 'bad') + '">' + ys + '</div>' : '') +
+      '<div class="lr-emo"><small>올라오기 쉬운 마음</small>' + o.emo.map(function (e) { return '<span>' + esc(e) + '</span>'; }).join('') + '</div>' +
+      '<div class="lr-mt"><b>마음 다루기</b>' + ul(o.mind) + '<b>이렇게 해 보세요</b>' + ul(o.act) + '</div></div>';
+  }
   function mindCards(H, doms) {
     var v = plOf(H), X = root.MantraPsychLife; if (!v || !X) return null;
     var cs = [], why = [];
     doms.forEach(function (dk) { var d = X.DOM[dk[0]], s = d && d[dk[1]]; if (!s || !PL_NAME[dk[0]]) return;
       var ys = plYears(H, v, dk[0], dk[1]); if (!ys.length) return;
-      cs.push(card({ tone: dk[1] === 'good' ? 'good' : 'warn', badgeText: dk[1] === 'good' ? '설렘·부담' : '마음 조심', label: PL_NAME[dk[0]], key: s.stress, text: '올라오기 쉬운 마음은 ' + s.emo.join('·') + '이에요. ' + s.mind, years: ys, tip: s.act }));
+      cs.push(mindCard({ tone: dk[1] === 'good' ? 'good' : 'warn', badgeText: dk[1] === 'good' ? '설렘·부담' : '마음 조심', label: PL_NAME[dk[0]], key: s.stress.split(' — ')[0], emo: s.emo, mind: s.mind, act: s.act, years: ys }));
       why.push(PL_NAME[dk[0]] + ': ' + ys.map(function (q) { return q.y + (q.why && q.why.length ? '(' + q.why.join(', ') + ')' : ''); }).join(' / ')); });
     if (!cs.length) return null;
     return { html: cap('흔들리는 해, 마음 다루는 법') + grid(cs) + '<p class="lr-note">일이 꼭 생긴다는 뜻은 아니에요. 그 해에 마음이 먼저 지치지 않도록 미리 챙길 것을 적었어요.</p>', why: why };
