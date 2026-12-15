@@ -1,4 +1,4 @@
-// 오행 사이클(luck-cycle.js) 검증 — 대운 30년 묶음(장기 분석 구간)·세운 2년 묶음(천간 오행 구간)
+// 오행 사이클(luck-cycle.js) 검증 — 대운 30년 묶음(장기 분석 구간)·세운 계절 3년 묶음(지지 계절 구간, 2026-12-16 천간 2년에서 바꿈)
 //   node tests/luck-cycle-sim.cjs
 // (1) 점수 불변: 묶음 해석을 만든 뒤에도 대운·세운·월운·일진 흐름 점수가 한 자리도 바뀌지 않는다(같은 입력을 새로 계산한 값과 비교)
 // (2) 대운 3개씩 빠짐·겹침 없이 묶이고, 구간 나이·연도가 대운과 맞다 (3) 2년 묶음은 천간 오행이 같은 양→음 두 해이고, 해마다 점수는 엔진 값 그대로
@@ -135,13 +135,13 @@ if (!useJ(ch)) cover.johuNA++; if (u.mode === 'conflict') cover.conflict++;
     const p = LC.seunPair(M, ch, Y); if (!p) { ok(false, '2년 묶음 없음 ' + Y); continue; }
     nPair++; tones.pair[p.tone] = (tones.pair[p.tone] || 0) + 1;
     const ys = M.seunRange(ch, p.start, p.end);
-    ok(p.years.length === 2 && p.start <= Y && Y <= p.end && p.end === p.start + 1, '2년 범위');
-    ok(ys[0].s % 2 === 0 && M.stemEl(ys[0].s) === M.stemEl(ys[1].s) && p.el === M.stemEl(ys[0].s), '천간 오행이 같은 양→음 두 해가 아님');
+    ok(p.years.length === 3 && p.start <= Y && Y <= p.end && p.end === p.start + 2, '3년 범위');
+    { const SE = { 2: 0, 3: 0, 4: 0, 5: 1, 6: 1, 7: 1, 8: 3, 9: 3, 10: 3, 11: 4, 0: 4, 1: 4 }; ok([2, 5, 8, 11].includes(ys[0].b) && ys.every(x => SE[x.b] === p.el), '지지가 같은 계절(방합)인 세 해가 아님 ' + ys.map(x => x.b)); ok(p.years.every((y, j) => y.year === p.start + j), '연도 순서'); }
     ok(p.years.every((y, j) => y.score === ys[j].combined && y.cond === ys[j].ev.condition), '해마다 점수·상태가 엔진 값과 다름(연도별 길흉 유지)');
-    ok(p.type === '천간 오행 구간' && /두 해/.test(p.diff), '두 해 차이 문장 없음');
+    ok(p.type === '지지 계절 구간' && /세 해/.test(p.diff) && /천간에서/.test(p.diff), '세 해 차이 문장 없음'); ok(!/(^|[^0-9])2년/.test([p.hook, p.steps.trait, p.steps.impact, p.diff].join(' ')), '2년 문구가 남음');
     const all = [p.hook, p.steps.trait, p.steps.impact, p.steps.strategy, p.diff, ...p.basis];
     all.forEach(t => { ok(typeof t === 'string' && t.length > 4 && !badText(t), `빈 문장/값 이상: ${t}`); ok(!badJosa.test(t), `조사 오류: ${t}`); });
-    ok(['십성', '합충형해', '흐름 점수'].every(k2 => p.basis.some(x => x.startsWith(k2))), '2년 근거 항목 빠짐');
+    ok(['십성', '합충형해', '흐름 점수'].every(k2 => p.basis.some(x => x.startsWith(k2))), '3년 근거 항목 빠짐');
     ok(p.basis.some(x => x.startsWith('억부(')) === useE(ch) && p.basis.some(x => x.startsWith('조후')) === useJ(ch), '2년: 적용되지 않는 이론 줄이 나옴');
     ok(useJ(ch) || !p.trace.some(t => t.startsWith('lc.bal.johu')), '2년: 적용되지 않는 조후 문구');
     ok(p.trace.every(id => IDS.has(id)), '2년 문구 ID 없음');
@@ -150,23 +150,24 @@ if (!useJ(ch)) cover.johuNA++; if (u.mode === 'conflict') cover.conflict++;
   ok(snap(ch, Y0) === before, '해석 후 같은 사주의 점수가 바뀜');
   ok(snap(M.compute(inp), Y0) === before, '새로 계산한 점수와 다름');
 }
-// 2년 묶음 나누기
-const g = LC.pairGroups([2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035, 2036]).map(x => x.years.length);
-ok(JSON.stringify(g) === '[1,2,2,2,2,1]', '가장자리 1년 묶음 처리 ' + g);
-ok(LC.pairStart(2024) === 2024 && LC.pairStart(2025) === 2024 && LC.pairStart(2026) === 2026 && LC.pairStart(1983) === 1982, '양 천간 해 시작');
+// 계절 3년 묶음 나누기(2025~2027 乙巳·丙午·丁未 = 화)
+const g = LC.pairGroups([2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035, 2036]).map(x => x.years.length + ':' + x.el);
+ok(JSON.stringify(g) === '["1:1","3:3","3:4","3:0"]', '가장자리 묶음·계절 오행 ' + g);
+ok(LC.pairStart(2025) === 2025 && LC.pairStart(2026) === 2025 && LC.pairStart(2027) === 2025 && LC.pairStart(2028) === 2028 && LC.pairStart(2024) === 2022 && LC.pairStart(1984) === 1983, '寅·巳·申·亥 해 시작');
+ok(LC.seasonEl(2026) === 1 && LC.seasonEl(2029) === 3 && LC.seasonEl(2032) === 4 && LC.seasonEl(2035) === 0, '계절 오행');
 const share = o => { const n = Object.values(o).reduce((s, v) => s + v, 0); return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, Math.round(v / n * 100)])); };
 const s1 = share(tones.span), s2 = share(tones.pair);
 ok(Math.max(...Object.values(s1)) <= 85 && Math.max(...Object.values(s2)) <= 85, '해석 성격이 한쪽으로 몰림');
 // ── 화면 연결
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), flags = fs.readFileSync(path.join(root, 'feature-flags.js'), 'utf8');
 ok(/luckCycle: false/.test(flags), '스위치 기본값이 꺼짐이 아님');
-ok(html.includes('<script src="luck-cycle.js"></script>'), '모듈 스크립트 연결 없음');
+ok(/<script src="luck-cycle\.js(\?v=[^"]+)?"><\/script>/.test(html), '모듈 스크립트 연결 없음');
 ok(/const lcOn = \(\) => !!\(window\.MANTRA_FLAGS && window\.MANTRA_FLAGS\.luckCycle === true/.test(html), '화면이 스위치를 확인하지 않음');
 const cal = html.slice(html.indexOf('function renderCalendar('), html.indexOf('function yearSummary('));
 ok(cal.length > 100 && !/lc[A-Z]|luckCycle|MantraLuckCycle/.test(cal), '일진 달력에 묶음이 들어감');
 const wol = html.slice(html.indexOf("} else if (k === 'wolun') {"), html.indexOf("} else if (k === 'life')"));
 ok(wol.length > 50 && !/lc[A-Z]/.test(wol), '월운 그래프에 묶음이 들어감');
-console.log('사주', nCh, '· 30년 구간', nSpan, '성격(%)', JSON.stringify(s1), '· 2년 구간', nPair, '성격(%)', JSON.stringify(s2), '· 문구', IDS.size);
+console.log('사주', nCh, '· 30년 구간', nSpan, '성격(%)', JSON.stringify(s1), '· 계절 3년 구간', nPair, '성격(%)', JSON.stringify(s2), '· 문구', IDS.size);
 console.log('검사 범위', JSON.stringify(cover));
 if (fails.length) { console.log('실패 ' + fails.length + '건'); fails.forEach(f => console.log('  ' + f)); process.exit(1); }
 console.log('모든 검증 통과');

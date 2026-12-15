@@ -61,10 +61,10 @@
     flagBox += '<div class="card" style="margin-top:12px"><p style="margin:0 0 8px"><b>운세 흐름 오행 흐름 상자</b> — 현재: <b style="color:' + (fl && fl.elementFlow ? '#62C2AE' : '#E0BC74') + '">' + (!fl ? '알 수 없음' : fl.elementFlow ? '● 켜짐' : '○ 꺼짐') + '</b></p>' +
       '<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button class="btn" id="leEF"' + (fl ? '' : ' disabled') + '>' + (fl && fl.elementFlow ? '오행 흐름 끄기' : '오행 흐름 켜기') + '</button></div>' +
       '<p class="muted" style="margin:8px 0 0">켜면 운세 흐름 탭에서 대운·세운을 눌렀을 때 그 운의 오행이 원국과 어떻게 이어지는지(순생·통관·제압·극·설기·막힘·엇갈림) 한 줄 판정, 생(초록)·극(빨강) 화살표가 그려진 미니 오각형, 이 운이 만드는 구조(식신제살·군겁쟁재 등)가 <b>약 1분 안에</b> 나타납니다. 설명용이라 점수는 바뀌지 않고, 끄면 같은 방식으로 사라집니다.</p></div>';
-    // 운세 흐름 오행 사이클(luck-cycle.js) 스위치 — 대운 30년·세운 2년 묶음. 표시 전용이라 점수는 바뀌지 않는다
-    flagBox += '<div class="card" style="margin-top:12px"><p style="margin:0 0 8px"><b>운세 흐름 오행 사이클(30년·2년 묶음)</b> — 현재: <b style="color:' + (fl && fl.luckCycle ? '#62C2AE' : '#E0BC74') + '">' + (!fl ? '알 수 없음' : fl.luckCycle ? '● 켜짐' : '○ 꺼짐') + '</b></p>' +
+    // 운세 흐름 오행 사이클(luck-cycle.js) 스위치 — 대운 30년·세운 계절 3년 묶음(지지 방합). 표시 전용이라 점수는 바뀌지 않는다
+    flagBox += '<div class="card" style="margin-top:12px"><p style="margin:0 0 8px"><b>운세 흐름 오행 사이클(30년·계절 3년 묶음)</b> — 현재: <b style="color:' + (fl && fl.luckCycle ? '#62C2AE' : '#E0BC74') + '">' + (!fl ? '알 수 없음' : fl.luckCycle ? '● 켜짐' : '○ 꺼짐') + '</b></p>' +
       '<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button class="btn" id="leLC"' + (fl ? '' : ' disabled') + '>' + (fl && fl.luckCycle ? '오행 사이클 끄기' : '오행 사이클 켜기') + '</button></div>' +
-      '<p class="muted" style="margin:8px 0 0">켜면 운세 흐름 탭의 대운 그래프에 30년 묶음(장기 분석 구간) 표시와 요약 카드(오행 변화·상승 하락·전환점·기회와 위험·대응 전략), 세운 10년 타일에 천간 오행이 같은 2년 묶음(천간 오행 구간)과 2년 전략 카드가 <b>약 1분 안에</b> 나타납니다. 월운·일진은 그대로입니다. 문장은 사전 문구 조합(AI 없음)이고 점수는 바뀌지 않습니다.</p></div>';
+      '<p class="muted" style="margin:8px 0 0">켜면 운세 흐름 탭의 대운 그래프에 30년 묶음(장기 분석 구간) 표시와 요약 카드(오행 변화·상승 하락·전환점·기회와 위험·대응 전략), 세운 10년 타일에 지지가 같은 계절(寅卯辰 목·巳午未 화·申酉戌 금·亥子丑 수)인 3년 묶음(지지 계절 구간)과 3년 전략 카드가 <b>약 1분 안에</b> 나타납니다. 월운·일진은 그대로입니다. 문장은 사전 문구 조합(AI 없음)이고 점수는 바뀌지 않습니다.</p></div>';
     // 운명의 타임라인 건강·사고수 상세 장(report/v2/health-chapters.js) 스위치 — 엔진 값으로 만든 장 6개. 표시 전용
     flagBox += '<div class="card" style="margin-top:12px"><p style="margin:0 0 8px"><b>운명의 타임라인 건강·사고수 장(6장)</b> — 현재: <b style="color:' + (fl && fl.healthChapters ? '#62C2AE' : '#E0BC74') + '">' + (!fl ? '알 수 없음' : fl.healthChapters ? '● 켜짐' : '○ 꺼짐') + '</b></p>' +
       '<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button class="btn" id="leHC"' + (fl ? '' : ' disabled') + '>' + (fl && fl.healthChapters ? '건강·사고수 장 끄기' : '건강·사고수 장 켜기') + '</button><a class="btn" href="/report/v2/?mantraFlags=healthChapters" target="_blank" rel="noopener">미리보기 주소</a></div>' +
@@ -202,7 +202,7 @@
     };
     $('#leLC').onclick = function () {   // 운세 흐름 오행 사이클 스위치(따로 켜고 끈다)
       var v = !(S.flags && S.flags.luckCycle);
-      if (v && !confirm('운세 흐름 오행 사이클(대운 30년·세운 2년 묶음)을 모든 사용자에게 공개합니다.\n켜시겠습니까?')) return;
+      if (v && !confirm('운세 흐름 오행 사이클(대운 30년·세운 계절 3년 묶음)을 모든 사용자에게 공개합니다.\n켜시겠습니까?')) return;
       var who = ''; try { who = localStorage.getItem('iching_reviewer') || ''; } catch (e) { }
       fetch('/api/luck-flags', { method: 'PUT', headers: { authorization: 'Bearer ' + pw, 'content-type': 'application/json', 'x-reviewer': encodeURIComponent(who) }, body: JSON.stringify({ flags: { luckCycle: v } }) })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { d._ok = r.ok; return d; }); })

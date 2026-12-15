@@ -73,7 +73,7 @@
     return copyP;
   }
 
-  // 그래프 지표 계산 모듈(timeline-graph.js)과 30년·2년 구간(luck-cycle.js, 스위치 luckCycle)·오행 흐름(스위치 elementFlow)을 불러온다. 실패해도 예전 그래프로 그린다.
+  // 그래프 지표 계산 모듈(timeline-graph.js)과 30년·계절 3년 구간(luck-cycle.js, 스위치 luckCycle)·오행 흐름(스위치 elementFlow)을 불러온다. 실패해도 예전 그래프로 그린다.
   var graphP = null;
   function loadGraph() {
     if (graphP) return graphP;
@@ -88,7 +88,7 @@
       var seq = function (list) { return list.reduce(function (pr, u) { return pr.then(function () { return H.load(u + LV_V).catch(function () { }); }); }, Promise.resolve()); };
       // 원국 한눈에 보기(2026-11-20, 만세력 원국 탭과 같은 natal-overview.js): 격국 판정(gyeok-structure.js)을 함께 읽는다. 스위치 없이 늘 보인다
       var ovNeed = [].concat(root.MantraGyeokStructure ? [] : ['/gyeok-structure.js'], root.MantraAmhap ? [] : ['/amhap.js'], root.MantraElementStrategy ? [] : ['/element-strategy.js'], root.MantraNatalOverview ? [] : ['/natal-overview.js']);
-      return Promise.all([lc && !root.MantraLuckCycle ? H.load('/luck-cycle.js?v=20261118-ls').catch(function () { }) : Promise.resolve(), root.MantraLuckView ? Promise.resolve() : seq(need), seq(ovNeed)]).then(function () { return { lc: lc && !!root.MantraLuckCycle, ef: ef, lv: root.MantraLuckView ? lv : null, ow: f.overlayWeights || null, simple: on('tlSimple') }; });
+      return Promise.all([lc && !root.MantraLuckCycle ? H.load('/luck-cycle.js?v=20261216-season3').catch(function () { }) : Promise.resolve(), root.MantraLuckView ? Promise.resolve() : seq(need), seq(ovNeed)]).then(function () { return { lc: lc && !!root.MantraLuckCycle, ef: ef, lv: root.MantraLuckView ? lv : null, ow: f.overlayWeights || null, simple: on('tlSimple') }; });
     }).catch(function () { return { lc: false, ef: false }; });
     return graphP;
   }
@@ -196,7 +196,7 @@
       var TGM = root.MantraTenGodLuck, tg = it.tg || {}, cp = TGM && tg.label ? TGM.copy(tg.label, lvl) : null;
       // 문안은 "올해는…", "이번 달은…"으로 쓰여 있다. 지금이 아닌 해·달을 눌렀을 때는 "이 해", "이 달"로 바꿔 읽히게 한다.
       if (cp && !(it.isNow || it.isCurrent)) { var rel = function (t) { return String(t || '').replace(/올해도/g, '이 해에도').replace(/올해/g, '이 해').replace(/이번 달/g, '이 달'); }; cp = { hook: rel(cp.hook), body: rel(cp.body), do: rel(cp.do), trap: rel(cp.trap) }; }
-      var qk = qkHtml(it, lvl, cp); if (SIMPLE) qk = qk.replace(/[가-힣]{2}\([一-龥]\) · /g, '');   // 2026-12-05 간단 보기: '병화(丙) · 정인' → '정인'   // 2026-11-18 한눈에 보기(핵심·큰 운과·바뀌는 점·2년 흐름·해 볼 것·조심할 것)
+      var qk = qkHtml(it, lvl, cp); if (SIMPLE) qk = qk.replace(/[가-힣]{2}\([一-龥]\) · /g, '');   // 2026-12-05 간단 보기: '병화(丙) · 정인' → '정인'   // 2026-11-18 한눈에 보기(핵심·큰 운과·바뀌는 점·3년 흐름·해 볼 것·조심할 것)
       var head = cp
         ? '<h3>' + esc(cp.hook) + '<small>' + esc(tg.label) + ' · ' + esc(tg.meaning) + '</small></h3>' + qk + '<p class="tq-copy">' + esc(cp.body) + '</p>' + (qk ? '' : '<ul class="tq-copy-l"><li><b>해 볼 것</b>' + esc(cp.do) + '</li><li><b>조심할 것</b>' + esc(cp.trap) + '</li></ul>')
         : '<h3>' + esc(tg.label) + '<small>' + esc(tg.meaning || '') + '</small></h3>' + qk;
@@ -468,7 +468,7 @@
       s += '</svg>';
       return '<details class="tq-fold tq-lifef"><summary>태어나서 90년까지, 해마다 한 막대로 펼쳐 보기</summary><h4 class="tq-h4">인생 전체 · ' + esc(mName()) + '</h4><p class="tq-unit-key"><span class="u-seun"><i>1년</i>가는 막대 하나 = 한 해(세운)</span><span class="u-daeun"><i>10년</i>뒤의 넓은 띠 = 대운 한 구간</span></p><p class="tq-sub">태어난 해부터 90년을 한 해씩 그렸어요. 막대를 누르면 아래 "지금과 앞으로"에서 그 해가 열려요.</p>' + sjLegend() + '<div class="tq-life">' + s + '</div></details>';
     }
-    // 30년 장기 구간(대운 3개 묶음)·2년 천간 오행 구간 — luck-cycle.js(사전 문구 조합, 스위치 luckCycle)
+    // 30년 장기 구간(대운 3개 묶음)·지지 계절 3년 구간 — luck-cycle.js(사전 문구 조합, 스위치 luckCycle)
     var LCm = function () { return GF && GF.lc && root.MantraLuckCycle ? root.MantraLuckCycle : null; }, lcSpans = null;
     // 운 분석 층(luck-layers-view.js): 시기 카드 아래 ①외부 환경 ②내 사주 반응 ③상위·하위 운 ④영역 + 지장간, 대운 그래프 위 시대 흐름
     var LV = GF && GF.lv && root.MantraLuckView ? root.MantraLuckView : null;
@@ -478,7 +478,7 @@
     function qkHtml(it, lvl, cp) {
       if (!LV || !LV.quick || !it || !it._ref || !it._ref.p) return '';
       var extra = [], pr = lvl === 'seun' ? pairOf(it.year) : null;
-      if (pr) extra.push(['2년 흐름', esc(pr.hook) + ' <small class="tq-q-sm">' + pr.start + '~' + pr.end + '년 천간 ' + esc(M.EL_K[pr.el]) + '</small>', pr.tone === 'good' ? 'good' : pr.tone === 'bad' ? 'bad' : '']);
+      if (pr) extra.push(['3년 흐름', esc(pr.hook) + ' <small class="tq-q-sm">' + pr.start + '~' + pr.end + '년 지지 ' + esc(M.EL_K[pr.el]) + '</small>', pr.tone === 'good' ? 'good' : pr.tone === 'bad' ? 'bad' : '']);
       var after = cp && cp.trap ? [['조심할 것', esc(cp.trap)]] : [];
       try { return LV.quick(M, ch, it._ref.p, lvl, { flags: GF.lv, esc: esc, secret: true, weights: GF.ow || undefined, extra: extra, todo: cp && cp.do, after: after, plain: NOG }); } catch (e) { return ''; }
     }
@@ -501,16 +501,17 @@
         return '<div class="tq-lc"><p class="tq-lc-k">장기 운세 요약 · 대운 ' + r.rows.length + '개를 순서대로</p><ol class="tq-lc-steps">' + r.rows.map(function (x) { return '<li' + (x.tense === 'now' ? ' style="font-weight:700"' : '') + '><b>' + (x.tense === 'now' ? '지금 · ' : x.tense === 'past' ? '지난 · ' : '다음 · ') + esc(x.gz) + '</b>' + esc(x.text) + '</li>'; }).join('') + '</ol>' + (r.shifts.length ? '<p class="tq-sub">' + r.shifts.map(function (t) { return esc(t.text); }).join('<br>') + '</p>' : '') + '<p class="tq-sub">' + esc(r.note) + '</p></div>';
       } catch (e) { return ''; }
     }
+    var EL3 = function (r) { return M.EL_K[r.el] + '(' + (r.season || '') + ')'; };
     function pairHtml(y) {
       var LC = LCm(); if (!LC) return '';
-      // 2026-11-18: 천간 오행 2년 구간 — 핵심·특징·나에게·해 볼 것 한 줄씩, 전체 문장과 판단 근거는 접는다(세운 카드 '더 깊이 보기' 안)
+      // 2026-11-18(12-16 지지 계절 3년으로): 계절 3년 구간 — 핵심·특징·나에게·해 볼 것 한 줄씩, 전체 문장과 판단 근거는 접는다(세운 카드 '더 깊이 보기' 안)
       try { var r = LC.seunPair(M, ch, y || st.y); if (!r) return '';
         var sent = function (t, n) { var m = String(t || '').match(/[^.!?]+[.!?]/g) || [String(t || '')]; return m.slice(0, n || 1).join(' ').trim(); };
         var yrs = (r.years || []).map(function (y) { return '<span class="tq-q-yr' + (y.year === st.y ? ' on' : '') + '">' + y.year + ' ' + esc(y.gz || '') + '</span>'; }).join('');
         var row = function (k, v) { return v ? '<p class="tq-q-r"><span class="tq-q-k">' + k + '</span><span>' + v + '</span></p>' : ''; };
-        return '<div class="tq-lc tq-q"><p class="tq-lc-k">천간 오행 2년 구간 ' + esc(r.start + '~' + r.end + '년') + '</p>' + (yrs ? '<p class="tq-q-yrs">' + yrs + '</p>' : '') +
+        return '<div class="tq-lc tq-q"><p class="tq-lc-k">' + esc(EL3(r)) + ' 3년 구간 ' + esc(r.start + '~' + r.end + '년') + '</p>' + (yrs ? '<p class="tq-q-yrs">' + yrs + '</p>' : '') +
           row('핵심', '<b>' + esc(r.hook) + '</b>') + row('특징', esc(sent(r.steps.trait))) + row('나에게', esc(sent(r.steps.impact, 2))) + row('해 볼 것', esc(r.steps.strategy)) +
-          '<details class="tq-fold"><summary>자세히 보기 · 2년 전체 풀이와 판단 근거</summary>' + lcSteps(r) + '</details></div>'; } catch (e) { return ''; }
+          '<details class="tq-fold"><summary>자세히 보기 · 3년 전체 풀이와 판단 근거</summary>' + lcSteps(r) + '</details></div>'; } catch (e) { return ''; }
     }
     // 상세 카드 보강: 고른 지표 점수·신호, 분야별 지수, 운+원국 구조·오행 흐름
     // ── 지표 풀이(2026-11-25, 만세력 운세 흐름 탭과 같은 기준): 지표(인연·재물·직업·건강)를 고른 채 시기를 누르면 카드 맨 위에 그 지표 풀이.

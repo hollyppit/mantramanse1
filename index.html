@@ -1245,7 +1245,7 @@ table.dt td.gz, table.dt td.num { white-space: nowrap; }
 <script src="compat-day.js"></script>
 <script src="unseong-cycle.js?v=20261210-pct"></script>
 <script src="luck-interpret.js"></script>
-<script src="luck-cycle.js"></script>
+<script src="luck-cycle.js?v=20261216-season3"></script>
 <script src="luck-overlay.js"></script>
 <script src="wealth-career-data.js"></script>
 <script src="wealth-career-data-2.js"></script>
@@ -8257,7 +8257,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
   // 관리자 화면의 [모두 켜기]로 켠 신기능 스위치를 한 번 받아 반영한다(켜진 것만 반영, 실패하면 기본값 꺼짐 그대로).
   (function remoteFlags() {
     // elementFlow(오행 흐름 상자)는 [모두 켜기]와 따로 관리자 스위치로 켠다(functions/api/luck-flags.js)
-    // luckCycle(오행 사이클: 대운 30년·세운 2년 묶음)도 따로 켠다
+    // luckCycle(오행 사이클: 대운 30년·세운 계절 3년 묶음)도 따로 켠다
     // gyeokAnalysis(오행·강약 탭 '사주 격국 분석' 카드, gyeok-structure.js)도 따로 켠다
     const F = window.MANTRA_FLAGS; if (!F || (F.interpret && F.timeline && F.region && F.elementFlow && F.luckCycle && F.gyeokAnalysis && F.luckOverlay && F.tenGodRoles && F.macroEra && F.luckEnv && F.luckAlerts && F.mulsangArt && F.sajuHouse && F.mulsangScene && F.houseScene && F.aptitude && F.groupCompat && F.pairFlow && F.psych && window.MANTRA_OVERLAY_W)) return;   // 오행 겹쳐 보기 층 무게(overlayWeights)도 여기서 받는다
     try { fetch('/api/luck-flags').then(r => r.ok ? r.json() : null).then(d => { if (!d) return; let ch = false; ['interpret', 'timeline', 'region', 'elementFlow', 'gyeokAnalysis', 'luckCycle', 'luckOverlay', 'tenGodRoles', 'macroEra', 'luckEnv', 'luckAlerts', 'houseScene', 'mulsangArt', 'sajuHouse', 'mulsangScene'].forEach(k => { if (d[k] === true && !F[k]) { F[k] = true; ch = true; } }); if (d.aptitude === true && !F.aptitude) { F.aptitude = true; ch = true; } if (d.groupCompat === true && !F.groupCompat) { F.groupCompat = true; ch = true; } if (d.pairFlow === true && !F.pairFlow) { F.pairFlow = true; ch = true; } if (d.psych === true && !F.psych) { F.psych = true; ch = true; } if (d.overlayWeights && typeof d.overlayWeights === 'object') { window.MANTRA_OVERLAY_W = d.overlayWeights; if (F.luckOverlay) ch = true; } if (ch) { readForm(); render(); } }).catch(() => { }); } catch (e) { }
@@ -8539,7 +8539,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     return `<div class="le-q"><p class="le-qk">한눈에 보기 <span class="sg-leg"><i class="g"></i>좋은 신호 <i class="b"></i>조심할 신호</span></p>${rows.map(([k, v, t]) => `<p class="${t ? 'q-' + t : ''}"><span class="le-qt">${k}</span><span>${v}</span></p>`).join('')}<p class="note">아래 칸을 누르면 근거가 펼쳐져요.</p></div>`;
   }
   document.addEventListener('click', ev => { const b = ev.target && ev.target.closest && ev.target.closest('[data-ol]'); if (!b) return; const [k, n] = b.dataset.ol.split(':'); S.olUpTo = Object.assign({}, S.olUpTo, { [k]: +n }); render(); });
-  // ── 오행 사이클 (스위치 MANTRA_FLAGS.luckCycle, 기본 꺼짐): 대운 3개 = 장기 분석 구간(30년), 천간 오행이 같은 세운 2년 = 천간 오행 구간.
+  // ── 오행 사이클 (스위치 MANTRA_FLAGS.luckCycle, 기본 꺼짐): 대운 3개 = 장기 분석 구간(30년), 지지가 같은 계절(방합)인 세운 3년 = 지지 계절 구간(2026-12-16, 예전 천간 2년).
   //    계산·문장은 luck-cycle.js(사전 문구 조합, AI 없음). 표시 전용이라 흐름 점수·그래프 막대는 그대로다. 월운·일진은 묶지 않는다.
   const lcOn = () => !!(window.MANTRA_FLAGS && window.MANTRA_FLAGS.luckCycle === true && window.MantraLuckCycle);
   const LC_CACHE = new WeakMap(), LC_ECLS = ['wood', 'fire', 'earth', 'metal', 'water'], LC_TONE = { good: 'ib-g', mid: '', bad: 'ib-b', mixed: '' };
@@ -8680,11 +8680,11 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       <div class="ib-k">핵심 전환점</div>${turns}
       ${lcBasis(r)}</div>`;
   }
-  // 세운 10년 타일을 천간 오행이 같은 2년씩 묶어 그린다(타일 자체는 기존 luckTile 그대로)
+  // 세운 10년 타일을 지지 계절(방합)이 같은 3년씩 묶어 그린다(타일 자체는 기존 luckTile 그대로, 2026-12-16 천간 2년 → 지지 3년)
   function lcStrip(ys, curY) {
     return `<div class="lts lc-strip">${window.MantraLuckCycle.pairGroups(ys.map(q => q.year)).map(g => {
-      const qs = g.years.map(Y => ys.find(q => q.year === Y)), e = M.stemEl(qs[0].s);
-      return `<div class="lcp e-${LC_ECLS[e]}" style="grid-column:span ${qs.length}"><span class="lcp-h">${M.EL_K[e]}(${M.EL[e]}) ${g.start}–${String(g.start + 1).slice(2)}</span><div class="lcp-t" style="grid-template-columns:repeat(${qs.length},minmax(0,1fr))">${qs.map(q => luckTile(q, `${q.year} · ${q.age}세`, 'seun:' + q.year, S.sel && S.sel.kind === 'seun' && S.sel.Y === q.year, q.year === curY)).join('')}</div></div>`;
+      const qs = g.years.map(Y => ys.find(q => q.year === Y)), e = g.el;
+      return `<div class="lcp e-${LC_ECLS[e]}" style="grid-column:span ${qs.length}"><span class="lcp-h">${M.EL_K[e]}(${M.EL[e]}) ${g.start}–${String(g.end).slice(2)}</span><div class="lcp-t" style="grid-template-columns:repeat(${qs.length},minmax(0,1fr))">${qs.map(q => luckTile(q, `${q.year} · ${q.age}세`, 'seun:' + q.year, S.sel && S.sel.kind === 'seun' && S.sel.Y === q.year, q.year === curY)).join('')}</div></div>`;
     }).join('')}</div>`;
   }
   function lcSeunHTML(Y) {
@@ -8692,14 +8692,14 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     let r; try { r = window.MantraLuckCycle.seunPair(M, S.ch, Y); } catch (e) { return ''; }
     if (!r) return '';
     const yrs = r.years.map(y => { const g = sigFlow(y.score); return `<button type="button" class="lc-yr${S.sel && S.sel.kind === 'seun' && S.sel.Y === y.year ? ' on' : ''}" data-pick="seun:${y.year}"><b>${y.year} ${y.gz} <span class="small muted">${y.age}세</span></b><span class="small">${esc(y.stemTG)}/${esc(y.branchTG)}</span><span><span class="sgchip" style="${sgVars(g)}">${g.n} ${signed(y.score)}</span> ${pill(y.cond)}</span>${y.clash.length || y.harmony.length ? `<span class="small muted">${esc((y.clash[0] || y.harmony[0]))}</span>` : ''}</button>`; }).join('');
-    return `<div class="ib lc lc-pair e-${LC_ECLS[r.el]}"><div class="ib-k">천간 오행 구간 · ${r.start}~${r.end}년 ${M.EL_K[r.el]}(${M.EL[r.el]}) 2년</div>
+    return `<div class="ib lc lc-pair e-${LC_ECLS[r.el]}"><div class="ib-k">지지 계절 구간 · ${r.start}~${r.end}년 ${esc(r.banghap)} · ${M.EL_K[r.el]}(${M.EL[r.el]}) 3년</div>
       <p class="lc-hook"><b class="${LC_TONE[r.tone]}">${esc(r.hook)}</b></p>
       <div class="lc-yrs">${yrs}</div>
       <p class="small">${esc(r.diff)}</p>
-      ${foldBox('2년 전략 보기 · 오행의 특징 · 나에게 미치는 영향 · 추천 전략', lcSteps(r) + lcBasis(r))}
-      <p class="note">두 해에 공통인 천간 오행으로 묶은 2년 전략입니다.</p></div>`;
+      ${foldBox('3년 전략 보기 · 오행의 특징 · 나에게 미치는 영향 · 추천 전략', lcSteps(r) + lcBasis(r))}
+      <p class="note">지지가 같은 계절(방합)인 세 해로 묶은 3년 전략입니다. 해마다의 점수·등급은 그대로예요.</p></div>`;
   }
-  { const st = document.createElement('style'); st.textContent = '.lc-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(112px,1fr);gap:6px;overflow-x:auto;padding:10px 2px 6px}.lc-tab{position:relative;border:0;border-top:4px solid var(--c);box-shadow:inset 0 0 0 1px var(--line);background:var(--surface);border-radius:12px;padding:8px 6px;display:grid;gap:2px;justify-items:center;cursor:pointer;font:inherit;color:var(--ink)}.lc-tab span{font-size:.76rem;color:var(--ink-2)}.lc-tab.on{box-shadow:inset 0 0 0 2px var(--ink);background:var(--surface-2)}.lc-now{position:absolute;top:-9px;right:6px;font-style:normal;font-size:.66rem;font-weight:800;background:var(--seal);color:#fff;border-radius:8px;padding:1px 6px}.lc-hook{font-size:1rem;margin:8px 0 2px;line-height:1.5}.lc-steps{margin:8px 0;padding-left:0;list-style:none;font-size:.9rem;line-height:1.7}.lc-steps li{margin:8px 0}.lc-steps b{display:block;font-size:.76rem;color:var(--ink-2)}.lc .lc-steps,.lc .lc-hook,.lc .ib-cols p,.lc .ib-ul{word-break:keep-all;overflow-wrap:anywhere}.lc-steps .lc-sum{background:var(--soft,rgba(127,127,127,.08));border-radius:10px;padding:10px 12px;line-height:1.65}.lc-steps .lc-dec{margin:6px 0 0;padding-left:16px;list-style:disc}.lc-steps .lc-dec li{margin:5px 0}.lc-steps .lc-dec b{display:inline;font-size:inherit;color:inherit}.lc-yrs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}.lc-yr{border:0;box-shadow:inset 0 0 0 1px var(--line);border-radius:12px;background:var(--surface);padding:8px 10px;display:grid;gap:4px;justify-items:start;text-align:left;cursor:pointer;font:inherit;color:var(--ink)}.lc-yr.on{box-shadow:inset 0 0 0 2px var(--ink)}.ib.lc-pair{border-left:4px solid var(--c)}.lts.lc-strip{grid-auto-columns:minmax(92px,1fr)}.lcp{display:grid;gap:4px;align-content:start;border-radius:18px;padding:4px;background:color-mix(in srgb,var(--c) 16%,transparent)}.lcp-h{font-size:.72rem;font-weight:800;color:var(--ink);text-align:center;padding-top:2px}.lcp-t{display:grid;gap:4px}.lc-basis summary{cursor:pointer;font-size:.85rem;color:var(--ink-2);margin-top:8px}'; document.head.appendChild(st); }
+  { const st = document.createElement('style'); st.textContent = '.lc-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(112px,1fr);gap:6px;overflow-x:auto;padding:10px 2px 6px}.lc-tab{position:relative;border:0;border-top:4px solid var(--c);box-shadow:inset 0 0 0 1px var(--line);background:var(--surface);border-radius:12px;padding:8px 6px;display:grid;gap:2px;justify-items:center;cursor:pointer;font:inherit;color:var(--ink)}.lc-tab span{font-size:.76rem;color:var(--ink-2)}.lc-tab.on{box-shadow:inset 0 0 0 2px var(--ink);background:var(--surface-2)}.lc-now{position:absolute;top:-9px;right:6px;font-style:normal;font-size:.66rem;font-weight:800;background:var(--seal);color:#fff;border-radius:8px;padding:1px 6px}.lc-hook{font-size:1rem;margin:8px 0 2px;line-height:1.5}.lc-steps{margin:8px 0;padding-left:0;list-style:none;font-size:.9rem;line-height:1.7}.lc-steps li{margin:8px 0}.lc-steps b{display:block;font-size:.76rem;color:var(--ink-2)}.lc .lc-steps,.lc .lc-hook,.lc .ib-cols p,.lc .ib-ul{word-break:keep-all;overflow-wrap:anywhere}.lc-steps .lc-sum{background:var(--soft,rgba(127,127,127,.08));border-radius:10px;padding:10px 12px;line-height:1.65}.lc-steps .lc-dec{margin:6px 0 0;padding-left:16px;list-style:disc}.lc-steps .lc-dec li{margin:5px 0}.lc-steps .lc-dec b{display:inline;font-size:inherit;color:inherit}.lc-yrs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin:8px 0}.lc-yr{border:0;box-shadow:inset 0 0 0 1px var(--line);border-radius:12px;background:var(--surface);padding:8px 10px;display:grid;gap:4px;justify-items:start;text-align:left;cursor:pointer;font:inherit;color:var(--ink)}.lc-yr.on{box-shadow:inset 0 0 0 2px var(--ink)}.ib.lc-pair{border-left:4px solid var(--c)}.lts.lc-strip{grid-auto-columns:minmax(92px,1fr)}.lcp{display:grid;gap:4px;align-content:start;border-radius:18px;padding:4px;background:color-mix(in srgb,var(--c) 16%,transparent)}.lcp-h{font-size:.72rem;font-weight:800;color:var(--ink);text-align:center;padding-top:2px}.lcp-t{display:grid;gap:4px}.lc-basis summary{cursor:pointer;font-size:.85rem;color:var(--ink-2);margin-top:8px}'; document.head.appendChild(st); }
   // 상세 머리 점수: 지표를 골랐으면 그 지표 점수·등급, 전체 흐름은 옆에 작게(2026-11-25)
   function detailHead(x, kind) {
     const fl = `${gradeChip(flowGrade(x))} <b class="num">${signed(luckV(x))}</b>`;

@@ -6,7 +6,7 @@
      · topicDeep: 무빙툰 재물·커리어·인연·개운 장의 주제 심화 블록(report/v2/topic-deep.js). 관리자 화면 스위치(/api/luck-flags topicDeep)로도 켠다
      · lifeNarrative: 운명의 타임라인 서사 엔진(report/v2/life-narrative.js) — 시범 장 본문을 복합 규칙 서사로 바꾼다. 관리자 화면 스위치(/api/luck-flags lifeNarrative)로도 켠다
      · elementFlow: 운세 흐름 대운·세운 상세의 오행 흐름 판정(순생·통관·극·설기·막힘)과 미니 오각형(engine.js elementFlow). 표시 전용, 점수 불변
-     · luckCycle: 운세 흐름의 오행 사이클 — 대운 3개(30년)를 묶은 장기 분석 구간, 천간 오행이 같은 세운 2년을 묶은 천간 오행 구간(luck-cycle.js). 표시 전용, 점수 불변. 관리자 화면 스위치(/api/luck-flags luckCycle)로도 켠다
+     · luckCycle: 운세 흐름의 오행 사이클 — 대운 3개(30년)를 묶은 장기 분석 구간, 지지가 같은 계절(방합)인 세운 3년을 묶은 지지 계절 구간(luck-cycle.js). 표시 전용, 점수 불변. 관리자 화면 스위치(/api/luck-flags luckCycle)로도 켠다
      · gyeokAnalysis: 오행·강약 탭 '사주 격국 분석' 카드(gyeok-structure.js) — 정격·특수격·오행 구조·십성 작용. 표시 전용, 용신·점수 불변. 관리자 화면 스위치(/api/luck-flags gyeokAnalysis)로도 켠다
      · luckOverlay: 운세 흐름 대운·세운·월운 상세의 '오행 겹쳐 보기'(luck-overlay.js) — 원국 위에 대운→세운→월운을 쌓은 오행 비율·고리·막대. 표시 전용, 점수 불변. 관리자 스위치(/api/luck-flags luckOverlay)
      · macroEra: 운세 흐름 맨 위 '시대 흐름'(삼원구운 20년, 모두에게 공통) + 이 사주가 그 기운을 받아들이는 방식(macro-era.js·macro-era-bridge.js). 표시 전용, 점수·용신 불변. 관리자 스위치(/api/luck-flags macroEra)
