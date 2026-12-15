@@ -220,9 +220,9 @@
   }
 
   // ── 운세 흐름 탭: 주특기 발현 타이밍 ──
-  // 활성도 실선 그래프(단계 이름만, 숫자 눈금 없음) + 유리도 보조 띠(엔진 등급 색). 점 색 = 그 시기 천간의 오행(주요 오행 색상 태그)
+  // 활성도 실선 그래프(단계 이름만, 숫자 눈금 없음) + 유리도 보조 띠(엔진 등급 색). 점 색 = 그 시기 지지의 오행(주요 오행 색상 태그, 2026-12-16 천간 → 지지)
   // 2026-11-26: 흐름이 보이는 꺾은선(사용자 요청으로 막대 → 선). 눈금은 세 줄(강하게 발현·보조·강화·제약·조정)만, 흐름 띠 없음.
-  //  점 색 = 그 시기 천간 오행, 흔들림은 점선 테두리, 지금 시기는 큰 점
+  //  점 색 = 그 시기 지지 오행, 흔들림은 점선 테두리, 지금 시기는 큰 점
   // 2026-11-27 바람·기량 구간: 흐름 등급 = 바람(순풍·보통·역풍), 발현 강도 = 기량. 두 값은 그대로 두고 조합 이름만(유료 상세풀이 '바람과 기량'과 같은 규칙)
   function quad(a, fk) { var shp = /strong|on|shaky/.test(a.level); return shp ? (fk === 'good' ? ['전성기', '순풍 + 기량 높음 — 바람과 기량이 함께', 'peak'] : fk === 'care' ? ['돌파기', '역풍 + 기량 높음 — 환경은 거칠지만 주특기는 먹힘, 실력이 크게 남는 구간', 'push'] : ['발휘기', '보통 바람 + 기량 높음 — 환경보다 주특기가 먼저 섬', 'show']) : (fk === 'good' ? ['순항기', '순풍 + 기량 쉼 — 환경은 받쳐 주나 주특기는 쉼, 기량을 다지는 구간', 'cruise'] : ['정비기', (fk === 'care' ? '역풍' : '보통 바람') + ' + 기량 쉼 — 쉬며 정비하는 구간', 'tune']); }
   // 2026-11-28 전성기 순위: 지금·앞으로(80세 미만 시작) 대운 중 갈래 순서 전성기(기량 오름+순풍) → 발휘기(기량 오름+보통) → 순항기(기량 쉼+순풍), 같은 갈래는 바람 점수 → 기량 세기 → 이른 대운. 2개가 안 되면 보통 바람에서 채움. 점수 합산 없음
@@ -243,7 +243,7 @@
       if (r.daeunGz && i > 0 && rows[i - 1] && rows[i - 1].daeunGz !== r.daeunGz) dvd += '<line x1="' + (x - CW / 2) + '" x2="' + (x - CW / 2) + '" y1="2" y2="' + (yX - 10) + '" stroke="var(--ink-3)" stroke-dasharray="2 3"/><text class="lv" x="' + (x - CW / 2 + 3) + '" y="8" style="text-anchor:start">' + esc0(r.daeunGz) + ' 대운</text>';
       var y = yOf(a.y); pts.push(x + ',' + y);
       if (marks && marks[i]) dvd += '<circle cx="' + x + '" cy="' + (y - 13) + '" r="7" fill="' + (marks[i].q === 0 ? '#1F8A52' : marks[i].q === 1 ? 'var(--ink)' : '#8A94A6') + '"><title>' + esc0('전성기 ' + marks[i].rank + '위 · ' + marks[i].name) + '</title></circle><text x="' + x + '" y="' + (y - 10) + '" text-anchor="middle" class="wp-pk">' + marks[i].rank + '</text>';
-      var col = a.y === 0 ? 'var(--ink-3,#999)' : EC[Math.floor((r.s == null ? 0 : r.s) / 2)];
+      var col = a.y === 0 ? 'var(--ink-3,#999)' : r.b != null ? EC[[4, 2, 0, 0, 2, 1, 1, 2, 3, 3, 2, 4][r.b]] : EC[Math.floor((r.s == null ? 0 : r.s) / 2)];   // 2026-12-16 점 색 = 지지 오행(예전 천간)
       dots += '<circle cx="' + x + '" cy="' + y + '" r="' + (i === nowIdx ? 6 : 4.5) + '" fill="' + (a.level === 'shaky' ? 'var(--surface,#fff)' : col) + '" stroke="' + (i === nowIdx ? 'var(--ink)' : col) + '" stroke-width="2"' + (a.level === 'shaky' ? ' stroke-dasharray="2 2"' : '') + '><title>' + esc0(labels[i] + ' ' + r.gz + ' · 주특기 ' + a.levelK) + '</title></circle>';
       xl += '<text x="' + x + '" y="' + yX + '" text-anchor="middle"' + (i === nowIdx ? ' style="font-weight:700;fill:var(--ink)"' : '') + '>' + esc0(labels[i]) + '</text>';
       var g = a.use ? a.use.group : null, dim = a.y <= 1;   // 잠재·제약 시기는 방식 글자를 흐리게

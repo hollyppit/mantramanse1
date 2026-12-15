@@ -209,7 +209,7 @@
   if(hasClash(p))out+=' 원래 사주를 흔드는 글자가 있어 변동이 섞여요.';
   return out;}
  // 타이밍 장 그래프: 대운(10년)·세운(해마다)·월운(달마다) 세 층. 만세력 운세 흐름 그래프처럼 가운데 선(50점=보통)에서 위(힘이 실림)·아래(조심)로 막대를 그린다.
- // 막대 색 = 그 시기에 두드러지는 오행(2026-11-25, 만세력·타임라인과 같은 /luck-element-theme.js: 천간 1 + 지지 지장간). 길흉이 아니며, 좋음·무난·조심은 점수 옆 보조 표시. 점수는 읽기용 지표예요(확률 아님).
+ // 막대 색 = 그 시기에 두드러지는 오행(2026-11-25, 만세력·타임라인과 같은 /luck-element-theme.js: 2026-12-16부터 지지 기준). 길흉이 아니며, 좋음·무난·조심은 점수 옆 보조 표시. 점수는 읽기용 지표예요(확률 아님).
  var STEM_EL={갑:'목',을:'목',병:'화',정:'화',무:'토',기:'토',경:'금',신:'금',임:'수',계:'수'},TIMING_COLOR={목:'#6fae7f',화:'#c8705f',토:'#c4a65e',금:'#cfcabd',수:'#6f8fc4'};
  var TIERS=[{k:'good',n:'좋음',min:65},{k:'ok',n:'무난',min:45},{k:'care',n:'조심',min:-1}],SEASON_KW={opportunity:'기회',expansion:'확장',harvest:'수확',accumulation:'축적',transition:'전환',defense:'방어'};
  function tierOf(n){for(var i=0;i<TIERS.length;i++)if(n>=TIERS[i].min)return TIERS[i];return TIERS[TIERS.length-1];}

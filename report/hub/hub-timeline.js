@@ -222,7 +222,7 @@
     var metric = function () { return TG && !NOG ? st.metric : 'flow'; };
     var mName = function () { return TG ? TG.NAME[metric()] : '전체 흐름'; };
     var valOf = function (it) { var r = it && it._ref, v = TG && r ? TG.value(M, ch, r.p, r.level, metric()) : null; return v || { v: pct(it.scores.fit), sig: null, tags: [], summary: '' }; };
-    // 오행 색(2026-11-25): 전체 흐름 그래프의 막대 색 = 그 시기에 두드러지는 오행(길흉 아님). 테마별 색은 그릴 때 고른다(안개 테마는 밝은 색)
+    // 오행 색(2026-11-25): 전체 흐름 그래프의 막대 색 = 그 시기 지지(地支)의 오행(길흉 아님). 테마별 색은 그릴 때 고른다(안개 테마는 밝은 색)
     var LTm = function () { return root.MantraLuckTheme; }, ELD = ['#46C27E', '#F2604F', '#EDBB3A', '#C9CED9', '#6A8FEA'], ELL = ['#16A34A', '#DC2626', '#CA8A04', '#94A3B8', '#2F55B8'];
     var elC = function (e) { return (document.documentElement.classList.contains('theme-mist') ? ELL : ELD)[e]; };
     // 분야 지표(인연·재물·직업·건강, 2026-11-25)도 같은 오행 색 — 범례·카드 말만 그 분야로(LTm().legendFor·readDomain). 등급(좋음·무난·조심)은 카드·한 줄 결론의 보조
@@ -246,7 +246,7 @@
       if (compact) return '<div class="tq-metric compact" role="group" aria-label="그래프 지표"><div class="tq-mchips">' + TG.METRICS.map(function (x) { return '<button type="button" class="tq-mchip' + (metric() === x[0] ? ' on' : '') + '" data-metric="' + x[0] + '" aria-pressed="' + (metric() === x[0]) + '">' + esc(x[1]) + '</button>'; }).join('') + '</div></div>';
       var m = metric(), btn = function (x, suf) { return '<button type="button" class="tq-mchip' + (m === x[0] ? ' on' : '') + '" data-metric="' + x[0] + '" aria-pressed="' + (m === x[0]) + '">' + esc(x[1]) + (suf || '') + '</button>'; };
       var note = TG.NOTE[m] || TG.NOTE.sub;
-      var legendTxt = (m !== 'flow' && domEl() ? '막대 색 = 그 시기에 두드러지는 오행(길흉 아님, ' + LTm().DOMAIN[m].area + ' 쪽 말은 위 범례) · 좋음·무난·조심은 ' + mName() + ' 점수 등급(보조, 막대를 눌러 보는 카드·위 한 줄 결론에 표시)' : m === 'flow' ? (LTm() ? '막대 색 = 그 시기에 두드러지는 오행(길흉 아님) · 좋음·무난·조심은 점수 등급(보조, 막대를 눌러 보는 카드·위 한 줄 결론에 표시)' : '색 = 이 시기가 나에게 얼마나 유리한가(흐름 점수 기준)') : '색 = 이 사주의 평소 수준보다 얼마나 좋은가' + (m === 'accident' ? '(사고수는 낮을수록 좋음)' : '')) + ' · 막대 높이 = ' + mName() + ' 점수(0~100) · 막대 아래 작은 글자 = 그 시기 천간의 십신(일간 기준)';
+      var legendTxt = (m !== 'flow' && domEl() ? '막대 색 = 그 시기 지지(地支)의 오행(길흉 아님, ' + LTm().DOMAIN[m].area + ' 쪽 말은 위 범례) · 좋음·무난·조심은 ' + mName() + ' 점수 등급(보조, 막대를 눌러 보는 카드·위 한 줄 결론에 표시)' : m === 'flow' ? (LTm() ? '막대 색 = 그 시기 지지(地支)의 오행(길흉 아님) · 좋음·무난·조심은 점수 등급(보조, 막대를 눌러 보는 카드·위 한 줄 결론에 표시)' : '색 = 이 시기가 나에게 얼마나 유리한가(흐름 점수 기준)') : '색 = 이 사주의 평소 수준보다 얼마나 좋은가' + (m === 'accident' ? '(사고수는 낮을수록 좋음)' : '')) + ' · 막대 높이 = ' + mName() + ' 점수(0~100) · 막대 아래 작은 글자 = 그 시기 천간의 십신(일간 기준)';
       if (SIMPLE) return '<details class="tq-how tq-how-s"><summary>그래프 색 · 지표 보는 법 <span>지금 지표: ' + esc(mName()) + ' · 위 &lsquo;지금 나의 운&rsquo;에서 바꿔요</span></summary><p class="tq-sub">' + esc(note) + '</p>' + (m === 'flow' || domEl() ? elLegend() : '') + '<p class="tq-sgleg">' + TG.SIG.map(function (g) { return sgChip(g); }).join('') + '</p><p class="tq-sub">' + esc(legendTxt) + '</p></details>';
       return '<div class="tq-metric" role="group" aria-label="그래프 지표"><p class="tq-mh"><b>그래프 지표</b><span>인생 전체·대운·해·달 그래프에 함께 적용돼요</span></p>' +
         '<div class="tq-mchips">' + TG.METRICS.map(function (x) { return btn(x); }).join('') + '</div>' +
@@ -555,7 +555,7 @@
       if (!TG) return '';
       if (NOG) {   // 앞으로 10년 들어오는 운(좋은 해·조심할 해 대신 해마다 간지·십신)
         var chips = []; for (var yy = nowY; yy < nowY + 10; yy++) { var it = yearItem(yy); if (!it) continue; var v = valOf(it), E = useEl(v) ? v.el : null; chips.push('<button type="button" class="tq-ychip' + (yy === st.y ? ' on' : '') + '" data-y="' + yy + '"' + (E != null ? ' style="--bc:' + elC(E) + '"' : '') + (SIMPLE ? ' title="' + esc(it.ganzhi + '년 · ' + TGN(it)) + '"' : '') + '>' + yy + (SIMPLE ? '년' : ' ' + esc(it.ganzhi)) + (TGN(it) ? ' <b>' + esc(TGW(it)) + '</b>' : '') + '</button>'); }
-        return '<div class="tq-ten"><p class="tq-mh"><b>앞으로 10년 들어오는 운</b><span>' + nowY + '~' + (nowY + 9) + '년 · ' + (SIMPLE ? '색은 그해에 강한 기운 · 누르면 그해가 열려요' : '색은 두드러지는 오행') + '</span></p><p class="tq-trow">' + chips.join('') + '</p></div>' + sjCard(st.y);
+        return '<div class="tq-ten"><p class="tq-mh"><b>앞으로 10년 들어오는 운</b><span>' + nowY + '~' + (nowY + 9) + '년 · ' + (SIMPLE ? '색은 그해 지지의 기운 · 누르면 그해가 열려요' : '색은 두드러지는 오행') + '</span></p><p class="tq-trow">' + chips.join('') + '</p></div>' + sjCard(st.y);
       }
       var t; try { t = TG.tenYears(M, ch, nowY, metric()); } catch (e) { return ''; }
       var chip = function (q) { return '<button type="button" class="tq-ychip' + (q.year === st.y ? ' on' : '') + '" data-y="' + q.year + '" style="--bc:' + (useEl(q) ? elC(q.el) : q.sig.c) + '">' + q.year + ' ' + esc(q.gz) + ' <b>' + q.v + '</b></button>'; };

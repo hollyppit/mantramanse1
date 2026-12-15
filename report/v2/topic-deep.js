@@ -98,7 +98,7 @@
       if (lossTop.length) warn += '<p class="td-wh"><b>뜻밖의 재물 손실 위험이 큰 ' + (scope === 'month' ? '달' : '해') + '</b> ' + lossTop.map(function (r) { return esc(r.label) + '(손실 위험 ' + r.loss.score + '점)'; }).join(', ') + '</p><p class="td-say">이 시기엔 보증·고위험 투자·큰 지출을 한 번 더 확인하세요.</p>';
     }
     body += warn + '</div>';
-    var lead = who(H) + '의 <b>' + esc(S.name) + '</b>(' + esc(S.what) + ')을 ' + (scope === 'month' ? '앞으로 12개월' : '앞으로 10년') + ' 동안 계산했어요. 막대 색은 그 시기에 두드러지는 오행이고, 좋음·무난·조심은 숫자 옆 보조 표시예요.';
+    var lead = who(H) + '의 <b>' + esc(S.name) + '</b>(' + esc(S.what) + ')을 ' + (scope === 'month' ? '앞으로 12개월' : '앞으로 10년') + ' 동안 계산했어요. 막대 색은 그 시기 지지(地支)의 오행이고, 좋음·무난·조심은 숫자 옆 보조 표시예요.';
     return box((scope === 'month' ? '앞으로 12개월 ' : '앞으로 10년 ') + S.name + ' 그래프', lead, body + '<p class="td-foot">점수는 이 앱 해석 모델의 상대 지표이며 사건을 예측하지 않습니다.</p>');
   }
 

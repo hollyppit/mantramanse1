@@ -1,5 +1,6 @@
 /* 운 시기별 주요 오행·활동 테마(2026-11-25) — 만세력 운세 흐름 그래프 공용, 표시 전용
- *  · 시기의 주요 오행: 운 기둥 천간(1.0) + 지지 지장간(날수 비율, 합 1.0)을 더해 가장 큰 오행. 같으면 천간 쪽.
+ *  · 시기의 주요 오행(2026-12-16 사용자 결정, 지지 기준): 운 기둥 지지의 오행(지장간 본기). 천간 오행이 다르면 '함께 들어오는 기운'(second).
+ *    예전(~12-15): 천간 1.0 + 지지 지장간 1.0 중 가장 큰 오행, 같으면 천간 쪽. weights 는 참고용으로 예전 셈(천간 1 + 지장간 1)을 그대로 낸다.
  *  · 색은 "그 시기에 두드러지는 기운"이며 길흉이 아니다. 길흉(흐름 점수·좋음·무난·조심)은 엔진 값 그대로 보조 정보로만.
  *  · 개인 해석: 같은 오행이라도 사람마다 다르게 —
  *      ① 통합 용신 역할(ch.unified.roles: 용신·희신·한신·구신·기신)
@@ -30,15 +31,16 @@
   var elN = function (e) { return EL_K[e] + '(' + EL_H[e] + ')'; };
   var elJ = function (e, a, b) { var c = EL_K[e].charCodeAt(0) - 0xAC00; return elN(e) + (c % 28 ? a : b); };
 
-  // 운 기둥의 오행 무게: 천간 1.0 + 지지 지장간 날수 비율(합 1.0)
+  // 운 기둥의 주요 오행 = 지지 오행(지장간 본기). weights 는 천간 1.0 + 지지 지장간 날수 비율(합 1.0) 참고값
   function mainEl(M, x) {
     if (!M || !x || x.s == null || x.b == null) return null;
     var w = [0, 0, 0, 0, 0], se = M.stemEl(x.s); w[se] += 1;
     var H = M.HIDDEN && M.HIDDEN[x.b], tot = 0;
     if (H && H.length) { H.forEach(function (h) { tot += h[1]; }); H.forEach(function (h) { w[M.stemEl(h[0])] += h[1] / (tot || 1); }); }
     else w[M.stemEl(M.mainHidden(x.b))] += 1;
-    var order = [0, 1, 2, 3, 4].sort(function (a, b) { return (w[b] - w[a]) || (a === se ? -1 : b === se ? 1 : a - b); });
-    return { el: order[0], second: w[order[1]] > 0.3 ? order[1] : null, weights: w.map(function (v) { return Math.round(v * 100) / 100; }) };
+    var be = M.stemEl(M.mainHidden(x.b)), second = se !== be ? se : null;
+    if (second == null) { var o2 = [0, 1, 2, 3, 4].filter(function (k) { return k !== be; }).sort(function (a, b) { return w[b] - w[a]; })[0]; if (w[o2] > 0.3) second = o2; }
+    return { el: be, stem: se, second: second, weights: w.map(function (v) { return Math.round(v * 100) / 100; }) };
   }
 
   var GOOD = { 용신: 1, 희신: 1 }, BAD = { 기신: 1, 구신: 1 };
@@ -83,7 +85,7 @@
     } else if (state === 'steady') { recommend.push(T.use + '이 늘어나는 시기예요. 범위를 좁혀 하나씩 마무리하며 속도를 조절하세요.'); recommend.push('추천: ' + topActs.slice(0, 2).join(' · ') + ' (한 번에 하나씩)'); }
     else { recommend.push(T.use + '을 무리 없이 해 볼 만한 시기예요.'); recommend.push('추천: ' + topActs.slice(0, 2).join(' · ')); }
     if (m.second != null && m.second !== e) basis.push('함께 들어오는 기운: ' + elN(m.second) + ' (' + THEME[m.second].words.slice(0, 2).join('·') + ')');
-    basis.push('오행 무게(천간 1 + 지지 지장간 1): ' + m.weights.map(function (v, k) { return v ? EL_K[k] + ' ' + v : ''; }).filter(Boolean).join(' · '));
+    basis.push('주요 오행은 지지 기준(' + EL_K[e] + '), 참고 오행 무게(천간 1 + 지지 지장간 1): ' + m.weights.map(function (v, k) { return v ? EL_K[k] + ' ' + v : ''; }).filter(Boolean).join(' · '));
     if (fit != null) basis.push('흐름 점수 ' + (fit > 0 ? '+' : '') + Math.round(fit) + '(막대 높이, 엔진 값 그대로)');
     // 중복 주의 문장 정리
     caution = caution.filter(function (t, i, a) { return a.indexOf(t) === i; });

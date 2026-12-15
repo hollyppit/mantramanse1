@@ -12,8 +12,8 @@ const BAN = /대길|대흉|반드시|무조건|확정|망한다|undefined|NaN|nu
 { const se = s => M.stemEl(s);
   for (let s = 0; s < 10; s++) for (let b = 0; b < 12; b++) {
     const m = T.mainEl(M, { s, b }), w = [0, 0, 0, 0, 0]; w[se(s)] += 1; const H = M.HIDDEN[b], tot = H.reduce((a, h) => a + h[1], 0); H.forEach(h => { w[se(h[0])] += h[1] / tot; });
-    const best = Math.max(...w); assert.ok(Math.abs(w[m.el] - best) < 1e-9, '가장 큰 오행 ' + s + ',' + b);
-    if (Math.abs(w[se(s)] - best) < 1e-9) assert.equal(m.el, se(s), '같으면 천간 쪽 ' + s + ',' + b);
+    assert.equal(m.el, M.stemEl(M.mainHidden(b)), '주요 오행 = 지지 본기 오행(2026-12-16) ' + s + ',' + b); assert.equal(m.el, M.BR_EL[b], '지지 오행 ' + b);
+    if (se(s) !== m.el) assert.equal(m.second, se(s), '천간 오행이 다르면 함께 들어오는 기운 ' + s + ',' + b);
   } }
 // 2) 여러 사주 × 대운·세운·월운·일진
 let n = 0; const byEl = {}, states = {};

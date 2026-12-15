@@ -359,7 +359,7 @@
   function svgChart(G, use) {
     var n = G.rows.length, CW = 44, LM = 74, top = 12, step = 15, H = use.favor ? 122 : 104, yOf = function (y) { return top + (4 - y) * step; }, wd = LM + n * CW, pts = [], dots = '', fav = '', xl = '';
     G.rows.forEach(function (r, i) {
-      var a = r && r.best; if (!a) return; var x = LM + i * CW + CW / 2, y = yOf(LV_Y[a.level]), col = EC[Math.floor((r.s == null ? 0 : r.s) / 2)], hollow = a.level === 'shaky' || a.level === 'trim';
+      var a = r && r.best; if (!a) return; var x = LM + i * CW + CW / 2, y = yOf(LV_Y[a.level]), col = r.b != null ? EC[[4, 2, 0, 0, 2, 1, 1, 2, 3, 3, 2, 4][r.b]] : EC[Math.floor((r.s == null ? 0 : r.s) / 2)], hollow = a.level === 'shaky' || a.level === 'trim';
       pts.push(x + ',' + y);
       dots += '<circle cx="' + x + '" cy="' + y + '" r="' + (i === G.nowIdx ? 6 : 4.5) + '" fill="' + (hollow ? '#0d1122' : col) + '" stroke="' + col + '" stroke-width="2"' + (a.level === 'shaky' ? ' stroke-dasharray="2 2"' : '') + '><title>' + esc(G.when[i] + ' ' + r.gz + ' · ' + a.levelK + (r.favor ? ' · 흐름 ' + r.favor.n : '')) + '</title></circle>';
       if (use.favor && r.favor) fav += '<rect x="' + (x - CW / 2 + 5) + '" y="' + (yOf(0) + 16) + '" width="' + (CW - 10) + '" height="6" rx="3" fill="' + FAV_C[r.favor.k] + '"/>';

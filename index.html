@@ -1288,7 +1288,7 @@ table.dt td.gz, table.dt td.num { white-space: nowrap; }
 <script src="weapon-data.js?v=20261210-pct"></script>
 <script src="weapon.js?v=20261129-jt"></script>
 <script src="job-weapon.js?v=20261206-gk3"></script>
-<script src="weapon-view.js?v=20261210-nochart"></script>
+<script src="weapon-view.js?v=20261216-br"></script>
 <script src="report/v2/saju-data.js?v=20261128-pk"></script><script src="report/v2/reading-peak.js?v=20261209-fb"></script><!-- 2026-11-28 전성기 순위: 유료 전성기 장과 같은 계산 -->
 <script src="psych-data.js?v=20261210-pct"></script>
 <script src="psych.js?v=20261125-p6"></script>
@@ -1301,7 +1301,7 @@ table.dt td.gz, table.dt td.num { white-space: nowrap; }
 <script src="ten-god-luck.js"></script>
 <script src="luck-grade.js?v=20261125-strict"></script>
 <script src="luck-care.js?v=20261206-nat"></script>
-<script src="luck-element-theme.js?v=20261210-pct"></script>
+<script src="luck-element-theme.js?v=20261216-br"></script>
 <script src="compat-group.js?v=20261210-pct"></script>
 <script src="compat-flow.js"></script>
 <script src="compat-natal.js"></script>
@@ -7735,7 +7735,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
   // 흐름 등급(지표와 상관없이 전체 흐름 기준) — 엔진의 4단계 상태 글자(순풍·보통·주의·부담) 대신 화면에 쓰는 3단계 이름
   const flowGrade = x => lifeSig(x) || sigFlow(x.ev && x.ev.level === 'seun' && x.combined != null ? x.combined : luckV(x));
   const gradeChip = g => `<span class="sgchip" style="${sgVars(g)}">${g.n}</span>`;
-  // 운세 흐름 그래프 오행 색(2026-11-25): 막대 색 = 그 시기에 두드러지는 오행(luck-element-theme.js). 길흉이 아니며, 좋음·무난·조심은 점수 옆·상세에 보조로만
+  // 운세 흐름 그래프 오행 색(2026-11-25): 막대 색 = 그 시기 지지의 오행(luck-element-theme.js, 2026-12-16 천간+지장간 → 지지 기준). 길흉이 아니며, 좋음·무난·조심은 점수 옆·상세에 보조로만
   const LT = () => window.MantraLuckTheme, EL_VAR = ['wood', 'fire', 'earth', 'metal', 'water'];
   const elOf = x => { try { const m = LT() && LT().mainEl(M, x); return m ? m.el : null; } catch (e) { return null; } };
   const elFill = e => `var(--elc-${EL_VAR[e]})`, elInk = e => `var(--${EL_VAR[e]}-ink)`;
@@ -7846,7 +7846,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     return `<section class="card"><div class="card-h"><h2>그래프 지표</h2><span class="note">아래 대운·연도·월운 그래프와 일진 달력에 적용됩니다</span></div>
       <div class="cp-filters" role="group" aria-label="그래프 지표">${METRICS.map(([k, l]) => `<button type="button" class="opt" data-act="metric:${k}" aria-pressed="${m === k}">${l}</button>`).join('')}</div>
       <div class="cp-filters" role="group" aria-label="직업·가족 세부 지표" style="margin-top:6px">${METRICS_SUB.map(([k, l]) => `<button type="button" class="opt" data-act="metric:${k}" aria-pressed="${m === k}">${l}운</button>`).join('')}</div>
-      <p class="small" style="color:var(--ink-2)">${m === 'flow' ? '전체 흐름: −100~+100 흐름 점수 · 막대 색 = 두드러진 오행(길흉 아님) · 아래 글자 = 십신' : `<b>${info.full}</b> — ${info.sub}. 0~100 눈금이며 ${m === 'accident' ? '높을수록 주의 신호가 많이 겹쳤다는 뜻입니다.' : '높을수록 그 지표의 값이 큽니다.'}${elDomOn() ? ` 막대 색은 그 시기에 두드러지는 오행(길흉 아님)을 ${LT().DOMAIN[m].area} 쪽 말로 풀어 보여 주고, 좋음·무난·조심은 막대 위의 보조 표시입니다.` : ''}`}</p>
+      <p class="small" style="color:var(--ink-2)">${m === 'flow' ? '전체 흐름: −100~+100 흐름 점수 · 막대 색 = 그 시기 지지의 오행(길흉 아님) · 아래 글자 = 십신' : `<b>${info.full}</b> — ${info.sub}. 0~100 눈금이며 ${m === 'accident' ? '높을수록 주의 신호가 많이 겹쳤다는 뜻입니다.' : '높을수록 그 지표의 값이 큽니다.'}${elDomOn() ? ` 막대 색은 그 시기 지지(地支)의 오행(길흉 아님)을 ${LT().DOMAIN[m].area} 쪽 말로 풀어 보여 주고, 좋음·무난·조심은 막대 위의 보조 표시입니다.` : ''}`}</p>
       ${m === 'health' || m === 'accident' ? `<p class="cp-disc">${info.note}</p>` : m !== 'flow' ? `<p class="small muted">${info.note}</p>` : ''}
       ${m === 'wealth' ? wealthLossLine() : ''}
     </section>`;
@@ -8818,7 +8818,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       ${elLegendBar()}${sigLegend('보조 표시(칸 안 글자) · ' + (metric ? metricRule(metric).replace('색 = ', '') : '등급 = 인생 흐름 점수(65점 이상 좋음 · 45점 미만 조심) · 숫자 = 흐름 적합도'))}
       <div class="sgbar" role="img" aria-label="이달 등급 분포(보조)">${SIG.map((g, i) => counts[i] ? `<i style="${sgVars(g)};flex:${counts[i]} 1 0">${counts[i] >= 3 ? g.n + ' ' + counts[i] : counts[i]}</i>` : '').join('')}</div>
       <div class="sgsum">${SIG.map((g, i) => `<span>${g.n} <b>${counts[i]}일</b></span>`).join('')}<span>(${total}일 중)</span></div>
-      <div class="legend"><span>칸 배경·오른쪽 위 한자 = 그날 두드러지는 오행(길흉 아님) · 칸 글자 = 등급(보조) · 점수 · 그날의 ${term('십성', '십신')}(일진 천간 기준)</span><span>${ovTag('volatility')}${ovTag('defense')} 칸 아래 +변화·+부담 = 가장 중요한 상태 하나</span><span><span class="son">손</span> ${term('손 없는 날')}</span><span>칸 아래 숫자 = 음력 일</span></div>
+      <div class="legend"><span>칸 배경·오른쪽 위 한자 = 그날 지지의 오행(길흉 아님) · 칸 글자 = 등급(보조) · 점수 · 그날의 ${term('십성', '십신')}(일진 천간 기준)</span><span>${ovTag('volatility')}${ovTag('defense')} 칸 아래 +변화·+부담 = 가장 중요한 상태 하나</span><span><span class="son">손</span> ${term('손 없는 날')}</span><span>칸 아래 숫자 = 음력 일</span></div>
       <div class="cal">${['일', '월', '화', '수', '목', '금', '토'].map(d => `<span class="dow">${d}</span>`).join('')}${'<span></span>'.repeat(firstDow)}${cells}</div>
       <div class="list">
         <div class="li"><span class="k">좋은 날</span><span class="v">${good.length ? good.map(dayBtn).join('') : '<span class="muted small">이달에는 뚜렷하게 좋은 날이 없습니다</span>'}</span><span></span></div>
@@ -8831,7 +8831,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
   function domNote(kind) {
     const k = S.metric, I = DOM_INFO[k], A = LT() && LT().DOMAIN && LT().DOMAIN[k] ? LT().DOMAIN[k].area : I.name;
     const unit = kind === 'daeun' ? '그 10년' : '그해';
-    return `<p class="note">막대 높이는 ${esc(I.full)} 점수(0~100${k === 'accident' ? ', 높을수록 조심 신호가 많음' : ''}), 막대 색은 그 시기에 두드러지는 오행(길흉 아님), 막대 위 글자는 ${esc(I.name)} 등급(보조)입니다. 막대나 타일을 누르면 ${unit}의 ${esc(I.full)} 풀이(점수를 만든 성분·이유)와 ${esc(A)} 쪽에서 그 기운을 쓰는 법이 먼저 열리고, 그 아래에 이 시기 전체 풀이가 이어집니다.</p>`;
+    return `<p class="note">막대 높이는 ${esc(I.full)} 점수(0~100${k === 'accident' ? ', 높을수록 조심 신호가 많음' : ''}), 막대 색은 그 시기 지지(地支)의 오행(길흉 아님), 막대 위 글자는 ${esc(I.name)} 등급(보조)입니다. 막대나 타일을 누르면 ${unit}의 ${esc(I.full)} 풀이(점수를 만든 성분·이유)와 ${esc(A)} 쪽에서 그 기운을 쓰는 법이 먼저 열리고, 그 아래에 이 시기 전체 풀이가 이어집니다.</p>`;
   }
   function yearSummary(curY) {
     const ch = S.ch;
@@ -9004,7 +9004,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       <div class="lts">${ch.daeun.list.map((x, i) => luckTile(x, `${x.startAge}세 · ${x.startYear}`, 'daeun:' + i, sel.kind === 'daeun' && sel.i === i, du === x)).join('')}</div>
       ${lcDaeunHTML(ch)}
       ${foldBox('대운의 12운성 변화 보기 · 기운이 자라고 쉬는 순서', unDaeunHTML(ch, du))}
-      ${daeunDetail || (isDomain() ? domNote('daeun') : '<p class="note">높이 = 흐름 적합도 · 색 = 두드러진 오행(길흉 아님) · 아래 글자 = 천간 십신 · 변·부 = 변화·부담 · 칩: 초록 합·길성, 빨강 충·형·흉살</p>')}
+      ${daeunDetail || (isDomain() ? domNote('daeun') : '<p class="note">높이 = 흐름 적합도 · 색 = 그 시기 지지의 오행(길흉 아님) · 아래 글자 = 천간 십신 · 변·부 = 변화·부담 · 칩: 초록 합·길성, 빨강 충·형·흉살</p>')}
     </section>
     <section class="card">
       <div class="card-h"><h2>연도별 흐름 · ${term('세운')} <span class="lvl">${LEVEL_ROLE.seun}</span></h2></div>
@@ -9016,7 +9016,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       ${yearSummary(curY)}
       ${lcSeunHTML(sel.kind === 'seun' ? sel.Y : curY)}
       ${foldBox('환경 변화 타임라인 보기 · 직업·재물·인연·이동·학습이 부각되는 해', envTimeline('seun'))}
-      ${seunDetail || (isDomain() ? domNote('seun') : '<p class="note">높이 = 대운 40%+세운 60% 흐름 점수 · 색 = 두드러진 오행(길흉 아님) · 배경 띠 = 대운</p>')}
+      ${seunDetail || (isDomain() ? domNote('seun') : '<p class="note">높이 = 대운 40%+세운 60% 흐름 점수 · 색 = 그 시기 지지의 오행(길흉 아님) · 배경 띠 = 대운</p>')}
     </section>
     <section class="card">
       <div class="card-h"><h2>${Y}년 ${term('월운')} <span class="lvl">${LEVEL_ROLE.wolun}</span>${samjaeTag(samjaeOf(Y))}</h2><span class="seg"><button data-act="year:-1" aria-label="이전 해">‹</button><button data-act="year:1" aria-label="다음 해">›</button></span></div>
