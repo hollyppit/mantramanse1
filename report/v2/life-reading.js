@@ -10,23 +10,25 @@
   var R = root.ReportV2 = root.ReportV2 || {}, D = R.Deep; if (!D) return;
   var S = D.SECTIONS, esc = D.esc, scene = D.scene, sec = D.sec, cap = D.cap;
   var basis = D.basis || function (h) { return h ? '<details class="reading-why-fold dp-basis"><summary>명리 근거 보기</summary>' + h + '</details>' : ''; };
-  var VERSION = 'life-reading-1-2026-12-16';
+  var VERSION = 'life-reading-2-2026-12-16';
 
-  // ── 스위치(사용자 "단계별 스위치는 자동 켜짐"): 기본 켜짐. 관리자에서 끄는 스위치 /api/luck-flags lifeRead1Off(true 면 숨김). 미리보기 ?mantraFlags=lifeRead1Off 로 꺼 볼 수 있음
-  var OFF = 'lifeRead1Off';
-  function localOff() {
-    try { var f = root.MANTRA_FLAGS; if (f && f[OFF] === true) return true; var h = root.location && root.location.hostname || '';
-      if (/^(localhost|127\.0\.0\.1)$/.test(h) || /^[a-z0-9][a-z0-9-]*\.mantramanse\.pages\.dev$/i.test(h)) return new RegExp('[?&]mantraFlags=[A-Za-z0-9,]*\\b' + OFF + '\\b').test(root.location.search || ''); } catch (e) { }
+  // ── 스위치(사용자 "단계별 스위치는 자동 켜짐"): 단계마다 기본 켜짐. 관리자에서 끄는 스위치 /api/luck-flags lifeRead1Off·lifeRead2Off(true 면 숨김). 미리보기 ?mantraFlags=lifeRead2Off 로 꺼 볼 수 있음
+  var OFF = 'lifeRead1Off', OFF2 = 'lifeRead2Off';
+  function localOff(k) {
+    try { var f = root.MANTRA_FLAGS; if (f && f[k] === true) return true; var h = root.location && root.location.hostname || '';
+      if (/^(localhost|127\.0\.0\.1)$/.test(h) || /^[a-z0-9][a-z0-9-]*\.mantramanse\.pages\.dev$/i.test(h)) return new RegExp('[?&]mantraFlags=[A-Za-z0-9,]*\\b' + k + '\\b').test(root.location.search || ''); } catch (e) { }
     return false;
   }
-  var remoteOff = null;
-  function savedOff() { try { var d = root.MantraLastGood && root.MantraLastGood.saved('/api/luck-flags'); return !!(d && d[OFF] === true); } catch (e) { return false; } }
-  function enabled() { return !localOff() && !(remoteOff === true || (remoteOff === null && savedOff())); }
+  var remote = null;
+  function savedOff(k) { try { var d = root.MantraLastGood && root.MantraLastGood.saved('/api/luck-flags'); return !!(d && d[k] === true); } catch (e) { return false; } }
+  function on(k) { return !localOff(k) && !(remote ? remote[k] === true : savedOff(k)); }
+  function enabled() { return on(OFF); }
+  function enabled2() { return on(OFF2); }
   if (root.document && root.fetch) {
     try {
       var valid = function (d) { return !!(d && typeof d === 'object' && Number.isInteger(d.version)); };
       Promise.resolve(root.MantraLastGood ? root.MantraLastGood.json('/api/luck-flags', 5000, valid) : root.fetch('/api/luck-flags', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }))
-        .then(function (d) { remoteOff = !!(d && d[OFF] === true); }).catch(function () { remoteOff = false; });
+        .then(function (d) { remote = d && typeof d === 'object' ? d : {}; }).catch(function () { remote = {}; });
     } catch (e) { }
   }
 
@@ -112,6 +114,7 @@
   var lvOf = function (H) { var X = root.MantraLife; if (!X) return null; try { return X.build(H.M, H.ch, H.sd, { now: H.now || (H.sd && H.sd.now) || Date.now() }); } catch (e) { return null; } };
   // 장 안 끼울 자리: 배우자 장은 '이런 사람일 가능성이 높아요' 다음, 자식 장은 솔직 판정 다음, 10년 운 지도는 첫 장면 다음
   var after = function (r, re, fallback) { var i = -1; (r.scenes || []).forEach(function (s, j) { var h = typeof s === 'string' ? s : (s && (s.html || s.body || JSON.stringify(s))) || ''; if (i < 0 && re.test(h)) i = j; }); return i >= 0 ? i + 1 : Math.min(fallback, (r.scenes || []).length); };
+  var S0 = {}; ['deep_seun'].forEach(function (k) { S0[k] = S[k]; });
   var WRAP = [
     ['deep_spouse', function (H) { return spouseHtml(mvOf(H)); }, /이런 사람일 가능성이 높아요/, 2],
     ['deep_children', function (H) { return childHtml(mvOf(H)); }, /솔직하게, 자녀는 생길까/, 2],
@@ -124,5 +127,76 @@
       return r;
     };
   });
-  R.LifeReading = { VERSION: VERSION, enabled: enabled, OFF: OFF, spouseHtml: spouseHtml, childHtml: childHtml, lifeHtml: lifeHtml };
+
+  // ───────── 2단계(2026-12-16): 돈·일·좋은 해·당하는 쪽 ─────────
+  // 재물 그릇 크기는 재물 장(deep-wealth.js 그릇 5종)이 단일 출처라 여기서 다시 말하지 않는다. 새는 곳·손실 해·당하는 쪽만.
+  // 해 이름은 「해마다 운 지도」(deep_seun) 기회·방어와 어긋나지 않게: 좋은 해는 흐름 낮은(42 이하)·방어 해를 빼고, 조심 해는 흐름 60 이상 해를 뺀다.
+  var LEAK_P = { '재다신약': '돈 들어올 일은 많은데 내 힘이 그만큼 받쳐 주지 못해서, 들어온 만큼 새기 쉬워요. 들어오는 날 바로 떼어 두는 통장이 필요해요.',
+    '군겁쟁재': '내 돈을 나눠 가지려는 사람이 주변에 많은 편이에요. 번 돈이 사람 때문에 새기 쉬우니, 돈 이야기는 정에 끌려 정하지 마세요.' };
+  var HURT_P = {
+    vfraud: { high: '가까운 사람이나 동업에서 뒤통수를 맞기 쉬운 사주예요.', mid: '사람을 쉽게 믿는 편이라, 돈이 얽힌 부탁에 약해요.',
+      use: '돈이 걸린 일은 혼자 정하지 말고 한 사람에게 더 물어보세요. 동업은 지분과 권한을 꼭 글로 남기세요.' },
+    vlend: { high: '빌려준 돈이나 보증으로 크게 잃기 쉬운 사주예요.', mid: '돈을 빌려주면 돌려받기 어려운 편이에요.',
+      use: '보증은 거절하고, 빌려줄 돈은 못 돌려받아도 괜찮은 만큼만 주세요.' },
+    vsuit: { high: '말이나 계약 문제로 구설과 다툼에 휘말리기 쉬워요.', mid: '말 한마디로 입방아에 오르기 쉬운 편이에요.',
+      use: '계약은 글로, 중요한 대화는 기록으로 남기고, 여럿이 있는 자리에서 남 이야기는 삼가세요.' } };
+  var shOf = function (H) { var X = root.MantraShadow; if (!X) return null; try { return X.build(H.M, H.ch, H.sd, { now: H.now || Date.now() }); } catch (e) { return null; } };
+  var seunRows = function (H) { if (H.__lrSeun) return H.__lrSeun; var m = {}; try { var f = S0.deep_seun, r = f && f(H); (r && r.rows || []).forEach(function (x) { m[x.year] = x; }); } catch (e) { } try { Object.defineProperty(H, '__lrSeun', { value: m }); } catch (e) { } return m; };
+  var okGood = function (H, y) { var r = seunRows(H)[y]; return !r || !(r.pct <= 42 || r.season === 'defense'); };
+  var okBad = function (H, y) { var r = seunRows(H)[y]; return !r || !(r.pct >= 60 && r.season !== 'defense'); };
+  var birthYear = function (H) { try { var d = H.ch.daeun.list[0]; return d.startYear - d.startAge; } catch (e) { return 0; } };
+  var yl = function (a) { return a.map(function (q) { return q.y + '년'; }).join(', '); };
+  var keep = function (H, a, good) { return (a || []).filter(function (q) { return good ? okGood(H, q.y) : okBad(H, q.y); }); };
+  var hurtLi = function (H, sh, ks) { var out = [];
+    ((sh && sh.axes) || []).forEach(function (a) { if (!a.hurt || ks.indexOf(a.k) < 0 || a.lv === 'low' || !HURT_P[a.k]) return; var p = HURT_P[a.k], ys = keep(H, a.years, false);
+      out.push('<li><b>' + esc(a.label.replace(/ 당함$/, '') + (a.lv === 'high' ? ' · 특히 조심' : ' · 조심')) + '</b>' + esc(p[a.lv] + ' ' + p.use + (ys.length ? ' 특히 ' + yl(ys) + '에 조심하세요.' : '')) + '</li>'); });
+    return out; };
+  var sure = '<p class="dp-note">꼭 그렇게 된다는 뜻은 아니에요. 미리 알고 막아 두면 피해 갈 수 있는 일이에요.</p>';
+  function moneyHtml(H, lv, sh) {
+    var Mo = lv && lv.money; if (!Mo) return '';
+    var li = [];
+    (Mo.leak || []).forEach(function (k) { if (LEAK_P[k]) li.push('<li><b>돈이 새는 길</b>' + esc(LEAK_P[k]) + '</li>'); });
+    var ly = Mo.loss && Mo.loss.lv !== 'low' ? keep(H, Mo.loss.years, false) : [];
+    if (Mo.loss && Mo.loss.lv !== 'low') li.push('<li><b>큰돈 나가는 해</b>' + esc((Mo.loss.lv === 'high' ? '큰돈이 한 번에 빠져나가기 쉬운 사주예요. ' : '가끔 목돈이 한꺼번에 나가는 때가 있어요. ') + (ly.length ? yl(ly) + '에는 큰 투자·큰 구매를 한 번 더 미루고 따져 보세요.' : '큰 투자·큰 구매는 한 번 더 미루고 따져 보세요.')) + '</li>');
+    li = li.concat(hurtLi(H, sh, ['vfraud', 'vlend']));
+    var body = li.length ? '<ul class="lr-list">' + li.join('') + '</ul>' + sure : '<p class="lead">돈이 크게 새는 구조나, 사기·떼임을 당하기 쉬운 신호는 뚜렷하지 않아요. 지금처럼 들어오고 나가는 것만 잘 살피면 돼요.</p>';
+    return cap('솔직하게, 돈이 새는 곳과 당하기 쉬운 일') + body +
+      basis('<p class="dp-note">' + esc('누수: ' + ((Mo.leak || []).join('·') || '없음') + ' · 큰 손실 ' + (Mo.loss ? Mo.loss.lv + ' (' + Mo.loss.why.join(', ') + ')' : '') + ' · 사기·떼임: ' + ((sh && sh.axes) || []).filter(function (a) { return a.k === 'vfraud' || a.k === 'vlend'; }).map(function (a) { return a.label + ' ' + a.lv + (a.why.length ? '(' + a.why.join(', ') + ')' : ''); }).join(' / ')) + '</p>');
+  }
+  function workHtml(H, lv, sh) {
+    var W = lv && lv.work; if (!W) return '';
+    // 일하는 나이(62세 이하)인 해만 — 은퇴 뒤 승진·문책 해는 말하지 않는다
+    var by = birthYear(H), working = function (a) { return a.filter(function (q) { return !by || q.y - by <= 62; }); };
+    var up = working(keep(H, W.up, true)), fire = working(keep(H, W.fire, false)), li = [];
+    if (up.length) li.push('<li><b>인정받고 오르는 해</b>' + esc(yl(up) + '. 승진·평가·자격을 노리거나 더 좋은 자리로 옮기기 좋은 해예요.') + '</li>');
+    if (fire.length) li.push('<li><b>자리가 흔들리는 해</b>' + esc(yl(fire) + '. 윗사람과 부딪히거나 자리가 바뀌기 쉬운 해라, 홧김에 그만두지 말고 다음 자리부터 정해 두세요.') + '</li>');
+    li = li.concat(hurtLi(H, sh, ['vsuit']));
+    if (!li.length) return '';
+    return cap('솔직하게, 일에서 오르는 해와 흔들리는 해') + '<ul class="lr-list">' + li.join('') + '</ul>' + (fire.length || li.length > up.length ? sure : '') +
+      basis('<p class="dp-note">' + esc('오르는 해: ' + (W.up || []).map(function (q) { return q.y + ' ' + q.gz + '(' + q.why.join(', ') + ')'; }).join(' / ') + ' · 흔들리는 해: ' + (W.fire || []).map(function (q) { return q.y + ' ' + q.gz + '(' + q.why.join(', ') + ')'; }).join(' / ')) + '</p>');
+  }
+  function goodHtml(H, lv) {
+    var G = lv && lv.good; if (!G) return '';
+    var li = [];
+    [['exam', '시험·합격·자격증', '공부한 게 결과로 나오기 쉬운 해예요. 미뤄 둔 시험이나 자격증을 이때 보세요.'],
+      ['home', '집·부동산', '집을 구하거나 계약 같은 문서 일이 풀리기 쉬운 해예요.'],
+      ['gui', '도와주는 사람', '나를 끌어 주는 사람을 만나기 쉬운 해예요. 모임과 소개 자리를 피하지 마세요.']].forEach(function (a) {
+      var ys = keep(H, G[a[0]], true).filter(function (q) { return seunRows(H)[q.y]; }); if (ys.length) li.push('<li><b>' + a[1] + ' · ' + esc(yl(ys)) + '</b>' + esc(a[2]) + '</li>'); });
+    if (!li.length) return '';
+    return cap('좋은 해에는 무엇이 좋을까') + '<ul class="lr-list">' + li.join('') + '</ul>' +
+      basis('<p class="dp-note">' + esc(['exam', 'home', 'gui'].map(function (k) { return k + ': ' + (G[k] || []).map(function (q) { return q.y + ' ' + q.gz + '(' + q.why.join(', ') + ')'; }).join(' / '); }).join(' · ')) + '</p>');
+  }
+  var WRAP2 = [
+    ['deep_wealth', function (H) { return moneyHtml(H, lvOf(H), shOf(H)); }, /보관과 누수/, 3],
+    ['deep_jobs', function (H) { return workHtml(H, lvOf(H), shOf(H)); }, /솔직하게, 힘들 수 있는 일/, 9],
+    ['deep_seun', function (H) { return goodHtml(H, lvOf(H)); }, /기회의 해 · 방어의 해/, 9]];
+  WRAP2.forEach(function (w) {
+    var f0 = S[w[0]]; if (!f0) return;
+    S[w[0]] = function (H) {
+      var r = f0.apply(this, arguments); if (!enabled2() || !r || !r.scenes) return r;
+      try { var h = w[1](H); if (h) { css(); r.scenes.splice(after(r, w[2], w[3]), 0, scene(sec('lr-sec lr-s2', h))); } } catch (e) { }
+      return r;
+    };
+  });
+  R.LifeReading = { VERSION: VERSION, enabled: enabled, enabled2: enabled2, OFF: OFF, OFF2: OFF2, moneyHtml: moneyHtml, workHtml: workHtml, goodHtml: goodHtml, spouseHtml: spouseHtml, childHtml: childHtml, lifeHtml: lifeHtml };
 })(typeof window !== 'undefined' ? window : globalThis);

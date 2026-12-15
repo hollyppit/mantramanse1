@@ -1,39 +1,64 @@
-// 상세풀이 솔직 판정 1단계(report/v2/life-reading.js) 검사: node tests/life-reading-sim.cjs
-// 배우자·자식·10년 운 지도 장에 쉬운 말 블록이 들어가는지, 금지어(바람·외도·어두운 내면)·%·명리 용어가 본문에 없는지, 끄는 스위치가 듣는지
+// 상세풀이 솔직 판정(report/v2/life-reading.js) 검사: node tests/life-reading-sim.cjs
+// 1단계 배우자·자식·10년 운 지도, 2단계 재물·직업·해마다 운 지도 장에 쉬운 말 블록이 들어가는지,
+// 금지어(바람·외도·저지르는 쪽 어두운 내면)·%·명리 용어가 본문에 없는지, 해 이름이 기회·방어 해와 어긋나지 않는지, 끄는 스위치가 듣는지
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const root = path.join(__dirname, '..');
+const fail = m => { console.error('FAIL ' + m); process.exit(1); };
+// 실제 상세풀이 화면(report/v2/index.html)과 같은 순서로 불러온다 — 2026-12-16 life-reading 이 deep-time 앞에 있어 10년 운 지도 블록이 빠졌던 일 재발 방지
+const idx = fs.readFileSync(path.join(root, 'report/v2/index.html'), 'utf8');
+const want = ['deep.js', 'deep-life.js', 'deep-time.js', 'deep-wealth.js', 'deep-love.js', 'marriage-verdict.js', 'life-verdict.js', 'shadow-verdict.js', 'life-reading.js'];
+const srcs = [...idx.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]).filter(s => want.includes(path.basename(s)));
+want.forEach(w => { if (!srcs.some(s => path.basename(s) === w)) fail('상세풀이 index.html 에 없음: ' + w); });
+const pos = w => srcs.findIndex(s => path.basename(s) === w);
+['deep-life.js', 'deep-time.js', 'deep-wealth.js', 'deep-love.js', 'marriage-verdict.js', 'life-verdict.js', 'shadow-verdict.js'].forEach(w => { if (pos(w) > pos('life-reading.js')) fail('life-reading.js 가 ' + w + ' 보다 먼저 불림'); });
 vm.runInThisContext(fs.readFileSync(path.join(root, 'engine.js'), 'utf8'), { filename: 'engine.js' });
 globalThis.window = globalThis;
-['saju-data', 'deep', 'deep-life', 'deep-time'].forEach(f => vm.runInThisContext(fs.readFileSync(path.join(root, 'report/v2', f + '.js'), 'utf8'), { filename: f + '.js' }));
-['marriage-verdict.js', 'life-verdict.js', 'report/v2/life-reading.js'].forEach(f => vm.runInThisContext(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f }));
+vm.runInThisContext(fs.readFileSync(path.join(root, 'report/v2/saju-data.js'), 'utf8'), { filename: 'saju-data.js' });
+srcs.forEach(s => { const p = path.join(root, 'report/v2', s); vm.runInThisContext(fs.readFileSync(p, 'utf8'), { filename: s }); });
 const M = globalThis.Manse, R = globalThis.ReportV2, D = R.Deep, L = R.LifeReading;
-const fail = m => { console.error('FAIL ' + m); process.exit(1); };
 if (!L) fail('LifeReading 없음');
-const idx = fs.readFileSync(path.join(root, 'report/v2/index.html'), 'utf8');
-if (!/life-verdict\.js\?v=[^"]+"><\/script><script src="life-reading\.js/.test(idx)) fail('상세풀이 index.html 연결(life-verdict 다음 life-reading)');
-if (/shadow-verdict/.test(idx)) fail('어두운 내면이 상세풀이에 들어감');
-const flags = fs.readFileSync(path.join(root, 'functions/api/luck-flags.js'), 'utf8'); if (!/'lifeRead1Off'/.test(flags)) fail('서버 스위치 이름 lifeRead1Off 없음');
+const flags = fs.readFileSync(path.join(root, 'functions/api/luck-flags.js'), 'utf8'); ['lifeRead1Off', 'lifeRead2Off'].forEach(k => { if (!flags.includes("'" + k + "'")) fail('서버 스위치 이름 없음: ' + k); });
 const strip = h => h.replace(/<details[\s\S]*?<\/details>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-const BAN = /바람|외도|불륜|범죄|도박|사기꾼|\d+\s*%|편관|정관|편재|정재|상관|식신|비견|겁재|편인|정인|일지|시주|대운|세운|12운성|용신|오형인|음양이십오인/;
+const BAN = /바람|외도|불륜|범죄|도박|거짓말|폭력|집착|의존|중독|\d+\s*%|편관|정관|편재|정재|상관|식신|비견|겁재|편인|정인|일지|시주|대운|세운|12운성|용신|오형인|음양이십오인|재다신약|군겁쟁재|그릇/;
 let seed = 21; const rnd = n => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n; };
 const now = Date.UTC(2026, 11, 16);
-let n = 0;
-for (let i = 0; i < 60; i++) {
-  const ch = M.compute({ year: 1960 + rnd(45), month: 1 + rnd(12), day: 1 + rnd(28), hour: rnd(24), minute: 0, calendar: 'solar', gender: i % 2 ? 'M' : 'F', city: '서울' });
+const ST = [['deep_spouse', /솔직하게, 어떤 (아내를|남편을) 만나/, 1], ['deep_children', /솔직하게, 아들·딸은 어떤 아이일까/, 1], ['deep_daewoon', /인생 전체로 보면, 언제 풀릴까/, 1],
+  ['deep_wealth', /솔직하게, 돈이 새는 곳과 당하기 쉬운 일/, 1], ['deep_jobs', /솔직하게, 일에서 오르는 해와 흔들리는 해/, 0], ['deep_seun', /좋은 해에는 무엇이 좋을까/, 0]];
+const cnt = {};
+for (let i = 0; i < 80; i++) {
+  const hour = i % 10 === 9 ? null : rnd(24);
+  const ch = M.compute({ year: 1955 + rnd(50), month: 1 + rnd(12), day: 1 + rnd(28), hour, minute: 0, calendar: 'solar', gender: i % 2 ? 'M' : 'F', city: '서울' });
   const sd = R.SajuData.build(ch, { now }), H = { M, ch, sd, now, name: '', assets: {} };
-  [['deep_spouse', /솔직하게, 어떤 (아내를|남편을) 만나/], ['deep_children', /솔직하게, 아들·딸은 어떤 아이일까/], ['deep_daewoon', /인생 전체로 보면, 언제 풀릴까/]].forEach(([id, re]) => {
-    let o; try { o = D.SECTIONS[id](H); } catch (e) { fail(id + ' 오류 ' + e.message); }
-    const sc = o.scenes.find(s => re.test(s.html)); if (!sc) fail(id + ' 블록 없음 #' + i);
-    const body = strip(sc.html); if (BAN.test(body)) fail(id + ' 본문 금지어 "' + body.match(BAN)[0] + '" #' + i + ' : ' + body.slice(0, 200));
+  const seun = D.SECTIONS.deep_seun(H), rows = {}; seun.rows.forEach(r => { rows[r.year] = r; });
+  ST.forEach(([id, re, must]) => {
+    let o; try { o = id === 'deep_seun' ? seun : D.SECTIONS[id](H); } catch (e) { fail(id + ' 오류 ' + e.message); }
+    const hits = o.scenes.filter(s => re.test(s.html));
+    if (hits.length > 1) fail(id + ' 두 번 들어감 #' + i);
+    if (!hits.length) { if (must) fail(id + ' 블록 없음 #' + i); return; }
+    cnt[id] = (cnt[id] || 0) + 1;
+    const sc = hits[0], body = strip(sc.html);
+    if (BAN.test(body)) fail(id + ' 본문 금지어 "' + body.match(BAN)[0] + '" #' + i + ' : ' + body.slice(0, 240));
     if (/undefined|NaN|\[object/.test(sc.html)) fail(id + ' undefined #' + i);
     if (!/명리 근거 보기/.test(sc.html)) fail(id + ' 근거 접기 없음');
-    if (o.scenes.filter(s => re.test(s.html)).length !== 1) fail(id + ' 두 번 들어감');
-    n++;
+    // 해 이름 일치: 좋은 해로 말한 해가 해마다 운 지도에서 흐름 낮은 해(42 이하)·방어 해면 안 되고, 조심 해로 말한 해가 흐름 60 이상이면 안 된다
+    const yearsIn = t => (t.match(/20\d\d년/g) || []).map(y => +y.slice(0, 4));
+    [...sc.html.matchAll(/<li><b>([^<]*)<\/b>([^<]*)/g)].forEach(([, lab, txt]) => { const ys = yearsIn(lab + ' ' + txt).filter(y => rows[y]);
+      if (/오르는 해|시험·합격|집·부동산|도와주는 사람/.test(lab)) ys.forEach(y => { if (rows[y].pct <= 42 || rows[y].season === 'defense') fail(id + ' 좋은 해 ' + y + ' 가 운 지도에선 낮음(' + rows[y].pct + ') #' + i); });
+      if (/흔들리는 해|나가는 해|조심/.test(lab)) ys.forEach(y => { if (rows[y].pct >= 60 && rows[y].season !== 'defense') fail(id + ' 조심 해 ' + y + ' 가 운 지도에선 높음(' + rows[y].pct + ') #' + i); }); });
   });
 }
+['deep_jobs', 'deep_seun'].forEach(id => { if (!cnt[id] || cnt[id] < 20) fail(id + ' 블록이 너무 드묾: ' + (cnt[id] || 0) + '/80'); });
 // 끄는 스위치
-globalThis.MANTRA_FLAGS = { lifeRead1Off: true };
-{ const ch = M.compute({ year: 1990, month: 3, day: 15, hour: 14, minute: 0, calendar: 'solar', gender: 'F', city: '서울' }), sd = R.SajuData.build(ch, { now });
-  if (D.SECTIONS.deep_spouse({ M, ch, sd, now, name: '', assets: {} }).scenes.some(s => /솔직하게, 어떤 (아내|남편)/.test(s.html))) fail('끄는 스위치가 안 들음'); }
-console.log('life-reading-sim OK — ' + n + '개 장 블록, 금지어·% 없음, 끄는 스위치 동작');
+{ const ch = M.compute({ year: 1990, month: 3, day: 15, hour: 14, minute: 0, calendar: 'solar', gender: 'F', city: '서울' }), sd = R.SajuData.build(ch, { now }), H = () => ({ M, ch, sd, now, name: '', assets: {} });
+  globalThis.MANTRA_FLAGS = { lifeRead1Off: true };
+  if (D.SECTIONS.deep_spouse(H()).scenes.some(s => /솔직하게, 어떤 (아내|남편)/.test(s.html))) fail('1단계 끄는 스위치가 안 들음');
+  if (!D.SECTIONS.deep_wealth(H()).scenes.some(s => /솔직하게, 돈이 새는 곳/.test(s.html))) fail('1단계를 껐는데 2단계도 꺼짐');
+  globalThis.MANTRA_FLAGS = { lifeRead2Off: true };
+  if (D.SECTIONS.deep_wealth(H()).scenes.some(s => /솔직하게, 돈이 새는 곳/.test(s.html))) fail('2단계 끄는 스위치가 안 들음');
+  if (!D.SECTIONS.deep_spouse(H()).scenes.some(s => /솔직하게, 어떤 (아내|남편)/.test(s.html))) fail('2단계를 껐는데 1단계도 꺼짐');
+  globalThis.MANTRA_FLAGS = {}; }
+// 어두운 내면은 당하는 쪽 3축만
+const src = fs.readFileSync(path.join(root, 'report/v2/life-reading.js'), 'utf8');
+if (/consultHtml/.test(src) || !/a\.hurt/.test(src)) fail('life-reading.js 가 어두운 내면을 당하는 쪽 말고도 씀');
+console.log('life-reading-sim OK — 블록 수 ' + JSON.stringify(cnt) + ' /80명, 금지어·% 없음, 해 이름 일치, 단계별 끄는 스위치 동작');

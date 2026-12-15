@@ -249,6 +249,10 @@
     flagBox += '<div class="card" style="margin-top:12px"><p style="margin:0 0 8px"><b>상세풀이 솔직 판정 1단계</b> — 현재: <b style="color:' + (fl && !fl.lifeRead1Off ? '#62C2AE' : '#E0BC74') + '">' + (!fl ? '알 수 없음' : fl.lifeRead1Off ? '○ 꺼짐' : '● 켜짐') + '</b></p>' +
       '<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button class="btn" id="leLR1"' + (fl ? '' : ' disabled') + '>' + (fl && !fl.lifeRead1Off ? '1단계 끄기' : '1단계 켜기') + '</button></div>' +
       '<p class="muted" style="margin:8px 0 0">만세력 솔직 판정과 같은 판정을 쉬운 말로: <b>배우자 장</b>(어떤 사람·둘이 살면·배우자 덕), <b>자식운 장</b>(아들·딸이라면·생김새와 속마음·재능·독립 시기), <b>10년 운 지도</b>(언제 풀릴까·말년 고독은 강할 때만). 기본 켜짐.</p></div>';
+      // 상세풀이 솔직 판정 2단계(2026-12-16): 기본 켜짐 — 끄는 스위치 lifeRead2Off
+    flagBox += '<div class="card" style="margin-top:12px"><p style="margin:0 0 8px"><b>상세풀이 솔직 판정 2단계</b> — 현재: <b style="color:' + (fl && !fl.lifeRead2Off ? '#62C2AE' : '#E0BC74') + '">' + (!fl ? '알 수 없음' : fl.lifeRead2Off ? '○ 꺼짐' : '● 켜짐') + '</b></p>' +
+      '<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button class="btn" id="leLR2"' + (fl ? '' : ' disabled') + '>' + (fl && !fl.lifeRead2Off ? '2단계 끄기' : '2단계 켜기') + '</button></div>' +
+      '<p class="muted" style="margin:8px 0 0"><b>재물 장</b>(돈이 새는 곳·큰돈 나가는 해·사기·떼임), <b>직업 장</b>(오르는 해·흔들리는 해·구설), <b>해마다 운 지도</b>(시험·집·도와주는 사람 좋은 해). 재물 그릇 크기는 재물 장 것을 그대로 두고 다시 말하지 않아요. 기본 켜짐.</p></div>';
       // 주제별 장소·시기 장(2026-12-13, report/v2/place-chapters.js): 종합·인연·커리어·재물 끝에 2장씩
     flagBox += '<div class="card" style="margin-top:12px"><p style="margin:0 0 8px"><b>상세풀이 주제별 장소·시기 장(8장)</b> — 현재: <b style="color:' + (fl && fl.placeChapters ? '#62C2AE' : '#E0BC74') + '">' + (!fl ? '알 수 없음' : fl.placeChapters ? '● 켜짐' : '○ 꺼짐') + '</b></p>' +
       '<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button class="btn" id="lePC"' + (fl ? '' : ' disabled') + '>' + (fl && fl.placeChapters ? '장소·시기 장 끄기' : '장소·시기 장 켜기') + '</button><a class="btn" href="/report/v2/?mantraFlags=placeChapters" target="_blank" rel="noopener">미리보기 주소</a></div>' +
@@ -258,6 +262,10 @@
       var v = !(S.flags && S.flags.aptChapters);
       if (v && !confirm('운명의 타임라인 종합풀이·커리어운 심화에 특기·적성 장 3개와 연결 블록을 모든 사용자에게 공개합니다.\n켜시겠습니까?')) return;
       putFlags({ flags: { aptChapters: v } }, v ? '특기·적성 장을 켰습니다(약 1분 안에 반영)' : '특기·적성 장을 껐습니다(약 1분 안에 반영)');
+    };
+    if ($('#leLR2')) $('#leLR2').onclick = function () {   // 상세풀이 솔직 판정 2단계(끄는 스위치)
+      var off = !(S.flags && S.flags.lifeRead2Off);
+      putFlags({ flags: { lifeRead2Off: off } }, off ? '2단계를 껐습니다(약 1분 안에 반영)' : '2단계를 켰습니다(약 1분 안에 반영)');
     };
     if ($('#leLR1')) $('#leLR1').onclick = function () {   // 상세풀이 솔직 판정 1단계(끄는 스위치)
       var off = !(S.flags && S.flags.lifeRead1Off);
