@@ -36,3 +36,6 @@
 .mt-natal .tq-nt-h i[class*="el"]{ background: var(--c); color: var(--on); font-weight: 700; }
 /* 2026-12-11 모바일: 용어 풀이 누름 영역을 위아래로 넓힘(보이지 않는 ::before, ::after 는 말풍선 자리) */
 @media (pointer: coarse){ .mt-natal.rd .tip::before{ content: ''; position: absolute; left: -4px; right: -4px; top: -10px; bottom: -10px; } }
+/* 2026-12-16 모바일 전수검토: 좁은 칸(상세풀이 카드 안 원국표)에서 '문창귀인'·'음양차착살' 같은 신살 칩이 '문창귀 / 인'처럼 두 줄로 꺾이던 것 — 칩은 한 줄로, 좁은 폰에선 글자 사이·안쪽 여백만 줄인다 */
+.mt-natal .tq-nt-ss{ white-space: nowrap; max-width: 100%; }
+@media (max-width: 420px){ .mt-natal .tq-nt-ss{ padding: 1px 3px; letter-spacing: -.04em; margin: 1px 0; } }

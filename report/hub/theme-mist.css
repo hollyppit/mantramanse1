@@ -210,9 +210,9 @@ html.theme-mist .fc-method summary{ color: #7A2E22; }
 html.theme-mist #hub .mc-nav button, html.theme-mist #hub .fc-controls button{ background: #fff; border-color: var(--line); color: var(--ink); }
 html.theme-mist .mc-chart{ background: repeating-linear-gradient(to top, transparent 0, transparent calc(25% - 1px), rgba(52,72,80,.08) calc(25% - 1px), rgba(52,72,80,.08) 25%); background-clip: content-box; scrollbar-color: rgba(52,72,80,.3) transparent; }
 html.theme-mist #hub .fortune-panel .mc-bar{ background: transparent !important; border: 0 !important; border-bottom: 1px solid rgba(52,72,80,.18) !important; color: var(--ink-2) !important; }
-html.theme-mist #hub .fortune-panel .mc-bar i{ background: linear-gradient(to top, color-mix(in srgb, var(--flow) 82%, #fff), var(--flow)); opacity: 1; box-shadow: 0 4px 10px -6px var(--flow); }
+html.theme-mist #hub .fortune-panel .mc-bar > i{ background: linear-gradient(to top, color-mix(in srgb, var(--flow) 82%, #fff), var(--flow)); opacity: 1; box-shadow: 0 4px 10px -6px var(--flow); }
 html.theme-mist #hub .fortune-panel .mc-bar small{ color: var(--ink-3); }
-html.theme-mist #hub .fortune-panel .mc-bar.active i{ outline-color: #B23A2C; box-shadow: 0 6px 16px -6px rgba(178,58,44,.4); }
+html.theme-mist #hub .fortune-panel .mc-bar.active > i{ outline-color: #B23A2C; box-shadow: 0 6px 16px -6px rgba(178,58,44,.4); }
 html.theme-mist .mc-legend{ color: var(--ink-2); }
 html.theme-mist .mc-month-note{ background: rgba(255,255,255,.75); border-left-color: #B23A2C; color: var(--ink-2); box-shadow: 0 6px 18px -14px rgba(40,62,72,.4); }
 html.theme-mist .fc-controls{ background: rgba(52,72,80,.04); border-color: var(--line-2); }
@@ -773,3 +773,5 @@ html.theme-mist #hub #tq .tq-bundle p > b{ color: #1B2226; } html.theme-mist #hu
 html.theme-mist #hub .me-gate .me-card{ background: rgba(255,255,255,.78); border-color: rgba(52,72,80,.18); box-shadow: var(--frame); }
 html.theme-mist #hub .me-gate .me-card h2{ color: #1B2226; } html.theme-mist #hub .me-gate .me-muted, html.theme-mist #hub .me-gate .me-note{ color: var(--ink-2); }
 html.theme-mist #hub .me-gate .me-lb.google{ border-color: rgba(52,72,80,.25); }
+/* 2026-12-16 모바일 전수검토: 바로가기 줄(둥근 띠, 좌우 안쪽 여백 8px)에서 마이페이지 단추가 오른쪽 끝에서 8px 떠 있어, 그 틈으로 뒤 칸 글자('주'·'나')가 비쳐 보이던 것 — 단추를 띠 끝에 붙이고 왼쪽 그늘로 뒤 칸을 덮는다 */
+html.theme-mist #hub .tq-nav a.tq-edit{ right: -8px; box-shadow: -12px 0 10px -2px rgba(255,255,255,.92) !important; }

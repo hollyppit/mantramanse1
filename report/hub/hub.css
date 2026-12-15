@@ -344,11 +344,11 @@ body.hubpage{ margin: 0; background: var(--bg); color: var(--ink); font-family: 
 .mc-nav button,.fc-controls button { border:1px solid #ffffff15;background:#ffffff07;color:#e4d3a5;border-radius:12px;padding:9px 14px;cursor:pointer;min-height:40px; }
 .mc-chart { display:flex;gap:9px;height:225px;overflow-x:auto;overflow-y:hidden;padding:22px 0 46px;align-items:stretch;background:repeating-linear-gradient(to top,transparent 0,transparent calc(25% - 1px),#ffffff08 calc(25% - 1px),#ffffff08 25%);background-clip:content-box;scrollbar-width:thin;scrollbar-color:#434957 transparent; }
 #hub .fortune-panel .mc-bar { position:relative;flex:1;min-width:34px;background:transparent;border:0;border-bottom:1px solid #ffffff20;color:#c4ccdc;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:0;cursor:pointer; }
-#hub .fortune-panel .mc-bar i { width:76%;max-width:34px;min-height:2px;border-radius:8px 8px 3px 3px;flex-shrink:0;background:linear-gradient(to top,color-mix(in srgb,var(--flow) 40%,#152131),var(--flow));opacity:.85; }
+#hub .fortune-panel .mc-bar > i { width:76%;max-width:34px;min-height:2px;border-radius:8px 8px 3px 3px;flex-shrink:0;background:linear-gradient(to top,color-mix(in srgb,var(--flow) 40%,#152131),var(--flow));opacity:.85; }
 #hub .fortune-panel .mc-bar b { font-size:11px;font-weight:600;margin-bottom:6px;font-variant-numeric:tabular-nums; }
 #hub .fortune-panel .mc-bar span,#hub .fortune-panel .mc-bar small { position:absolute;top:calc(100% + 8px);font-size:11px;white-space:nowrap; }
 #hub .fortune-panel .mc-bar small { top:calc(100% + 24px);font-size:9px;color:#7f899e; }
-#hub .fortune-panel .mc-bar.active i { outline:2px solid #e5cea0;outline-offset:4px;opacity:1;box-shadow:0 0 22px #e5cea01a; }
+#hub .fortune-panel .mc-bar.active > i { outline:2px solid #e5cea0;outline-offset:4px;opacity:1;box-shadow:0 0 22px #e5cea01a; }
 /* 2026-11-20 월운 막대 = 신호 등급 3단계 색, 십신은 막대 위 글자(.mc-tg) */ .mg-good { --flow:#5FDC8F; }.mg-ok { --flow:#B3BDCF; }.mg-care { --flow:#FF8A4C; } #hub .fortune-panel .mc-bar em.mc-tg { font-style:normal;font-size:10px;font-weight:700;color:var(--flow);margin-bottom:2px;white-space:nowrap; }
 .flow-tg-bg { --flow:#78cddb; }.flow-tg-ss { --flow:#73d8ae; }.flow-tg-jc { --flow:#e7c46a; }.flow-tg-gw { --flow:#8da8f3; }.flow-tg-is { --flow:#b09aef; }
 .flow-opportunity { --flow:#73d8ae; }.flow-expansion { --flow:#78cddb; }.flow-harvest { --flow:#b09aef; }.flow-accumulation { --flow:#8da8f3; }
@@ -385,8 +385,8 @@ body.hubpage{ margin: 0; background: var(--bg); color: var(--ink); font-family: 
 .mc-empty { font-size:12px;color:#a3afc2;line-height:1.7; }
 .mc-month-note { padding:16px 20px;border-left:2px solid #baa576;border-radius:0 12px 12px 0;background:#171c28;font-size:13px;line-height:1.8;color:#c6cedd; }
 #hub .fortune-panel .mc-day:focus-visible,#hub .fortune-panel .mc-bar:focus-visible,#hub .fortune-panel .mc-pick:focus-visible,.fc-controls select:focus-visible,.mc-nav button:focus-visible { outline:2px solid #f0dba8;outline-offset:3px; }
-@media(hover:hover) { #hub .fortune-panel .mc-day:hover { border-color:var(--flow);transform:translateY(-2px); }#hub .fortune-panel .mc-pick:hover,.mc-nav button:hover { background:#ffffff0a;border-color:#ffffff30; }#hub .fortune-panel .mc-bar:hover i { opacity:1; } }
-@media(prefers-reduced-motion:no-preference) { #hub .fortune-panel .mc-day,#hub .fortune-panel .mc-pick,#hub .fortune-panel .mc-bar i { transition:background .18s,border-color .18s,transform .18s,opacity .18s; } }
+@media(hover:hover) { #hub .fortune-panel .mc-day:hover { border-color:var(--flow);transform:translateY(-2px); }#hub .fortune-panel .mc-pick:hover,.mc-nav button:hover { background:#ffffff0a;border-color:#ffffff30; }#hub .fortune-panel .mc-bar:hover > i { opacity:1; } }
+@media(prefers-reduced-motion:no-preference) { #hub .fortune-panel .mc-day,#hub .fortune-panel .mc-pick,#hub .fortune-panel .mc-bar > i { transition:background .18s,border-color .18s,transform .18s,opacity .18s; } }
 @media(max-width:480px) {
   .fortune-panel { padding:22px 12px;border-radius:20px; }.fortune-panel .h1 { font-size:23px; }
   .mc-nav { gap:8px;margin:18px 0; }.mc-nav h2 { font-size:17px; }.mc-nav button { padding:8px 12px; }
