@@ -245,3 +245,39 @@ li > span.dp-mi { display: inline; margin-left: 4px; font-size: .82rem; opacity:
 .cw-date{display:block;margin:2px 0 6px;color:var(--ink3,#9a9aa8);font-size:.78rem}
 .cw-meter{display:flex;align-items:center;gap:8px;margin-top:6px}.cw-bar{flex:1;height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}.cw-bar i{display:block;height:100%;background:#D7AA70;border-radius:99px}
 .cw-meter b{font-size:.82rem;color:var(--ink2,#d9d4c7)}.cw-meter small{font-size:.7rem;color:var(--ink3,#9a9aa8)}
+
+/* 2026-12-16 인생의 사계절(engine-blocks.js cycle30) — 계절 카드 줄 · 지금 계절 · 10년 세 칸 · 대운 바뀔 때 */
+.lsz { display: grid; gap: 16px; }
+.lsz .e0 { --sc: #3fbf78; } .lsz .e1 { --sc: #f0604f; } .lsz .e2 { --sc: #e8b52c; } .lsz .e3 { --sc: #c3c9d6; } .lsz .e4 { --sc: #6f93ea; }
+.lsz-row { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.lsz-s { position: relative; display: grid; gap: 4px; align-content: start; padding: 12px 12px 12px; border: 1px solid var(--ln); border-top: 4px solid var(--sc); border-radius: 8px; background: #0f1729; }
+.lsz-s.past { opacity: .62; }
+.lsz-s.now { border-color: var(--sc); background: color-mix(in srgb, var(--sc) 12%, #0f1729); box-shadow: 0 0 0 1px var(--sc) inset; }
+.lsz-tag { position: absolute; top: -10px; right: 10px; padding: 1px 8px; border-radius: 999px; background: var(--rd); color: #fff; font: 700 11px/1.6 sans-serif; font-style: normal; }
+.lsz-n { font: 700 16px/1.35 "Noto Serif KR", serif; color: var(--sc); }
+.lsz-a { font-size: 14px; font-weight: 700; color: #f2f4f8; }
+.lsz-y { font-size: 11.5px; color: var(--mu); }
+.lsz-h { font-size: 13.5px; line-height: 1.5; color: var(--tx); font-weight: 600; }
+.lsz-t { justify-self: start; padding: 1px 8px; border-radius: 999px; background: color-mix(in srgb, var(--sc) 18%, transparent); color: #f2f4f8; font-size: 12px; line-height: 1.6; }
+.lsz-cur { padding: 16px 16px 14px; border: 1px solid var(--ln); border-left: 4px solid var(--sc); border-radius: 8px; background: #0c1324; }
+.lsz-k { margin: 0 0 8px; font: 700 18px/1.4 "Noto Serif KR", serif; color: #f2f4f8; }
+.lsz-k small { margin-left: 8px; font: 400 12px sans-serif; color: var(--mu); }
+.lsz-lead { margin: 0 0 14px; font-size: 14.5px; line-height: 1.8; color: #dfe3ea; }
+.lsz-sub { margin: 0 0 8px; font: 600 12px ui-monospace, monospace; letter-spacing: .08em; color: var(--mu); }
+.lsz-dec { list-style: none; margin: 0 0 14px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.lsz-d { position: relative; display: grid; gap: 5px; align-content: start; padding: 12px; border: 1px solid var(--ln); border-radius: 8px; background: #0f1729; font-size: 13.5px; line-height: 1.65; color: #dfe3ea; }
+.lsz-d.now { border-color: var(--sc); box-shadow: 0 0 0 1px var(--sc) inset; }
+.lsz-d b { font-size: 14px; color: #f2f4f8; }
+.lsz-dp { justify-self: start; padding: 1px 8px; border-radius: 999px; font-size: 11.5px; line-height: 1.6; color: #0b1020; background: color-mix(in srgb, var(--sc) 55%, #fff); }
+.lsz-d.p-peak .lsz-dp { background: var(--sc); }
+.lsz-d.p-out .lsz-dp { background: color-mix(in srgb, var(--sc) 30%, #9aa3b5); }
+.lsz-me { padding: 12px 14px; border-radius: 8px; background: color-mix(in srgb, var(--sc) 9%, #0f1729); }
+.lsz-me b { display: block; margin-bottom: 4px; font-size: 13px; color: var(--sc); }
+.lsz-me p, .lsz-more p { margin: 0; font-size: 14px; line-height: 1.75; color: #dfe3ea; }
+.lsz-more { margin-top: 10px; } .lsz-more summary { cursor: pointer; font-size: 13px; color: var(--bl); } .lsz-more p { margin-top: 8px; }
+.lsz-sh ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.lsz-sh li { display: grid; grid-template-columns: 18px auto 1fr; gap: 8px; align-items: baseline; padding: 9px 12px; border: 1px solid var(--ln); border-radius: 8px; font-size: 13.5px; line-height: 1.6; color: #dfe3ea; }
+.lsz-sh li i { font-style: normal; font-size: 11px; } .lsz-sh li.up i { color: #3fbf78; } .lsz-sh li.down i { color: #f0604f; } .lsz-sh li.flat i { color: var(--mu); }
+.lsz-sh li b { color: #f2f4f8; white-space: nowrap; }
+@media (max-width: 620px) { .lsz-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } .lsz-dec { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .lsz-sh li { grid-template-columns: 18px 1fr; } .lsz-sh li span { grid-column: 2; } .lsz-k small { display: block; margin: 2px 0 0; } }

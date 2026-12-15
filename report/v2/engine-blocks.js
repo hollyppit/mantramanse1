@@ -27,11 +27,28 @@
     if (!sp || !sp.length || !sp[0].season) return cycle30Old(E);
     var du = null; try { du = M.daeunAt(ch, now); } catch (e) { }
     var ck = du ? L.spanIndexOf(sp, ch.daeun.list.indexOf(du)) : -1, s = sp[ck >= 0 ? ck : 0];
-    var li = sp.map(function (x, k) { return '<li><b>' + E((k === ck ? '지금 · ' : k < ck ? '지난 · ' : '') + '인생의 ' + x.season + ' · ' + x.startAge + '~' + x.endAge + '세') + '</b> ' + E(String(x.hook || '').replace(/^인생의 [^·]+· /, '')) + ' <small>' + E(x.startYear + '~' + x.endYear + '년 · ' + x.items.map(function (q) { return M.BR[q.b]; }).join('') + ' 대운') + '</small></li>'; }).join('');
-    var dec = s.decades.map(function (d) { return '<li><b>' + E(d.head) + '</b> <small>' + E(d.posWord) + '</small> ' + E(d.text) + '</li>'; }).join('');
-    var sh = ''; try { var ls = L.longSummary ? L.longSummary(M, ch, { ms: now }) : null; sh = ls ? ls.shifts.map(function (t) { return '<li>' + E(t.text) + '</li>'; }).join('') : ''; } catch (e) { sh = ''; }
-    return box('運路 · 인생의 사계절', '대운을 인생의 계절로 묶어 보면', '대운 지지가 같은 계절(인·묘·진은 봄, 사·오·미는 여름, 신·유·술은 가을, 해·자·축은 겨울)인 대운을 최대 30년씩 묶어, 지금이 인생의 어느 계절인지 짚어요.',
-      '<ul class="fx-ul">' + li + '</ul><p><b>' + E((ck >= 0 ? '지금 지나는 ' : '') + '인생의 ' + s.season + ' (' + s.startAge + '~' + s.endAge + '세)') + '</b></p><p>' + E(s.steps.trait) + '</p><p>' + E(s.steps.impact) + '</p>' + (dec ? '<ul class="fx-ul">' + dec + '</ul>' : '') + (sh ? '<p><b>대운이 바뀔 때</b></p><ul class="fx-ul">' + sh + '</ul>' : ''),
+    // 2026-12-16 사용자 "너무 글만 주르륵이야, 가독성 있게": 계절 카드 줄 → 지금 계절(요약 한 줄 + 10년 세 칸 + 나에게는) → 대운 바뀔 때(오름·내림 표시). 긴 문장은 접기
+    var sents = function (t) { return String(t || '').match(/[^.!?]+[.!?]+/g) || (t ? [String(t)] : []); };
+    var cutHook = function (h) { var t = String(h || '').replace(/^인생의 [^·]+· /, ''), p = t.split(' — '); return { h: p[0] || t, t: p[1] || '' }; };
+    var curI = du ? ch.daeun.list.indexOf(du) : -1;
+    var cards = sp.map(function (x, k) { var hk = cutHook(x.hook);
+      return '<li class="lsz-s e' + x.mainEl + (k === ck ? ' now' : k < ck ? ' past' : '') + '">' + (k === ck ? '<i class="lsz-tag">지금</i>' : '') +
+        '<b class="lsz-n">' + E('인생의 ' + x.season) + '</b><span class="lsz-a">' + E(x.startAge + '~' + x.endAge + '세') + '</span>' +
+        '<small class="lsz-y">' + E(x.startYear + '~' + x.endYear + '년 · ' + x.items.map(function (q) { return M.BR[q.b]; }).join('') + ' 대운') + '</small>' +
+        '<span class="lsz-h">' + E(hk.h) + '</span>' + (hk.t ? '<span class="lsz-t">' + E(hk.t) + '</span>' : '') + '</li>'; }).join('');
+    var tr = sents(s.steps.trait), im = sents(s.steps.impact);
+    var lead = tr.slice(0, 2).join(' ').trim(), trRest = tr.slice(2).join(' ').trim(), me = im.slice(0, 2).join(' ').trim(), meRest = im.slice(2).join(' ').trim();
+    var dec = s.decades.map(function (d) { return '<li class="lsz-d p-' + E(d.pos || '') + (d.i === curI ? ' now' : '') + '">' + (d.i === curI ? '<i class="lsz-tag">지금</i>' : '') + '<span class="lsz-dp">' + E(d.posWord) + '</span><b>' + E(d.head) + '</b><span>' + E(d.text) + '</span></li>'; }).join('');
+    var shs = []; try { var ls = L.longSummary ? L.longSummary(M, ch, { ms: now }) : null; shs = ls ? ls.shifts : []; } catch (e) { shs = []; }
+    var sh = shs.map(function (t) { var m = String(t.text || '').match(/^([^:]+):\s*(.*)$/); return '<li class="' + (t.dir === 'up' ? 'up' : t.dir === 'down' ? 'down' : 'flat') + '"><i aria-hidden="true">' + (t.dir === 'up' ? '▲' : t.dir === 'down' ? '▼' : '■') + '</i><b>' + E(m ? m[1] : '') + '</b><span>' + E(m ? m[2] : t.text) + '</span></li>'; }).join('');
+    var more = (trRest || meRest) ? '<details class="lsz-more"><summary>이 계절 풀이 더 읽기</summary>' + (trRest ? '<p>' + E(trRest) + '</p>' : '') + (meRest ? '<p>' + E(meRest) + '</p>' : '') + '</details>' : '';
+    return box('運路 · 인생의 사계절', '대운을 인생의 계절로 묶어 보면', '대운 지지가 같은 계절(인·묘·진은 봄, 사·오·미는 여름, 신·유·술은 가을, 해·자·축은 겨울)인 대운을 최대 30년씩 묶었어요.',
+      '<div class="lsz"><ol class="lsz-row">' + cards + '</ol>' +
+      '<section class="lsz-cur e' + s.mainEl + '"><p class="lsz-k">' + E((ck >= 0 ? '지금 지나는 ' : '') + '인생의 ' + s.season) + '<small>' + E(s.startAge + '~' + s.endAge + '세 · ' + s.startYear + '~' + s.endYear + '년') + '</small></p>' +
+      (lead ? '<p class="lsz-lead">' + E(lead) + '</p>' : '') +
+      (dec ? '<p class="lsz-sub">10년마다 계절 안의 자리</p><ol class="lsz-dec">' + dec + '</ol>' : '') +
+      (me ? '<div class="lsz-me"><b>나에게는</b><p>' + E(me) + '</p></div>' : '') + more + '</section>' +
+      (sh ? '<div class="lsz-sh"><p class="lsz-sub">대운이 바뀔 때</p><ul>' + sh + '</ul></div>' : '') + '</div>',
       '계절 묶음은 대운 지지 기준이에요. 같은 계절 안에서도 10년마다 흐름은 따로 보고, 대운마다의 흐름 상태는 운세 흐름 탭의 대운 막대와 같은 계산이에요.', E);
   }
   function cycle30Old(E) {

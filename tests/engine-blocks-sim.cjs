@@ -23,7 +23,7 @@ for (let i = 0; i < 150; i++) {
     // 2026-12-16: 대운 계절 구간(지지가 같은 계절인 대운 묶음) — 만세력·타임라인과 같은 daeunSpans
     has20++; const sp = L.daeunSpans(M, ch, { year: new Date().getFullYear() }), ls = L.longSummary(M, ch);
     sp.forEach(x => ok(h20.includes('인생의 ' + x.season + ' · ' + x.startAge + '~' + x.endAge + '세'), `계절 구간 ${x.startAge}세 표시 누락`));
-    ok((h20.match(/<li>/g) || []).length >= sp.length + ls.shifts.length, '계절 구간·대운 바뀜 줄 수 부족');
+    ok((h20.match(/<li class="lsz-s /g) || []).length === sp.length && (h20.match(/<li class="(up|down|flat)"/g) || []).length === ls.shifts.length, '계절 카드·대운 바뀜 줄 수가 엔진과 다름');
     ok(h20.includes('인생의 사계절') && /계절(이|을) (들어오는|한창인|거두는) 10년/.test(h20), '계절 자리 표시 없음');
   }
   const g = GS.analyze(M, ch);
