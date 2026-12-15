@@ -9,7 +9,7 @@
  */
 (function (root) {
   'use strict';
-  var VERSION = 'compat-verdict-2-2026-12-16';
+  var VERSION = 'compat-verdict-3-2026-12-16';
   var SPOUSE = { M: ['편재', '정재'], F: ['편관', '정관'] };
   var CUT = { M: ['겁재', '비견'], F: ['상관'] };
   var WONJIN = [[0, 7], [1, 6], [2, 9], [3, 8], [4, 11], [5, 10]];
@@ -154,13 +154,10 @@
       h += '<p class="cv-h">10년 단위로 보면</p><ul class="cv-ul">' + v.decades.map(function (d) { return '<li class="' + (d.lv === 'good' ? 'g' : 'b') + '"><b>' + d.y0 + '~' + d.y1 + '년</b> ' + esc(d.plain[0]) + (d.y1 - d.y0 >= 8 ? ' 10년이에요.' : ' 시기예요.') + '</li>'; }).join('') + '</ul>';
     }
     var yl = function (arr, cls) { return '<ul class="cv-ul">' + arr.map(function (q) { return '<li class="' + cls + '"><b>' + q.y + '년</b> ' + esc(uniq(q.plain).slice(0, 2).join('. ') + '.') + '</li>'; }).join('') + '</ul>'; };
-    if (lover && v.promise.length) h += '<p class="cv-h">함께하자는 이야기가 나오기 쉬운 해</p><p class="cv-yrs">' + v.promise.map(function (q) { return '<span class="cv-chip g">' + q.y + '</span>'; }).join('') + '</p>';
-    var good = v.good.filter(function (q) { return !(lover && v.promise.some(function (p) { return p.y === q.y; })); });
     var per = periodsHtml(v, { rel: rel, esc: esc });
-    var chips = function (arr, c) { return '<p class="cv-yrs">' + arr.map(function (q) { return '<span class="cv-chip ' + c + '">' + q.y + '</span>'; }).join('') + '</p>'; };
-    if (per) {   // 2판: 해 목록은 칩으로 줄이고, 자세한 이야기는 시기별 카드에서
-      if (good.length) h += '<p class="cv-h">관계가 좋아지기 쉬운 해</p>' + chips(good, 'g');
-      if (v.bad.length) h += '<p class="cv-h">위기가 오기 쉬운 해</p>' + chips(v.bad, 'b') + '<p class="cv-tip">이 해에는 큰 결정(이사·돈·결혼 날짜)을 서두르지 말고, 다툼은 그날 풀고 넘어가세요.</p>';
+    if (lover && v.promise.length && !per) h += '<p class="cv-h">함께하자는 이야기가 나오기 쉬운 해</p><p class="cv-yrs">' + v.promise.map(function (q) { return '<span class="cv-chip g">' + q.y + '</span>'; }).join('') + '</p>';
+    var good = v.good.filter(function (q) { return !(lover && v.promise.some(function (p) { return p.y === q.y; })); });
+    if (per) {   // 2판: 좋은·위기·약속 해는 시기별 카드 맨 위 12년 띠에 함께 보인다
       h += per;
     } else {
       if (good.length) h += '<p class="cv-h">관계가 좋아지기 쉬운 해</p>' + yl(good, 'g');
@@ -239,19 +236,27 @@
     return '<ul class="cvp-bl">' + one(nm.a, q.a) + one(nm.b, q.b) + (q.why.length || dc.length ? '<li>판단 근거: ' + esc(q.why.concat(dc).join(' · ')) + '</li>' : '') + '</ul>';
   }
   function list(arr, esc) { return arr.length ? '<ul>' + arr.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : ''; }
+  // 2026-12-16 가독성: 맨 위 12년 한눈 띠 → 카드는 '분위기 한 문장 + 장면·조심·해 볼 것 한 줄씩', 나머지 문장·근거는 '자세히 보기' 안에
+  var SHORT = { '함께하자는 말이 나오기 쉬운 해': '약속', '가까워지는 해': '가까워짐', '흔들리기 쉬운 해': '고비', '밀고 당기는 해': '밀당', '속도가 엇갈리는 해': '엇갈림', '삐걱대기 쉬운 해': '삐걱', '조금씩 가까워지는 해': '다가감', '잔잔한 해': '잔잔' };
+  var s1 = function (t) { return String(t || '').split(/(?<=[요다]\.)\s+/)[0]; };
   function periodsHtml(v, o) {
     if (!v || !v.years || !v.years.length || !v.years[0].tags) return '';
     o = o || {}; var esc = o.esc || esc0, lover = (o.rel || v.rel) === 'lover', consult = o.mode === 'consult', nm = v.names;
     var Y0 = v.from, ys = v.years, by = function (y) { return ys.filter(function (q) { return q.y === y; })[0]; };
-    var fold = function (inner) { return consult ? '<div class="cvp-basis open"><b>근거</b>' + inner + '</div>' : '<details class="cvp-basis"><summary>근거 보기</summary>' + inner + '</details>'; };
+    var basis = function (inner) { return consult ? '<div class="cvp-basis open"><b>근거</b>' + inner + '</div>' : '<details class="cvp-basis"><summary>근거 보기</summary>' + inner + '</details>'; };
+    var more = function (inner, bas) { return '<details class="cvp-more"><summary>자세히 보기</summary>' + inner + (consult ? '' : basis(bas)) + '</details>' + (consult ? basis(bas) : ''); };
     var sec = function (k, arr) { return arr.length ? '<div class="cvp-k">' + k + '</div>' + list(arr, esc) : ''; };
-    var h = '<div class="cvp">' + (consult ? '<p class="cvp-ttl">시기별 상세 <span class="cv-s">올해·내년 한 해씩 · 그 뒤 세운 방합 3년</span></p>' : '<p class="cv-h">시기별로 보면</p><p class="cvp-sub">올해와 내년은 한 해씩, 그 뒤는 3년씩 같은 계절 기운으로 묶어 봤어요.</p>');
+    var grid = function (rows) { return '<dl class="cvp-g">' + rows.filter(function (r) { return r[1]; }).map(function (r) { return '<dt class="' + r[2] + '">' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') + '</dl>'; };
+    var h = '<div class="cvp">' + (consult ? '<p class="cvp-ttl">시기별 상세 <span class="cv-s">올해·내년 한 해씩 · 그 뒤 세운 방합 3년</span></p>' : '<p class="cv-h">시기별로 보면</p>');
+    // 한눈 띠: 12년을 칸으로
+    h += '<div class="cvp-rib" role="list">' + ys.map(function (q) { var md = moodOf(q, lover); return '<span role="listitem" class="c-' + md.c + (q.y === Y0 ? ' now' : '') + '" title="' + q.y + '년 ' + esc(md.t) + '"><b>' + q.y + '</b><i>' + esc(SHORT[md.t] || '') + '</i></span>'; }).join('') + '</div>' +
+      '<p class="cvp-leg"><span class="c-g">좋아지는 해</span><span class="c-m">엇갈리는 해</span><span class="c-b">조심할 해</span><span class="c-n">잔잔한 해</span></p>';
     [Y0, Y0 + 1].forEach(function (y, i) {
       var q = by(y); if (!q) return; var md = moodOf(q, lover), t = yearText(v, q, lover);
       h += '<div class="cvp-card c-' + md.c + '"><div class="cvp-hd"><b>' + y + '년</b><span class="cvp-tag">' + (i ? '내년' : '올해') + (consult ? ' · ' + esc(q.gz) : '') + '</span><span class="cvp-badge">' + esc(md.t) + '</span></div>' +
-        '<p class="cvp-mood">' + esc(md.m) + '</p>' + sec('일어나기 쉬운 장면', t.sc) + sec('조심할 점', t.ca) + sec('해 볼 것', t.tr) + fold(basisYear(v, q, esc)) + '</div>';
+        '<p class="cvp-mood">' + esc(s1(md.m)) + '</p>' + grid([['장면', s1(t.sc[0]), 'sc'], ['조심', s1(t.ca[0]), 'ca'], ['해 볼 것', s1(t.tr[0]), 'tr']]) +
+        more('<p>' + esc(md.m) + '</p>' + sec('일어나기 쉬운 장면', t.sc) + sec('조심할 점', t.ca) + sec('해 볼 것', t.tr), basisYear(v, q, esc)) + '</div>';
     });
-    // 그 뒤: 같은 계절(방합)끼리 이어진 해를 한 카드로
     var rest = ys.filter(function (q) { return q.y >= Y0 + 2; }), groups = [];
     rest.forEach(function (q) { var g = groups[groups.length - 1]; if (g && g.sea === q.sea && g.ys[g.ys.length - 1].y === q.y - 1) g.ys.push(q); else groups.push({ sea: q.sea, ys: [q] }); });
     groups.forEach(function (g) {
@@ -260,19 +265,24 @@
       var nCri = g.ys.filter(function (q) { return q.lv === 'crisis'; }).length, nG = cnt('g'), nB = cnt('b'), nM = cnt('m');
       var c = nCri ? (nG ? 'm' : 'b') : nG && !nB && !nM ? 'g' : nB && !nG ? 'b' : nG || nB || nM ? 'm' : 'n';
       var badge = nCri ? (nG ? '좋은 해와 고비가 섞인 구간' : '고비가 있는 구간') : nG && !nB && !nM ? '관계가 자라는 구간' : nB && !nG ? '자잘한 마찰이 많은 구간' : nG && (nB || nM) ? '좋은 해와 마찰이 섞인 구간' : nM ? '엇갈림이 많은 구간' : '잔잔한 구간';
-      var mood = [];
+      var who = '', pairLine = '', notes = [];
       if (S && CAT_PLAIN[S.a] && CAT_PLAIN[S.b]) {
         var pa = CAT_PLAIN[S.a], pb = CAT_PLAIN[S.b];
-        if (S.a === S.b) mood.push('두 사람 모두 ' + pa[0] + ' 시기예요. ' + pa[1].replace(/요$/, '') + '서 대화는 잘 통하지만, 같은 것을 두고 고집이 부딪히지 않게 역할을 나누면 좋아요.');
-        else mood.push(nmJ(nm.a, '에게') + '는 ' + pa[0] + ' 시기, ' + nmJ(nm.b, '에게') + '는 ' + pb[0] + ' 시기예요. 관심이 다른 데로 갈라져 서로의 하루가 낯설어지기 쉬워요.');
+        who = '<p class="cvp-who"><span><b>' + esc(nm.a) + '</b> ' + esc(pa[0]) + ' 시기</span><span><b>' + esc(nm.b) + '</b> ' + esc(pb[0]) + ' 시기</span></p>';
+        pairLine = S.a === S.b ? '같은 쪽으로 움직여 대화가 잘 통해요. 고집이 부딪히지 않게 역할만 나누세요.' : '';   // 다를 때는 위 두 칩으로 충분(카드마다 같은 문장 반복 방지)
+        if (S.a === S.b) notes.push('두 사람 모두 ' + pa[1]); else { notes.push(nmJ(nm.a, '은') + ' ' + pa[1]); notes.push(nmJ(nm.b, '은') + ' ' + pb[1]); }
         if (lover) [['a', S.a], ['b', S.b]].forEach(function (p) {
-          var g2 = v.gender[p[0]], who = p[0] === 'a' ? nm.a : nm.b;
-          if ((g2 === 'M' && p[1] === '재성') || (g2 === 'F' && p[1] === '관성')) mood.push(nmJ(who, '에게') + '는 짝에 대한 마음이 커지는 구간이에요.');
-          else if ((g2 === 'M' && p[1] === '비겁') || (g2 === 'F' && p[1] === '식상')) mood.push(nmJ(who, '은') + ' 짝보다 자기 일·자기 사람에 마음이 쏠리기 쉬운 구간이에요.');
+          var g2 = v.gender[p[0]], w = p[0] === 'a' ? nm.a : nm.b;
+          if ((g2 === 'M' && p[1] === '재성') || (g2 === 'F' && p[1] === '관성')) notes.push(nmJ(w, '에게') + '는 짝에 대한 마음이 커지는 구간이에요.');
+          else if ((g2 === 'M' && p[1] === '비겁') || (g2 === 'F' && p[1] === '식상')) notes.push(nmJ(w, '은') + ' 짝보다 자기 일·자기 사람에 마음이 쏠리기 쉬운 구간이에요.');
         });
       }
-      var rows = g.ys.map(function (q) { var md = moodOf(q, lover), t = yearText(v, q, lover); return '<li class="c-' + md.c + '"><b>' + q.y + '년</b>' + (consult ? ' <span class="cv-s" style="display:inline">' + esc(q.gz) + '</span>' : '') + ' <span class="cvp-mini">' + esc(md.t) + '</span> ' + esc(t.sc[0]) + '</li>'; }).join('');
-      // 조심·해 볼 것: 구간 안에서 가장 센 해(고비 먼저)를 기준으로
+      if (!pairLine) { var spN = notes.filter(function (x) { return /짝/.test(x); }); if (spN.length) pairLine = spN[0]; }
+      var usedSc = {}, rows = g.ys.map(function (q) {
+        var md = moodOf(q, lover), t = yearText(v, q, lover), one = t.sc.filter(function (x) { return !usedSc[x]; })[0];   // 앞 해와 같은 장면이면 다음 장면
+        if (one) usedSc[one] = 1;
+        return { q: q, md: md, t: t, one: one ? s1(one) : '앞 해의 흐름이 이어져요.' };
+      });
       var key = g.ys.slice().sort(function (a, b) { return a.s - b.s; }), worst = key[0], best = key[key.length - 1];
       var tw = yearText(v, worst, lover), tb = yearText(v, best, lover), ca = [], tr = [], seen = {};
       var add = function (arr, t, pre) { if (t && !seen[t]) { seen[t] = 1; arr.push((pre || '') + t); } };
@@ -280,8 +290,11 @@
       if (ca.length < 2) tb.ca.forEach(function (t) { if (ca.length < 2) add(ca, t); }); if (tr.length < 2) tw.tr.forEach(function (t) { if (tr.length < 2) add(tr, t); });
       var bas = '<ul class="cvp-bl">' + (S ? '<li>세운 지지 ' + esc(S.br_h || '') + ' 방합 ' + esc(S.el) + ' — ' + esc(nm.a) + '에게 ' + esc(S.a || '—') + ', ' + esc(nm.b) + '에게 ' + esc(S.b || '—') + '</li>' : '') +
         g.ys.map(function (q) { return '<li><b>' + q.y + '</b> ' + esc(q.gz) + ' · ' + esc(nm.a) + ' ' + esc((q.a && q.a.tg) || '—') + '/' + esc(relTerm(q.a && q.a.rel)) + '/' + esc((q.a && q.a.g) || '') + ' · ' + esc(nm.b) + ' ' + esc((q.b && q.b.tg) || '—') + '/' + esc(relTerm(q.b && q.b.rel)) + '/' + esc((q.b && q.b.g) || '') + (q.why.length ? ' — ' + esc(q.why.join('·')) : '') + '</li>'; }).join('') + '</ul>';
+      var detail = (notes.length ? '<p>' + esc(notes.join(' ')) + '</p>' : '') + '<div class="cvp-k">해마다 자세히</div><ul>' + rows.map(function (r) { return '<li><b>' + r.q.y + '년</b> ' + esc(r.t.sc.join(' ')) + '</li>'; }).join('') + '</ul>' + sec('조심할 점', ca.slice(0, 2)) + sec('해 볼 것', tr.slice(0, 2));
       h += '<div class="cvp-card c-' + c + '"><div class="cvp-hd"><b>' + span + '</b><span class="cvp-tag">' + (S ? esc(SEA_PLAIN[S.el]) + (consult ? ' · ' + esc(S.br_h) : '') : '') + '</span><span class="cvp-badge">' + esc(badge) + '</span></div>' +
-        (mood.length ? '<p class="cvp-mood">' + esc(mood.join(' ')) + '</p>' : '') + '<div class="cvp-k">해마다</div><ul class="cvp-yrs">' + rows + '</ul>' + sec('조심할 점', ca.slice(0, 2)) + sec('해 볼 것', tr.slice(0, 2)) + fold(bas) + '</div>';
+        who + (pairLine ? '<p class="cvp-mood">' + esc(pairLine) + '</p>' : '') +
+        '<ul class="cvp-yrs">' + rows.map(function (r) { return '<li class="c-' + r.md.c + '"><b>' + r.q.y + '</b>' + (consult ? '<span class="cvp-gz">' + esc(r.q.gz) + '</span>' : '') + '<span class="cvp-mini">' + esc(SHORT[r.md.t] || r.md.t) + '</span><span class="cvp-yt">' + esc(r.one) + '</span></li>'; }).join('') + '</ul>' +
+        grid([['조심', s1(String(ca[0] || '').replace(/^\d{4}년: /, '')), 'ca'], ['해 볼 것', s1(String(tr[0] || '').replace(/^\d{4}년: /, '')), 'tr']]) + more(detail, bas) + '</div>';
     });
     return h + '</div>';
   }
@@ -310,10 +323,16 @@
   }
   var CSS = '.cv-box{border:1px solid rgba(160,120,70,.35);border-radius:14px;padding:14px 16px;margin:12px 0;line-height:1.7}.cv-box p{margin:6px 0}.cv-h{font-weight:800;margin-top:14px!important}.cv-ul{margin:4px 0 6px;padding-left:18px}.cv-ul li{margin:3px 0}.cv-ul li.g::marker{color:#3f8f5a}.cv-ul li.b::marker{color:#d2462f}.cv-chip{display:inline-block;padding:1px 10px;border-radius:999px;margin:2px 6px 2px 0;font-weight:800;color:#fff;background:#3f8f5a}.cv-tip{font-size:.94em}.cv-note{font-size:.86em;opacity:.75}.lc-cv .cv-box{border:0;padding:0;margin:0}' +
     '.cv-chip.b{background:#d2462f}' +
-    '.cvp{margin-top:10px}.cvp-sub{font-size:.9em;opacity:.75}.cvp-ttl{font-weight:800;margin:14px 0 4px;font-size:15px}.cvp-card{border:1px solid rgba(160,120,70,.3);border-left:4px solid #b9a888;border-radius:12px;padding:10px 13px;margin:10px 0;line-height:1.65}.cvp-card.c-g{border-left-color:#3f8f5a}.cvp-card.c-b{border-left-color:#d2462f}.cvp-card.c-m{border-left-color:#c98a2b}' +
-    '.cvp-hd{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}.cvp-hd b{font-size:1.06em}.cvp-tag{font-size:.84em;opacity:.7}.cvp-badge{margin-left:auto;font-size:.82em;font-weight:800;padding:1px 9px;border-radius:999px;background:rgba(160,120,70,.14)}.c-g .cvp-badge{background:#3f8f5a;color:#fff}.c-b .cvp-badge{background:#d2462f;color:#fff}.c-m .cvp-badge{background:#c98a2b;color:#fff}' +
-    '.cvp-mood{margin:6px 0 2px!important;font-weight:600}.cvp-k{font-size:.84em;font-weight:800;opacity:.75;margin-top:8px}.cvp-card ul{margin:2px 0 4px;padding-left:18px}.cvp-card li{margin:2px 0}.cvp-yrs li.c-g::marker{color:#3f8f5a}.cvp-yrs li.c-b::marker{color:#d2462f}.cvp-yrs li.c-m::marker{color:#c98a2b}.cvp-mini{font-size:.8em;font-weight:800;opacity:.8}' +
-    '.cvp-basis{margin-top:8px;font-size:.86em;opacity:.85}.cvp-basis summary{cursor:pointer;font-weight:700}.cvp-bl{padding-left:16px!important}.cvp-basis.open{border-top:1px dashed rgba(160,120,70,.35);padding-top:6px}' +
+    '.cvp{margin-top:10px}.cvp-ttl{font-weight:800;margin:14px 0 6px;font-size:15px}' +
+    '.cvp-rib{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:8px 0 4px}.cvp-rib span{display:flex;flex-direction:column;align-items:center;padding:5px 2px;border-radius:8px;background:rgba(160,120,70,.12);line-height:1.2}.cvp-rib b{font-size:12px}.cvp-rib i{font-style:normal;font-size:11px;font-weight:700;opacity:.9}.cvp-rib .c-g{background:#3f8f5a;color:#fff}.cvp-rib .c-b{background:#d2462f;color:#fff}.cvp-rib .c-m{background:#c98a2b;color:#fff}.cvp-rib .now{outline:2px solid currentColor;outline-offset:1px}' +
+    '.cvp-leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;opacity:.75;margin:2px 0 8px!important}.cvp-leg span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px;background:rgba(160,120,70,.3)}.cvp-leg .c-g::before{background:#3f8f5a}.cvp-leg .c-m::before{background:#c98a2b}.cvp-leg .c-b::before{background:#d2462f}' +
+    '.cvp-card{border:1px solid rgba(160,120,70,.3);border-left:4px solid #b9a888;border-radius:12px;padding:10px 13px;margin:10px 0;line-height:1.6}.cvp-card.c-g{border-left-color:#3f8f5a}.cvp-card.c-b{border-left-color:#d2462f}.cvp-card.c-m{border-left-color:#c98a2b}' +
+    '.cvp-hd{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}.cvp-hd b{font-size:1.06em}.cvp-tag{font-size:.84em;opacity:.7}.cvp-badge{margin-left:auto;font-size:.8em;font-weight:800;padding:1px 9px;border-radius:999px;background:rgba(160,120,70,.14)}.c-g .cvp-badge{background:#3f8f5a;color:#fff}.c-b .cvp-badge{background:#d2462f;color:#fff}.c-m .cvp-badge{background:#c98a2b;color:#fff}' +
+    '.cvp-mood{margin:6px 0 4px!important;font-weight:700}.cvp-who{display:flex;flex-wrap:wrap;gap:4px 6px;margin:6px 0 2px!important}.cvp-who span{font-size:.84em;padding:1px 8px;border-radius:999px;background:rgba(160,120,70,.12)}' +
+    '.cvp-g{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:6px 0 2px;font-size:.95em}.cvp-g dt{font-size:.8em;font-weight:800;padding:1px 7px;border-radius:6px;align-self:start;margin-top:2px;white-space:nowrap;background:rgba(160,120,70,.14)}.cvp-g dt.ca{background:#d2462f;color:#fff}.cvp-g dt.tr{background:#3f8f5a;color:#fff}.cvp-g dd{margin:0}' +
+    '.cvp-yrs{list-style:none;padding:0!important;margin:8px 0 4px!important}.cvp-yrs li{display:grid;grid-template-columns:44px auto 1fr;gap:6px;align-items:baseline;padding:4px 0;border-top:1px dashed rgba(160,120,70,.25)}.cvp-yrs li:first-child{border-top:0}.cvp-gz{display:none}.cvp-mini{font-size:.76em;font-weight:800;padding:0 7px;border-radius:999px;background:rgba(160,120,70,.14);white-space:nowrap}.cvp-yrs .c-g .cvp-mini{background:#3f8f5a;color:#fff}.cvp-yrs .c-b .cvp-mini{background:#d2462f;color:#fff}.cvp-yrs .c-m .cvp-mini{background:#c98a2b;color:#fff}.cvp-yt{font-size:.94em}' +
+    '.cvp-more{margin-top:6px;font-size:.93em}.cvp-more>summary{cursor:pointer;font-weight:700;font-size:.9em;opacity:.8}.cvp-more p{margin:6px 0}.cvp-k{font-size:.84em;font-weight:800;opacity:.75;margin-top:8px}.cvp-card ul:not(.cvp-yrs){margin:2px 0 4px;padding-left:18px}.cvp-card li{margin:2px 0}' +
+    '.cvp-basis{margin-top:8px;font-size:.88em;opacity:.85}.cvp-basis summary{cursor:pointer;font-weight:700}.cvp-bl{padding-left:16px!important}.cvp-basis.open{border-top:1px dashed rgba(160,120,70,.35);padding-top:6px}' +
     '.cv-card .cv-row{display:grid;grid-template-columns:84px 1fr;gap:8px;padding:7px 0;border-top:1px dashed var(--line,#ddd);font-size:14px;line-height:1.55}.cv-card .cv-k{color:var(--ink-3,#888);font-weight:700}.cv-card .cv-s{display:block;color:var(--ink-3,#888);font-size:12.5px}.cv-g{color:var(--good,#3f8f5a)}.cv-b{color:var(--bad,#d2462f)}';
   function injectCss() { try { var d = root.document; if (!d || d.getElementById('cv-style')) return; var s = d.createElement('style'); s.id = 'cv-style'; s.textContent = CSS; d.head.appendChild(s); } catch (e) { } }
   root.MantraCompatVerdict = { build: build, plainHtml: plainHtml, consultHtml: consultHtml, injectCss: injectCss, VERSION: VERSION, _brRel: brRel, periodsHtml: periodsHtml };

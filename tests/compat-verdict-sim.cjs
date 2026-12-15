@@ -34,12 +34,20 @@ for (let i = 0; i < 300; i++) {
   const cards = (plainRaw.match(/class="cvp-card /g) || []).length;
   assert(cards >= 4, 'period cards ' + cards);
   assert(plainRaw.includes('>' + Y0 + '년</b><span class="cvp-tag">올해') && plainRaw.includes('>' + (Y0 + 1) + '년</b><span class="cvp-tag">내년'), 'this/next year cards');
-  assert((plainRaw.match(/일어나기 쉬운 장면/g) || []).length === 2 && (plainRaw.match(/>해마다</g) || []).length === cards - 2, 'card sections');
-  assert((plainRaw.match(/조심할 점/g) || []).length === cards && (plainRaw.match(/해 볼 것/g) || []).length === cards && (plainRaw.match(/근거 보기/g) || []).length === cards, 'care/try/basis per card');
+  // 카드마다: 한 줄 요약(조심·해 볼 것) + '자세히 보기' 접기(그 안에 근거 보기)
+  assert((plainRaw.match(/<dt class="ca">조심<\/dt>/g) || []).length === cards && (plainRaw.match(/<dt class="tr">해 볼 것<\/dt>/g) || []).length === cards, 'summary rows per card');
+  assert((plainRaw.match(/<dt class="sc">장면<\/dt>/g) || []).length === 2 && (plainRaw.match(/class="cvp-yrs"/g) || []).length === cards - 2, 'year/bundle layout');
+  assert((plainRaw.match(/자세히 보기/g) || []).length === cards && (plainRaw.match(/근거 보기/g) || []).length === cards, 'more/basis per card');
+  // 12년 한눈 띠: 올해부터 한 칸씩
+  const rib = [...plainRaw.matchAll(/<span role="listitem" class="c-[gbmn][^"]*" title="(\d{4})년/g)].map(m => +m[1]);
+  assert(rib.length === 12 && rib[0] === Y0 && rib[11] === Y0 + 11, 'ribbon years ' + rib.join(','));
+  // 보이는 글(접기 밖)은 짧게: 시기 부분 1,000자 + 칸 수 비례 안쪽
+  const vis = plainRaw.slice(plainRaw.indexOf('시기별로')).replace(/<details[\s\S]*?<\/details>/g, '').replace(/<[^>]+>/g, '').length;
+  assert(vis < 2400, 'visible text too long ' + vis);
   assert(!/\{[NM]/.test(plainRaw) && !/undefined|null|NaN/.test(plain), 'template leftovers');
   // 12년이 카드에 빠짐없이 한 번씩
   const yrs = [...plainRaw.matchAll(/<b>(\d{4})(?:~(\d{4}))?년<\/b>/g)].filter(m => +m[1] >= Y0);
-  const covered = new Set(); [...plainRaw.matchAll(/<li class="c-[gbmn]"><b>(\d{4})년/g)].forEach(m => covered.add(+m[1])); covered.add(Y0); covered.add(Y0 + 1);
+  const covered = new Set(); [...plainRaw.matchAll(/<li class="c-[gbmn]"><b>(\d{4})<\/b>/g)].forEach(m => covered.add(+m[1])); covered.add(Y0); covered.add(Y0 + 1);
   for (let y = Y0; y <= Y0 + 11; y++) assert(covered.has(y), 'year missing in cards ' + y);
   BAN.forEach(re => assert(!re.test(plain), 'plain banned ' + re + ' :: ' + (plain.match(re) || [])[0] + ' in ' + plain.slice(0, 400)));
   assert(/솔직하게, 두 사람 관계는/.test(plain) && /옛 명리 방식/.test(plain), 'plain heads');
