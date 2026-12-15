@@ -19,7 +19,7 @@ for (let i = 0; i < 200; i++) {
   [...v.family, v.life.lonely, v.money.loss, v.move].forEach(a => { if (a.lv === 'high') hi[a.k] = (hi[a.k] || 0) + 1; if (a.lv === 'low' && a.years.length) fail('약인데 해 표시 ' + a.k); });
   cap[v.money.cap] = (cap[v.money.cap] || 0) + 1;
   const h = X.consultHtml(v).replace(/<[^>]+>/g, ' ');
-  ['가족 인연', '인생 시기', '부모 인연', '형제·자매', '자녀가 속 썩임', '언제 풀리나', '말년 고독', '재물 그릇', '큰 손실', '해고·좌천·관재', '승진·발탁', '이동·이주', '상담 참고'].forEach(k => { if (!h.includes(k)) fail('문구 없음 ' + k); });
+  ['가족 인연', '인생 시기', '부모 인연', '형제·자매', '자녀가 속 썩임', '언제 풀리나', '말년 고독', '재물 그릇', '큰 손실', '해고·좌천·관재', '승진·발탁', '이동·이주', '약한 곳', '사고·수술 조심 해', '시험·합격·자격', '집 장만·부동산', '귀인 만나는 해', '상담 참고'].forEach(k => { if (!h.includes(k)) fail('문구 없음 ' + k); });
   if (/undefined|NaN|%[^)]*—?\s*$/.test(h) && /undefined|NaN/.test(h)) fail('undefined/NaN');
   if (/사망|수명/.test(h.replace('수명·사망 시기는 다루지 않습니다', ''))) fail('수명·사망 문구');
   if (v.move.lv === 'low' && v.abroad) fail('정착형인데 해외');

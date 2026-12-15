@@ -6,7 +6,7 @@
  */
 (function (root) {
   'use strict';
-  var VERSION = 'life-1-2026-12-16';
+  var VERSION = 'life-2-2026-12-16';
   var PIL = ['year', 'month', 'day', 'hour'], PIL_K = { year: '연주', month: '월주', day: '일주', hour: '시주' };
   var r0 = function (v) { return Math.round(+v || 0); };
   var YM = { 0: 2, 4: 2, 8: 2, 2: 8, 6: 8, 10: 8, 5: 11, 9: 11, 1: 11, 11: 5, 3: 5, 7: 5 };   // 삼합 첫 글자 충 = 역마
@@ -147,7 +147,8 @@
     var jaeB = bAt(['정재', '편재']), gwanB = bAt(['정관', '편관']), dayB = b('day'), yBase = [b('year'), dayB];
     var sc = function (x) { return x.score ? +x.score.total || 0 : 0; };
     var gz = function (x) { return M.gzNameK ? M.gzNameK(x) : ''; };
-    var yrs = function (fn, max) { return seun.map(function (x) { var w = fn(x); return w && w.length >= 2 ? { y: x.year, gz: gz(x), why: w } : null; }).filter(Boolean).slice(0, max || 3); };
+    // rank: 신호가 많은(같으면 운 점수가 센) 해부터 골라 연도순으로 — 15년 안에 누구나 한 번은 있는 신호라 '가장 센 해'를 짚는다
+    var yrs = function (fn, max, rank) { var a = seun.map(function (x) { var w = fn(x); return w && w.length >= 2 ? { y: x.year, gz: gz(x), why: w, sc: sc(x) } : null; }).filter(Boolean); if (rank) a.sort(function (p, q) { return q.why.length - p.why.length || (rank < 0 ? p.sc - q.sc : q.sc - p.sc); }); return a.slice(0, max || 3).sort(function (p, q) { return p.y - q.y; }); };
     var lossY = yrs(function (x) {
       var w = [];
       if (x.stemTG === '겁재' || x.branchTG === '겁재') w.push('겁재 운');
@@ -182,6 +183,52 @@
       return w;
     });
 
+    // ── 몸: 사고·수술 조심 해 + 약한·넘치는 오행 부위(2026-12-16)
+    var EL5 = ['목', '화', '토', '금', '수'], BEL = [4, 2, 0, 0, 2, 1, 1, 2, 3, 3, 2, 4], ds = P.day ? P.day.s : -1;
+    var YANGIN = { 0: 3, 2: 6, 4: 6, 6: 9, 8: 0 }, BAEKHO = ['0-4', '1-7', '2-10', '3-1', '4-4', '8-10', '9-1'], GOEGANG = ['6-4', '6-10', '8-4', '8-10', '4-10'];
+    var CHEONEUL = { 0: [1, 7], 4: [1, 7], 6: [1, 7], 1: [0, 8], 5: [0, 8], 2: [11, 9], 3: [11, 9], 7: [2, 6], 8: [5, 3], 9: [5, 3] };
+    var fe = sd.fiveElements || {}, weakEl = EL5.filter(function (e) { return (+fe[e] || 0) <= 10; }), overEl = EL5.filter(function (e) { return (+fe[e] || 0) >= 40; });
+    var ORGAN = { '목': '간·담·눈·근육·관절', '화': '심장·혈압·혈관·눈', '토': '위장·비장·소화·당', '금': '폐·호흡기·대장·피부', '수': '신장·방광·생식기·뼈·귀' };
+    var press = weakEl.map(function (e) { return (EL5.indexOf(e) + 3) % 5; });   // 약한 오행을 치는 오행
+    var bodyY = yrs(function (x) {
+      var w = [], k = x.s + '-' + x.b;
+      if (YANGIN[ds] === x.b) w.push('양인 세운');
+      if (BAEKHO.indexOf(k) >= 0) w.push('백호 세운');
+      if (GOEGANG.indexOf(k) >= 0) w.push('괴강 세운');
+      if (clash(dayB, x.b)) w.push('일지 충');
+      var pe = press.filter(function (q) { return Math.floor(x.s / 2) === q || BEL[x.b] === q; });
+      if (pe.length) { var we = weakEl[press.indexOf(pe[0])]; w.push('약한 ' + we + (/[목금]/.test(we) ? '을' : '를') + ' 침'); }
+      if (w.length < 2) return null;
+      if (sc(x) <= -20) w.push('운 점수 낮음');
+      return w;
+    }, 2, -1);
+    var useEl = (sd.usefulElements || {}).yong || '', heeEl = (sd.usefulElements || {}).hee || '';
+    var exitY = yrs(function (x) {
+      var w = [];
+      if (/인/.test(x.stemTG)) w.push('인성 천간(공부·문서)');
+      if (/관/.test(x.stemTG + x.branchTG) && /인/.test(x.stemTG + x.branchTG)) w.push('관인상생');
+      if (!w.length || sc(x) < 25) return null;
+      w.push('운 점수 좋음'); return w;
+    }, 2, 1);
+    var STORE = [4, 10, 1, 7];
+    var homeY = yrs(function (x) {
+      var w = [], hasIn = /인/.test(x.stemTG + x.branchTG), hasJae = /재/.test(x.stemTG + x.branchTG);
+      if (hasIn && hasJae) w.push('인성(문서)·재성 함께');
+      else if (hasIn) w.push('인성(문서) 운');
+      if (STORE.indexOf(x.b) >= 0 && PIL.some(function (p) { return STORE.indexOf(b(p)) >= 0 && clash(b(p), x.b); })) w.push('재물 창고 열림(' + BR[x.b] + ' 충)');
+      if (!w.length || (w.length < 2 && !(hasIn && hasJae)) || sc(x) < 0) return null;
+      return w;
+    });
+    var guiY = yrs(function (x) {
+      var w = [];
+      if ((CHEONEUL[ds] || []).indexOf(x.b) >= 0) w.push('천을귀인 해');
+      if (useEl && (EL5[Math.floor(x.s / 2)] === useEl || EL5[BEL[x.b]] === useEl)) w.push('용신 ' + useEl + ' 들어옴');
+      else if (heeEl && (EL5[Math.floor(x.s / 2)] === heeEl || EL5[BEL[x.b]] === heeEl) && w.length) w.push('희신 ' + heeEl);
+      var ce = w.indexOf('천을귀인 해') >= 0;
+      if (!(ce && (w.length >= 2 || sc(x) >= 15)) && !(w.length && sc(x) >= 40)) return null;
+      if (sc(x) >= 15) w.push('운 점수 높음');
+      return w;
+    }, 2, 1);
     var axis = function (k, years) { var o = out[k] || { s: 0, why: [] }; var lv = lvOf(o.s); return { k: k, label: LABEL[k], lv: lv, score: o.s, why: o.why, years: lv === 'low' ? [] : (years || []) }; };
     return {
       version: VERSION, from: Y0, to: Y0 + 14, male: male,
@@ -189,6 +236,8 @@
       life: { stage: stage, head: head, best: bestD, worst: worstD, lonely: axis('lonely') },
       money: { cap: capLv, capWhy: capWhy, leak: leak, loss: axis('loss', lossY) },
       work: { fire: fireY, up: upY, gwan: G('관성'), in: G('인성') },
+      body: { years: bodyY, weak: weakEl.map(function (e) { return { el: e, organ: ORGAN[e] }; }), over: overEl.map(function (e) { return { el: e, organ: ORGAN[e] }; }) },
+      good: { exam: exitY, home: homeY, gui: guiY },
       move: axis('move', moveY), abroad: abroad && lvOf((out.move || { s: 0 }).s) !== 'low',
     };
   }
@@ -221,8 +270,17 @@
     h += row('승진·발탁', W.up.length ? '해 있음' : '', W.up.length ? 'lv-good' : 'lv-low', W.up.length ? '자리가 올라가는 해가 있음 — 이 해에 시험·지원·도전' : (W.gwan < 5 && W.in < 5 ? '관성·인성이 약해 조직 승진보다 자기 일에서 풀림' : v.from + '~' + v.to + '년 사이 뚜렷한 해 없음'), '', yl(W.up, '좋은 해: '));
     h += '<p class="lv-g">이동</p>';
     h += ax(v.move, '이동 해: ', v.abroad ? '해외 인연 있음 — 고향·국내보다 먼 곳에서 풀릴 수 있음' : '');
-    return '<section class="card lv-card"><div class="card-h"><h2>가족·인생 시기·돈·일·이동 · 솔직 판정</h2><span class="note">상담자용 · 원국·대운·' + v.from + '~' + v.to + ' 세운</span></div>' + h +
-      '<p class="note">옛 명리 신호(궁성 충·형·공망, 십성 많고 적음, 신살, 대운·세운 점수)가 겹친 정도입니다. 수명·사망 시기는 다루지 않습니다. 고객에게 그대로 전하지 말고 상담 참고로만 쓰세요.</p></section>';
+    var B = v.body;
+    h += '<p class="lv-g">몸 · 사고·수술</p>';
+    h += row('약한 곳', '', B.weak.length ? 'lv-mid' : 'lv-low', B.weak.length ? B.weak.map(function (q) { return q.el + '(약함) — ' + q.organ; }).join(' · ') : '크게 모자란 오행 없음', B.over.length ? '넘치는 오행: ' + B.over.map(function (q) { return q.el + ' — ' + q.organ + ' 과열'; }).join(' · ') : '');
+    h += row('사고·수술 조심 해', B.years.length ? '해 있음' : '', B.years.length ? 'lv-mid' : 'lv-low', B.years.length ? '다치거나 수술·입원 조심할 해 — 운전·운동·시술은 이 해에 무리하지 말 것' : v.from + '~' + v.to + '년 사이 뚜렷한 해 없음', '', yl(B.years, '조심할 해: '));
+    var Gd = v.good;
+    h += '<p class="lv-g">좋은 일이 오는 해</p>';
+    h += row('시험·합격·자격', Gd.exam.length ? '해 있음' : '', Gd.exam.length ? 'lv-good' : 'lv-low', Gd.exam.length ? '시험·자격증·승급 심사에 붙기 좋은 해' : v.from + '~' + v.to + '년 사이 뚜렷한 해 없음', '', yl(Gd.exam, '좋은 해: '));
+    h += row('집 장만·부동산', Gd.home.length ? '해 있음' : '', Gd.home.length ? 'lv-good' : 'lv-low', Gd.home.length ? '계약·문서·집 장만에 좋은 해' : v.from + '~' + v.to + '년 사이 뚜렷한 해 없음', '', yl(Gd.home, '좋은 해: '));
+    h += row('귀인 만나는 해', Gd.gui.length ? '해 있음' : '', Gd.gui.length ? 'lv-good' : 'lv-low', Gd.gui.length ? '도와줄 사람이 나타나는 해 — 이 해의 인연은 잡을 것' : v.from + '~' + v.to + '년 사이 뚜렷한 해 없음', '', yl(Gd.gui, '좋은 해: '));
+    return '<section class="card lv-card"><div class="card-h"><h2>가족·인생 시기·돈·일·이동·몸 · 솔직 판정</h2><span class="note">상담자용 · 원국·대운·' + v.from + '~' + v.to + ' 세운</span></div>' + h +
+      '<p class="note">옛 명리 신호(궁성 충·형·공망, 십성 많고 적음, 신살, 대운·세운 점수)가 겹친 정도입니다. 몸 부위는 오행으로 본 옛 경향이지 진단이 아니며, 수명·사망 시기는 다루지 않습니다. 고객에게 그대로 전하지 말고 상담 참고로만 쓰세요.</p></section>';
   }
   var CSS = '.lv-card .lv-row{display:grid;grid-template-columns:132px 1fr;gap:10px;padding:8px 0;border-top:1px dashed var(--line,#ddd);font-size:14px;line-height:1.55}.lv-card .lv-k{font-weight:800}.lv-card .lv-k i{font-style:normal;margin-left:6px;padding:0 7px;border-radius:999px;font-size:11.5px;color:#fff;background:var(--ink-3,#888);white-space:nowrap}.lv-card .lv-high .lv-k i,.lv-card .lv-bad .lv-k i{background:var(--bad,#d2462f)}.lv-card .lv-mid .lv-k i{background:#d98a2b}.lv-card .lv-low .lv-k i,.lv-card .lv-good .lv-k i{background:var(--good,#3f8f5a)}.lv-card .lv-s{display:block;color:var(--ink-3,#888);font-size:12.5px}.lv-card .lv-use{color:var(--ink-2,#666)}.lv-card .lv-g{margin:14px 0 2px;font-weight:900;font-size:13px;color:var(--seal,#b3402a)}';
   function injectCss() { try { var d = root.document; if (!d || d.getElementById('lv-style')) return; var s = d.createElement('style'); s.id = 'lv-style'; s.textContent = CSS; d.head.appendChild(s); } catch (e) { } }

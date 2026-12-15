@@ -25,8 +25,8 @@ for (let i = 0; i < 300; i++) {
   if (v.child.lv === 'low') assert(/아예 없다는 뜻은 아니에요/.test(txt), '자녀 낮음인데 덧붙임 없음 #' + i);
   assert(/옛 명리 방식/.test(txt) && /병원/.test(txt), '오해 방지 안내');
   const con = V.consultHtml(v).replace(/<[^>]+>/g, ' ');
-  { const ch2 = V.consultHtml(v).replace(/<[^>]+>/g, ' '); ['어떤 배우자', '배우자 기질', '배우자 생김새', '배우자 마음', '음양이십오인', '부부 사이', '배우자 능력', '아들', '딸', '자녀 재능', '자녀와 관계'].forEach(k => { if (!ch2.includes(k)) { console.error('FAIL 유형 줄 없음 ' + k); process.exit(1); } }); if (/undefined/.test(ch2)) { console.error('FAIL undefined'); process.exit(1); }
-    const ph = V.plainHtml(v, { basis: () => '' }).replace(/<[^>]+>/g, ' '); if (/어떤 배우자|자녀 재능|자녀와 관계|善欺紿人|배우자 생김새/.test(ph)) { console.error('FAIL 상세풀이에 유형 줄'); process.exit(1); } }
+  { const ch2 = V.consultHtml(v).replace(/<[^>]+>/g, ' '); ['어떤 배우자', '배우자 기질', '배우자 생김새', '배우자 마음', '음양이십오인', '부부 사이', '배우자 능력', '만나는 곳', '나이 차', '배우자 직업', '배우자 집안', '아들', '딸', '자녀 재능', '자녀와 관계'].forEach(k => { if (!ch2.includes(k)) { console.error('FAIL 유형 줄 없음 ' + k); process.exit(1); } }); if (/undefined/.test(ch2)) { console.error('FAIL undefined'); process.exit(1); }
+    const ph = V.plainHtml(v, { basis: () => '' }).replace(/<[^>]+>/g, ' '); if (/어떤 배우자|자녀 재능|자녀와 관계|善欺紿人|배우자 생김새|고부|만나는 곳/.test(ph)) { console.error('FAIL 상세풀이에 유형 줄'); process.exit(1); } }
   // 바람기는 만세력(상담자용)에만: 상세풀이 쉬운 말에는 바람·외도 말이 없어야 한다
   if (!/바람기/.test(con) || !/배우자 외도/.test(con) || !/바람 조심 해/.test(con)) { console.error('FAIL affair rows'); process.exit(1); }
   if (/바람|외도|도화/.test(strip(V.plainHtml(v, { basis: function (x) { return x; } })))) { console.error('FAIL affair leaked to plain'); process.exit(1); }

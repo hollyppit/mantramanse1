@@ -45,6 +45,49 @@
     '토': '마음 편안, 남 돕기 좋아함, 권세 다투지 않고 사람을 잘 따름 (安心·好利人·不喜權勢·善附人)',
     '금': '맑고 깔끔, 성급하나 겉은 고요, 속은 단단하고 사나움 — 다스리는 일에 맞음 (身淸廉·急心·靜悍·善爲吏)',
     '수': '두려움 없고 권위에 매이지 않음, 꾀 많고 남을 잘 속임 — 속을 안 보임 (不敬畏·善欺紿人)' };
+  // 배우자 만남(어디서·나이 차·직업·집안)과 고부·장서 갈등 — 2026-12-16
+  var MEET_TG = { '정관': '직장·일 관계', '편관': '직장·일·조직(군경·현장)', '정인': '소개·학교·윗사람 주선', '편인': '소개·종교·공부 모임', '식신': '취미·모임·맛집·활동 중', '상관': '모임·SNS·공연·활동 중', '정재': '일·거래 자리, 주변 소개', '편재': '사업·영업·바깥 활동 중', '비견': '친구·동료 소개', '겁재': '친구·동호회, 경쟁 자리' };
+  var JOB_EL = { '목': '교육·출판·기획·디자인·복지', '화': '방송·IT·광고·미용·예술', '토': '부동산·건설·공무·중개·농업', '금': '금융·법·군경·의료·기계', '수': '무역·유통·연구·물류·요식' };
+  var JOB_STAR = { '정관': '공직·대기업·관리직', '편관': '군경·현장 지휘·사업 리더', '정재': '회사원·재무·관리', '편재': '사업·영업·투자' };
+  function meetOf(ch, sd, male, hourKnown, spEl, spStar) {
+    var spList = male ? ['정재', '편재'] : ['정관', '편관'], P = ['year', 'month', 'day', 'hour'], d = sd.pillars.day || {};
+    var stOf = function (p) { return (((ch.sinsal || {})[p]) || []).map(function (x) { return x.name; }); };
+    var cell = function (p) { return (ch.cells && ch.cells[p]) || {}; };
+    var where = [MEET_TG[d.branchTG] || ''].filter(Boolean);
+    if (cell('day').sinsal12 === '역마살' || cell('month').sinsal12 === '역마살') where.push('여행·해외·이동 중');
+    if (stOf('day').indexOf('도화살') >= 0 || stOf('hour').indexOf('도화살') >= 0 || cell('day').sinsal12 === '연살') where.push('술자리·모임·놀이');
+    var at = P.filter(function (p) { var x = sd.pillars[p]; return x && (spList.indexOf(x.stemTG) >= 0 || (p === 'hour' && spList.indexOf(x.branchTG) >= 0)); });
+    var atAll = P.filter(function (p) { var x = sd.pillars[p]; return x && p !== 'day' && (spList.indexOf(x.stemTG) >= 0 || spList.indexOf(x.branchTG) >= 0); });
+    var un = d.unseong || '', age;
+    if (at.indexOf('year') >= 0 || at.indexOf('month') >= 0) age = male ? '연상이거나 나이 차 있는 인연 쪽' : '나이 차 큰 연상 쪽';
+    else if (at.indexOf('hour') >= 0) age = male ? '나이 차 큰 연하 쪽' : '연하·동갑 쪽';
+    else age = '비슷한 또래 쪽';
+    if (/쇠|병|사|묘/.test(un)) age += ' · 일지 ' + un + ' — 철든·나이 든 분위기';
+    else if (/장생|양|태/.test(un)) age += ' · 일지 ' + un + ' — 어리고 순한 분위기';
+    var job = (JOB_STAR[spStar] ? JOB_STAR[spStar] + ' · ' : '') + JOB_EL[spEl];
+    var gi = (sd.groups && sd.groups['인성']) || 0;
+    if (!male && /관/.test(spStar) && gi >= 15) job = '공직·교육·자격 직군(관인상생) · ' + job;
+    var fam = [], famLv = 0;
+    atAll.forEach(function (p) { if (stOf(p).some(function (n) { return /천을귀인|천덕귀인|월덕귀인/.test(n); })) { fam.push(({ year: '연주', month: '월주', day: '일주', hour: '시주' })[p] + ' 배우자성에 귀인 — 집안 배경 좋음'); famLv++; } });
+    atAll.forEach(function (p) { if ((ch.relations || []).some(function (q) { return q.kind === 'branch' && q.type === '충' && (q.members || []).indexOf(p) >= 0; })) { fam.push('배우자성 자리 충 — 집안 사정 복잡'); famLv--; } if (cell(p).gongmang) { fam.push('배우자성 자리 공망 — 집안 덕 약함'); famLv--; } });
+    fam = fam.filter(function (q, i) { return fam.indexOf(q) === i; });
+    // 고부·장서
+    var g = sd.groups || {}, tg = sd.tenGods || {}, weak = /약/.test((sd.strength || {}).band || ''), il = 0, iw = [];
+    var md = (ch.relations || []).filter(function (q) { return q.kind === 'branch' && /^(충|형|원진)$/.test(q.type) && (q.members || []).indexOf('month') >= 0 && (q.members || []).indexOf('day') >= 0; });
+    if (md.length) { il += 2; iw.push('월일 ' + md.map(function (q) { return q.type; }).join('·') + ' — 부모궁과 배우자궁이 부딪힘'); }
+    var stemHas = function (t) { return ['year', 'month', 'hour'].some(function (p) { return sd.pillars[p] && sd.pillars[p].stemTG === t; }); };
+    if (male) {
+      if ((g['재성'] || 0) >= 25 && (g['인성'] || 0) >= 8) { il += 2; iw.push('재극인 — 아내(재성)가 어머니(인성)를 침'); }
+      if ((stemHas('정재') || stemHas('편재')) && (stemHas('정인') || stemHas('편인'))) { il += 1; iw.push('재성·인성 모두 천간에 드러남'); }
+      if ((g['인성'] || 0) >= 40) { il += 1; iw.push('인성 과다 — 어머니 입김 셈'); }
+    } else {
+      if ((g['재성'] || 0) >= 25) { il += 2; iw.push('재성(시어머니) ' + Math.round(g['재성']) + '% — 시댁 입김 셈'); }
+      if (weak && (g['재성'] || 0) >= 20) { il += 1; iw.push('신약에 재성 — 시댁에 눌림'); }
+      if ((g['인성'] || 0) >= 30 && (g['재성'] || 0) >= 15) { il += 1; iw.push('재성·인성 다툼 — 친정·시댁 사이 끼임'); }
+    }
+    var inlaw = { lv: il >= 4 ? 'high' : il >= 2 ? 'mid' : 'low', why: iw };
+    return { where: where.slice(0, 3), age: age, job: job, family: fam.length ? fam.join(' · ') : '배우자 집안 신호 평이 — 집안 덕·부담 모두 보통', famLv: famLv, inlaw: inlaw };
+  }
   function typesOf(ch, sd, male, hourKnown) {
     var tg = sd.tenGods || {}, g = sd.groups || {}, band = (sd.strength || {}).band || '', weak = /약/.test(band), strong = /강/.test(band);
     var el = sd.dayMaster && sd.dayMaster.elIdx >= 0 ? sd.dayMaster.elIdx : -1; if (el < 0) return null;
@@ -82,6 +125,7 @@
     var rel = male
       ? (strong && kV >= 10 ? '자녀가 나를 다잡아 줌 — 자녀 덕 있음' : weak && kV >= 25 ? '자녀에게 눌림 — 휘둘리고 속 썩음' : '자녀와 거리 적당 — 서로 간섭 적음')
       : (strong && kV >= 10 ? '자녀가 내 숨통 — 자녀가 효도·도움' : weak && kV >= 25 ? '자녀에게 기운 뺏김 — 돌봄 부담·속 썩음' : '자녀와 거리 적당 — 서로 간섭 적음');
+    spouse.meet = meetOf(ch, sd, male, hourKnown, spEl, spV < 3 ? '' : spStar);
     return { spouse: spouse, kid: { son: son, dau: dau, el: kidEl, look: LOOK25[kidEl], mind: MIND25[kidEl], talent: talent, rel: rel, indep: hourKnown && h ? (UN_KID[h.unseong] || '') : '', indepUn: hourKnown && h ? h.unseong : '', care: care } };
   }
   function build(M, ch, sd, opt) {
@@ -397,7 +441,7 @@
     var yrs = function (a, f) { return a.length ? a.map(function (y) { return y.y + '(' + y.age + '세' + (f ? f(y) : '') + ')'; }).join(', ') : '해당 없음'; };
     return '<section class="card mv-box" style="background:none"><div class="card-h"><h2>결혼·독신·자녀 판정</h2><span class="note">배우자성 ' + esc(v.spouseGroup) + ' · 자녀성 ' + esc(v.childGroup) + '</span></div>' +
       row('결혼', v.marry.lv, BLUNT.marry[v.marry.lv]) + row('독신', v.alone.lv, BLUNT.alone[v.alone.lv]) + row('이혼·재혼', v.remarry.lv, BLUNT.remarry[v.remarry.lv]) + row('결혼 횟수', '', BLUNT.times[v.marry.times]) +
-      row('부부 생활', '', BLUNT.form[v.marry.form.lv] + (v.marry.form.why.length ? ' (' + v.marry.form.why.join('·') + ')' : '')) + (v.types ? row('어떤 배우자', '', (v.types.spouse.star ? v.types.spouse.star + ' — ' : '') + v.types.spouse.starTxt) + row('배우자 기질', '', v.types.spouse.el + '(' + ({ '목': '木', '화': '火', '토': '土', '금': '金', '수': '水' })[v.types.spouse.el] + ') 기운 — ' + v.types.spouse.elTxt) + row('배우자 생김새', '', v.types.spouse.el + '형인 — ' + v.types.spouse.look) + row('배우자 마음', '', v.types.spouse.mind) + row('부부 사이', '', '일지 ' + v.types.spouse.seat + ' — ' + v.types.spouse.seatTxt + (v.types.spouse.unTxt ? ' · 일지 ' + v.types.spouse.un + ' — ' + v.types.spouse.unTxt : '')) + row('배우자 능력', '', v.types.spouse.power) : '') + row('결혼 적기', '', yrs(v.marry.years)) + row('대운 흐름', '', (v.marry.flow || []).map(function (d) { return d.gz + '(' + d.y0 + '~' + d.y1 + ') ' + BLUNT.flowLv[d.lv] + (d.why.length ? '[' + d.why.join('·') + ']' : ''); }).join(' / ') || '해당 없음') + row('세운 길', '', yrs(v.marry.good, function (y) { return ' ' + y.why.join('·'); })) + row('세운 위기', '', yrs(v.marry.bad, function (y) { return ' ' + y.why.join('·'); })) + li(v.marry.why) +
+      row('부부 생활', '', BLUNT.form[v.marry.form.lv] + (v.marry.form.why.length ? ' (' + v.marry.form.why.join('·') + ')' : '')) + (v.types ? row('어떤 배우자', '', (v.types.spouse.star ? v.types.spouse.star + ' — ' : '') + v.types.spouse.starTxt) + row('배우자 기질', '', v.types.spouse.el + '(' + ({ '목': '木', '화': '火', '토': '土', '금': '金', '수': '水' })[v.types.spouse.el] + ') 기운 — ' + v.types.spouse.elTxt) + row('배우자 생김새', '', v.types.spouse.el + '형인 — ' + v.types.spouse.look) + row('배우자 마음', '', v.types.spouse.mind) + row('부부 사이', '', '일지 ' + v.types.spouse.seat + ' — ' + v.types.spouse.seatTxt + (v.types.spouse.unTxt ? ' · 일지 ' + v.types.spouse.un + ' — ' + v.types.spouse.unTxt : '')) + row('배우자 능력', '', v.types.spouse.power) + (v.types.spouse.meet ? row('만나는 곳', '', v.types.spouse.meet.where.join(' · ') || '뚜렷한 자리 없음 — 소개·일상') + row('나이 차', '', v.types.spouse.meet.age) + row('배우자 직업', '', v.types.spouse.meet.job) + row('배우자 집안', '', v.types.spouse.meet.family) + row(v.male ? '고부·장서' : '시댁·친정', v.types.spouse.meet.inlaw.lv, { high: (v.male ? '고부 갈등 뚜렷 — 아내와 어머니 사이에 끼는 구조, 따로 사는 게 낫다' : '시댁 갈등 뚜렷 — 시댁 입김에 눌리기 쉬움, 거리 두는 게 낫다'), mid: (v.male ? '고부 사이 잔갈등 — 중간에서 말 전하지 말 것' : '시댁과 잔갈등 — 돈·명절 문제 선 긋기'), low: '양가 갈등 신호 약함' }[v.types.spouse.meet.inlaw.lv] + (v.types.spouse.meet.inlaw.why.length ? ' (' + v.types.spouse.meet.inlaw.why.join(' · ') + ')' : ''), 1) : '') : '') + row('결혼 적기', '', yrs(v.marry.years)) + row('대운 흐름', '', (v.marry.flow || []).map(function (d) { return d.gz + '(' + d.y0 + '~' + d.y1 + ') ' + BLUNT.flowLv[d.lv] + (d.why.length ? '[' + d.why.join('·') + ']' : ''); }).join(' / ') || '해당 없음') + row('세운 길', '', yrs(v.marry.good, function (y) { return ' ' + y.why.join('·'); })) + row('세운 위기', '', yrs(v.marry.bad, function (y) { return ' ' + y.why.join('·'); })) + li(v.marry.why) +
       row('미혼 시', '', BLUNT.single[g] + ' · ' + (BLUNT.singleDom[v.dominant] || '')) +
       row('자녀', v.child.lv, BLUNT.child[v.child.lv]) + row('자녀 수', '', BLUNT.kids[v.child.count] + ' · ' + BLUNT.sex[v.child.sex] + ' (아들 ' + v.child.sonTG + '·딸 ' + v.child.dauTG + ')') +
       row('자녀 적기', '', v.age > 45 ? '45세 초과 — 산정 생략' : yrs(v.child.years, function (y) { return SEX_K[y.sex] ? ' ' + SEX_K[y.sex] : ''; })) + (v.hourKnown ? '' : '<p class="note">시주 미상 — 자녀궁 판단 제외</p>') + li(v.child.why) +
