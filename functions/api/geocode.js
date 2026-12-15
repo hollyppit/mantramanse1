@@ -14,12 +14,14 @@ const day = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 async function sha(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].slice(0, 12).map(x => x.toString(16).padStart(2, '0')).join(''); }
 const inKR = (la, lo) => la >= 32.5 && la <= 39 && lo >= 124 && lo <= 132.5;
 
-async function kakao(env, kind, q) {
+async function kakao(env, kind, q, tr) {
   const u = 'https://dapi.kakao.com/v2/local/search/' + kind + '.json?size=6&query=' + encodeURIComponent(q);
   const r = await fetch(u, { headers: { authorization: 'KakaoAK ' + env.KAKAO_REST_KEY }, signal: AbortSignal.timeout(6000), redirect: 'manual' });
   if (r.status === 429) throw Object.assign(new Error('quota'), { code: 'quota' });
   if (!r.ok) throw Object.assign(new Error('kakao-' + r.status), { code: r.status === 401 || r.status === 403 ? 'key' : 'upstream' });
-  const d = await r.json(); return Array.isArray(d && d.documents) ? d.documents : [];
+  const d = await r.json().catch(() => null), docs = Array.isArray(d && d.documents) ? d.documents : null;
+  if (tr) tr.push('k' + kind[0] + ':' + r.status + ':' + (docs ? docs.length : 'x'));
+  return docs || [];
 }
 export function toItems(kind, docs) {
   const out = [];
@@ -35,11 +37,11 @@ export function toItems(kind, docs) {
   return out.filter(x => x.name).slice(0, 6);
 }
 
-async function google(env, q) {
+async function google(env, q, tr) {
   const u = 'https://maps.googleapis.com/maps/api/geocode/json?language=ko&address=' + encodeURIComponent(q) + '&key=' + encodeURIComponent(env.GOOGLE_GEOCODE_KEY);
   const r = await fetch(u, { signal: AbortSignal.timeout(6000), redirect: 'manual' });
   if (!r.ok) throw Object.assign(new Error('google-' + r.status), { code: 'upstream' });
-  const d = await r.json(), st = d && d.status;
+  const d = await r.json(), st = d && d.status; if (tr) tr.push('g:' + String(st).slice(0, 20));
   if (st === 'ZERO_RESULTS') return [];
   if (st === 'OVER_QUERY_LIMIT' || st === 'OVER_DAILY_LIMIT') throw Object.assign(new Error('quota'), { code: 'quota' });
   if (st === 'REQUEST_DENIED') throw Object.assign(new Error('denied'), { code: 'key' });
@@ -68,18 +70,18 @@ export async function onRequestPost({ request, env }) {
   const n1 = await rateAdd(env, 'geo:ip:' + (await sha('geo|' + ip)) + ':' + d, 1, 26 * 3600), n2 = await rateAdd(env, 'geo:all:' + d, 1, 26 * 3600);
   if ((n1 != null && n1 > PER_IP) || (n2 != null && n2 > PER_DAY_ALL)) return json({ ok: false, error: 'limit' }, 429);
   try {
-    let items = [], kerr = null;
+    let items = [], kerr = null; const tr = [];   // tr: 결과가 없을 때 원인 꼬리표(서비스·상태·건수만)
     // 한글이 있으면 국내 주소로 보고 카카오 먼저. 한글이 없거나(해외 주소) 카카오에서 못 찾으면 구글.
     if (o.kakao && /[가-힣]/.test(q)) {
-      try { items = toItems('address', await kakao(env, 'address', q)).map(x => Object.assign(x, { by: 'kakao' })); if (!items.length) items = toItems('keyword', await kakao(env, 'keyword', q)).map(x => Object.assign(x, { by: 'kakao' })); } catch (e) { kerr = e; }
+      try { items = toItems('address', await kakao(env, 'address', q, tr)).map(x => Object.assign(x, { by: 'kakao' })); if (!items.length) items = toItems('keyword', await kakao(env, 'keyword', q, tr)).map(x => Object.assign(x, { by: 'kakao' })); } catch (e) { kerr = e; }
     }
     if (!items.length && o.world) {
       const n3 = await rateAdd(env, 'geo:google:' + d, 1, 26 * 3600);
       if (n3 != null && n3 > PER_DAY_GOOGLE) { if (kerr) throw kerr; return json({ ok: false, error: 'limit' }, 429); }
-      items = googleItems(await google(env, q));
+      items = googleItems(await google(env, q, tr));
       if (!items.length && kerr) throw kerr;   // 둘 다 없고 카카오가 오류였으면 그 오류를 알린다
     } else if (kerr) throw kerr;
-    return json({ ok: true, items });
+    return json(items.length ? { ok: true, items } : { ok: true, items, why: tr.join(' ') });
   } catch (e) {
     // 502·503 은 Cloudflare 가 자체 오류 화면으로 바꿔 버려서, 바깥 서비스 오류는 200 + ok:false 로 돌려준다(why 는 원인 꼬리표만, 키·주소 없음)
     return json({ ok: false, error: e && e.code === 'quota' ? 'limit' : e && e.code === 'key' ? 'off' : 'upstream', why: String(e && e.message || '').replace(/[^\w-]/g, '').slice(0, 40) }, e && e.code === 'quota' ? 429 : 200);
