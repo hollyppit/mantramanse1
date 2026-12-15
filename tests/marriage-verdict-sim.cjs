@@ -15,6 +15,14 @@ for (let i = 0; i < 300; i++) {
   const before = JSON.stringify(ch.pillars) + JSON.stringify(ch.relations);
   const sd = global.ReportV2.SajuData.build(ch, { now: Date.UTC(2026, 11, 16) });
   const v = V.build(M, ch, sd); assert(v, '판정 없음 ' + i);
+  // 2026-12-16 이혼 조심·재혼 시기·시기 한눈에
+  if (v.remarry.lv === 'low') assert(!v.remarry.divYears.length && !v.remarry.years.length, '변동 적은데 이혼 시기 ' + i);
+  v.remarry.divYears.forEach(d => assert(d.age >= 22 && d.s >= 3 && d.why.length, '이혼 조심 해 ' + i));
+  v.remarry.years.forEach(r => assert(v.remarry.divYears.length && r.y > v.remarry.divYears[0].y && !v.remarry.divYears.some(d => d.y === r.y), '재혼 시기 순서 ' + i));
+  if (v.remarry.divYears.length) tick('이혼 조심 있음'); if (v.remarry.years.length) tick('재혼 시기 있음');
+  { const hc = V.consultHtml(v); assert(hc.includes('시기 한눈에'), '시기 한눈에 없음 ' + i);
+    const sig = hc.slice(0, hc.indexOf('시기 한눈에')); assert(!/mv-k">(세운 위기|세운 길|결혼 적기|자녀 적기|자녀 위험|바람 조심 해|대운 흐름)</.test(sig), '시기 줄이 신호 목록에 남음 ' + i);
+    v.remarry.divYears.forEach(d => assert(hc.includes('<span class="mv-ty">' + d.y + '<'), '이혼 조심 해 표시 없음 ' + i)); }
   assert.strictEqual(JSON.stringify(ch.pillars) + JSON.stringify(ch.relations), before, '엔진 결과가 바뀜');
   ['marry', 'alone', 'remarry', 'child'].forEach(k => tick(k + '.' + v[k].lv)); tick('form.' + v.marry.form.lv); tick('times.' + v.marry.times); tick('kids.' + v.child.count);
   const plain = V.plainHtml(v), txt = strip(plain);
@@ -28,9 +36,9 @@ for (let i = 0; i < 300; i++) {
   { const ch2 = V.consultHtml(v).replace(/<[^>]+>/g, ' '); ['어떤 배우자', '배우자 기질', '배우자 생김새', '배우자 마음', '음양이십오인', '부부 사이', '배우자 능력', '만나는 곳', '나이 차', '배우자 직업', '배우자 집안', '아들', '딸', '자녀 재능', '자녀와 관계'].forEach(k => { if (!ch2.includes(k)) { console.error('FAIL 유형 줄 없음 ' + k); process.exit(1); } }); if (/undefined/.test(ch2)) { console.error('FAIL undefined'); process.exit(1); }
     const ph = V.plainHtml(v, { basis: () => '' }).replace(/<[^>]+>/g, ' '); if (/어떤 배우자|자녀 재능|자녀와 관계|善欺紿人|배우자 생김새|고부|만나는 곳/.test(ph)) { console.error('FAIL 상세풀이에 유형 줄'); process.exit(1); } }
   // 바람기는 만세력(상담자용)에만: 상세풀이 쉬운 말에는 바람·외도 말이 없어야 한다
-  if (!/바람기/.test(con) || !/배우자 외도/.test(con) || !/바람 조심 해/.test(con)) { console.error('FAIL affair rows'); process.exit(1); }
+  if (!/바람기/.test(con) || !/배우자 외도/.test(con) || !/바람 조심/.test(con)) { console.error('FAIL affair rows'); process.exit(1); }
   if (/바람|외도|도화/.test(strip(V.plainHtml(v, { basis: function (x) { return x; } })))) { console.error('FAIL affair leaked to plain'); process.exit(1); }
-  assert(/배우자성 (재성|관성)/.test(con) && /결혼 횟수/.test(con) && /부부 생활/.test(con) && /대운 흐름/.test(con) && /아랫사람/.test(con), '만세력 항목');
+  assert(/배우자성 (재성|관성)/.test(con) && /결혼 횟수/.test(con) && /부부 생활/.test(con) && /시기 한눈에/.test(con) && /아랫사람/.test(con), '만세력 항목');
   assert(!/아예 못 한다는/.test(con), '만세력은 완곡어 없이');
   v.marry.years.forEach(x => assert(!v.marry.bad.some(b => b.y === x.y), '결혼 적기와 위기 해가 겹침 ' + x.y));
   v.marry.years.concat(v.child.years, v.marry.good, v.marry.bad).forEach(x => assert(x.y >= 2026 && x.age > 0, '해·나이'));

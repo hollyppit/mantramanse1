@@ -338,8 +338,36 @@
       }); })();
     yGood = yGood.slice(0, 4); yBad = yBad.slice(0, 4);
 
+    /* ── 2026-12-16 이혼 조심 해·재혼 시기(만세력 상담자용 시기 모음) ──
+       이혼 조심: 이혼·재혼 경향이 중간 이상일 때만. 세운이 배우자궁(일지)을 충(+2)·배우자성을 치는 기운(남 비겁·여 상관) 천간(+2)/지지(+1),
+       그 해가 배우자궁 충·극 대운 안이면 +1 → 3점 이상, 22세 이후, 앞으로 20년 안 상위 3개.
+       재혼 시기: 첫 이혼 조심 해 다음 해부터, 배우자성 세운(천간 +2·지지 +1)·일지 육합(+2)·배우자 대운 안(+1), 충·극(-3) → 3점 이상 3개(결혼 적기와 같은 셈). */
+    var dwHit = function (y) { return (sd.daewoon || []).some(function (d) { if (!(y >= d.startYear && y < d.endYear)) return false;
+      var rs = (d.relations || []).filter(function (r) { return r.type === '충' && (r.members || []).indexOf('day') >= 0 && (r.members || []).indexOf('luck') >= 0; });
+      return rs.length > 0 || cutTG.indexOf(d.stemTG) >= 0 || cutTG.indexOf(d.branchTG) >= 0; }); };
+    var divYears = [], reYears = [];
+    if (reLv !== 'low') {
+      seun.filter(function (x) { return x.year <= nowY + 20 && x.year - by >= 22; }).forEach(function (x) {
+        var s = 0, w = [];
+        if (dB >= 0 && Math.abs(x.b - dB) === 6) { s += 2; w.push('배우자궁 충'); }
+        if (cutTG.indexOf(x.stemTG) >= 0) { s += 2; w.push(x.stemTG); } else if (cutTG.indexOf(x.branchTG) >= 0) { s += 1; w.push(x.branchTG + '(지지)'); }
+        if (s && dwHit(x.year)) { s += 1; w.push('대운도 흔들림'); }
+        if (s >= 3) divYears.push({ y: x.year, age: x.year - by, s: s, why: w });
+      });
+      divYears = divYears.sort(function (a, b) { return b.s - a.s || a.y - b.y; }).slice(0, 3).sort(function (a, b) { return a.y - b.y; });
+      if (divYears.length) seun.filter(function (x) { return x.year > divYears[0].y && x.year - by <= 70; }).forEach(function (x) {
+        var s = 0, w = [];
+        if (spList.indexOf(x.stemTG) >= 0) { s += 2; w.push(x.stemTG); } if (spList.indexOf(x.branchTG) >= 0) { s += 1; if (w[0] === x.branchTG) w[0] += ' 천간·지지'; else w.push(x.branchTG + '(지지)'); }
+        if (dB >= 0 && (x.b + dB) % 12 === 1) { s += 2; w.push('일지 육합'); }
+        if (dB >= 0 && Math.abs(x.b - dB) === 6) s -= 3; if (cutTG.indexOf(x.stemTG) >= 0) s -= 3;
+        if (s > 0 && inWin(x.year, win)) { s += 1; w.push('배우자 대운'); }   // 결혼 적기와 같은 셈
+        if (s >= 3 && !divYears.some(function (d) { return d.y === x.year; })) reYears.push({ y: x.year, age: x.year - by, s: s, why: w });
+      });
+      reYears = reYears.slice(0, 3);
+    }
+
     return { male: male, age: age, hourKnown: hourKnown, spouseGroup: sp.grp, childGroup: kid.grp, dominant: dom, hourGroup: hourGrp,
-      marry: { lv: mLv, score: mScore, why: M_, times: times, years: marryYears, form: form, flow: dwFlow, good: yGood, bad: yBad }, alone: { lv: aLv, score: aScore }, remarry: { lv: reLv, score: reScore },
+      marry: { lv: mLv, score: mScore, why: M_, times: times, years: marryYears, form: form, flow: dwFlow, good: yGood, bad: yBad }, alone: { lv: aLv, score: aScore }, remarry: { lv: reLv, score: reScore, divYears: divYears, years: reYears },
       child: { lv: kLv, score: kScore, why: K_, count: kids, sex: sex, sonTG: sonTG, dauTG: dauTG, years: kidYears, bad: kidBad },
       types: typesOf(ch, sd, male, hourKnown),
       affair: { lv: affLv, score: af, why: aw, partner: { lv: pLv, score: pf, why: pw }, years: affYears },
@@ -392,7 +420,7 @@
   var KID_NOTE = '자녀 이야기는 사주에 나타난 자녀 인연의 기운만 본 것이에요. 몸 상태나 임신 가능 여부는 사주로 알 수 없으니, 그건 병원에서 확인하세요.';
 
   var e = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  var CSS = '.mv-box{margin:14px 0;padding:14px 16px;border-radius:12px;border:1px solid rgba(201,162,90,.35);background:rgba(20,16,12,.35)}.mv-box h4{margin:0 0 6px;font-size:1rem}.mv-sub{margin:12px 0 4px;font-weight:700}.mv-row{display:flex;gap:8px;align-items:baseline;margin:8px 0;line-height:1.6}.mv-k{flex:none;min-width:5.5em;font-weight:700;color:#c9a25a}.mv-why{margin:6px 0 0;padding-left:1.1em;line-height:1.65}.mv-why li{margin:3px 0}.mv-pl{color:#7fb98a}.mv-mi{color:#e08a7a}.mv-note{font-size:.85em;opacity:.75;margin-top:8px}.mv-tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:.82em;margin-left:6px;border:1px solid currentColor}.mv-tag.high{color:#7fb98a}.mv-tag.mid{color:#c9a25a}.mv-tag.low{color:#e08a7a}.mv-yrs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.mv-yr{padding:3px 10px;border-radius:999px;border:1px solid rgba(201,162,90,.5);font-size:.9em}.mv-box .mv-g{margin:14px 0 2px;font-weight:900;font-size:13px;color:var(--seal,#b3402a)}.mv-box .mv-g-good{color:var(--good,#3f8f5a)}.mv-box .mv-none{margin:6px 0;color:var(--ink-3,#888);font-size:13px}.mv-box .mv-more{margin-top:12px;border-top:1px solid var(--line,#ddd);padding-top:6px}.mv-box .mv-more>summary{cursor:pointer;font-weight:800;font-size:13px;color:var(--ink-2,#666);padding:6px 0}';
+  var CSS = '.mv-box .mv-g.mv-g-time{color:var(--ink,#333);margin-top:18px;padding-top:10px;border-top:1px solid var(--line,#ddd);font-size:14px}.mv-dws{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}.mv-dw{font-size:13px;padding:4px 9px;border-radius:8px;border-left:4px solid #999;background:rgba(127,127,127,.08)}.mv-dw i{display:block;font-style:normal;font-size:12px;opacity:.75}.mv-dw.g{border-color:#3f8f5a}.mv-dw.r{border-color:#d2462f}.mv-dw.o{border-color:#d08a2a}.mv-tl{list-style:none;margin:4px 0;padding:0}.mv-tl li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px dashed var(--line,#ddd)}.mv-tl li:first-child{border-top:0}.mv-ty{flex:none;width:4.2em;font-weight:800;line-height:1.25}.mv-ty small{display:block;font-weight:600;font-size:12px;opacity:.7}.mv-tc{display:flex;flex-wrap:wrap;gap:5px}.mv-tchip{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:999px;color:#fff;background:#888}.mv-tchip i{font-style:normal;font-weight:500;margin-left:5px;opacity:.9}.mv-tchip.g{background:#3f8f5a}.mv-tchip.r{background:#d2462f}.mv-tchip.o{background:#c47a1c}.mv-tchip.b{background:#3a6fb0}.mv-tleg{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 2px}.mv-tleg .mv-tchip{font-size:11px;padding:1px 7px}.mv-box{margin:14px 0;padding:14px 16px;border-radius:12px;border:1px solid rgba(201,162,90,.35);background:rgba(20,16,12,.35)}.mv-box h4{margin:0 0 6px;font-size:1rem}.mv-sub{margin:12px 0 4px;font-weight:700}.mv-row{display:flex;gap:8px;align-items:baseline;margin:8px 0;line-height:1.6}.mv-k{flex:none;min-width:5.5em;font-weight:700;color:#c9a25a}.mv-why{margin:6px 0 0;padding-left:1.1em;line-height:1.65}.mv-why li{margin:3px 0}.mv-pl{color:#7fb98a}.mv-mi{color:#e08a7a}.mv-note{font-size:.85em;opacity:.75;margin-top:8px}.mv-tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:.82em;margin-left:6px;border:1px solid currentColor}.mv-tag.high{color:#7fb98a}.mv-tag.mid{color:#c9a25a}.mv-tag.low{color:#e08a7a}.mv-yrs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.mv-yr{padding:3px 10px;border-radius:999px;border:1px solid rgba(201,162,90,.5);font-size:.9em}.mv-box .mv-g{margin:14px 0 2px;font-weight:900;font-size:13px;color:var(--seal,#b3402a)}.mv-box .mv-g-good{color:var(--good,#3f8f5a)}.mv-box .mv-none{margin:6px 0;color:var(--ink-3,#888);font-size:13px}.mv-box .mv-more{margin-top:12px;border-top:1px solid var(--line,#ddd);padding-top:6px}.mv-box .mv-more>summary{cursor:pointer;font-weight:800;font-size:13px;color:var(--ink-2,#666);padding:6px 0}';
   function injectCss() { if (typeof document === 'undefined' || document.getElementById('mv-style')) return; var s = document.createElement('style'); s.id = 'mv-style'; s.textContent = CSS; document.head.appendChild(s); }
   var sign = function (x) { var v = x.m != null ? (x.m - (x.a || 0) / 2) : x.v; return v > 0 ? 'mv-pl' : v < 0 ? 'mv-mi' : ''; };
   var SEX_K = { son: '아들', dau: '딸' };
@@ -434,13 +462,40 @@
     }
     return h;
   }
+  // 2026-12-16 시기 한눈에(만세력 상담자용): 대운 띠 + 해마다 한 줄(그 해에 걸린 신호 칩 모음)
+  var TK = [['marry', '결혼 적기', 'g'], ['good', '관계 좋음', 'g'], ['re', '재혼 시기', 'g'], ['kid', '자녀 적기', 'b'],
+    ['bad', '관계 위기', 'r'], ['div', '이혼 조심', 'r'], ['aff', '바람 조심', 'o'], ['kidBad', '자녀 조심', 'o']];
+  function timeHtml(v, esc) {
+    var by = {}, add = function (k, a, f) { (a || []).forEach(function (y) { var o = by[y.y] || (by[y.y] = { y: y.y, age: y.age, t: [] }); o.t.push({ k: k, w: f ? f(y) : '' }); }); };
+    var why = function (y) { return (y.why || []).join('·'); };
+    add('marry', v.marry.years); add('good', v.marry.good, why); add('bad', v.marry.bad, why);
+    add('div', v.remarry.divYears, why); add('re', v.remarry.years, why);
+    add('aff', v.affair && v.affair.years, why);
+    if (v.age <= 45) add('kid', v.child.years, function (y) { return SEX_K[y.sex] || ''; }); add('kidBad', v.child.bad, why);
+    // 같은 해 겹침 정리: 이혼 조심이 있으면 관계 위기는 빼고, 결혼 적기·재혼 시기가 있으면 관계 좋음은 뺀다
+    Object.keys(by).forEach(function (y) { var t = by[y].t, has = function (k) { return t.some(function (x) { return x.k === k; }); };
+      by[y].t = t.filter(function (x) { return !(x.k === 'bad' && has('div')) && !(x.k === 'good' && (has('marry') || has('re'))); }); });
+    var ys = Object.keys(by).map(Number).sort(function (a, b) { return a - b; });
+    var lab = {}; TK.forEach(function (t) { lab[t[0]] = t; });
+    var flow = (v.marry.flow || []).map(function (d) { var c = d.lv === 'good' ? 'g' : d.lv === 'crisis' ? 'r' : d.lv === 'mixed' ? 'o' : 'n';
+      return '<span class="mv-dw ' + c + '"><b>' + (d.y0 === d.y1 ? d.y0 : d.y0 + '~' + d.y1) + '</b> ' + esc(d.gz) + ' · ' + esc(BLUNT.flowLv[d.lv]) + (d.why.length ? '<i>' + esc(d.why.join('·')) + '</i>' : '') + '</span>'; }).join('');
+    var rows = ys.map(function (y) { var o = by[y], ord = function (t) { for (var i = 0; i < TK.length; i++) if (TK[i][0] === t.k) return i; return 99; };
+      return '<li><span class="mv-ty">' + y + '<small>' + o.age + '세</small></span><span class="mv-tc">' + o.t.sort(function (a, b) { return ord(a) - ord(b); }).map(function (t) {
+        return '<span class="mv-tchip ' + lab[t.k][2] + '">' + esc(lab[t.k][1]) + (t.w ? '<i>' + esc(t.w) + '</i>' : '') + '</span>'; }).join('') + '</span></li>'; }).join('');
+    var reNote = v.remarry.lv === 'low' ? '부부 자리 변동이 적어 이혼·재혼 시기는 따로 뽑지 않았어요.' : !v.remarry.divYears.length ? '이혼·재혼 경향은 있으나 앞으로 20년 안에 배우자궁을 크게 치는 해는 뚜렷하지 않아요.' : !v.remarry.years.length ? '이혼 조심 해 뒤로 배우자성이 다시 들어오는 재혼 시기는 뚜렷하지 않아요.' : '';
+    return '<p class="mv-g mv-g-time">시기 한눈에 · 해 ' + ys.length + '개</p>' + (flow ? '<div class="mv-dws">' + flow + '</div>' : '') +
+      (rows ? '<ul class="mv-tl">' + rows + '</ul>' : '<p class="mv-none">앞으로 뚜렷한 시기 신호 없음</p>') +
+      '<p class="mv-tleg">' + TK.map(function (t) { return '<span class="mv-tchip ' + t[2] + '">' + t[1] + '</span>'; }).join('') + '</p>' + (reNote ? '<p class="mv-none">' + esc(reNote) + '</p>' : '');
+  }
   function consultHtml(v, o) {
     if (!v) return ''; o = o || {}; injectCss(); var esc = o.esc || e, g = v.male ? 'M' : 'F';
     // 2026-12-16 카드 정리(사용자 "뚜렷한·주의할 신호를 몰아서 먼저, 무난하거나 좋은 신호는 따로"): 먼저 볼 신호 → 좋은 신호 → 배우자·자녀는 어떤 사람(접힘) → 무난·근거(접힘)
-    var R = { alert: [], good: [], prof: [], calm: [] };
+    var R = { alert: [], good: [], prof: [], calm: [], time: [] };
+    var TIME = ['결혼 적기', '대운 흐름', '세운 길', '세운 위기', '자녀 적기', '자녀 위험', '바람 조심 해'];   // 2026-12-16 시기는 '시기 한눈에'로 모음
     var BAD_HI = ['독신', '이혼·재혼', '바람기', '배우자 외도', '고부·장서', '시댁·친정'], GOOD_HI = ['결혼', '자녀'];
     var PROF = ['어떤 배우자', '배우자 기질', '배우자 생김새', '배우자 마음', '부부 사이', '배우자 능력', '만나는 곳', '나이 차', '배우자 직업', '배우자 집안', '아들', '딸', '자녀 생김새', '자녀 마음', '자녀 재능', '자녀와 관계', '자녀 자립'];
     var kindOf = function (k, lv, t) {
+      if (TIME.indexOf(k) >= 0) return 'time';
       if (BAD_HI.indexOf(k) >= 0) return lv === 'high' || lv === 'mid' ? 'alert' : 'calm';
       if (GOOD_HI.indexOf(k) >= 0) return lv === 'low' ? 'alert' : lv === 'high' ? 'good' : 'calm';
       if (k === '자녀 위험' || k === '바람 조심 해' || k === '세운 위기') return t && t !== '해당 없음' ? 'alert' : 'calm';
@@ -465,7 +520,7 @@
       row('자녀 위험', '', yrs(v.child.bad, function (y) { return ' ' + y.why.join('·'); })) + (v.types ? row('아들', '', v.types.kid.son.tg + ' — ' + v.types.kid.son.txt) + row('딸', '', v.types.kid.dau.tg + ' — ' + v.types.kid.dau.txt) + (v.types.kid.son.on || v.types.kid.dau.on ? row('자녀 생김새', '', v.types.kid.el + '형인 — ' + v.types.kid.look) + row('자녀 마음', '', v.types.kid.mind) : '') + row('자녀 재능', '', v.types.kid.talent.join(' · ')) + row('자녀와 관계', '', v.types.kid.rel) + (v.types.kid.indep ? row('자녀 자립', '', '시주 ' + v.types.kid.indepUn + ' — ' + v.types.kid.indep) : '') + (v.types.kid.care.length ? row('자녀 조심', '', v.types.kid.care.join(' · ')) : '') : '') + row('무자 시', '', BLUNT.unusedKid[g]) + row('바람기', v.affair.lv, BLUNT.affair[v.affair.lv] + ' — ' + (v.affair.why.join(' · ') || '도화·혼잡·쟁합 없음'), 1) + row('배우자 외도', v.affair.partner.lv, BLUNT.affairP[g][v.affair.partner.lv] + ' — ' + (v.affair.partner.why.join(' · ') || '비겁·겁재 신호 없음'), 1) + row('바람 조심 해', '', yrs(v.affair.years, function (y) { return ' ' + y.why.join('·'); })) + row('아랫사람', v.under.lv, BLUNT.under[v.under.lv] + (v.under.hourGroup ? ' · ' + BLUNT.underHour[v.under.hourGroup] : '') + (v.under.clash.length ? ' · 시주 ' + v.under.clash.join('·') + ' — 아랫사람과 틀어짐' : '')) +
       '<p class="note">원국 구조·신살·남은 대운·세운을 규칙으로 합산한 경향 판정입니다. 결혼 횟수·자녀 수·성별은 전통 명리 방식(남명 편관=아들·정관=딸, 여명 상관=아들·식신=딸)의 추정이며, 의학적 임신 가능 여부와 무관합니다. 배우자·자녀 생김새·마음은 배우자성·자녀성 오행을 황제내경 영추 「음양이십오인」 오형인에 비춘 추측입니다.</p></section>';
     return head + '<p class="mv-g">먼저 볼 신호 · ' + R.alert.length + '</p>' + (R.alert.length ? R.alert.join('') : '<p class="mv-none">뚜렷한 주의 신호 없음</p>') +
-      (R.good.length ? '<p class="mv-g mv-g-good">좋은 신호 · ' + R.good.length + '</p>' + R.good.join('') : '') +
+      (R.good.length ? '<p class="mv-g mv-g-good">좋은 신호 · ' + R.good.length + '</p>' + R.good.join('') : '') + timeHtml(v, esc) +
       (R.prof.length ? '<details class="mv-more"><summary>배우자·자녀는 어떤 사람 (' + R.prof.length + ')</summary>' + R.prof.join('') + '</details>' : '') +
       (R.calm.length ? '<details class="mv-more"><summary>무난한 항목·판정 근거 보기</summary>' + R.calm.join('') + '</details>' : '') + tail;
   }
