@@ -331,7 +331,7 @@
   }
   function consultHtml(v, o) {
     if (!v) return ''; o = o || {}; injectCss(); var esc = o.esc || e, g = v.male ? 'M' : 'F';
-    var row = function (k, lv, t) { return '<div class="mv-row"><span class="mv-k">' + esc(k) + '</span><span>' + esc(t) + (lv ? '<span class="mv-tag ' + lv + '">' + LV_K[lv] + '</span>' : '') + '</span></div>'; };
+    var row = function (k, lv, t, inv) { return '<div class="mv-row"><span class="mv-k">' + esc(k) + '</span><span>' + esc(t) + (lv ? '<span class="mv-tag ' + (inv ? { high: 'low', low: 'high', mid: 'mid' }[lv] : lv) + '">' + LV_K[lv] + '</span>' : '') + '</span></div>'; };
     var li = function (a) { return a.length ? '<ul class="mv-why">' + a.map(function (x) { return '<li class="' + sign(x) + '"><b>' + esc(x.term) + '</b> — ' + esc(x.blunt) + '</li>'; }).join('') + '</ul>' : ''; };
     var yrs = function (a, f) { return a.length ? a.map(function (y) { return y.y + '(' + y.age + '세' + (f ? f(y) : '') + ')'; }).join(', ') : '해당 없음'; };
     return '<section class="card mv-box" style="background:none"><div class="card-h"><h2>결혼·독신·자녀 판정</h2><span class="note">배우자성 ' + esc(v.spouseGroup) + ' · 자녀성 ' + esc(v.childGroup) + '</span></div>' +
@@ -340,7 +340,7 @@
       row('미혼 시', '', BLUNT.single[g] + ' · ' + (BLUNT.singleDom[v.dominant] || '')) +
       row('자녀', v.child.lv, BLUNT.child[v.child.lv]) + row('자녀 수', '', BLUNT.kids[v.child.count] + ' · ' + BLUNT.sex[v.child.sex] + ' (아들 ' + v.child.sonTG + '·딸 ' + v.child.dauTG + ')') +
       row('자녀 적기', '', v.age > 45 ? '45세 초과 — 산정 생략' : yrs(v.child.years, function (y) { return SEX_K[y.sex] ? ' ' + SEX_K[y.sex] : ''; })) + (v.hourKnown ? '' : '<p class="note">시주 미상 — 자녀궁 판단 제외</p>') + li(v.child.why) +
-      row('자녀 위험', '', yrs(v.child.bad, function (y) { return ' ' + y.why.join('·'); })) + row('무자 시', '', BLUNT.unusedKid[g]) + row('바람기', BLUNT.affair[v.affair.lv], esc(v.affair.why.join(' · ') || '도화·혼잡·쟁합 없음')) + row('배우자 외도', BLUNT.affairP[g][v.affair.partner.lv], esc(v.affair.partner.why.join(' · ') || '비겁·겁재 신호 없음')) + row('바람 조심 해', '', yrs(v.affair.years, function (y) { return ' ' + y.why.join('·'); })) + row('아랫사람', v.under.lv, BLUNT.under[v.under.lv] + (v.under.hourGroup ? ' · ' + BLUNT.underHour[v.under.hourGroup] : '') + (v.under.clash.length ? ' · 시주 ' + v.under.clash.join('·') + ' — 아랫사람과 틀어짐' : '')) +
+      row('자녀 위험', '', yrs(v.child.bad, function (y) { return ' ' + y.why.join('·'); })) + row('무자 시', '', BLUNT.unusedKid[g]) + row('바람기', v.affair.lv, BLUNT.affair[v.affair.lv] + ' — ' + (v.affair.why.join(' · ') || '도화·혼잡·쟁합 없음'), 1) + row('배우자 외도', v.affair.partner.lv, BLUNT.affairP[g][v.affair.partner.lv] + ' — ' + (v.affair.partner.why.join(' · ') || '비겁·겁재 신호 없음'), 1) + row('바람 조심 해', '', yrs(v.affair.years, function (y) { return ' ' + y.why.join('·'); })) + row('아랫사람', v.under.lv, BLUNT.under[v.under.lv] + (v.under.hourGroup ? ' · ' + BLUNT.underHour[v.under.hourGroup] : '') + (v.under.clash.length ? ' · 시주 ' + v.under.clash.join('·') + ' — 아랫사람과 틀어짐' : '')) +
       '<p class="note">원국 구조·신살·남은 대운·세운을 규칙으로 합산한 경향 판정입니다. 결혼 횟수·자녀 수·성별은 전통 명리 방식(남명 편관=아들·정관=딸, 여명 상관=아들·식신=딸)의 추정이며, 의학적 임신 가능 여부와 무관합니다.</p></section>';
   }
   root.MantraMarriage = { build: build, plainHtml: plainHtml, consultHtml: consultHtml, injectCss: injectCss, PLAIN: PLAIN, BLUNT: BLUNT };
