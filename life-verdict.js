@@ -245,44 +245,44 @@
   var esc0 = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var LV = { high: '강', mid: '중', low: '약' };
   var CAP = { big: ['큰 그릇', 'lv-good', '큰돈을 쥘 수 있는 구조 — 벌고 지키는 힘이 함께 있음'], mid: ['보통 그릇', 'lv-mid', '월급·사업으로 꾸준히 모으는 구조 — 한 방보다 쌓기'], small: ['작은 그릇', 'lv-bad', '큰돈보다 안정이 맞는 구조 — 무리한 확장은 손해'] };
+  // 2026-12-16 카드 정리(사용자 "뚜렷한·주의할 신호를 몰아서 먼저, 무난하거나 좋은 신호는 따로"): 먼저 볼 신호 → 좋은 신호 → 무난한 항목(접힘)
   function consultHtml(v, o) {
     if (!v) return ''; o = o || {}; var esc = o.esc || esc0;
+    var B = { alert: [], good: [], calm: [] };
     var yl = function (ys, lab) { return ys && ys.length ? '<span class="lv-s">' + lab + ys.map(function (q) { return '<b>' + q.y + '</b>(' + esc(q.gz) + ' ' + esc(q.why.join('·')) + ')'; }).join(' · ') + '</span>' : ''; };
-    var row = function (k, lv, cls, head, why, extra) { return '<div class="lv-row ' + cls + '"><span class="lv-k">' + esc(k) + (lv ? '<i>' + esc(lv) + '</i>' : '') + '</span><span class="lv-v"><b>' + esc(head) + '</b>' + (why ? '<span class="lv-s">' + esc(why) + '</span>' : '') + (extra || '') + '</span></div>'; };
-    var ax = function (a, ylab, extraTxt) {
-      return row(a.label, LV[a.lv], 'lv-' + a.lv, BLUNT[a.k][a.lv], a.why.join(' · ') || '해당 신호 없음',
-        (extraTxt ? '<span class="lv-s">' + esc(extraTxt) + '</span>' : '') + yl(a.years, ylab) + (a.lv === 'low' ? '' : '<span class="lv-s lv-use">' + esc(NOTE[a.k]) + '</span>'));
+    var row = function (grp, k, lv, cls, head, why, extra) { return '<div class="lv-row ' + cls + '"><span class="lv-k"><em>' + esc(grp) + '</em>' + esc(k) + (lv ? '<i>' + esc(lv) + '</i>' : '') + '</span><span class="lv-v"><b>' + esc(head) + '</b>' + (why ? '<span class="lv-s">' + esc(why) + '</span>' : '') + (extra || '') + '</span></div>'; };
+    var ax = function (grp, a, ylab, extraTxt) {
+      B[a.lv === 'low' ? 'calm' : 'alert'].push(row(grp, a.label, LV[a.lv], 'lv-' + a.lv, BLUNT[a.k][a.lv], a.why.join(' · ') || '해당 신호 없음',
+        (extraTxt ? '<span class="lv-s">' + esc(extraTxt) + '</span>' : '') + yl(a.years, ylab) + (a.lv === 'low' ? '' : '<span class="lv-s lv-use">' + esc(NOTE[a.k]) + '</span>')));
     };
-    var h = '<p class="lv-g">가족 인연</p>';
-    h += v.family.map(function (a) { return ax(a, '', a.k === 'parent' && a.lv !== 'low' && v.who.length ? '더 엷은 쪽: ' + v.who.join('·') : ''); }).join('');
-    var L = v.life;
-    h += '<p class="lv-g">인생 시기</p>';
-    h += row('언제 풀리나', '', 'lv-plain', L.head, L.stage.map(function (s) { return s.name + '(' + s.from + '~' + s.to + '세) ' + s.grade; }).join(' · '),
-      (L.best ? '<span class="lv-s">가장 좋은 대운: <b>' + L.best.age + '~' + (L.best.age + 9) + '세</b>' + (L.worst && L.worst.age !== L.best.age ? ' · 가장 힘든 대운: <b>' + L.worst.age + '~' + (L.worst.age + 9) + '세</b>' : '') + '</span>' : ''));
-    h += ax(L.lonely, '');
+    var none = v.from + '~' + v.to + '년 사이 뚜렷한 해 없음';
+    var yrRow = function (bucket, grp, k, ys, onTxt, offTxt, lab) { B[ys.length ? bucket : 'calm'].push(row(grp, k, ys.length ? '해 있음' : '', ys.length ? (bucket === 'good' ? 'lv-good' : 'lv-mid') : 'lv-low', ys.length ? onTxt : (offTxt || none), '', yl(ys, lab))); };
+    v.family.forEach(function (a) { ax('가족 인연', a, '', a.k === 'parent' && a.lv !== 'low' && v.who.length ? '더 엷은 쪽: ' + v.who.join('·') : ''); });
+    var L = v.life, lk = /고생|고비/.test(L.head) ? 'alert' : /핌/.test(L.head) ? 'good' : 'calm';
+    B[lk].push(row('인생 시기', '언제 풀리나', '', 'lv-plain', L.head, L.stage.map(function (s) { return s.name + '(' + s.from + '~' + s.to + '세) ' + s.grade; }).join(' · '),
+      (L.best ? '<span class="lv-s">가장 좋은 대운: <b>' + L.best.age + '~' + (L.best.age + 9) + '세</b>' + (L.worst && L.worst.age !== L.best.age ? ' · 가장 힘든 대운: <b>' + L.worst.age + '~' + (L.worst.age + 9) + '세</b>' : '') + '</span>' : '')));
+    ax('인생 시기', L.lonely, '');
     var Mo = v.money, c = CAP[Mo.cap];
-    h += '<p class="lv-g">돈</p>';
-    h += row('재물 그릇', c[0], c[1], c[2] + (Mo.leak.length ? ' — 다만 들어와도 새는 구조(' + Mo.leak.join('·') + ')' : ''), Mo.capWhy.join(' · '));
-    h += ax(Mo.loss, '조심할 해: ');
+    B[Mo.cap === 'small' || Mo.leak.length ? 'alert' : Mo.cap === 'big' ? 'good' : 'calm'].push(row('돈', '재물 그릇', c[0], c[1], c[2] + (Mo.leak.length ? ' — 다만 들어와도 새는 구조(' + Mo.leak.join('·') + ')' : ''), Mo.capWhy.join(' · ')));
+    ax('돈', Mo.loss, '조심할 해: ');
     var W = v.work;
-    h += '<p class="lv-g">일</p>';
-    h += row('해고·좌천·관재', W.fire.length ? '해 있음' : '', W.fire.length ? 'lv-mid' : 'lv-low', W.fire.length ? '자리가 흔들리는 해가 있음 — 이 해엔 이직·충돌 미루기' : v.from + '~' + v.to + '년 사이 뚜렷한 해 없음', '', yl(W.fire, '조심할 해: '));
-    h += row('승진·발탁', W.up.length ? '해 있음' : '', W.up.length ? 'lv-good' : 'lv-low', W.up.length ? '자리가 올라가는 해가 있음 — 이 해에 시험·지원·도전' : (W.gwan < 5 && W.in < 5 ? '관성·인성이 약해 조직 승진보다 자기 일에서 풀림' : v.from + '~' + v.to + '년 사이 뚜렷한 해 없음'), '', yl(W.up, '좋은 해: '));
-    h += '<p class="lv-g">이동</p>';
-    h += ax(v.move, '이동 해: ', v.abroad ? '해외 인연 있음 — 고향·국내보다 먼 곳에서 풀릴 수 있음' : '');
-    var B = v.body;
-    h += '<p class="lv-g">몸 · 사고·수술</p>';
-    h += row('약한 곳', '', B.weak.length ? 'lv-mid' : 'lv-low', B.weak.length ? B.weak.map(function (q) { return q.el + '(약함) — ' + q.organ; }).join(' · ') : '크게 모자란 오행 없음', B.over.length ? '넘치는 오행: ' + B.over.map(function (q) { return q.el + ' — ' + q.organ + ' 과열'; }).join(' · ') : '');
-    h += row('사고·수술 조심 해', B.years.length ? '해 있음' : '', B.years.length ? 'lv-mid' : 'lv-low', B.years.length ? '다치거나 수술·입원 조심할 해 — 운전·운동·시술은 이 해에 무리하지 말 것' : v.from + '~' + v.to + '년 사이 뚜렷한 해 없음', '', yl(B.years, '조심할 해: '));
+    yrRow('alert', '일', '해고·좌천·관재', W.fire, '자리가 흔들리는 해가 있음 — 이 해엔 이직·충돌 미루기', '', '조심할 해: ');
+    yrRow('good', '일', '승진·발탁', W.up, '자리가 올라가는 해가 있음 — 이 해에 시험·지원·도전', W.gwan < 5 && W.in < 5 ? '관성·인성이 약해 조직 승진보다 자기 일에서 풀림' : '', '좋은 해: ');
+    ax('이동', v.move, '이동 해: ', v.abroad ? '해외 인연 있음 — 고향·국내보다 먼 곳에서 풀릴 수 있음' : '');
+    var Bd = v.body;
+    B.calm.push(row('몸', '약한 곳', '', Bd.weak.length ? 'lv-mid' : 'lv-low', Bd.weak.length ? Bd.weak.map(function (q) { return q.el + '(약함) — ' + q.organ; }).join(' · ') : '크게 모자란 오행 없음', Bd.over.length ? '넘치는 오행: ' + Bd.over.map(function (q) { return q.el + ' — ' + q.organ + ' 과열'; }).join(' · ') : ''));
+    yrRow('alert', '몸', '사고·수술 조심 해', Bd.years, '다치거나 수술·입원 조심할 해 — 운전·운동·시술은 이 해에 무리하지 말 것' + (Bd.weak.length ? ' (약한 곳: ' + Bd.weak.map(function (q) { return q.organ; }).join(' · ') + ')' : ''), '', '조심할 해: ');
     var Gd = v.good;
-    h += '<p class="lv-g">좋은 일이 오는 해</p>';
-    h += row('시험·합격·자격', Gd.exam.length ? '해 있음' : '', Gd.exam.length ? 'lv-good' : 'lv-low', Gd.exam.length ? '시험·자격증·승급 심사에 붙기 좋은 해' : v.from + '~' + v.to + '년 사이 뚜렷한 해 없음', '', yl(Gd.exam, '좋은 해: '));
-    h += row('집 장만·부동산', Gd.home.length ? '해 있음' : '', Gd.home.length ? 'lv-good' : 'lv-low', Gd.home.length ? '계약·문서·집 장만에 좋은 해' : v.from + '~' + v.to + '년 사이 뚜렷한 해 없음', '', yl(Gd.home, '좋은 해: '));
-    h += row('귀인 만나는 해', Gd.gui.length ? '해 있음' : '', Gd.gui.length ? 'lv-good' : 'lv-low', Gd.gui.length ? '도와줄 사람이 나타나는 해 — 이 해의 인연은 잡을 것' : v.from + '~' + v.to + '년 사이 뚜렷한 해 없음', '', yl(Gd.gui, '좋은 해: '));
+    yrRow('good', '좋은 해', '시험·합격·자격', Gd.exam, '시험·자격증·승급 심사에 붙기 좋은 해', '', '좋은 해: ');
+    yrRow('good', '좋은 해', '집 장만·부동산', Gd.home, '계약·문서·집 장만에 좋은 해', '', '좋은 해: ');
+    yrRow('good', '좋은 해', '귀인 만나는 해', Gd.gui, '도와줄 사람이 나타나는 해 — 이 해의 인연은 잡을 것', '', '좋은 해: ');
+    var h = '<p class="lv-g">먼저 볼 신호 · ' + B.alert.length + '</p>' + (B.alert.length ? B.alert.join('') : '<p class="lv-none">뚜렷한 주의 신호 없음</p>') +
+      (B.good.length ? '<p class="lv-g lv-g-good">좋은 신호 · ' + B.good.length + '</p>' + B.good.join('') : '') +
+      (B.calm.length ? '<details class="lv-more"><summary>무난한 항목 ' + B.calm.length + '개 보기</summary>' + B.calm.join('') + '</details>' : '');
     return '<section class="card lv-card"><div class="card-h"><h2>가족·인생 시기·돈·일·이동·몸 · 솔직 판정</h2><span class="note">상담자용 · 원국·대운·' + v.from + '~' + v.to + ' 세운</span></div>' + h +
       '<p class="note">옛 명리 신호(궁성 충·형·공망, 십성 많고 적음, 신살, 대운·세운 점수)가 겹친 정도입니다. 몸 부위는 오행으로 본 옛 경향이지 진단이 아니며, 수명·사망 시기는 다루지 않습니다. 고객에게 그대로 전하지 말고 상담 참고로만 쓰세요.</p></section>';
   }
-  var CSS = '.lv-card .lv-row{display:grid;grid-template-columns:132px 1fr;gap:10px;padding:8px 0;border-top:1px dashed var(--line,#ddd);font-size:14px;line-height:1.55}.lv-card .lv-k{font-weight:800}.lv-card .lv-k i{font-style:normal;margin-left:6px;padding:0 7px;border-radius:999px;font-size:11.5px;color:#fff;background:var(--ink-3,#888);white-space:nowrap}.lv-card .lv-high .lv-k i,.lv-card .lv-bad .lv-k i{background:var(--bad,#d2462f)}.lv-card .lv-mid .lv-k i{background:#d98a2b}.lv-card .lv-low .lv-k i,.lv-card .lv-good .lv-k i{background:var(--good,#3f8f5a)}.lv-card .lv-s{display:block;color:var(--ink-3,#888);font-size:12.5px}.lv-card .lv-use{color:var(--ink-2,#666)}.lv-card .lv-g{margin:14px 0 2px;font-weight:900;font-size:13px;color:var(--seal,#b3402a)}';
+  var CSS = '.lv-card .lv-row{display:grid;grid-template-columns:132px 1fr;gap:10px;padding:8px 0;border-top:1px dashed var(--line,#ddd);font-size:14px;line-height:1.55}.lv-card .lv-k{font-weight:800}.lv-card .lv-k i{font-style:normal;margin-left:6px;padding:0 7px;border-radius:999px;font-size:11.5px;color:#fff;background:var(--ink-3,#888);white-space:nowrap}.lv-card .lv-high .lv-k i,.lv-card .lv-bad .lv-k i{background:var(--bad,#d2462f)}.lv-card .lv-mid .lv-k i{background:#d98a2b}.lv-card .lv-low .lv-k i,.lv-card .lv-good .lv-k i{background:var(--good,#3f8f5a)}.lv-card .lv-s{display:block;color:var(--ink-3,#888);font-size:12.5px}.lv-card .lv-use{color:var(--ink-2,#666)}.lv-card .lv-g{margin:14px 0 2px;font-weight:900;font-size:13px;color:var(--seal,#b3402a)}.lv-card .lv-k em{display:block;font-style:normal;font-weight:700;font-size:11px;color:var(--ink-3,#999)}.lv-card .lv-g-good{color:var(--good,#3f8f5a)}.lv-card .lv-none{margin:6px 0;color:var(--ink-3,#888);font-size:13px}.lv-card .lv-more{margin-top:12px;border-top:1px solid var(--line,#ddd);padding-top:6px}.lv-card .lv-more>summary{cursor:pointer;font-weight:800;font-size:13px;color:var(--ink-2,#666);padding:6px 0}';
   function injectCss() { try { var d = root.document; if (!d || d.getElementById('lv-style')) return; var s = d.createElement('style'); s.id = 'lv-style'; s.textContent = CSS; d.head.appendChild(s); } catch (e) { } }
   root.MantraLife = { build: build, consultHtml: consultHtml, injectCss: injectCss, VERSION: VERSION, BLUNT: BLUNT };
 })(typeof window !== 'undefined' ? window : globalThis);
