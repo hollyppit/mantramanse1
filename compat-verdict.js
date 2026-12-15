@@ -270,7 +270,7 @@
         var pa = CAT_PLAIN[S.a], pb = CAT_PLAIN[S.b];
         who = '<p class="cvp-who"><span><b>' + esc(nm.a) + '</b> ' + esc(pa[0]) + ' 시기</span><span><b>' + esc(nm.b) + '</b> ' + esc(pb[0]) + ' 시기</span></p>';
         pairLine = S.a === S.b ? '같은 쪽으로 움직여 대화가 잘 통해요. 고집이 부딪히지 않게 역할만 나누세요.' : '';   // 다를 때는 위 두 칩으로 충분(카드마다 같은 문장 반복 방지)
-        if (S.a === S.b) notes.push('두 사람 모두 ' + pa[1]); else { notes.push(nmJ(nm.a, '은') + ' ' + pa[1]); notes.push(nmJ(nm.b, '은') + ' ' + pb[1]); }
+        if (S.a === S.b) notes.push('두 사람 모두 ' + pa[1] + '.'); else { notes.push(nmJ(nm.a, '은') + ' ' + pa[1] + '.'); notes.push(nmJ(nm.b, '은') + ' ' + pb[1] + '.'); }
         if (lover) [['a', S.a], ['b', S.b]].forEach(function (p) {
           var g2 = v.gender[p[0]], w = p[0] === 'a' ? nm.a : nm.b;
           if ((g2 === 'M' && p[1] === '재성') || (g2 === 'F' && p[1] === '관성')) notes.push(nmJ(w, '에게') + '는 짝에 대한 마음이 커지는 구간이에요.');

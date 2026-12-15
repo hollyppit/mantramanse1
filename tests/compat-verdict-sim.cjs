@@ -44,6 +44,7 @@ for (let i = 0; i < 300; i++) {
   // 보이는 글(접기 밖)은 짧게: 시기 부분 1,000자 + 칸 수 비례 안쪽
   const vis = plainRaw.slice(plainRaw.indexOf('시기별로')).replace(/<details[\s\S]*?<\/details>/g, '').replace(/<[^>]+>/g, '').length;
   assert(vis < 2400, 'visible text too long ' + vis);
+  [...plainRaw.slice(plainRaw.indexOf('class="cvp"')).matchAll(/<p>([^<]*)<\/p>/g)].forEach(m => assert(!/요 [가-힣]/.test(m[1]), 'sentence without period :: ' + m[1].slice(0, 80)));
   assert(!/\{[NM]/.test(plainRaw) && !/undefined|null|NaN/.test(plain), 'template leftovers');
   // 12년이 카드에 빠짐없이 한 번씩
   const yrs = [...plainRaw.matchAll(/<b>(\d{4})(?:~(\d{4}))?년<\/b>/g)].filter(m => +m[1] >= Y0);
