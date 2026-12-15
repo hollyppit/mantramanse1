@@ -34,7 +34,7 @@ ok((await onRequestPost({ request: req('x'.repeat(3000)), env })).status === 413
   ok(d.ok && d.items[0].kind === 'place' && d.items[0].name === '강남역 2호선', '주소로 없으면 장소 이름 검색');
   ok(calls.filter(c => /dapi/.test(c.u)).length === 2, '주소 → 키워드 두 번'); }
 { mode = 'quota'; const r = await onRequestPost({ request: req({ q: '세종대로' }), env }); ok(r.status === 429 && (await r.json()).error === 'limit', '카카오 한도 → 429'); }
-{ mode = 'badkey'; const r = await onRequestPost({ request: req({ q: '세종대로' }), env }); ok(r.status === 502 && (await r.json()).error === 'off', '키 오류 → off'); }
+{ mode = 'badkey'; const r = await onRequestPost({ request: req({ q: '세종대로' }), env }); ok(r.status === 200 && (await r.json()).error === 'off', '키 오류 → off'); }
 ok(toItems('address', [{ x: 'x', y: 'y' }]).length === 0, '좌표 없는 결과 뺌');
 ok(toItems('keyword', [{ place_name: '<script>', x: '127', y: '37' }])[0].name.indexOf('<') < 0, '꺾쇠 지움');
 
@@ -50,7 +50,7 @@ const envW = { GOOGLE_GEOCODE_KEY: 'g-key' }, envB = { KAKAO_REST_KEY: 'test-key
   const d = await (await onRequestPost({ request: req({ q: '뉴욕 엠파이어스테이트빌딩' }), env: envB })).json(); globalThis.fetch = kk;
   ok(d.ok && d.items[0] && d.items[0].by === 'google', '한글 해외 주소: 카카오에서 못 찾으면 구글'); }
 { mode = 'gquota'; const r = await onRequestPost({ request: req({ q: 'Paris France' }), env: envW }); ok(r.status === 429, '구글 한도 → 429'); }
-{ mode = 'gdeny'; const r = await onRequestPost({ request: req({ q: 'Paris France' }), env: envW }); ok(r.status === 502 && (await r.json()).error === 'off', '구글 키 거부 → off'); }
+{ mode = 'gdeny'; const r = await onRequestPost({ request: req({ q: 'Paris France' }), env: envW }); ok(r.status === 200 && (await r.json()).error === 'off', '구글 키 거부 → off'); }
 { mode = 'gnone'; const d = await (await onRequestPost({ request: req({ q: 'zzqq' }), env: envW })).json(); ok(d.ok && d.items.length === 0, '구글 결과 없음'); }
 ok(googleItems([{ formatted_address: 'x', geometry: { location: { lat: 200, lng: 0 } } }]).length === 0, '이상한 좌표 뺌');
 { calls.length = 0; mode = 'ok'; await onRequestPost({ request: req({ q: 'Tokyo', name: '홍길동' }), env: envW }); ok(calls.filter(c => /googleapis/.test(c.u)).every(c => !/%ED%99%8D|홍길동/.test(c.u)), '구글로 이름을 보냄'); }

@@ -16,7 +16,7 @@ const inKR = (la, lo) => la >= 32.5 && la <= 39 && lo >= 124 && lo <= 132.5;
 
 async function kakao(env, kind, q) {
   const u = 'https://dapi.kakao.com/v2/local/search/' + kind + '.json?size=6&query=' + encodeURIComponent(q);
-  const r = await fetch(u, { headers: { authorization: 'KakaoAK ' + env.KAKAO_REST_KEY }, signal: AbortSignal.timeout(6000), redirect: 'error' });
+  const r = await fetch(u, { headers: { authorization: 'KakaoAK ' + env.KAKAO_REST_KEY }, signal: AbortSignal.timeout(6000), redirect: 'manual' });
   if (r.status === 429) throw Object.assign(new Error('quota'), { code: 'quota' });
   if (!r.ok) throw Object.assign(new Error('kakao-' + r.status), { code: r.status === 401 || r.status === 403 ? 'key' : 'upstream' });
   const d = await r.json(); return Array.isArray(d && d.documents) ? d.documents : [];
@@ -37,7 +37,7 @@ export function toItems(kind, docs) {
 
 async function google(env, q) {
   const u = 'https://maps.googleapis.com/maps/api/geocode/json?language=ko&address=' + encodeURIComponent(q) + '&key=' + encodeURIComponent(env.GOOGLE_GEOCODE_KEY);
-  const r = await fetch(u, { signal: AbortSignal.timeout(6000), redirect: 'error' });
+  const r = await fetch(u, { signal: AbortSignal.timeout(6000), redirect: 'manual' });
   if (!r.ok) throw Object.assign(new Error('google-' + r.status), { code: 'upstream' });
   const d = await r.json(), st = d && d.status;
   if (st === 'ZERO_RESULTS') return [];
@@ -80,6 +80,7 @@ export async function onRequestPost({ request, env }) {
     } else if (kerr) throw kerr;
     return json({ ok: true, items });
   } catch (e) {
-    return json({ ok: false, error: e && e.code === 'quota' ? 'limit' : e && e.code === 'key' ? 'off' : 'upstream' }, e && e.code === 'quota' ? 429 : 502);
+    // 502·503 은 Cloudflare 가 자체 오류 화면으로 바꿔 버려서, 바깥 서비스 오류는 200 + ok:false 로 돌려준다(why 는 원인 꼬리표만, 키·주소 없음)
+    return json({ ok: false, error: e && e.code === 'quota' ? 'limit' : e && e.code === 'key' ? 'off' : 'upstream', why: String(e && e.message || '').replace(/[^\w-]/g, '').slice(0, 40) }, e && e.code === 'quota' ? 429 : 200);
   }
 }
