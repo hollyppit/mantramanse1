@@ -144,6 +144,8 @@ body.xp-collecting main.wrap { visibility: hidden; }
 .tab { flex: 1 0 auto; background: none; border: 0; padding: 8px 14px; cursor: pointer; font-weight: 700; font-size: 0.9rem; color: var(--ink-3); border-radius: 999px; transition: background .15s, color .15s; }
 .tab:hover { color: var(--ink); }
 .tab[aria-selected="true"] { color: #fff; background: var(--ink); }
+/* 2026-12-16 탭이 늘어 PC에서 뒤쪽(관상·풍수·타로·주역·용어)이 가려짐 → 넓은 화면은 줄바꿈으로 모두 보이게, 휴대폰(640px 이하)은 기존처럼 옆으로 넘김 */
+@media (min-width: 641px) { .tabs { flex-wrap: wrap; justify-content: center; overflow: visible; border-radius: 22px; row-gap: 4px; } .tab { flex: 0 0 auto; } }
 .tab-link { text-decoration: none; color: var(--seal); display: inline-flex; align-items: center; white-space: nowrap; }
 .tab-link:hover { color: var(--seal); background: rgba(0, 0, 0, .05); }
 .mt-cta { text-decoration: none; background: var(--seal); border-color: var(--seal); color: #fff; font-weight: 700; display: inline-flex; align-items: center; white-space: nowrap; }
