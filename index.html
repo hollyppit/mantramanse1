@@ -1246,7 +1246,7 @@ table.dt td.gz, table.dt td.num { white-space: nowrap; }
 <script src="compat-day.js"></script>
 <script src="unseong-cycle.js?v=20261210-pct"></script>
 <script src="luck-interpret.js?v=20261216-br"></script>
-<script src="luck-cycle.js?v=20261216-season3b"></script>
+<script src="luck-cycle.js?v=20261216-dseason"></script>
 <script src="luck-overlay.js"></script>
 <script src="wealth-career-data.js"></script>
 <script src="wealth-career-data-2.js"></script>
@@ -8031,6 +8031,8 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       if (wm && il) dyn += ` 이번 달은 ${M.gzName(wm)} 월운, 오늘은 ${M.gzName(il)} 일진(${esc(tgOf(il).label + ovWords(il.ev) + ' · ' + flowGrade(il).n)})의 조건입니다.`;
       else dyn += '.';
     } else dyn = '아직 대운이 시작되기 전이라 원국이라는 자동차만 놓여 있는 상태입니다.';
+    // 2026-12-16 사용자: '운은 어떻게 작동하나요?'는 처음 방문한 사람만 펼쳐 두고, 다시 온 사람은 기본 접힘(이 기기 기준, 한 번 정하면 이 방문 동안은 사용자가 연 상태 그대로)
+    if (S.carOpen === undefined) { let seen = false; try { seen = localStorage.getItem('mt_car_seen_manse') === '1'; localStorage.setItem('mt_car_seen_manse', '1'); } catch (e) { } S.carOpen = !seen; }
     return `<details class="card carc"${S.carOpen ? ' open' : ''}><summary>운은 어떻게 작동하나요? <span class="muted small">사주와 운의 관계</span></summary>
       <p class="small">${dyn}</p>
       <div class="carstack">${stack}</div>
@@ -8597,7 +8599,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     let k = S.sel && S.sel.kind === 'daeun' ? LC.spanIndexOf(sp, S.sel.i) : S.lcSpan && S.lcSpan.ch === ch && sp[S.lcSpan.k] ? S.lcSpan.k : curK;
     return { k: k < 0 ? 0 : k, curK };
   }
-  const lcSteps = r => `<ol class="lc-steps">${r.steps.summary ? `<li class="lc-sum"><b>핵심 결론</b>${esc(r.steps.summary)}</li>` : ''}<li><b>① 오행의 특징</b>${esc(r.steps.trait)}</li><li><b>② 나에게 미치는 영향</b>${esc(r.steps.impact)}</li><li><b>③ ${r.steps.summary ? '대응 전략' : '추천 전략'}</b>${esc(r.steps.strategyLead || r.steps.strategy)}${r.decades ? `<ul class="ib-ul small lc-dec">${r.decades.map(d => `<li><b>${esc(d.head)}</b> (${esc(d.meta)}) ${esc(d.text)}</li>`).join('')}</ul>` : ''}</li></ol>`;
+  const lcSteps = r => `<ol class="lc-steps">${r.steps.summary ? `<li class="lc-sum"><b>핵심 결론</b>${esc(r.steps.summary)}</li>` : ''}<li><b>① 계절의 특징</b>${esc(r.steps.trait)}</li><li><b>② 나에게 미치는 영향</b>${esc(r.steps.impact)}</li><li><b>③ ${r.steps.summary ? '대응 전략' : '추천 전략'}</b>${esc(r.steps.strategyLead || r.steps.strategy)}${r.decades ? `<ul class="ib-ul small lc-dec">${r.decades.map(d => `<li><b>${esc(d.head)}</b> (${esc(d.meta)}) ${esc(d.text)}</li>`).join('')}</ul>` : ''}</li></ol>`;
   const lcBasis = r => `<details class="adv lc-basis"><summary>판단 근거 보기 (억부·조후·십성·합충형해)</summary><ul class="ib-ul small">${r.basis.map(b => `<li>${esc(b)}</li>`).join('')}</ul><p class="note">미리 써 둔 풀이 문구를 이 사주의 계산값으로 골라 조합했습니다(AI 미사용). 흐름 점수는 기존 계산 그대로이며, 묶음 해석은 점수를 바꾸지 않습니다.</p></details>`;
   // ── 시대 흐름(스위치 MANTRA_FLAGS.macroEra, 기본 꺼짐, 2026-11-18): 삼원구운 20년 — 모두에게 공통인 바깥 환경(macro-era.js) + 이 사주가 그 기운을 받아들이는 방식(macro-era-bridge.js).
   //    2026-11-20 확장: 원회운세(wonhoe.js, 소옹 장기 순환·오행 없음)·오운육기(woon-gi.js, 한 해 기후)를 같은 카드 안 독립 영역으로 + 세 체계 겹쳐 읽기 + 나와 시대 흐름. 검사: tests/macro-era3-sim.cjs
@@ -8711,17 +8713,23 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       ${sh ? `<div class="ib-k">대운이 바뀔 때</div><ul class="ib-ul small">${sh}</ul>` : ''}
       <p class="note">${esc(r.note)} 대운마다의 흐름 상태와 점수는 위 대운 막대와 같은 계산이에요.</p></div>`;
   }
-  // (예전 30년 구간 화면 — 감사용으로 함수만 남김, 화면에서는 쓰지 않음)
+  // 2026-12-16 사용자 "대운에서도 지지로 30년을 묶어서 풀이하자. 세운과는 다르게 대운에 맞는 풀이": 대운 타일을 지지 계절(방합)이 같은 대운끼리 묶어 그리고(세운 3년 띠와 같은 방식),
+  //   아래 카드는 계절 구간 풀이(인생의 봄·여름·가을·겨울, 10년마다 들어오는·한창인·거두는 때). 지금+다음 두 대운 요약(lcDaeunHTML)은 스위치가 꺼졌을 때의 예비
+  function lcDaeunStrip(ch, sel, du) {
+    if (!lcOn()) return ''; let sp; try { sp = lcSpans(ch); } catch (e) { return ''; }
+    const L = ch.daeun.list;
+    return `<div class="lts lc-strip">${sp.map(g => `<div class="lcp e-${LC_ECLS[g.mainEl]}" style="grid-column:span ${g.idx.length}"><span class="lcp-h">${M.EL_K[g.mainEl]}(${M.EL[g.mainEl]}) 인생의 ${esc(g.season || '')} ${g.startAge}–${g.endAge}세</span><div class="lcp-t" style="grid-template-columns:repeat(${g.idx.length},minmax(0,1fr))">${g.idx.map(i => luckTile(L[i], `${L[i].startAge}세 · ${L[i].startYear}`, 'daeun:' + i, sel.kind === 'daeun' && sel.i === i, du === L[i])).join('')}</div></div>`).join('')}</div>`;
+  }
   function lcDaeunSpansHTML(ch) {
     if (!lcOn() || !ch.daeun.list.length) return '';
     let sp; try { sp = lcSpans(ch); } catch (e) { return ''; }
     const { k, curK } = lcSpanSel(ch, sp), r = sp[k];
-    const tabs = sp.map((s, i) => `<button type="button" data-act="lc:${i}" aria-pressed="${i === k}" class="lc-tab e-${LC_ECLS[s.mainEl]}${i === k ? ' on' : ''}">${i === curK ? '<i class="lc-now">지금</i>' : ''}<b>구간 ${i + 1}</b><span>${s.startAge}~${s.endAge}세</span><span class="lc-el">${esc(s.elLabel || (M.EL_K[s.mainEl] + '(' + M.EL[s.mainEl] + ')'))} · ${esc(s.trendWord)}</span></button>`).join('');
+    const tabs = sp.map((s, i) => `<button type="button" data-act="lc:${i}" aria-pressed="${i === k}" class="lc-tab e-${LC_ECLS[s.mainEl]}${i === k ? ' on' : ''}">${i === curK ? '<i class="lc-now">지금</i>' : ''}<b>${s.season ? '인생의 ' + esc(s.season) : '구간 ' + (i + 1)}</b><span>${s.startAge}~${s.endAge}세</span><span class="lc-el">${esc(s.elLabel || (M.EL_K[s.mainEl] + '(' + M.EL[s.mainEl] + ')'))} · ${esc(s.trendWord)}</span></button>`).join('');
     const turns = r.turns.length ? `<ul class="ib-ul">${r.turns.map(t => `<li class="${t.delta >= 0 ? 'ib-g' : 'ib-b'}">${esc(t.text)}</li>`).join('')}</ul>` : '<p class="small muted">구간 안에서 흐름이 크게 꺾이는 대운 경계는 없어요.</p>';
-    return `<div class="ib lc"><div class="ib-k">장기 분석 구간 · 대운 3개(30년) 묶음</div>
-      <div class="lc-tabs" role="group" aria-label="장기 분석 구간 고르기">${tabs}</div>
+    return `<div class="ib lc e-${LC_ECLS[r.mainEl]}"><div class="ib-k">대운 계절 구간 · 지지가 같은 계절(방합)인 대운 묶음(최대 30년)</div>
+      <div class="lc-tabs" role="group" aria-label="대운 계절 구간 고르기">${tabs}</div>
       <p class="lc-hook"><b class="${LC_TONE[r.tone]}">${esc(r.hook)}</b></p>
-      <p class="small muted">${esc(r.label)} · ${r.startYear}~${r.endYear}년 · ${r.startAge}~${r.endAge}세 · 오행 ${esc(r.seq)}${r.banghap ? ' · ' + esc(r.banghap) + ' 계절' : ''}${r.helpEl != null ? ' · 도운 기운 ' + M.EL_K[r.helpEl] : ''}${r.dragEl != null ? ' · 누른 기운 ' + M.EL_K[r.dragEl] : ''} · 흐름 ${r.scores.map(v => signed(v)).join(' → ')}(${esc(r.trendWord)})</p>
+      <p class="small muted">${esc(r.label)} · ${r.startYear}~${r.endYear}년 · ${r.startAge}~${r.endAge}세 · 10년마다 ${r.decades.map(d => esc(d.posWord.replace(/ 10년$/, ''))).join(' → ')} · 오행 ${esc(r.seq)}${r.helpEl != null ? ' · 도운 기운 ' + M.EL_K[r.helpEl] : ''}${r.dragEl != null ? ' · 누른 기운 ' + M.EL_K[r.dragEl] : ''} · 흐름 ${r.scores.map(v => signed(v)).join(' → ')}(${esc(r.trendWord)})</p>
       ${lcSteps(r)}
       <div class="ib-cols"><div><div class="ib-k">기회</div><p class="small">${esc(r.opp)}</p></div><div><div class="ib-k">위험</div><p class="small">${esc(r.risk)}</p></div></div>
       <div class="ib-k">핵심 전환점</div>${turns}
@@ -9048,8 +9056,8 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       ${chartLegend()}
       ${elLegendBar()}<div class="chart" data-chart="daeun"></div>
       ${wpBlock('luck', { curY, wolY: Y, part: 'daeun' })}
-      <div class="lts">${ch.daeun.list.map((x, i) => luckTile(x, `${x.startAge}세 · ${x.startYear}`, 'daeun:' + i, sel.kind === 'daeun' && sel.i === i, du === x)).join('')}</div>
-      ${lcDaeunHTML(ch)}
+      ${lcDaeunStrip(ch, sel, du) || `<div class="lts">${ch.daeun.list.map((x, i) => luckTile(x, `${x.startAge}세 · ${x.startYear}`, 'daeun:' + i, sel.kind === 'daeun' && sel.i === i, du === x)).join('')}</div>`}
+      ${lcDaeunSpansHTML(ch) || lcDaeunHTML(ch)}
       ${foldBox('대운의 12운성 변화 보기 · 기운이 자라고 쉬는 순서', unDaeunHTML(ch, du))}
       ${daeunDetail || (isDomain() ? domNote('daeun') : '<p class="note">높이 = 흐름 적합도 · 색 = 그 시기 지지의 오행(길흉 아님) · 아래 글자 = 천간 십신 · 변·부 = 변화·부담 · 칩: 초록 합·길성, 빨강 충·형·흉살</p>')}
     </section>
@@ -12752,6 +12760,11 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
   }
   // ── 소제목 접고 펴기: 카드 제목(h2·.card-h)과 그 안의 소제목(h3·h4)을 눌러 아래 내용을 접는다. 상태는 탭·제목별로 기억한다 ──
   const FOLD = new Set(), FOLD_SEEN = new Set();
+  // 2026-12-16 사용자 "만세력에서는 카드 접히고 펼치는 값을 저장할 수 있게": 사용자가 직접 접거나 편 카드 제목(·소제목)과 펼침 상자(details)를 이 기기에 저장해
+  //   다시 와도 그대로 연다. 저장 값이 없으면 지금까지의 기본 규칙(처음부터 접는 카드·모바일 규칙)을 따른다. 열쇠 = 탭|단계|제목(숫자는 #로, 해·나이가 바뀌어도 같은 카드)
+  const FOLD_KEY = 'mt_manse_fold_v1'; let FOLD_SAVED = {}; try { FOLD_SAVED = JSON.parse(localStorage.getItem(FOLD_KEY) || '{}') || {}; } catch (e) { FOLD_SAVED = {}; }
+  const foldSave = (k, closed) => { if (!k) return; delete FOLD_SAVED[k]; FOLD_SAVED[k] = closed ? 1 : 0; try { const ks = Object.keys(FOLD_SAVED); if (ks.length > 500) ks.slice(0, ks.length - 500).forEach(x => delete FOLD_SAVED[x]); localStorage.setItem(FOLD_KEY, JSON.stringify(FOLD_SAVED)); } catch (e) { } };
+  const detKey = (d, seen) => { const sm = d.querySelector(':scope > summary'); if (!sm) return ''; const t = (sm.textContent || '').replace(/\d+/g, '#').replace(/\s+/g, ' ').trim().slice(0, 32), k = `d|${S.tab}|${t}`; seen[k] = (seen[k] || 0) + 1; return `${k}|${seen[k]}`; };
   // 처음부터 접어 두는 카드(모든 기기): 운세 흐름 탭 맨 위 방위운(참고용), 원국 탭의 내 사주의 12운성(눌러야 펼침)
   const FOLD_DEFAULT = /우리 집 방위 운|내 사주의 12운성|^시대 흐름/;   // 시대 흐름(2026-11-26): 기본 접힘
   const FOLD_EXPERT = /사화 지도|별의 힘 분포|학파|병약|종격|격국 판단|통근|한난조습|조후론 vs|판단 기준|시간 기준별|근거 보기/;
@@ -12764,7 +12777,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
   function enhanceFold() {
     const main = root.querySelector('main.wrap'); if (!main) return;
     const seen = {}, mobile = isMobile();
-    const keyOf = (h, lv) => { const t = (h.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 28), k = `${S.tab}|${lv}|${t}`; seen[k] = (seen[k] || 0) + 1; return `${k}|${seen[k]}`; };
+    const keyOf = (h, lv) => { const t = (((h.matches('.card-h') && h.querySelector('h2,h3')) || h).textContent || '').replace(/\d+/g, '#').replace(/\s+/g, ' ').trim().slice(0, 28), k = `${S.tab}|${lv}|${t}`; seen[k] = (seen[k] || 0) + 1; return `${k}|${seen[k]}`; };
     const hasInline = els => els.some(e => e.nodeType === 3 ? e.textContent.trim() : /^inline/.test(getComputedStyle(e).display));
     // 운세 흐름 탭: '지금의 운' 카드부터 '나의 운명 지도' 카드까지(그 사이 카드 포함)는 모바일에서도 펼친 채로 시작
     const luckOpen = new Set();
@@ -12778,7 +12791,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       h.after(wrap); sibs.forEach(e => wrap.appendChild(e));
       const key = keyOf(h, lv);
       h.classList.add('fold-h'); h.dataset.fold = key; h.setAttribute('role', 'button'); h.setAttribute('tabindex', '0');
-      if (!FOLD_SEEN.has(key)) { FOLD_SEEN.add(key); if (FOLD_EXPERT.test(h.textContent || '') || (lv === 1 && FOLD_DEFAULT.test(h.textContent || '')) || (mobile && FOLD_MOBILE.test((h.textContent || '').trim())) || (mobile && lv === 1 && FOLD_MOBILE_TABS.test(S.tab) && !luckOpen.has(h))) FOLD.add(key); }
+      if (!FOLD_SEEN.has(key)) { FOLD_SEEN.add(key); if (key in FOLD_SAVED) { if (FOLD_SAVED[key]) FOLD.add(key); } else if (FOLD_EXPERT.test(h.textContent || '') || (lv === 1 && FOLD_DEFAULT.test(h.textContent || '')) || (mobile && FOLD_MOBILE.test((h.textContent || '').trim())) || (mobile && lv === 1 && FOLD_MOBILE_TABS.test(S.tab) && !luckOpen.has(h))) FOLD.add(key); }
       const closed = FOLD.has(key); h.classList.toggle('closed', closed); h.setAttribute('aria-expanded', String(!closed));
       h.insertAdjacentHTML('beforeend', '<span class="fold-chev" aria-hidden="true"></span>');
     };
@@ -12787,8 +12800,12 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     // 접을 수 있는 카드가 여럿이면 한 번에 접고 펴는 버튼을 맨 위에 둔다
     const n = main.querySelectorAll('.fold-h').length;
     if (n >= 4 && !main.querySelector('.fold-all') && !main.querySelector('form.form')) main.insertAdjacentHTML('afterbegin', '<div class="fold-all"><button type="button" data-foldall="close">모두 접기</button><button type="button" data-foldall="open">모두 펴기</button></div>');
+    // 펼침 상자(details): 사용자가 저장한 값이 있으면 그대로
+    const dseen = {}; main.querySelectorAll('details').forEach(d => { const k = detKey(d, dseen); d.dataset.fk = k; if (k && k in FOLD_SAVED) d.open = !FOLD_SAVED[k]; });
     if (mobile) jumpBar(main);
   }
+  // 펼침 상자를 사용자가 직접 눌러 열고 닫을 때만 저장(그리기 중 기본값은 저장하지 않는다)
+  document.addEventListener('click', ev => { const sm = ev.target.closest && ev.target.closest('main.wrap details > summary'); if (!sm) return; const d = sm.parentElement; setTimeout(() => foldSave(d.dataset.fk, !d.open), 0); });
   // ── 모바일 바로가기: 탭 막대 바로 아래에 이 탭의 카드 제목을 칩으로 늘어놓는다. 누르면 그 카드를 펴고 제목이 보이게 스크롤한다 ──
   function jumpBar(main) {
     if (main.querySelector('.jump-bar') || main.querySelector('form.form')) return;
@@ -12816,7 +12833,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     const all = ev.target.closest && ev.target.closest('[data-foldall]');
     if (all) {
       const close = all.dataset.foldall === 'close';
-      document.querySelectorAll('main.wrap .fold-h').forEach(h => { h.classList.toggle('closed', close); h.setAttribute('aria-expanded', String(!close)); close ? FOLD.add(h.dataset.fold) : FOLD.delete(h.dataset.fold); });
+      document.querySelectorAll('main.wrap .fold-h').forEach(h => { h.classList.toggle('closed', close); h.setAttribute('aria-expanded', String(!close)); close ? FOLD.add(h.dataset.fold) : FOLD.delete(h.dataset.fold); foldSave(h.dataset.fold, close); });
       if (!close) drawCharts();
       return;
     }
@@ -12828,7 +12845,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
   function toggleFold(h) {
     const closed = !h.classList.contains('closed');
     h.classList.toggle('closed', closed); h.setAttribute('aria-expanded', String(!closed));
-    closed ? FOLD.add(h.dataset.fold) : FOLD.delete(h.dataset.fold);
+    closed ? FOLD.add(h.dataset.fold) : FOLD.delete(h.dataset.fold); foldSave(h.dataset.fold, closed);
     if (!closed) drawCharts();
   }
   function renderSheet() {

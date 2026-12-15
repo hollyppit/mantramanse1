@@ -35,9 +35,10 @@ function spanChecks(ch, s, L, Y0) {
   ok(share.every((v, e) => Math.abs(v - s.share[e]) < 1e-6), '오행 비중 계산이 다름');
   ok(Math.abs(s.share.reduce((a, b) => a + b, 0) - 100) < 1e-6, '오행 비중 합이 100%가 아님');
   const ord = [0, 1, 2, 3, 4].sort((a, b) => s.share[b] - s.share[a] || a - b), gapMin = M.ELEMENT_FLOW_CFG.present;
-  ok(s.mainEl === ord[0], '우세 오행이 비중 1위가 아님');
-  const mix = s.share[ord[0]] - s.share[ord[1]] >= gapMin ? 1 : s.share[ord[0]] - s.share[ord[2]] >= gapMin ? 2 : 3;
-  ok(s.mix === mix && (mix === 1) === !/복합|혼재/.test(s.elLabel), '복합 오행 판정·표기 오류');
+  // 2026-12-16 중심 오행 = 대운 지지 계절(방합) 오행. 비중은 참고값
+  { const SE = { 2: 0, 3: 0, 4: 0, 5: 1, 6: 1, 7: 1, 8: 3, 9: 3, 10: 3, 11: 4, 0: 4, 1: 4 }; ok(items.every(x => SE[x.b] === s.mainEl), '중심 오행이 지지 계절 오행이 아님'); }
+  const mix = 1;
+  ok(s.mix === 1 && !/복합|혼재/.test(s.elLabel) && s.elLabel.includes('인생의 '), '계절 표기 오류');
   cover.mix[mix] = (cover.mix[mix] || 0) + 1;
   // (b) 점수 분해: 오행별 몫 + 나머지(조후·격국·기준선) = 용신 성분, 용신+관계+구조 = 흐름 점수(엔진 값)
   s._el.forEach((z, j) => {
@@ -107,11 +108,12 @@ for (let i = 0; i < 240; i++) {
   // ── 대운 30년
   const sp = LC.daeunSpans(M, ch, { year: Y0 }), L = ch.daeun.list, u = ch.unified;
 if (!useJ(ch)) cover.johuNA++; if (u.mode === 'conflict') cover.conflict++;
-  ok(sp.reduce((s, x) => s + x.idx.length, 0) === L.length && sp.every((x, k) => x.idx.every((d, j) => d === k * 3 + j)), '대운 묶음이 빠지거나 겹침');
+  { let nx = 0; ok(sp.every(x => x.idx.every(d => d === nx++)) && nx === L.length, '대운 묶음이 빠지거나 겹침'); }
+  { const SE = { 2: 0, 3: 0, 4: 0, 5: 1, 6: 1, 7: 1, 8: 3, 9: 3, 10: 3, 11: 4, 0: 4, 1: 4 }; ok(sp.every((x, k) => k === 0 || SE[L[x.idx[0]].b] !== SE[L[sp[k - 1].idx[0]].b] || sp[k - 1].idx.length === 3), '같은 계절 대운이 나뉨'); }
   sp.forEach((s, k) => {
     nSpan++; tones.span[s.tone] = (tones.span[s.tone] || 0) + 1;
-    ok(s.idx.length === 3 || k === sp.length - 1, '마지막이 아닌 구간이 3개가 아님');
-    ok(s.type === '장기 분석 구간' && s.label === '장기 분석 구간 ' + (k + 1), '구간 이름');
+    ok(s.idx.length === 3 || k === 0 || k === sp.length - 1, '처음·마지막이 아닌 구간이 3개가 아님');
+    ok(s.type === '대운 계절 구간' && s.label === '대운 계절 구간 · ' + s.banghap && s.decades.every(d => d.posWord), '구간 이름·계절 자리');
     ok(s.startAge === L[s.idx[0]].startAge && s.endAge === L[s.idx[s.idx.length - 1]].startAge + 9 && s.endYear === L[s.idx[s.idx.length - 1]].startYear + 9, '구간 나이·연도 불일치');
     ok(s.scores.every((v, j) => v === L[s.idx[j]].ev.fitScore), '구간 점수가 엔진 대운 점수와 다름');
     ok(['rise', 'fall', 'peak', 'valley', 'flat', 'short', 'lateDrop'].includes(s.trend) && (s.trend === 'short') === (s.idx.length < 3), '흐름 모양 값');

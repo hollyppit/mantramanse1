@@ -88,7 +88,7 @@
       var seq = function (list) { return list.reduce(function (pr, u) { return pr.then(function () { return H.load(u + LV_V).catch(function () { }); }); }, Promise.resolve()); };
       // 원국 한눈에 보기(2026-11-20, 만세력 원국 탭과 같은 natal-overview.js): 격국 판정(gyeok-structure.js)을 함께 읽는다. 스위치 없이 늘 보인다
       var ovNeed = [].concat(root.MantraGyeokStructure ? [] : ['/gyeok-structure.js'], root.MantraAmhap ? [] : ['/amhap.js'], root.MantraElementStrategy ? [] : ['/element-strategy.js'], root.MantraNatalOverview ? [] : ['/natal-overview.js']);
-      return Promise.all([lc && !root.MantraLuckCycle ? H.load('/luck-cycle.js?v=20261216-season3b').catch(function () { }) : Promise.resolve(), root.MantraLuckView ? Promise.resolve() : seq(need), seq(ovNeed)]).then(function () { return { lc: lc && !!root.MantraLuckCycle, ef: ef, lv: root.MantraLuckView ? lv : null, ow: f.overlayWeights || null, simple: on('tlSimple') }; });
+      return Promise.all([lc && !root.MantraLuckCycle ? H.load('/luck-cycle.js?v=20261216-dseason').catch(function () { }) : Promise.resolve(), root.MantraLuckView ? Promise.resolve() : seq(need), seq(ovNeed)]).then(function () { return { lc: lc && !!root.MantraLuckCycle, ef: ef, lv: root.MantraLuckView ? lv : null, ow: f.overlayWeights || null, simple: on('tlSimple') }; });
     }).catch(function () { return { lc: false, ef: false }; });
     return graphP;
   }
@@ -368,6 +368,9 @@
         return '<button type="button" class="tq-bar ' + KEYC(it) + (sg || E != null ? ' sg' : '') + (sel ? ' sel' : '') + (now ? ' now' : '') + (sj ? ' sjy' : '') + '" ' + o.attr(it) + (E != null ? ' style="--bc:' + elC(E) + '"' : sg ? ' style="--bc:' + sg.c + '"' : '') + ' aria-pressed="' + sel + '" aria-label="' + esc(o.name(it) + ', ' + mName() + ' ' + sc + (E != null ? ' ' + LTm().EL_K[E] + ' 기운' : '') + (sg ? ' ' + sg.n : '') + ', ' + TGN(it) + (now ? ', 지금' : '') + (sj ? ', 삼재 ' + sj.stage : '')) + '"><b>' + sc + (E != null ? elChip(E) : sgChip(sg)) + '</b><u><i style="height:' + sc + '%"></i></u><span>' + esc(o.top(it)) + '</span><small>' + gzc(o.sub(it)) + '</small><em' + (SIMPLE ? ' title="' + esc(TGN(it)) + '"' : '') + '>' + esc(TGW(it)) + '</em>' + (sj ? '<q class="tq-sjq" title="' + esc(sj.stage) + '">' + esc(sj.stage[0]) + '</q>' : '') + (now ? '<s>지금</s>' : '') + '</button>';
       }).join('') + '</div>';
     }
+    // 2026-12-16 사용자: '운은 어떻게 작동하나요?'는 처음 방문한 사람만 펼침, 다시 온 사람은 기본 접힘(이 기기 기준). 이 화면을 여는 동안에는 처음 정한 값 그대로
+    var CAR_OPEN = null;
+    function carFirst() { if (CAR_OPEN == null) { var seen = false; try { seen = localStorage.getItem('mt_car_seen_tl') === '1'; localStorage.setItem('mt_car_seen_tl', '1'); } catch (e) { } CAR_OPEN = !seen; } return CAR_OPEN; }
     // "운은 어떻게 작동하나요?" — 만세력 운세 흐름 탭의 자동차 비유. 지금의 대운·세운·월운·일진을 그대로 넣는다(timeline-graph.js nowChain)
     function carHtml() {
       if (!TG || !TG.nowChain || PREVIEW) return '';
@@ -405,7 +408,7 @@
         row('天', '올해 운', '그해의 날씨', '같은 도로라도 해마다 날씨가 다르듯, 1년마다 바뀌는 분위기예요.', yi ? TG_L[TGN(yi)] || TGN(yi) : '', yi ? '세운 · ' + yi.ganzhi + '년 · ' + TGN(yi) : '') +
         row('月', '이번 달 운', '이번 구간의 노면', '이번 달에 몸으로 느끼는 구체적인 변화예요.', mi ? TG_L[TGN(mi)] || TGN(mi) : '', mi ? '월운 · ' + mi.ganzhi + '월 · ' + TGN(mi) : '') +
         row('日', '오늘 운', '오늘의 주행 조건', '오늘 직접 마주치는 짧은 흐름이에요.', td && td.tg ? TG_L[td.tg] || td.tg : '', td ? '일진 · ' + hg(td.gz) + '일' + (td.tg ? ' · ' + td.tg : '') : '');
-      return '<details class="tq-car tq-car-free" open><summary><b>운은 어떻게 작동하나요?</b> <span>자동차로 쉽게 보기</span></summary>' +
+      return '<details class="tq-car tq-car-free"' + (carFirst() ? ' open' : '') + '><summary><b>운은 어떻게 작동하나요?</b> <span>자동차로 쉽게 보기</span></summary>' +
         '<p class="tq-car-line">' + line + '</p><ol class="tq-car-stack">' + items + '</ol>' +
         '<p class="tq-sub">같은 자동차라도 어떤 도로를 달리는지, 날씨와 노면이 어떤지에 따라 주행이 달라져요. 사주도 타고난 나 위에 10년·1년·1달·하루의 운이 겹쳐 지금의 흐름을 만들어요. 비가 온다고 꼭 사고가 나는 게 아니듯, 어떤 운이 들어왔다고 특정한 일이 꼭 생기지는 않아요.</p>' +
         '<p class="tq-sub">작은 회색 글씨(원국·대운·세운·월운·일진, 편관·정인 같은 이름)는 명리 용어예요. 몰라도 읽는 데 지장 없어요.</p></details>';
@@ -475,9 +478,12 @@
     if (LV && !DOC.getElementById('lv-css')) { var lvs = DOC.createElement('style'); lvs.id = 'lv-css'; lvs.textContent = LV.CSS + '#hub .lv-sec{--lv-line:rgba(205,178,122,.3)}#hub .lv-era{color:#1b1b1b}#hub .lv-nf{--lv-halo:#e9eef0}#hub .lv-qr.good .lv-qt,#hub .lv-qr.good b,#hub .lv-qr.good .lv-qm,html:not(.theme-mist) #hub .lv-qr.good .lv-qt,html:not(.theme-mist) #hub .lv-qr.good b,html:not(.theme-mist) #hub .lv-qr.good .lv-qm{color:#178a4a!important}#hub .lv-qr.bad .lv-qt,#hub .lv-qr.bad b,#hub .lv-qr.bad .lv-qm,html:not(.theme-mist) #hub .lv-qr.bad .lv-qt,html:not(.theme-mist) #hub .lv-qr.bad b,html:not(.theme-mist) #hub .lv-qr.bad .lv-qm{color:#c9412d!important}html:not(.theme-mist) #hub .lv-qr.good .lv-qt,html:not(.theme-mist) #hub .lv-qr.good b,html:not(.theme-mist) #hub .lv-qr.good .lv-qm{color:#5fd68d!important}html:not(.theme-mist) #hub .lv-qr.bad .lv-qt,html:not(.theme-mist) #hub .lv-qr.bad b,html:not(.theme-mist) #hub .lv-qr.bad .lv-qm{color:#ff7a66!important}#hub .lv-up,#hub b.lv-up,#hub .lv-r.good,#hub .lv-d.good{color:#178a4a!important}#hub .lv-down,#hub b.lv-down,#hub .lv-r.bad,#hub .lv-d.bad{color:#c9412d!important}html:not(.theme-mist) #hub .lv-up,html:not(.theme-mist) #hub b.lv-up,html:not(.theme-mist) #hub .lv-r.good,html:not(.theme-mist) #hub .lv-d.good{color:#5fd68d!important}html:not(.theme-mist) #hub .lv-down,html:not(.theme-mist) #hub b.lv-down,html:not(.theme-mist) #hub .lv-r.bad,html:not(.theme-mist) #hub .lv-d.bad{color:#ff7a66!important}html:not(.theme-mist) #hub .lv-nf{--lv-halo:#17161d}html:not(.theme-mist) #hub .lv-et0{fill:#8fd19c}html:not(.theme-mist) #hub .lv-et1{fill:#f39a86}html:not(.theme-mist) #hub .lv-et2{fill:#ecc970}html:not(.theme-mist) #hub .lv-et3{fill:#dfe3ea}html:not(.theme-mist) #hub .lv-et4{fill:#8fb0ec}'; DOC.head.appendChild(lvs); }
     function lvHtml(it, lvl, extra, raw) { extra = extra || ''; var h = ''; if (LV && it && it._ref && it._ref.p) { try { h = LV.card(M, ch, it._ref.p, lvl, { flags: GF.lv, esc: esc, secret: true, weights: GF.ow || undefined, noFigure: true }); } catch (e) { h = ''; } } if (!h) return extra; if (raw) return extra + h; return '<details class="tq-fold tq-lvf"><summary>더 깊이 보기 · 운과 원국의 구조 · 오행·십성으로 본 이 시기</summary>' + extra + h + '</details>'; }   /* 구조·오행 흐름(structHtml)도 함께 접는다 */
     function pairOf(y) { var LC = LCm(); if (!LC) return null; try { return LC.seunPair(M, ch, y); } catch (e) { return null; } }
+    // 2026-12-16 대운 계절 구간(지지 방합이 같은 대운 묶음): 10년 카드 '한눈에 보기'에 '30년 계절' 한 줄 — 인생의 봄·여름·가을·겨울 중 어디, 그 안에서 들어오는·한창인·거두는 10년인지(좋고 나쁨 없음)
+    function spanOf(p) { var LC = LCm(); if (!LC || !LC.daeunSpans || !p) return null; try { if (!lcSpans) lcSpans = LC.daeunSpans(M, ch, { year: nowY }); var i = ch.daeun.list.indexOf(p), k = LC.spanIndexOf(lcSpans, i); return k < 0 ? null : { s: lcSpans[k], d: lcSpans[k].decades.filter(function (d) { return d.i === i; })[0] }; } catch (e) { return null; } }
     function qkHtml(it, lvl, cp) {
       if (!LV || !LV.quick || !it || !it._ref || !it._ref.p) return '';
-      var extra = [], pr = lvl === 'seun' ? pairOf(it.year) : null;
+      var extra = [], pr = lvl === 'seun' ? pairOf(it.year) : null, sp = lvl === 'daeun' ? spanOf(it._ref.p) : null;
+      if (sp && sp.d && sp.s.season) extra.push(['30년 계절', '인생의 <b>' + esc(sp.s.season) + '</b> · 그 안에서 ' + esc(sp.d.posWord) + '이에요. <small class="tq-q-sm">' + sp.s.startYear + '~' + sp.s.endYear + '년 대운 지지 ' + esc(sp.s.items.map(function (x) { return M.BR[x.b]; }).join('·')) + '</small>', '']);
       if (pr) extra.push(['3년 흐름', esc(pr.hook) + ' <small class="tq-q-sm">' + pr.start + '~' + pr.end + '년 지지 ' + esc(M.EL_K[pr.el]) + '</small>', pr.tone === 'good' ? 'good' : pr.tone === 'bad' ? 'bad' : '']);
       var after = cp && cp.trap ? [['조심할 것', esc(cp.trap)]] : [];
       try { return LV.quick(M, ch, it._ref.p, lvl, { flags: GF.lv, esc: esc, secret: true, weights: GF.ow || undefined, extra: extra, todo: cp && cp.do, after: after, plain: NOG }); } catch (e) { return ''; }
@@ -487,7 +493,7 @@
     // 뚜렷한 신호 자동 알림은 2026-11-20 사용자 요청으로 만세력에서만 띄운다(타임라인 알림 제거, luck-alerts.js 는 index.html 에서만 쓴다)
     // 2026-11-24: 판단 근거는 십성·통합 용신 이름만(점수 구성·비중·평균 같은 계산 값은 타임라인에서 숨김)
     var SAFE_BASIS = function (b) { return /^(십성|통합 용신)/.test(String(b || '')); };
-    function lcSteps(r) { return '<ol class="tq-lc-steps"><li><b>오행의 특징</b>' + esc(r.steps.trait) + '</li><li><b>나에게 미치는 영향</b>' + esc(r.steps.impact) + '</li><li><b>추천 전략</b>' + esc(r.steps.strategy) + '</li></ol>' + (r.basis && r.basis.filter(SAFE_BASIS).length ? '<details class="tq-how"><summary>판단 근거 보기</summary><ul class="tq-lc-basis">' + r.basis.filter(SAFE_BASIS).map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul><p class="tq-sub">미리 써 둔 문구를 이 사주의 계산값으로 골라 조합했어요(AI 미사용). 흐름 점수는 바꾸지 않아요.</p></details>' : ''); }
+    function lcSteps(r) { return '<ol class="tq-lc-steps"><li><b>계절의 특징</b>' + esc(r.steps.trait) + '</li><li><b>나에게 미치는 영향</b>' + esc(r.steps.impact) + '</li><li><b>추천 전략</b>' + esc(r.steps.strategy) + '</li></ol>' + (r.basis && r.basis.filter(SAFE_BASIS).length ? '<details class="tq-how"><summary>판단 근거 보기</summary><ul class="tq-lc-basis">' + r.basis.filter(SAFE_BASIS).map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul><p class="tq-sub">미리 써 둔 문구를 이 사주의 계산값으로 골라 조합했어요(AI 미사용). 흐름 점수는 바꾸지 않아요.</p></details>' : ''); }
     // 장기 운세 요약(2026-11-18): 대운 3개를 하나의 오행·하나의 길흉으로 묶던 30년 구간 판정을 걷고, 대운마다의 흐름과 그 사이 변화를 순서대로 보여 준다(luck-cycle.js longSummary)
     function spanHtml() {
       var LC = LCm(); if (!LC || !LC.longSummary) return '';
@@ -774,7 +780,7 @@
       if (!PREVIEW && H.Saju && H.Saju.todayData) { try { var t = H.Saju.todayData(ch), ph = t.tg || ''; today = SIMPLE && TG_L[ph] ? '<a class="tq-today" href="#/today" data-track="fortune_content_click" data-p="today_card"><div class="ring" style="--p:0"><b>' + esc(TG_W[ph]) + '</b></div><div><small>TODAY · 오늘의 운</small><h4>오늘은 ' + esc('‘' + TG_L[ph] + '’') + '이 들어와요</h4><p>' + esc(t.line || '') + tech('일진 · ' + hg(t.gz) + '일 · ' + ph) + '</p><span>일진 캘린더 열기 →</span></div></a>' : '<a class="tq-today" href="#/today" data-track="fortune_content_click" data-p="today_card">' + (NOG ? '<div class="ring" style="--p:0"><b>' + esc(t.gz) + '</b></div>' : '<div class="ring" style="--p:' + t.score + '"><b>' + t.score + '</b></div>') + '<div><small>TODAY · 오늘의 일진 ' + esc(t.gz) + '日' + (ph ? ' · ' + esc(ph) : '') + '</small><h4>' + esc(NOG ? '오늘은 ' + t.gz + '일' + (ph ? ', ' + ph + ' 기운이 들어와요' : '') : t.gradeDay || t.cond + '의 날') + '</h4><p>' + esc(t.line || '') + '</p><span>일진 캘린더 열기 →</span></div></a>'; } catch (e) { } }
       var card = function (href, p, kick, title, line, go, ic) { return '<a class="tq-fc' + (ic ? ' has-ic' : '') + '" href="' + href + '" data-track="fortune_content_click" data-p="' + p + '">' + (ic ? '<i class="tq-fc-ic" aria-hidden="true">' + ic + '</i>' : '') + '<small>' + kick + '</small><h4>' + title + '</h4><p>' + line + '</p><span>' + go + ' →</span></a>'; };
       var chip = function (f, label, p) { return '<a class="tq-fchip" href="#/today?f=' + f + '" data-track="fortune_content_click" data-p="' + p + '">' + label + '</a>'; };
-      return today + (SIMPLE ? carPlainHtml() : carHtml().replace('<details class="tq-car">', '<details class="tq-car" open>')) +
+      return today + (SIMPLE ? carPlainHtml() : (carFirst() ? carHtml().replace('<details class="tq-car">', '<details class="tq-car" open>') : carHtml())) +
         '<div class="tq-fcs">' +
         card('#/today', 'calendar', 'CALENDAR · 무료', '일진 캘린더', '달마다·날마다 들어오는 운, 내 일정에 맞는 날 고르기', '캘린더 열기', '曆') +
         card('#/tarot', 'tarot', 'TAROT CARD · 무료 이벤트 중', '타로 카드', '마음속 질문 하나, 카드 한 장으로 가볍게 확인합니다', '카드 뽑기', '占') +

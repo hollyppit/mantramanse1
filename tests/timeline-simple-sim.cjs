@@ -39,9 +39,9 @@ let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
 
   // 2026-12-05 사용자 요청: 자동차로 쉽게 보기는 '오늘 무료로 보기' 안에 펼쳐 두고(흐름 영역에서는 뺌), 간단 보기는 쉬운 뜻 먼저·용어는 작게
   { const free = js.slice(js.indexOf('function freeHtml()'), js.indexOf('function mineHtml()')), flow = js.slice(js.indexOf('function flowHtml()'), js.indexOf('function nowHtml()'));
-    ok(free.includes('(SIMPLE ? carPlainHtml() : carHtml()'), '자동차 카드가 오늘 무료로 보기 안에');
+    ok(free.includes('(SIMPLE ? carPlainHtml() : (carFirst() ? carHtml()'), '자동차 카드가 오늘 무료로 보기 안에');
     ok(!/carHtml\(\)|carPlainHtml\(\)/.test(flow), '인생의 큰 물줄기에는 자동차 카드 없음');
-    ok(/<details class="tq-car tq-car-free" open>/.test(js) && js.includes(`'<details class="tq-car" open>'`), '자동차 카드 기본 펼침');
+    ok(/<details class="tq-car tq-car-free"' \+ \(carFirst\(\) \? ' open' : ''\)/.test(js) && js.includes(`'<details class="tq-car" open>'`) && /mt_car_seen_tl/.test(js), '자동차 카드: 처음 방문만 펼침(2026-12-16)');
     const car = js.slice(js.indexOf('function carPlainHtml()'), js.indexOf('// 인생 전체(태어난 해부터 90년)'));
     ['타고난 나', '10년 운', '올해 운', '이번 달 운', '오늘 운'].forEach(w => ok(car.includes(`'${w}'`), '자동차 카드 쉬운 이름 ' + w));
     ok(!/gradeOf|sigFlow|좋음|조심/.test(car), '자동차 카드에 등급 없음');

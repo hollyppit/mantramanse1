@@ -11,20 +11,20 @@
    · 화면 스위치: MANTRA_FLAGS.luckCycle(기본 꺼짐, 관리자 화면 /api/luck-flags luckCycle) */
 (function (G) {
   'use strict';
-  var VERSION = 'luck-cycle-20261216-season3', PHRASE_VERSION = 4;
+  var VERSION = 'luck-cycle-20261216-dseason', PHRASE_VERSION = 5;
 
   // ───────────── 사전 문구 ─────────────
   // ① 오행의 일반적인 특징 (scope: span = 30년, pair = 계절 3년)
   var EL_TRAIT = [
-    { name: '목(木)', word: '자라는 기운', span: '목(木)은 자라고 뻗어 나가는 기운이에요. 새로 시작하고, 배우고, 판을 넓히는 일에 힘이 실려요. 30년 단위로 오면 "무언가를 키워 온 시기"로 기억되기 쉬워요.',
+    { name: '목(木)', word: '자라는 기운', span: '대운 지지가 寅卯辰을 지나는 인생의 봄이에요. 씨를 뿌리고 뿌리를 내리는 계절이라, 새 분야에 들어가고 배우고 사람과 기반을 넓히는 일이 이 시기의 큰 줄기가 돼요. 당장 거두는 것보다 무엇을 심어 두느냐가 다음 계절을 정해요.',
       pair: '목(木)의 3년은 봄이에요. 땅 위로 싹이 올라오듯 새로 시작하고, 배우고, 계획을 세우는 일에 손이 자주 가요.' },
-    { name: '화(火)', word: '드러나는 기운', span: '화(火)는 밝게 드러나고 퍼지는 기운이에요. 사람을 만나고, 알리고, 보여 주는 일에 속도가 붙어요. 30년 단위로 오면 이름이 알려지거나 활동 무대가 커진 시기로 남기 쉬워요.',
+    { name: '화(火)', word: '드러나는 기운', span: '대운 지지가 巳午未를 지나는 인생의 여름이에요. 가장 밝게 드러나는 계절이라, 이름이 알려지고 활동 무대가 커지고 사람과 일이 한꺼번에 몰리기 쉬워요. 잘 보이는 만큼 쓰는 것도 많아서, 체력과 돈이 새는 곳을 함께 챙겨야 하는 계절이에요.',
       pair: '화(火)의 3년은 여름이에요. 밝게 드러나고 퍼지는 기운이라 사람 만날 일, 알릴 일, 보여 줄 일이 늘고 세상의 속도도 빨라져요.' },
     { name: '토(土)', word: '다지는 기운', span: '토(土)는 모으고 버티고 다지는 기운이에요. 자리를 지키고, 사이에서 조율하고, 기반(집·자산·신용)을 쌓는 일이 중심이 돼요. 30년 단위로 오면 "뿌리를 내린 시기"가 되기 쉬워요.',
       pair: '토(土)는 계절과 계절 사이를 잇는 기운이에요. 새로 벌이기보다 지키고 정리하고 기반을 다지는 일이 많아져요.' },
-    { name: '금(金)', word: '정리하는 기운', span: '금(金)은 자르고 정리하고 결정하는 기운이에요. 기준을 세우고, 군더더기를 덜어 내고, 결과를 매듭짓는 일이 많아져요. 30년 단위로 오면 "선택과 정리의 시기"로 남기 쉬워요.',
+    { name: '금(金)', word: '정리하는 기운', span: '대운 지지가 申酉戌을 지나는 인생의 가을이에요. 거두고 정리하는 계절이라, 그동안 해 온 일이 성과·자리·자격으로 매듭지어지고 맞지 않는 것은 덜어 내게 돼요. 기준을 세우고 선택과 집중을 하는 쪽이 잘 맞는 계절이에요.',
       pair: '금(金)의 3년은 가을이에요. 열매를 거두고 가지를 치듯 미뤄 둔 결정을 내리거나, 관계·일을 정리하는 장면이 늘기 쉬워요.' },
-    { name: '수(水)', word: '모으는 기운', span: '수(水)는 스며들고 모으고 저장하는 기운이에요. 생각하고, 정보를 모으고, 조용히 준비하는 시간이 길어져요. 30년 단위로 오면 겉보다 속이 깊어진 시기로 남기 쉬워요.',
+    { name: '수(水)', word: '모으는 기운', span: '대운 지지가 亥子丑을 지나는 인생의 겨울이에요. 안으로 모으고 저장하는 계절이라, 겉으로 크게 벌이기보다 실력·자산·생각을 깊게 쌓는 일이 이 시기의 큰 줄기가 돼요. 조용해 보여도 다음 봄을 준비하는 시간이에요.',
       pair: '수(水)의 3년은 겨울이에요. 겉으로 크게 움직이기보다 안으로 모으고 저장하는 때라 공부·정보·준비 쪽에 시간이 쓰이기 쉬워요.' },
   ];
   // ② 나에게 미치는 영향 — 통합 용신 역할(용신·희신·한신·기신·구신)
@@ -74,7 +74,7 @@
     peak: '가운데 10년이 봉우리예요. 앞 10년은 준비, 가운데 10년은 승부, 뒤 10년은 지키기로 나눠 보세요.',
     valley: '가운데 10년이 골짜기예요. 앞 10년에 쌓은 것으로 가운데를 버티고, 뒤 10년에 다시 올라서는 흐름이에요.',
     flat: '30년 내내 큰 높낮이 없이 고르게 가는 흐름이에요. 운이 판을 흔들지 않는 만큼, 꾸준함이 그대로 결과가 돼요.',
-    short: '남은 기간이 30년보다 짧은 마지막 구간이에요. 흐름의 높낮이보다 그 안의 한 대운 한 대운을 따로 보세요.',
+    short: '계절 한 바퀴(30년)를 다 채우지 않는 짧은 구간이에요. 흐름의 높낮이보다 그 안의 대운 하나하나를 따로 보세요.',
   };
   // 합충형해 묶음
   var REL_KIND = {
@@ -85,6 +85,7 @@
   // 계절 3년 묶음: 첫해(생지 寅巳申亥) → 가운데 해(왕지 卯午酉子) → 마지막 해(고지 辰未戌丑)  (2026-12-16, 예전: 2년 양·음 천간)
   var YINYANG = '첫해는 그 계절 기운이 들어오기 시작하고, 가운데 해에 가장 세게 차오르고, 마지막 해는 그 기운을 거두며 다음 계절로 넘어가는 환절기예요.';
   // 방합(같은 계절 지지 셋)
+  var SEASON = { 0: '봄', 1: '여름', 3: '가을', 4: '겨울' };
   var BANGHAP = [{ br: [2, 3, 4], el: 0, name: '寅卯辰 봄(동방 목)' }, { br: [5, 6, 7], el: 1, name: '巳午未 여름(남방 화)' }, { br: [8, 9, 10], el: 3, name: '申酉戌 가을(서방 금)' }, { br: [11, 0, 1], el: 4, name: '亥子丑 겨울(북방 수)' }];
 
   // 문구 DB(관리자·추적용): 위 표를 레코드로 펼친다. 검수 상태는 모두 draft.
@@ -140,7 +141,7 @@
   var PAST_TEEN = { good: '지나온 어린 시절이에요. 집과 학교 환경이 비교적 순탄했을 가능성이 커요.', mid: '지나온 어린 시절이에요. 큰 사건보다 평범한 일상이 이어진 때예요.', bad: '지나온 어린 시절이에요. 집안 사정이나 환경 변화로 마음고생이 있었을 수 있어요.' };
   var SUM = {
     'shape': '{a}~{b}세({y1}~{y2}년)는 {headIeyo}.', 'shape.past': '지나온 {a}~{b}세({y1}~{y2}년)는 {headIeotta}.',
-    'el': '이 시기에 가장 많은 기운은 {Xieyo}.', 'el.mix3': '이 시기에는 여러 기운이 고르게 섞여 있어요.',
+    'el': '이 시기 대운 지지의 계절 기운은 {Xieyo}.', 'el.mix3': '이 시기에는 여러 기운이 고르게 섞여 있어요.',
     'both': '{Hga} 힘이 되고, {Dga} 부담이 되는 시기예요.', 'help': '{Hga} 힘이 되는 시기예요.', 'drag': '{Dga} 부담이 되는 시기예요.', 'none': '크게 돕거나 누르는 기운 없이 고르게 흘러가는 시기예요.',
     'both.past': '{Hga} 힘이 되고, {Dga} 부담이 됐던 시기예요.', 'help.past': '{Hga} 힘이 됐던 시기예요.', 'drag.past': '{Dga} 부담이 됐던 시기예요.', 'none.past': '크게 돕거나 누르는 기운 없이 고르게 흘러간 시기였어요.',
     'risk': '특히 {a}~{b}세는 조심할 10년이에요.', 'opp': '{a}~{b}세가 가장 좋은 기회예요.', 'risk.past': '{a}~{b}세가 가장 무거웠던 때예요.',
@@ -209,13 +210,19 @@
   }
 
   // ───────────── 대운 30년: 장기 분석 구간 ─────────────
-  // 대운 목록을 앞에서부터 3개씩 묶는다(0~2, 3~5, 6~8, 남는 것). 경계가 사람마다 바뀌지 않도록 고정 분할을 쓴다.
+  // 2026-12-16 대운 지지의 계절(방합: 寅卯辰 봄·巳午未 여름·申酉戌 가을·亥子丑 겨울)이 같은 대운끼리 묶는다(세운 3년 계절 묶음과 같은 기준).
+  //   대운 지지는 한 칸씩 이어지므로 한 계절은 최대 세 대운(30년)이고, 첫·마지막 구간은 한두 대운만 남을 수 있다(예전: 앞에서부터 3개씩 고정 분할).
   // opts.year(선택): 이 해를 기준으로 '지나온 10년 · 지금 10년 · 앞으로의 10년'을 나눠 전략 문장을 고른다.
   function daeunSpans(M, ch, opts) {
     var L = (ch && ch.daeun && ch.daeun.list) || [], out = [], Y = opts && opts.year != null ? +opts.year : null;
-    for (var i = 0; i < L.length; i += 3) out.push(buildSpan(M, ch, L, i, Math.min(L.length, i + 3), out.length, Y));
+    var i = 0; while (i < L.length) { var h = seasOfBr(L[i].b), j = i + 1; while (j < L.length && j - i < 3 && seasOfBr(L[j].b) === h) j++; out.push(buildSpan(M, ch, L, i, j, out.length, Y)); i = j; }
     return out;
   }
+  function seasOfBr(b) { for (var q = 0; q < BANGHAP.length; q++) if (BANGHAP[q].br.indexOf(b) >= 0) return BANGHAP[q]; return null; }
+  // 계절 안 자리: 寅巳申亥 = 계절이 들어오는 10년(생지) · 子午卯酉 = 한창인 10년(왕지) · 辰未戌丑 = 거두는 10년(고지, 환절기)
+  var SPOS = { 2: 'in', 5: 'in', 8: 'in', 11: 'in', 3: 'peak', 6: 'peak', 9: 'peak', 0: 'peak', 4: 'out', 7: 'out', 10: 'out', 1: 'out' };
+  var SPOS_W = { in: '계절이 들어오는 10년', peak: '계절이 한창인 10년', out: '계절을 거두는 10년' }, SPOS_S = { in: '들어오는 때', peak: '한창인 때', out: '거두는 때' };
+  var SPOS_D = { in: '새 계절의 기운이 막 들어와 삶의 방향이 바뀌기 시작하는 때예요.', peak: '그 계절 기운이 가장 세게 차오르는 때예요.', out: '그 계절에 거둔 것을 창고에 넣어 갈무리하고, 다음 계절로 넘어가는 환절기예요.' };
   function spanIndexOf(spans, daeunIdx) { for (var k = 0; k < spans.length; k++) if (spans[k].idx.indexOf(daeunIdx) >= 0) return k; return -1; }
   var E5 = [0, 1, 2, 3, 4];
   var ROLE_BASE = { 용신: 1, 희신: 0.5, 한신: 0, 구신: -0.5, 기신: -1 };
@@ -269,18 +276,18 @@
     var scores = items.map(fit), fitAvg = avg(scores), CC = M.LUCK_CFG.condition, EK = M.EL_K;
     // (참고용) 예전 방식의 글자 수: 천간·지지 본기 1:1
     var cnt = [0, 0, 0, 0, 0]; items.forEach(function (x) { cnt[M.stemEl(x.s)]++; cnt[M.BR_EL[x.b]]++; });
-    var bh = null;
-    if (span3) BANGHAP.forEach(function (h) { var bs = items.map(function (x) { return x.b; }); if (h.br.every(function (q) { return bs.indexOf(q) >= 0; })) bh = h; });
+    var bh = seasOfBr(first.b);   // 2026-12-16 구간 = 지지 계절이 같은 대운 묶음
     // ── 우세 오행(얼마나 많은가)과 도움·부담 오행(점수를 얼마나 움직였나)을 따로 계산
     var EA = items.map(function (x) { return daeunElements(M, ch, x); });
     var share = E5.map(function (e) { return avg(EA.map(function (z) { return z.share[e]; })) * 100; });
     var contrib = E5.map(function (e) { return avg(EA.map(function (z) { return z.contrib[e]; })); });
     var order = E5.slice().sort(function (x, y) { return share[y] - share[x] || x - y; });
     var gapMin = (M.ELEMENT_FLOW_CFG && M.ELEMENT_FLOW_CFG.present) || 8;   // 엔진이 '그 오행이 있다'고 보는 최소 비중(%)을 '앞선다'의 최소 차이로 쓴다
-    var main = order[0], second = order[1], gap12 = share[main] - share[second];
-    var mix = gap12 >= gapMin ? 1 : share[main] - share[order[2]] >= gapMin ? 2 : 3;
-    var sub = second;
-    var elLabel = mix === 1 ? EK[main] + '(' + M.EL[main] + ')' : mix === 2 ? EK[main] + '·' + EK[second] + ' 복합' : EK[main] + '·' + EK[second] + '·' + EK[order[2]] + ' 혼재';
+    // 중심 오행 = 대운 지지의 계절 오행(지지 기준, 2026-12-16). 비중(share)은 천간까지 합친 참고값으로 판단 근거에만
+    var main = bh ? bh.el : order[0], second = order.filter(function (e) { return e !== main; })[0], gap12 = share[main] - share[second];
+    var mix = 1;
+    var sub = second, SZN = SEASON[main] || '';
+    var elLabel = EK[main] + '(' + M.EL[main] + ')' + (SZN ? ' · 인생의 ' + SZN : '');
     var hi = E5.reduce(function (m, e) { return contrib[e] > contrib[m] ? e : m; }, 0), lo = E5.reduce(function (m, e) { return contrib[e] < contrib[m] ? e : m; }, 0);
     var help = contrib[hi] >= IMPACT_MIN ? hi : null, drag = contrib[lo] <= -IMPACT_MIN ? lo : null;
     var P = { yong: avg(EA.map(function (z) { return z.parts.yong; })), relation: avg(EA.map(function (z) { return z.parts.relation; })), structure: avg(EA.map(function (z) { return z.parts.structure; })), johu: avg(EA.map(function (z) { return z.parts.johu; })) };
@@ -310,8 +317,9 @@
       var t = dTone(x.ev.condition), st = stageOf(x.startAge), when = Y == null ? 'future' : x.startYear + 9 < Y ? 'past' : x.startYear <= Y ? 'now' : 'future';
       var text = when === 'past' ? T((st === 'teen' ? 'lc.pastTeen.' : 'lc.past.') + t, trace) : T('lc.stage.' + st + '.' + t, trace);
       return { i: a + j, j: j, startAge: x.startAge, endAge: x.startAge + 9, startYear: x.startYear, gz: M.gzName(x), cond: x.ev.condition, score: fit(x), tone: t, stage: st, when: when, text: text,
-        head: x.startAge + '~' + (x.startAge + 9) + '세 ' + M.gzName(x) + ' 대운', meta: x.ev.condition + (when === 'now' ? ' · 지금' : '') + ', ' + STAGE[st].name,
-        line: x.startAge + '~' + (x.startAge + 9) + '세 ' + M.gzName(x) + ' 대운(' + x.ev.condition + (when === 'now' ? ' · 지금' : '') + ', ' + STAGE[st].name + '): ' + text };
+        pos: SPOS[x.b], posWord: SPOS_W[SPOS[x.b]],
+        head: x.startAge + '~' + (x.startAge + 9) + '세 ' + M.gzName(x) + ' 대운', meta: SPOS_W[SPOS[x.b]] + ' · ' + x.ev.condition + (when === 'now' ? ' · 지금' : '') + ', ' + STAGE[st].name,
+        line: x.startAge + '~' + (x.startAge + 9) + '세 ' + M.gzName(x) + ' 대운(' + SPOS_W[SPOS[x.b]] + ', ' + x.ev.condition + (when === 'now' ? ' · 지금' : '') + ', ' + STAGE[st].name + '): ' + text };
     });
     var spanWhen = decades.every(function (d) { return d.when === 'past'; }) ? 'past' : decades.some(function (d) { return d.when === 'now'; }) ? 'now' : decades.some(function (d) { return d.when === 'past'; }) ? 'now' : 'future';
     var past = spanWhen === 'past';
@@ -343,7 +351,12 @@
     var nm = function (e) { return EL_TRAIT[e].name; };
     var mixTxt = mix === 2 ? fill('lc.span.mix', { Awa: J(nm(main), '과/와'), Bga: J(nm(second), '이/가') }, trace) + ' '
       : mix === 3 ? fill('lc.span.mix3', { Aieyo: J(nm(main), '이에요/예요') }, trace) + ' ' : '';
-    var trait = mixTxt + T('lc.el.' + main + '.span', trace) + (bh ? ' 이 구간은 대운 지지가 ' + bh.name + '의 세 글자를 모두 지나서, 그 계절 기운이 30년 내내 이어져요.' : '');
+    var poss = items.map(function (x) { return SPOS[x.b]; });
+    var posTxt = n === 3 && poss[0] === 'in' ? '첫 10년은 그 계절이 들어오고, 가운데 10년에 가장 세게 차오르고, 마지막 10년은 거둔 것을 창고에 넣으며 다음 계절로 넘어가는 환절기예요.'
+      : n === 3 ? '대운이 거꾸로 흐르는(역행) 사주라, 첫 10년은 그 계절을 거두는 자리에서 시작해 가운데 10년에 가장 세게 차오르고, 마지막 10년은 그 계절이 처음 들어오는 자리로 거슬러 가요. 계절이 끝에서 시작으로 풀려 가듯, 정리된 것에서 출발해 점점 새 일을 여는 순서예요.'
+      : '이 구간은 그 계절의 ' + poss.map(function (p) { return SPOS_S[p]; }).join('와 ') + '만 지나는 ' + n * 10 + '년이에요' + (a === 0 && poss[0] !== 'in' ? '(첫 대운이 이미 계절 도중에서 시작돼요)' : b === L.length && poss[poss.length - 1] !== 'out' ? '(대운표가 계절 중간에서 끝나요)' : '') + '.';
+    var stemSeq = items.map(function (x) { return M.STEM[x.s] + '(' + EK[M.stemEl(x.s)] + ')'; }).join(' → ');
+    var trait = T('lc.el.' + main + '.span', trace) + ' ' + posTxt + (n > 1 ? ' 같은 계절 안에서도 대운 천간이 ' + stemSeq + '으로 바뀌어, 10년마다 겉으로 드러나는 일의 결은 달라져요.' : ' 이 10년의 대운 천간은 ' + stemSeq + '이라, 계절 위에 그 기운이 겉으로 더해져요.');
     // ── ② 나에게 미치는 영향: 우세 오행의 역할(쉬운 말 + 괄호 용어) + 역할과 실제 흐름이 다를 때 그 이유(숫자 없이)
     var why = [];
     var nG = items.filter(function (x) { return dTone(x.ev.condition) === 'good'; }).length, nB = items.filter(function (x) { return dTone(x.ev.condition) === 'bad'; }).length;
@@ -367,6 +380,7 @@
     // ── 판단 근거
     var ER = function (e) { return nm(e) + '(' + roleLabel(ch, e) + ')'; };
     var basis = [];
+    basis.push('구간 기준: 대운 지지 ' + items.map(function (x) { return M.BR[x.b]; }).join('·') + ' — 같은 계절(' + (bh ? bh.name : '') + ')인 대운끼리 묶음. 중심 오행은 지지 계절 오행 ' + nm(main) + '.');
     basis.push('오행 비중: ' + order.filter(function (e) { return share[e] >= 0.5; }).map(function (e) { return EK[e] + ' ' + r1(share[e]) + '%'; }).join(' · ')
       + ' — 천간 40%·지지 60%, 지장간 일수와 천간의 뿌리를 흐름 점수와 같은 비율로 반영. ' + (mix === 1 ? '우세 ' + nm(main) + ' (2위와 ' + r1(gap12) + '%p 차이).' : mix === 2 ? '1·2위 차이가 ' + r1(gap12) + '%p로 ' + gapMin + '%p보다 작아 복합으로 봐요.' : '1~3위가 ' + gapMin + '%p 안이라 혼재로 봐요.'));
     basis.push('도움·부담 오행: ' + (help != null ? '가장 크게 도운 오행 ' + ER(help) + ' 평균 ' + sg(contrib[help]) + '점' : '뚜렷하게 도운 오행 없음') + ' · ' + (drag != null ? '가장 크게 누른 오행 ' + ER(drag) + ' 평균 ' + sg(contrib[drag]) + '점' : '뚜렷하게 누른 오행 없음') + ' (통합 용신 역할값 × 오행 비중을 흐름 점수로 옮긴 몫).');
@@ -382,14 +396,14 @@
     basis.push('흐름 점수(기존 계산 그대로): ' + items.map(function (x) { return x.startAge + '세 ' + sg(fit(x)) + ' ' + x.ev.condition; }).join(' · ') + ' · 평균 ' + sg(fitAvg) + ' · 최저 ' + sg(scores[worstI]) + '.');
     // ── 첫 문구: 흐름 모양 + 기회·조심 10년(평균이 높아도 주의 이하 대운이 있으면 반드시 넣는다)
     var endAge = last.startAge + 9, endYear = last.startYear + 9;
-    var head = { rise: '갈수록 풀리는 30년', fall: '앞에서 벌어 두는 30년', peak: '가운데 10년이 승부인 30년', valley: '버티고 다시 올라서는 30년', flat: '꾸준함이 결과가 되는 30년', short: '마지막 구간', lateDrop: '끝 10년이 꺾이는 30년' }[trend];
+    var head = { rise: '갈수록 풀리는 30년', fall: '앞에서 벌어 두는 30년', peak: '가운데 10년이 승부인 30년', valley: '버티고 다시 올라서는 30년', flat: '꾸준함이 결과가 되는 30년', short: (n === 1 ? '한 대운만 지나는 짧은 계절' : '두 대운만 지나는 짧은 계절'), lateDrop: '끝 10년이 꺾이는 30년' }[trend];
     var tail = [];
     items.forEach(function (x, j) {
       if (scores[j] >= CC.tailwind && j === bestI) tail.push(fill('lc.span.hook.opp', { a: x.startAge, b: x.startAge + 9 }, trace));
       if (scores[j] <= CC.caution && (j === worstI || (trend === 'lateDrop' && j === n - 1))) tail.push(fill('lc.span.hook.risk', { a: x.startAge, b: x.startAge + 9 }, trace));
     });
     if (!tail.length) tail.push(T('lc.span.hook.even', trace));
-    var hook = head + ' — ' + tail.join(', ');
+    var hook = (SZN ? '인생의 ' + SZN + ' · ' : '') + head + ' — ' + tail.join(', ');
     // ── 핵심 결론(숫자 없이): 흐름 모양 → 가장 많은 기운 → 힘이 되는·부담이 되는 기운 → (앞으로의) 기회·조심 10년
     var sum = [fill(past ? 'lc.sum.shape.past' : 'lc.sum.shape', { a: first.startAge, b: endAge, y1: first.startYear, y2: endYear, headIeyo: J(head, '이에요/예요'), headIeotta: J(head, '이었어요/였어요') }, trace)];
     sum.push(mix === 3 ? T('lc.sum.el.mix3', trace) : fill('lc.sum.el', { Xieyo: J(mix === 2 ? nm(main) + '·' + nm(second) : nm(main), '이에요/예요') }, trace));
@@ -399,10 +413,10 @@
     else { if (bD.score >= CC.tailwind) sum.push(fill('lc.sum.opp', { a: bD.startAge, b: bD.endAge }, trace)); if (wD.score <= CC.caution) sum.push(fill('lc.sum.risk', { a: wD.startAge, b: wD.endAge }, trace)); }
     var summary = sum.join(' ');
     return {
-      kind: 'span', type: '장기 분석 구간', k: k, label: '장기 분석 구간 ' + (k + 1), idx: idx, items: items,
+      kind: 'span', type: '대운 계절 구간', k: k, label: (bh ? '대운 계절 구간 · ' + bh.name : '장기 분석 구간 ' + (k + 1)), season: SZN, seasonPos: poss, idx: idx, items: items,
       startAge: first.startAge, endAge: endAge, startYear: first.startYear, endYear: endYear, years: items.length * 10,
       mainEl: main, subEl: sub, elLabel: elLabel, mix: mix, share: share, contrib: contrib, helpEl: help, dragEl: drag, parts: P,
-      elCount: cnt, banghap: bh ? bh.name : null, role: role, roleLabel: roleLabel(ch, main), tone: tone, grp: gi, seq: seq,
+      elCount: cnt, banghap: bh ? bh.name : null, el: main, role: role, roleLabel: roleLabel(ch, main), tone: tone, grp: gi, seq: seq,
       scores: scores, avg: fitAvg, min: scores[worstI], max: scores[bestI], trend: trend, trendWord: trendWord, turns: turns, opp: opp, risk: risk, decades: decades,
       hook: hook, when: spanWhen, youth: youth, steps: { summary: summary, trait: trait, impact: impact, strategy: strategy, strategyLead: strategyLead }, basis: basis, trace: trace, _el: EA,
     };
@@ -411,7 +425,6 @@
   // ───────────── 세운 3년: 지지 계절 구간(2026-12-16, 예전 천간 2년 묶음 대신) ─────────────
   // 지지 방합 — 寅卯辰(목·봄)·巳午未(화·여름)·申酉戌(금·가을)·亥子丑(수·겨울). 첫해는 寅·巳·申·亥 해(12년 주기).
   var brOfY = function (Y) { return ((Y - 4) % 12 + 12) % 12; };
-  var SEASON = { 0: '봄', 1: '여름', 3: '가을', 4: '겨울' };
   function pairStart(Y) { return Y - (brOfY(Y) + 1) % 3; }
   function seasonEl(Y) { var b = brOfY(pairStart(Y)); return b === 2 ? 0 : b === 5 ? 1 : b === 8 ? 3 : 4; }
   function seunPair(M, ch, Y) {
