@@ -152,6 +152,13 @@
       if (s >= 2) kidYears.push({ y: x.year, age: x.year - by, sex: who === sonTG ? 'son' : who === dauTG ? 'dau' : '' });
     });
     kidYears = kidYears.slice(0, 3);
+    // 자녀 쪽 조심할 해: 세운이 자녀궁(시지)을 충하거나, 자녀성을 치는 기운(남 상관→관성 · 여 편인→식신)이 천간에 오는 해(앞으로 12년)
+    var kidBad = [], kidCut = male ? '상관' : '편인';
+    seun.filter(function (x) { return x.year <= nowY + 11; }).forEach(function (x) {
+      var w = []; if (hourKnown && hB >= 0 && Math.abs(x.b - hB) === 6) w.push('자녀궁 충'); if (x.stemTG === kidCut) w.push(kidCut);
+      if (w.length && !kidYears.some(function (k) { return k.y === x.year; })) kidBad.push({ y: x.year, age: x.year - by, why: w });
+    });
+    kidBad = kidBad.slice(0, 4);
 
     /* ── 혼자 살게 되면 / 쓰지 않은 기운이 가는 곳 ── */
     var dom = sd.dominantGroup, hourGrp = hourKnown ? GRP[sd.pillars.hour.stemTG] || GRP[sd.pillars.hour.branchTG] : '';
@@ -194,7 +201,7 @@
 
     return { male: male, age: age, hourKnown: hourKnown, spouseGroup: sp.grp, childGroup: kid.grp, dominant: dom, hourGroup: hourGrp,
       marry: { lv: mLv, score: mScore, why: M_, times: times, years: marryYears, form: form, flow: dwFlow, good: yGood, bad: yBad }, alone: { lv: aLv, score: aScore }, remarry: { lv: reLv, score: reScore },
-      child: { lv: kLv, score: kScore, why: K_, count: kids, sex: sex, sonTG: sonTG, dauTG: dauTG, years: kidYears },
+      child: { lv: kLv, score: kScore, why: K_, count: kids, sex: sex, sonTG: sonTG, dauTG: dauTG, years: kidYears, bad: kidBad },
       under: { lv: under, hourGroup: hourGrp, clash: hRel.map(function (r) { return r.name || r.type; }) },
       windows: { spouse: win, child: kw } };
   }
@@ -277,7 +284,7 @@
       h += '<div class="mv-box"><h4>솔직하게, 자녀는 생길까</h4>' + P(PLAIN.child[v.child.lv]) + (v.hourKnown ? '' : P('태어난 시간을 몰라 자녀 자리는 빼고 봤어요.')) +
         '<p class="mv-sub">몇 명, 아들일까 딸일까</p>' + P(PLAIN.kids[v.child.count] + ' ' + PLAIN.sex[v.child.sex]) +
         (v.child.years.length ? '<p class="mv-sub">자녀 인연이 들어오는 해</p><div class="mv-yrs">' + v.child.years.map(function (y) { return yrChip(y, SEX_K[y.sex] ? SEX_K[y.sex] + ' 기운' : ''); }).join('') + '</div>' : v.age > 45 ? P('자녀 시기를 따지기엔 지난 나이라, 지금은 아래의 후배·아랫사람 인연으로 읽어요.') : P('앞으로 몇 해 안에는 자녀 기운이 크게 들어오는 해가 뚜렷하지 않아요. 바란다면 시기를 내가 먼저 정해 두는 쪽이 나아요.')) +
-        (kw2.length ? '<p class="mv-sub">왜 이렇게 보냐면</p>' + ul(kw2) : '') +
+        (v.child.bad.length && v.age <= 50 ? '<p class="mv-sub">자녀 일로 마음 쓸 일이 생기기 쉬운 해</p><div class="mv-yrs">' + v.child.bad.map(function (y) { return yrChip(y); }).join('') + '</div><p class="mv-note" style="opacity:1">아이 계획이 어긋나거나, 아이가 있다면 아이 문제로 신경 쓸 일이 늘기 쉬운 해예요. 무리한 일정은 피하고 몸을 먼저 챙기세요.</p>' : '') + (kw2.length ? '<p class="mv-sub">왜 이렇게 보냐면</p>' + ul(kw2) : '') +
         '<p class="mv-sub">자녀운이 있는데 자녀가 없다면</p>' + P(PLAIN.unusedKid[g]) +
         '<p class="mv-sub">후배·부하·제자 인연</p>' + P(PLAIN.under[v.under.lv]) + P(v.under.hourGroup ? PLAIN.underHour[v.under.hourGroup] : '') + P(v.under.clash.length ? PLAIN.underClash : '') +
         '<p class="mv-note">' + e(OLD_NOTE + ' ' + KID_NOTE) + '</p>' + basis('<p class="dp-note">' + e(v.child.why.map(function (x) { return x.term; }).join(' · ') + ' · 아들 ' + v.child.sonTG + '·딸 ' + v.child.dauTG) + '</p>') + '</div>';
@@ -295,7 +302,7 @@
       row('미혼 시', '', BLUNT.single[g] + ' · ' + (BLUNT.singleDom[v.dominant] || '')) +
       row('자녀', v.child.lv, BLUNT.child[v.child.lv]) + row('자녀 수', '', BLUNT.kids[v.child.count] + ' · ' + BLUNT.sex[v.child.sex] + ' (아들 ' + v.child.sonTG + '·딸 ' + v.child.dauTG + ')') +
       row('자녀 적기', '', v.age > 45 ? '45세 초과 — 산정 생략' : yrs(v.child.years, function (y) { return SEX_K[y.sex] ? ' ' + SEX_K[y.sex] : ''; })) + (v.hourKnown ? '' : '<p class="note">시주 미상 — 자녀궁 판단 제외</p>') + li(v.child.why) +
-      row('무자 시', '', BLUNT.unusedKid[g]) + row('아랫사람', v.under.lv, BLUNT.under[v.under.lv] + (v.under.hourGroup ? ' · ' + BLUNT.underHour[v.under.hourGroup] : '') + (v.under.clash.length ? ' · 시주 ' + v.under.clash.join('·') + ' — 아랫사람과 틀어짐' : '')) +
+      row('자녀 위험', '', yrs(v.child.bad, function (y) { return ' ' + y.why.join('·'); })) + row('무자 시', '', BLUNT.unusedKid[g]) + row('아랫사람', v.under.lv, BLUNT.under[v.under.lv] + (v.under.hourGroup ? ' · ' + BLUNT.underHour[v.under.hourGroup] : '') + (v.under.clash.length ? ' · 시주 ' + v.under.clash.join('·') + ' — 아랫사람과 틀어짐' : '')) +
       '<p class="note">원국 구조·신살·남은 대운·세운을 규칙으로 합산한 경향 판정입니다. 결혼 횟수·자녀 수·성별은 전통 명리 방식(남명 편관=아들·정관=딸, 여명 상관=아들·식신=딸)의 추정이며, 의학적 임신 가능 여부와 무관합니다.</p></section>';
   }
   root.MantraMarriage = { build: build, plainHtml: plainHtml, consultHtml: consultHtml, injectCss: injectCss, PLAIN: PLAIN, BLUNT: BLUNT };

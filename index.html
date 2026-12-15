@@ -1232,6 +1232,7 @@ table.dt td.gz, table.dt td.num { white-space: nowrap; }
 @media (max-width: 600px) { .gx-body, .gx-gc { grid-template-columns: 1fr; } .gx-name { font-size: 1.45rem; } .gx-hero { padding: 14px; } }
 .lnp-pick { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 0 6px; }
 .lnp-pick select { padding: 6px 8px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: .86rem; max-width: 100%; }
+.pk-line{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 2px 2px;font-size:13px;line-height:1.5}.pk-l b{display:inline-block;padding:0 8px;border-radius:999px;color:#fff;margin-right:4px;font-size:12px}.pk-l.good b{background:var(--good)}.pk-l.bad b{background:var(--bad)}
 </style>
 </head>
 <body>
@@ -7857,6 +7858,37 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
   document.addEventListener('toggle', ev => { if (ev.target && ev.target.classList && ev.target.classList.contains('lg-fold')) S.lgOpen = ev.target.open; }, true);
   function domTip(title, res, x) { const k = S.metric, r = res[k]; let et = ''; if (x && elDomOn()) { const e = elOf(x); if (e != null) et = `<br>${LT().EL_H[e]} ${LT().EL_K[e]} 기운 · ${LT().DOMAIN[k].area}: ${LT().DOMAIN[k].e[e].words.join('·')}`; } return `<b>${esc(title)}</b>${et}<br>${DOM_INFO[k].full} <b>${r.score}</b> · ${sigMetric(k, r.score).n}${r.tags.length ? `<br>${r.tags.join(' · ')}` : ''}${k === 'wealth' && res.windfall && res.windfall.score > WF_ON() ? `<br>뜻밖의 횡재 신호 <b>${res.windfall.score}</b> · ${sigMetric('windfall', res.windfall.score).n}` : ''}${k === 'wealth' && res.windfall && res.windfall.loss && res.windfall.loss.score > LOSS_ON() ? `<br>뜻밖의 손재 주의 <b>${res.windfall.loss.score}</b> · ${sigMetric('windfallLoss', res.windfall.loss.score).n}` : ''}${k === 'windfall' && r.loss ? `<br>뜻밖의 재물손실 위험 <b>${r.loss.score}</b> · ${sigMetric('windfallLoss', r.loss.score).n}${r.loss.tags.length ? ' · ' + r.loss.tags.join(' · ') : ''}` : ''}<br>${r.summary}${r.reasons.slice(0, 2).map(t => `<br>· ${esc(t)}`).join('')}`; }
   // 0~100 눈금 막대(대운·월운)
+  // 2026-12-16 그래프 '유력 시기'·'위험 시기': 결혼·자식은 결혼·독신·자녀 판정(marriage-verdict.js)의 해·대운을 그대로, 나머지 지표는 그 지표가 앞으로 가장 높은(사고수는 높은·건강은 낮은 = 주의) 시기
+  let MV_C = null;
+  const mvOf = () => { const X = window.MantraMarriage, RV = window.ReportV2; if (!X || !RV || !RV.SajuData || !S.ch) return null; if (MV_C && MV_C.ch === S.ch) return MV_C.v; let v = null; try { v = X.build(M, S.ch, RV.SajuData.build(S.ch, { now: NOW })); } catch (e) { v = null; } MV_C = { ch: S.ch, v }; return v; };
+  const PK_BAD = { accident: 'high', health: 'low' };
+  const pkName = (k, bad) => k === 'marriage' ? (bad ? '관계 위험' : '결혼 유력') : k === 'child' ? (bad ? '자식운 위험' : '득남·득녀 유력') : (DOM_INFO[k] ? DOM_INFO[k].name : '') + (bad ? ' 주의' : ' 유력');
+  // 점수 목록에서 유력·주의 고르기(앞으로의 시기만): items [{key, v}] → { key: {t, bad} }
+  function pkPick(k, items, nGood, nBad) {
+    const out = {}, by = (a, b) => b.v - a.v;
+    if (PK_BAD[k]) { items.slice().sort(PK_BAD[k] === 'high' ? by : (a, b) => a.v - b.v).slice(0, nBad).forEach(d => { out[d.key] = { t: pkName(k, true), bad: true }; }); return out; }
+    items.slice().sort(by).slice(0, nGood).filter(d => d.v >= 55).forEach(d => { out[d.key] = { t: pkName(k, false), bad: false }; });
+    if (k === 'marriage' || k === 'child') items.slice().sort((a, b) => a.v - b.v).slice(0, 1).filter(d => d.v < 45 && !out[d.key]).forEach(d => { out[d.key] = { t: pkName(k, true), bad: true }; });
+    return out;
+  }
+  // 연도별(세운): 결혼·자식은 판정의 해, 나머지는 앞으로 20년 점수
+  function pkYears(k) {
+    const curY = M.yearPillarAt(NOW).sajuYear, out = {};
+    if (k === 'marriage' || k === 'child') { const v = mvOf(); if (!v) return out;
+      if (k === 'marriage') { v.marry.years.forEach(y => { out[y.y] = { t: '결혼 유력', bad: false }; }); v.marry.bad.forEach(y => { if (!out[y.y]) out[y.y] = { t: '관계 위험', bad: true }; }); }
+      else { v.child.years.forEach(y => { out[y.y] = { t: y.sex === 'son' ? '득남 유력' : y.sex === 'dau' ? '득녀 유력' : '득남·득녀 유력', bad: false }; }); v.child.bad.forEach(y => { if (!out[y.y]) out[y.y] = { t: '자식운 위험', bad: true }; }); }
+      return out; }
+    let xs = []; try { xs = M.seunRange(S.ch, curY, curY + 20).map(x => ({ key: x.year, v: domOf(x, 'seun')[k].score })); } catch (e) { }
+    return pkPick(k, xs, 3, 3);
+  }
+  const pkTag = (cx, top, t, bad, lift) => { const w = t.length * 10 + 10, yy = Math.max(2, top - 18 - (lift || 0)); return `<g class="pk"><rect x="${(cx - w / 2).toFixed(1)}" y="${yy.toFixed(1)}" width="${w}" height="14" rx="7" style="fill:${bad ? 'var(--bad)' : 'var(--good)'};stroke:var(--surface);stroke-width:1"/><text x="${cx.toFixed(1)}" y="${(yy + 10).toFixed(1)}" text-anchor="middle" style="fill:#fff;font-size:9.5px;font-weight:800">${t}</text></g>`; };
+  function pkLine() {
+    const k = S.metric; if (!k || !DOM_INFO[k]) return '';
+    const p = pkYears(k), ys = Object.keys(p).map(Number).sort((a, b) => a - b); if (!ys.length) return '';
+    const g = ys.filter(y => !p[y].bad), b = ys.filter(y => p[y].bad), by = S.ch.solar.y;
+    const lab = (arr, bad) => arr.length ? `<span class="pk-l ${bad ? 'bad' : 'good'}"><b>${bad ? pkName(k, true) : (k === 'child' ? '득남·득녀 유력' : pkName(k, false))}</b> ${arr.map(y => `${y}(${y - by}세${k === 'child' && !bad && /득[남녀] /.test(p[y].t) ? ' ' + p[y].t.slice(0, 2) : ''})`).join(' · ')}</span>` : '';
+    return `<div class="pk-line">${lab(g, false)}${lab(b, true)}</div>`;
+  }
   function drawDomainDiv(el, items, opt = {}) {
     const k = S.metric, n = items.length, cw = el.clientWidth || 320, W = Math.max(cw, n * chartStep(cw)), H = 246, L = 34, R = 6, T = 30, B = 54, ST = k === 'windfall' ? 60 : k === 'wealth' ? 30 : 0;   // ST: 횡재운 그래프 아래의 손실 위험 띠 높이
     const step = (W - L - R) / n, bw = Math.min(30, step * 0.58), y = v => T + (100 - v) / 100 * (H - T - B);
@@ -7873,6 +7905,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       s += `<text x="${cx}" y="${top - 5}" text-anchor="middle" style="fill:var(--ink-2);font-size:10px;font-weight:700">${it.v}</text>`;
       { const g = sigMetric(k, it.v), by = top - (it.el != null ? 25 : 22); s += it.el != null ? `<rect x="${cx - 14}" y="${by}" width="28" height="12" rx="6" style="fill:var(--surface);stroke:${g.c};stroke-width:1.2"/><text x="${cx}" y="${by + 9}" text-anchor="middle" style="fill:var(--ink-2);font-size:9px;font-weight:800">${g.n}</text>` : `<rect x="${cx - 14}" y="${by}" width="28" height="12" rx="6" style="fill:${g.c}"/><text x="${cx}" y="${by + 9}" text-anchor="middle" style="fill:${g.t};font-size:9px;font-weight:800">${g.n}</text>`; }
       if (it.cur) s += `<circle cx="${cx}" cy="${T - 12}" r="3" style="fill:var(--seal)"/>`;
+      if (it.pk) s += pkTag(cx, top - (it.el != null ? 25 : 22), it.pk.t, it.pk.bad);
       if (k === 'windfall' && it.loss != null) { const sy = y(0) + 8, lh = Math.max(2, it.loss / 100 * (ST - 28)), lc = sigMetric('windfallLoss', it.loss).c; s += `<rect x="${cx - bw / 2}" y="${sy}" width="${bw}" height="${lh}" rx="3" style="fill:${lc}"/><text x="${cx}" y="${sy + lh + 11}" text-anchor="middle" style="fill:var(--ink-2);font-size:9px;font-weight:700">${it.loss}</text>`; }
       if (k === 'wealth') { const sy = y(0) + 8; let oy = sy; if (it.wf != null && it.wf > WF_ON()) { s += `<rect x="${cx - 15}" y="${oy}" width="30" height="12" rx="6" style="fill:${sigMetric('windfall', it.wf).c}"/><text x="${cx}" y="${oy + 9}" text-anchor="middle" style="fill:#fff;font-size:9px;font-weight:800">횡재</text>`; oy += 15; } if (it.loss != null && it.loss > LOSS_ON()) s += `<rect x="${cx - 15}" y="${oy}" width="30" height="12" rx="6" style="fill:${sigMetric('windfallLoss', it.loss).c}"/><text x="${cx}" y="${oy + 9}" text-anchor="middle" style="fill:#fff;font-size:9px;font-weight:800">손재</text>`; }
       s += `<text x="${cx}" y="${H - B + ST + 18}" text-anchor="middle" style="fill:var(--ink);font-size:14px;font-weight:${it.sel ? 900 : 700};font-family:var(--f-display)">${it.label}</text>`;
@@ -7905,6 +7938,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     if (curY >= y0 && curY <= y1) s += `<line x1="${x(curY)}" x2="${x(curY)}" y1="${T}" y2="${H - B}" style="stroke:var(--seal);stroke-width:1.5" stroke-dasharray="4 3"/><text x="${x(curY) + 4}" y="${T + 11}" style="fill:var(--seal);font-size:10px;font-weight:700">올해</text>`;
     const sel = S.sel && S.sel.kind === 'seun' ? S.sel.Y : null;
     if (sel && sel >= y0 && sel <= y1) { const d = data.find(q => q.year === sel); if (d) s += `<circle cx="${x(sel)}" cy="${y(d.res[k].score)}" r="4.5" style="fill:var(--ink);stroke:var(--surface);stroke-width:2"/>`; }
+    { const pk = pkYears(k), rows = []; data.forEach(d => { const q = pk[d.year]; if (!q) return; const cx = x(d.year), col = q.bad ? 'var(--bad)' : 'var(--good)'; s += `<line x1="${cx.toFixed(1)}" x2="${cx.toFixed(1)}" y1="${T + 4}" y2="${y(d.res[k].score).toFixed(1)}" style="stroke:${col};stroke-width:1.2" stroke-dasharray="2 2"/><circle cx="${cx.toFixed(1)}" cy="${T + 4}" r="3" style="fill:${col}"/>`; const w = q.t.length * 10 + 10; let r = 0; while (rows[r] != null && rows[r].x + rows[r].w / 2 + w / 2 + 4 > cx && !(rows[r].t === q.t)) r++; if (rows[r] && rows[r].t === q.t && rows[r].x + rows[r].w / 2 + w / 2 + 4 > cx) return; if (r > 2) return; rows[r] = { x: cx, w, t: q.t }; s += pkTag(cx, T + 18, q.t, q.bad, -15 * r); }); }
     s += SJL.front;
     s += `<line class="xh" x1="0" x2="0" y1="${T}" y2="${H - B}" style="stroke:var(--ink);stroke-width:1;opacity:0"/><circle class="xd" r="4" style="fill:var(--ink);opacity:0"/><rect class="hit ov" x="${L}" y="0" width="${W - L - R}" height="${H}" style="fill:transparent"/>`;
     el.innerHTML = s + '</svg>';
@@ -7917,14 +7951,26 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
   }
 
   // 지표 선택 시 대운·연도·월운 그래프
+  // 대운·월운 막대에 유력·위험 표시 붙이기
+  function pkApply(items, kind, src) {
+    const m = S.metric, curY = M.yearPillarAt(NOW).sajuYear;
+    if (kind === 'daeun' && (m === 'marriage' || m === 'child')) { const v = mvOf(); if (!v) return items;
+      items.forEach((it, i) => { const d = src[i], gz = M.gzNameK ? M.gzNameK(d) : '', end = d.startYear + 10; if (end <= curY) return;
+        if (m === 'marriage') { const f = (v.marry.flow || []).find(q => q.gz === gz); if (f && f.lv === 'good') it.pk = { t: '결혼 유력', bad: false }; else if (f && f.lv === 'crisis') it.pk = { t: '관계 위험', bad: true }; }
+        else if ((v.windows.child || []).some(q => (q.ganzhi || q.gz) === gz)) it.pk = { t: '득남·득녀 유력', bad: false }; });
+      if (items.some(it => it.pk)) return items; }
+    const keyed = items.map((it, i) => ({ key: i, v: it.v, fut: kind === 'daeun' ? src[i].startYear + 10 > curY : true })).filter(q => q.fut);
+    const pk = pkPick(m, keyed, 2, 2); Object.keys(pk).forEach(i => { items[i].pk = pk[i]; });
+    return items;
+  }
   function drawDomainChart(el, k) {
     const ch = S.ch, m = S.metric;
     if (k === 'daeun') {
       const cur = M.daeunAt(ch, NOW);
-      drawDomainDiv(el, ch.daeun.list.map((d, i) => { const r = domOf(d, 'daeun'); return { el: elDomOn() ? elOf(d) : null, v: r[m].score, wf: m === 'wealth' ? r.windfall.score : null, loss: m === 'windfall' || m === 'wealth' ? r.windfall.loss.score : null, label: M.gzName(d), sub: `${d.startAge}세`, sub2: d.startYear, pick: 'daeun:' + i, sel: S.sel && S.sel.kind === 'daeun' && S.sel.i === i, cur: cur === d, tip: domTip(`${d.startAge}세 대운 ${M.gzName(d)}`, r, d) }; }));
+      drawDomainDiv(el, pkApply(ch.daeun.list.map((d, i) => { const r = domOf(d, 'daeun'); return { el: elDomOn() ? elOf(d) : null, v: r[m].score, wf: m === 'wealth' ? r.windfall.score : null, loss: m === 'windfall' || m === 'wealth' ? r.windfall.loss.score : null, label: M.gzName(d), sub: `${d.startAge}세`, sub2: d.startYear, pick: 'daeun:' + i, sel: S.sel && S.sel.kind === 'daeun' && S.sel.i === i, cur: cur === d, tip: domTip(`${d.startAge}세 대운 ${M.gzName(d)}`, r, d) }; }), 'daeun', ch.daeun.list));
     } else if (k === 'wolun') {
       const ms = M.wolun(ch, S.selYear);
-      drawDomainDiv(el, ms.map((x, i) => { const nx = ms[i + 1] ? ms[i + 1].startMs : Infinity, r = domOf(x, 'wolun'); return { el: elDomOn() ? elOf(x) : null, v: r[m].score, wf: m === 'wealth' ? r.windfall.score : null, loss: m === 'windfall' || m === 'wealth' ? r.windfall.loss.score : null, label: M.gzName(x), sub: x.termName, pick: 'wolun:' + i, sel: S.sel && S.sel.kind === 'wolun' && S.sel.i === i, cur: NOW >= x.startMs && NOW < nx, tip: domTip(`${x.termName}~ ${M.gzName(x)}`, r, x) }; }), { overlay: tjOverlay(ms) });
+      drawDomainDiv(el, pkApply(ms.map((x, i) => { const nx = ms[i + 1] ? ms[i + 1].startMs : Infinity, r = domOf(x, 'wolun'); return { el: elDomOn() ? elOf(x) : null, v: r[m].score, wf: m === 'wealth' ? r.windfall.score : null, loss: m === 'windfall' || m === 'wealth' ? r.windfall.loss.score : null, label: M.gzName(x), sub: x.termName, pick: 'wolun:' + i, sel: S.sel && S.sel.kind === 'wolun' && S.sel.i === i, cur: NOW >= x.startMs && NOW < nx, tip: domTip(`${x.termName}~ ${M.gzName(x)}`, r, x) }; }), 'wolun', ms), { overlay: tjOverlay(ms) });
     } else if (k === 'life') drawDomainLife(el);
   }
 
@@ -9011,7 +9057,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       <div class="card-h"><h2>연도별 흐름 · ${term('세운')} <span class="lvl">${LEVEL_ROLE.seun}</span></h2></div>
       ${chartLegend()}
       <div class="legend sj-leg" style="margin:4px 0 2px"><span><i class="sw sj-sw"></i><b style="color:var(--samjae)">빗금 띠·들/눌/날 = 삼재 3년</b> · 띠 기준 보조 지표</span><span><i class="sw" style="background:none;border:1px solid var(--ink-3);border-radius:4px"></i>테두리 = 그 10년의 대운(색은 대운의 대표 오행)</span></div>
-      ${elLegendBar()}<div class="chart" data-chart="life"></div>
+      ${elLegendBar()}<div class="chart" data-chart="life"></div>${isDomain() ? pkLine() : ''}
       ${wpBlock('luck', Object.assign({ curY, wolY: Y, part: 'seun' }, sel.kind === 'daeun' && ch.daeun.list[sel.i] ? { seunFrom: ch.daeun.list[sel.i].startYear, seunYears: 10, seunDaeun: sel.i, seunTitle: `${ch.daeun.list[sel.i].startAge}세 대운 ${M.gzName(ch.daeun.list[sel.i])} 안의 세운 (${ch.daeun.list[sel.i].startYear}~${ch.daeun.list[sel.i].startYear + 9}년)` } : { seunFrom: curY - 10, seunYears: 20 }))}
       ${samjaeBox(sel.kind === 'seun' ? sel.Y : curY)}
       ${yearSummary(curY)}
