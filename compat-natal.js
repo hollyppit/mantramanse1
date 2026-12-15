@@ -122,7 +122,7 @@
     var others = R.filter(function (r) { return r.tone === 'other'; });
     var relLi = function (r) { return relItem(esc(A.name), esc(B.name), r); };
     return wrapOpen('ncPairCard', '각자 일간 기준 십성 · 선은 두 사람 사이 작용', opt)
-      + '<div class="nc-scroll">' + pairSvg(M, A, B, R) + '</div>'
+      + '<div class="nc-scroll">' + pairSvg(M, A, B, R) + '</div><p class="nc-swipe">옆으로 밀면 오른쪽 명식까지 보여요 →</p>'
       + '<div class="nc-keys small muted"><span><i class="nc-k nc-goodb"></i>합(천간합·육합·삼합·반합·방합)</span><span><i class="nc-k nc-badb"></i>충·천간충</span><span><i class="nc-k nc-badb nc-kd"></i>형·원진</span><span>일주는 굵은 테두리</span></div>'
       + (shown.length ? '<ul class="nc-rels small">' + shown.map(relLi).join('') + '</ul>' : '<p class="small muted">두 원국 사이에 합·충·형·원진으로 이어지는 글자가 없습니다.</p>')
       + (others.length ? '<p class="small muted nc-oth">그 밖의 작용(그림에 선 없음)</p><ul class="nc-rels small">' + others.map(relLi).join('') + '</ul>' : '')
@@ -184,13 +184,13 @@
       var i = +t.getAttribute('data-ncfocus'); G.focus = G.focus === i ? -1 : i; refreshGroup();
     });
     var st = document.createElement('style');
-    st.textContent = '.nc-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.nc-svg{display:block;width:100%;min-width:440px;height:auto;overflow:visible}'
+    st.textContent = '.nc-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.nc-svg{display:block;width:100%;min-width:440px;height:auto;overflow:visible}.nc-swipe{display:none;margin:4px 0 0;font-size:.76rem;opacity:.6;text-align:right}@media (max-width:480px){.nc-swipe{display:block}}'
       + '.nc-nm{font-size:14px;font-weight:800;fill:var(--ink)}.nc-pl{font-size:11px;fill:var(--ink-3)}.nc-ch{font-family:var(--f-display);font-size:28px;font-weight:900}.nc-tg{font-size:11px;font-weight:700;opacity:.9}'
       + '.nc-c{stroke:rgba(0,0,0,.06)}.nc-c.nc-day{stroke:var(--ink);stroke-width:2.4}.nc-none{fill:var(--surface-2)}'
       + '.nc-l{fill:none;stroke-width:2.2}.nc-good{stroke:var(--accent)}.nc-bad{stroke:var(--bad)}.nc-dash{stroke-dasharray:5 4}.nc-lt{font-size:10.5px;font-weight:800;paint-order:stroke;stroke:var(--surface);stroke-width:4px}.nc-goodt{fill:var(--accent)}.nc-badt{fill:var(--bad)}'
       + '.nc-keys{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0}.nc-k{display:inline-block;width:20px;height:0;border-top:3px solid;vertical-align:middle;margin-right:5px}.nc-goodb{border-color:var(--accent);background:var(--accent)}.nc-badb{border-color:var(--bad);background:var(--bad)}.nc-k.nc-goodb,.nc-k.nc-badb{background:none}.nc-kd{border-top-style:dashed}'
       + '.nc-rels{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:7px}.nc-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}'
-      + '.nc-el{display:grid;gap:6px;margin:4px 0}.nc-el-r{display:grid;grid-template-columns:72px 1fr;gap:8px;align-items:center}.nc-el-r b{font-size:.86rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nc-el-b{display:flex;height:22px;border-radius:7px;overflow:hidden;background:var(--surface-2)}.nc-el-b i{font-style:normal;font-size:.74rem;font-weight:800;display:flex;align-items:center;justify-content:center;background:var(--c);color:var(--on);min-width:24px}'
+      + '.nc-el{display:grid;gap:6px;margin:4px 0}.nc-el-r{display:grid;grid-template-columns:72px 1fr;gap:8px;align-items:center}.nc-el-r b{font-size:.86rem;line-height:1.3;word-break:keep-all}.nc-el-b{display:flex;height:22px;border-radius:7px;overflow:hidden;background:var(--surface-2)}.nc-el-b i{font-style:normal;font-size:.74rem;font-weight:800;display:flex;align-items:center;justify-content:center;background:var(--c);color:var(--on);min-width:24px}'
       + '.nc-tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:6px 0}.nc-gt{border-collapse:separate;border-spacing:4px;min-width:340px;width:100%}.nc-gt th{font-size:.78rem;color:var(--ink-3);font-weight:600}.nc-gt tbody th{position:sticky;left:0;z-index:1;background:var(--surface);text-align:left}'
       + '.nc-nb{border:1px solid var(--line);border-radius:999px;background:var(--surface);padding:4px 10px;font-weight:700;cursor:pointer;white-space:nowrap;max-width:7.5em;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}.nc-gt tr.on .nc-nb{border-color:var(--ink-2);background:var(--surface-2)}'
       + '.nc-gc{text-align:center;white-space:nowrap;padding:2px;border-radius:10px}.nc-gc.nc-gday{box-shadow:inset 0 0 0 2px var(--ink)}.nc-gnone{color:var(--ink-3);font-size:.76rem;background:var(--surface-2)}'
