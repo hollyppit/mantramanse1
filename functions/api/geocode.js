@@ -77,6 +77,7 @@ export async function onRequestPost({ request, env }) {
       const n3 = await rateAdd(env, 'geo:google:' + d, 1, 26 * 3600);
       if (n3 != null && n3 > PER_DAY_GOOGLE) { if (kerr) throw kerr; return json({ ok: false, error: 'limit' }, 429); }
       items = googleItems(await google(env, q));
+      if (!items.length && kerr) throw kerr;   // 둘 다 없고 카카오가 오류였으면 그 오류를 알린다
     } else if (kerr) throw kerr;
     return json({ ok: true, items });
   } catch (e) {
