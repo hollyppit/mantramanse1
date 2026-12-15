@@ -1,5 +1,5 @@
 /* 타임라인에 아직 안 쓰던 만세력 엔진을 맞는 장에 붙이는 블록(2026-11-15, 챕터 고도화 3묶음)
-   · timeline_self_20 '전체 인생 흐름' ← /luck-cycle.js 대운 30년 구간(장기 분석 구간): 구간마다 중심 기운·흐름 모양·기회·주의
+   · timeline_self_20 '전체 인생 흐름' ← /luck-cycle.js 대운 계절 구간(2026-12-16: 지지가 같은 계절(방합)인 대운끼리 최대 30년): 인생의 봄·여름·가을·겨울, 10년마다 계절 자리
    · timeline_self_03 '나의 타고난 기질' ← /gyeok-structure.js 대표 격국·주요 구조 요약
    · timeline_self_02 '내 사주를 자동차로 비유하면' ← 같은 격국 판정을 '설계도'로(성립·안정성)
    · 표시 전용: 엔진 결과를 읽기만 한다. 점수·용신·DB 문안 변경 없음. 엔진 모듈이 없거나 계산이 실패하면 블록을 붙이지 않는다.
@@ -18,8 +18,23 @@
   function rolePlain(r) { var cond = /^조건부 /.test(r), k = String(r).replace(/^조건부 /, ''); return (ROLE_PLAIN[k] || k) + '(' + k + (cond ? ', 조건부' : '') + ')'; }
   function first(t) { var m = String(t || '').match(/^.*?[.!?](?=\s|$)/); return m ? m[0] : String(t || ''); }
 
-  // 전체 인생 흐름: 장기 운세 요약(2026-11-18) — 대운 3개를 한 오행·한 길흉으로 묶지 않고 대운마다의 흐름과 사이 변화를 순서대로(luck-cycle.js longSummary)
+  // 전체 인생 흐름(2026-12-16 사용자 "대운에서도 지지로 30년을 묶어서 풀이", 만세력·타임라인과 같은 daeunSpans): 대운 지지가 같은 계절인 대운끼리 묶어
+  //   인생의 봄·여름·가을·겨울 목록 + 지금 계절의 특징·나에게·10년마다 자리(들어오는·한창인·거두는). 대운이 바뀔 때(longSummary shifts)는 그대로 덧붙인다
   function cycle30(E) {
+    var L = root.MantraLuckCycle; if (!L || !L.daeunSpans || !cur) return cycle30Old(E);
+    var M = cur.M, ch = cur.ch, now = cur.now || Date.now(), sp;
+    try { sp = L.daeunSpans(M, ch, { year: new Date(now + 9 * 3600e3).getUTCFullYear() }); } catch (e) { return cycle30Old(E); }
+    if (!sp || !sp.length || !sp[0].season) return cycle30Old(E);
+    var du = null; try { du = M.daeunAt(ch, now); } catch (e) { }
+    var ck = du ? L.spanIndexOf(sp, ch.daeun.list.indexOf(du)) : -1, s = sp[ck >= 0 ? ck : 0];
+    var li = sp.map(function (x, k) { return '<li><b>' + E((k === ck ? '지금 · ' : k < ck ? '지난 · ' : '') + '인생의 ' + x.season + ' · ' + x.startAge + '~' + x.endAge + '세') + '</b> ' + E(String(x.hook || '').replace(/^인생의 [^·]+· /, '')) + ' <small>' + E(x.startYear + '~' + x.endYear + '년 · 대운 지지 ' + x.items.map(function (q) { return M.BR[q.b]; }).join('·')) + '</small></li>'; }).join('');
+    var dec = s.decades.map(function (d) { return '<li><b>' + E(d.head) + '</b> <small>' + E(d.posWord) + '</small> ' + E(d.text) + '</li>'; }).join('');
+    var sh = ''; try { var ls = L.longSummary ? L.longSummary(M, ch, { ms: now }) : null; sh = ls ? ls.shifts.map(function (t) { return '<li>' + E(t.text) + '</li>'; }).join('') : ''; } catch (e) { sh = ''; }
+    return box('運路 · 인생의 사계절', '대운을 인생의 계절로 묶어 보면', '대운 지지가 같은 계절(인·묘·진은 봄, 사·오·미는 여름, 신·유·술은 가을, 해·자·축은 겨울)인 대운을 최대 30년씩 묶어, 지금이 인생의 어느 계절인지 짚어요.',
+      '<ul class="fx-ul">' + li + '</ul><p><b>' + E((ck >= 0 ? '지금 지나는 ' : '') + '인생의 ' + s.season + ' (' + s.startAge + '~' + s.endAge + '세)') + '</b></p><p>' + E(s.steps.trait) + '</p><p>' + E(s.steps.impact) + '</p>' + (dec ? '<ul class="fx-ul">' + dec + '</ul>' : '') + (sh ? '<p><b>대운이 바뀔 때</b></p><ul class="fx-ul">' + sh + '</ul>' : ''),
+      '계절 묶음은 대운 지지 기준이에요. 같은 계절 안에서도 10년마다 흐름은 따로 보고, 대운마다의 흐름 상태는 운세 흐름 탭의 대운 막대와 같은 계산이에요.', E);
+  }
+  function cycle30Old(E) {
     var L = root.MantraLuckCycle; if (!L || !L.longSummary || !cur) return '';
     var r; try { r = L.longSummary(cur.M, cur.ch, { ms: cur.now }); } catch (e) { return ''; }
     if (!r || r.rows.length < 2) return '';

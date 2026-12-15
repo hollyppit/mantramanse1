@@ -132,9 +132,11 @@
     var fl = LG ? LG.load('/api/luck-flags', { timeout: 4000 }).catch(function () { return null; }) : Promise.resolve(null);
     LVP = Promise.resolve(fl).then(function (r) {
       var f = (r && (r.data || r.d || r)) || {}, on = function (k) { return F[k] === true || f[k] === true; };
-      LVF = { flags: { luckEnv: on('luckEnv'), luckOverlay: on('luckOverlay'), tenGodRoles: on('tenGodRoles') }, ow: f.overlayWeights || null };
+      LVF = { flags: { luckEnv: on('luckEnv'), luckOverlay: on('luckOverlay'), tenGodRoles: on('tenGodRoles'), luckCycle: on('luckCycle') }, ow: f.overlayWeights || null };
       /* 작용 지도(2026-12-12): 일진 캘린더 월운 카드 아래 — 스위치와 상관없이 불러온다 */
-      var mine = ['/compat-natal.js', '/luck-natal-map.js'].reduce(function (pr, u) { return pr.then(function () { if (document.querySelector('script[src^="' + u + '"]')) return; return H.load(u + '?v=20261213-calhid').catch(function () { }); }); }, Promise.resolve());
+      /* 큰 계절 줄(2026-12-16): 대운 계절 구간·세운 3년 — 스위치 luckCycle 일 때만 */
+      var lcP = LVF.flags.luckCycle && !root.MantraLuckCycle && !document.querySelector('script[src^="/luck-cycle.js"]') ? H.load('/luck-cycle.js?v=20261216-dseason').catch(function () { }) : Promise.resolve();
+      var mine = ['/compat-natal.js', '/luck-natal-map.js'].reduce(function (pr, u) { return pr.then(function () { if (document.querySelector('script[src^="' + u + '"]')) return; return H.load(u + '?v=20261213-calhid').catch(function () { }); }); }, lcP);
       if (!LVF.flags.luckEnv && !LVF.flags.luckOverlay) return mine.then(function () { return null; });
       var V = '?v=20261216-br', need = [].concat(LVF.flags.luckOverlay ? ['/luck-overlay.js'] : [], ['/ten-god-roles.js'], LVF.flags.luckEnv ? ['/luck-env.js'] : [], ['/amhap.js', '/element-strategy.js', '/luck-layers-view.js']);   /* 암합·오행 전략(2026-11-20, 만세력과 같은 공용 모듈) */
       return need.reduce(function (pr, u) { return pr.then(function () { if (document.querySelector('script[src^="' + u + '"]')) return; return H.load(u + V).catch(function () { }); }); }, mine).then(function () {
@@ -144,10 +146,23 @@
     }).catch(function () { return null; }).then(function (V) { if (!V) LVP = null; return V; });   /* 스위치가 꺼져 있었으면 다음에 다시 확인 */
     return LVP;
   }
+  // 2026-12-16 일진 캘린더 월운 카드 '큰 계절' 한 줄: 이 달이 들어 있는 10년 운의 계절(대운 지지 방합, 최대 30년)과 그해의 계절 3년(세운 지지 방합). 타임라인·만세력과 같은 luck-cycle.js, 좋고 나쁨 없음
+  var CS_CACHE = typeof WeakMap === 'function' ? new WeakMap() : null;
+  function calSeason(ch, x) {
+    var LC = root.MantraLuckCycle, M = root.Manse; if (!LC || !LC.daeunSpans || !LVF || !LVF.flags.luckCycle || !x || x.startMs == null) return '';
+    try {
+      var Y = M.yearPillarAt(x.startMs + 864e5).sajuYear, sp = CS_CACHE && CS_CACHE.get(ch); if (!sp) { sp = LC.daeunSpans(M, ch, { year: Y }); if (CS_CACHE) CS_CACHE.set(ch, sp); }
+      var du = M.daeunAt(ch, x.startMs), i = du ? ch.daeun.list.indexOf(du) : -1, k = i >= 0 ? LC.spanIndexOf(sp, i) : -1, s = k >= 0 ? sp[k] : null, d = s ? s.decades.filter(function (q) { return q.i === i; })[0] : null, pr = LC.seunPair ? LC.seunPair(M, ch, Y) : null;
+      var a = s && s.season ? '10년 운은 인생의 <b>' + esc(s.season) + '</b>(' + s.startYear + '~' + s.endYear + '년)' + (d ? ' 가운데 ' + esc(d.posWord) : '') : '';
+      var b = pr && pr.season ? Y + '년은 <b>' + esc(pr.season) + ' 3년</b>(' + pr.start + '~' + pr.end + '년) 안이에요.' : '';
+      return a && b ? a + ', ' + b : a ? a + '이에요.' : b;
+    } catch (e) { return ''; }
+  }
   function lvBlock(ch, x, kind, title, todo, id) {
     var LV = root.MantraLuckView; if (!LV || !LVF || !x) return '';
     var q = '', fig = '';
-    try { q = LV.quick(root.Manse, ch, x, kind, { flags: LVF.flags, esc: esc, secret: true, weights: LVF.ow || undefined, todo: todo || '', plain: NOG }); } catch (e) { q = ''; }
+    var big = kind === 'wolun' ? calSeason(ch, x) : '';
+    try { q = LV.quick(root.Manse, ch, x, kind, { flags: LVF.flags, esc: esc, secret: true, weights: LVF.ow || undefined, todo: todo || '', plain: NOG, extra: big ? [['큰 계절', big]] : [] }); } catch (e) { q = ''; }
     try { fig = LV.overlayFigure(root.Manse, ch, x, kind, { flags: LVF.flags, esc: esc, secret: true, weights: LVF.ow || undefined }); } catch (e) { fig = ''; }
     var ext = ''; try { ext = LV.extras ? LV.extras(root.Manse, ch, x, kind, { esc: esc }) : ''; } catch (e) { ext = ''; }   /* 이 달·이 날의 암합·일 전략 */
     if (!q && !fig && !ext) return '';

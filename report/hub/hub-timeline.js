@@ -361,7 +361,7 @@
       return '<aside class="tq-guide" id="tqGuide" role="note"><b>이 화면 읽는 법</b><ol><li><b>한눈에 보는 나</b>에서 나와 지금 시기를 먼저 보세요.</li><li>그래프는 <span class="u-daeun"><i class="tq-unit-k">10년</i></span> 대운 ▸ <span class="u-seun"><i class="tq-unit-k">1년</i></span> 세운 ▸ <span class="u-wolun"><i class="tq-unit-k">1달</i></span> 월운 순서로, 큰 흐름 안에 작은 흐름이 들어 있어요.</li><li>밑줄 친 용어는 누르면 뜻이 나와요. 궁금한 주제는 아래 카드에서 깊게 읽어요.</li></ol><button type="button" class="tq-guide-x" data-guide-x>알겠어요</button></aside>';
     }
     function barChart(items, o) { // 막대 그래프: 버튼 하나가 막대 하나. 높이 = 고른 지표 점수, 색·위 글자 = 신호등 단계, 아래 글자 = 십신(천간 기준)
-      return '<div class="tq-chart ' + (o.cls || '') + (NOG ? ' tq-cells tq-gcards sg-skip' : '') + '" role="group" aria-label="' + esc(o.label) + '">' + items.map(function (it, i) {
+      return '<div class="tq-chart ' + (o.cls || '') + (NOG ? ' tq-cells tq-gcards sg-skip' : '') + '" role="group" aria-label="' + esc(o.label) + '">' + (o.pre || '') + items.map(function (it, i) {
         if (it.pre) return NOG ? '<span class="tq-bar tq-gcard pre" aria-label="' + esc(it.startAge + '~' + it.endAge + '세 대운 전') + '"><span class="tq-gc-h">' + esc(it.startAge) + '세 · ' + esc(it.startYear) + '</span><span class="tq-gc-pre">대운 전</span></span>' : '<span class="tq-bar pre" aria-label="' + esc(it.startAge + '~' + it.endAge + '세 대운 전') + '"><b>—</b><u></u><span>' + esc(it.startAge) + '세</span><small>대운 전</small></span>';
         var vv = valOf(it), sc = vv.v, sg = vv.sig, sel = o.sel(it), now = o.now(it), sj = o.sj ? o.sj(it) : null, E = useEl(vv) ? vv.el : null;
         if (NOG) { var gi = gzIdx(it); return '<button type="button" class="tq-bar tq-bar-n tq-gcard ' + KEYC(it) + (E != null ? ' sg' : '') + (sel ? ' sel' : '') + (now ? ' now' : '') + (sj ? ' sjy' : '') + '" ' + o.attr(it) + (E != null ? ' style="--bc:' + elC(E) + '"' : '') + ' aria-pressed="' + sel + '" aria-label="' + esc(o.name(it) + (E != null ? ', ' + LTm().EL_K[E] + ' 기운' : '') + (gi ? ', 천간 ' + M.STEM_K[gi.s] + M.EL_K[M.stemEl(gi.s)] + ' ' + gi.st + ', 지지 ' + M.BR_K[gi.b] + M.EL_K[M.BR_EL[gi.b]] + (gi.bt ? ' ' + gi.bt : '') : ', ' + TGN(it)) + (now ? ', 지금' : '') + (sj ? ', 삼재 ' + sj.stage : '')) + '"><span class="tq-gc-h">' + esc(o.head ? o.head(it) : o.top(it)) + (E != null ? elChip(E) : '') + '</span>' + gzCell(it) + (sj ? '<q class="tq-sjq" title="' + esc(sj.stage) + '">' + esc(sj.stage[0]) + '</q>' : '') + (now ? '<s>지금</s>' : '') + '</button>'; }
@@ -471,7 +471,7 @@
       s += '</svg>';
       return '<details class="tq-fold tq-lifef"><summary>태어나서 90년까지, 해마다 한 막대로 펼쳐 보기</summary><h4 class="tq-h4">인생 전체 · ' + esc(mName()) + '</h4><p class="tq-unit-key"><span class="u-seun"><i>1년</i>가는 막대 하나 = 한 해(세운)</span><span class="u-daeun"><i>10년</i>뒤의 넓은 띠 = 대운 한 구간</span></p><p class="tq-sub">태어난 해부터 90년을 한 해씩 그렸어요. 막대를 누르면 아래 "지금과 앞으로"에서 그 해가 열려요.</p>' + sjLegend() + '<div class="tq-life">' + s + '</div></details>';
     }
-    // 30년 장기 구간(대운 3개 묶음)·지지 계절 3년 구간 — luck-cycle.js(사전 문구 조합, 스위치 luckCycle)
+    // 대운 계절 구간(지지가 같은 계절인 대운 최대 30년, 2026-12-16)·지지 계절 3년 구간 — luck-cycle.js(사전 문구 조합, 스위치 luckCycle)
     var LCm = function () { return GF && GF.lc && root.MantraLuckCycle ? root.MantraLuckCycle : null; }, lcSpans = null;
     // 운 분석 층(luck-layers-view.js): 시기 카드 아래 ①외부 환경 ②내 사주 반응 ③상위·하위 운 ④영역 + 지장간, 대운 그래프 위 시대 흐름
     var LV = GF && GF.lv && root.MantraLuckView ? root.MantraLuckView : null;
@@ -480,6 +480,14 @@
     function pairOf(y) { var LC = LCm(); if (!LC) return null; try { return LC.seunPair(M, ch, y); } catch (e) { return null; } }
     // 2026-12-16 대운 계절 구간(지지 방합이 같은 대운 묶음): 10년 카드 '한눈에 보기'에 '30년 계절' 한 줄 — 인생의 봄·여름·가을·겨울 중 어디, 그 안에서 들어오는·한창인·거두는 10년인지(좋고 나쁨 없음)
     function spanOf(p) { var LC = LCm(); if (!LC || !LC.daeunSpans || !p) return null; try { if (!lcSpans) lcSpans = LC.daeunSpans(M, ch, { year: nowY }); var i = ch.daeun.list.indexOf(p), k = LC.spanIndexOf(lcSpans, i); return k < 0 ? null : { s: lcSpans[k], d: lcSpans[k].decades.filter(function (d) { return d.i === i; })[0] }; } catch (e) { return null; } }
+    // 2026-12-16 대운 칸 위 계절 띠(만세력 운세 흐름 탭과 같은 묶음): 지지가 같은 계절(방합)인 대운 칸들 위에 '수(水) 인생의 겨울 13~42세'. 좋고 나쁨 없음
+    var DB = null;
+    function dBands(items) {
+      if (DB !== null) return DB; DB = ''; var LC = LCm(); if (!LC || !LC.daeunSpans) return DB;
+      try { if (!lcSpans) lcSpans = LC.daeunSpans(M, ch, { year: nowY }); var pos = {}; items.forEach(function (it, i) { if (!it.pre) pos[it.idx] = i + 1; });
+        DB = lcSpans.map(function (s) { var c = pos[s.idx[0]]; return c && s.season ? '<span class="tq-band e' + s.mainEl + '" style="grid-column:' + c + ' / span ' + s.idx.length + '">' + esc(M.EL_K[s.mainEl] + '(' + M.EL[s.mainEl] + ') 인생의 ' + s.season) + ' <small>' + s.startAge + '~' + s.endAge + '세</small></span>' : ''; }).join(''); } catch (e) { DB = ''; }
+      return DB;
+    }
     function qkHtml(it, lvl, cp) {
       if (!LV || !LV.quick || !it || !it._ref || !it._ref.p) return '';
       var extra = [], pr = lvl === 'seun' ? pairOf(it.year) : null, sp = lvl === 'daeun' ? spanOf(it._ref.p) : null;
@@ -495,8 +503,12 @@
     var SAFE_BASIS = function (b) { return /^(십성|통합 용신)/.test(String(b || '')); };
     function lcSteps(r) { return '<ol class="tq-lc-steps"><li><b>계절의 특징</b>' + esc(r.steps.trait) + '</li><li><b>나에게 미치는 영향</b>' + esc(r.steps.impact) + '</li><li><b>추천 전략</b>' + esc(r.steps.strategy) + '</li></ol>' + (r.basis && r.basis.filter(SAFE_BASIS).length ? '<details class="tq-how"><summary>판단 근거 보기</summary><ul class="tq-lc-basis">' + r.basis.filter(SAFE_BASIS).map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul><p class="tq-sub">미리 써 둔 문구를 이 사주의 계산값으로 골라 조합했어요(AI 미사용). 흐름 점수는 바꾸지 않아요.</p></details>' : ''); }
     // 장기 운세 요약(2026-11-18): 대운 3개를 하나의 오행·하나의 길흉으로 묶던 30년 구간 판정을 걷고, 대운마다의 흐름과 그 사이 변화를 순서대로 보여 준다(luck-cycle.js longSummary)
+    // 2026-12-16 자세히 보기(간단 보기 아님)도 대운 계절 구간으로: 계절 목록 + 지금 계절의 특징(좋고 나쁨 문장 없음). 장기 운세 요약은 계절 묶음이 없을 때만
     function spanHtml() {
-      var LC = LCm(); if (!LC || !LC.longSummary) return '';
+      var LC = LCm(); if (!LC) return ''; if (SIMPLE) return '';
+      if (LC.daeunSpans) { try { if (!lcSpans) lcSpans = LC.daeunSpans(M, ch, { year: nowY }); var cI = real.filter(function (x) { return x.isCurrent; })[0], ck = cI ? LC.spanIndexOf(lcSpans, cI.idx) : -1, s0 = lcSpans[ck >= 0 ? ck : 0];
+        if (s0 && s0.season) return '<div class="tq-lc"><p class="tq-lc-k">대운 계절 구간 · 지지가 같은 계절인 대운 묶음</p><ol class="tq-lc-steps">' + lcSpans.map(function (s, k) { return '<li' + (k === ck ? ' style="font-weight:700"' : '') + '><b>' + (k === ck ? '지금 · ' : '') + '인생의 ' + esc(s.season) + '</b> ' + s.startAge + '~' + s.endAge + '세 (' + s.startYear + '~' + s.endYear + '년) · ' + s.decades.map(function (d) { return esc(d.posWord.replace(/ 10년$/, '')); }).join(' → ') + '</li>'; }).join('') + '</ol><p class="tq-sub">' + esc(s0.steps.trait) + '</p></div>'; } catch (e) { } }
+      if (!LC.longSummary) return '';
       try { var r = LC.longSummary(M, ch); if (!r || !r.rows.length) return '';
         if (SIMPLE) return '';   /* 2026-12-04 사용자 결정: 무료 화면에서 '장기 운세 요약'은 뺀다(흐름 부담·주의·점수가 드러남) */
         return spanBody(r);
@@ -650,7 +662,7 @@
       return '<h4 class="tq-h4">' + sel.startYear + '~' + sel.endYear + '년 · 이 10년 안의 해</h4><p class="tq-sub">해를 누르면 바로 아래에 그해의 운과 달마다의 운이 열려요.</p>' + barChart(ys, { label: sel.ganzhi + ' 대운 안의 해별 흐름', cls: 'seun', attr: function (it) { return 'data-y="' + it.year + '"'; }, sel: function (it) { return st.y === it.year; }, now: function (it) { return !!it.isNow; }, name: function (it) { return it.year + '년 ' + it.ganzhi + ' 세운'; }, top: function (it) { return String(it.year).slice(2) + '년'; }, head: function (it) { return it.year + (it.age != null ? ' · ' + it.age + '세' : ''); }, sub: function (it) { return it.age + '세'; }, sj: function (it) { return sjAt(it.year); } }) + (ys.some(function (it) { return sjAt(it.year); }) ? sjLegend() : '');
     }
     function flowHtml() {
-      var graph = G.daeun ? barChart(dl, { label: '대운 흐름 그래프', cls: 'daeun', attr: function (it) { return 'data-d="' + it.idx + '"'; }, sel: function (it) { return st.d === it.idx; }, now: function (it) { return !!it.isCurrent; }, name: function (it) { return it.startAge + '~' + it.endAge + '세 ' + it.ganzhi + ' 대운'; }, top: function (it) { return it.startAge + '세'; }, head: function (it) { return it.startAge + '세 · ' + it.startYear; }, sub: function (it) { return it.ganzhi; } })
+      var graph = G.daeun ? barChart(dl, { label: '대운 흐름 그래프', cls: 'daeun' + (dBands(dl) ? ' tq-bands' : ''), pre: dBands(dl), attr: function (it) { return 'data-d="' + it.idx + '"'; }, sel: function (it) { return st.d === it.idx; }, now: function (it) { return !!it.isCurrent; }, name: function (it) { return it.startAge + '~' + it.endAge + '세 ' + it.ganzhi + ' 대운'; }, top: function (it) { return it.startAge + '세'; }, head: function (it) { return it.startAge + '세 · ' + it.startYear; }, sub: function (it) { return it.ganzhi; } })
         : '<div class="tq-chips">' + real.map(function (it) { return '<button type="button" class="tq-chip ' + KEYC(it) + (st.d === it.idx ? ' sel' : '') + '" data-d="' + it.idx + '"><b>' + it.startAge + '~' + it.endAge + '세</b><span>' + esc(it.ganzhi) + ' · ' + esc(TGN(it)) + '</span></button>'; }).join('') + '</div>';
       var sel = real.filter(function (x) { return x.idx === st.d; })[0], body = '';
       if (sel) {

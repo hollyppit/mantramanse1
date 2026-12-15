@@ -20,11 +20,11 @@ for (let i = 0; i < 150; i++) {
   const h20 = E.html({ id: 'timeline_self_20' }), h03 = E.html({ editorialContractId: 'timeline_self_03' }), h02 = E.html({ id: 'timeline_self_02' });
   [h20, h03, h02].forEach((h, k) => { ok(!/undefined|NaN|null|\[object/.test(h), `블록 ${k} 빈 값(사주 ${i})`); ok(!BAN.test(strip(h)), `블록 ${k} 금지 표현`); });
   if (h20) {
-    // 2026-11-18: 30년 구간 판정(한 오행·한 길흉)을 걷고 장기 운세 요약(대운 3개를 순서대로 + 사이 변화)으로 바꿨다
-    has20++; const ls = L.longSummary(M, ch);
-    ok((h20.match(/<li>/g) || []).length === ls.rows.length + ls.shifts.length, '장기 요약 줄 수가 엔진과 다름');
-    ls.rows.forEach(x => ok(h20.includes(x.startAge + '세 ' + x.gz + ' 대운') && h20.includes(x.condition), `대운 ${x.startAge}세 ${x.gz} 표시 누락`));
-    ok(!/중심 · |30년의 계절|흐름 (순풍|맞바람|도움과 부담이 섞임)<\/small>/.test(h20), '30년을 한 오행·한 길흉으로 묶은 표현이 남음');
+    // 2026-12-16: 대운 계절 구간(지지가 같은 계절인 대운 묶음) — 만세력·타임라인과 같은 daeunSpans
+    has20++; const sp = L.daeunSpans(M, ch, { year: new Date().getFullYear() }), ls = L.longSummary(M, ch);
+    sp.forEach(x => ok(h20.includes('인생의 ' + x.season + ' · ' + x.startAge + '~' + x.endAge + '세'), `계절 구간 ${x.startAge}세 표시 누락`));
+    ok((h20.match(/<li>/g) || []).length >= sp.length + ls.shifts.length, '계절 구간·대운 바뀜 줄 수 부족');
+    ok(h20.includes('인생의 사계절') && /계절(이|을) (들어오는|한창인|거두는) 10년/.test(h20), '계절 자리 표시 없음');
   }
   const g = GS.analyze(M, ch);
   ok(h03.includes(g.rep.type === 'hold' ? '격국 판정 유보' : g.rep.name), '기질 장 격국 이름이 판정과 다름');
