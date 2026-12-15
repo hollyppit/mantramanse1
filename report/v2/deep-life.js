@@ -205,7 +205,7 @@
   };
   S.deep_children = function (H) {
     var p = childProfile(H), out = [], sd = H.sd;
-    var note = '부모의 사주에서 아이 자리를 바탕으로 그려 본 자녀상과 관계의 가능성이에요. 실제 아이의 성격과 미래를 확인한 결과는 아니며, 자녀 수·성별·건강·출산 시기를 뜻하지 않아요.';
+    var note = '부모의 사주에서 아이 자리를 바탕으로 그려 본 자녀상과 관계의 가능성이에요. 실제 아이의 성격과 미래를 확인한 결과는 아니에요. 자녀 수·아들딸·시기는 아래 「솔직하게, 자녀는 생길까」에서 옛 방식의 경향으로만 짚어요.';
     if (!p.known) return { title: '자식운 · 내 자식 자리의 모습', sub: '시간 미상 · 구체적인 자녀상 해석 보류', scenes: [scene(sec('', cap('어떤 아이의 모습이 그려질까') + '<p class="lead">태어난 시간이 없어 자식 자리의 구체적인 모습을 고르기 어려워요. 출생 시간을 확인하면 어떤 성향의 자녀상이 그려지고, 부모와 어떤 장면에서 가까워지거나 부딪힐 수 있는지 더 구체적으로 풀어 볼 수 있어요.</p><p class="dp-note">' + esc(note) + '</p>')), scene(sec('', cap('이미 자녀가 있다면 먼저 볼 것') + '<p class="lead">아이가 스스로 고르는 일, 오래 즐기는 활동, 속상할 때 보이는 반응부터 살펴보세요. 그 모습이 실제 아이를 이해하는 출발점이에요.</p>'))] };
     var st = p.style, child = CHILD_PORTRAIT[p.type] || CHILD_PORTRAIT.정인, surface = CHILD_PORTRAIT[p.stemTG] || child;
     var tension = p.relations.some(function (r) { return /충|형|해|파|원진/.test(r.type); });
@@ -218,6 +218,12 @@
     return { title: '자식운 · 내 자식 자리의 모습', sub: child[0] + ' · 성장 가능성 · 부모와의 관계', scenes: out };
   };
   R.ChildReading = { profile: childProfile, TG: CHILD_TG, GROUP: CHILD_GROUP, PORTRAIT: CHILD_PORTRAIT };
+  // 2026-12-16 결혼·독신·자녀 솔직 판정(marriage-verdict.js, 만세력과 같은 판정): 배우자 장·자식 장 첫 장면 뒤에 쉬운 말로 끼운다
+  (function () {
+    var MV = function (H, part) { var X = root.MantraMarriage; if (!X) return ''; try { var v = X.build(H.M, H.ch, H.sd); return v ? X.plainHtml(v, { part: part, basis: basis }) : ''; } catch (er) { return ''; } };
+    [['deep_spouse', 'marry'], ['deep_children', 'child']].forEach(function (a) { var f0 = S[a[0]]; if (!f0) return;
+      S[a[0]] = function (H) { var r = f0.apply(this, arguments), h = MV(H, a[1]); if (r && r.scenes && h) r.scenes.splice(1, 0, scene(sec('', h))); return r; }; });
+  })();
 
   // ───────── 일주 궁합 후보 ─────────
   S.deep_ilju = function (H) {

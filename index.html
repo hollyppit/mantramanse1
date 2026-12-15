@@ -1291,7 +1291,7 @@ table.dt td.gz, table.dt td.num { white-space: nowrap; }
 <script src="weapon-view.js?v=20261216-br"></script>
 <script src="report/v2/saju-data.js?v=20261128-pk"></script><script src="report/v2/reading-peak.js?v=20261209-fb"></script><!-- 2026-11-28 전성기 순위: 유료 전성기 장과 같은 계산 -->
 <script src="psych-data.js?v=20261210-pct"></script>
-<script src="psych.js?v=20261125-p6"></script>
+<script src="psych.js?v=20261125-p6"></script><script src="marriage-verdict.js?v=20261216-mv"></script><!-- 2026-12-16 결혼·독신·자녀 판정(상담자용 솔직, 상세풀이와 같은 판정) -->
 <script src="report/v2/herbal-foods-data.js?v=20261214-hj"></script><script src="report/v2/herbal-body.js?v=20261214-c"></script><script src="herbal-view.js?v=20261214"></script><!-- 2026-12-14 오행·강약 탭 체질과 식재료(동의보감·본초강목, 상세풀이와 같은 계산) -->
 <script src="psych-body.js?v=20261214-c"></script><script src="psych-view.js?v=20261214-body"></script>
 <script src="future-sim.js?v=20261211-fs1"></script><script src="future-sim-view.js?v=20261211-fs3"></script><!-- 2026-12-11 미래 시뮬레이션(천명감찰관): 엔진 읽기 전용 어댑터 + 대화 화면, 서버 /api/future-sim -->
@@ -6646,6 +6646,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     const tile = (x, m = 'compat') => `<button type="button" class="cp-gz" data-cp="gz:${x.i}"><span class="g"><span class="eltxt ${ECLS[M.stemEl(x.s)]}">${M.STEM[x.s]}</span><span class="eltxt ${ECLS[M.BR_EL[x.b]]}">${M.BR[x.b]}</span></span><span class="k">${x.ganzhiK}</span><b class="sc">${val(x, m)}</b><span class="ty">${m === 'compat' ? x.type : topKey(x, m)}</span><span class="co ${cpTone(x.condition)}">${m === 'compat' ? x.condition : '궁합 ' + x.condition}</span></button>`;
     const cfg = M.COMPAT_CONFIG;
     return `
+    ${(() => { const X = window.MantraMarriage, RV = window.ReportV2; if (!X || !RV || !RV.SajuData) return ''; try { const v = X.build(M, ch, RV.SajuData.build(ch, { now: NOW })); return v ? X.consultHtml(v, { esc }) : ''; } catch (e) { return ''; } })()}
     <div class="cp-title"><h2>나와 조화로운 기운</h2></div>
     <section class="card">
       <div class="card-h"><h2>나와 잘 맞는 오행</h2><span class="note xs-hide">누르면 근거가 열립니다</span></div>

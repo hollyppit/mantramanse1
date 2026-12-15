@@ -1,0 +1,36 @@
+// 결혼·독신·자녀 판정(marriage-verdict.js) 검사 — 2026-12-16
+//  사람 300명: 판정이 고르게 나뉨, 상세풀이 문장은 % ·단정어 없음, 낮은 판정엔 '아예 ~ 아니에요' 덧붙임, 만세력 문장은 명리 용어 포함, 엔진 결과 불변
+const fs = require('fs'), vm = require('vm'), path = require('path'), assert = require('assert');
+const root = path.join(__dirname, '..'); global.window = global;
+for (const f of ['engine.js', 'luck-grade.js', 'report/v2/saju-data.js', 'marriage-verdict.js']) vm.runInThisContext(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f });
+const M = global.Manse, V = global.MantraMarriage;
+const BAN = /%|반드시|무조건|확정|틀림없|절대/;
+const strip = h => h.replace(/<details[\s\S]*?<\/details>/g, ' ').replace(/<[^>]+>/g, ' ');
+const cnt = {}; const tick = k => { cnt[k] = (cnt[k] || 0) + 1; };
+let n = 0;
+for (let i = 0; i < 300; i++) {
+  const y = 1958 + (i * 7) % 47, m = 1 + (i * 5) % 12, d = 1 + (i * 11) % 28, h = (i * 3) % 24, g = i % 2 ? 'M' : 'F';
+  const inp = { year: y, month: m, day: d, hour: h, minute: 0, calendar: 'solar', gender: g, city: '서울' };
+  const ch = M.compute(inp); if (!ch) continue; n++;
+  const before = JSON.stringify(ch.pillars) + JSON.stringify(ch.relations);
+  const sd = global.ReportV2.SajuData.build(ch, { now: Date.UTC(2026, 11, 16) });
+  const v = V.build(M, ch, sd); assert(v, '판정 없음 ' + i);
+  assert.strictEqual(JSON.stringify(ch.pillars) + JSON.stringify(ch.relations), before, '엔진 결과가 바뀜');
+  ['marry', 'alone', 'remarry', 'child'].forEach(k => tick(k + '.' + v[k].lv)); tick('form.' + v.marry.form.lv); tick('times.' + v.marry.times); tick('kids.' + v.child.count);
+  const plain = V.plainHtml(v), txt = strip(plain);
+  assert(!BAN.test(txt), '상세풀이 금지어 ' + (txt.match(BAN) || [])[0] + ' #' + i);
+  assert(/결혼은 할까/.test(txt) && /자녀는 생길까/.test(txt), '두 상자');
+  assert(/결혼하면 어떻게 살까/.test(txt) && /후배·부하·제자/.test(txt), '생활 모양·아랫사람');
+  if (v.alone.lv === 'high' || v.marry.lv === 'low') assert(/아예 못 한다는 뜻은 아니에요/.test(txt), '독신 높음인데 덧붙임 없음 #' + i);
+  if (v.child.lv === 'low') assert(/아예 없다는 뜻은 아니에요/.test(txt), '자녀 낮음인데 덧붙임 없음 #' + i);
+  assert(/옛 명리 방식/.test(txt) && /병원/.test(txt), '오해 방지 안내');
+  const con = V.consultHtml(v).replace(/<[^>]+>/g, ' ');
+  assert(/배우자성 (재성|관성)/.test(con) && /결혼 횟수/.test(con) && /부부 생활/.test(con) && /대운 흐름/.test(con) && /아랫사람/.test(con), '만세력 항목');
+  assert(!/아예 못 한다는/.test(con), '만세력은 완곡어 없이');
+  v.marry.years.forEach(x => assert(!v.marry.bad.some(b => b.y === x.y), '결혼 적기와 위기 해가 겹침 ' + x.y));
+  v.marry.years.concat(v.child.years, v.marry.good, v.marry.bad).forEach(x => assert(x.y >= 2026 && x.age > 0, '해·나이'));
+}
+assert(n >= 290, '사람 수');
+for (const k of ['marry', 'alone', 'child']) for (const lv of ['high', 'mid', 'low']) assert((cnt[k + '.' + lv] || 0) >= n * 0.08, k + '.' + lv + ' 너무 적음 ' + (cnt[k + '.' + lv] || 0));
+for (const lv of ['apart', 'own', 'together']) assert((cnt['form.' + lv] || 0) >= n * 0.1, 'form.' + lv);
+console.log('marriage-verdict-sim OK —', n, '명', JSON.stringify(cnt));
