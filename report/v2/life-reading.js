@@ -10,7 +10,7 @@
   var R = root.ReportV2 = root.ReportV2 || {}, D = R.Deep; if (!D) return;
   var S = D.SECTIONS, esc = D.esc, scene = D.scene, sec = D.sec, cap = D.cap;
   var basis = D.basis || function (h) { return h ? '<details class="reading-why-fold dp-basis"><summary>명리 근거 보기</summary>' + h + '</details>' : ''; };
-  var VERSION = 'life-reading-4-2026-12-16';
+  var VERSION = 'life-reading-5-2026-12-16';
 
   // ── 스위치(사용자 "단계별 스위치는 자동 켜짐"): 단계마다 기본 켜짐. 관리자에서 끄는 스위치 /api/luck-flags lifeRead1Off·lifeRead2Off(true 면 숨김). 미리보기 ?mantraFlags=lifeRead2Off 로 꺼 볼 수 있음
   var OFF = 'lifeRead1Off', OFF2 = 'lifeRead2Off', OFF3 = 'lifeRead3Off', OFF4 = 'lifeRead4Off';
@@ -129,7 +129,7 @@
       basis('<p class="dp-note">' + esc('대운 점수 평균: ' + L.stage.map(function (s) { return s.name + ' ' + Math.round(s.avg); }).join(' · ') + (L.lonely && L.lonely.why.length ? ' · 말년 고독 신호: ' + L.lonely.why.join(', ') : '')) + '</p>');
   }
 
-  var CSS = '.lr-sec .lr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:10px 0}' +
+  var CSS = '.lr-sec .lr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}.lr-sec .lr-grid>.lr-c:last-child:nth-child(odd){grid-column:1/-1}' +
     '.lr-c{border-radius:14px;padding:12px 14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.035);word-break:keep-all;display:flex;flex-direction:column;gap:4px}' +
     '.lr-c.lr-good{border-color:rgba(95,191,154,.5);background:rgba(95,191,154,.08)}.lr-c.lr-warn{border-color:rgba(255,150,60,.5);background:rgba(255,150,60,.08)}.lr-c.lr-hot{border-color:rgba(255,95,80,.6);background:rgba(255,95,80,.1)}' +
     '.lr-h{display:flex;align-items:center;gap:6px;font-size:12.5px;opacity:.85}.lr-b{font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.12)}' +
@@ -142,23 +142,38 @@
     '.lr-life{display:flex;gap:4px;margin:12px 0}.lr-seg{border-radius:10px;padding:9px 8px;text-align:center;display:flex;flex-direction:column;gap:2px;min-width:0;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05)}' +
     '.lr-seg b{font-size:13px;opacity:.8}.lr-seg span{font-size:15px;font-weight:800}.lr-seg small{font-size:11.5px;opacity:.7}.lr-seg.lr-good{background:rgba(95,191,154,.16);border-color:rgba(95,191,154,.5)}.lr-seg.lr-good span{color:#8fe0bd}.lr-seg.lr-hot{background:rgba(255,95,80,.14);border-color:rgba(255,95,80,.5)}.lr-seg.lr-hot span{color:#ff9a8c}' +
     '.lr-note{margin:8px 0 0;font-size:12.5px;line-height:1.55;opacity:.7}.lr-ok{margin:8px 0;padding:12px 14px;border-radius:14px;border:1px solid rgba(95,191,154,.45);background:rgba(95,191,154,.07);font-size:14.5px;line-height:1.6}' +
-    '@media(max-width:520px){.lr-sec .lr-grid{grid-template-columns:1fr}.lr-k{font-size:16px}}';
+    '.lr-in{margin-top:24px;padding-top:16px;border-top:1px solid rgba(224,188,116,.28)}.lr-in>.cap:first-child{font-size:16.5px;font-weight:800;color:#e0bc74;margin:0 0 6px;letter-spacing:0;line-height:1.4}' +
+    '.lr-sec .lr-c .lr-t{font-size:15.5px}.lr-sec .lr-tip{font-size:14.5px}.lr-sec .lr-h{font-size:13px}.lr-sec .lr-b{font-size:12px}.lr-sec .lr-note{font-size:13px}.lr-sec .lr-dl dd{font-size:15.5px}.lr-sec .lr-dl dt{font-size:13.5px}.lr-sec .lr-ok{font-size:15.5px}.lr-sec .lr-m{font-size:14.5px}' +
+    '@media(max-width:520px){.lr-sec .lr-grid{grid-template-columns:1fr;gap:12px}.lr-sec .lr-c{padding:14px 15px;gap:6px}.lr-sec .lr-k{font-size:17.5px;line-height:1.45}.lr-sec .lr-c .lr-t{font-size:16px;line-height:1.65}.lr-sec .lr-m{font-size:15px}.lr-sec .lr-tip{font-size:15px;line-height:1.65}.lr-sec .lr-h{font-size:13.5px}.lr-sec .lr-b{font-size:12.5px}.lr-sec .lr-y span{font-size:14px;padding:4px 10px}.lr-sec .lr-note{font-size:13.5px;line-height:1.6}.lr-sec .lr-dl{grid-template-columns:1fr;gap:2px;padding:12px 15px}.lr-sec .lr-dl dt{font-size:13px;margin-top:8px}.lr-sec .lr-dl dt:first-child{margin-top:0}.lr-sec .lr-dl dd{font-size:16px}.lr-sec .lr-ok{font-size:16px;line-height:1.65}.lr-sec .lr-head{font-size:20px}.lr-sec .lr-seg span{font-size:16px}.lr-sec .lr-seg b,.lr-sec .lr-seg small{font-size:12.5px}.lr-in>.cap:first-child{font-size:17.5px}}';
   function css() { try { var d = root.document; if (!d) return; var s = d.getElementById('lr-css'); if (!s) { s = d.createElement('style'); s.id = 'lr-css'; (d.head || d.documentElement).appendChild(s); } if (s.textContent !== CSS) s.textContent = CSS; } catch (e) { } }
 
   var mvOf = function (H) { var X = root.MantraMarriage; if (!X) return null; try { return X.build(H.M, H.ch, H.sd); } catch (e) { return null; } };
   var lvOf = function (H) { var X = root.MantraLife; if (!X) return null; try { return X.build(H.M, H.ch, H.sd, { now: H.now || (H.sd && H.sd.now) || Date.now() }); } catch (e) { return null; } };
   // 장 안 끼울 자리: 배우자 장은 '이런 사람일 가능성이 높아요' 다음, 자식 장은 솔직 판정 다음, 10년 운 지도는 첫 장면 다음
+  var idxOf = function (r, re) { var i = -1; (r.scenes || []).forEach(function (s, j) { if (i < 0 && re.test((s && s.html) || '')) i = j; }); return i; };
   var after = function (r, re, fallback) { var i = -1; (r.scenes || []).forEach(function (s, j) { var h = typeof s === 'string' ? s : (s && (s.html || s.body || JSON.stringify(s))) || ''; if (i < 0 && re.test(h)) i = j; }); return i >= 0 ? i + 1 : Math.min(fallback, (r.scenes || []).length); };
+  // 같은 주제 장면 안에 이어 붙인다(새 장면을 만들지 않음). 근거 접기는 그 장면의 접기 하나로 합친다.
+  var FOLD = '<details class="reading-why-fold dp-basis">';
+  function merge(r, re, h, fb, tag) {
+    var i = typeof re === 'number' ? re : idxOf(r, re);
+    var m = h.match(/<details class="reading-why-fold dp-basis"><summary>명리 근거 보기<\/summary>([\s\S]*)<\/details>$/), inner = m ? m[1] : '', body = m ? h.slice(0, m.index) : h;
+    var blk = '<!--lr--><div class="lr-sec lr-in ' + (tag || '') + '">' + body + '</div><!--/lr-->';
+    if (i < 0) { r.scenes.splice(Math.min(fb, r.scenes.length), 0, scene(sec('lr-sec ' + (tag || ''), h))); return; }
+    var sc = r.scenes[i], x = sc.html || '', k = x.lastIndexOf(FOLD);
+    if (k >= 0) { var e = x.indexOf('</details>', k); x = x.slice(0, k) + blk + x.slice(k, e) + inner + x.slice(e); }
+    else { var z = x.lastIndexOf('</section>'); if (z < 0) z = x.length; x = x.slice(0, z) + blk + (inner ? FOLD + '<summary>명리 근거 보기</summary>' + inner + '</details>' : '') + x.slice(z); }
+    r.scenes[i] = Object.assign({}, sc, { html: x });
+  }
   var S0 = {}; ['deep_seun'].forEach(function (k) { S0[k] = S[k]; });
   var WRAP = [
-    ['deep_spouse', function (H) { return spouseHtml(mvOf(H)); }, /이런 사람일 가능성이 높아요/, 2],
-    ['deep_children', function (H) { return childHtml(mvOf(H)); }, /솔직하게, 자녀는 생길까/, 2],
-    ['deep_daewoon', function (H) { return lifeHtml(lvOf(H)); }, /10년 운 지도 · 10년마다/, 1]];
+    ['deep_spouse', function (H) { return spouseHtml(mvOf(H)); }, />\s*이런 사람일 가능성이 높아요/, 3],
+    ['deep_children', function (H) { return childHtml(mvOf(H)); }, />\s*솔직하게, 자녀는 생길까\s*</, 2],
+    ['deep_daewoon', function (H) { return lifeHtml(lvOf(H)); }, />\s*10년 운 지도 · 10년마다/, 1]];
   WRAP.forEach(function (w) {
     var f0 = S[w[0]]; if (!f0) return;
     S[w[0]] = function (H) {
       var r = f0.apply(this, arguments); if (!enabled() || !r || !r.scenes) return r;
-      try { var h = w[1](H); if (h) { css(); r.scenes.splice(after(r, w[2], w[3]), 0, scene(sec('lr-sec', h))); } } catch (e) { }
+      try { var h = w[1](H); if (h) { css(); merge(r, w[2], h, w[3], ''); } } catch (e) { }
       return r;
     };
   });
@@ -192,7 +207,9 @@
     if (Mo.loss && Mo.loss.lv !== 'low') cs.push(card({ tone: Mo.loss.lv === 'high' ? 'hot' : 'warn', label: '큰돈 나가는 해', key: Mo.loss.lv === 'high' ? '큰돈이 한 번에 빠져나가기 쉬워요' : '가끔 목돈이 한꺼번에 나가요',
       years: keep(H, Mo.loss.years, false), tip: '그해엔 큰 투자·큰 구매를 한 번 더 미루고 따져 보세요.' }));
     cs = cs.concat(hurtCards(H, sh, ['vfraud', 'vlend']));
-    var body = cs.length ? grid(cs) + sure : '<div class="lr-ok"><b>안심해도 되는 편이에요.</b> 돈이 크게 새는 구조나, 사기·떼임을 당하기 쉬운 신호는 뚜렷하지 않아요.</div>';
+    // 걸리는 게 없으면 넣지 않는다(바로 위 '보관과 누수' 장면이 이미 새는 정도를 말함)
+    if (!cs.length) return '';
+    var body = grid(cs) + sure;
     return cap('솔직하게, 돈이 새는 곳과 당하기 쉬운 일') + body +
       basis('<p class="dp-note">' + esc('누수: ' + ((Mo.leak || []).join('·') || '없음') + ' · 큰 손실 ' + (Mo.loss ? Mo.loss.lv + ' (' + Mo.loss.why.join(', ') + ')' : '') + ' · 사기·떼임: ' + ((sh && sh.axes) || []).filter(function (a) { return a.k === 'vfraud' || a.k === 'vlend'; }).map(function (a) { return a.label + ' ' + a.lv + (a.why.length ? '(' + a.why.join(', ') + ')' : ''); }).join(' / ')) + '</p>');
   }
@@ -220,14 +237,14 @@
       basis('<p class="dp-note">' + esc(['exam', 'home', 'gui'].map(function (k) { return k + ': ' + (G[k] || []).map(function (q) { return q.y + ' ' + q.gz + '(' + q.why.join(', ') + ')'; }).join(' / '); }).join(' · ')) + '</p>');
   }
   var WRAP2 = [
-    ['deep_wealth', function (H) { return moneyHtml(H, lvOf(H), shOf(H)); }, /보관과 누수/, 3],
-    ['deep_jobs', function (H) { return workHtml(H, lvOf(H), shOf(H)); }, /솔직하게, 힘들 수 있는 일/, 9],
-    ['deep_seun', function (H) { return goodHtml(H, lvOf(H)); }, /기회의 해 · 방어의 해/, 9]];
+    ['deep_wealth', function (H) { return moneyHtml(H, lvOf(H), shOf(H)); }, />[^<]*보관과 누수/, 3],
+    ['deep_jobs', function (H) { return workHtml(H, lvOf(H), shOf(H)); }, />\s*솔직하게, 힘들 수 있는 일/, 9],
+    ['deep_seun', function (H) { return goodHtml(H, lvOf(H)); }, />[^<]*기회의 해 · 방어의 해/, 9]];
   WRAP2.forEach(function (w) {
     var f0 = S[w[0]]; if (!f0) return;
     S[w[0]] = function (H) {
       var r = f0.apply(this, arguments); if (!enabled2() || !r || !r.scenes) return r;
-      try { var h = w[1](H); if (h) { css(); r.scenes.splice(after(r, w[2], w[3]), 0, scene(sec('lr-sec lr-s2', h))); } } catch (e) { }
+      try { var h = w[1](H); if (h) { css(); merge(r, w[2], h, w[3], 'lr-s2'); } } catch (e) { }
       return r;
     };
   });
@@ -268,15 +285,14 @@
     return cap('솔직하게, 부모·형제와의 인연') + (any ? grid(cs, 'lr-g2') : cs[0]) + (any ? sure : '') +
       basis('<p class="dp-note">' + esc(F.filter(function (a) { return a.k !== 'kid'; }).map(function (a) { return a.label + ' ' + a.lv + (a.why.length ? '(' + a.why.join(', ') + ')' : ''); }).join(' / ') + (lv.who && lv.who.length ? ' · 더 엷은 쪽: ' + lv.who.join('·') : '')) + '</p>');
   }
-  var idxOf = function (r, re) { var i = -1; (r.scenes || []).forEach(function (s, j) { if (i < 0 && re.test((s && s.html) || '')) i = j; }); return i; };
   var WRAP3 = [
-    ['deep_health', function (H) { return bodyHtml(H, lvOf(H)); }, function (r) { return after(r, /특히 챙길 시기/, 2); }],
-    ['deep_daewoon', function (H) { return familyHtml(lvOf(H)); }, function (r) { var i = idxOf(r, /인생 전체로 보면, 언제 풀릴까/); return i >= 0 ? i + 1 : after(r, /10년 운 지도 · 10년마다/, 1); }]];
+    ['deep_health', function (H) { return bodyHtml(H, lvOf(H)); }, />\s*특히 챙길 시기/, 3],
+    ['deep_daewoon', function (H) { return familyHtml(lvOf(H)); }, />\s*10년 운 지도 · 10년마다/, 1]];
   WRAP3.forEach(function (w) {
     var f0 = S[w[0]]; if (!f0) return;
     S[w[0]] = function (H) {
       var r = f0.apply(this, arguments); if (!enabled3() || !r || !r.scenes) return r;
-      try { var h = w[1](H); if (h) { css(); r.scenes.splice(w[2](r), 0, scene(sec('lr-sec lr-s3', h))); } } catch (e) { }
+      try { var h = w[1](H); if (h) { css(); merge(r, w[2], h, w[3], 'lr-s3'); } } catch (e) { }
       return r;
     };
   });
@@ -320,13 +336,13 @@
       basis('<p class="dp-note">' + esc('바람기 ' + A.lv + (A.why.length ? '(' + A.why.join(', ') + ')' : '') + ' · 배우자 쪽 ' + P.lv + (P.why && P.why.length ? '(' + P.why.join(', ') + ')' : '') + ' · 흔들리기 쉬운 해: ' + (A.years || []).map(function (q) { return q.y + '(' + q.why.join('·') + ')'; }).join(', ')) + '</p>');
   }
   var WRAP4 = [
-    ['deep_spouse', function (H) { return affairHtml(H, mvOf(H)); }, function (r) { var i = idxOf(r, /솔직하게, 어떤 (아내를|남편을) 만나 어떻게 살까/); return i >= 0 ? i + 1 : after(r, /이런 사람일 가능성이 높아요/, 2); }],
-    ['deep_proscons', function (H) { return heartHtml(shOf(H)); }, function (r) { return after(r, /장점과 단점 짝 맞춰 보기/, 1); }]];
+    ['deep_spouse', function (H) { return affairHtml(H, mvOf(H)); }, />\s*솔직하게, 부딪힐 수 있는 부분/, 9],
+    ['deep_proscons', function (H) { return heartHtml(shOf(H)); }, />\s*장점과 단점 짝 맞춰 보기/, 1]];
   WRAP4.forEach(function (w) {
     var f0 = S[w[0]]; if (!f0) return;
     S[w[0]] = function (H) {
       var r = f0.apply(this, arguments); if (!enabled4() || !r || !r.scenes) return r;
-      try { var h = w[1](H); if (h) { css(); r.scenes.splice(w[2](r), 0, scene(sec('lr-sec lr-s4', h))); } } catch (e) { }
+      try { var h = w[1](H); if (h) { css(); merge(r, w[2], h, w[3], 'lr-s4'); } } catch (e) { }
       return r;
     };
   });
