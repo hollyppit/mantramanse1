@@ -356,19 +356,52 @@
     return { rows: rows, labs: rows.map(function (r) { return r.month + '월'; }), when: rows.map(function (r) { return r.y + '년 ' + r.month + '월'; }), nowIdx: 0 };
   }
   // 2026-12-07 모바일 전수검토: 좁은 화면에서 0.8배로 줄어 눈금 글자가 7px 대로 작아지던 것 — 가로로 넘겨 보는 그래프라 1배 밑으로 줄이지 않고 눈금 글자를 11로
+  // 2026-12-16 보기 편하게(만세력 주특기 그래프와 같은 방식): 계산·판정은 그대로, 그리기만 바꿈
+  //  · 그래프를 줄이지 않는다(글자 실제 11~12px) — 칸이 많으면 가로로 넘기고 왼쪽 눈금은 붙박이 · 눈금 글자는 세 줄만(다섯 줄이 겹쳐 보이던 것)
+  //  · 지금 칸 = 세로 띠 + 금색 이름표, 처음 열 때 지금 칸이 가운데(centerNow) · 바람 띠에 글자(좋음·무난·조심) · 구간 줄(전성기·발휘기·돌파기·순항기·정비기, axesOf 그대로)
+  //  · 그래프 위 '한눈에' 칩(지금 구간 · 가장 좋은 때) · 전성기 칸에 ★
+  var WIND_N = { good: '좋음', ok: '무난', care: '조심' }, WIND_T = { good: '#0d1122', ok: '#eef0f6', care: '#0d1122' }, Q_C = { peak: '#7FD8A8', push: '#FFB36B', show: '#F3E3B5', cruise: 'rgba(255,255,255,.55)', tune: 'rgba(255,255,255,.42)' };
   function svgChart(G, use) {
-    var n = G.rows.length, CW = 44, LM = 74, top = 12, step = 15, H = use.favor ? 122 : 104, yOf = function (y) { return top + (4 - y) * step; }, wd = LM + n * CW, pts = [], dots = '', fav = '', xl = '';
+    var n = G.rows.length, CW = n <= 12 ? 56 : 46, top = 26, step = 16, AXW = 66, yOf = function (y) { return top + (4 - y) * step; }, yX = yOf(0) + 22, yF = yX + 21, yQ = yF + 22, H = (use.favor ? yQ : yX) + 8;
+    var X = DD().axes || {}, QN = X.name || { peak: '전성기', show: '발휘기', push: '돌파기', cruise: '순항기', tune: '정비기' };
+    var wd = n * CW, pts = [], cols = '', nowBand = '', qs = [];
     G.rows.forEach(function (r, i) {
-      var a = r && r.best; if (!a) return; var x = LM + i * CW + CW / 2, y = yOf(LV_Y[a.level]), col = r.b != null ? EC[[4, 2, 0, 0, 2, 1, 1, 2, 3, 3, 2, 4][r.b]] : EC[Math.floor((r.s == null ? 0 : r.s) / 2)], hollow = a.level === 'shaky' || a.level === 'trim';
-      pts.push(x + ',' + y);
-      dots += '<circle cx="' + x + '" cy="' + y + '" r="' + (i === G.nowIdx ? 6 : 4.5) + '" fill="' + (hollow ? '#0d1122' : col) + '" stroke="' + col + '" stroke-width="2"' + (a.level === 'shaky' ? ' stroke-dasharray="2 2"' : '') + '><title>' + esc(G.when[i] + ' ' + r.gz + ' · ' + a.levelK + (r.favor ? ' · 흐름 ' + r.favor.n : '')) + '</title></circle>';
-      if (use.favor && r.favor) fav += '<rect x="' + (x - CW / 2 + 5) + '" y="' + (yOf(0) + 16) + '" width="' + (CW - 10) + '" height="6" rx="3" fill="' + FAV_C[r.favor.k] + '"/>';
-      xl += '<text x="' + x + '" y="' + (H - 3) + '" text-anchor="middle" font-size="11" fill="' + (i === G.nowIdx ? '#F3E3B5' : 'rgba(255,255,255,.55)') + '"' + (i === G.nowIdx ? ' font-weight="700"' : '') + '>' + esc(G.labs[i]) + '</text>';
+      var a = r && r.best; if (!a) return; var x = i * CW + CW / 2, y = yOf(LV_Y[a.level]), isNow = i === G.nowIdx, col = r.b != null ? EC[[4, 2, 0, 0, 2, 1, 1, 2, 3, 3, 2, 4][r.b]] : EC[Math.floor((r.s == null ? 0 : r.s) / 2)], hollow = a.level === 'shaky' || a.level === 'trim';
+      var q = use.favor && r.favor ? axesOf(a, r.favor.k) : null; qs[i] = q; pts.push(x + ',' + y);
+      if (isNow) nowBand = '<rect x="' + (x - CW / 2 + 2) + '" y="2" width="' + (CW - 4) + '" height="' + (H - 4) + '" rx="9" fill="#F3E3B5" opacity=".09"/>';
+      if (q && q.k === 'peak') cols += '<text x="' + x + '" y="' + (y - 9) + '" text-anchor="middle" font-size="14" fill="#7FD8A8">★</text>';
+      cols += '<circle cx="' + x + '" cy="' + y + '" r="' + (isNow ? 6.5 : 5) + '" fill="' + (hollow ? '#0d1122' : col) + '" stroke="' + (isNow ? '#F3E3B5' : col) + '" stroke-width="2"' + (a.level === 'shaky' ? ' stroke-dasharray="2 2"' : '') + '><title>' + esc(G.when[i] + ' ' + r.gz + ' · ' + a.levelK + (r.favor ? ' · 바람 ' + r.favor.n : '')) + '</title></circle>';
+      cols += isNow ? '<rect x="' + (x - CW / 2 + 4) + '" y="' + (yX - 13) + '" width="' + (CW - 8) + '" height="18" rx="9" fill="#F3E3B5"/><text x="' + x + '" y="' + yX + '" text-anchor="middle" font-size="12" font-weight="700" fill="#0d1122">' + esc(G.labs[i]) + '</text>'
+        : '<text x="' + x + '" y="' + yX + '" text-anchor="middle" font-size="12" fill="rgba(255,255,255,.62)">' + esc(G.labs[i]) + '</text>';
+      if (use.favor && r.favor) {
+        cols += '<rect x="' + (x - CW / 2 + 5) + '" y="' + (yF - 12) + '" width="' + (CW - 10) + '" height="17" rx="8.5" fill="' + FAV_C[r.favor.k] + '"/><text x="' + x + '" y="' + (yF + 1) + '" text-anchor="middle" font-size="11" font-weight="700" fill="' + WIND_T[r.favor.k] + '">' + esc(WIND_N[r.favor.k] || r.favor.n) + '</text>';
+        if (q) cols += '<text x="' + x + '" y="' + yQ + '" text-anchor="middle" font-size="12"' + (/peak|push|show/.test(q.k) ? ' font-weight="700"' : '') + ' fill="' + Q_C[q.k] + '">' + esc(QN[q.k]) + '</text>';
+      }
     });
-    var grid = [[4, '강하게 발현'], [3, '발현'], [2, '보조·강화'], [1, '잠재·유지'], [0, '제약·조정']].map(function (g) { var y = yOf(g[0]); return '<line x1="' + LM + '" x2="' + wd + '" y1="' + y + '" y2="' + y + '" stroke="rgba(255,255,255,.08)"/><text x="' + (LM - 5) + '" y="' + (y + 3) + '" text-anchor="end" font-size="11" fill="rgba(255,255,255,.62)">' + g[1] + '</text>'; }).join('');
-    var favL = use.favor ? '<text x="' + (LM - 5) + '" y="' + (yOf(0) + 22) + '" text-anchor="end" font-size="11" fill="rgba(255,255,255,.62)">흐름 등급</text>' : '';
-    return '<div style="overflow-x:auto;margin:8px 0"><svg viewBox="0 0 ' + wd + ' ' + H + '" style="display:block;width:100%;min-width:' + wd + 'px;max-width:' + Math.round(wd * 1.35) + 'px" role="img" aria-label="주특기 활성도 단계 그래프">' + grid + favL + fav + '<polyline points="' + pts.join(' ') + '" fill="none" stroke="rgba(243,227,181,.75)" stroke-width="2"/>' + dots + xl + '</svg></div>';
+    var area = pts.length > 1 ? '<polygon points="' + pts[0].split(',')[0] + ',' + yOf(0) + ' ' + pts.join(' ') + ' ' + pts[pts.length - 1].split(',')[0] + ',' + yOf(0) + '" fill="rgba(243,227,181,.07)"/>' : '';
+    var GL = [[4, '강하게 발현'], [2, '보조·강화'], [0, '제약·조정']];
+    var grid = [4, 3, 2, 1, 0].map(function (g) { var y = yOf(g); return '<line x1="0" x2="' + wd + '" y1="' + y + '" y2="' + y + '" stroke="rgba(255,255,255,' + (g % 2 ? '.04' : '.10') + ')"/>'; }).join('');
+    var axis = '<svg width="' + AXW + '" height="' + H + '" viewBox="0 0 ' + AXW + ' ' + H + '" style="flex:0 0 auto;display:block" aria-hidden="true">' + GL.map(function (g) { return '<text x="' + (AXW - 6) + '" y="' + (yOf(g[0]) + 4) + '" text-anchor="end" font-size="11" fill="rgba(255,255,255,.62)">' + g[1] + '</text>'; }).join('') +
+      (use.favor ? '<text x="' + (AXW - 6) + '" y="' + (yF + 1) + '" text-anchor="end" font-size="11" fill="rgba(255,255,255,.62)">바람</text><text x="' + (AXW - 6) + '" y="' + yQ + '" text-anchor="end" font-size="11" fill="rgba(255,255,255,.62)">구간</text>' : '') + '</svg>';
+    // 한눈에: 지금 구간 · 가장 좋은 때(지금부터 앞쪽의 전성기, 없으면 발휘기)
+    var chip = function (h, k) { return '<span style="display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center;border:1px solid ' + (k === 'best' ? 'rgba(127,216,168,.55)' : 'rgba(243,227,181,.45)') + ';background:' + (k === 'best' ? 'rgba(127,216,168,.10)' : 'rgba(255,255,255,.04)') + ';border-radius:999px;padding:3px 11px;font-size:.84rem;line-height:1.5">' + h + '</span>'; };
+    var gl = [], ni = G.nowIdx, nq = ni >= 0 ? qs[ni] : null;
+    if (ni >= 0 && G.rows[ni] && G.rows[ni].best) gl.push(chip('<b style="color:#F3E3B5">지금</b> ' + esc(G.when[ni]) + (nq ? ' · <b style="color:' + Q_C[nq.k] + '">' + esc(QN[nq.k]) + '</b>' : ' · ' + esc(G.rows[ni].best.levelK)), 'now'));
+    if (use.favor) {
+      var fut = qs.map(function (q, i) { return q && i >= Math.max(0, ni) ? { i: i, k: q.k } : null; }).filter(Boolean), pk = fut.filter(function (o) { return o.k === 'peak'; }), sh = pk.length ? pk : fut.filter(function (o) { return o.k === 'show'; });
+      if (sh.length) gl.push(chip('<b style="color:#7FD8A8">' + (pk.length ? '★ 가장 좋은 때' : '기량이 서는 때') + '</b> ' + esc(sh.slice(0, 3).map(function (o) { return G.when[o.i]; }).join(' · ') + (sh.length > 3 ? ' 외 ' + (sh.length - 3) + '번' : '')), 'best'));
+    }
+    return (gl.length ? '<div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px">' + gl.join('') + '</div>' : '') +
+      '<div class="wc-chw" style="display:flex;align-items:flex-start;margin:4px 0 8px">' + axis + '<div class="wc-ch" style="flex:1 1 auto;min-width:0;overflow-x:auto"' + (ni >= 0 ? ' data-nx="' + (ni * CW + CW / 2) + '"' : '') + '><svg width="' + wd + '" height="' + H + '" viewBox="0 0 ' + wd + ' ' + H + '" style="display:block" role="img" aria-label="주특기 활성도 단계 그래프">' + nowBand + grid + area +
+      '<polyline points="' + pts.join(' ') + '" fill="none" stroke="rgba(243,227,181,.75)" stroke-width="2"/>' + cols + '</svg></div></div>';
   }
+  // 처음 그릴 때 가로로 넘기는 그래프를 지금 칸이 가운데 오게(브라우저에서만, 숨은 장이면 보일 때 다시)
+  if (typeof document !== 'undefined' && root.MutationObserver && root.requestAnimationFrame) (function () {
+    var qd = false, run = function () { qd = false; try { document.querySelectorAll('.wc-ch[data-nx]:not([data-sc])').forEach(function (el) { if (!el.clientWidth) return; el.setAttribute('data-sc', '1'); if (el.scrollWidth > el.clientWidth + 4) el.scrollLeft = Math.max(0, +el.getAttribute('data-nx') - el.clientWidth / 2); }); } catch (e) { } };
+    var go = function () { if (qd) return; qd = true; root.requestAnimationFrame(run); };
+    var start = function () { if (!document.body) return; new root.MutationObserver(go).observe(document.body, { childList: true, subtree: true }); document.addEventListener('click', go, true); };
+    if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+  })();
   function graphBlock(B, topic, scope, use) {
     if (!B.sure || !B.tl) return null; var ws = pickWeapons(B, use); if (!ws.length || !use.activation) return null;
     var G = graphRows(B, scope); if (!G || G.rows.filter(function (r) { return r && r.best; }).length < 3) return null;
@@ -402,7 +435,7 @@
     if (cruise.length && T.cruise) lines.push(fill(T.cruise, { list: lim(cruise) }));
     if (low.length) lines.push(fill(T.low, { list: lim(low) }));
     var leg = '선 = 기량, 주특기 발현도(' + EL_K[w.el] + ' · ' + WD().el[w.el].title + ')' + (use.favor ? ' · 아래 띠 = 바람, ' + favName + '(초록 좋음·회색 무난·주황 조심)' : '') + ' · 점 색 = 그 시기에 들어오는 기운의 색 · 선과 띠는 따로 매긴 값이라 더하지 않아요';
-    return sec(fill(g.cap[scope], { t: TOPIC_K[topic] }), esc(fill(T.lead[scope] || T.lead.seun, { s: strong })), svgChart(G, use) + '<ul class="dp-mi dp-key wc-key" title="' + esc(leg) + '"><li><b>선</b> 내 주특기(' + esc(EL_K[w.el] + ' · ' + WD().el[w.el].title) + ')가 살아나는 정도</li>' + (use.favor ? '<li><b>아래 띠</b> 그때 운의 바람 — 초록 좋음 · 회색 무난 · 주황 조심</li>' : '') + '<li><b>점 색</b> 그 시기에 들어오는 기운</li></ul><ul class="dp-ul">' + lines.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>', '');
+    return sec(fill(g.cap[scope], { t: TOPIC_K[topic] }), esc(fill(T.lead[scope] || T.lead.seun, { s: strong })), svgChart(G, use) + '<ul class="dp-mi dp-key wc-key" title="' + esc(leg) + '"><li><b>선</b> 내 주특기(' + esc(EL_K[w.el] + ' · ' + WD().el[w.el].title) + ')가 살아나는 정도</li>' + (use.favor ? '<li><b>바람</b> 그때 운의 흐름 — 초록 좋음 · 회색 무난 · 주황 조심</li><li><b>구간</b> 바람과 기량을 함께 본 이름 · ★ 전성기 · 금색 칸 = 지금</li>' : '<li><b>금색 칸</b> 지금</li>') + '<li><b>점 색</b> 그 시기에 들어오는 기운</li></ul><ul class="dp-ul">' + lines.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>', '');
   }
   // ── 바람·기량·결과 블록(view:'axes') — 이 장 위의 흐름 순위(바람)를 그대로 받아, 같은 시기의 기량·결과를 겹친다 ──
   function monthLuck(B, y, m) { var list = (B.M.wolun(B.ch, y - 1) || []).concat(B.M.wolun(B.ch, y) || []), x = list.filter(function (o) { var k = new Date(o.startMs + 9 * 3600e3); return k.getUTCFullYear() === y && k.getUTCMonth() + 1 === m; })[0]; return x ? prim(W().luck(B.M, B.ch, x, 'wolun')) : null; }
