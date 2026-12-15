@@ -388,12 +388,12 @@
     if (!v) return ''; var cs = [], aff = affairHtml(H, v), Re = v.remarry || { lv: 'low' };
     var acs = aff ? (aff.match(/<div class="lr-c [\s\S]*?<\/div>(?=<div class="lr-c |<\/div><p class="lr-note)/g) || []) : [];
     cs = cs.concat(acs);
-    if (Re.lv !== 'low') { var dy = keep(H, ageOk(H, Re.divYears, 20, 80), false);
+    if (Re.lv !== 'low') {   // 2026-12-16 사용자 요청: 고객 화면엔 이혼 쪽 시기(해) 칩을 넣지 않고 당부만(시기는 만세력 상담자용)
       cs.push(card({ tone: Re.lv === 'high' ? 'hot' : 'warn', badgeText: Re.lv === 'high' ? '꼭 당부' : '가끔 점검', label: '부부 사이', key: Re.lv === 'high' ? '첫 인연이 끝까지 안 갈 수 있는 결이에요' : '한 번 크게 흔들리는 때가 와요',
-        text: Re.lv === 'high' ? '서두른 결혼일수록 흔들리기 쉬워요.' : '그때 대화를 끊지 않는 게 관건이에요.', years: dy, tip: '이 해에는 이별·별거 같은 큰 결정을 미루고, 감정이 가라앉은 뒤에 정하세요.' })); }
+        text: Re.lv === 'high' ? '서두른 결혼일수록 흔들리기 쉬워요.' : '그때 대화를 끊지 않는 게 관건이에요.', tip: '크게 흔들릴 때는 이별·별거 같은 큰 결정을 미루고, 감정이 가라앉은 뒤에 정하세요.' })); }
     if (!cs.length) return '';
     return cap('솔직하게, 부부 사이가 흔들릴 때') + grid(cs) + '<p class="lr-note">꼭 그런 일이 생긴다는 뜻은 아니에요. 흔들리기 쉬운 때를 미리 알고 지키자는 당부예요.</p>' +
-      basis('<p class="dp-note">' + esc((v.affair ? '이성 관계 ' + v.affair.lv + (v.affair.why.length ? '(' + v.affair.why.join(', ') + ')' : '') : '') + ' · 재혼·이혼 경향 ' + Re.lv + ' · 흔들릴 해 ' + (Re.divYears || []).map(function (q) { return q.y + '(' + (q.why || []).join('·') + ')'; }).join(', ')) + '</p>');
+      basis('<p class="dp-note">' + esc((v.affair ? '이성 관계 ' + v.affair.lv + (v.affair.why.length ? '(' + v.affair.why.join(', ') + ')' : '') : '') + ' · 재혼·이혼 경향 ' + Re.lv) + '</p>');   // 흔들릴 해 목록은 고객 화면에 넣지 않음(만세력 상담자용)
   }
   // 인연운 · 나의 자식운과 부모가 되었을 때의 모습(love_11): 자녀 인연 · 몇 명 · 들어오는 해 · 마음 쓸 해 + 아들·딸 모습
   var KID_K = { high: ['good', '자녀 인연이 뚜렷해요'], mid: ['calm', '자녀 인연은 보통이에요'], low: ['warn', '자녀 인연이 늦거나 약한 편이에요'] };

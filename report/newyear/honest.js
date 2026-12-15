@@ -65,7 +65,8 @@
     // 연애·인연
     if (mv && adult) {
       var Mr = mv.marry || {}, Re = mv.remarry || {}, K = mv.child || {}, A = mv.affair || {};
-      var div = Re.lv !== 'low' && has(Re.divYears, Y), bad = !div && has(Mr.bad, Y), wed = age >= 20 && age <= 60 && has(Mr.years, Y);
+      var div = false,   // 2026-12-16 사용자 요청: 신년운세엔 '부부 사이 흔들릴 해' 시기 카드 없음(아래 '평소 부부 사이' 당부만)
+         bad = !div && has(Mr.bad, Y), wed = age >= 20 && age <= 60 && has(Mr.years, Y);
       if (wed) out.love.push(C('good', '결혼', '배우자 인연이 직접 들어오는 해예요', '', '만나는 사람이 있다면 결혼 이야기를 꺼내 보세요.'));
       else if (!bad && !div && has(Mr.good, Y)) out.love.push(C('good', '관계', '서로 마음이 붙기 쉬운 해예요', '', '고백·화해 이야기를 꺼내기 좋아요.'));
       if (bad) out.love.push(C('warn', '관계', '말 한마디에 크게 다투기 쉬운 해예요', '', '이별 같은 큰 결정은 감정이 가라앉은 뒤로 미루세요.'));

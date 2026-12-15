@@ -92,8 +92,10 @@
       add(mv.marry.years, 'love', 'good', '결혼 적기', function () { return []; });
       add(mv.marry.good, 'love', 'good', '인연·관계 길');
       add(mv.marry.bad, 'love', 'bad', '관계 위기');
-      add(mv.remarry.divYears, 'split', 'bad', '이혼·별거 조심');
-      add(mv.remarry.years, 'split', 'good', '재혼 인연');
+      if (!opt.plain) {   // 2026-12-16 사용자 요청: 고객 화면(plain)엔 이혼·재혼 시기(해)를 넣지 않는다 — 만세력 상담자용만
+        add(mv.remarry.divYears, 'split', 'bad', '이혼·별거 조심');
+        add(mv.remarry.years, 'split', 'good', '재혼 인연');
+      }
       if (!opt.plain) add(mv.affair && mv.affair.years, 'affair', 'bad', '바람 조심');   // 고객 화면(plain)에는 이성 문제 해를 넣지 않는다
       if (mv.age <= 45) add(mv.child.years, 'kid', 'good', '자녀 인연', function (y) { return y.sex === 'son' ? ['아들 기운'] : y.sex === 'dau' ? ['딸 기운'] : []; });
       add(mv.child.bad, 'kid', 'bad', '자식 걱정');
