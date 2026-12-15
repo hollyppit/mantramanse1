@@ -89,7 +89,11 @@ ok(!/XMLHttpRequest|sendBeacon|gtag\(|dataLayer/.test(ui), '위치 화면 코드
 // 서버 호출은 카카오 주소 찾기(/api/geocode) 두 곳뿐: 상태 확인(GET, 보내는 값 없음)과 단추를 눌렀을 때 적은 주소 글자만(POST { q })
 { const calls = ui.match(/fetch\([^)]*\)?/g) || []; ok(calls.length === 2 && calls.every(c => /^fetch\('\/api\/geocode'/.test(c)), '위치 화면의 서버 호출이 /api/geocode 말고도 있음: ' + calls.join(' | '));
   ok(/body: JSON\.stringify\(\{ q: String\(q\)\.slice\(0, 80\) \}\)/.test(ui), '카카오로 보내는 값이 주소 글자(q) 하나가 아님');
-  ok(/if \(g\.dataset\.shGeo\) return shGeoFind\(HERE\.q\)/.test(ui) && (ui.match(/shGeoFind\(/g) || []).length === 2, '카카오 찾기는 단추를 눌렀을 때만');
+  ok(/if \(g\.dataset\.shGeo\) return shGeoFind\(shTgtQ\(g\.dataset\.shGeo\), g\.dataset\.shGeo\)/.test(ui) && (ui.match(/shGeoFind\(/g) || []).length === 2, '카카오 찾기는 단추를 눌렀을 때만');
+// 우리 집·가게 후보 위치: 기억하기를 켰을 때만 저장(끄면 loc 를 빼고 저장), 좌표는 줄여 둠
+ok(/JSON\.stringify\(SP\.keepLoc \? SP : Object\.assign\(\{\}, SP, \{ home: SP\.home\.map\(spNoLoc\), biz: SP\.biz\.map\(spNoLoc\) \}\)\)/.test(html), '후보 위치를 기억하기 없이 저장');
+ok(/c\.loc = \{ lat: r\(o\.lat\), lon: r\(o\.lon\)/.test(ui), '후보 위치 좌표를 줄이지 않음');
+ok(/if \(!v\.keepLoc && c\) delete c\.loc/.test(html), '기억하기 꺼진 예전 저장분의 위치를 지우지 않음');
   ok(!/HERE\.lat[^;]*\/api\/geocode|\/api\/geocode[^;]*HERE\.lat/.test(ui), '좌표를 서버로 보냄'); }
 { const pv = fs.readFileSync(path.join(root, 'report/legal/privacy.html'), 'utf8'); ok(/공간·명당 위치 풍수/.test(pv) && /주소를 지도 좌표로 바꾸기/.test(pv), '개인정보처리방침에 위치·주소 찾기 안내 없음'); }
 ok(/HERE\.keep && HERE\.lat != null \? \{ keep: true, lat: r\(HERE\.lat\)/.test(ui), '기억하기 켤 때만 좌표 저장(줄여서)');
