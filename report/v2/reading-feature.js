@@ -17,7 +17,7 @@ var SPEC={
  // 2026-12-06 그릇 비유는 한 장에 하나만: 핵심 성향 문단이 이미 그릇 비유(계량컵·물레방아…)를 쓰므로 심화의 그릇 그림(돼지 저금통·옹기 독…)은 이 장에 붙이지 않는다(심화 화면에는 그대로)
  timeline_self_31:{title:'내 재물 그릇 자세히 보기',parts:[{sec:'deep_wealth',match:/② 재물의 성질|④ 재물 인연/}]},
  timeline_self_32:{title:'돈 버는 방식 · 점수표',parts:[{sec:'deep_wealth',match:/나에게 유리한 돈 버는 방식/}]},
- timeline_self_34:{title:'내 자식 자리 자세히 보기',lead:1,parts:[{sec:'deep_children',take:[0,1,2]}]},
+ timeline_self_34:{title:'내 자식 자리 자세히 보기',lead:1,parts:[{sec:'deep_children',take:[0,1,2,3]}]},
  timeline_self_35:{title:'몸과 일상을 챙길 타이밍',parts:[{custom:'healthmap'},{custom:'lnmap',topic:'health'},{sec:'deep_health',skip:/내 생활에 해당하는 예방 행동/}]},
  // 2026-12-06 건강·스트레스·사고·삼재 장 타이밍 그래프(healthTiming — 엔진 evaluateDomainLuck 값)
  timeline_self_h2:{title:'언제 쉽게 지칠까 · 타이밍',parts:[{custom:'htime',metric:'load',scope:'month'},{custom:'htime',metric:'load',scope:'year'}]},
@@ -44,7 +44,7 @@ var SPEC={
  timeline_love_05:{title:'서로 끌리는 일주 TOP 5',parts:[{sec:'deep_ilju',match:/서로 끌리는 (?:일주|사람) TOP 5/}]},
  timeline_love_08:{title:'결혼 이야기를 꺼내기 좋은 때',parts:[{sec:'deep_marriage',match:/결혼 이야기를 꺼내기 좋은 해|이야기를 나누기 좋은 달/}]},
  timeline_love_09:{title:'결혼 생활의 약한 고리와 예방',parts:[{sec:'deep_marriage',match:/결혼 생활에서 드러날|위험 요소|특히 조심할 시기|예방 처방/}]},
- timeline_love_11:{title:'부모가 되면 생기는 장면',parts:[{sec:'deep_children',take:[3,4]}]},
+ timeline_love_11:{title:'부모가 되면 생기는 장면',parts:[{sec:'deep_children',take:[4,5]}]},
  timeline_love_14:{title:'앞으로 10년 인연 흐름 그래프',parts:[{custom:'timing',kind:'love',scope:'chart'}]}
 };
 /* ───── 인연이 열리는 장소 순위 ─────
