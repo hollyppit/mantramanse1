@@ -34,4 +34,16 @@ console.log('newyear-honest-sim ok: ' + n + '명 × 분야 4장, 카드 종류 '
   if (!/막아/.test(note([w]))) { console.error('FAIL 조심 안내 빠짐'); process.exit(1); }
   if (!/좋은 신호는 잡고/.test(note([g, w]))) { console.error('FAIL 섞임 안내'); process.exit(1); }
   console.log('newyear-honest-sim 안내 한 줄 PASS');
+}// 2026-12-16 어린이(19살 아래)에게는 돈·직장·연애·자녀 카드가 나오지 않는다(10살에게 '아이 일로 마음 쓸 해'가 나오던 것 — 표본이 1940~2009년생뿐이라 못 잡았음)
+{
+  let kids = 0;
+  for (let y = 2009; y <= 2024; y++) for (const mo of [1, 4, 7, 10]) for (const gd of ['M', 'F']) {
+    const r = G.NewyearCompose.compose({ birth: { year: y, month: mo, day: 1 + (y % 27), hour: 8, minute: 0, gender: gd, calendar: 'solar' }, targetYear: 2027, mode: 'public' }); kids++;
+    ['wealth', 'career', 'love'].forEach(id => {
+      const c = r.chapters.find(x => x.id === id), h = c && (c.sections || []).find(s => s.id === 'honest');
+      const bad = h ? h.paras[0].cards.filter(k => k.tone !== 'calm' && !/시험|도와주는/.test(k.label)) : [];
+      if (bad.length) { console.error('FAIL ' + y + '년생에게 ' + id + ' 카드: ' + bad.map(k => k.label).join(',')); process.exit(1); }
+    });
+  }
+  console.log('newyear-honest-sim 어린이 거름 PASS (' + kids + '명)');
 }
