@@ -20,7 +20,7 @@
     var pick = function (names) { for (var i = 0; i < names.length; i++) for (var j = 0; j < EL.length; j++) if (roles[EL[j]] === names[i]) return EL[j]; return null; };
     var yong = u.yong || pick(['용신']) || (sd.dayMaster && sd.dayMaster.el) || '토', hee = u.hee || pick(['희신']), gi = pick(['기신', '구신']);
     if (!gi || gi === yong) gi = EL.filter(function (e) { return e !== yong && e !== hee; }).sort(function (a, b) { return ((sd.fiveElements || {})[b] || 0) - ((sd.fiveElements || {})[a] || 0); })[0];
-    var cur = sd.currentDaewoon || null, curEl = cur && STEM_EL[String(cur.ganzhi || '').charAt(0)];
+    var cur = sd.currentDaewoon || null, curEl = cur && ({ 자: '수', 축: '토', 인: '목', 묘: '목', 진: '토', 사: '화', 오: '화', 미: '토', 신: '금', 유: '금', 술: '토', 해: '수' })[String(cur.ganzhi || '').charAt(1)];   // 2026-12-16 대운 오행은 지지 기준
     return { sd: sd, yong: yong, hee: hee, gi: gi, yongG: elGroup[yong] || '', giG: elGroup[gi] || '', top: sd.dominantGroup || '', low: sd.weakestGroup || '', band: sd.strength && sd.strength.band || '', cur: cur, curEl: curEl };
   }
   function grpTxt(g) { return g ? g + '(' + (GRP_MEAN[g] || '') + ')' : ''; }

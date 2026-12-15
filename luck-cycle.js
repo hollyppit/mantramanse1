@@ -476,7 +476,7 @@
       return { i: i, gz: M.STEM[x.s] + M.BR[x.b], startAge: x.startAge, startYear: x.startYear, endYear: x.startYear + 9, tense: i < ci ? 'past' : i === ci ? 'now' : 'next',
         stemTG: x.stemTG, branchTG: x.branchTG, condition: x.ev ? x.ev.condition : '', fit: fit,
         stemEl: se, branchEl: be, stemRole: roles[se] || '', branchRole: roles[be] || '',
-        text: x.startAge + '세(' + x.startYear + '~' + (x.startYear + 9) + ') ' + M.STEM[x.s] + M.BR[x.b] + ' 대운 — ' + x.stemTG + '·' + x.branchTG + ', 흐름 ' + (x.ev ? x.ev.condition : '') + '. 들어오는 기운: 지지 ' + elR(be, roles[be]) + '(중심), 천간 ' + elR(se, roles[se]) + '.' };
+        text: x.startAge + '세(' + x.startYear + '~' + (x.startYear + 9) + ') ' + M.STEM[x.s] + M.BR[x.b] + ' 대운 — ' + x.branchTG + (x.stemTG !== x.branchTG ? '·' + x.stemTG : '') + ', 흐름 ' + (x.ev ? x.ev.condition : '') + '. 들어오는 기운: 지지 ' + elR(be, roles[be]) + '(중심), 천간 ' + elR(se, roles[se]) + '.' };
     });
     var shifts = [];
     for (var k = 1; k < rows.length; k++) {

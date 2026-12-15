@@ -286,19 +286,20 @@
     var LR = M.luckRelations(ch, x), rels = LR.rels, sinsal = LR.sinsal;
     var g = pullOf(M, ch, x), G = ch.weights.groups, GN = M.TG_GROUP;
     var roles = (ch.yong && ch.yong.roles) || ch.yongAll.eokbu.roles;
-    var stemTG = x.stemTG, branchTG = x.branchTG, hidden = M.HIDDEN[x.b].map(function (h) { return M.STEM[h[0]] + '(' + M.tenGod(d, h[0]) + ')'; });
+    var stemTG = x.stemTG, branchTG = x.branchTG, pTG = branchTG || stemTG, sTG = stemTG;   // 2026-12-16 지지 기준: 운의 중심 십성 = 지지(정기), 천간은 함께 작용
+    var hidden = M.HIDDEN[x.b].map(function (h) { return M.STEM[h[0]] + '(' + M.tenGod(d, h[0]) + ')'; });
     var gzK = M.gzNameK(x), gzN = gzK + '(' + M.gzName(x) + ')';
     var use = function (id) { used.push(id); return PH[id].text; };
 
     // A. 핵심 기운
     var core = {
-      title: gzN + ' — ' + M.EL_K[se] + (se === be ? '' : '·' + M.EL_K[be]) + '의 기운',
+      title: gzN + ' — ' + M.EL_K[be] + (se === be ? '' : '·' + M.EL_K[se]) + '의 기운',
       text: sc[1] + ' ' + josa(gzK, '은', '는') + ' 천간 ' + M.STEM_K[x.s] + '(' + M.STEM[x.s] + ', ' + M.EL_K[se] + ')과 지지 ' + M.BR_K[x.b] + '(' + M.BR[x.b] + ', ' + M.EL_K[be] + ')' + ((M.BR_K[x.b].charCodeAt(0) - 44032) % 28 ? '이' : '가') + ' 함께 들어오는 기간입니다. 지지 속에는 ' + hidden.join(' · ') + '이 들어 있습니다.',
     };
     R('CORE-GZ', gzN);
 
     // B. 원국과의 관계
-    var relation = M.STEM_K[d] + '(' + M.STEM[d] + ', ' + M.EL_K[dEl] + ') 일간에게 ' + josa(M.STEM_K[x.s], '은', '는') + ' ' + stemTG + '에 해당합니다. 전통 명리학에서는 ' + josa(TGD[stemTG].mean, '과', '와') + ' 연결해 해석합니다. 지지의 정기 ' + branchTG + '도 함께 작용합니다.';
+    var relation = M.STEM_K[d] + '(' + M.STEM[d] + ', ' + M.EL_K[dEl] + ') 일간에게 지지 ' + josa(M.BR_K[x.b] + '(' + M.BR[x.b] + ')', '은', '는') + ' ' + pTG + '에 해당합니다(지지 정기 기준). 전통 명리학에서는 ' + josa(TGD[pTG].mean, '과', '와') + ' 연결해 해석합니다. 천간 ' + M.STEM_K[x.s] + '(' + M.STEM[x.s] + ')의 ' + sTG + '도 함께 작용합니다.';
     R('TG-' + stemTG, '일간 ' + M.STEM[d] + ' 기준 천간 십성'); R('TG-' + branchTG, '일간 기준 지지(정기) 십성');
     var roleS = roles[se], roleB = roles[be];
     relation += se === be ? ' 이 사주에서 ' + josa(M.EL_K[se], '은', '는') + ' ' + roleS + ' 역할입니다.' : ' 이 사주에서 ' + josa(M.EL_K[se], '은', '는') + ' ' + roleS + ', ' + josa(M.EL_K[be], '은', '는') + ' ' + roleB + ' 역할입니다.';
@@ -317,8 +318,8 @@
     var drive = { work: 3, wealth: 2, rel: 0, move: 1, learn: 4 };
     var pickTG = function (area) {
       var want = drive[area];
-      if (TGD[stemTG].grp === want) return stemTG; if (TGD[branchTG].grp === want) return branchTG;
-      return TGD[stemTG].grp === 1 && (area === 'move' || area === 'rel') ? stemTG : stemTG;
+      if (TGD[pTG].grp === want) return pTG; if (TGD[sTG].grp === want) return sTG;
+      return pTG;
     };
     // D. 상황
     var scenes = top.map(function (a) {
@@ -341,7 +342,7 @@
       if (sf) R('ROLE-COND-' + e[0], M.EL_K[e[0]] + ' 조건부(' + sf.keys.join('·') + ')');
     });
     // 십성 비율(원국에 적다/많다): 비율만으로 길흉을 정하지 않고 ratioJudge 로 근거를 확인한다(2026-11-16)
-    [stemTG, branchTG].filter(function (t, i, a) { return a.map(function (v) { return TGD[v].grp; }).indexOf(TGD[t].grp) === i; }).forEach(function (tg) {
+    [pTG, sTG].filter(function (t, i, a) { return a.map(function (v) { return TGD[v].grp; }).indexOf(TGD[t].grp) === i; }).forEach(function (tg) {
       var gi = TGD[tg].grp, pct = G[gi], pctT = pct.toFixed(0) + '%';
       [['low', pct < 15, 'good'], ['high', pct >= 30, 'bad']].forEach(function (c) {
         var kind = c[0], on = c[1], dir = c[2], ID = 'NATAL-' + (kind === 'low' ? 'LOW-' : 'HIGH-') + GN[gi];
@@ -396,17 +397,17 @@
     var chain = [], parents = level === 'seun' ? [['daeun', ctx.daeun || x.daeun]] : level === 'wolun' ? [['seun', ctx.seun], ['daeun', ctx.daeun]] : level === 'ilun' ? [['wolun', ctx.wolun], ['seun', ctx.seun]] : [];
     parents.forEach(function (pr) {
       var p = pr[1]; if (!p || p.s == null) return;
-      var nm = SCOPE[pr[0]][1], pe = M.stemEl(p.s), pr2 = pairRel(x, p), line = nm + ' ' + M.gzName(p) + '(' + p.stemTG + ')의 배경 위에서 ' + SCOPE[level][1] + ' ' + M.gzName(x) + ' 기운이 들어옵니다. 천간 오행은 ' + elRel(pe, se) + '입니다';
+      var nm = SCOPE[pr[0]][1], pe = M.stemEl(p.s), pr2 = pairRel(x, p), line = nm + ' ' + M.gzName(p) + '(' + (p.branchTG || p.stemTG) + ')의 배경 위에서 ' + SCOPE[level][1] + ' ' + M.gzName(x) + ' 기운이 들어옵니다. 지지 오행은 ' + elRel(M.BR_EL[p.b], be) + '입니다';
       if (pr2.length) line += '. 두 간지 사이에는 ' + josa(pr2.join('·'), '이', '가') + ' 있습니다';
       var pc = p.ev && p.ev.condition;
       if (pc && pc !== ev.condition) line += '. ' + nm + ' 전체는 ' + pc + ' 단계이지만 이 ' + SCOPE[level][1] + ' 자체는 ' + ev.condition + ' 단계여서, 상위 운의 흐름이 그대로 이어진다고 보지 않습니다';
       else if (pc) line += '. ' + josa(nm, '과', '와') + ' 같은 ' + pc + ' 단계로 읽힙니다';
       chain.push({ parent: pr[0], text: line + '.' }); R('CTX-' + pr[0] + '-' + level, line.slice(0, 40));
     });
-    var change = null;
+    var change = null, pv0 = function (q) { return q.branchTG || q.stemTG; };
     if (ctx.prev && ctx.prev.s != null) {
-      var pv = ctx.prev, a = TGD[pv.stemTG], b = TGD[stemTG];
-      change = '직전 ' + sc[1] + ' ' + M.gzName(pv) + '(' + pv.stemTG + ')에서 ' + M.gzName(x) + '(' + stemTG + ')으로 바뀌며 ' + (a.grp === b.grp ? '같은 ' + GN[b.grp] + ' 계열이 이어집니다.' : GN[a.grp] + ' 중심에서 ' + GN[b.grp] + ' 중심으로 초점이 옮겨 갑니다.');
+      var pvT = pv0(ctx.prev), pv = ctx.prev, a = TGD[pvT], b = TGD[pTG];
+      change = '직전 ' + sc[1] + ' ' + M.gzName(pv) + '(' + pvT + ')에서 ' + M.gzName(x) + '(' + pTG + ')으로 바뀌며 ' + (a.grp === b.grp ? '같은 ' + GN[b.grp] + ' 계열이 이어집니다.' : GN[a.grp] + ' 중심에서 ' + GN[b.grp] + ' 중심으로 초점이 옮겨 갑니다.');
       R('CHANGE-PREV', change.slice(0, 30));
     }
 
@@ -418,14 +419,14 @@
     if (ch.hourKnown === false) R('UNC-HOUR', '시간 미상');
 
     // G. 대응 전략
-    var strat = [use('tg.' + stemTG + '.act')];
-    if (branchTG !== stemTG && TGD[branchTG].grp !== TGD[stemTG].grp) strat.push(use('tg.' + branchTG + '.act'));
+    var strat = [use('tg.' + pTG + '.act')];
+    if (sTG && sTG !== pTG && TGD[sTG].grp !== TGD[pTG].grp) strat.push(use('tg.' + sTG + '.act'));
     if (ev.condition === '주의' || ev.condition === '부담' || (ev.overlays ? ev.overlays.volatility.active : ev.volatilityScore >= 65)) strat.push('퇴사·투자·이주·결혼 같은 큰 결정은 운의 흐름만으로 정하지 말고 현실 조건을 먼저 확인하세요.');
     else if (level === 'ilun') strat.push('오늘의 해석은 참고용입니다. 중요한 일정은 평소 기준대로 준비하세요.');
 
     // 환경 요약(한 문장)
-    var summary = top.length ? sc[0].replace(/ 동안$/, '') + (level === 'daeun' ? ' 10년 동안은 ' : '는 ') + top.map(function (a) { return AREA[a.key].name; }).join('·') + ' 쪽 주제가 상대적으로 부각됩니다(' + stemTG + ' 중심, 적합도 ' + ev.condition + ').' : sc[1] + ' 뚜렷하게 부각되는 영역은 약합니다.';
-    var headline = (level === 'daeun' ? '' : '') + TGD[stemTG].core;
+    var summary = top.length ? sc[0].replace(/ 동안$/, '') + (level === 'daeun' ? ' 10년 동안은 ' : '는 ') + top.map(function (a) { return AREA[a.key].name; }).join('·') + ' 쪽 주제가 상대적으로 부각됩니다(' + pTG + ' 중심, 적합도 ' + ev.condition + ').' : sc[1] + ' 뚜렷하게 부각되는 영역은 약합니다.';
+    var headline = (level === 'daeun' ? '' : '') + TGD[pTG].core;
 
     return {
       version: VERSION, phraseVersion: PHRASE_VERSION, level: level,

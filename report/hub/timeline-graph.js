@@ -76,7 +76,7 @@
     try { var sy = M.yearPillarAt(now).sajuYear; se = M.seunRange(ch, sy, sy)[0]; var ws = M.wolun(ch, sy); wm = ws[0]; ws.forEach(function (m) { if (m.startMs <= now) wm = m; }); } catch (e) { }
     try { il = M.ilun(ch, Y, Mo)[D - 1]; } catch (e) { }
     // 2026-11-20: 6분류 이름 대신 십신(천간 기준) + 변화·부담 신호 + 상태
-    var lab = function (x) { try { if (!x) return ''; var o = x.ev.overlays || {}; return (x.stemTG || '') + (o.volatility && o.volatility.active ? ' + 변화' : '') + (!nog && o.defense && o.defense.active ? ' + 부담' : '') + (nog ? '' : ' · ' + sigFlow(M, x.ev.fitScore).n); } catch (e) { return ''; } };   // 등급은 3단계(좋음·무난·조심), 엔진 상태 글자 대신
+    var lab = function (x) { try { if (!x) return ''; var o = x.ev.overlays || {}; return (x.branchTG || x.stemTG || '') + (o.volatility && o.volatility.active ? ' + 변화' : '') + (!nog && o.defense && o.defense.active ? ' + 부담' : '') + (nog ? '' : ' · ' + sigFlow(M, x.ev.fitScore).n); } catch (e) { return ''; } };   // 등급은 3단계(좋음·무난·조심), 엔진 상태 글자 대신
     var vol = function (x) { return !!(x && x.ev && x.ev.overlays && x.ev.overlays.volatility && x.ev.overlays.volatility.active); };
     var def = function (x) { return !nog && !!(x && x.ev && x.ev.overlays && x.ev.overlays.defense && x.ev.overlays.defense.active); };
     var line;

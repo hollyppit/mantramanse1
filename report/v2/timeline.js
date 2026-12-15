@@ -8,7 +8,7 @@
   var D = function () { return R.StoryDirector; }, L = function () { return R.Luck6; };
   var TGL = function () { return root.MantraTenGodLuck; };
   // 운 간지의 십신(엔진 luckItem 의 stemTG·branchTG). 모듈이 없을 때도 이름은 나온다.
-  function tgOf(p) { var t = p && TGL() && TGL().of(p); if (t) return t; var st = (p && p.stemTG) || ''; return { label: st, stem: st, branch: (p && p.branchTG) || '', gkey: 'na', meaning: '', line: '천간 ' + st + (p && p.branchTG ? ' · 지지 ' + p.branchTG : ''), rule: '' }; }
+  function tgOf(p) { var t = p && TGL() && TGL().of(p); if (t) return t; var st = (p && p.stemTG) || '', bt = (p && p.branchTG) || st; return { label: bt, stem: st, branch: (p && p.branchTG) || '', gkey: 'na', meaning: '', line: '천간 ' + st + (p && p.branchTG ? ' · 지지 ' + p.branchTG : ''), rule: '' }; }
   var BASIS = '대운·세운·월운은 서로 다른 시간 단위의 영향이며, 원국(타고난 구조)은 세 단위 모두의 바탕입니다.';
   var FIELD_NAME = { money: '재물', career: '직업', love: '애정·인연' };
 

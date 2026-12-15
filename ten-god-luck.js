@@ -174,21 +174,22 @@
     },
   };
 
-  /** x(엔진 luckItem: stemTG·branchTG 포함) → 표시 정보. 엔진 값을 그대로 읽는다. */
+  /** x(엔진 luckItem: stemTG·branchTG 포함) → 표시 정보. 엔진 값을 그대로 읽는다.
+   *  2026-12-16 지지 기준: 대표 십신(label) = 지지 본기 십신(branchTG). 오행 색·계절 3년 묶음과 같은 기준. 천간 십신은 stem 으로 함께 */
   function of(x) {
     if (!x) return null;
-    var stem = x.stemTG || '', branch = x.branchTG || '';
-    if (TG.indexOf(stem) < 0) return null;
-    var g = groupOf(stem);
-    return { label: stem, stem: stem, branch: branch, group: g, gkey: GKEY[g], meaning: MEAN[stem], day: DAY[stem],
-      line: '천간 ' + stem + (branch ? ' · 지지 ' + branch : ''),
-      rule: '운의 천간이 일간 기준 ' + stem + (branch ? ', 지지 본기가 ' + branch : '') + '이에요' };
+    var stem = x.stemTG || '', branch = x.branchTG || '', main = TG.indexOf(branch) >= 0 ? branch : stem;
+    if (TG.indexOf(main) < 0) return null;
+    var g = groupOf(main);
+    return { label: main, stem: stem, branch: branch, group: g, gkey: GKEY[g], meaning: MEAN[main], day: DAY[main],
+      line: '지지 ' + main + (stem && TG.indexOf(stem) >= 0 ? ' · 천간 ' + stem : ''),
+      rule: '운의 지지 본기가 일간 기준 ' + main + (stem && TG.indexOf(stem) >= 0 ? ', 천간이 ' + stem : '') + '이에요' };
   }
   function copy(tg, level) {
     if (!COPY[tg] || LEVELS.indexOf(level) < 0) return null;
     var c = COPY[tg][level]; return { tg: tg, level: level, hook: c[0], body: c[1], do: c[2], trap: c[3] };
   }
-  var api = { VERSION: 'ten-god-luck-2026-11-20', TG: TG, GROUP: GROUP, GKEY: GKEY, MEAN: MEAN, DAY: DAY, LEVELS: LEVELS, PARTS: PARTS, COPY: COPY, groupOf: groupOf, of: of, copy: copy };
+  var api = { VERSION: 'ten-god-luck-2026-12-16-branch', TG: TG, GROUP: GROUP, GKEY: GKEY, MEAN: MEAN, DAY: DAY, LEVELS: LEVELS, PARTS: PARTS, COPY: COPY, groupOf: groupOf, of: of, copy: copy };
   root.MantraTenGodLuck = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

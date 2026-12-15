@@ -19,7 +19,7 @@
     });
     for (var y = now; y < now + (n || 10); y++) {
       var si = ((y - 4) % 10 + 10) % 10, bi = ((y - 4) % 12 + 12) % 12, se = STEM_EL.charAt(si), be = BR_EL.charAt(bi);
-      var s = (ROLE_V[roles[se]] || 0) * 2 + (ROLE_V[roles[be]] || 0);
+      var s = (ROLE_V[roles[se]] || 0) + (ROLE_V[roles[be]] || 0) * 2;   // 2026-12-16 예비 셈법도 지지 중심(예전 천간 ×2)
       out.push({ y: y, gz: STEM.charAt(si) + BR.charAt(bi), se: se, be: be, s: s, sr: roles[se] || '한신', br: roles[be] || '한신' });
     }
     return out;
@@ -87,7 +87,7 @@
   });
 
   /* ── 교운기 알림 ── */
-  var STEM_EL_K = { 갑: '목', 을: '목', 병: '화', 정: '화', 무: '토', 기: '토', 경: '금', 신: '금', 임: '수', 계: '수' };
+  var STEM_EL_K = { 갑: '목', 을: '목', 병: '화', 정: '화', 무: '토', 기: '토', 경: '금', 신: '금', 임: '수', 계: '수' }, BR_EL_K = { 자: '수', 축: '토', 인: '목', 묘: '목', 진: '토', 사: '화', 오: '화', 미: '토', 신: '금', 유: '금', 술: '토', 해: '수' };
   var CROSS = {
     wealth: { up: ['바뀌기 전에 종잣돈부터 모으세요. 좋은 바람도 빈손이면 구경만 해요.', '바뀐 뒤에는 수입 통로를 하나씩 늘려 가세요.'], down: ['바뀌기 전에 큰 투자는 정리해 두세요. 바람이 바뀐 뒤에 빼려면 늦어요.', '바뀐 뒤 1~2년은 지출 상한선을 낮게 잡으세요.'] },
     career: { up: ['바뀌기 전에 이력과 사람을 정리해 두세요. 문이 열릴 때 들고 갈 게 있어야 해요.', '바뀐 뒤에는 새 역할을 적극적으로 맡아 보세요.'], down: ['바뀌기 전에 자리를 단단히 굳혀 두세요. 흔들릴 때 옮기면 더 흔들려요.', '바뀐 뒤 1~2년은 큰 이동보다 실력 쌓기가 먼저예요.'] },
@@ -98,8 +98,8 @@
     var sd = H.sd, dw = sd.daewoon || [], now = sd.nowYear || new Date().getFullYear(), roles = (sd.usefulElements && sd.usefulElements.roles) || {};
     var cur = sd.currentDaewoon || dw.filter(function (x) { return x.startYear <= now && now <= x.endYear; })[0], next = (cur && dw[dw.indexOf(cur) + 1]) || dw.filter(function (x) { return x.startYear > now; })[0];
     if (!cur || !next) return null;
-    var ce = STEM_EL_K[String(cur.ganzhi).charAt(0)], ne = STEM_EL_K[String(next.ganzhi).charAt(0)], cv = ROLE_V[roles[ce]] || 0, nv = ROLE_V[roles[ne]] || 0;
-    // 2026-11-20: 엔진 대운 흐름 점수(천간·지지·계절·합충을 함께 본 값)로 오르막·내리막을 정한다. 없으면 천간 오행 역할로 대신
+    var ce = BR_EL_K[String(cur.ganzhi).charAt(1)], ne = BR_EL_K[String(next.ganzhi).charAt(1)], cv = ROLE_V[roles[ce]] || 0, nv = ROLE_V[roles[ne]] || 0;
+    // 2026-11-20: 엔진 대운 흐름 점수(천간·지지·계절·합충을 함께 본 값)로 오르막·내리막을 정한다. 없으면 지지 오행 역할로 대신(2026-12-16 천간 → 지지)
     var cf = cur.assessment && typeof cur.assessment.fitScore === 'number' ? cur.assessment.fitScore : null, nf = next.assessment && typeof next.assessment.fitScore === 'number' ? next.assessment.fitScore : null;
     var up = cf != null && nf != null ? nf >= cf : nv >= cv, left = Math.max(0, next.startYear - now), c = CROSS[part.topic] || CROSS.wealth;
     // 2026-12-06 같은 장 10년 그래프의 등급(ReadingText.dwTier — 주제 점수)을 비교해 문장을 고른다: 다음 10년이 '좋음'인데 '순풍이 약해져요'라고 하지 않게

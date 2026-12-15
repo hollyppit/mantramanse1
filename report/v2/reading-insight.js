@@ -7,7 +7,7 @@ var GROUPS=['비겁','식상','재성','관성','인성'],ELS=['목','화','토'
 var GLOSS={비겁:'내 편·경쟁심',식상:'표현·재주',재성:'돈·현실',관성:'책임·규칙',인성:'배움·보호'};
 var EL_GLOSS={목:'시작·성장',화:'표현·열기',토:'안정·중심',금:'결단·정리',수:'지혜·흐름'};
 var TG_GROUP={비견:'비겁',겁재:'비겁',식신:'식상',상관:'식상',편재:'재성',정재:'재성',편관:'관성',정관:'관성',편인:'인성',정인:'인성'};
-var STEM_EL={갑:'목',을:'목',병:'화',정:'화',무:'토',기:'토',경:'금',신:'금',임:'수',계:'수'};
+var STEM_EL={갑:'목',을:'목',병:'화',정:'화',무:'토',기:'토',경:'금',신:'금',임:'수',계:'수'},BR_EL_K={자:'수',축:'토',인:'목',묘:'목',진:'토',사:'화',오:'화',미:'토',신:'금',유:'금',술:'토',해:'수'};   // 2026-12-16 대운 오행은 지지 기준
 var PILLAR_NAME={year:'년',month:'월',day:'일',hour:'시'},PILLAR_ORDER=['year','month','day','hour'];
 var PAT_ORDER=['재다신약','관살과다','군겁쟁재','식상과다(설기)','인성과다','관살혼잡','상관견관','효신탈식(도식)','식신제살','상관패인','살인상생','무재','무관','무식상','무인성','무비겁'];
 var REL_TYPE_SCORE={충:5,형:4,육합:4,삼합:3,파:3,천간합:3,천간충:3,해:2,원진:2,반합:2,방합:2,귀문관:1};
@@ -114,7 +114,7 @@ function facts(sd){var f={},P=sd.pillars||{};
  var dw=sd.currentDaewoon;
  if(dw&&TG_GROUP[dw.stemTG]&&(!sd.nowYear||(dw.startYear<=sd.nowYear&&sd.nowYear<=dw.endYear))){
   var g=dw.pull&&dw.pull.group||TG_GROUP[dw.stemTG];f.dwg={group:g,state:g===top?'same':g===weak?'fill':'other'};
-  var el=STEM_EL[String(dw.ganzhi||'').charAt(0)],role=el&&sd.usefulElements&&sd.usefulElements.roles&&sd.usefulElements.roles[el];if(role)f.dwy={el:el,role:role};
+  var el=BR_EL_K[String(dw.ganzhi||'').charAt(1)],role=el&&sd.usefulElements&&sd.usefulElements.roles&&sd.usefulElements.roles[el];if(role)f.dwy={el:el,role:role};
   var list=sd.daewoon||[],at=-1;list.forEach(function(x,i){if(x&&x.ganzhi===dw.ganzhi&&x.startYear===dw.startYear)at=i;});var nx=at>=0?list[at+1]:null;if(nx&&TG_GROUP[nx.stemTG]&&Number.isFinite(nx.startYear))f.dwn={year:nx.startYear,group:nx.pull&&nx.pull.group||TG_GROUP[nx.stemTG]};
   var dr=luckRel(dw.relations,P);if(dr)f.dwr=dr;}
  var UE=sd.usefulElements,UR=UE&&UE.roles;if(UE&&ELS.indexOf(UE.yong)>=0)f.yf={el:UE.yong,role:'용신'};if(UE&&ELS.indexOf(UE.hee)>=0)f.hf={el:UE.hee,role:'희신'};if(UR){var gi=ELS.filter(function(e){return UR[e]==='기신';})[0];if(gi)f.gf={el:gi,role:'기신'};}
@@ -150,7 +150,7 @@ function text(lens,slot,v,opt){var d=D(),t,x;opt=opt||{};var J=function(lead,res
    if(rm){var rl=rm[3].trim();return opt.noIntro?rl:rl+' '+pm+' 근거는 '+relPlace(v.type,v.members)+' 사이의 '+v.type+'('+rm[2].trim()+')'+josa(rm[2].trim(),'이에요','예요')+'.';}}
   return tm&&pm?J(relPlace(v.type,v.members)+' 사이에 '+v.type+josa(v.type,'이','가')+' 걸려 있어요. '+pm+' ',tm):'';}
  if(slot==='dwg'){t=d.DWG&&d.DWG[lens]&&d.DWG[lens][v.group+'|'+v.state];return t||'';}
- if(slot==='dwy'){t=d.DWY&&d.DWY[lens]&&d.DWY[lens][v.role];var rl=d.DWY&&d.DWY.ROLE&&d.DWY.ROLE[v.role];return t&&rl?(opt.noIntro?'지금 10년 운에는 '+t:'지금 대운의 천간은 '+v.el+'이고, 내 사주에서 '+v.el+josa(v.el,'은','는')+' '+v.role+'에 해당해요. '+t):'';}   // 2026-12-05 소개 없이 쓸 때도 '언제'를 남긴다('…시기예요'만 남지 않게)
+ if(slot==='dwy'){t=d.DWY&&d.DWY[lens]&&d.DWY[lens][v.role];var rl=d.DWY&&d.DWY.ROLE&&d.DWY.ROLE[v.role];return t&&rl?(opt.noIntro?'지금 10년 운에는 '+t:'지금 대운의 지지(중심 기운)는 '+v.el+'이고, 내 사주에서 '+v.el+josa(v.el,'은','는')+' '+v.role+'에 해당해요. '+t):'';}   // 2026-12-05 소개 없이 쓸 때도 '언제'를 남긴다('…시기예요'만 남지 않게)
  if(slot==='yf'||slot==='gf'||slot==='hf'){t=d.FALLBACK&&d.FALLBACK[lens]&&d.FALLBACK[lens][v.role+'|'+v.el];var rr=d.FALLBACK&&d.FALLBACK.ROLE&&d.FALLBACK.ROLE[v.role];return t&&rr?J(rr+josa(rr,'은','는')+' '+v.el+'('+EL_GLOSS[v.el]+')'+josa(v.el,'이에요','예요')+'. ',t):'';}
  // 2026-12-06 '올해는/내년은'만 남으면 장마다 어느 해인지 헷갈려(love_02 내년 ↔ love_08 올해) 실제 연도를 붙인다
  if(slot==='seg'){t=d.SEG&&d.SEG[lens]&&d.SEG[lens][v.group];if(t&&opt.noIntro)t=String(t).replace(/^올해는 /,'올해('+v.year+'년)는 ');return t?J(v.year+'년 세운의 천간은 '+v.group+'('+GLOSS[v.group]+') 기운이에요. ',t):'';}

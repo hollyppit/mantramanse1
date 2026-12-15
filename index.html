@@ -1244,8 +1244,8 @@ table.dt td.gz, table.dt td.num { white-space: nowrap; }
 <script src="tojeong-month-overlay.js"></script>
 <script src="compat-day.js"></script>
 <script src="unseong-cycle.js?v=20261210-pct"></script>
-<script src="luck-interpret.js"></script>
-<script src="luck-cycle.js?v=20261216-season3"></script>
+<script src="luck-interpret.js?v=20261216-br"></script>
+<script src="luck-cycle.js?v=20261216-season3b"></script>
 <script src="luck-overlay.js"></script>
 <script src="wealth-career-data.js"></script>
 <script src="wealth-career-data-2.js"></script>
@@ -1298,7 +1298,7 @@ table.dt td.gz, table.dt td.num { white-space: nowrap; }
 <script src="amhap.js"></script>
 <script src="ten-god-roles.js?v=20261210-pct"></script>
 <script src="luck-env.js"></script>
-<script src="ten-god-luck.js"></script>
+<script src="ten-god-luck.js?v=20261216-br"></script>
 <script src="luck-grade.js?v=20261125-strict"></script>
 <script src="luck-care.js?v=20261206-nat"></script>
 <script src="luck-element-theme.js?v=20261216-br"></script>
@@ -5467,10 +5467,10 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     const c = sj.active ? sjCycleOf(Y) : null;
     return `<div class="sj-banner sj-s"><div><b>${term('삼재')} · ${sj.active ? term(sj.stage) + ` (3년 중 ${c ? c.pos + 1 : ''}번째 · ${SJ_STAGE[sj.stage][0]})` : '사주 기준 해당 없음'}</b> <span class="muted small">전통 민속 참고 신호 · ${sj.group || alt.group}</span></div>${sj.active ? `<div class="small">${SJ_STAGE[sj.stage][1]}</div>` : ''}<div class="small muted">삼재는 흐름 점수에 감점되지 않습니다. 기본은 입춘 기준 연지로 계산합니다.</div>${note}</div>`;
   };
-  // 2026-11-20: 운 시기 표시는 옛 6분류(기회·확장·수확·축적·변동·방어) 대신 십신(ten-god-luck.js). 천간 십신이 대표, 상세는 지지 본기 십신도 함께.
+  // 2026-11-20: 운 시기 표시는 옛 6분류(기회·확장·수확·축적·변동·방어) 대신 십신(ten-god-luck.js). 2026-12-16 지지 본기 십신이 대표, 천간 십신은 함께.
   //  엔진의 stemTG/branchTG 를 읽기만 한다. 흐름 점수·길흉(신호등)·변화/부담 신호는 그대로다.
   const TGL = () => window.MantraTenGodLuck;
-  const tgOf = x => (x && TGL() && TGL().of(x)) || { label: (x && x.stemTG) || '', branch: (x && x.branchTG) || '', gkey: 'na', meaning: '', day: '', line: x ? `천간 ${x.stemTG || ''} · 지지 ${x.branchTG || ''}` : '' };
+  const tgOf = x => (x && TGL() && TGL().of(x)) || { label: (x && (x.branchTG || x.stemTG)) || '', branch: (x && x.branchTG) || '', gkey: 'na', meaning: '', day: '', line: x ? `천간 ${x.stemTG || ''} · 지지 ${x.branchTG || ''}` : '' };
   const tgLine = x => tgOf(x).line;
   const tgCol = x => ({ bg: '#0E8F9A', ss: '#1E9E57', jc: '#B07800', gw: '#2F6BFF', is: '#8A5CF6' })[tgOf(x).gkey] || 'var(--ink-3)';
   const tgTag = x => { const t = tgOf(x); return t.label ? `<span class="ph tg-${t.gkey || 'na'}" title="${esc(t.line + (t.meaning ? ' — ' + t.meaning : ''))}">${esc(t.label)}</span>` : ''; };
@@ -8530,8 +8530,8 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     let r = null; try { const LI = window.MantraLuckInterpret; if (LI && window.MANTRA_FLAGS.interpret !== false) r = LI.buildCached(M, S.ch, x, kind, interpCtx(x, kind)); } catch (e) { r = null; }
     { const TGP = { 비견: '나와 같은 힘·동료', 겁재: '경쟁·나눠 갖는 힘', 식신: '재능·꾸준한 표현', 상관: '말·재주·틀을 깨는 힘', 편재: '큰돈·활동 무대', 정재: '꾸준한 돈·살림', 편관: '압박·도전·책임', 정관: '직장·규칙·평판', 편인: '직감·특별한 공부', 정인: '배움·문서·도움' },
         RP = { 용신: '이 사주에 가장 필요한 기운', 희신: '필요한 기운을 돕는 기운', 한신: '크게 돕지도 막지도 않는 기운', 기신: '넘치면 부담이 되는 기운', 구신: '부담을 거드는 기운' },
-        el = M.stemEl(x.s), role = String((S.ch.unified && S.ch.unified.roles && S.ch.unified.roles[el]) || '').replace(/^조건부 /, '');
-      if (x.stemTG) rows.push(['핵심', `<b>${esc(M.STEM_K[x.s] + M.EL_K[el])}(${esc(M.STEM[x.s])}) · ${esc(x.stemTG)}</b> — ${esc(TGP[x.stemTG] || '')}의 기운이 들어와요.${RP[role] ? ` <span class="le-qm">${esc(RP[role])}(${esc(role)})이에요.</span>` : ''}`, role === '용신' || role === '희신' ? 'good' : role === '기신' || role === '구신' ? 'bad' : '']); }
+        el = M.BR_EL[x.b], sel = M.stemEl(x.s), role = String((S.ch.unified && S.ch.unified.roles && S.ch.unified.roles[el]) || '').replace(/^조건부 /, ''), btg = x.branchTG || x.stemTG;   // 2026-12-16 지지 기준(핵심 = 지지 오행·십성, 천간은 함께)
+      if (btg) rows.push(['핵심', `<b>${esc(M.BR_K[x.b] + M.EL_K[el])}(${esc(M.BR[x.b])}) · ${esc(btg)}</b> — ${esc(TGP[btg] || '')}의 기운이 중심이에요.${x.stemTG ? ` 천간 ${esc(M.STEM_K[x.s] + M.EL_K[sel])}(${esc(M.STEM[x.s])})${x.stemTG !== btg ? '·' + esc(x.stemTG) : ''}도 함께 들어와요.` : ''}${RP[role] ? ` <span class="le-qm">${esc(RP[role])}(${esc(role)})이에요.</span>` : ''}`, role === '용신' || role === '희신' ? 'good' : role === '기신' || role === '구신' ? 'bad' : '']); }
     const h = leHier(x, kind); if (h) { const me = h.rows[h.rows.length - 1]; rows.push(['큰 운과', esc(h.text), /good/.test(me.side) ? 'good' : /bad/.test(me.side) ? 'bad' : '']); }
     try { const LE = window.MantraLuckEnv, nb = LE.neighbors(M, S.ch, x, kind); if (nb.prev) { const t = LE.transition(M, S.ch, nb.prev, x, kind, { prevLayers: olLayers(nb.prev, kind), curLayers: olLayers(x, kind) }); if (t) { const dv = (x.ev && nb.prev.ev) ? x.ev.fitScore - nb.prev.ev.fitScore : 0, tt = t.level === 'low' ? '' : dv >= 8 ? 'good' : dv <= -8 ? 'bad' : ''; rows.push(['바뀌는 점', `<span class="chip ${tt === 'good' ? 'ib-g' : tt === 'bad' || t.level === 'high' ? 'ib-b' : ''}">${esc(t.levelK)}</span> ${esc(t.level === 'low' ? ({ daeun: '직전 대운과', seun: '작년과', wolun: '지난달과', ilun: '어제와' }[kind]) + ' 비교해 구조가 크게 바뀌지는 않아요.' : (t.signals[0] ? t.signals[0].text : t.text))}`, tt]); } } } catch (e) { }
     if (r && r.strategy && r.strategy[0]) rows.push(['해 볼 것', esc(r.strategy[0]), 'good']);

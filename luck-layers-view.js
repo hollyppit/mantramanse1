@@ -156,9 +156,10 @@
   function quick(M, ch, x, kind, opt) {
     opt = opt || {}; var E = opt.esc || esc0, F = opt.flags || {}, LE = root.MantraLuckEnv, OV = root.MantraLuckOverlay, rows = [];
     if (!x || x.s == null) return '';
-    var el = stemEl(x.s), role = String((ch.unified && ch.unified.roles && ch.unified.roles[el]) || '').replace(/^조건부 /, ''), tg = x.stemTG || '';
+    // 2026-12-16 지지 기준: 핵심 = 지지 오행·지지 십성이 중심, 천간은 '함께 들어오는 기운'. 좋고 나쁨(역할)도 지지 오행으로 본다
+    var el = M.BR_EL[x.b], sel = stemEl(x.s), role = String((ch.unified && ch.unified.roles && ch.unified.roles[el]) || '').replace(/^조건부 /, ''), tg = x.branchTG || x.stemTG || '', stg = x.stemTG || '';
     var rt = role === '용신' || role === '희신' ? 'good' : role === '기신' || role === '구신' ? 'bad' : '';
-    rows.push(['핵심', '<b>' + E(STEM_K[x.s] + EL_S[el]) + '(' + E(M.STEM[x.s]) + ')' + (tg ? ' · ' + E(tg) : '') + '</b>' + (TGP[tg] ? ' — ' + E(TGP[tg]) + '의 기운이 들어와요.' : '') + (RP[role] && !opt.plain ? ' <span class="lv-qm">' + E(RP[role]) + '(' + E(role) + ')이에요.</span>' : ''), rt]);
+    rows.push(['핵심', '<b>' + E(M.BR_K[x.b] + EL_S[el]) + '(' + E(M.BR[x.b]) + ')' + (tg ? ' · ' + E(tg) : '') + '</b>' + (TGP[tg] ? ' — ' + E(TGP[tg]) + '의 기운이 중심이에요.' : '') + (stg ? ' 천간 ' + E(STEM_K[x.s] + EL_S[sel]) + '(' + E(M.STEM[x.s]) + ')' + (stg !== tg ? '·' + E(stg) : '') + '도 함께 들어와요.' : '') + (RP[role] && !opt.plain ? ' <span class="lv-qm">' + E(RP[role]) + '(' + E(role) + ')이에요.</span>' : ''), rt]);
     var L = layersOf(M, ch, x, kind);
     // 2026-12-07 오픈 전 검토: 무료 화면(plain)에서는 '부담이 되는 기운(기신)'·'같은 부담 방향' 같은 좋고 나쁨 판정 문장을 빼 둔다(범례 '좋고 나쁨이 아니라'와 맞춤)
     if (LE && F.luckEnv && kind !== 'daeun' && !opt.plain) {
