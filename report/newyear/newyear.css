@@ -361,3 +361,16 @@ a.ny-ico, a.ny-btn { display: inline-flex; align-items: center; justify-content:
 .ny-secnav button { min-height: 44px; padding: 8px 14px; }
 .ny-basis > summary, .ny-saju summary { box-sizing: border-box; min-height: 44px; margin: -10px -12px; padding: 12px; line-height: 1.5; }
 .ny-basis[open] > summary, .ny-saju[open] summary { margin-bottom: 6px; }
+
+/* 솔직하게, 올해 카드(2026-12-16, honest.js) */
+.ny-vgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 6px 0 8px; }
+.ny-vgrid > .ny-vc:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.ny-vc { margin: 0; line-height: 1.6; }
+.ny-vb { display: inline-block; margin-right: 6px; padding: 1px 7px; border-radius: 999px; font-size: .74rem; background: rgba(255, 255, 255, .1); }
+.ny-card.is-hot { border-left-color: #ff5a4a; background: linear-gradient(90deg, rgba(255, 90, 74, .2), rgba(17, 18, 21, .78) 70%); }
+.ny-vk { font-weight: 800; font-size: 1.02rem; color: #fff; margin: 2px 0 4px !important; }
+.ny-vt { font-size: .93rem; opacity: .88; }
+.ny-vtip { margin-top: 8px !important; padding-top: 8px; border-top: 1px dashed rgba(255, 255, 255, .16); font-size: .93rem; }
+.ny-vtip b { color: var(--gold); }
+.ny-vnote { margin: 4px 0 12px; font-size: .84rem; opacity: .7; }
+@media (max-width: 520px) { .ny-vgrid { grid-template-columns: 1fr; } .ny-vk { font-size: 1.08rem; } .ny-vt, .ny-vtip { font-size: 1rem; } }

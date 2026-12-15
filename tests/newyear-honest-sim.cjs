@@ -1,0 +1,27 @@
+// 신년운세 '솔직하게, 올해' 카드(report/newyear/honest.js) 검사: node tests/newyear-honest-sim.cjs
+// 분야 장 네 곳(재물·직업·인연·건강)에 절이 하나씩 붙는지, 금지어·명리 용어·% 없는지, 나이에 안 맞는 카드(결혼·자녀·부부)가 없는지, 판정 파일이 없으면 장이 그대로인지
+'use strict';
+const assert = require('assert'), path = require('path');
+const G = require(path.join(__dirname, '..', 'report/newyear/node-loader.js'));
+const BAN = /바람|외도|불륜|범죄|도박|거짓말|폭력|집착|의존|중독|\d+\s*%|편관|정관|편재|정재|상관|식신|비견|겁재|편인|정인|일지|시주|대운|세운|12운성|용신|재다신약|군겁쟁재|그릇/;
+const tally = {}; let n = 0;
+for (let i = 0; i < 160; i++) {
+  const birth = { year: 1940 + (i * 7) % 70, month: 1 + (i * 5) % 12, day: 1 + (i * 11) % 28, calendar: 'solar', gender: i % 2 ? 'M' : 'F' };
+  if (i % 9) { birth.hour = (i * 3) % 24; birth.minute = 0; }
+  const r = G.NewyearCompose.compose({ birth, targetYear: 2027, mode: 'public' }), age = 2027 - birth.year; n++;
+  ['wealth', 'career', 'love', 'health'].forEach(id => {
+    const c = r.chapters.find(x => x.id === id); assert(c, id + ' 장 없음');
+    const vs = (c.sections || []).filter(s => s.id === 'honest').flatMap(s => s.paras).concat((c.paras || []).filter(p => p.role === 'verdict'));
+    assert.strictEqual(vs.length, 1, id + ' 솔직 절이 ' + vs.length + '개');
+    const v = vs[0]; assert(v.cards.length >= 1, id + ' 카드 없음');
+    v.cards.forEach(k => { const t = [k.label, k.key, k.text, k.tip].join(' '); if (BAN.test(t)) assert.fail(id + ' 금지어: ' + t.match(BAN)[0] + ' · ' + t);
+      tally[id + ':' + k.label] = (tally[id + ':' + k.label] || 0) + 1;
+      if (age < 20) assert(!/결혼|부부|자녀|이성/.test(k.label), '나이 ' + age + ' 에 ' + k.label);
+      if (age > 62) assert(!/오르는 해|흔들리는 해/.test(k.label), '나이 ' + age + ' 에 ' + k.label); });
+  });
+}
+// 판정 파일이 없으면 절 없이 그대로
+const keep = G.NewyearHonest; G.NewyearHonest = null;
+const r0 = G.NewyearCompose.compose({ birth: { year: 1990, month: 3, day: 3, calendar: 'solar', gender: 'F' }, targetYear: 2027, mode: 'public' });
+assert(!JSON.stringify(r0.chapters).includes('"verdict"'), '판정 없을 때도 솔직 절이 생김'); G.NewyearHonest = keep;
+console.log('newyear-honest-sim ok: ' + n + '명 × 분야 4장, 카드 종류 ' + Object.keys(tally).length + ' — ' + JSON.stringify(tally));

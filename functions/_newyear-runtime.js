@@ -5,6 +5,11 @@ import '../engine.js';
 import '../report/newyear/engine.js';
 import '../report/newyear/saju-link.js';
 import '../report/newyear/compose.js';
+import '../report/v2/saju-data.js';   // 솔직하게, 올해(honest.js) — 상세풀이·만세력과 같은 판정 세 파일과 그 사주 자료
+import '../marriage-verdict.js';
+import '../life-verdict.js';
+import '../shadow-verdict.js';
+import '../report/newyear/honest.js';
 import '../report/newyear/quality.js';
 import '../report/newyear/texts/tojeong-kyu1077.js';
 import '../report/newyear/texts/tojeong-nl-supplement.js';
@@ -33,6 +38,6 @@ export const RUNTIME_FILES = [
 export const NY = () => ({
   Manse: globalThis.Manse, TojeongEngine: globalThis.TojeongEngine, TojeongText: globalThis.TojeongText, TojeongSupplement: globalThis.TojeongSupplement,
   TojeongModern: globalThis.TojeongModern, NewyearSajuLink: globalThis.NewyearSajuLink, NewyearBlocks: globalThis.NewyearBlocks, NewyearPacks: globalThis.NewyearPacks,
-  NewyearCompose: globalThis.NewyearCompose, TojeongMonthDeep: globalThis.TojeongMonthDeep, NewyearRich: globalThis.NewyearRich,
+  NewyearCompose: globalThis.NewyearCompose, NewyearHonest: globalThis.NewyearHonest, TojeongMonthDeep: globalThis.TojeongMonthDeep, NewyearRich: globalThis.NewyearRich,
 });
 export const YEARS = () => Object.keys(globalThis.NewyearPacks || {}).map(Number).sort();

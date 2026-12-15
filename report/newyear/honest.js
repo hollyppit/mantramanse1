@@ -1,0 +1,83 @@
+/* 신년운세 '솔직하게, 올해' 카드(2026-12-16 사용자 "토정비결 신년운세에도 솔직한 판정"): 상세풀이·만세력과 같은 판정(life-verdict·shadow-verdict·marriage-verdict)에서
+   그해(Y)에 걸린 것만 골라 분야 장(재물·직업·인연·건강)마다 카드로 돌려준다. 계산은 새로 하지 않고 세 판정의 해 목록을 읽기만 한다.
+   판정 파일이나 사주 자료(ReportV2.SajuData)가 없으면 빈 결과(장은 그대로). 문장은 쉬운 말만 — 명리 용어·센 낱말·% 없음(tests/newyear-honest-sim.cjs). */
+(function (root) {
+  'use strict';
+  function chartOf(M, b) {
+    var inp = { year: b.year, month: b.month, day: b.day, calendar: b.calendar === 'lunar' ? 'lunar' : 'solar', leap: !!b.leap };
+    if (Number.isInteger(b.hour)) { inp.hour = b.hour; inp.minute = Number.isInteger(b.minute) ? b.minute : 0; }
+    if (b.gender === 'M' || b.gender === 'F') inp.gender = b.gender;
+    ['timeMode', 'jasi', 'lon', 'tz', 'school'].forEach(function (k) { if (b[k] != null) inp[k] = b[k]; });
+    return M.compute(inp);
+  }
+  var has = function (a, Y) { return (a || []).some(function (q) { return q && q.y === Y; }); };
+  var axis = function (sh, k) { return ((sh && sh.axes) || []).filter(function (a) { return a.k === k; })[0] || null; };
+  var axHit = function (sh, k, Y) { var a = axis(sh, k); return a && a.lv !== 'low' && has(a.years, Y) ? a : null; };
+  var C = function (tone, label, key, text, tip) { return { tone: tone, label: label, key: key, text: text || '', tip: tip || '' }; };
+
+  function build(birth, Y, M, deps) {
+    var g = function (n) { return (deps && deps[n]) || root[n]; };
+    var LV = g('MantraLife'), SH = g('MantraShadow'), MV = g('MantraMarriage'), RV = g('ReportV2'), SD = RV && RV.SajuData;
+    if (!M || !LV || !SH || !MV || !SD || !birth) return null;
+    var now = Date.UTC(Y, 1, 10), ch, sd, lv = null, sh = null, mv = null;
+    try { ch = chartOf(M, birth); sd = SD.build(ch, { now: now }); } catch (e) { return null; }
+    try { lv = LV.build(M, ch, sd, { now: now }); } catch (e) { }
+    try { sh = SH.build(M, ch, sd, { now: now }); } catch (e) { }
+    try { mv = MV.build(M, ch, sd, { now: now }); } catch (e) { }
+    var age = Y - (+birth.year), out = { wealth: [], career: [], love: [], health: [] };
+
+    // 재물
+    var Mo = lv && lv.money, home = lv && lv.good && lv.good.home;
+    if (Mo && Mo.loss && Mo.loss.lv !== 'low' && has(Mo.loss.years, Y)) out.wealth.push(C(Mo.loss.lv === 'high' ? 'hot' : 'warn', '큰돈 나가는 해', '목돈이 한꺼번에 빠져나가기 쉬운 해예요', '', '큰 투자·큰 구매는 한 번 더 미루고 따져 보세요.'));
+    var vf = axHit(sh, 'vfraud', Y); if (vf) out.wealth.push(C(vf.lv === 'high' ? 'hot' : 'warn', '사기·배신', '돈 걸린 부탁과 동업에서 뒤통수를 조심할 해예요', '', '돈 걸린 일은 혼자 정하지 말고, 약속은 글로 남기세요.'));
+    var vl = axHit(sh, 'vlend', Y); if (vl) out.wealth.push(C(vl.lv === 'high' ? 'hot' : 'warn', '돈 떼임·보증', '빌려준 돈을 돌려받기 어려운 해예요', '', '보증은 거절, 빌려줄 돈은 못 받아도 괜찮은 만큼만.'));
+    if (has(home, Y)) out.wealth.push(C('good', '집·계약', '집·계약 같은 문서 일이 풀리는 해예요', '', '집을 알아보거나 계약할 일은 올해 맞춰 보세요.'));
+
+    // 직업·사업
+    var W = lv && lv.work, G = (lv && lv.good) || {};
+    if (W && age <= 62 && has(W.up, Y)) out.career.push(C('good', '오르는 해', '인정받고 올라가기 좋은 해예요', '', '승진·평가·자격증을 노리거나, 더 좋은 자리로 옮겨 보세요.'));
+    if (W && age <= 62 && has(W.fire, Y)) out.career.push(C('warn', '흔들리는 해', '윗사람과 부딪히거나 자리가 바뀌기 쉬운 해예요', '', '홧김에 그만두지 말고, 다음 자리부터 정해 두세요.'));
+    if (has(G.exam, Y)) out.career.push(C('good', '시험·자격증', '공부한 게 결과로 나오는 해예요', '', '미뤄 둔 시험이나 자격증을 올해 보세요.'));
+    if (has(G.gui, Y)) out.career.push(C('good', '도와주는 사람', '나를 끌어 주는 사람을 만나는 해예요', '', '모임과 소개 자리를 피하지 마세요.'));
+    var vs = axHit(sh, 'vsuit', Y); if (vs) out.career.push(C(vs.lv === 'high' ? 'hot' : 'warn', '구설·다툼', '말이나 계약 문제로 일이 커지기 쉬운 해예요', '', '계약은 글로, 중요한 대화는 기록으로 남기세요.'));
+
+    // 연애·인연
+    if (mv) {
+      var Mr = mv.marry || {}, Re = mv.remarry || {}, K = mv.child || {}, A = mv.affair || {};
+      var div = Re.lv !== 'low' && has(Re.divYears, Y), bad = !div && has(Mr.bad, Y), wed = age >= 20 && age <= 60 && has(Mr.years, Y);
+      if (wed) out.love.push(C('good', '결혼', '배우자 인연이 직접 들어오는 해예요', '', '만나는 사람이 있다면 결혼 이야기를 꺼내 보세요.'));
+      else if (!bad && !div && has(Mr.good, Y)) out.love.push(C('good', '관계', '서로 마음이 붙기 쉬운 해예요', '', '고백·화해 이야기를 꺼내기 좋아요.'));
+      if (bad) out.love.push(C('warn', '관계', '말 한마디에 크게 다투기 쉬운 해예요', '', '이별 같은 큰 결정은 감정이 가라앉은 뒤로 미루세요.'));
+      if (div) out.love.push(C('hot', '부부 사이', '부부 사이가 크게 흔들릴 수 있는 해예요', '', '이 해에는 별거·이별 같은 큰 결정을 미루고, 대화를 끊지 마세요.'));
+      if (A.lv && A.lv !== 'low' && age >= 18 && age <= 65 && has(A.years, Y)) out.love.push(C(A.lv === 'high' ? 'hot' : 'warn', '이성 관계', '마음이 흔들리는 인연이 찾아오기 쉬운 해예요', '', '한 사람에게 마음을 정했다면, 오해 살 만한 자리는 처음부터 만들지 마세요.'));
+      if (age >= 20 && age <= 45 && has(K.years, Y)) out.love.push(C('good', '자녀', '자녀 인연이 들어오는 해예요', '', '아이를 바란다면 올해 맞춰 준비해 보세요.'));
+      if (age <= 55 && has(K.bad, Y)) out.love.push(C('warn', '자녀', '아이 일로 마음 쓸 일이 생기기 쉬운 해예요', '', '아이 건강과 마음을 한 번 더 들여다보세요.'));
+    }
+
+    // 건강
+    var B = lv && lv.body;
+    if (B && has(B.years, Y)) out.health.push(C('warn', '몸 조심', '다치거나 수술을 조심할 해예요', '몸이 받는 부담이 한꺼번에 겹쳐요.', '운전·운동·높은 곳 작업은 한 단계 더 조심하고, 미뤄 둔 검진은 상반기에 끝내 두세요.'));
+    // 올해 해에 걸린 건 없어도, 평소 기울기가 뚜렷한 것은 '평소' 카드로(분야마다 최대 2장, 올해 카드가 이미 말한 축은 빼고)
+    var std = function (key, list) { var n = 0; list.forEach(function (x) { if (x && n < 2) { out[key].push(x); n++; } }); };
+    var stdAx = function (a, hitNow, label, key, tip) { return a && a.lv !== 'low' && !hitNow ? C('warn', '평소 ' + label, key, '', tip) : null; };
+    var LEAK = { '재다신약': ['돈 들어올 일은 많은데, 붙잡아 둘 힘이 모자라요', '들어오는 날 바로 떼어 두는 통장을 따로 만드세요.'], '군겁쟁재': ['내 돈을 나눠 가지려는 사람이 주변에 많아요', '돈 이야기는 정에 끌려 정하지 마세요.'] };
+    std('wealth', ((Mo && Mo.leak) || []).map(function (k) { var p = LEAK[k]; return p ? C('warn', '평소 새는 길', p[0], '', p[1]) : null; }).concat([
+      stdAx(axis(sh, 'vfraud'), vf, '사기·배신', '사람을 쉽게 믿는 편이에요', '돈 걸린 일은 혼자 정하지 마세요.'),
+      stdAx(axis(sh, 'vlend'), vl, '돈 떼임·보증', '빌려주면 돌려받기 어려운 편이에요', '보증은 거절하세요.')]));
+    std('career', [stdAx(axis(sh, 'vsuit'), vs, '구설', '말 한마디가 뒷말로 돌기 쉬운 편이에요', '여럿 앞에서 남 이야기는 삼가세요.')]);
+    if (mv && age >= 20 && age <= 70) { var A2 = mv.affair || {}, R2 = mv.remarry || {};
+      std('love', [A2.lv && A2.lv !== 'low' && !out.love.some(function (c) { return c.label === '이성 관계'; }) ? C('warn', '평소 이성 관계', '마음이 흔들리는 인연이 한 번씩 찾아오는 편이에요', '', '오해 살 만한 자리와 연락은 처음부터 만들지 마세요.') : null,
+        R2.lv && R2.lv !== 'low' && !out.love.some(function (c) { return c.label === '부부 사이'; }) ? C('warn', '평소 부부 사이', '관계가 한 번 크게 흔들리는 결이 있어요', '', '서운한 건 쌓아 두지 말고 그때그때 말하세요.') : null]); }
+    return out;
+  }
+  var CALM = { wealth: '올해 돈 문제로 크게 걸리는 신호는 없어요', career: '올해 일에서 크게 걸리는 신호는 없어요', love: '올해 인연 문제로 크게 걸리는 신호는 없어요', health: '올해 다치거나 수술을 조심할 신호는 뚜렷하지 않아요' };
+  var LABEL = { wealth: '돈', career: '일', love: '인연', health: '몸' };
+  // 분야 장에 붙일 절 하나: { id:'honest', title, paras:[{ role:'verdict', cards, text }] } — text 는 문장 검사(quality.js·sentences)용
+  function section(H, key) {
+    if (!H || !H[key]) return null;
+    var cards = H[key].length ? H[key] : [C('calm', LABEL[key], CALM[key], '', '')];
+    return { id: 'honest', title: '솔직하게, 올해 ' + LABEL[key], paras: [{ role: 'verdict', cards: cards, text: cards.map(function (c) { return [c.key + '.', c.text, c.tip].filter(Boolean).join(' '); }).join(' '),
+      note: H[key].some(function (c) { return /^평소 /.test(c.label); }) ? '‘평소’ 카드는 올해 따로 걸린 해는 아니지만, 늘 조심하면 좋은 쪽이에요.' : H[key].length ? '꼭 그렇게 된다는 뜻은 아니에요. 미리 알고 막아 두자는 신호예요.' : '' }] };
+  }
+  root.NewyearHonest = { build: build, section: section };
+})(typeof window !== 'undefined' ? window : globalThis);

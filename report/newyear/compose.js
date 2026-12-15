@@ -520,8 +520,14 @@
       return out;
     }
 
+    // 2026-12-16 솔직하게, 올해(honest.js): 상세풀이·만세력과 같은 판정에서 올해 걸린 것만 분야 장마다 카드로(팁 절 앞). 판정 파일이 없으면 장은 그대로
+    var HON = (deps && deps.NewyearHonest) || root.NewyearHonest, HV = null;
+    try { HV = HON ? HON.build(input.birth, Y, M, deps) : null; } catch (e) { HV = null; }
+    var addHonest = function (c, key) { var s = HV && HON.section(HV, key); if (!s) return c;
+      if (c.sections) { var ti = c.sections.findIndex(function (x) { return x.id === 'tips'; }); c.sections.splice(ti < 0 ? c.sections.length : ti, 0, s); }
+      else c.paras = (c.paras || []).concat(s.paras); return c; };
     var chapters = [open, total,
-      domainChapter('wealth', '재물운'), domainChapter('career', '직업·사업운'), domainChapter('love', '연애·인연운'), health,
+      addHonest(domainChapter('wealth', '재물운'), 'wealth'), addHonest(domainChapter('career', '직업·사업운'), 'career'), addHonest(domainChapter('love', '연애·인연운'), 'love'), addHonest(health, 'health'),
       { id: 'months', title: '12개월 운세', note: months.some(function (m) { return (m.paras || []).some(function (p) { return p.role === 'tojeong'; }); })
         ? '토정비결은 음력 달, 사주는 절기(입춘부터) 달로 봐요. 날짜는 양력으로 함께 적었어요.' + (TJM_ALT ? ' 이 괘의 달 원문은 규장각본에 면이 없어 1975년 간행본 「土亭秘訣 原本解說」에서 가져왔어요.' : '')
         : DERIVED ? '올해 받은 괘는 달마다 글귀가 전해지지 않는 보충본이라, 열두 달은 괘 총론의 그림과 그 안의 달 구절로 풀었어요(원문 달 글귀가 아니라 해설이에요). 사주는 절기(입춘부터) 달로 봐요. 날짜는 양력으로 함께 적었어요.'

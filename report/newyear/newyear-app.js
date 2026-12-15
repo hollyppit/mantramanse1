@@ -205,8 +205,17 @@
     var chips = ms.map(function (c) { return chip(c[1], '음력 ' + c[0] + '월 · ' + c[2]); });
     return '<p class="ny-p tojeong plain">' + emph(x.text) + '</p>' + (chips.length ? '<p class="ny-chips">' + chips.join('') + '</p>' : '');
   }
+  // 솔직하게, 올해(honest.js): 카드 한 장 = 작은 제목 / 굵은 요지 / 짧은 설명 / → 이렇게
+  var VT = { good: ['is-good', '좋음'], warn: ['is-warn', '조심'], hot: ['is-warn is-hot', '특히 조심'], calm: ['is-mid', ''] };
+  function verdictBox(x) {
+    return '<div class="ny-vgrid">' + (x.cards || []).map(function (c) { var t = VT[c.tone] || VT.calm;
+      return '<div class="ny-card ny-vc ' + t[0] + '"><p class="ny-card-k">' + (t[1] ? '<span class="ny-vb">' + t[1] + '</span>' : '') + esc(c.label) + '</p><p class="ny-vk">' + esc(c.key) + '</p>' +
+        (c.text ? '<p class="ny-vt">' + esc(c.text) + '</p>' : '') + (c.tip ? '<p class="ny-vtip"><b>이렇게 →</b> ' + esc(c.tip) + '</p>' : '') + '</div>'; }).join('') + '</div>' +
+      (x.note ? '<p class="ny-vnote">' + esc(x.note) + '</p>' : '');
+  }
   function p(x) {
     if (x.merged) return '';
+    if (x.role === 'verdict') return verdictBox(x);
     if (x.role === 'rows') return rowsBox(x);
     if (x.role === 'tips') return tipsBox(x);
     if (x.verses && x.verses.length) return verseBox(x);

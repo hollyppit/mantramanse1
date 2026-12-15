@@ -8,6 +8,8 @@ if (!globalThis.Manse) {
 }
 const req = f => require(path.join(here, f));
 req('engine.js'); req('saju-link.js'); req('compose.js');
+// 솔직하게, 올해(honest.js): 상세풀이와 같은 판정 파일 — 사주 자료(saju-data)·세 판정을 먼저 올린다
+require(path.join(root, 'report/v2/saju-data.js')); ['marriage-verdict.js', 'life-verdict.js', 'shadow-verdict.js'].forEach(f => require(path.join(root, f))); req('honest.js');
 req('texts/tojeong-verse.js'); req('texts/tojeong-kyu1077.js'); req('texts/tojeong-nl-supplement.js'); req('texts/tojeong-kyunghwa-months.js'); req('texts/tojeong-month-deep.js');   // 월별 심화 해설(시범, 서버 runtime 에는 아직 넣지 않음)
 const textsDir = path.join(here, 'texts');
 // 문구 파일은 있는 것만 읽는다(작성 중인 묶음이 빠져도 나머지로 동작)
