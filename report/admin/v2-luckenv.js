@@ -249,6 +249,10 @@
     flagBox += '<div class="card" style="margin-top:12px"><p style="margin:0 0 8px"><b>상세풀이 솔직 판정 1단계</b> — 현재: <b style="color:' + (fl && !fl.lifeRead1Off ? '#62C2AE' : '#E0BC74') + '">' + (!fl ? '알 수 없음' : fl.lifeRead1Off ? '○ 꺼짐' : '● 켜짐') + '</b></p>' +
       '<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button class="btn" id="leLR1"' + (fl ? '' : ' disabled') + '>' + (fl && !fl.lifeRead1Off ? '1단계 끄기' : '1단계 켜기') + '</button></div>' +
       '<p class="muted" style="margin:8px 0 0">만세력 솔직 판정과 같은 판정을 쉬운 말로: <b>배우자 장</b>(어떤 사람·둘이 살면·배우자 덕), <b>자식운 장</b>(아들·딸이라면·생김새와 속마음·재능·독립 시기), <b>10년 운 지도</b>(언제 풀릴까·말년 고독은 강할 때만). 기본 켜짐.</p></div>';
+      // 상세풀이 솔직 판정 3단계(2026-12-16): 기본 켜짐 — 끄는 스위치 lifeRead3Off
+    flagBox += '<div class="card" style="margin-top:12px"><p style="margin:0 0 8px"><b>상세풀이 솔직 판정 3단계</b> — 현재: <b style="color:' + (fl && !fl.lifeRead3Off ? '#62C2AE' : '#E0BC74') + '">' + (!fl ? '알 수 없음' : fl.lifeRead3Off ? '○ 꺼짐' : '● 켜짐') + '</b></p>' +
+      '<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button class="btn" id="leLR3"' + (fl ? '' : ' disabled') + '>' + (fl && !fl.lifeRead3Off ? '3단계 끄기' : '3단계 켜기') + '</button></div>' +
+      '<p class="muted" style="margin:8px 0 0"><b>건강과 사고 운 장</b>(다치거나 수술을 조심할 해 — 사고수 주의 지수 위쪽 절반만), <b>10년 운 지도</b>(부모·형제와의 인연). 약한 장부는 건강 장 것을 그대로 두고 다시 말하지 않아요. 기본 켜짐.</p></div>';
       // 상세풀이 솔직 판정 2단계(2026-12-16): 기본 켜짐 — 끄는 스위치 lifeRead2Off
     flagBox += '<div class="card" style="margin-top:12px"><p style="margin:0 0 8px"><b>상세풀이 솔직 판정 2단계</b> — 현재: <b style="color:' + (fl && !fl.lifeRead2Off ? '#62C2AE' : '#E0BC74') + '">' + (!fl ? '알 수 없음' : fl.lifeRead2Off ? '○ 꺼짐' : '● 켜짐') + '</b></p>' +
       '<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button class="btn" id="leLR2"' + (fl ? '' : ' disabled') + '>' + (fl && !fl.lifeRead2Off ? '2단계 끄기' : '2단계 켜기') + '</button></div>' +
@@ -262,6 +266,10 @@
       var v = !(S.flags && S.flags.aptChapters);
       if (v && !confirm('운명의 타임라인 종합풀이·커리어운 심화에 특기·적성 장 3개와 연결 블록을 모든 사용자에게 공개합니다.\n켜시겠습니까?')) return;
       putFlags({ flags: { aptChapters: v } }, v ? '특기·적성 장을 켰습니다(약 1분 안에 반영)' : '특기·적성 장을 껐습니다(약 1분 안에 반영)');
+    };
+    if ($('#leLR3')) $('#leLR3').onclick = function () {   // 상세풀이 솔직 판정 3단계(끄는 스위치)
+      var off = !(S.flags && S.flags.lifeRead3Off);
+      putFlags({ flags: { lifeRead3Off: off } }, off ? '3단계를 껐습니다(약 1분 안에 반영)' : '3단계를 켰습니다(약 1분 안에 반영)');
     };
     if ($('#leLR2')) $('#leLR2').onclick = function () {   // 상세풀이 솔직 판정 2단계(끄는 스위치)
       var off = !(S.flags && S.flags.lifeRead2Off);

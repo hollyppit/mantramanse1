@@ -10,10 +10,10 @@
   var R = root.ReportV2 = root.ReportV2 || {}, D = R.Deep; if (!D) return;
   var S = D.SECTIONS, esc = D.esc, scene = D.scene, sec = D.sec, cap = D.cap;
   var basis = D.basis || function (h) { return h ? '<details class="reading-why-fold dp-basis"><summary>명리 근거 보기</summary>' + h + '</details>' : ''; };
-  var VERSION = 'life-reading-2-2026-12-16';
+  var VERSION = 'life-reading-3-2026-12-16';
 
   // ── 스위치(사용자 "단계별 스위치는 자동 켜짐"): 단계마다 기본 켜짐. 관리자에서 끄는 스위치 /api/luck-flags lifeRead1Off·lifeRead2Off(true 면 숨김). 미리보기 ?mantraFlags=lifeRead2Off 로 꺼 볼 수 있음
-  var OFF = 'lifeRead1Off', OFF2 = 'lifeRead2Off';
+  var OFF = 'lifeRead1Off', OFF2 = 'lifeRead2Off', OFF3 = 'lifeRead3Off';
   function localOff(k) {
     try { var f = root.MANTRA_FLAGS; if (f && f[k] === true) return true; var h = root.location && root.location.hostname || '';
       if (/^(localhost|127\.0\.0\.1)$/.test(h) || /^[a-z0-9][a-z0-9-]*\.mantramanse\.pages\.dev$/i.test(h)) return new RegExp('[?&]mantraFlags=[A-Za-z0-9,]*\\b' + k + '\\b').test(root.location.search || ''); } catch (e) { }
@@ -24,6 +24,7 @@
   function on(k) { return !localOff(k) && !(remote ? remote[k] === true : savedOff(k)); }
   function enabled() { return on(OFF); }
   function enabled2() { return on(OFF2); }
+  function enabled3() { return on(OFF3); }
   if (root.document && root.fetch) {
     try {
       var valid = function (d) { return !!(d && typeof d === 'object' && Number.isInteger(d.version)); };
@@ -198,5 +199,53 @@
       return r;
     };
   });
-  R.LifeReading = { VERSION: VERSION, enabled: enabled, enabled2: enabled2, OFF: OFF, OFF2: OFF2, moneyHtml: moneyHtml, workHtml: workHtml, goodHtml: goodHtml, spouseHtml: spouseHtml, childHtml: childHtml, lifeHtml: lifeHtml };
+
+  // ───────── 3단계(2026-12-16): 몸·사고 해·부모·형제 ─────────
+  // 몸이 약한 곳(장부)은 건강 장(health-body.js)이 단일 출처라 다시 말하지 않는다. 여기서는 '다치거나 수술을 조심할 해'만:
+  // 만세력 판정(life-verdict body.years) 가운데 앞으로 10년 안, 건강 장과 같은 사고수 주의 지수(evaluateDomainLuck accident)가 10년 중 위쪽 절반인 해만 남긴다.
+  // 금지 표현은 건강 장(health-chapters.js BANNED)과 같다: 발병·사망·반드시 등.
+  var accRank = function (H) {
+    if (H.__lrAcc) return H.__lrAcc; var m = {}, a = [];
+    try { var Y = H.sd.nowYear; (H.M.seunRange(H.ch, Y, Y + 9) || []).forEach(function (x) { var d; try { d = H.M.evaluateDomainLuck(H.ch, x, 'seun'); } catch (e) { } if (d && d.accident && typeof d.accident.score === 'number') a.push({ y: x.year, s: d.accident.score }); }); } catch (e) { }
+    var srt = a.map(function (q) { return q.s; }).sort(function (p, q) { return p - q; }), med = srt.length ? srt[Math.floor(srt.length / 2)] : null;
+    a.forEach(function (q) { m[q.y] = { s: q.s, high: med != null && q.s >= med }; });
+    try { Object.defineProperty(H, '__lrAcc', { value: m }); } catch (e) { } return m;
+  };
+  function bodyHtml(H, lv) {
+    var B = lv && lv.body; if (!B) return '';
+    var acc = accRank(H), ys = keep(H, B.years, false).filter(function (q) { return acc[q.y] && acc[q.y].high; });
+    if (!ys.length) return '';
+    return cap('솔직하게, 다치거나 수술을 조심할 해') + '<ul class="lr-list"><li><b>' + esc(yl(ys)) + '</b>' +
+      esc('몸이 받는 부담이 한꺼번에 겹치는 해예요. 운전·운동·높은 곳 작업은 평소보다 한 단계 조심하고, 미뤄 둔 건강검진이나 치료는 그 전 해에 미리 끝내 두세요.') + '</li></ul>' +
+      '<p class="dp-note">병이나 사고를 미리 정하는 말이 아니에요. 그해에는 생활에서 한 번 더 조심하자는 신호예요. 아픈 곳이 있으면 이 풀이보다 병원 진료가 먼저예요.</p>' +
+      basis('<p class="dp-note">' + esc('몸 조심 해(만세력 판정): ' + (B.years || []).map(function (q) { return q.y + ' ' + q.gz + '(' + q.why.join(', ') + ')'; }).join(' / ') + ' · 사고수 주의 지수(10년 중 위쪽 절반만 표시): ' + ys.map(function (q) { return q.y + ' ' + Math.round(acc[q.y].s) + '점'; }).join(', ')) + '</p>');
+  }
+  var FAM_P = {
+    parent: { high: '부모님 덕을 기대기는 어려운 편이에요. 일찍 독립하거나, 한쪽 부모님과 인연이 엷을 수 있어요.', mid: '부모님과 거리감이 있는 편이에요. 도움을 받기보다 스스로 서는 쪽이에요.', low: '부모님과의 인연은 무난한 편이에요.',
+      use: '부모님 기대보다 내 길을 먼저 정하고, 부모님과 돈이 얽히는 일은 글로 남겨 두세요.' },
+    sibling: { high: '형제 덕은 약한 편이에요. 형제가 짐이 되거나 재산 문제로 다투기 쉬워요.', mid: '형제와 은근한 경쟁이나 서운함이 생기기 쉬워요. 돈은 섞지 않는 게 좋아요.', low: '형제·자매와의 인연은 무난한 편이에요.',
+      use: '형제와 동업·보증·공동 명의는 피하고, 상속은 미리 정리해 두세요.' } };
+  function familyHtml(lv) {
+    var F = lv && lv.family; if (!F) return '';
+    var li = [], any = false;
+    F.forEach(function (a) { var p = FAM_P[a.k]; if (!p) return; var hi = a.lv !== 'low'; any = any || hi;
+      var t = p[a.lv] + (a.k === 'parent' && hi && lv.who && lv.who.length ? ' 특히 ' + lv.who.join('와 ').replace(/ 쪽/g, '') + ' 쪽 인연이 더 엷게 나와요.' : '') + (hi ? ' ' + p.use : '');
+      li.push('<li><b>' + (a.k === 'parent' ? '부모님' : '형제·자매') + (a.lv === 'high' ? ' · 특히 조심' : a.lv === 'mid' ? ' · 조심' : ' · 무난') + '</b>' + esc(t) + '</li>'); });
+    if (!li.length) return '';
+    return cap('솔직하게, 부모·형제와의 인연') + '<ul class="lr-list">' + li.join('') + '</ul>' + (any ? sure : '') +
+      basis('<p class="dp-note">' + esc(F.filter(function (a) { return a.k !== 'kid'; }).map(function (a) { return a.label + ' ' + a.lv + (a.why.length ? '(' + a.why.join(', ') + ')' : ''); }).join(' / ') + (lv.who && lv.who.length ? ' · 더 엷은 쪽: ' + lv.who.join('·') : '')) + '</p>');
+  }
+  var idxOf = function (r, re) { var i = -1; (r.scenes || []).forEach(function (s, j) { if (i < 0 && re.test((s && s.html) || '')) i = j; }); return i; };
+  var WRAP3 = [
+    ['deep_health', function (H) { return bodyHtml(H, lvOf(H)); }, function (r) { return after(r, /특히 챙길 시기/, 2); }],
+    ['deep_daewoon', function (H) { return familyHtml(lvOf(H)); }, function (r) { var i = idxOf(r, /인생 전체로 보면, 언제 풀릴까/); return i >= 0 ? i + 1 : after(r, /10년 운 지도 · 10년마다/, 1); }]];
+  WRAP3.forEach(function (w) {
+    var f0 = S[w[0]]; if (!f0) return;
+    S[w[0]] = function (H) {
+      var r = f0.apply(this, arguments); if (!enabled3() || !r || !r.scenes) return r;
+      try { var h = w[1](H); if (h) { css(); r.scenes.splice(w[2](r), 0, scene(sec('lr-sec lr-s3', h))); } } catch (e) { }
+      return r;
+    };
+  });
+  R.LifeReading = { VERSION: VERSION, enabled: enabled, enabled2: enabled2, enabled3: enabled3, OFF: OFF, OFF2: OFF2, OFF3: OFF3, bodyHtml: bodyHtml, familyHtml: familyHtml, moneyHtml: moneyHtml, workHtml: workHtml, goodHtml: goodHtml, spouseHtml: spouseHtml, childHtml: childHtml, lifeHtml: lifeHtml };
 })(typeof window !== 'undefined' ? window : globalThis);
