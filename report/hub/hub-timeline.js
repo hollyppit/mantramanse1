@@ -88,7 +88,7 @@
       var seq = function (list) { return list.reduce(function (pr, u) { return pr.then(function () { return H.load(u + LV_V).catch(function () { }); }); }, Promise.resolve()); };
       // 원국 한눈에 보기(2026-11-20, 만세력 원국 탭과 같은 natal-overview.js): 격국 판정(gyeok-structure.js)을 함께 읽는다. 스위치 없이 늘 보인다
       var ovNeed = [].concat(root.MantraGyeokStructure ? [] : ['/gyeok-structure.js'], root.MantraAmhap ? [] : ['/amhap.js'], root.MantraElementStrategy ? [] : ['/element-strategy.js'], root.MantraNatalOverview ? [] : ['/natal-overview.js']);
-      return Promise.all([lc && !root.MantraLuckCycle ? H.load('/luck-cycle.js?v=20261216-dseason').catch(function () { }) : Promise.resolve(), root.MantraLuckView ? Promise.resolve() : seq(need), seq(ovNeed)]).then(function () { return { lc: lc && !!root.MantraLuckCycle, ef: ef, lv: root.MantraLuckView ? lv : null, ow: f.overlayWeights || null, simple: on('tlSimple') }; });
+      return Promise.all([lc && !root.MantraLuckCycle ? H.load('/luck-cycle.js?v=20261216-lcmob').catch(function () { }) : Promise.resolve(), root.MantraLuckView ? Promise.resolve() : seq(need), seq(ovNeed)]).then(function () { return { lc: lc && !!root.MantraLuckCycle, ef: ef, lv: root.MantraLuckView ? lv : null, ow: f.overlayWeights || null, simple: on('tlSimple') }; });
     }).catch(function () { return { lc: false, ef: false }; });
     return graphP;
   }

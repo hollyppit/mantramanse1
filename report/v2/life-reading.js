@@ -265,7 +265,7 @@
     return cap('솔직하게, 다치거나 수술을 조심할 해') +
       grid([card({ tone: 'warn', label: '몸 조심할 해', key: '몸이 받는 부담이 한꺼번에 겹쳐요', years: ys, tip: '운전·운동·높은 곳 작업은 한 단계 더 조심하고, 미뤄 둔 검진·치료는 그 전 해에 끝내 두세요.' })]) +
       '<p class="lr-note">병이나 사고를 미리 정하는 말이 아니에요. 그해에는 한 번 더 조심하자는 신호예요. 아픈 곳이 있으면 이 풀이보다 병원 진료가 먼저예요.</p>' +
-      basis('<p class="dp-note">' + esc('몸 조심 해(만세력 판정): ' + (B.years || []).map(function (q) { return q.y + ' ' + q.gz + '(' + q.why.join(', ') + ')'; }).join(' / ') + ' · 사고수 주의 지수(10년 중 위쪽 절반만 표시): ' + ys.map(function (q) { return q.y + ' ' + Math.round(acc[q.y].s) + '점'; }).join(', ')) + '</p>');
+      basis('<p class="dp-note">' + esc('몸 조심 해(사주 판정): ' + (B.years || []).map(function (q) { return q.y + ' ' + q.gz + '(' + q.why.join(', ') + ')'; }).join(' / ') + ' · 사고수 주의 지수(10년 중 위쪽 절반만 표시): ' + ys.map(function (q) { return q.y + ' ' + Math.round(acc[q.y].s) + '점'; }).join(', ')) + '</p>');
   }
   var FAM_P = {
     parent: { label: '부모님', high: ['부모 덕은 약한 편', '일찍 독립하거나, 한쪽 부모님과 인연이 엷을 수 있어요.'], mid: ['부모님과 거리감', '도움을 받기보다 스스로 서는 쪽이에요.'], low: ['무난한 편이에요', ''],

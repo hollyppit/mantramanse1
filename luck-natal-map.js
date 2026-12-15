@@ -217,7 +217,7 @@
       L.sort(function (p, q) { return (p.x2 - p.x1) - (q.x2 - q.x1) || (p.r.tone < q.r.tone ? -1 : 1); });
       L.forEach(function (l, i) { l.lv = i; }); return L;
     };
-    var LS = lines('stem'), LB = lines('branch'), STEP = 13;
+    var LS = lines('stem'), LB = lines('branch'), STEP = 15;
     var LB0 = LB.length; (o.hid || []).forEach(function (r, i) { var xs = r.n.map(function (a) { return cx('n', a); }).concat(r.l.map(function (b) { return cx('l', b); })).sort(function (p, q) { return p - q; }); LB.push({ r: r, xs: xs, x1: xs[0], x2: xs[xs.length - 1], lv: LB0 + i * 0.5 }); });   // 숨은 작용 선은 이름표 없이 촘촘히
     var top = 46, AT = LS.length ? 18 + LS.length * STEP : 8, sy = top + AT, by = sy + CH + 4, AB = LB.length ? 18 + (LB0 + (LB.length - LB0) * 0.5) * STEP : 8, H = by + CH + AB + 4;
     var s = '<svg class="nc-svg ln-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" style="max-width:' + Math.round(W * 1.25) + 'px" role="img" aria-label="원국과 ' + cols.map(function (k) { return LUCK_L[k]; }).join('·') + ' 사이 작용">';
@@ -240,17 +240,27 @@
     luckCells(M, ch, luck, cols).forEach(function (c) { s += box('l', c, false); });
     // 원국과 운 사이 가는 세로 구분선
     var gx = LM + NW + MG / 2; s += '<line x1="' + gx + '" y1="' + (sy - 4) + '" x2="' + gx + '" y2="' + (by + CH + 4) + '" class="ln-sep"/>';
+    // 2026-12-16 모바일 점검: 이름표끼리 겹치던 것(예: 午午자형·午子충이 한 자리에) — 먼저 놓인 이름표와 높이가 가깝고 가로가 겹치면 선을 따라 옆으로 비켜 놓는다
+    var placed = [], lblW = function (t) { var w = 0; for (var i = 0; i < t.length; i++) w += /[\u0000-\u00ff]/.test(t[i]) ? 6.5 : 11; return w + 4; };
+    var lblX = function (t, l, y) {
+      var w = lblW(t), lo = l.x1 + w / 2 + 2, hi = l.x2 - w / 2 - 2, mx = (l.x1 + l.x2) / 2;
+      var hit = function (x) { return placed.some(function (p) { return Math.abs(p.y - y) < 14 && x - w / 2 < p.b && x + w / 2 > p.a; }); };
+      var cand = [mx]; if (hi > lo) for (var k = 1; k <= 12; k++) { var d = k * (hi - lo) / 12; cand.push(mx + d / 2, mx - d / 2); }
+      var x = mx; for (var c = 0; c < cand.length; c++) { if (cand[c] < lo - 0.01 && hi > lo) continue; if (cand[c] > hi + 0.01 && hi > lo) continue; if (!hit(cand[c])) { x = cand[c]; break; } }
+      placed.push({ y: y, a: x - w / 2, b: x + w / 2 }); return x;
+    };
     var arc = function (l, up) {
       var y0 = up ? sy : by + CH, h = 16 + l.lv * STEP, ym = up ? y0 - h : y0 + h, mx = (l.x1 + l.x2) / 2;
       var wc = l.r.w >= 3 ? ' ln-w3' : l.r.w <= 1 ? ' ln-w1' : '', cls = 'nc-l nc-' + l.r.tone + (l.r.type === '형' || l.r.type === '원진' ? ' nc-dash' : '') + wc + (l.r.luckOnly ? ' ln-lo' : '') + (l.r.kind === 'hidden' ? ' ln-hidl' : '') + (touches(l.r, o.focus) ? '' : ' ln-dim');
       var d = 'M' + l.x1 + ' ' + y0 + ' C' + l.x1 + ' ' + ym + ' ' + l.x1 + ' ' + ym + ' ' + (l.x1 + 10) + ' ' + ym + ' L' + (l.x2 - 10) + ' ' + ym + ' C' + l.x2 + ' ' + ym + ' ' + l.x2 + ' ' + ym + ' ' + l.x2 + ' ' + y0;
       l.xs.slice(1, -1).forEach(function (x) { d += ' M' + x + ' ' + ym + ' L' + x + ' ' + y0; });
       if (l.r.kind === 'hidden') return '<path d="' + d + '" class="' + cls + '"><title>' + esc(l.r.name) + '</title></path>';
-      return '<path d="' + d + '" class="' + cls + '"><title>' + esc(l.r.name) + '</title></path>'
-        + '<text x="' + mx + '" y="' + (ym + 4) + '" text-anchor="middle" class="nc-lt nc-' + l.r.tone + 't' + wc + (touches(l.r, o.focus) ? '' : ' ln-dim') + '">' + esc(o.plain ? PLAIN_REL(l.r) : l.r.name) + '</text>';
+      lbls += '<text x="' + lblX(o.plain ? PLAIN_REL(l.r) : l.r.name, l, ym) + '" y="' + (ym + 4) + '" text-anchor="middle" class="nc-lt nc-' + l.r.tone + 't' + wc + (touches(l.r, o.focus) ? '' : ' ln-dim') + '">' + esc(o.plain ? PLAIN_REL(l.r) : l.r.name) + '</text>';
+      return '<path d="' + d + '" class="' + cls + '"><title>' + esc(l.r.name) + '</title></path>';
     };
+    var lbls = '';   // 이름표는 모든 선을 그린 뒤 맨 위에(뒤에 그린 선이 글자를 가로지르지 않게)
     LS.forEach(function (l) { s += arc(l, true); }); LB.forEach(function (l) { s += arc(l, false); });
-    return s + '</svg>';
+    return s + lbls + '</svg>';
   }
 
   var placeTxt = function (k, kind) { return POS_L[k] + (kind === 'stem' ? '간' : '지'); };

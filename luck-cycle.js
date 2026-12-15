@@ -11,7 +11,7 @@
    · 화면 스위치: MANTRA_FLAGS.luckCycle(기본 꺼짐, 관리자 화면 /api/luck-flags luckCycle) */
 (function (G) {
   'use strict';
-  var VERSION = 'luck-cycle-20261216-dseason', PHRASE_VERSION = 5;
+  var VERSION = 'luck-cycle-20261216-lcmob', PHRASE_VERSION = 5;
 
   // ───────────── 사전 문구 ─────────────
   // ① 오행의 일반적인 특징 (scope: span = 30년, pair = 계절 3년)

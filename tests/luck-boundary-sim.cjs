@@ -97,7 +97,7 @@ ok(nm(mk(2024, 1, 1, 12, 0).pillars.day) === '甲子', '2024-01-01 일진'); ok(
   const seoul = mk(2000, 6, 1, 12, 0, { timeMode: 'lmt', lon: 126.98 }), busan = mk(2000, 6, 1, 12, 0, { timeMode: 'lmt', lon: 129.08 });
   ok(Math.abs(busan.localSolarMs - seoul.localSolarMs - (129.08 - 126.98) * 4 * 6e4) < 6e4, '경도 4분/도 보정');
   for (const lon of [-122.42, 0, 139.69, 180, -179.9]) { let th = false; try { M.compute({ ...base, year: 1995, month: 8, day: 20, hour: 9, minute: 5, timeMode: 'lmt', lon, gender: 'F' }); M.compute({ ...base, year: 1995, month: 8, day: 20, hour: 9, minute: 5, timeMode: 'ast', lon, gender: 'F' }); } catch (e) { th = true; } ok(!th, '경도 ' + lon + ' 계산 오류'); }
-  for (const [y, lo] of [[1899, 'MIN'], [2200, 'MAX']]) { let th = false; try { mk(y, 1, 1, 0, 0); } catch (e) { th = true; } ok(th, y + '년 범위 밖 거부'); }
+  for (const [y, lo] of [[999, 'MIN'], [2200, 'MAX']]) /* 2026-11-29 지원 범위 1000~2100년(1899 는 이제 범위 안) */ { let th = false; try { mk(y, 1, 1, 0, 0); } catch (e) { th = true; } ok(th, y + '년 범위 밖 거부'); }
 }
 
 // 9. 모든 기간 단계에서 경계 날짜를 포함해 해석이 예외 없이 만들어진다 (2026-12 ~ 2027-03, 입춘 전후)

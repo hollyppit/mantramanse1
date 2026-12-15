@@ -23,6 +23,7 @@ for (const dir of ['report/v2', 'report/hub', 'report/story', '.']) {
         out += s; s = '';
       }
       if (/^\s*\*/.test(line)) return;
+      if (rel === 'report/story/content.js' && /^\s*page(Title|Desc):/.test(out)) return;   // 검색 제목·설명의 '알기 쉬운 만세력'은 2026-12-12 사용자가 정한 검색어(화면 본문 아님)
       if (dir === 'report/v2' && /(만세력|타임라인)[^'"]{0,12}(과|와) 같은 (기준|계산|판정|문장)/.test(out) && !/\[\//.test(out)) bad.push(rel + ':' + (i + 1) + ' (타임라인 비교 문구) ' + out.trim().slice(0, 120));   // 2026-12-07 "'타임라인' 관련 설명 문구 지워"
       if (out.includes('만세력') &&!/\[\/만세력|\|만세력에서 계산\|/.test(out)) /* 정리 규칙·걸러 내는 정규식은 화면 글자가 아님 */ bad.push(rel + ':' + (i + 1) + ' ' + out.trim().slice(0, 120));
     });
