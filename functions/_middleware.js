@@ -49,7 +49,26 @@ export function isOddApiPath(rawUrl) {
   try { p = decodeURIComponent(p); } catch { return /^\/+api\//i.test(p); }
   return /^\/+api(\/|$)/i.test(p) && (/[A-Z]/.test(p) || /%/.test(new URL(rawUrl).pathname));
 }
-export async function onRequest(ctx) { if (isPrivatePath(ctx.request.url) || isOddApiPath(ctx.request.url)) return withSecurity(ctx.request, notFound()); return withSecurity(ctx.request, await route(ctx)); }
+// 2026-12-18 첫 로딩 빠르게: 버전 꼬리표(?v=…)가 붙은 정적 파일(js·css·그림·글꼴)은 내용이 바뀌면 꼬리표도 바뀌므로 브라우저에 30일 보관(immutable).
+//   예전 기본값(4시간·must-revalidate)이면 4시간 뒤 재방문 때 파일 60여 개를 하나하나 서버에 다시 물어봐(각 0.5초 안팎) 화면이 늦게 떴다.
+//   꼬리표 없는 파일·HTML·/api/ 는 그대로(4시간). 파일을 고치면 반드시 ?v 를 올릴 것(안 올리면 최대 30일 옛 파일).
+export const VERSIONED_CC = 'public, max-age=2592000, immutable';
+const VERSIONED_EXT = /\.(?:js|css|webp|png|jpe?g|gif|svg|avif|ico|woff2?|ttf|otf|mp3|mp4|webm)$/i;
+export function isVersionedAsset(rawUrl, method = 'GET') {
+  if (method !== 'GET' && method !== 'HEAD') return false;
+  let u; try { u = new URL(rawUrl); } catch { return false; }
+  if (/^\/+api(\/|$)/i.test(u.pathname)) return false;
+  return VERSIONED_EXT.test(u.pathname) && /^[\w.-]{1,60}$/.test(u.searchParams.get('v') || '');
+}
+export function withVersionCache(request, res) {
+  if (!res || !(res.status === 200 || res.status === 304) || !isVersionedAsset(request.url, request.method)) return res;
+  const cc = res.headers.get('cache-control') || '';
+  if (/no-store|private/i.test(cc)) return res;
+  let out; try { out = new Response(res.body, res); } catch { return res; }
+  out.headers.set('cache-control', VERSIONED_CC);
+  return out;
+}
+export async function onRequest(ctx) { if (isPrivatePath(ctx.request.url) || isOddApiPath(ctx.request.url)) return withSecurity(ctx.request, notFound()); return withSecurity(ctx.request, withVersionCache(ctx.request, await route(ctx))); }
 async function route(ctx) {
   // 2026-11-26 보안 점검: 관리자 비밀번호(Bearer) 대입 막기를 모든 /api/* 로 넓힌다(예전엔 /api/admin·/api/community/* 만 막고 나머지 약 70곳은 무제한).
   //   같은 IP(IPv6 는 /64)에서 1시간에 20번 틀리면 그 시간 동안 Bearer 요청을 429. 커뮤니티 API 는 communityGate 안에서 같은 검사를 하므로 여기서는 건너뛴다(두 번 세지 않게).
