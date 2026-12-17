@@ -1,4 +1,5 @@
 // /api/toss/promo — 토스 미니앱 미션 프로모션(토스 포인트). 로직은 functions/_toss-promo.js
+//   POST { action:'status' } → { ok, login:{on}, purchase:{on} }   세션 없이. 미니앱 홈 로그인 안내 카드가 미션 문장을 보일지 정한다(코드·금액은 안 알림)
 //   POST { session, mission:'login'|'purchase' } → { ok, granted, amount? ... }   미니앱이 로그인 직후·구매 지급 뒤에 부른다
 //   GET  (관리자) → 설정 { login:{on,code,amount}, purchase:{…}, version, at }
 //   PUT  (관리자) { login?:{on?,code?,amount?}, purchase?:{…} } → 저장한 설정
@@ -12,6 +13,10 @@ export async function onRequestPost({ request, env }) {
   if (!allowedOrigin(request, env)) return reply(request, env, { ok: false, error: 'origin' }, 403);
   if (!tossReady(env)) return reply(request, env, { ok: false, error: 'not-configured' }, 503);
   let b; try { b = await request.json(); } catch { b = null; }
+  if (b && b.action === 'status') {
+    const c = await loadCfg(env), on = m => !!(c[m] && c[m].on && c[m].code);
+    return reply(request, env, { ok: true, login: { on: on('login') }, purchase: { on: on('purchase') } });
+  }
   const s = await readSession(env, b && b.session);
   if (!s) return reply(request, env, { ok: false, error: 'login' }, 401);
   try {

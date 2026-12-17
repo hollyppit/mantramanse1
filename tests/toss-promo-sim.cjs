@@ -46,9 +46,14 @@ const assert = require('assert');
   // 꺼져 있으면 아무것도 안 줌
   let r = await post({ session: s42, mission: 'login' });
   assert.equal(r.status, 200); assert.equal(r.body.granted, false); assert.equal(r.body.reason, 'off'); assert.equal(calls.length, 0);
+  // 상태(세션 없이): 켜기 전엔 모두 꺼짐, 코드·금액은 알리지 않음
+  let st0 = await post({ action: 'status' });
+  assert.equal(st0.status, 200); assert.deepEqual([st0.body.login, st0.body.purchase], [{ on: false }, { on: false }]);
   const put = await admin('PUT', { login: { on: true, code: 'TEST_LOGIN1', amount: 100 }, purchase: { on: true, code: 'BUY1', amount: 500 } });
   assert.equal(put.status, 200); assert.equal(put.body.login.on, true); assert.equal(put.body.version, 1);
   assert.equal((await admin('GET')).body.purchase.amount, 500);
+  st0 = await post({ action: 'status' }); assert.deepEqual(st0.body, { ok: true, login: { on: true }, purchase: { on: true } }, '켠 뒤 상태(코드·금액 없음)');
+  assert.equal((await post({ action: 'status' }, 'https://evil.example')).status, 403);
 
   // 세션·출처·미션 이름
   assert.equal((await post({ mission: 'login' })).status, 401);
