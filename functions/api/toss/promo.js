@@ -17,7 +17,8 @@ export async function onRequestPost({ request, env }) {
   let b; try { b = await request.json(); } catch { b = null; }
   if (b && b.action === 'status') {
     const c = await loadCfg(env), on = m => !!(c[m] && c[m].on && c[m].code);
-    return reply(request, env, { ok: true, login: { on: on('login') }, purchase: { on: on('purchase') } });
+    const amt = m => (on(m) ? c[m].amount : 0);   // 출석 금액은 홈 도장판에 보여 준다(토스 혜택 탭에도 보이는 값)
+    return reply(request, env, { ok: true, login: { on: on('login') }, purchase: { on: on('purchase') }, attend: { on: on('attend'), amount: amt('attend') }, streak7: { on: on('streak7'), amount: amt('streak7') } });
   }
   const s = await readSession(env, b && b.session);
   if (!s) return reply(request, env, { ok: false, error: 'login' }, 401);

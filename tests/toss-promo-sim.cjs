@@ -52,7 +52,7 @@ const assert = require('assert');
   const put = await admin('PUT', { login: { on: true, code: 'TEST_LOGIN1', amount: 100 }, purchase: { on: true, code: 'BUY1', amount: 500 } });
   assert.equal(put.status, 200); assert.equal(put.body.login.on, true); assert.equal(put.body.version, 1);
   assert.equal((await admin('GET')).body.purchase.amount, 500);
-  st0 = await post({ action: 'status' }); assert.deepEqual(st0.body, { ok: true, login: { on: true }, purchase: { on: true } }, '켠 뒤 상태(코드·금액 없음)');
+  st0 = await post({ action: 'status' }); assert.deepEqual(st0.body, { ok: true, login: { on: true }, purchase: { on: true }, attend: { on: false, amount: 0 }, streak7: { on: false, amount: 0 } }, '켠 뒤 상태(코드 없음)');
   assert.equal((await post({ action: 'status' }, 'https://evil.example')).status, 403);
 
   // 세션·출처·미션 이름
