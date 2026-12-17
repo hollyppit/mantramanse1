@@ -746,28 +746,31 @@
     // 2026-12-10 사용자 "가격은 숨기고 읽기 시작하기만?" → 중간안: 아직 안 산 유료 주제는 버튼을 앞세우고(같은 날 주제별 문구로 바꿈, topicGo) 가격은 '첫 장 무료 · 전체 12,900원' 작은 회색 글씨로만(.tq-t-pr.is-sm). 묶음 상자는 그대로
     function themesHtml() {
       var list = worlds.filter(function (w) { return w.enabled !== false; }), bd = themeBundle();
-      var top = bd ? '<a class="tq-bundle" href="#/go?to=life&world=' + encodeURIComponent(bd.first) + '" data-track="timeline_topic_click" data-p="bundle"><div><small>전체 열기 · 주제 ' + bd.count + '개 한 번에</small><p><b>' + won(bd.price) + '</b>' +
-        (bd.sum > bd.price ? '<s>' + won(bd.sum) + '</s><em>' + won(bd.sum - bd.price) + ' 아껴요</em>' : '') + '</p></div><span>한 번에 열기 ›</span></a>' : '';
+      // 2026-12-18 사용자 "가격은 빼자"(모바일·PC 모두): 묶음 상자도 금액 없이 '주제 N개 한 번에 · 따로 사는 것보다 아껴요'만. 가격은 구매 창에서
+      var top = bd ? '<a class="tq-bundle" href="#/go?to=life&world=' + encodeURIComponent(bd.first) + '" data-track="timeline_topic_click" data-p="bundle"><div><small>전체 열기</small><p><b>주제 ' + bd.count + '개 한 번에</b>' +
+        (bd.sum > bd.price ? '<em>따로 사는 것보다 아껴요</em>' : '') + '</p></div><span>한 번에 열기 ›</span></a>' : '';
       return top + '<div class="tq-tlist">' + list.map(function (w, i) {
         var href = '#/go?to=life&world=' + encodeURIComponent(w.id) + '&start=1', accent = /^#[0-9a-fA-F]{6}$/.test(w.accent || '') ? w.accent : '#D5B97F';
         var p = TP && TP.w[w.id], paid = p ? p.paid : w.access === 'paid';
         // 2026-12-08 결제 유도 검토: 아직 안 산 유료 주제는 '첫 장 무료'를 앞세우고, 이 사람 일주로 만든 궁금증 한 줄을 붙인다(답은 풀이 안에서)
         var trial = paid && !(p && p.owned) && p && p.fc, ask = paid && !(p && p.owned) ? topicAsk(w) : '', me = ''; if (ask) try { me = topicMe(w); } catch (e) { me = ''; }
-        var tag = p && p.owned && paid ? '<span class="tq-t-own">구매함</span>' : !paid ? '<span class="tq-t-free">무료</span>' : p && p.price ? '<b class="tq-t-price">' + won(p.price) + '</b>' : TP === false ? '' : '<span class="tq-t-wait">가격 확인 중</span>';
+        // 2026-12-18 사용자 "상품 구성 더 확 꽂히게, 가격은 빼자"(손그림: 왼쪽 세로 큰 그림 · 오른쪽 제목·소개 2줄·버튼): 금액 줄을 없애고 '첫 장 무료'·'구매함'·'무료'는 그림 위 띠(tq-t-badge)로
+        var badge = p && p.owned && paid ? '<i class="tq-t-badge is-own">구매함</i>' : !paid ? '<i class="tq-t-badge is-free">무료</i>' : trial ? '<i class="tq-t-badge">첫 장 무료</i>' : '';
         return '<a class="tq-t' + (i === 0 ? ' lead' : '') + '" href="' + esc(href) + '" style="--wa:' + accent + '" data-track="timeline_topic_click" data-p="' + esc(w.id) + '" data-ob-ev="timeline_topic_click" data-case="t-' + esc(w.id) + '">' +
-          '<span class="tq-t-img"><img src="' + esc(R.Explore.artOf(w)) + '" alt="" loading="lazy" decoding="async"></span>' +
+          '<span class="tq-t-img"><img src="' + esc(R.Explore.artOf(w)) + '" alt="" loading="lazy" decoding="async">' + badge + '</span>' +
           '<span class="tq-t-b"><span class="tq-t-h"><span class="tq-ic" aria-hidden="true">' + esc(w.icon || '') + '</span>' + esc(w.name) + '</span><span class="tq-t-l">' + esc(w.line || '') + '</span>' + (me || ask ? '<span class="tq-t-me">' + esc(me || ask) + '</span>' : '') +
-          '<span class="tq-t-f">' + (trial ? '<span class="tq-t-pr is-sm">첫 장 무료 · 전체 ' + tag + '</span>' : tag) + '<span class="tq-t-go">' + (p && p.owned && paid ? '바로 읽기' : topicGo(w)) + ' ›</span></span></span></a>';
+          '<span class="tq-t-f"><span class="tq-t-go">' + (p && p.owned && paid ? '바로 읽기' : topicGo(w)) + ' ›</span></span></span></a>';
       }).join('') + newyearCardHtml() + compatCardHtml() + '</div><p class="tq-sub">' + (TP && Object.keys(TP.w).every(function (k) { return !TP.w[k].paid || TP.w[k].fc; }) ? '주제마다 앞부분은 무료로 읽어 볼 수 있어요. ' : '') + '한 번 사면 이 사주로 12개월 동안 다시 볼 수 있고, 다른 기기에서도 로그인하면 열려요.</p>';
     }
     // 2026-12-13 사용자 "신년운세는 주제별 상세풀이 상품 구성에 합치자": '지금 나의 운' 맨 위 큰 띠(#tqNy) 대신 상세풀이 목록 안 카드로. 보이기·문구·가격은 그대로 관리자 › 신년운세(/api/newyear/entry)
     function newyearCardHtml() {
       var e = NYE; if (!e || !e.year || PREVIEW) return '';
-      var own = !!(NYO && NYO[e.year]), tag = own ? '<span class="tq-t-own">구매함</span>' : e.paid && e.price > 0 ? '<b class="tq-t-price">' + won(e.price) + '</b>' : '<span class="tq-t-free">무료</span>';
+      // 2026-12-18 가격 빼기: 금액 대신 그림 위 띠(구매함 · 무료 · 12개월 운세)
+      var own = !!(NYO && NYO[e.year]), badge = own ? '<i class="tq-t-badge is-own">구매함</i>' : !(e.paid && e.price > 0) ? '<i class="tq-t-badge is-free">무료</i>' : '<i class="tq-t-badge">12개월 운세</i>';
       return '<a class="tq-t tq-t-ny" href="/report/newyear/?from=timeline" style="--wa:#9E3B2C" data-ny-go="' + (+e.year) + '" data-track="timeline_topic_click" data-p="newyear_' + (+e.year) + '">' +
-        '<span class="tq-t-img tq-t-nyseal" aria-hidden="true"><b>' + (+e.year) + '</b><small>新年</small></span>' +
+        '<span class="tq-t-img tq-t-nyseal"><b aria-hidden="true">' + (+e.year) + '</b><small aria-hidden="true">新年</small>' + badge + '</span>' +
         '<span class="tq-t-b"><span class="tq-t-h">' + esc(e.title) + '</span><span class="tq-t-l">' + esc(e.line) + '</span>' +
-        '<span class="tq-t-f">' + (own ? tag : '<span class="tq-t-pr is-sm">' + tag + ' · 12개월 운세</span>') + '<span class="tq-t-go">' + esc(own ? '이어 읽기' : (e.go || '신년운세 보기')) + ' ›</span></span></span></a>';
+        '<span class="tq-t-f"><span class="tq-t-go">' + esc(own ? '이어 읽기' : (e.go || '신년운세 보기')) + ' ›</span></span></span></a>';
     }
     // 2026-12-08 궁합 단독 상품(cpm): 관리자가 가격을 넣어 판매 중일 때만 주제 목록 끝에 카드. 그림은 내 일주 포스터(타임라인 프로필 사진과 같은 저장값), 없으면 인연운 표지
     function compatCardHtml() {
@@ -775,15 +778,16 @@
       var whoW = nm ? String(nm).replace(/님$/, '') + '님과' : ju ? ju + '일주와' : '내 사주와', img = '';
       try { img = sessionStorage.getItem('mt_tl_poster:' + ju + ':' + ch.gender) || ''; } catch (e) { img = ''; }
       if (!img) { var w3 = worlds.filter(function (x) { return x.id === 'w3'; })[0]; try { img = w3 ? R.Explore.artOf(w3) : ''; } catch (e) { img = ''; } }
-      var tag = c.owned ? '<span class="tq-t-own">구매함</span>' : '<b class="tq-t-price">' + won(c.price) + '</b>';
-      return '<a class="tq-t tq-t-cpm" href="/report/compat/" style="--wa:#C8463B" data-track="timeline_topic_click" data-p="compat">' + (img ? '<span class="tq-t-img"><img src="' + esc(img) + '" alt="" loading="lazy" decoding="async"></span>' : '') +
+      // 2026-12-18 가격 빼기: 금액 대신 그림 위 띠(구매함 · N회 포함)
+      var badge = c.owned ? '<i class="tq-t-badge is-own">구매함</i>' : '<i class="tq-t-badge">' + (+c.uses || 25) + '회 포함</i>';
+      return '<a class="tq-t tq-t-cpm" href="/report/compat/" style="--wa:#C8463B" data-track="timeline_topic_click" data-p="compat">' + (img ? '<span class="tq-t-img"><img src="' + esc(img) + '" alt="" loading="lazy" decoding="async">' + badge + '</span>' : '') +
         '<span class="tq-t-b"><span class="tq-t-h"><span class="tq-ic" aria-hidden="true">合</span>궁합</span><span class="tq-t-l">두 사람·여러 명 · 연인·직장·친구·가족</span><span class="tq-t-me">' + esc(whoW + ' 그 사람, 몇 점일까요? 궁합을 열면 점수와 이유까지 볼 수 있어요.') + '</span>' +
-        '<span class="tq-t-f">' + (c.owned ? tag : '<span class="tq-t-pr is-sm">' + tag + ' · ' + (+c.uses || 25) + '회 포함</span>') + '<span class="tq-t-go">' + (c.owned ? '바로 보기' : '그 사람과 궁합 보기') + ' ›</span></span></span></a>';
+        '<span class="tq-t-f"><span class="tq-t-go">' + (c.owned ? '바로 보기' : '그 사람과 궁합 보기') + ' ›</span></span></span></a>';
     }
     // 한눈에 보는 나 아래 작은 안내: 아래쪽 '주제별 상세풀이'로 바로 내려간다(가격을 받으면 'N원부터')
     function themePromoHtml() {
-      var n = worlds.filter(function (w) { return w.enabled !== false; }).length, ps = TP ? Object.keys(TP.w).map(function (k) { return TP.w[k]; }).filter(function (x) { return x.paid && !x.owned && x.price; }).map(function (x) { return x.price; }) : [];
-      return '<a class="tq-promo" id="tqThemePromo" href="#tq-themes" data-z="themes" data-track="timeline_topic_promo"><span class="tq-promo-k">주제별 상세풀이</span><span class="tq-promo-t">돈·일·인연까지 내 사주로 깊이 읽기 · 주제 ' + n + '개' + (ps.length ? ' · ' + won(Math.min.apply(null, ps)) + '부터' : '') + '</span><span class="tq-promo-go">' + (TP && Object.keys(TP.w).some(function (k) { return TP.w[k].paid && !TP.w[k].owned && TP.w[k].fc; }) ? '첫 장 무료 ›' : '보러 가기 ›') + '</span></a>';
+      var n = worlds.filter(function (w) { return w.enabled !== false; }).length;   // 2026-12-18 가격 빼기: 'N원부터' 없음
+      return '<a class="tq-promo" id="tqThemePromo" href="#tq-themes" data-z="themes" data-track="timeline_topic_promo"><span class="tq-promo-k">주제별 상세풀이</span><span class="tq-promo-t">돈·일·인연까지 내 사주로 깊이 읽기 · 주제 ' + n + '개</span><span class="tq-promo-go">' + (TP && Object.keys(TP.w).some(function (k) { return TP.w[k].paid && !TP.w[k].owned && TP.w[k].fc; }) ? '첫 장 무료 ›' : '보러 가기 ›') + '</span></a>';
     }
 
     /* ── 맨 위: 오늘 · 무료 콘텐츠 (2026-11-12, 예전 홈·MY 운명 홈의 무료 콘텐츠를 여기로 모음) ── */
@@ -817,7 +821,7 @@
     var TNm = function (id, h) { return root.ReportV2 && root.ReportV2.TermNotes && (id === 'birth' || id === 'flow' || id === 'now') ? root.ReportV2.TermNotes.mark(h) : h; };
     var build = function (id) { var h = TNm(id, builders[id]()); return id === 'glance' && !PREVIEW && !SIMPLE && secs.some(function (x) { return x.id === 'themes'; }) ? h + themePromoHtml() : h; };
     // 2026-11-24 홈 구성: 사람들이 먼저 궁금한 '지금'을 위로, 전문 표(태어난 순간)는 아래로. 켜고 끄기는 관리자 설정을 따른다
-    var SEC_ORDER = ['glance', 'now', 'themes', 'birth', 'free', 'flow', 'mine'], SEC_NAME = { now: ['지금 나의 운', '올해 · 이번 달 — 지금 내게 오는 흐름'], free: ['오늘 무료로 보기', '오늘의 일진 · 타로 카드 · 일진 캘린더'], flow: ['인생의 큰 물줄기', '10년마다 바뀌는 계절(대운)과 그 안의 해'], themes: ['주제별 상세풀이', '돈 · 일 · 인연… 내 사주로 깊이 읽는 유료 풀이와 가격'], birth: ['태어난 순간의 명부', '원국표 · 오행 · 십성 — 명리를 아는 분을 위한 기록'] };
+    var SEC_ORDER = ['glance', 'now', 'themes', 'birth', 'free', 'flow', 'mine'], SEC_NAME = { now: ['지금 나의 운', '올해 · 이번 달 — 지금 내게 오는 흐름'], free: ['오늘 무료로 보기', '오늘의 일진 · 타로 카드 · 일진 캘린더'], flow: ['인생의 큰 물줄기', '10년마다 바뀌는 계절(대운)과 그 안의 해'], themes: ['주제별 상세풀이', '돈 · 일 · 인연… 내 사주로 깊이 읽는 풀이'] /* 2026-12-18 가격 빼기: '유료 풀이와 가격' → '풀이' */, birth: ['태어난 순간의 명부', '원국표 · 오행 · 십성 — 명리를 아는 분을 위한 기록'] };
     if (SIMPLE) { SEC_ORDER = ['free', 'glance', 'themes', 'birth', 'now', 'mine']; secs = secs.filter(function (x) { return x.id !== 'flow'; });   /* 2026-12-16 '인생의 큰 물줄기'는 '지금 나의 운'에 합침(MERGE) */   /* 2026-12-01 사용자 요청: 타고난 나의 명부를 3번째로. 2026-12-08 주제별 상세풀이를 6번째→4번째(명부 바로 아래)로. 2026-12-10 사용자 '명부 위로 올리기': 운영 모바일에서 목록이 긴 명부 아래라 '접혀 있는' 것처럼 보여 주제별 상세풀이 3번째·명부 4번째 */ SEC_NAME.free = ['오늘 무료로 보기', '오늘의 운 · 운이 작동하는 방식 · 일진 캘린더 · 타로 카드 — 누구나 바로']; SEC_NAME.now = ['지금 나의 운', '10년(대운) → 올해(세운) → 이번 달(월운) — 큰 흐름부터 차례로']; SEC_NAME.flow = ['인생의 큰 물줄기', '10년마다 바뀌는 인생의 계절 · 칸을 누르면 그 10년이 열려요']; }
     secs = secs.map(function (x) { var nm2 = SEC_NAME[x.id]; return nm2 ? Object.assign({}, x, { title: nm2[0], sub: nm2[1] }) : x; }).sort(function (a, b) { var ia = SEC_ORDER.indexOf(a.id), ib = SEC_ORDER.indexOf(b.id); return (ia < 0 ? 50 : ia) - (ib < 0 ? 50 : ib); });
     var builders = { glance: glanceHtml, free: freeHtml, birth: birthHtml, flow: flowHtml, now: nowHtml, themes: themesHtml, mine: mineHtml };
