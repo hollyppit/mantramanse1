@@ -104,9 +104,11 @@
     if (good) return '꼭 그렇게 된다는 뜻은 아니에요. 들어오는 기회를 놓치지 않게 미리 준비해 두자는 뜻이에요.';
     return '꼭 그렇게 된다는 뜻은 아니에요. 미리 알고 막아 두자는 신호예요.';
   }
-  function section(H, key) {
+  // 2026-12-18 지수가 낮은 해(앞에서 '버거운 해'라고 말한 분야)인데 따로 걸린 사건 신호가 없으면, '걸리는 신호 없음'만 덩그러니 있어 앞말과 어긋나 보였다 — 뜻을 한 줄로 잇는다
+  var CALM_LOW = { wealth: '큰돈이 한 번에 빠지는 일이 안 보인다는 뜻이지, 새는 돈까지 없다는 말은 아니에요.', career: '자리를 잃거나 크게 다툴 일이 안 보인다는 뜻이지, 버거움이 없다는 말은 아니에요.', love: '관계가 깨질 일이 안 보인다는 뜻이지, 서운함까지 없다는 말은 아니에요.', health: '그렇다고 몸이 편한 해는 아니에요. 피로가 쌓이는 해라 쉬는 시간은 그대로 챙겨야 해요.' };
+  function section(H, key, lvl) {
     if (!H || !H[key]) return null;
-    var cards = H[key].length ? H[key] : [C('calm', LABEL[key], CALM[key], '', '')];
+    var cards = H[key].length ? H[key] : [C('calm', LABEL[key], CALM[key], lvl === 'low' ? CALM_LOW[key] || '' : '', '')];
     return { id: 'honest', title: '솔직하게, 올해 ' + LABEL[key], paras: [{ role: 'verdict', cards: cards, text: cards.map(function (c) { return [c.key + '.', c.text, c.tip].filter(Boolean).join(' '); }).join(' '),
       note: H[key].some(function (c) { return /^평소 /.test(c.label); }) ? '‘평소’ 카드는 올해 따로 걸린 해는 아니지만, 늘 조심하면 좋은 쪽이에요.' : noteOf(H[key]) }] };
   }

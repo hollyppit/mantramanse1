@@ -26,6 +26,7 @@
     var t = parts[0];
     if (/좋습니다\.$/.test(t)) return t.replace(/좋습니다\.$/, '좋아요.');
     if (/아닙니다\.$/.test(t)) return t.replace(/아닙니다\.$/, '아니에요.');
+    if (/겹칩니다\.$/.test(t)) return t.replace(/겹칩니다\.$/, '겹쳐요.');   // 2026-12-18 사고 지수 요약이 습니다체로 남던 것
     var m = /^(.*?)(\S+)입니다\.$/.exec(t); return m ? m[1] + ieyo(m[2]) + '.' : t;
   }
   function dep(deps, name) { var v = (deps && deps[name]) || root[name]; if (!v) throw new Error(name + ' 가 로드되지 않았습니다'); return v; }
@@ -232,7 +233,9 @@
       var main = pick(BLOCKS, key, withCtx({ domainBand: lvl, tgGroup: null, giEl: null }), key);
       var flavor = pick(BLOCKS, key, withCtx({ tgGroup: tgGroup, domainBand: null, giEl: null }), key + 'grp');
       // 엔진 요약이 '무난한 시기'인데 등급은 높음·낮음이면 서로 어긋나 보여서 요약을 뺀다
-      var sumOk = d.summary && !(/무난한 시기/.test(d.summary) && lvl !== 'mid');
+      var sumOk = d.summary && !(/무난한 시기/.test(d.summary) && lvl !== 'mid')
+        && !(key !== 'accident' && ((lvl !== 'low' && /부담·불안정이 큰|관리가 필요/.test(d.summary)) || (lvl === 'low' && /유리한 시기|받쳐 주는/.test(d.summary))))   // 2026-12-18 등급과 반대 결의 엔진 요약('안 흔들려요' 장에 '부담·불안정이 큰 시기')은 뺀다
+        && !(key === 'accident' && ((lvl !== 'high' && /겹|중첩/.test(d.summary)) || (lvl === 'high' && /두드러지지 않|제한적/.test(d.summary))));   // 2026-12-18 '주의 신호가 겹쳐요' 바로 뒤 '조용한 해'처럼 반대로 읽히던 것
       var basis = title + ' 지수는 ' + d.score + '점(' + d.band + ')' + (sumOk ? ' — ' + politeSum(d.summary) : '');
       var ps = paras(basis, main);
       if (!(RICH && RICH.DM_DOMAIN[sj.natal.dayMaster.stem]) && flavor && (!main || flavor.id !== main.id)) ps = ps.concat([{ role: 'situation', text: flavor.hook }, { role: 'advice', text: flavor.advice }].filter(function (p) { return p.text; }));
@@ -308,7 +311,8 @@
       if (tjp.length) secs.push({ id: 'tojeong', title: '토정비결이 말하는 올해 ' + DOM_LABEL[key], paras: dedupe(tjp) });
       // 일간 문안은 등급과 따로 쓰여서, 지수가 높거나 낮을 때 한 줄로 이어 준다(낮은 해에 '수입이 오른다'만 읽히지 않게)
       var WAY = { wealth: '돈이 들고 나는 길', career: '일이 풀리는 길', love: '사람과 얽히는 방식', health: '몸이 반응하는 방식' }[key];
-      var bridge = lvl === 'low' ? '지수는 낮은 편이라, 솔직히 벌이는 것보다 지키는 게 먼저예요. 그 안에서 올해 ' + WAY + '은 이렇게 읽혀요.' : lvl === 'high' ? '지수도 높은 편이에요. 올해 ' + WAY + '을 알고 쓰면 확실히 더 크게 돌아와요.' : null;
+      var KEEP = { wealth: '솔직히 늘리는 것보다 새지 않게 지키는 게 먼저예요', career: '솔직히 새 일을 벌이는 것보다 지금 자리를 지키는 게 먼저예요', love: '솔직히 넓히는 것보다 곁의 관계를 지키는 게 먼저예요', health: '솔직히 몸을 쓰는 것보다 아끼는 게 먼저예요' }[key] || '솔직히 벌이는 것보다 지키는 게 먼저예요';
+      var bridge = lvl === 'low' ? '지수는 낮은 편이라, ' + KEEP + '. 그 안에서 올해 ' + WAY + '은 이렇게 읽혀요.' : lvl === 'high' ? '지수도 높은 편이에요. 올해 ' + WAY + '을 알고 쓰면 확실히 더 크게 돌아와요.' : null;
       var me = (bridge ? [{ role: 'basis', text: bridge }] : []).concat([{ role: 'situation', text: dd.text }, { role: 'scene', text: dd.scene }, { role: 'advice', text: dd.advice }]);
       if (RICH.YONG_DOMAIN[yongEl]) me.push({ role: 'situation', text: RICH.YONG_DOMAIN[yongEl][key] });
       secs.push({ id: 'me', title: '내 사주와 ' + PACK.name + ' — ' + title, paras: dedupe(me) });
@@ -523,7 +527,7 @@
     // 2026-12-16 솔직하게, 올해(honest.js): 상세풀이·만세력과 같은 판정에서 올해 걸린 것만 분야 장마다 카드로(팁 절 앞). 판정 파일이 없으면 장은 그대로
     var HON = (deps && deps.NewyearHonest) || root.NewyearHonest, HV = null;
     try { HV = HON ? HON.build(input.birth, Y, M, deps) : null; } catch (e) { HV = null; }
-    var addHonest = function (c, key) { var s = HV && HON.section(HV, key); if (!s) return c;
+    var addHonest = function (c, key) { var s = HV && HON.section(HV, key, c.level); if (!s) return c;
       var ms = HON.mindSection ? HON.mindSection(HV, key) : null;   // 2026-12-16 마음 다루기 절은 솔직 절 바로 뒤
       if (c.sections) { var ti = c.sections.findIndex(function (x) { return x.id === 'tips'; }); c.sections.splice(ti < 0 ? c.sections.length : ti, 0, s); if (ms) c.sections.splice(c.sections.indexOf(s) + 1, 0, ms); }
       else c.paras = (c.paras || []).concat(s.paras, ms ? ms.paras : []); return c; };
@@ -534,6 +538,15 @@
         : DERIVED ? '올해 받은 괘는 달마다 글귀가 전해지지 않는 보충본이라, 열두 달은 괘 총론의 그림과 그 안의 달 구절로 풀었어요(원문 달 글귀가 아니라 해설이에요). 사주는 절기(입춘부터) 달로 봐요. 날짜는 양력으로 함께 적었어요.'
         : '올해 받은 괘는 달마다 글귀가 전해지지 않는 보충본이라, 열두 달은 사주 절기(입춘부터) 달로만 읽어요. 날짜는 양력으로 함께 적었어요.', months: months },
       peak, action];
+    // 2026-12-18 장 흐름 정리(사용자 "내용이 각각 따로 노는 느낌"): 장 머리 말고 절·뒤쪽 첫 줄이 모두 '올해는 …한 해예요'로 시작해
+    //  한 해를 여러 번 서로 다르게 단정하는 것처럼 읽혔다(총운 '목을 조이는 해' 뒤 '거리가 좁혀지는 해', 건강 '몸이 약해요' 뒤 '몸도 서류도 편한 해').
+    //  절의 첫 줄은 '어느 쪽에서 본 말인지'를 앞에 붙여 장 머리의 결론을 받치는 한 측면으로 읽히게 한다. 문장 뒷부분·판정은 그대로.
+    var FRAME = { 'total:opportunity': '사람과 기회 쪽으로 보면 ', 'health:safety': '사고·안전만 놓고 보면 ' }, ACT = ['힘이 되는 쪽으로 보면 ', '조심할 쪽으로 보면 '];
+    var frameHook = function (p, f) { if (p && p.role === 'hook' && f && /^올해는 /.test(p.text || '')) p.text = f + p.text.slice(4); };
+    chapters.forEach(function (c) {
+      (c.sections || []).forEach(function (sc) { (sc.paras || []).forEach(function (p) { frameHook(p, FRAME[c.id + ':' + sc.id]); }); });
+      if (c.id === 'action') { var ai = 0; (c.paras || []).forEach(function (p) { if (p.role === 'hook') frameHook(p, ACT[ai++]); }); }
+    });
     // 나이대 맞춤: 올해 만 나이 65세 이상·20세 미만이면 직장 생활 장면 문장을 그 나이에 맞춘 문장으로 바꾼다(RICH.AGE, 원문·근거 문단은 건드리지 않음)
     var ageNow = Y - (+input.birth.year), ageBand = ageNow >= 65 ? 'senior' : ageNow < 20 ? 'young' : '';
     if (RICH && RICH.AGE && ageBand && RICH.AGE[ageBand]) {
