@@ -15,6 +15,7 @@ export const CFG_KEY = 'toss:push:cfg';
 export const SUB_PREFIX = 'toss:push:sub:';
 const RUN_PREFIX = 'toss:push:run:';
 const BULK_MAX = 2500;   // 토스 문서: 한 번에 최대 2,500건
+const SINGLE_UNDER = 50;   // 토스 문서: 대량 발송은 50건 이상용 → 이보다 적으면 한 명씩
 const PATH = '/api-partner/v1/apps-in-toss/messenger/';
 
 const okCode = c => typeof c === 'string' && /^mantra-fortune-[A-Za-z0-9_-]{1,60}$/.test(c);   // 발송 코드는 '{appName}-' 로 시작(토스 문서)
@@ -84,7 +85,16 @@ export async function runDaily(env, opts = {}, now = Date.now()) {
   for (const uk of subs) list.push({ userKey: /^\d{1,15}$/.test(uk) ? Number(uk) : uk, context: contextOf(await dailyCard(uk, date)) });
   if (opts.dry) return { ok: true, date, dry: true, subs: subs.length, sample: list.slice(0, 3).map(x => x.context) };
   let sent = 0, failed = 0; const errors = [];
-  for (let i = 0; i < list.length; i += BULK_MAX) {
+  // 토스 문서: 대량 발송은 '50건 이상'용 → 50명 미만이면 한 명씩(send-message, 10건씩 동시에)
+  if (list.length < SINGLE_UNDER) {
+    for (let i = 0; i < list.length; i += 10) {
+      await Promise.all(list.slice(i, i + 10).map(async x => {
+        const r = await tossFetch(env, PATH + 'send-message', { method: 'POST', headers: { 'x-toss-user-key': String(x.userKey) }, body: JSON.stringify({ templateSetCode: cfg.code, context: x.context }) }).catch(e => ({ status: 0, data: { error: { errorCode: String(e && e.message || 'network') } } }));
+        const d = r && r.data;
+        if (d && d.resultType === 'SUCCESS') sent++; else { failed++; if (errors.length < 5) errors.push(errOf(r)); }
+      }));
+    }
+  } else for (let i = 0; i < list.length; i += BULK_MAX) {
     const part = list.slice(i, i + BULK_MAX);
     const r = await tossFetch(env, PATH + 'send-bulk-message', { method: 'POST', body: JSON.stringify({ templateSetCode: cfg.code, contextList: part }) }).catch(e => ({ status: 0, data: { error: { errorCode: String(e && e.message || 'network') } } }));
     const d = r && r.data;

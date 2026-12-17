@@ -86,6 +86,17 @@ const assert = require('assert');
   assert.equal((await call('POST', { action: 'run' })).status, 403, '머리글 없으면 거절');
   assert.equal((await call('POST', { action: 'run' }, { 'x-push-secret': 'wrong-secret-12345678' })).status, 403);
   assert.equal((await user({ session: s42, action: 'run' })).status, 403, '회원 세션으로는 발송 못 함');
+  // 신청자 50명 미만(42 하나) → 대량 발송 대신 한 명씩(send-message)
+  const s0 = singles.length;
+  r = await call('POST', { action: 'run' }, { 'x-push-secret': SECRET });
+  assert.equal(r.body.subs, 1); assert.equal(r.body.sent, 1); assert.equal(bulks.length, 0, '50명 미만은 대량 발송 안 씀');
+  assert.equal(singles.length, s0 + 1); assert.equal(singles[s0].uk, '42'); assert.equal(singles[s0].body.context.card, (await P.dailyCard('42', P.kstDate())).label);
+  store.delete(P.RUN_PREFIX ? P.RUN_PREFIX + P.kstDate() : 'toss:push:run:' + P.kstDate());
+  // 49명 → 모두 한 명씩
+  for (let u = 900; u < 948; u++) store.set(P.SUB_PREFIX + u, '{}');
+  r = await call('POST', { action: 'run' }, { 'x-push-secret': SECRET });
+  assert.equal(r.body.subs, 49); assert.equal(r.body.sent, 49); assert.equal(bulks.length, 0); assert.equal(singles.length, s0 + 50);
+  store.delete('toss:push:run:' + P.kstDate()); for (let u = 900; u < 948; u++) store.delete(P.SUB_PREFIX + u);
   // 신청자 5,001명(42 포함) → 3묶음(2,500·2,500·1)
   for (let u = 1000; u < 6000; u++) store.set(P.SUB_PREFIX + u, '{}');
   store.set(P.SUB_PREFIX + 'bad-key', '{}');   // 이상한 키는 건너뜀
