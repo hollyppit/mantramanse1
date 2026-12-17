@@ -176,5 +176,6 @@
     if (window.V2Coupons) window.V2Coupons.open(password, pane.querySelector('#cmCoupons'));
     // 2026-12-17 토스 미니앱 포인트 프로모션 카드(v2-toss-promo.js)
     if (window.V2TossPromo) { if (!pane.querySelector('#cmTossPromo')) pane.querySelector('#cmCoupons').insertAdjacentHTML('afterend', '<div id="cmTossPromo"></div>'); window.V2TossPromo.open(password, pane.querySelector('#cmTossPromo')); }
+    if (window.V2TossPush) { if (!pane.querySelector('#cmTossPush')) (pane.querySelector('#cmTossPromo') || pane.querySelector('#cmCoupons')).insertAdjacentHTML('afterend', '<div id="cmTossPush"></div>'); window.V2TossPush.open(password, pane.querySelector('#cmTossPush')); }
   } };
 })();

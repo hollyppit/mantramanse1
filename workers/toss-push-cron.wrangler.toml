@@ -1,0 +1,12 @@
+name = "mantra-toss-push-cron"
+main = "toss-push-cron.js"
+compatibility_date = "2026-12-17"
+workers_dev = false
+
+# 한국 시간 매일 오전 8시 = UTC 23:00 (토스 대량 발송은 21~08시엔 보류되므로 8시 정각 이후)
+[triggers]
+crons = ["0 23 * * *"]
+
+[vars]
+SITE_ORIGIN = "https://mantrafortune.com"
+# TOSS_PUSH_SECRET 은 secret 으로: npx wrangler secret put TOSS_PUSH_SECRET -c workers/toss-push-cron.wrangler.toml
