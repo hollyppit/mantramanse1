@@ -174,5 +174,7 @@
     S.msg = ''; draw(); load();
     if (window.V2Reviews) { if (!pane.querySelector('#cmReviews')) pane.querySelector('#cmCoupons').insertAdjacentHTML('beforebegin', '<div id="cmReviews"></div>'); window.V2Reviews.open(password, pane.querySelector('#cmReviews')); }   // 2026-12-09 후기 카드(v2-reviews.js)
     if (window.V2Coupons) window.V2Coupons.open(password, pane.querySelector('#cmCoupons'));
+    // 2026-12-17 토스 미니앱 포인트 프로모션 카드(v2-toss-promo.js)
+    if (window.V2TossPromo) { if (!pane.querySelector('#cmTossPromo')) pane.querySelector('#cmCoupons').insertAdjacentHTML('afterend', '<div id="cmTossPromo"></div>'); window.V2TossPromo.open(password, pane.querySelector('#cmTossPromo')); }
   } };
 })();
