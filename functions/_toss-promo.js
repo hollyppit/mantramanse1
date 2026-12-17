@@ -7,7 +7,9 @@
 import { tossFetch, loadUser } from './_toss.js';
 import { kvOf } from './_store.js';
 
-export const MISSIONS = ['login', 'purchase'];
+// attend = 오늘 출석(하루 한 번), streak7 = 7일 연속 출석 보너스(2026-12-18 사용자 '홈에만 와도 출석, 매일 2원·7일 연속 30원' — 금액은 관리자 설정)
+export const MISSIONS = ['login', 'purchase', 'attend', 'streak7'];
+const DAILY = { attend: 1, streak7: 1 };   // 하루 단위로 다시 받을 수 있는 미션 — 기록 열쇠에 날짜를 붙인다. 출석(attend())으로만 지급
 export const CFG_KEY = 'toss:promo:cfg';
 const MAX_AMOUNT = 4999;                 // 1인 5,000포인트 미만(토스 문서)
 const PENDING_RETRY_MS = 2 * 60 * 1000;  // 키를 받기 전 멈춘 기록은 2분 뒤 다시 시도
@@ -47,7 +49,7 @@ export async function loadCfg(env) {
   return cleanCfg(doc);
 }
 
-const recKey = (m, code, uk) => 'toss:promo:' + m + ':' + code + ':' + uk;
+const recKey = (m, code, uk, day) => 'toss:promo:' + m + ':' + code + ':' + uk + (day ? ':' + day : '');
 const errOf = d => (d && d.error && (d.error.errorCode || d.error.reason)) || '';
 async function call(env, path, uk, body) {
   const r = await tossFetch(env, BASE + path, { method: 'POST', headers: { 'x-toss-user-key': String(uk) }, body: JSON.stringify(body || {}) });
@@ -62,12 +64,13 @@ export async function eligible(env, uk, mission) {
 }
 
 // 지급 → { ok, granted, amount?, already?, pending?, reason? }. 실패해도 다음 호출에서 다시 시도할 수 있게 기록을 남기거나 지운다.
-export async function grantPromo(env, uk, mission, now = Date.now()) {
+export async function grantPromo(env, uk, mission, now = Date.now(), day = '') {
   if (!MISSIONS.includes(mission)) return { ok: false, error: 'bad-mission' };
+  if (DAILY[mission] && !day) return { ok: false, error: 'bad-mission' };   // 출석 미션은 출석 기록(attend)을 거쳐서만
   const cfg = (await loadCfg(env))[mission];
   if (!cfg.on) return { ok: true, granted: false, reason: 'off' };
-  if (!(await eligible(env, uk, mission))) return { ok: true, granted: false, reason: 'not-eligible' };
-  const kv = kvOf(env), k = recKey(mission, cfg.code, uk);
+  if (!DAILY[mission] && !(await eligible(env, uk, mission))) return { ok: true, granted: false, reason: 'not-eligible' };
+  const kv = kvOf(env), k = recKey(mission, cfg.code, uk, DAILY[mission] ? day : '');
   const put = v => kv.put(k, JSON.stringify(v));
   let rec = null; try { rec = await kv.get(k, 'json'); } catch { rec = null; }
   if (rec && rec.st === 'done') return { ok: true, granted: false, already: true };
@@ -92,4 +95,32 @@ export async function grantPromo(env, uk, mission, now = Date.now()) {
   // 확실히 안 나간 경우(프로모션 없음·진행 중 아님·예산 부족·금액 초과·요청 오류)는 기록을 지워 나중에 다시 받을 수 있게
   if (['4100', '4109', '4112', '4114', '4116', '40000'].includes(String(x.code))) { await kv.delete(k); return { ok: true, granted: false, reason: 'promo-' + x.code }; }
   return { ok: true, granted: false, pending: true, reason: x.code };   // 4110·네트워크 등 애매 — 다음 호출에서 결과 조회
+}
+
+// ── 출석(2026-12-18): 홈의 '오늘 출석하기'를 누르면 하루 한 번 도장. 날짜는 한국 시간. 어제 출석했으면 연속 +1, 아니면 1부터.
+//   7일 판: 연속 7·14·21…일째마다 streak7 보너스. 포인트가 꺼져 있어도 도장은 찍힌다(도장판이 늘 같은 규칙).
+const ATT_KEY = uk => 'toss:attend:' + uk;
+export const kstDay = (ms = Date.now()) => new Date(ms + 9 * 3600e3).toISOString().slice(0, 10);
+export const prevDay = d => new Date(Date.parse(d + 'T12:00:00Z') - 864e5).toISOString().slice(0, 10);
+async function loadAtt(env, uk) { let r = null; try { r = await kvOf(env).get(ATT_KEY(uk), 'json'); } catch { r = null; } return r && typeof r === 'object' ? r : { last: '', streak: 0, total: 0 }; }
+// 지금 이어지는 연속 일수(어제·오늘 출석이 없으면 0)
+const liveStreak = (a, today) => a.last === today || a.last === prevDay(today) ? (a.streak || 0) : 0;
+export async function attendStatus(env, uk, now = Date.now()) {
+  const today = kstDay(now), a = await loadAtt(env, uk), cfg = await loadCfg(env);
+  return { ok: true, today: a.last === today, streak: liveStreak(a, today), total: a.total || 0,
+    pts: { attend: cfg.attend.on ? cfg.attend.amount : 0, streak7: cfg.streak7.on ? cfg.streak7.amount : 0 } };
+}
+export async function attend(env, uk, now = Date.now()) {
+  const today = kstDay(now), a = await loadAtt(env, uk);
+  let first = false;
+  if (a.last !== today) {
+    a.streak = a.last === prevDay(today) ? (a.streak || 0) + 1 : 1; a.last = today; a.total = (a.total || 0) + 1; first = true;
+    await kvOf(env).put(ATT_KEY(uk), JSON.stringify(a));
+  }
+  // 포인트는 그날 기록마다 한 번(이미 받았으면 already). 도장은 찍혔는데 지급이 애매했으면 다시 누를 때 결과를 확인한다.
+  const g = await grantPromo(env, uk, 'attend', now, today).catch(() => ({ ok: false }));
+  const bonus = a.streak > 0 && a.streak % 7 === 0;
+  const b = bonus ? await grantPromo(env, uk, 'streak7', now, today).catch(() => ({ ok: false })) : null;
+  const won = (g && g.granted ? g.amount : 0) + (b && b.granted ? b.amount : 0);
+  return { ok: true, first, today: true, streak: a.streak, total: a.total, bonus, won };
 }

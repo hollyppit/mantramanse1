@@ -108,6 +108,41 @@ const assert = require('assert');
   await admin('PUT', { login: { on: false } });
   assert.equal((await post({ session: s7, mission: 'login' })).body.reason, 'off');
 
+  // 출석(2026-12-18): 하루 한 번 도장·연속·7일 보너스·포인트 꺼져도 도장·직접 미션 호출 막기
+  assert.equal((await post({ session: s7, mission: 'attend' })).status, 400, '출석 포인트는 출석으로만');
+  assert.equal((await post({ session: s7, mission: 'streak7' })).status, 400);
+  assert.equal((await post({ action: 'attend' })).status, 401, '출석은 세션 필요');
+  let st = (await post({ session: s7, action: 'attend-status' })).body;
+  assert.deepEqual([st.today, st.streak, st.pts.attend], [false, 0, 0]);
+  const D = '2026-12-18T01:00:00Z', day = n => Date.parse(D) + n * 864e5;   // 한국 10시
+  let at = await P.attend(env, 7, day(0));
+  assert.deepEqual([at.first, at.streak, at.won, at.bonus], [true, 1, 0, false], '포인트 꺼져도 도장');
+  await admin('PUT', { attend: { code: 'ATT', amount: 2, on: true }, streak7: { code: 'S7', amount: 30, on: true } });
+  const paid0 = paid.length;
+  at = await P.attend(env, 7, day(0) + 3600e3);
+  assert.deepEqual([at.first, at.streak, at.won], [false, 1, 2], '같은 날 다시 누르면 도장은 그대로·켠 뒤 그날 포인트는 받음');
+  at = await P.attend(env, 7, day(0) + 7200e3);
+  assert.deepEqual([at.first, at.won], [false, 0], '같은 날 두 번 안 줌');
+  for (let i = 1; i <= 5; i++) { at = await P.attend(env, 7, day(i)); assert.deepEqual([at.streak, at.won, at.bonus], [i + 1, 2, false]); }
+  at = await P.attend(env, 7, day(6));
+  assert.deepEqual([at.streak, at.won, at.bonus], [7, 32, true], '7일째 보너스');
+  assert.equal(paid.length - paid0, 8);
+  assert.ok(paid.slice(-2).every(x => x.uk === '7') && paid.slice(-2).map(x => x.code).join() === 'ATT,S7');
+  st = await P.attendStatus(env, 7, day(6) + 60e3);
+  assert.deepEqual([st.today, st.streak, st.pts.attend, st.pts.streak7], [true, 7, 2, 30]);
+  st = await P.attendStatus(env, 7, day(7)); assert.deepEqual([st.today, st.streak], [false, 7], '다음 날 아직 안 눌렀어도 연속은 살아 있음');
+  st = await P.attendStatus(env, 7, day(8));
+  assert.equal(st.streak, 0, '하루 빠지면 연속 끊김');
+  at = await P.attend(env, 7, day(8));
+  assert.deepEqual([at.streak, at.total, at.won], [1, 8, 2], '다시 1부터, 총 출석은 이어짐');
+  // 한국 날짜 경계: 한국 0시 직전·직후는 다른 날
+  at = await P.attend(env, 8, Date.parse('2026-12-20T14:59:00Z')); assert.equal(at.streak, 1);
+  at = await P.attend(env, 8, Date.parse('2026-12-20T15:01:00Z')); assert.deepEqual([at.first, at.streak], [true, 2]);
+  // 4112(예산 부족)면 그날 기록을 지워 다시 누르면 받을 수 있음
+  mode = 'budget'; at = await P.attend(env, 9, day(0)); assert.equal(at.won, 0);
+  mode = 'ok'; at = await P.attend(env, 9, day(0)); assert.deepEqual([at.first, at.won], [false, 2]);
+  await admin('PUT', { attend: { on: false }, streak7: { on: false } });
+
   // 사이트 잠금 예외
   const locked = { SITE_GATE_PASSWORD: 'pw' };
   assert.equal(await Gate.siteGate(new Request('https://mantrafortune.com/api/toss/promo', { method: 'POST' }), locked), null, '사이트 잠금 예외');

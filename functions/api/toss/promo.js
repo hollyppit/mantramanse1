@@ -1,10 +1,12 @@
 // /api/toss/promo — 토스 미니앱 미션 프로모션(토스 포인트). 로직은 functions/_toss-promo.js
 //   POST { action:'status' } → { ok, login:{on}, purchase:{on} }   세션 없이. 미니앱 홈 로그인 안내 카드가 미션 문장을 보일지 정한다(코드·금액은 안 알림)
+//   POST { session, action:'attend-status' } → { ok, today, streak, total, pts:{attend,streak7} }   홈 출석 도장판
+//   POST { session, action:'attend' } → { ok, first, streak, total, bonus, won }   오늘 출석(하루 한 번) + 출석·7일 연속 포인트
 //   POST { session, mission:'login'|'purchase' } → { ok, granted, amount? ... }   미니앱이 로그인 직후·구매 지급 뒤에 부른다
 //   GET  (관리자) → 설정 { login:{on,code,amount}, purchase:{…}, version, at }
 //   PUT  (관리자) { login?:{on?,code?,amount?}, purchase?:{…} } → 저장한 설정
 import { reply, preflight, allowedOrigin, tossReady, readSession } from '../../_toss.js';
-import { grantPromo, loadCfg, applyCfg, CFG_KEY } from '../../_toss-promo.js';
+import { grantPromo, loadCfg, applyCfg, CFG_KEY, attend, attendStatus } from '../../_toss-promo.js';
 import { kvOf } from '../../_store.js';
 import { isAdmin } from '../../_lib.js';
 
@@ -20,6 +22,8 @@ export async function onRequestPost({ request, env }) {
   const s = await readSession(env, b && b.session);
   if (!s) return reply(request, env, { ok: false, error: 'login' }, 401);
   try {
+    if (b && b.action === 'attend-status') return reply(request, env, await attendStatus(env, s.userKey));
+    if (b && b.action === 'attend') return reply(request, env, await attend(env, s.userKey));
     const r = await grantPromo(env, s.userKey, b && b.mission);
     return reply(request, env, r, r.ok ? 200 : r.error === 'bad-mission' ? 400 : 502);
   } catch (e) {

@@ -1,12 +1,12 @@
 /* 관리자 '결제·상품' 화면의 토스 미니앱 포인트 프로모션 카드(2026-12-17). 서버: /api/toss/promo (functions/_toss-promo.js)
-   - 미션 두 개: 토스 로그인하기 · 첫 구매하기. 미션마다 앱인토스 콘솔의 프로모션 코드·지급 금액(1~4,999)·켜기
+   - 미션: 토스 로그인하기 · 첫 구매하기 · 오늘 출석하기(하루 한 번) · 7일 연속 출석(2026-12-18). 미션마다 앱인토스 콘솔의 프로모션 코드·지급 금액(1~4,999)·켜기
    - 한 사람에게 코드마다 한 번만 지급(코드를 바꾸면 새 프로모션). 콘솔 '테스트하기' 때는 코드 앞에 TEST_ 를 붙여 저장 → 토스 앱 QR 로 한 번 받아 보기 */
 (function () {
   'use strict';
   var pw = '', box = null, S = { d: null, msg: '', err: false };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var NAME = { login: '토스 로그인하기', purchase: '첫 구매하기' };
-  var HINT = { login: '미니앱에서 토스로 로그인하면(이미 로그인한 사람은 다음에 앱을 열 때) 한 번 지급', purchase: '인앱 상품을 산 기록(환불 안 됨)이 있으면 구매 직후 한 번 지급' };
+  var NAME = { login: '토스 로그인하기', purchase: '첫 구매하기', attend: '오늘 출석하기', streak7: '7일 연속 출석' };
+  var HINT = { login: '미니앱에서 토스로 로그인하면(이미 로그인한 사람은 다음에 앱을 열 때) 한 번 지급', purchase: '인앱 상품을 산 기록(환불 안 됨)이 있으면 구매 직후 한 번 지급', attend: '홈 도장판의 \'오늘 출석하기\'를 누르면 하루 한 번 지급(한국 시간 기준 날짜)', streak7: '연속 7·14·21…일째 출석하는 날 출석 포인트에 더해 한 번 더 지급' };
   function api(method, body) {
     return fetch('/api/toss/promo', { method: method, headers: { authorization: 'Bearer ' + pw, 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw new Error(d.error || ('오류 ' + r.status)); return d; }); });
@@ -15,7 +15,7 @@
     if (!box) return;
     var d = S.d;
     if (!d) { box.innerHTML = '<div class="card" style="margin-top:12px"><h3 style="margin:0;color:var(--gold)">토스 미니앱 포인트 프로모션</h3><p class="muted">불러오는 중…</p></div>'; return; }
-    var rows = ['login', 'purchase'].map(function (m) {
+    var rows = ['login', 'purchase', 'attend', 'streak7'].map(function (m) {
       var c = d[m] || {};
       return '<tr><td><b>' + NAME[m] + '</b><br><span class="muted" style="font-size:.78rem">' + HINT[m] + '</span></td>' +
         '<td><input data-tp="' + m + '" data-k="code" value="' + esc(c.code || '') + '" placeholder="콘솔 프로모션 코드" style="width:15em;font-family:monospace"></td>' +
@@ -31,7 +31,7 @@
   }
   function save() {
     var body = {};
-    ['login', 'purchase'].forEach(function (m) {
+    ['login', 'purchase', 'attend', 'streak7'].forEach(function (m) {
       var g = function (k) { return box.querySelector('[data-tp="' + m + '"][data-k="' + k + '"]'); };
       var amount = Math.round(+g('amount').value || 0);
       body[m] = { code: g('code').value.trim(), on: g('on').checked };
@@ -41,6 +41,6 @@
   }
   window.V2TossPromo = { open: function (password, el) {
     pw = password; box = el; if (!box) return; S.msg = ''; draw();
-    api('GET').then(function (d) { S.d = d; draw(); }).catch(function (e) { S.d = { login: {}, purchase: {} }; S.msg = '불러오지 못했어요: ' + e.message; S.err = true; draw(); });
+    api('GET').then(function (d) { S.d = d; draw(); }).catch(function (e) { S.d = { login: {}, purchase: {}, attend: {}, streak7: {} }; S.msg = '불러오지 못했어요: ' + e.message; S.err = true; draw(); });
   } };
 })();
