@@ -755,7 +755,7 @@
         // 2026-12-08 결제 유도 검토: 아직 안 산 유료 주제는 '첫 장 무료'를 앞세우고, 이 사람 일주로 만든 궁금증 한 줄을 붙인다(답은 풀이 안에서)
         var trial = paid && !(p && p.owned) && p && p.fc, ask = paid && !(p && p.owned) ? topicAsk(w) : '', me = ''; if (ask) try { me = topicMe(w); } catch (e) { me = ''; }
         // 2026-12-18 사용자 "상품 구성 더 확 꽂히게, 가격은 빼자"(손그림: 왼쪽 세로 큰 그림 · 오른쪽 제목·소개 2줄·버튼): 금액 줄을 없애고 '첫 장 무료'·'구매함'·'무료'는 그림 위 띠(tq-t-badge)로
-        var badge = p && p.owned && paid ? '<i class="tq-t-badge is-own">구매함</i>' : !paid ? '<i class="tq-t-badge is-free">무료</i>' : trial ? '<i class="tq-t-badge">첫 장 무료</i>' : '';
+        var badge = p && p.owned && paid ? '<i class="tq-t-badge is-own">구매함</i>' : !paid ? '<i class="tq-t-badge is-free">무료</i>' : '';   // 2026-12-18 사용자 "지금은 또 과해, 첫 장 무료 빼고": '첫 장 무료' 띠 없음(구매함·무료만)
         return '<a class="tq-t' + (i === 0 ? ' lead' : '') + '" href="' + esc(href) + '" style="--wa:' + accent + '" data-track="timeline_topic_click" data-p="' + esc(w.id) + '" data-ob-ev="timeline_topic_click" data-case="t-' + esc(w.id) + '">' +
           '<span class="tq-t-img"><img src="' + esc(R.Explore.artOf(w)) + '" alt="" loading="lazy" decoding="async">' + badge + '</span>' +
           '<span class="tq-t-b"><span class="tq-t-h"><span class="tq-ic" aria-hidden="true">' + esc(w.icon || '') + '</span>' + esc(w.name) + '</span><span class="tq-t-l">' + esc(w.line || '') + '</span>' + (me || ask ? '<span class="tq-t-me">' + esc(me || ask) + '</span>' : '') +

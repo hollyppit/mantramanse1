@@ -7,7 +7,8 @@ const js = R('report/hub/hub-timeline.js'), css = R('report/hub/timeline.css'), 
 assert.ok(!js.includes('<div class="tq-topics"') && js.includes('<div class="tq-tlist">'), '슬라이드 → 목록');
 // 1-1) 2026-12-18 사용자 "상품 구성 더 확 꽂히게, 가격은 빼자"(모바일·PC 모두): 목록·묶음·바로가기에 금액 없음, 구매함·무료·첫 장 무료는 그림 위 띠
 { const th = js.slice(js.indexOf('function themeBundle('), js.indexOf('/* ── 맨 위: 오늘')); assert.ok(th.length > 1000 && !th.includes('won(') && !th.includes('tq-t-price') && !th.includes('전체 \' + tag') && !th.includes("'부터'"), '목록에 금액 없음'); }
-assert.ok(js.includes('<i class="tq-t-badge is-own">구매함</i>') && js.includes('<i class="tq-t-badge is-free">무료</i>') && js.includes('<i class="tq-t-badge">첫 장 무료</i>'), '그림 위 띠');
+assert.ok(js.includes('<i class="tq-t-badge is-own">구매함</i>') && js.includes('<i class="tq-t-badge is-free">무료</i>')  && !js.includes('<i class="tq-t-badge">첫 장 무료</i>'), '그림 위 띠(첫 장 무료 띠는 2026-12-18 사용자 요청으로 뺌)');
+assert.ok(css.includes('line-height: 1.6; font-weight: 400;'), '맞춤 문장 보통 굵기');
 assert.ok(js.includes("'<em>따로 사는 것보다 아껴요</em>'"), '묶음은 금액 없이 아낀다는 말만');
 assert.ok(js.includes("fetch('/api/commerce/access'") && js.includes('TP = { w: w, bundle: bundle, compat: (d.compat || [])[0] || null }; redraw(\'themes\');'), '가격은 구매 창과 같은 응답');
 assert.ok(js.includes("if (!d || !d.worlds) { TP = false; redraw('themes'); return; }"), '못 받으면 가격 줄만 비움');

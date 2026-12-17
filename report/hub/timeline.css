@@ -653,7 +653,7 @@ html #hub .tq-tlist .tq-t-img img, html.theme-mist #hub .tq-tlist .tq-t-img img{
 #hub .tq-t-badge.is-own, #hub .tq-t-badge.is-free{ background: #2E7D50; }
 #hub .tq-tlist .tq-t-h{ grid-area: auto; align-self: auto; padding-top: 0; font-size: 1.32rem; font-weight: 800; line-height: 1.25; letter-spacing: -.01em; gap: 7px; }
 #hub .tq-tlist .tq-t-l{ grid-area: auto; font-size: .84rem; line-height: 1.4; -webkit-line-clamp: 1; }
-#hub .tq-tlist .tq-t-me, #hub .tq-tlist .tq-t-ask{ grid-area: auto; margin-top: 4px; font-size: .95rem; line-height: 1.55; font-weight: 600; color: var(--ink); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+#hub .tq-tlist .tq-t-me, #hub .tq-tlist .tq-t-ask{ grid-area: auto; margin-top: 4px; font-size: .95rem; line-height: 1.6; font-weight: 400;   /* 2026-12-18 사용자 "굵은 글씨 말고 보통 굵기로" */ color: var(--ink); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 html.theme-mist #hub .tq-tlist .tq-t-me{ color: #2A231D; }
 #hub .tq-tlist .tq-t-f{ grid-area: auto; margin-top: auto; padding-top: 10px; border-top: 0; display: flex; flex-direction: column; align-items: stretch; }
 #hub .tq-tlist .tq-t-go{ width: 100%; min-height: 46px; padding: 0 12px; border-radius: 12px; font-size: .95rem; font-weight: 800; letter-spacing: -.01em; box-shadow: 0 8px 16px -10px rgba(120,30,20,.7); }
