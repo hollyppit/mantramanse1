@@ -26,5 +26,5 @@ assert(/\/(f1F|e1)"/.test(h1), '총운 첫 칸: 올해 흐름 주제, 여성에�
 assert(hw.includes('/ww'), '남성 전용 그림은 여성에게 안 씀 → 다른 오행 재물 ' + hw); assert(!L.panelHtml('love', 0), '맞는 그림 없으면 빈 칸');
 L._state.media = { panels: false }; L.resetUsed(); assert.equal(L.panelHtml('total', 0), '', '관리자가 끄면 안 넣음');
 const app = fs.readFileSync(new URL('../report/newyear/newyear-app.js', import.meta.url), 'utf8'), idx = fs.readFileSync(new URL('../report/newyear/index.html', import.meta.url), 'utf8');
-assert(app.includes('root.NewyearLook.boot(YEAR)') && app.includes('panel(ch, 0)') && idx.indexOf('newyear-look.js') < idx.indexOf('newyear-app.js'));
+assert(app.includes('root.NewyearLook.boot(YEAR)') && fs.readFileSync(new URL('../report/newyear/newyear-read.js', import.meta.url), 'utf8').includes('h.panel(ch, 0)') && idx.indexOf('newyear-look.js') < idx.indexOf('newyear-app.js'));
 console.log('newyear-look-sim PASS: 꾸미기 값 정리·공개 API·패널 고르기(오행·성별·겹침 없음·같은 그림 유지·끄기)·화면 연결');

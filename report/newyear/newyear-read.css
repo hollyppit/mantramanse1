@@ -1,0 +1,69 @@
+/* 신년운세 읽는 화면(2026-12-18) — newyear-read.js 가 그린다. newyear.css 다음에 읽힌다.
+   글자 층은 넷뿐: 장 제목 / 결론 한 문장 / 소제목 / 본문. 카드 상자 없이 얇은 줄과 여백으로만 나눈다. */
+.ny-stage { --nr-line: #26314a; --nr-dim: #8e9ab2; --nr-body: #cfd7e6; --nr-good: #86d9ae; --nr-warn: #ff9f94; --nr-fs: 18px;
+  --ink: #fff; --ink2: #cfd7e6; --ink3: #8e9ab2; --gold: #8fb0e8; --gold-l: #fff; --gold-d: #3b4a6d; --line: #26314a; --line2: #26314a;
+  background: #0c1220; border-radius: 16px; padding: 28px clamp(20px, 5vw, 48px) 40px; text-shadow: none; }
+.nr-ch { margin: 0 0 24px; font: 600 19px/1.5 var(--f-serif); letter-spacing: 0; color: #8fb0e8; }
+.nr-lead { margin: 0 0 22px; font: 600 clamp(24px, 3.4vw, 30px)/1.5 var(--f-serif); color: #fff; word-break: keep-all; text-wrap: pretty; }
+.nr-p { margin: 0 0 18px; font: 400 var(--nr-fs)/1.9 var(--f-sans); color: var(--nr-body); word-break: keep-all; overflow-wrap: anywhere; }
+.ny-stage :is(.nr-p, .nr-tb dd, .nr-fold p) .ny-qt { font-weight: 400; color: #fff; }
+.nr-p.is-key { font-weight: 600; color: #fff; }
+.nr-p.is-do { padding-left: 16px; border-left: 3px solid #3f9a72; color: #eaf6ef; }
+.nr-p.is-do + .nr-p.is-do { margin-top: -18px; padding-top: 8px; }
+.nr-when { margin-top: 30px; } .nr-when b { font-weight: 600; color: #fff; }
+.nr-sec { margin: 44px 0 0; padding: 36px 0 0; border-top: 1px solid var(--nr-line); }
+.nr-no { margin: 0 0 4px; font: 500 14px/1.5 var(--f-serif); letter-spacing: .12em; color: #8fb0e8; }
+.nr-t { margin: 0 0 20px; font: 600 clamp(20px, 2.6vw, 23px)/1.5 var(--f-serif); letter-spacing: 0; color: #fff; word-break: keep-all; }
+.nr-sec.is-good > .nr-t { color: var(--nr-good); } .nr-sec.is-warn > .nr-t { color: var(--nr-warn); }
+.nr-sec > :last-child { margin-bottom: 0; }
+.nr-cap { margin: 0 0 18px; font: 400 14.5px/1.75 var(--f-sans); color: var(--nr-dim); word-break: keep-all; }
+.nr-state { margin: 0 0 22px; font: 400 15px/2 var(--f-sans); color: var(--nr-dim); } .nr-state .ny-chip { margin: 0 12px 0 4px; font-size: 14px; }
+.nr-note { margin-top: 32px; }
+/* 지수 한 줄 */
+.nr-score { margin: 0 0 28px; } .nr-score > p:first-child { display: flex; align-items: baseline; gap: 10px; margin: 0 0 10px; font: 400 15px/1.4 var(--f-sans); color: var(--nr-dim); }
+.nr-score b { font: 600 26px/1 var(--f-serif); color: #fff; } .nr-score em { font: 600 15px/1.4 var(--f-sans); color: #e6c98a; }
+.nr-bar { height: 6px; margin: 0 0 12px; border-radius: 99px; background: #1d273d; } .nr-bar i { display: block; height: 100%; border-radius: 99px; background: #cfa85c; }
+.nr-score.is-good .nr-bar i { background: #5cc98f; } .nr-score.is-good em { color: var(--nr-good); } .nr-score.is-warn .nr-bar i { background: #ea6b5f; } .nr-score.is-warn em { color: var(--nr-warn); }
+.nr-score .nr-cap { margin: 0; }
+/* 이름 + 내용 표 */
+.nr-tb { margin: 0 0 18px; } .nr-tb > div { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 4px 18px; padding: 16px 0; border-top: 1px solid var(--nr-line); }
+.nr-tb > div:first-child { border-top: 0; padding-top: 0; } .nr-tb > div:last-child { padding-bottom: 0; }
+.nr-tb dt { font: 600 16px/1.75 var(--f-sans); color: #fff; word-break: keep-all; } .nr-tb dt small { display: block; font: 400 13.5px/1.5 var(--f-sans); color: var(--nr-dim); }
+.nr-tb dd { margin: 0; font: 400 17px/1.75 var(--f-sans); color: var(--nr-body); word-break: keep-all; } .nr-tb dd em { display: block; font: 600 15px/1.75 var(--f-sans); color: var(--nr-dim); }
+.nr-tb .is-good em, .nr-tb .is-good dt:last-of-type:not(:has(+ dd em)) { color: var(--nr-good); } .nr-tb :is(.is-warn, .is-bad) em, .nr-tb :is(.is-warn, .is-bad) dt:last-of-type:not(:has(+ dd em)) { color: var(--nr-warn); }
+/* 세 낱말 */
+.nr-words { margin: 0; } .nr-words > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; padding: 14px 0; border-top: 1px solid var(--nr-line); }
+.nr-words > div:first-child { border-top: 0; padding-top: 0; } .nr-words > div:last-child { padding-bottom: 0; }
+.nr-words dt { font: 400 15px/1.6 var(--f-sans); color: var(--nr-dim); } .nr-words dd { margin: 0; font: 600 23px/1.4 var(--f-serif); color: #fff; }
+/* 챙길 것·마음·할 일 */
+.nr-item + .nr-item { margin-top: 30px; } .nr-item > :last-child { margin-bottom: 0; }
+.nr-lab { margin: 0 0 4px; font: 600 15px/1.6 var(--f-sans); color: var(--nr-dim); } .nr-lab.is-good { color: var(--nr-good); } .nr-lab.is-warn { color: var(--nr-warn); }
+.nr-item .nr-p { margin-bottom: 10px; } .nr-item .nr-cap { margin-bottom: 10px; } .nr-item ~ .nr-cap { margin: 24px 0 0; }
+.nr-ul, .nr-todo { margin: 0; padding: 0 0 0 1.25em; } .nr-todo { padding-left: 1.5em; }
+.nr-ul li, .nr-todo li { margin: 0 0 10px; padding-left: 4px; font: 400 17px/1.8 var(--f-sans); color: var(--nr-body); word-break: keep-all; } .nr-todo li { margin-bottom: 16px; font-size: var(--nr-fs); }
+.nr-ul li::marker { color: #5b6a8a; } .nr-todo li::marker { color: var(--nr-good); font-weight: 600; }
+/* 네 분야 이동 */
+.nr-doms button { display: grid; grid-template-columns: minmax(0, 1fr) auto 5.2em auto; align-items: center; gap: 14px; width: 100%; min-height: 56px; padding: 0; border: 0; border-top: 1px solid var(--nr-line); background: none; color: #fff; font: 500 17px/1.5 var(--f-sans); text-align: left; cursor: pointer; }
+.nr-doms button:first-child { border-top: 0; } .nr-doms b { font: 600 21px/1 var(--f-serif); } .nr-doms em { font-style: normal; font-size: 15px; color: #e6c98a; } .nr-doms i { font-style: normal; color: var(--nr-dim); }
+.nr-doms .is-good em { color: var(--nr-good); } .nr-doms .is-warn em { color: var(--nr-warn); }
+/* 접기 */
+.nr-fold { margin: 32px 0 0; border-top: 1px solid var(--nr-line); } .nr-fold + .nr-fold { margin-top: 0; }
+.nr-fold summary { min-height: 52px; padding: 14px 0; box-sizing: border-box; font: 400 15px/1.6 var(--f-sans); color: var(--nr-dim); cursor: pointer; }
+.nr-fold p { margin: 0 0 14px; font: 400 15px/1.8 var(--f-sans); color: #aab5c9; word-break: keep-all; white-space: pre-line; }
+/* 달 고르기: 열두 달이 한눈에 */
+.nr-months { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin: 0 0 32px; }
+.nr-months button { display: grid; gap: 1px; place-content: center; min-height: 54px; padding: 4px 0; border: 1px solid var(--nr-line); border-radius: 8px; background: none; color: var(--nr-body); cursor: pointer; text-align: center; }
+.nr-months b { font: 600 16px/1.4 var(--f-sans); } .nr-months small { font: 400 13px/1.4 var(--f-sans); color: var(--nr-dim); }
+.nr-months .m-good small { color: var(--nr-good); } .nr-months :is(.m-caution, .m-burden) small { color: var(--nr-warn); }
+.nr-months button[aria-current=true] { background: #e6ecf7; border-color: #e6ecf7; } .nr-months button[aria-current=true] :is(b, small) { color: #0c1220; }
+.nr-when2 { margin: 0 0 6px; font: 600 21px/1.5 var(--f-serif); color: #fff; } .nr-when2 span { display: inline-block; font: 400 14.5px/1.6 var(--f-sans); color: var(--nr-dim); }
+.nr-next { margin: 36px 0 0; color: var(--nr-dim); } .nr-dates { margin: 0 0 18px; } .nr-dates .ny-chip { margin: 0 6px 6px 0; padding: 4px 12px; font-size: 15px; font-weight: 600; }
+/* 괘·원문 서찰·열두 달 띠 */
+.ny-stage .ny-gua { margin: 4px 0 24px; } .ny-stage .ny-gua .num { width: 112px; height: 112px; margin-bottom: 10px; font-size: 2.1rem; }
+.ny-stage .ny-verse { margin: 0 0 22px; } .ny-stage .ny-vh { font-size: 18px; } .ny-stage .ny-verse .ny-vk { font-size: 17px; line-height: 1.8; } .ny-stage .ny-vlabel { font-size: 13.5px; letter-spacing: 0; }
+.ny-stage .ny-tones { margin: 0 0 22px; } .ny-stage .ny-tones li { padding: 7px 0; border-radius: 6px; font: 400 13px/1.5 var(--f-sans); }
+.ny-stage .ny-mnav { margin-top: 32px; }
+@media (max-width: 560px) {
+  .ny-stage { --nr-fs: 17px; margin: 0 -8px; padding: 22px 18px 32px; }
+  .nr-tb > div { grid-template-columns: 84px minmax(0, 1fr); gap: 4px 14px; } .nr-tb dt { font-size: 15.5px; } .nr-sec { margin-top: 36px; padding-top: 30px; }
+}

@@ -14,7 +14,6 @@
   var PW = function () { return root.ReportV2 && root.ReportV2.Paywall; };
   var S = { birth: null, data: null, idx: 0, month: 0, remember: true, pwReady: null };
   var DIR = { good: '좋음', neutral: '보통', caution: '조심', burden: '버팀' };
-  var CMP = { same: '두 풀이 같은 방향', near: '결이 조금 다름', different: '두 풀이 다르게 봄', unknown: '' };
 
   // ── 화면 전환
   function view(name) { ['input', 'loading', 'msg', 'read'].forEach(function (v) { $('#v-' + v).hidden = v !== name; }); $('#ny').dataset.view = name; root.scrollTo(0, 0); }
@@ -128,118 +127,15 @@
       return '<div class="ny-vpair"><p class="ny-vh" lang="ko-Hant">' + esc(v.h).replace(/\n/g, '<br>') + '</p>' + (v.k ? '<p class="ny-vk">' + esc(v.k) + '</p>' : '') + '</div>';
     }).join('') + '</div>';
   }
-  /* ── 2026-12-06 사용자 요청 "토정비결 신년운세는 글만 주르륵이고 직관적으로 읽히지 않는다 — 전수적으로 직관적으로" ──
-     문장은 그대로 두고 그리는 틀만 바꾼다: 문단 역할별 카드, 좋음 초록·부담 빨강(색+굵기), 분기·달·시기는 색 칸과 칩, 카드마다 읽는 법 한 줄.
-     색 값은 compose 가 붙인 구조 값(dirs·tones·dir·side·tone·bright·dark·gq·cq)에서만 온다(문장 낱말로 짐작하지 않음). 값이 없는 옛 응답은 회색 카드로 그린다 */
+  // 화면에 그리는 일은 newyear-read.js 가 맡는다(2026-12-18). 여기에는 문장 다듬기(쉬운 말·근거 나누기)와 색 이름만 둔다
+  // 색 값은 compose 가 붙인 구조 값(dirs·tones·dir·side·tone·bright·dark·gq·cq)에서만 온다(문장 낱말로 짐작하지 않음)
   var TONE = { good: 'is-good', neutral: 'is-mid', caution: 'is-warn', burden: 'is-bad', bad: 'is-warn', g: 'is-good', m: 'is-mid', w: 'is-warn' };
   var QLAB = { good: '밀어 주는 때', neutral: '잔잔한 때', caution: '조심할 때', burden: '버티는 때' };
   var RLAB = { g: '좋음', m: '보통', w: '조심' };
   // 「낱말」·「글귀」는 굵게, 판정 낱말(「좋음」「버팀」 등)은 초록·빨강
   var QT_TONE = { 좋음: ' is-good', 순풍: ' is-good', 밝음: ' is-good', 조심: ' is-warn', 주의: ' is-warn', 버팀: ' is-warn', 부담: ' is-warn' };
   function emph(t) { return esc(t).replace(/「([^」]{1,60})」/g, function (all, w) { return '<b class="ny-qt' + (QT_TONE[w] || '') + '">「' + w + '」</b>'; }); }
-  // 첫 문장을 굵게: 훑어 읽어도 문단의 결론이 먼저 보이게
-  function firstBold(t) { var m = /^([\s\S]+?[.!?])(\s+[\s\S]+)$/.exec(String(t)); return m ? '<b class="ny-lead">' + emph(m[1]) + '</b>' + emph(m[2]) : '<b class="ny-lead">' + emph(t) + '</b>'; }
   function chip(cls, t) { return '<span class="ny-chip ' + (cls || 'is-mid') + '">' + esc(t) + '</span>'; }
-  function card(cls, k, body) { return '<div class="ny-card ' + cls + '">' + (k ? '<p class="ny-card-k">' + k + '</p>' : '') + body + '</div>'; }
-  function help(t) { return '<p class="ny-help">' + t + '</p>'; }
-  var LEG = '<span class="ny-dot is-good"></span>초록은 힘이 실리는 쪽, <span class="ny-dot is-warn"></span>빨강은 미리 챙길 쪽이에요.';
-  // 좋은 점·조심할 점: 초록·빨강 카드에 문장마다 한 줄
-  function listBox(x) {
-    var items = String(x.text).split(/(?<=[.!?])\s+/).filter(Boolean), good = x.role === 'good';
-    return card((good ? 'is-good' : 'is-warn') + ' ny-gc', good ? '좋은 점' : '조심할 점', '<ul class="ny-ul">' + items.map(function (t) { return '<li>' + emph(t) + '</li>'; }).join('') + '</ul>');
-  }
-  // 분기 카드(분기별 흐름·분기별로 할 일): 분기마다 색 칸 + 흐름 칩
-  function quarterBox(x, lines) {
-    var dirs = x.dirs && x.dirs.length === lines.length ? x.dirs : [], act = x.label === '분기별로 할 일';
-    var lead = act ? '분기마다 하나씩만 기억하면 돼요. ' : '사주의 달 흐름을 석 달씩 묶어 본 거예요. ';
-    return '<div class="ny-qbox">' + (x.label ? '<p class="ny-rows-t">' + esc(x.label) + '</p>' : '') + (dirs.length ? help(lead + '<span class="ny-dot is-good"></span>초록은 밀어 주는 때, <span class="ny-dot is-warn"></span>빨강은 지키고 버틸 때예요.') : '') +
-      '<div class="ny-qgrid">' + lines.map(function (t, i) {
-        var m = /^([1-4])분기\(([^)]*)\): ([\s\S]*)$/.exec(t), d = dirs[i];
-        if (!m) return '<p class="ny-p">' + emph(t) + '</p>';
-        return '<div class="ny-qc ' + (TONE[d] || 'is-mid') + '"><p class="ny-qc-h"><b>' + m[1] + '분기</b><small>' + esc(m[2]) + '</small>' + (d ? chip(TONE[d], QLAB[d]) : '') + '</p>' +
-          '<p class="ny-qc-b">' + (act ? '<b class="ny-lead">' + emph(m[3]) + '</b>' : firstBold(m[3])) + '</p></div>';
-      }).join('') + '</div></div>';
-  }
-  // 이달 네 가지(재물·일·관계·건강): 2×2 카드 + 이달 한 줄
-  function monthFour(x, lines) {
-    var tones = x.tones || [], rows = [], sum = '';
-    lines.forEach(function (t) { var m = /^(재물|일|관계|건강) — ([\s\S]*)$/.exec(t); if (m) rows.push(m); else sum = t; });
-    var ok = tones.length === rows.length;
-    // 칸 색(그달 기운이 분야마다 하는 일)과 이달 전체 흐름이 엇갈리면 왜 그런지 한 줄 더(2026-12-06: 흐름 '조심'인 달에 네 칸이 모두 초록이라 헷갈림)
-    var nG = tones.filter(function (t) { return t === 'g'; }).length, nW = tones.filter(function (t) { return t === 'w'; }).length;
-    var mix = !ok ? '' : x.dir === 'bad' && nG ? ' 초록 칸은 이달 들어오는 기운의 쓰임새가 좋다는 뜻이고, 이달 전체 흐름은 무거운 편이라 맨 아래 한 줄을 먼저 지켜 주세요.' : x.dir === 'good' && nW ? ' 이달 전체 흐름은 좋은 편이라도, 빨간 칸은 따로 챙겨 주세요.' : '';
-    return '<div class="ny-four"><p class="ny-rows-t">' + esc(x.label) + '</p>' + help('이달 들어오는 기운이 네 분야에서 하는 일이에요. ' + (ok ? LEG : '') + mix) +
-      '<div class="ny-fgrid">' + rows.map(function (m, i) { var tn = ok ? tones[i] : null; return '<div class="ny-fc ' + (TONE[tn] || 'is-mid') + '"><p class="ny-fc-h"><b>' + esc(m[1]) + '</b>' + (tn ? chip(TONE[tn], RLAB[tn]) : '') + '</p><p class="ny-fc-b">' + emph(m[2]) + '</p></div>'; }).join('') + '</div>' +
-      (sum ? '<p class="ny-fsum ' + (TONE[x.sumDir || x.dir] || 'is-mid') + '"><b>이달 한 줄</b>' + emph(sum) + '</p>' : '') + '</div>';
-  }
-  // 올해를 한 장으로: 항목마다 칸, 힘이 실리는 것은 초록·조심은 빨강
-  function yearCard(x, lines) {
-    var cells = [];
-    lines.forEach(function (t) { t.split(/, (?=조심할 기운: )/).forEach(function (u) { var m = /^([^:]{2,14}): ([\s\S]*)$/.exec(u); cells.push(m ? [m[1], m[2]] : ['', u]); }); });
-    var cls = function (k) { return /힘이 실리는|힘이 되는/.test(k) ? 'is-good' : /숨 고를|조심할/.test(k) ? 'is-warn' : /낱말/.test(k) ? 'is-gold' : 'is-mid'; };
-    return '<div class="ny-year"><p class="ny-rows-t">' + esc(x.label) + '</p>' + help('한 해 풀이를 몇 줄로 줄였어요. 휴대폰 메모에 옮겨 두고 달이 바뀔 때마다 한 번씩 보세요.') +
-      '<div class="ny-ygrid">' + cells.map(function (c) { return '<div class="ny-yc ' + cls(c[0]) + (/글귀|낱말/.test(c[0]) || !c[0] ? ' wide' : '') + '">' + (c[0] ? '<p class="ny-yc-k">' + esc(c[0]) + '</p>' : '') + '<p class="ny-yc-v">' + emph(c[1]) + '</p></div>'; }).join('') + '</div></div>';
-  }
-  // 줄 목록: 분기·이달 네 가지·한 장 요약은 카드, 그 밖은 예전처럼 앞머리 굵게
-  function rowsBox(x) {
-    var lines = String(x.text).split('\n').filter(Boolean);
-    if (x.label === '사주로 본 이달 네 가지') return monthFour(x, lines);
-    if (x.label === '올해를 한 장으로') return yearCard(x, lines);
-    if (lines.length && lines.every(function (t) { return /^[1-4]분기\(/.test(t); })) return quarterBox(x, lines);
-    return '<div class="ny-p ny-rows">' + (x.label ? '<p class="ny-rows-t">' + esc(x.label) + '</p>' : '') + '<ul>' + lines.map(function (t) {
-      var m = /^(.{1,24}?)(:| —) (.*)$/.exec(t);
-      return m ? '<li><b>' + esc(m[1]) + '</b> ' + emph(m[3]) + '</li>' : '<li class="sum">' + emph(t) + '</li>';
-    }).join('') + '</ul></div>';
-  }
-  // 올해 이렇게 해 보세요: 번호 붙인 체크 카드
-  function tipsBox(x) {
-    var l = String(x.text).split('\n').filter(Boolean);
-    return '<div class="ny-tips">' + help(l.length > 1 ? l.length + '가지를 한꺼번에 하지 말고, 지금 가장 쉬운 하나부터 이번 주에 시작해 보세요.' : '이번 주에 바로 해 볼 수 있는 일이에요.') +
-      '<ol>' + l.map(function (t, i) { return '<li><span class="ny-tn">' + (i + 1) + '</span><span>' + emph(t) + '</span></li>'; }).join('') + '</ol></div>';
-  }
-  // 토정비결 풀이(분야 장): 밝은 달·조심할 달은 칩, 좋은 말·조심할 말은 초록·빨강 카드
-  function tjPlain(x) {
-    var q = function (t) { return '「' + PT(stripHj(String(t))).replace(/[.。]\s*$/, '') + '」'; };
-    if (x.gq || x.cq) return '<div class="ny-gq">' + (x.gq ? card('is-good', '토정비결이 좋게 보는 말', '<p class="ny-qline">' + emph(q(x.gq)) + '</p>') : '') + (x.cq ? card('is-warn', '토정비결이 조심하라는 말', '<p class="ny-qline">' + emph(q(x.cq)) + '</p>') : '') + '</div>';
-    var ms = (x.bright || []).map(function (m) { return [m, 'is-good', '밝게']; }).concat((x.dark || []).map(function (m) { return [m, 'is-warn', '조심']; }), (x.mid || []).map(function (m) { return [m, 'is-mid', '보통']; })).sort(function (a, b) { return a[0] - b[0]; });
-    var chips = ms.map(function (c) { return chip(c[1], '음력 ' + c[0] + '월 · ' + c[2]); });
-    return '<p class="ny-p tojeong plain">' + emph(x.text) + '</p>' + (chips.length ? '<p class="ny-chips">' + chips.join('') + '</p>' : '');
-  }
-  // 솔직하게, 올해(honest.js): 카드 한 장 = 작은 제목 / 굵은 요지 / 짧은 설명 / → 이렇게
-  var VT = { good: ['is-good', '좋음'], warn: ['is-warn', '조심'], hot: ['is-warn is-hot', '특히 조심'], calm: ['is-mid', ''] };
-  function verdictBox(x) {
-    return '<div class="ny-vgrid">' + (x.cards || []).map(function (c) { var t = VT[c.tone] || VT.calm;
-      return '<div class="ny-card ny-vc ' + t[0] + '"><p class="ny-card-k">' + (t[1] ? '<span class="ny-vb">' + t[1] + '</span>' : '') + esc(c.label) + '</p><p class="ny-vk">' + esc(c.key) + '</p>' +
-        (c.text ? '<p class="ny-vt">' + esc(c.text) + '</p>' : '') + (c.tip ? '<p class="ny-vtip"><b>이렇게 →</b> ' + esc(c.tip) + '</p>' : '') + '</div>'; }).join('') + '</div>' +
-      (x.note ? '<p class="ny-vnote">' + esc(x.note) + '</p>' : '');
-  }
-  // 마음 다루기(honest.js mindSection, 2026-12-16): 요지 한 줄 / 올라오기 쉬운 마음 칩 / 마음 다루기·이렇게 해 보세요 줄 목록
-  function mindBox(x) {
-    var li = function (a) { return '<ul>' + (a || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>'; };
-    return '<div class="ny-vgrid">' + (x.items || []).map(function (c) { var t = c.tone === 'good' ? ['is-good', '설렘·부담'] : ['is-warn', '마음 조심'];
-      return '<div class="ny-card ny-vc ny-mind ' + t[0] + '"><p class="ny-card-k"><span class="ny-vb">' + t[1] + '</span>' + esc(c.label) + '</p><p class="ny-vk">' + esc(c.key) + '</p>' +
-        '<p class="ny-emo"><small>올라오기 쉬운 마음</small>' + (c.emo || []).map(function (e) { return '<span>' + esc(e) + '</span>'; }).join('') + '</p>' +
-        '<div class="ny-mt"><b>마음 다루기</b>' + li(c.mind) + '<b>이렇게 해 보세요</b>' + li(c.act) + '</div></div>'; }).join('') + '</div>' +
-      (x.note ? '<p class="ny-vnote">' + esc(x.note) + '</p>' : '');
-  }
-  function p(x) {
-    if (x.merged) return '';
-    if (x.role === 'verdict') return verdictBox(x);
-    if (x.role === 'mind') return mindBox(x);
-    if (x.role === 'rows') return rowsBox(x);
-    if (x.role === 'tips') return tipsBox(x);
-    if (x.verses && x.verses.length) return verseBox(x);
-    if (x.role === 'good' || x.role === 'caution') return listBox(x);
-    if (x.role === 'tojeong' && x.plain) return tjPlain(x);
-    if (x.role === 'situation' && x.tone === 'good') return card('is-good', '힘을 채우는 생활', '<p>' + firstBold(x.text) + '</p>');
-    if (x.role === 'situation' && x.tone === 'warn') return card('is-warn', '조심할 기운 다루기', '<p>' + firstBold(x.text) + '</p>');
-    if (x.role === 'situation') return '<p class="ny-p situation">' + firstBold(x.text) + '</p>';
-    if (x.role === 'scene') return card('ny-scene', '이런 장면', '<p>' + emph(x.text) + '</p>');
-    if (x.role === 'advice') return card('is-good ny-adv', '이렇게 해 보세요', '<p>' + emph(x.text) + '</p>');
-    if (x.role === 'do' || x.role === 'avoid') { var lb = /^(해 볼 것|조심할 것|피할 것): /.exec(x.text); return card(x.role === 'do' ? 'is-good' : 'is-warn', lb ? lb[1] : x.role === 'do' ? '해 볼 것' : '피할 것', '<p>' + firstBold(lb ? x.text.slice(lb[0].length) : x.text) + '</p>'); }
-    var cls = 'ny-p ' + x.role + (x.plain ? ' plain' : '');   // plain: 토정 칸이지만 옛 글귀가 아닌 풀이
-    return '<p class="' + cls + '">' + emph(x.text) + '</p>';
-  }
   /* 2026-12-05 사용자 요청: "쉬운 문구를 먼저, 명리 근거는 그다음" — 문단을 문장으로 나눠 명리 용어·한자·지수가 든 문장(TECH)과 근거 문단(role basis)은
      장 칸 끝 '명리 근거 보기' 접기로 옮긴다(근거 문단도 문장마다 보고, 쉬운 연결 문장은 본문에 남긴다). 원문 서찰·목록·할 일·좋은 점/조심할 점·토정 풀이는 그 자리 그대로. 문장 자체는 바꾸지 않는다. */
   var TECH = /[\u3400-\u9FFF]|일간|천간|십신|십성|비견|겁재|식신|상관(?!없|이 없)|편재|정재|편관|정관|편인|정인|용신|희신|기신|구신|한신|원국|하늘 글자|땅 글자|대운|세운|월운|격국|지장간|지수[는가]? \d|\d+점\(|괘는 \d|괘예요/;
@@ -278,8 +174,6 @@
     });
     return { main: main, basis: basis };
   }
-  function parasRaw(list) { return (list || []).map(p).join(''); }
-  function paras(list) { var sp = plainFirst(list); if (!sp.main.length) return parasRaw(sp.basis.map(function (x) { return Object.assign({}, x, { text: PT(x.text) }); }));   /* 쉬운 문장이 없는 칸은 접지 않는다(빈 칸 방지) — 용어만 생활 말로 */ return parasRaw(sp.main) + basisFold(sp.basis); }
   function lockCard(ch) {
     var a = S.data.access, prod = S.data.product || {}, info = PW() && PW().info(), cfg = (info && info.configured) || {};
     var titles = chapters().filter(function (c) { return c.locked; }).map(function (c) { return '<li>' + esc(c.title) + '</li>'; }).join('');
@@ -300,35 +194,6 @@
     var partial = ch.sections && ch.sections.length;
     return '<div class="ny-lock"><h3>' + (partial ? '이어지는 풀이는 구매 후 열려요' : '「' + esc(ch.title) + '」 장은 구매 후 열려요') + '</h3>' + body + '<ul class="ny-locked-list">' + titles + '</ul></div>';
   }
-  // 2026-12-06 여는 장 끝: 이 풀이의 색·굵기·칸이 무슨 뜻인지 한 번에
-  function howToRead() {
-    return '<div class="ny-howto"><ul>' +
-      '<li><span class="ny-dot is-good"></span><b class="ny-g">초록</b> 힘이 실리는 쪽, 밀어붙여도 좋은 때와 해 볼 일이에요.</li>' +
-      '<li><span class="ny-dot is-warn"></span><b class="ny-r">빨강</b> 미리 챙길 쪽, 속도를 늦추고 지킬 때예요.</li>' +
-      '<li><span class="ny-dot"></span><b>큰 첫 문장</b> 그 문단의 결론이에요. 바쁠 땐 큰 글씨만 읽어도 흐름이 잡혀요.</li>' +
-      '<li><span class="ny-dot"></span><b>명리 근거 보기</b> 어려운 용어와 계산은 칸 끝 접기 안에 모아 두었어요.</li></ul></div>';
-  }
-  /* 여는 장(2026-12-18 사용자 "좀 더 읽기 편하게 구성해 봐"): 괘 번호·한자 다음에 이름표 없는 문장이 줄줄이 이어져 무슨 이야기인지 알기 어려웠다
-     → ① 올해를 한마디로 ② 올해 나의 세 낱말 ③ 두 풀이를 함께 보면 ④ 토정비결 첫 글귀 순서로 묶고, 읽는 법은 접어 둔다. 문장은 그대로(낱말이 어디서 나왔는지는 낱말 옆 이름표로) */
-  function openSec(title, body) { return body ? '<section class="ny-sec"><h3 class="ny-sec-t">' + title + '</h3>' + body + '</section>' : ''; }
-  function wordsBox(text) {
-    var ws = (String(text).match(/「[^」]+」/g) || []).map(function (w) { return w.slice(1, -1); }), k = ws.length === 3 ? ['올해 들어오는 기운', '토정비결 괘', '한 해 흐름'] : ['올해 들어오는 기운', '한 해 흐름'];
-    return '<dl class="ny-words">' + ws.map(function (w, i) { return '<div><dt>' + k[i] + '</dt><dd>' + esc(w) + '</dd></div>'; }).join('') + '</dl>';
-  }
-  function renderOpen(ch) {
-    var t = S.data.reading.tojeong, sp = plainFirst(ch.paras), first = [], verse = [], words = null, weave = [], notes = [];
-    sp.main.forEach(function (x) {
-      if (x.verses) verse.push(x); else if (x.role === 'note') notes.push(x);
-      else if (/^올해 나를 [세두] 낱말로 말하면/.test(x.text)) words = x; else (words ? weave : first).push(x);
-    });
-    return '<div class="ny-gua"><div class="num">' + esc(t.gua) + '</div><div class="zy">' + esc(t.zhouyi || '보충본 괘') + (t.source === 'nl-supplement' ? ' · 국립중앙도서관 필사본 보충' : ' · 규장각본') + '</div></div>' +
-      (S.data.intro ? '<p class="ny-p note">' + esc(S.data.intro) + '</p>' : '') +
-      openSec('올해를 한마디로', parasRaw(first)) +
-      (words ? openSec('올해 나의 ' + (/^올해 나를 두/.test(words.text) ? '두' : '세') + ' 낱말', wordsBox(words.text)) : '') +
-      openSec('토정비결과 사주를 함께 보면', parasRaw(weave)) +
-      openSec('토정비결 첫 글귀', parasRaw(verse)) +
-      basisFold(sp.basis) + '<details class="ny-basis"><summary>이 풀이 읽는 법</summary>' + parasRaw(notes) + howToRead() + '</details>' + mvCard();
-  }
   // 내 사주 뮤직비디오(2026-11-18, /report/v2/music-video.js): 유료로 판매하는 해에만, 산 사람(또는 관리자)에게 열린다. 스위치 musicVideo
   function mvState() {
     var MV = root.ReportV2 && root.ReportV2.MusicVideo, a = S.data && S.data.access; if (!MV || !S.mvOn || !a) return null;
@@ -344,113 +209,23 @@
     if (st.locked) return toLock();
     root.ReportV2.MusicVideo.open({ topic: 'newyear', birth: S.birth, year: YEAR, headers: headers, onLocked: toLock });
   });
-  // 사주 월운 별도 상자(심화 월 카드 시범) — 토정 본문과 섞지 않고 아래 접는 상자로 보여 준다
-  function sajuBox(x) { return x && x.paras && x.paras.length ? '<details class="ny-saju"><summary>명리 근거 보기 · ' + esc(String(x.title).replace(/^사주 월운으로 본 이달/, '사주로 본 이달')) + '</summary>' + parasRaw(x.paras) + '</details>' : ''; }
-  // 한 해의 흐름(시범): 음력 열두 달 원문 결을 한 줄 띠로 — 2026-12-06 좋음 초록·조심/버팀 빨강, 읽는 법 한 줄
-  function toneStrip(tl) { return tl && tl.length ? help('토정비결 열두 달 글귀의 결이에요. <span class="ny-dot is-good"></span>초록은 밝게 말하는 달, <span class="ny-dot is-warn"></span>빨강은 조심을 말하는 달이에요.') + '<ol class="ny-tones">' + tl.map(function (t) { return '<li class="t-' + esc(t.tone || 'none') + '" title="' + esc(t.theme || '') + '"><b>' + t.m + '월</b><span>' + esc(DIR[t.tone] || '-') + '</span></li>'; }).join('') + '</ol>' : ''; }
   function fd(s) { return String(s || '').replace(/(\d{4})-(\d\d)-(\d\d)/g, function (x, y, mo, d) { return (+y !== YEAR ? y + '년 ' : '') + (+mo) + '월 ' + (+d) + '일'; }); }
   // 월 카드 끝에서 바로 앞뒤 달로(위로 올라가 칩을 누르지 않아도 되게)
   function monthNav(ms) {
     var a = ms[S.month - 1], b = ms[S.month + 1];
     return '<div class="ny-mnav">' + (a ? '<button type="button" class="ny-btn ghost" data-m="' + (S.month - 1) + '">← ' + esc(a.label) + '</button>' : '<span></span>') + (b ? '<button type="button" class="ny-btn ghost" data-m="' + (S.month + 1) + '">' + esc(b.label) + ' →</button>' : '') + '</div>';
   }
-  // 12개월: 달 칩을 흐름 색으로 칠하고(한 해를 한눈에), 월 카드 머리에 사주·토정 흐름 칩
-  function renderMonths(ch) {
-    var ms = ch.months || [], m = ms[S.month] || ms[0];
-    var chips = '<div class="ny-mchips" role="tablist">' + ms.map(function (x, i) { return '<button type="button" role="tab" class="' + (x.direction ? 'm-' + esc(x.direction) : '') + '" data-m="' + i + '" aria-current="' + (i === S.month) + '">' + x.lunarMonth + '월' + (x.direction ? '<small>' + esc(DIR[x.direction] || '') + '</small>' : '') + '</button>'; }).join('') + '</div>';
-    var legend = ms.some(function (x) { return x.direction; }) ? help('달 칸은 음력 달이고, 색은 사주로 본 그달 흐름이에요. <span class="ny-dot is-good"></span>초록 좋음 · <span class="ny-dot is-mid"></span>회색 보통 · <span class="ny-dot is-warn"></span>빨강 조심·버팀. 달을 누르면 그달 풀이가 열려요.') : '';
-    var flow = function (k, d) { return d ? '<span class="ny-mflow"><em>' + k + '</em>' + chip(TONE[d], DIR[d] || '') + '</span>' : ''; };
-    var card = !m ? '' : m.locked ? '<div class="ny-month"><h3>' + esc(m.label) + '</h3><p class="when">' + esc(m.solar) + '</p></div>' + lockCard(ch) :
-      '<div class="ny-month ' + (TONE[m.direction] || '') + '"><h3>' + esc(m.label) + (m.compare && CMP[m.compare] ? '<span class="ny-cmp ' + m.compare + '">' + CMP[m.compare] + '</span>' : '') + '</h3>' +
-      '<p class="when">양력 ' + esc(fd(m.solar)) + '</p>' +
-      '<p class="ny-mflows">' + flow('사주 흐름', m.direction) + flow('토정비결', m.tojeongTone) + '</p>' +
-      (m.hook ? '<p class="ny-p hook">' + emph(PT(stripHj(m.hook))) + '</p>' : '') + paras(m.paras) + sajuBox(m.saju) + monthNav(ms) + '</div>';
-    return (ch.note ? '<p class="ny-p note">' + esc(ch.note) + '</p>' : '') + legend + chips + card;
-  }
   function panel(ch, slot) { return root.NewyearLook ? root.NewyearLook.panelHtml(ch.id, slot) : ''; }   // 관리자 패널 이미지에서 고른 삽화(없으면 빈 문자열)
-  // 지수 막대: 0~100 막대와 50(보통) 눈금, 등급 칩, 읽는 법. risk(사고·안전)는 낮을수록 좋음
+  // 사고·안전(risk) 지수는 낮을수록 좋음
   var GNAME = { wealth: '재물운', career: '직업·사업운', love: '연애·인연운', health: '건강', safety: '사고·안전' };
   function gaugeCls(score, lvl, risk) { return risk ? (score < 40 ? 'is-good' : score < 60 ? 'is-mid' : 'is-warn') : lvl === 'high' ? 'is-good' : lvl === 'mid' ? 'is-mid' : 'is-warn'; }
   // 지수 문장(…지수는 45점(무난) — 이유)은 막대 아래 한 줄로 옮기고 본문에서는 뺀다(같은 말 두 번 방지)
   var SCORE_LINE = /지수는 [0-9]+점\([^)]*\)(?: — ([\s\S]*))?$/;
   function scoreWhy(list) { var why = ''; var rest = (list || []).filter(function (x) { var m = x && x.role === 'basis' && SCORE_LINE.exec(x.text); if (m) { why = m[1] || ''; return false; } return true; }); return { why: why, rest: rest }; }
-  function gauge(name, score, band, cls, kind, why) {
-    var w = Math.max(3, Math.min(100, +score || 0));
-    var h = kind === 'risk' ? '0~100으로 매겨요. 낮을수록 사고 걱정이 적은 해예요.' : kind === 'health' ? '0~100으로 매겨요. 높을수록 몸이 안정적인 해예요. 숫자 아래 글자가 이 분야 안에서의 평가예요.' : '0~100으로 매겨요. 높을수록 이 분야가 순하게 풀리는 해예요. 분야마다 기준이 달라서, 평가는 숫자 아래 글자로 봐 주세요.';
-    return '<div class="ny-gauge ' + cls + '"><p class="ny-g-h"><span>' + esc(name) + ' 지수</span><b>' + esc(score) + '</b>' + (band ? '<em>' + esc(band) + '</em>' : '') + '</p>' +
-      '<div class="ny-g-bar" aria-hidden="true"><i style="width:' + w + '%"></i><s></s></div>' + (why ? '<p class="ny-g-why">' + emph(PT(stripHj(why))) + '</p>' : '') + help(h) + '</div>';
-  }
-  // 분야 장 머리: 지수 막대 + 네 분기 미리보기(분기별 흐름의 색만 먼저)
-  function domainHead(ch, why) {
-    var kind = ch.id === 'health' ? 'health' : '';
-    var html = gauge(GNAME[ch.id] || ch.title, ch.score, ch.band, gaugeCls(+ch.score, ch.level, false), kind, why);
-    var qs = null; (ch.sections || []).forEach(function (s) { (s.paras || []).forEach(function (x) { if (x.role === 'rows' && x.dirs && x.dirs.length === 4 && !x.label) qs = x.dirs; }); });
-    if (qs) html += '<div class="ny-qmini" aria-label="네 분기 흐름 미리보기">' + qs.map(function (d, i) { return '<span class="' + TONE[d] + '"><b>' + (i + 1) + '분기</b>' + esc(QLAB[d]) + '</span>'; }).join('') + '</div>';
-    return html;
-  }
-  // 총운 머리: 올해 흐름 칩 + 네 분야 지수(누르면 그 장으로)
-  var YBAND = { 순풍: 'is-good', 보통: 'is-mid', 주의: 'is-warn', 부담: 'is-bad' };
-  function totalHead() {
-    var r = S.data.reading, cs = chapters(), y = r.saju && r.saju.year, out = '';
-    var doms = ['wealth', 'career', 'love', 'health'].map(function (id) { var i = cs.findIndex(function (c) { return c.id === id; }); return i >= 0 && cs[i].score != null && !cs[i].locked ? { i: i, c: cs[i] } : null; }).filter(Boolean);
-    // 2026-12-07 오픈 전 검토: 머리 줄은 등급 이름(부담·주의), 아래 '두 풀이가 만나는 지점'은 방향 이름(버팀·조심)이라 같은 것을 다르게 불렀다 — 방향 이름으로 맞춘다
-    if (y && y.band) out += '<p class="ny-yband">올해 사주 흐름 ' + chip(YBAND[y.band] || 'is-mid', ({ good: '좋음', neutral: '보통', caution: '조심', burden: '버팀' })[y.direction] || y.band) + '</p>';
-    if (doms.length) out += '<div class="ny-ov"><p class="ny-rows-t">네 분야 한눈에 보기</p>' + help('분야마다 기준이 달라 같은 숫자라도 평가 글자가 다를 수 있어요. ' + LEG + ' 칸을 누르면 그 장으로 가요.') + '<div class="ny-ov-g">' + doms.map(function (d) {
-      var cls = gaugeCls(+d.c.score, d.c.level, false), w = Math.max(3, Math.min(100, +d.c.score || 0));
-      return '<button type="button" class="ny-ovc ' + cls + '" data-go="' + d.i + '"><span class="ny-ovc-n">' + esc(GNAME[d.c.id]) + '</span><b>' + esc(d.c.score) + '</b><em>' + esc(d.c.band || '') + '</em><span class="ny-ovc-bar"><i style="width:' + w + '%"></i></span></button>';
-    }).join('') + '</div></div>';
-    return out;
-  }
-  function basisFold(b) { return b && b.length ? '<details class="ny-basis"><summary>명리 근거 보기 <span>왜 이렇게 읽었나요?</span></summary>' + parasRaw(b) + '</details>' : ''; }
-  // 결정적 시기: 힘이 실리는 때(초록 상자)·조심할 때(빨간 상자), 날짜는 큰 칩
-  function renderPeak(ch) {
-    var sp = plainFirst(ch.paras), hi = [], lo = [], rest = [];
-    sp.main.forEach(function (x) { (x.side === 'hi' ? hi : x.side === 'lo' ? lo : rest).push(x); });
-    if (!hi.length && !lo.length) return paras(ch.paras);
-    var byD = function (l) { return (l || []).slice().sort(function (a, b) { return a.solarStart < b.solarStart ? -1 : 1; }); };
-    var dates = function (l, cls) { return '<p class="ny-pk-d">' + byD(l).map(function (q) { return chip(cls, fd(q.solarStart) + ' ~ ' + fd(q.solarEnd)); }).join('') + '</p>'; };
-    var body = function (l) { return parasRaw(l.filter(function (x) { return !/^가장 (힘이 실리는|조심할) 때:/.test(x.text); })); };
-    return help('사주로 본 열두 달 가운데 흐름이 가장 높은 때와 가장 낮은 때예요. 초록 표시 때에는 중요한 일을 몰아 두고, 빨간 표시 때에는 큰 결정을 미뤄 두면 안전해요.') +
-      (hi.length ? '<section class="ny-pk is-good"><h3 class="ny-pk-t"><span class="ny-pk-tag">' + (ch.highMild ? '비교적 나은 때' : '힘이 실리는 때') + '</span>' + (ch.highMild ? '중요한 일은 이때' : '이때 밀어붙이세요') + '</h3>' + dates(ch.high, 'is-good') + body(hi) + '</section>' : '') +
-      (lo.length ? '<section class="ny-pk is-warn"><h3 class="ny-pk-t"><span class="ny-pk-tag">조심할 때</span>이때는 한 박자 쉬어 가세요</h3>' + dates(ch.low, 'is-warn') + body(lo) + '</section>' : '') +
-      parasRaw(rest) + basisFold(sp.basis);
-  }
-  // 행동 지침: 해 볼 방향(초록)·쉬어 갈 방향(빨강) 상자, 그다음 분기별 할 일·생활 카드·한 장 요약
-  function renderAction(ch) {
-    var sp = plainFirst(ch.paras), d = [], a = [], rest = [];
-    sp.main.forEach(function (x) { (x.side === 'do' ? d : x.side === 'avoid' ? a : rest).push(x); });
-    if (!d.length && !a.length) return paras(ch.paras);
-    return (d.length ? '<section class="ny-pk is-good"><h3 class="ny-pk-t"><span class="ny-pk-tag">해 볼 것</span>올해 나를 받쳐 주는 방향</h3>' + parasRaw(d) + '</section>' : '') +
-      (a.length ? '<section class="ny-pk is-warn"><h3 class="ny-pk-t"><span class="ny-pk-tag">조심할 것</span>한 박자 쉬어 갈 방향</h3>' + parasRaw(a) + '</section>' : '') +
-      parasRaw(rest) + basisFold(sp.basis);
-  }
-  function renderChapter(ch) {
-    var html = '<p class="ny-ch-k">CHAPTER ' + (S.idx + 1) + '</p><h2 class="ny-ch-t">' + esc(ch.title) + '</h2>';
-    if (!(ch.locked && !(ch.sections && ch.sections.length))) html += panel(ch, 0);
-    if (ch.id === 'open') return html + renderOpen(ch);
-    if (ch.id === 'months') return html + renderMonths(ch);
-    if (ch.locked && !(ch.sections && ch.sections.length)) return html + lockCard(ch);
-    if (ch.id === 'peak' && !ch.locked) return html + renderPeak(ch) + (ch.note ? '<p class="ny-p note">' + esc(ch.note) + '</p>' : '');
-    if (ch.id === 'action' && !ch.locked) return html + renderAction(ch) + (ch.note ? '<p class="ny-p note">' + esc(ch.note) + '</p>' : '');
-    if (ch.id === 'total' && !ch.locked) html += totalHead();
-    var top = ch.score != null ? scoreWhy(ch.paras) : { rest: ch.paras };
-    if (ch.score != null) html += domainHead(ch, top.why);
-    var secs = (ch.sections || []).map(function (s, si) { return { s: s, si: si }; }).filter(function (o) { return (o.s.paras && o.s.paras.some(function (x) { return !x.merged; })) || (o.s.timeline && o.s.timeline.length); });   // 빈 칸(검수 전 '기회와 위기' 등)은 제목도 그리지 않는다
-    if (secs.length >= 4 && !ch.locked) html += '<nav class="ny-secnav" aria-label="이 장 바로가기">' + secs.map(function (o) { return '<button type="button" data-sec="' + o.si + '">' + esc(o.s.title.replace(/ —.*$/, '').replace(/ \(.*\)$/, '')) + '</button>'; }).join('') + '</nav>';
-    html += paras(top.rest);
-    secs.forEach(function (o, k) {
-      var s = o.s, sw = s.score != null ? scoreWhy(s.paras) : { rest: s.paras };
-      if (k === 2 && secs.length >= 3) html += panel(ch, 1);
-      html += '<section class="ny-sec" id="ny-sec-' + o.si + '"><h3 class="ny-sec-t">' + esc(s.title) + (s.compare && CMP[s.compare.kind] ? '<span class="ny-cmp ' + s.compare.kind + '">' + CMP[s.compare.kind] + '</span>' : '') + '</h3>' +
-        (s.score != null ? gauge(GNAME[s.id] || s.title, s.score, s.band, gaugeCls(+s.score, null, true), 'risk', sw.why) : '') + toneStrip(s.timeline) + paras(sw.rest) + '</section>';
-    });
-    if (ch.locked) html += lockCard(ch);
-    if (ch.note) html += '<p class="ny-p note">' + esc(ch.note) + '</p>';
-    return html;
-  }
+  var R = root.NewyearRead({ S: S, esc: esc, emph: emph, chip: chip, PT: PT, stripHj: stripHj, plainFirst: plainFirst, verseBox: verseBox, scoreWhy: scoreWhy, gaugeCls: gaugeCls, fd: fd, panel: panel, lockCard: lockCard, mvCard: mvCard, monthNav: monthNav, chapters: chapters, TONE: TONE, QLAB: QLAB, RLAB: RLAB, DIR: DIR, GNAME: GNAME });
   function render() {
     var cs = chapters(), ch = cs[S.idx]; if (!ch) return;
-    $('#ny-stage').innerHTML = renderChapter(ch); if (root.NewyearArticles) root.NewyearArticles.apply($('#ny-stage'));   // 명부 조항 테마(상세풀이와 통일)
+    $('#ny-stage').innerHTML = R.chapter(ch);
     $('#ny-stage').style.animation = 'none'; void $('#ny-stage').offsetWidth; $('#ny-stage').style.animation = '';
     $('#ny-prog-i').style.width = ((S.idx + 1) / cs.length * 100) + '%';
     $('#ny-count').textContent = (S.idx + 1) + '/' + cs.length;
@@ -500,7 +275,6 @@
     var cur = w.querySelector('[aria-current="true"]'); if (cur) try { cur.focus({ preventScroll: true }); } catch (e) { }
   };
   document.addEventListener('click', function (e) { if (e.target.closest('[data-tl]')) saveResume(); }, true);
-  document.addEventListener('click', function (e) { var t = e.target.closest('[data-sec]'); if (!t) return; var el = document.getElementById('ny-sec-' + t.dataset.sec); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); });   // 타임라인으로 나가기 직전 위치 저장
   document.addEventListener('click', function (e) {
     var t = e.target.closest('[data-go],[data-m],[data-login],[data-buy],[data-reload]'); if (!t) return;
     if (t.dataset.go) return go(+t.dataset.go);

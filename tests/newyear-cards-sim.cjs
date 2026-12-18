@@ -61,13 +61,10 @@ assert.ok(nQ > 500 && nFour > 1000 && nPeak === 240 && nAct === 240 && nTj > 100
 // 2) 화면 스크립트
 const app = fs.readFileSync(path.join(__dirname, '../report/newyear/newyear-app.js'), 'utf8'), css = fs.readFileSync(path.join(__dirname, '../report/newyear/newyear.css'), 'utf8');
 new vm.Script(app);
-for (const f of ['quarterBox', 'monthFour', 'yearCard', 'tipsBox', 'tjPlain', 'renderPeak', 'renderAction', 'domainHead', 'totalHead', 'howToRead', 'gauge'])
-  assert.match(app, new RegExp('function ' + f + '\\('), '카드 함수 ' + f);
-assert.match(app, /빈 칸\(검수 전 '기회와 위기' 등\)은 제목도 그리지 않는다/, '빈 절 숨김');
-assert.match(app, /risk \? \(score < 40 \? 'is-good'/, '사고·안전 지수는 낮을수록 초록');
-for (const c of ['.ny-card.is-good', '.ny-card.is-warn', '.ny-qc.is-good', '.ny-qc.is-warn', '.ny-fc.is-good', '.ny-pk.is-good', '.ny-pk.is-warn', '.ny-gauge.is-good', '.ny-mchips button.m-good', '.ny-tones li.t-good'])
-  assert.ok(css.includes(c), 'CSS ' + c);
+assert.match(app, /risk \? \(score < 40 \? 'is-good'/, '사고·안전 지수는 낮을수록 초록');   // 그리는 틀은 newyear-read-sim 에서 본다
+const rcss = fs.readFileSync(path.join(__dirname, '../report/newyear/newyear-read.css'), 'utf8');
+for (const c of ['.nr-lead', '.nr-tb', '.nr-months', '.nr-score.is-good', '.nr-score.is-warn', '.nr-p.is-do']) assert.ok(rcss.includes(c), 'CSS ' + c);
 assert.ok(/#5cc98f/.test(css) && /#ea6b5f/.test(css), '초록·빨강 색');
 const html = fs.readFileSync(path.join(__dirname, '../report/newyear/index.html'), 'utf8');
-assert.match(html, /newyear-app\.js\?v=20261218-ny3/); assert.match(html, /newyear\.css\?v=20261218-u1/);
+assert.match(html, /newyear-app\.js\?v=20261218-ny4/); assert.match(html, /newyear\.css\?v=20261218-u1/);
 console.log('newyear-cards-sim ok: 분기 ' + nQ + '·이달 ' + nFour + '·시기 ' + nPeak + '·지침 ' + nAct + '·토정 분야 ' + nTj + ', 화면 카드 함수·색 규칙');
