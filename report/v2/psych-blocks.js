@@ -52,7 +52,7 @@
   function wound(w, full) {
     return '<div class="psb-w"><b class="n">' + esc(w.name) + '</b><p class="hk">' + esc(w.hook) + '</p>' +
       (full && w.scenes && w.scenes.length ? '<ul>' + w.scenes.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul>' : '') +
-      '<div class="psb-two"><div class="g"><small>이럴 때 이렇게 반응해요</small>' + esc(w.guard) + '</div><div class="h"><small>필요한 건</small>' + esc(w.heal) + '</div></div>' +
+      '<div class="psb-two"><div class="g">' + esc(w.guard) + '</div><div class="h">' + esc(w.heal) + '</div></div>' +
       '<details><summary>근거 자세히</summary>' + esc(basisOf(w)) + '</details></div>';
   }
   function tool(t) { return '<div class="psb-t"><b>' + esc(t.name) + '</b><small>' + esc(t.from) + '</small><ol>' + t.how.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol></div>'; }
@@ -98,7 +98,7 @@
   function areaBlock(r, ids, title, sub) {   // 마음의 결 자체는 첫 장에서 보여 주고, 여기는 그 결의 반응·필요한 것 + 연습만
     var ws = r.wounds.filter(function (w) { return ids.indexOf(w.id) >= 0; }).slice(0, 2); if (!ws.length) return '';
     var ts = toolsFor(r, ids);
-    return '<figure class="psb"><h4>' + title + '</h4><p class="psb-sub">' + sub + '</p>' + ws.map(function (w) { return '<div class="psb-w"><b class="n">' + esc(w.name) + '</b><div class="psb-two"><div class="g"><small>이럴 때 이렇게 반응해요</small>' + esc(w.guard) + '</div><div class="h"><small>필요한 건</small>' + esc(w.heal) + '</div></div></div>'; }).join('') +
+    return '<figure class="psb"><h4>' + title + '</h4><p class="psb-sub">' + sub + '</p>' + ws.map(function (w) { return '<div class="psb-w"><b class="n">' + esc(w.name) + '</b><div class="psb-two"><div class="g">' + esc(w.guard) + '</div><div class="h">' + esc(w.heal) + '</div></div></div>'; }).join('') +
       (ts.length ? '<div class="psb-k">반복을 끊는 연습</div>' + ts.map(tool).join('') : '') + NOTE + '</figure>';
   }
   B[CH.love06] = function (r) { return areaBlock(r, LOVE_W, '관계에서 반복되는 마음의 결', '같은 실수가 반복된다면, 마음이 먼저 배운 반응 때문일 수 있어요.'); };
@@ -208,6 +208,11 @@
    "storm": "기운이 세고 날카로운 글자가 있는 사주예요. 힘이 큰 만큼 부딪힐 때 상처도 크게 남기 쉬워요."
   };
   function basisOf(w) { return BASIS[w.id] || w.myeongri; }
+  // 2026-12-18 이름표('떠오르는 장면'·'그래서 지금도') 대신 두 장면을 한 문장으로 잇는다
+  function recall(a, b, k) {
+    b = String(b).replace(/어린 나$/, '어린 내 모습'); var c = b.charCodeAt(b.length - 1) - 0xAC00, bat = c >= 0 && c <= 11171 && c % 28 > 0;
+    return a + ', ' + b + (k ? '도 낯설지 않을 거예요.' : (bat ? '이' : '가') + ' 떠오를 거예요.');
+  }
   function firstHtml(c) {
     var id = c && (c.editorialContractId || c.id), topic = FIRST[id], f = c && c.readingFeature;
     if (!topic || !f || !f.ch) return '';
@@ -218,10 +223,10 @@
       css();
       var no = ['①', '②'];
       return '<figure class="psb psb-first"><h4>' + esc(head[0]) + '</h4><p class="psb-sub">' + esc(head[1]).replace('{님}', who) + '</p>' +
-        ws.map(function (w, k) { var t = FIRST_COPY[w.id][topic], now = String(t[3]).replace(/^그래서 지금도\s*/, '');
+        ws.map(function (w, k) { var t = FIRST_COPY[w.id][topic];
           return '<div class="pf-w"><p class="pf-q"><span class="pf-no">' + no[k] + '</span>' + esc(t[0]) + '</p>' +
-            '<div class="pf-sc"><small>떠오르는 장면</small><p>' + esc(t[1]) + '</p><p>' + esc(t[2]) + '</p></div>' +
-            '<div class="pf-now"><small>그래서 지금도</small>' + esc(now) + '</div>' +
+            '<div class="pf-sc"><p>' + esc(recall(t[1], t[2], k)) + '</p></div>' +
+            '<div class="pf-now">' + esc(t[3]) + '</div>' +
             '<details><summary>근거 자세히 · ' + esc(w.name) + '</summary>' + esc(basisOf(w)) + '</details></div>'; }).join('') + NOTE + '</figure>';
     } catch (e) { return ''; }
   }

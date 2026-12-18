@@ -63,7 +63,7 @@
     var col = function (kind) {
       var good = kind === 'best', el = good ? b.yong : b.gi;
       return '<div class="fx-side fx-' + kind + (curSide === kind ? ' is-now' : '') + '"><p class="fx-sk">' + (good ? '最上 · 최고' : '最下 · 최악') + '</p><h4>' + esc(good ? t.best : t.worst) + '</h4>' +
-        '<dl><div><dt>갈림길</dt><dd>' + esc(good ? SIGN[el] : WARN[el]) + '</dd></div><div><dt>장면</dt><dd>' + esc(good ? t.bestDo(b) : t.worstDo(b)) + '</dd></div><div><dt>명리 근거</dt><dd>' + esc((good ? '나를 채워 주는 기운(용신)' : '나를 지치게 하는 기운(기신)') + ' · ' + el + '(' + EL_HJ[el] + ')') + '</dd></div></dl>' +
+        '<dl><div><dd>' + esc(good ? SIGN[el] : WARN[el]) + '</dd></div><div><dd>' + esc(good ? t.bestDo(b) : t.worstDo(b)) + '</dd></div><div><dt>명리 근거</dt><dd>' + esc((good ? '나를 채워 주는 기운(용신)' : '나를 지치게 하는 기운(기신)') + ' · ' + el + '(' + EL_HJ[el] + ')') + '</dd></div></dl>' +
         (curSide === kind ? '<p class="fx-now">지금 ' + esc(curTxt) + '은 이쪽 기운이 들어와 있어요.</p>' : '') + '</div>';
     };
     return '<section class="dp-embed dp fx"><p class="fx-kick">命簿 · 두 갈래 길</p><h3 class="fx-title">같은 사주, 두 갈래 결말</h3><p class="fx-lead">' + esc(who(H) + '의 사주에서 결말을 가르는 건 ' + b.yong + '(' + EL_HJ[b.yong] + ') 기운을 쓰느냐, ' + b.gi + '(' + EL_HJ[b.gi] + ') 기운에 끌려가느냐예요.') + '</p><div class="fx-two">' + col('best') + col('worst') + '</div></section>';
@@ -83,7 +83,7 @@
     var card = function (good) {
       var el = good ? b.yong : b.gi;
       return '<div class="fx-person fx-' + (good ? 'best' : 'worst') + '"><p class="fx-sk">' + (good ? '貴人 · 곁에 둘 사람' : '警 · 거리 둘 사람') + '</p><h4>' + esc(PPL_EL[el] + ' 사람') + '</h4>' +
-        '<dl><div><dt>사주로 보면</dt><dd>' + esc(EL_KO[el] + ' 기운이 강한 사람 · ' + EL_KO[el] + ' 기운의 날(' + STEMS_OF[el] + ')에 태어난 사람') + '</dd></div><div><dt>함께하면</dt><dd>' + esc(good ? w.good : w.bad) + '</dd></div><div><dt>왜 그런가</dt><dd>' + esc(good ? '내 사주가 가장 필요로 하는 기운을 가진 사람이라, 곁에 있으면 균형이 맞아요.' : '내 사주에 이미 많거나 나를 지치게 하는 기운을 가진 사람이라, 함께 있으면 한쪽으로 더 기울어요.') + '</dd></div>' + (good ? '' : '<div><dt>거리 두는 법</dt><dd>' + esc(w.tip) + '</dd></div>') + '</dl></div>';
+        '<dl><div><dd>' + esc(EL_KO[el] + ' 기운이 강한 사람 · ' + EL_KO[el] + ' 기운의 날(' + STEMS_OF[el] + ')에 태어난 사람') + '</dd></div><div><dd>' + esc(good ? w.good : w.bad) + '</dd></div><div><dd>' + esc(good ? '내 사주가 가장 필요로 하는 기운을 가진 사람이라, ' + ({ wealth: '돈 앞에서 치우치던 선택의', career: '같이 일하면 서로의' }[part.topic] || '곁에 있으면') + ' 균형이 맞아요.' : '내 사주에 이미 많거나 나를 지치게 하는 기운을 가진 사람이라, ' + ({ wealth: '씀씀이가', career: '일하는 방식이' }[part.topic] || '함께 있으면') + ' 한쪽으로 더 기울어요.') + '</dd></div>' + (good ? '' : '<div><dd>' + esc(w.tip) + '</dd></div>') + '</dl></div>';
     };
     return '<section class="dp-embed dp fx"><p class="fx-kick">命簿 · 인연 대장</p><h3 class="fx-title">곁에 둘 사람과 거리 둘 사람</h3><p class="fx-lead">' + esc('사람의 좋고 나쁨이 아니라, ' + who(H) + '의 사주와 기운이 맞물리는 방식이에요.') + '</p><div class="fx-two">' + card(true) + card(false) + '</div></section>';
   }

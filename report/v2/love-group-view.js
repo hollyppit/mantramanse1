@@ -91,7 +91,7 @@
     var pc = function (p, side) {
       if (GCm && GCm.pairHtml && p.dir) return GCm.pairHtml(V, p, side, { esc: esc });
       var line = String((side === 'good' ? p.help[0] : p.burden[0]) || '').split(/(?<=[요다]\.)\s+/)[0], adv = tipOnce(p.advice[0]);   // 첫 문장만
-      return '<div class="lc-box lg-pc ' + (p.band === 'good' ? 'good' : p.band === 'care' ? 'bad' : '') + '"><b>' + nm(p.a) + ' · ' + nm(p.b) + ' <span class="lg-sc">' + p.score + '</span></b> <span class="lc-muted">' + esc(p.bandName) + '</span>' + (line ? '<p>' + esc(line) + '</p>' : '') + (adv ? '<p class="lc-tip"><b>이렇게 해 보세요</b> ' + esc(adv) + '</p>' : '') + '</div>';
+      return '<div class="lc-box lg-pc ' + (p.band === 'good' ? 'good' : p.band === 'care' ? 'bad' : '') + '"><b>' + nm(p.a) + ' · ' + nm(p.b) + ' <span class="lg-sc">' + p.score + '</span></b> <span class="lc-muted">' + esc(p.bandName) + '</span>' + (line ? '<p>' + esc(line) + '</p>' : '') + (adv ? '<p class="lc-tip">' + esc(adv) + '</p>' : '') + '</div>';
     };
     var lows = V.low.length ? V.low : V.softLow;
     var mapCard = '<div class="lc-card"><h3>관계 지도</h3><p class="lc-sub">선이 굵을수록 잘 맞물려요 · ' + esc(V.relLabel) + ' 기준</p><div class="lg-wrap">' + mapSvg(V) +

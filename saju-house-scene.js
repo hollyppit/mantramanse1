@@ -7,15 +7,16 @@
    · 기와지붕 = 인성(채워 주는 힘): 넓이·두께, 없으면 서까래만, 무거우면 처짐
    · 용신·희신 부분은 금빛 햇살, 기신·구신 부분은 바랜 먹빛. 구조(식상생재·재생관·관인상생…)는 물길·해자·버팀목 같은 움직임으로.
    · 화면 밖(.mss-paused)과 움직임 줄이기에서는 멈춘 그림. 멈춘 그림도 완성 장면.
+   · 2026-12-18 밝은 테마에 맞춘 맑은 색(수=먹색). data-lt-keep = light-theme.js 가 그림 색을 바꾸지 않는다
    · 사용: MantraSajuHouseScene.svg(spec, {uid}) · .text(spec) · .legend(spec) — spec = MantraSajuHouse.fromChart(M, ch) */
 (function (G) {
   'use strict';
-  var VERSION = 'saju-house-scene-20261210-anim2';
+  var VERSION = 'saju-house-scene-20261218-light';
   var HS = function () { return G.MantraSajuHouse || (typeof require === 'function' ? require('./saju-house.js') : null); };
   var W = 640, H = 360, GY = 270, HX = 330, PT = 180;   // 땅 높이 · 집 가운데 · 기둥 윗선
-  var INK = '#2B2620', PAPER = '#F4EEDF', SEAL = '#B8382A', GREEN = '#3F7A3A';
-  var EL_COL = ['#6F8F4E', '#B9503A', '#B08A52', '#8C949B', '#3C5A74'];   // 재료 색 = 그 십성의 오행
-  var EL_DARK = ['#3E5A2C', '#7A2E20', '#6E5532', '#555C63', '#22384C'];
+  var INK = '#2A3238', PAPER = '#F3F8F9', SEAL = '#B8382A', GREEN = '#3F7A3A';
+  var EL_COL = ['#4E9A6B', '#C9543F', '#C9973A', '#8E9AA6', '#23272E'];   // 재료 색 = 그 십성의 오행
+  var EL_DARK = ['#3F7F5C', '#A8493A', '#A07B3A', '#73808C', '#39424C'];
   var EASY = ['내 힘', '퍼내는 힘', '모은 돈', '지키는 틀', '채워 주는 힘'];
   var PART_KO = ['기둥', '창·물길', '물독', '담장·대문', '지붕'];
   var U = 'a';
@@ -28,7 +29,7 @@
     return '#' + [0, 1, 2].map(function (i) { var v = Math.round(p(a, i) + (p(b, i) - p(a, i)) * t); return (v < 16 ? '0' : '') + v.toString(16); }).join('');
   }
 
-  var CSS = '.hss{display:block;width:100%;height:auto;border-radius:16px;box-shadow:0 6px 22px rgba(40,34,20,.14);background:' + PAPER + '}.hss text{font-family:"Noto Serif KR","Nanum Myeongjo",serif}' +
+  var CSS = '.hss{display:block;width:100%;height:auto;border-radius:16px;box-shadow:0 6px 20px rgba(52,72,80,.12);background:' + PAPER + '}.hss text{font-family:"Noto Serif KR","Nanum Myeongjo",serif}' +
     '.hss [class*="hss-"]{transform-box:fill-box}' +
     '.hss .hss-flow{stroke-dasharray:5 11;animation:hssFlow 1.3s linear infinite}.hss .hss-flow.hss-slow{animation-duration:2.6s}' +
     '.hss .hss-glow{animation:hssGlow 3.2s ease-in-out infinite}.hss .hss-drip{animation:hssDrip 1.7s ease-in infinite}' +
@@ -49,8 +50,8 @@
   function defs() {
     var lg = function (n, a, b, x2, y2) { return '<linearGradient id="' + id(n) + '" x1="0" y1="0" x2="' + (x2 || 0) + '" y2="' + (y2 == null ? 1 : y2) + '"><stop offset="0" stop-color="' + a + '"/><stop offset="1" stop-color="' + b + '"/></linearGradient>'; };
     var rg = function (n, c, o) { return '<radialGradient id="' + id(n) + '"><stop offset="0" stop-color="' + c + '" stop-opacity="' + o + '"/><stop offset="1" stop-color="' + c + '" stop-opacity="0"/></radialGradient>'; };
-    return '<defs>' + lg('sky', '#EFE7D4', '#F6F1E4') + lg('ground', '#DCD0B0', '#C8B98F') + lg('water', '#A9C3CF', '#5F8396') + lg('paper', '#FBF6EA', '#EDE3CC') + lg('jar', '#8A5A3A', '#4E3122', 1, 0.3) + lg('stone', '#D8D2C4', '#A59D8C') +
-      rg('gold', '#F2B941', 0.95) + rg('warm', '#F6D58A', 0.9) + rg('shade', '#2E2A26', 0.5) +
+    return '<defs>' + lg('sky', '#DCECF2', '#FBFDFC') + lg('ground', '#E4E9DD', '#CBD6C6') + lg('water', '#C3E3EE', '#74B2CB') + lg('paper', '#FFFFFF', '#EEF2F1') + lg('jar', '#8A5A3A', '#4E3122', 1, 0.3) + lg('stone', '#E6EAEA', '#B4BEC0') +
+      rg('gold', '#F2B941', 0.95) + rg('warm', '#F6D58A', 0.9) + rg('shade', '#4A555C', 0.34) +
       '<filter id="' + id('soft') + '" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="3"/></filter>' +
       '<filter id="' + id('blur') + '" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>' +
       '<filter id="' + id('brush') + '" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="7" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="2.6" xChannelSelector="R" yChannelSelector="G"/></filter>' +
@@ -62,15 +63,15 @@
     var out = '<rect width="' + W + '" height="' + H + '" fill="' + url('sky') + '"/>';
     [[262, 54, 1.35], [446, 88, 1.05]].forEach(function (c, i) {   // 전통 구름 문양
       var x = c[0], y = c[1], k = c[2], d = 'M' + f1(x - 34 * k) + ' ' + f1(y + 6 * k) + ' q' + f1(-4 * k) + ' ' + f1(-12 * k) + ' ' + f1(10 * k) + ' ' + f1(-12 * k) + ' q' + f1(4 * k) + ' ' + f1(-14 * k) + ' ' + f1(20 * k) + ' ' + f1(-10 * k) + ' q' + f1(10 * k) + ' ' + f1(-10 * k) + ' ' + f1(22 * k) + ' ' + f1(2 * k) + ' q' + f1(14 * k) + ' ' + f1(-2 * k) + ' ' + f1(12 * k) + ' ' + f1(14 * k) + ' Z';
-      out += '<g class="hss-drift' + (i ? ' hss-d2' : '') + '"><path d="' + d + '" fill="#FBF7EE" opacity=".85"/>' + ink(d, 0.9, 0.35) + ink('M' + f1(x - 6 * k) + ' ' + f1(y - 2 * k) + ' q' + f1(6 * k) + ' ' + f1(-6 * k) + ' ' + f1(10 * k) + ' 0 q' + f1(2 * k) + ' ' + f1(4 * k) + ' ' + f1(-3 * k) + ' ' + f1(4 * k), 0.9, 0.35) + '</g>';
+      out += '<g class="hss-drift' + (i ? ' hss-d2' : '') + '"><path d="' + d + '" fill="#FFFFFF" opacity=".85"/>' + ink(d, 0.9, 0.35) + ink('M' + f1(x - 6 * k) + ' ' + f1(y - 2 * k) + ' q' + f1(6 * k) + ' ' + f1(-6 * k) + ' ' + f1(10 * k) + ' 0 q' + f1(2 * k) + ' ' + f1(4 * k) + ' ' + f1(-3 * k) + ' ' + f1(4 * k), 0.9, 0.35) + '</g>';
     });
     out += '<g class="hss-drift hss-d1">' + [[340, 74, 1], [356, 66, 0.8]].map(function (b) { var x = b[0], y = b[1], k = b[2]; return '<g class="hss-flap" style="transform-origin:50% 50%">' + ink('M' + f1(x - 7 * k) + ' ' + f1(y - 3 * k) + ' q' + f1(4 * k) + ' ' + f1(-1 * k) + ' ' + f1(7 * k) + ' ' + f1(3 * k) + ' q' + f1(3 * k) + ' ' + f1(-4 * k) + ' ' + f1(7 * k) + ' ' + f1(-3 * k), 1.2, 0.6) + '</g>'; }).join('') + '</g>';   // 새 두 마리
-    out += '<path d="M0 196 C60 150 110 168 160 140 C210 112 250 150 300 130 C360 104 400 146 450 124 C510 98 560 140 640 118 L640 ' + GY + ' L0 ' + GY + ' Z" fill="#A9B1A3" opacity=".6" filter="' + url('soft') + '"/>';
-    out += '<path d="M0 222 C70 196 120 214 190 192 C260 172 300 206 370 190 C440 174 500 204 560 188 C600 178 620 190 640 186 L640 ' + GY + ' L0 ' + GY + ' Z" fill="#8E9B88" opacity=".62"/>' + ink('M0 222 C70 196 120 214 190 192 C260 172 300 206 370 190 C440 174 500 204 560 188 C600 178 620 190 640 186', 1.3, 0.45, ' filter="' + url('brush') + '"') + ink('M0 196 C60 150 110 168 160 140 C210 112 250 150 300 130 C360 104 400 146 450 124 C510 98 560 140 640 118', 1, 0.25, ' filter="' + url('brush') + '"');
-    [[90, 150], [470, 136]].forEach(function (q) { for (var t = 0; t < 3; t++) { var px = q[0] + t * 12, py = q[1] + (t % 2) * 4; out += ink('M' + px + ' ' + (py + 14) + ' l0 -14', 1, 0.4) + '<ellipse cx="' + px + '" cy="' + (py - 2) + '" rx="6" ry="2.6" fill="#5E7058" opacity=".55"/><ellipse cx="' + px + '" cy="' + (py + 4) + '" rx="8" ry="3" fill="#5E7058" opacity=".5"/>'; } });   // 먼 능선 소나무
+    out += '<path d="M0 196 C60 150 110 168 160 140 C210 112 250 150 300 130 C360 104 400 146 450 124 C510 98 560 140 640 118 L640 ' + GY + ' L0 ' + GY + ' Z" fill="#C2D3D6" opacity=".6" filter="' + url('soft') + '"/>';
+    out += '<path d="M0 222 C70 196 120 214 190 192 C260 172 300 206 370 190 C440 174 500 204 560 188 C600 178 620 190 640 186 L640 ' + GY + ' L0 ' + GY + ' Z" fill="#A5BFBB" opacity=".62"/>' + ink('M0 222 C70 196 120 214 190 192 C260 172 300 206 370 190 C440 174 500 204 560 188 C600 178 620 190 640 186', 1.3, 0.45, ' filter="' + url('brush') + '"') + ink('M0 196 C60 150 110 168 160 140 C210 112 250 150 300 130 C360 104 400 146 450 124 C510 98 560 140 640 118', 1, 0.25, ' filter="' + url('brush') + '"');
+    [[90, 150], [470, 136]].forEach(function (q) { for (var t = 0; t < 3; t++) { var px = q[0] + t * 12, py = q[1] + (t % 2) * 4; out += ink('M' + px + ' ' + (py + 14) + ' l0 -14', 1, 0.4) + '<ellipse cx="' + px + '" cy="' + (py - 2) + '" rx="6" ry="2.6" fill="#5F8A76" opacity=".55"/><ellipse cx="' + px + '" cy="' + (py + 4) + '" rx="8" ry="3" fill="#5F8A76" opacity=".5"/>'; } });   // 먼 능선 소나무
     out += '<rect x="0" y="' + (GY - 46) + '" width="' + W + '" height="26" fill="#FFFFFF" opacity=".35" filter="' + url('blur') + '"/>';   // 산허리 안개
     out += '<rect y="' + (GY - 6) + '" width="' + W + '" height="' + (H - GY + 6) + '" fill="' + url('ground') + '"/>' + ink('M0 ' + (GY - 6) + ' C160 ' + (GY - 10) + ' 420 ' + (GY - 2) + ' 640 ' + (GY - 8), 1.1, 0.35);
-    [[150, GY + 52, 60], [400, GY + 66, 80], [560, GY + 44, 46]].forEach(function (q) { out += '<ellipse cx="' + q[0] + '" cy="' + q[1] + '" rx="' + q[2] + '" ry="7" fill="#BFAA80" opacity=".22" filter="' + url('soft') + '"/>'; });   // 마당 흙 얼룩
+    [[150, GY + 52, 60], [400, GY + 66, 80], [560, GY + 44, 46]].forEach(function (q) { out += '<ellipse cx="' + q[0] + '" cy="' + q[1] + '" rx="' + q[2] + '" ry="7" fill="#A9B8A2" opacity=".22" filter="' + url('soft') + '"/>'; });   // 마당 흙 얼룩
     var sd = 'M20 214 C40 236 18 262 34 290 C48 316 26 340 40 362';   // 냇물(물의 근원)
     out += '<path d="' + sd + '" stroke="' + url('water') + '" stroke-width="34" fill="none" stroke-linecap="round" opacity=".85"/>' + ink('M3 214 C23 236 1 262 17 290 C31 316 9 340 23 362', 1.1, 0.5) + ink('M37 214 C57 236 35 262 51 290 C65 316 43 340 57 362', 1.1, 0.5) +
       (function () { var w = ''; for (var k = 0; k < 9; k++) { var y = 222 + k * 16, x = 20 + 14 * Math.sin((y - 214) / 46) + (k % 2 ? 5 : -5), z = 3 + k * 0.5; var d = 'M' + f1(x - z) + ' ' + y + ' q' + f1(z / 2) + ' ' + f1(-z * 0.45) + ' ' + f1(z) + ' 0 q' + f1(z / 2) + ' ' + f1(-z * 0.45) + ' ' + f1(z) + ' 0'; w += '<path d="' + d + '" fill="none" stroke="' + INK + '" stroke-width=".8" opacity=".25" transform="translate(0 1.5)"/><path class="hss-glow hss-d' + (k % 4) + '" d="' + d + '" fill="none" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round" opacity=".85"/>'; } return w; })();   // 물결 붓질(가운데 점선은 찻길처럼 보여 뺌)
@@ -102,11 +103,11 @@
     var pick = []; for (var q = 0; q < wc && slots.length; q++) { var ix = Math.min(slots.length - 1, Math.round((q + 0.5) * slots.length / wc - 0.5)); if (pick.indexOf(slots[ix]) < 0) pick.push(slots[ix]); }
     for (var k = 0; k < pick.length; k++) {
       var cx = pick[k], wx = cx - ww / 2, wy = top + 24, wh = 36; ws.push([cx, wy + wh / 2]);
-      var lit = dark ? '#8C8474' : sik.good ? '#F7D48A' : '#EFE2BE';
+      var lit = dark ? '#A3ABAE' : sik.good ? '#F7D48A' : '#F6F1DE';
       out += '<rect x="' + f1(wx) + '" y="' + wy + '" width="' + ww + '" height="' + wh + '" fill="' + lit + '" stroke="' + INK + '" stroke-width="1.1" stroke-opacity=".75"/>';
       if (sik.good && !dark) out += '<rect class="hss-glow hss-d' + (k % 4) + '" x="' + f1(wx) + '" y="' + wy + '" width="' + ww + '" height="' + wh + '" fill="#FFE9A8" opacity=".7"/>';
       out += ink('M' + f1(wx + ww / 3) + ' ' + wy + ' l0 ' + wh + ' M' + f1(wx + ww * 2 / 3) + ' ' + wy + ' l0 ' + wh + ' M' + f1(wx) + ' ' + (wy + 12) + ' l' + ww + ' 0 M' + f1(wx) + ' ' + (wy + 24) + ' l' + ww + ' 0', 0.7, 0.55);   // 창살
-      if (sc.pats.indexOf('seolgi') >= 0) out += '<circle class="hss-drip hss-d' + (k % 4) + '" cx="' + f1(cx) + '" cy="' + (wy + wh + 4) + '" r="2" fill="#6F98AE"/>';   // 식상과다: 창 아래로 새는 물
+      if (sc.pats.indexOf('seolgi') >= 0) out += '<circle class="hss-drip hss-d' + (k % 4) + '" cx="' + f1(cx) + '" cy="' + (wy + wh + 4) + '" r="2" fill="#4F9BBB"/>';   // 식상과다: 창 아래로 새는 물
     }
     if (!wc) out += ink('M' + (HX - 30) + ' ' + (top + 40) + ' l60 0 M' + (HX - 30) + ' ' + (top + 52) + ' l60 0', 0.8, 0.3);   // 창 없는 닫힌 벽
     // 문: 가운데 툇마루 쪽 여닫이(늘 있음)
@@ -150,11 +151,11 @@
     for (var k = -9; k <= 9; k++) { var tx = HX + k * RW / 10.5, ty0 = ridge + 4, ty1 = PT - 2 + sag * (1 - Math.abs(k) / 10) - Math.abs(k) * 0.9; out += ink('M' + f1(tx * 0.62 + HX * 0.38) + ' ' + ty0 + ' Q' + f1(tx * 0.9 + HX * 0.1) + ' ' + f1((ty0 + ty1) / 2) + ' ' + f1(tx) + ' ' + f1(ty1), 0.9, 0.38); }   // 기왓골
     out += ink('M' + (HX - RW * 0.5) + ' ' + (ridge - 3) + ' Q' + HX + ' ' + (ridge + 1) + ' ' + (HX + RW * 0.5) + ' ' + (ridge - 3), 5, 0.9) + ink('M' + (HX - RW * 0.5) + ' ' + (ridge - 3) + ' q-6 -2 -9 -9 M' + (HX + RW * 0.5) + ' ' + (ridge - 3) + ' q6 -2 9 -9', 3, 0.85);   // 용마루·치미
     out += '<path d="M' + bl[0] + ' ' + bl[1] + ' C' + (HX - RW * 0.7) + ' ' + (PT + 4 + sag) + ' ' + (HX + RW * 0.7) + ' ' + (PT + 4 + sag) + ' ' + br[0] + ' ' + br[1] + '" fill="none" stroke="#FFFFFF" stroke-width="1.4" opacity=".35" transform="translate(0 -3)"/>';   // 처마 끝 흰 기와
-    if (sag) out += '<rect x="' + (HX - 104) + '" y="' + PT + '" width="208" height="' + (GY - PT - P.baseTh) + '" fill="#2B2620" opacity=".14"/>';   // 무거운 지붕 그늘이 방을 덮음
+    if (sag) out += '<rect x="' + (HX - 104) + '" y="' + PT + '" width="208" height="' + (GY - PT - P.baseTh) + '" fill="#2A3238" opacity=".14"/>';   // 무거운 지붕 그늘이 방을 덮음
     // 굴뚝 연기: 비겁·인성이 받쳐 주는 집(신강 쪽)일수록 진하게
     var cxm = HX + RW * 0.3, cym = ridge + 8;
-    out += '<rect x="' + f1(cxm - 5) + '" y="' + f1(cym - 16) + '" width="10" height="16" fill="#8A7A66" stroke="' + INK + '" stroke-width=".8" opacity=".9"/><path class="hss-smoke" d="M' + f1(cxm) + ' ' + f1(cym - 18) + ' c-6 -8 6 -12 0 -22 c-5 -8 6 -12 2 -20" fill="none" stroke="#9A9488" stroke-width="' + (sc.help >= 42 ? 4 : 2.4) + '" stroke-linecap="round" opacity=".6" filter="' + url('soft') + '"/>';
-    for (var t = 1; t < 16; t++) { var u = t / 16, v = 1 - u, ex = v * v * v * bl[0] + 3 * v * v * u * (HX - RW * 0.7) + 3 * v * u * u * (HX + RW * 0.7) + u * u * u * br[0], ey = v * v * v * bl[1] + 3 * v * v * u * (PT + 4 + sag) + 3 * v * u * u * (PT + 4 + sag) + u * u * u * br[1]; out += '<circle cx="' + f1(ex) + '" cy="' + f1(ey + 3) + '" r="2.1" fill="#E6DAC0" stroke="' + INK + '" stroke-width=".6" stroke-opacity=".6"/>'; }   // 서까래 끝
+    out += '<rect x="' + f1(cxm - 5) + '" y="' + f1(cym - 16) + '" width="10" height="16" fill="#9AA3A4" stroke="' + INK + '" stroke-width=".8" opacity=".9"/><path class="hss-smoke" d="M' + f1(cxm) + ' ' + f1(cym - 18) + ' c-6 -8 6 -12 0 -22 c-5 -8 6 -12 2 -20" fill="none" stroke="#A9B4B9" stroke-width="' + (sc.help >= 42 ? 4 : 2.4) + '" stroke-linecap="round" opacity=".6" filter="' + url('soft') + '"/>';
+    for (var t = 1; t < 16; t++) { var u = t / 16, v = 1 - u, ex = v * v * v * bl[0] + 3 * v * v * u * (HX - RW * 0.7) + 3 * v * u * u * (HX + RW * 0.7) + u * u * u * br[0], ey = v * v * v * bl[1] + 3 * v * v * u * (PT + 4 + sag) + 3 * v * u * u * (PT + 4 + sag) + u * u * u * br[1]; out += '<circle cx="' + f1(ex) + '" cy="' + f1(ey + 3) + '" r="2.1" fill="#F1F3EE" stroke="' + INK + '" stroke-width=".6" stroke-opacity=".6"/>'; }   // 서까래 끝
     P.ridge = ridge; P.eaveL = bl; P.eaveR = br; P.roofCol = col; P.roofPt = [HX - RW * 0.62, ridge + (PT - ridge) * 0.45];
     return out;
   }
@@ -169,8 +170,8 @@
     out += '<ellipse cx="' + x + '" cy="' + f1(my) + '" rx="' + f1(mw) + '" ry="' + f1(mw * 0.32) + '" fill="#3A281D" stroke="' + INK + '" stroke-width="1.1"/>';
     if (f === 0) out += ink('M' + f1(x - w * 0.3) + ' ' + f1(y - h * 0.8) + ' l4 9 l-3 8 l5 9', 1, 0.7);   // 마른 독: 금
     else {
-      out += '<ellipse cx="' + x + '" cy="' + f1(my + 1) + '" rx="' + f1(mw * 0.86) + '" ry="' + f1(mw * 0.24) + '" fill="#7FA3B6"/><ellipse class="hss-rip" cx="' + x + '" cy="' + f1(my + 1) + '" rx="' + f1(mw * 0.6) + '" ry="' + f1(mw * 0.16) + '" fill="none" stroke="#FFFFFF" stroke-width="1"/>';
-      if (f === 4) out += '<path class="hss-flow" d="M' + f1(x + mw * 0.7) + ' ' + f1(my + 2) + ' C' + f1(x + w * 1.2) + ' ' + f1(my + 6) + ' ' + f1(x + w * 1.15) + ' ' + f1(y - h * 0.3) + ' ' + f1(x + w * 1.05) + ' ' + y + '" stroke="#7FA3B6" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="' + f1(x + w * 1.2) + '" cy="' + (y + 3) + '" rx="16" ry="4" fill="#9DB9C6" opacity=".8"/>';   // 넘쳐흐르는 물
+      out += '<ellipse cx="' + x + '" cy="' + f1(my + 1) + '" rx="' + f1(mw * 0.86) + '" ry="' + f1(mw * 0.24) + '" fill="#63A9C6"/><ellipse class="hss-rip" cx="' + x + '" cy="' + f1(my + 1) + '" rx="' + f1(mw * 0.6) + '" ry="' + f1(mw * 0.16) + '" fill="none" stroke="#FFFFFF" stroke-width="1"/>';
+      if (f === 4) out += '<path class="hss-flow" d="M' + f1(x + mw * 0.7) + ' ' + f1(my + 2) + ' C' + f1(x + w * 1.2) + ' ' + f1(my + 6) + ' ' + f1(x + w * 1.15) + ' ' + f1(y - h * 0.3) + ' ' + f1(x + w * 1.05) + ' ' + y + '" stroke="#63A9C6" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="' + f1(x + w * 1.2) + '" cy="' + (y + 3) + '" rx="16" ry="4" fill="#86C0D6" opacity=".8"/>';   // 넘쳐흐르는 물
     }
     P.jar = { x: x, top: my, w: w, h: h, y: y };
     return out;
@@ -180,17 +181,17 @@
     var w = [0, 3, 4.6, 6.2, 8][f], toJar = sc.ix.some(function (o) { return o.k === 'siksaengjae'; }), J = P.jar, out = '';
     var SX = HX - 146, SY = 224, yAt = function (x) { return toJar ? 226 : 204 + (SY - 204) * (x - 36) / (SX - 36); };
     var d = toJar ? 'M36 226 L' + f1(J.x - 6) + ' 226 Q' + f1(J.x + 2) + ' 226 ' + f1(J.x + 2) + ' ' + f1(Math.min(J.top - 6, 234)) : 'M36 204 L' + SX + ' ' + SY;
-    out += '<path d="' + d + '" stroke="' + INK + '" stroke-width="' + f1(w + 2.4) + '" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/><path d="' + d + '" stroke="' + mix(EL_COL[p.el], '#8FA66A', 0.5) + '" stroke-width="' + f1(w) + '" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+    out += '<path d="' + d + '" stroke="' + INK + '" stroke-width="' + f1(w + 2.4) + '" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/><path d="' + d + '" stroke="' + mix(EL_COL[p.el], '#8FBF8A', 0.5) + '" stroke-width="' + f1(w) + '" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
       '<path class="hss-flow" d="' + d + '" stroke="#DDEEF5" stroke-width="' + f1(Math.max(1.4, w * 0.45)) + '" fill="none" stroke-linecap="round" style="stroke-dasharray:0.1 10"/>';
     for (var k = 0; k < (toJar ? 3 : 5); k++) { var nx = 56 + k * (toJar ? 22 : 30); out += ink('M' + nx + ' ' + f1(yAt(nx) - w / 2 - 1) + ' l0 ' + f1(w + 2), 0.8, 0.5); }   // 대나무 마디
     [44, toJar ? J.x - 18 : SX - 34].forEach(function (sx) { var sy = yAt(sx) + w / 2; out += ink('M' + f1(sx) + ' ' + GY + ' L' + f1(sx) + ' ' + f1(sy + 4) + ' M' + f1(sx - 5) + ' ' + f1(sy - 1) + ' L' + f1(sx) + ' ' + f1(sy + 4) + ' L' + f1(sx + 5) + ' ' + f1(sy - 1), 1.4, 0.6); });   // 받침: Y자 가지
-    if (toJar) out += '<path class="hss-flow" d="M' + f1(J.x + 2) + ' ' + f1(Math.min(J.top - 6, 234)) + ' l0 ' + f1(J.top - Math.min(J.top - 6, 234) + 4) + '" stroke="#7FA3B6" stroke-width="' + f1(Math.max(1.6, w * 0.5)) + '" fill="none"/>';   // 물독으로 떨어지는 물
+    if (toJar) out += '<path class="hss-flow" d="M' + f1(J.x + 2) + ' ' + f1(Math.min(J.top - 6, 234)) + ' l0 ' + f1(J.top - Math.min(J.top - 6, 234) + 4) + '" stroke="#63A9C6" stroke-width="' + f1(Math.max(1.6, w * 0.5)) + '" fill="none"/>';   // 물독으로 떨어지는 물
     else {   // 비스듬히 자른 대통 끝 → 물줄기 → 돌확
-      out += '<path d="M' + (SX - 2) + ' ' + f1(SY - w / 2 - 1) + ' L' + (SX + 3) + ' ' + f1(SY + w / 2 + 1) + '" stroke="#E8DFC6" stroke-width="2" stroke-linecap="round"/>' +
-        '<path class="hss-flow" d="M' + (SX + 2) + ' ' + (SY + 2) + ' Q' + (SX + 6) + ' ' + (SY + 10) + ' ' + (SX + 6) + ' ' + (GY + 8) + '" stroke="#7FA3B6" stroke-width="' + f1(Math.max(1.4, w * 0.4)) + '" fill="none" stroke-linecap="round"/>' +
-        '<ellipse cx="' + (SX + 6) + '" cy="' + (GY + 12) + '" rx="15" ry="6" fill="' + url('stone') + '" stroke="' + INK + '" stroke-width="1"/><ellipse cx="' + (SX + 6) + '" cy="' + (GY + 10) + '" rx="10" ry="3" fill="#7FA3B6"/><ellipse class="hss-rip" cx="' + (SX + 6) + '" cy="' + (GY + 10) + '" rx="6" ry="1.8" fill="none" stroke="#FFFFFF" stroke-width=".9"/>';
+      out += '<path d="M' + (SX - 2) + ' ' + f1(SY - w / 2 - 1) + ' L' + (SX + 3) + ' ' + f1(SY + w / 2 + 1) + '" stroke="#F1F3EC" stroke-width="2" stroke-linecap="round"/>' +
+        '<path class="hss-flow" d="M' + (SX + 2) + ' ' + (SY + 2) + ' Q' + (SX + 6) + ' ' + (SY + 10) + ' ' + (SX + 6) + ' ' + (GY + 8) + '" stroke="#63A9C6" stroke-width="' + f1(Math.max(1.4, w * 0.4)) + '" fill="none" stroke-linecap="round"/>' +
+        '<ellipse cx="' + (SX + 6) + '" cy="' + (GY + 12) + '" rx="15" ry="6" fill="' + url('stone') + '" stroke="' + INK + '" stroke-width="1"/><ellipse cx="' + (SX + 6) + '" cy="' + (GY + 10) + '" rx="10" ry="3" fill="#63A9C6"/><ellipse class="hss-rip" cx="' + (SX + 6) + '" cy="' + (GY + 10) + '" rx="6" ry="1.8" fill="none" stroke="#FFFFFF" stroke-width=".9"/>';
     }
-    if (sc.ix.some(function (o) { return o.k === 'gyeongwan'; })) out += '<g class="hss-glow">' + [[0, -8], [6, -6], [-6, -5], [3, -11]].map(function (q) { return '<path d="M' + (88 + q[0]) + ' ' + (220 + q[1]) + ' l' + q[0] * 0.6 + ' -6" stroke="#7FA3B6" stroke-width="1.4" stroke-linecap="round"/>'; }).join('') + '</g>';   // 상관견관: 물길이 터져 튐
+    if (sc.ix.some(function (o) { return o.k === 'gyeongwan'; })) out += '<g class="hss-glow">' + [[0, -8], [6, -6], [-6, -5], [3, -11]].map(function (q) { return '<path d="M' + (88 + q[0]) + ' ' + (220 + q[1]) + ' l' + q[0] * 0.6 + ' -6" stroke="#63A9C6" stroke-width="1.4" stroke-linecap="round"/>'; }).join('') + '</g>';   // 상관견관: 물길이 터져 튐
     P.pipeX = toJar ? J.x - 14 : Math.min(SX - 4, P.eaveL[0] + 4); P.pipeY = +f1(yAt(P.pipeX));
     return out;
   }
@@ -206,7 +207,7 @@
       });   // 담 없이 열린 마당: 땅에 박힌 경계석만
       P.wallTop = GY - 8; return out;
     }
-    var wh = [0, 18, 28, 40, 52][f] + (sc.pats.indexOf('gwanda') >= 0 ? 14 : 0), top = GY - wh, col = mix(EL_COL[p.el], '#CFC4AC', 0.55), gx = x0 + 42;
+    var wh = [0, 18, 28, 40, 52][f] + (sc.pats.indexOf('gwanda') >= 0 ? 14 : 0), top = GY - wh, col = mix(EL_COL[p.el], '#E9ECE8', 0.55), gx = x0 + 42;
     if (sc.ix.some(function (o) { return o.k === 'honjap'; })) out += '<rect x="' + (x0 + 16) + '" y="' + (top - 14) + '" width="' + (x1 - x0 - 16) + '" height="' + (wh + 14) + '" fill="' + col + '" opacity=".45" stroke="' + INK + '" stroke-opacity=".3"/>' + ink('M' + (x0 + 12) + ' ' + (top - 16) + ' L' + x1 + ' ' + (top - 16), 3, 0.35);   // 관살혼잡: 뒤에 또 한 겹 담
     out += '<rect x="' + x0 + '" y="' + top + '" width="' + (x1 - x0) + '" height="' + (wh + 4) + '" fill="' + col + '" stroke="' + INK + '" stroke-width="1.2" stroke-opacity=".7" filter="' + url('brush') + '"/>';
     for (var r = 0; r * 11 < wh; r++) for (var c = 0; c < 10; c++) { var sx = x0 + 6 + c * 15 + (r % 2) * 7, sy = top + 4 + r * 11; if (sx > x1 - 8 || sx > gx - 4 && sx < gx + 36) continue; out += '<ellipse cx="' + sx + '" cy="' + sy + '" rx="6" ry="4" fill="none" stroke="' + INK + '" stroke-width=".6" opacity=".35"/>'; }   // 돌 쌓은 결
@@ -226,7 +227,7 @@
   // ── 구조(두 부분이 이어지는 움직임) ──
   function links(sc, P) {
     var has = function (k) { return sc.ix.some(function (o) { return o.k === k; }); }, J = P.jar, out = '';
-    if (has('jaesaenggwan') && sc.parts[3].f) out += '<path d="M' + f1(J.x + J.w) + ' ' + (GY + 12) + ' C' + (HX - 60) + ' ' + (GY + 20) + ' ' + (HX + 120) + ' ' + (GY + 20) + ' ' + (HX + 150) + ' ' + (GY + 10) + ' L' + (W - 6) + ' ' + (GY + 10) + '" stroke="#8FB0C0" stroke-width="5" fill="none" stroke-linecap="round" opacity=".85"/>' + waves(f1(J.x + J.w) * 1 + 24, W - 20, function (x) { return x < HX + 150 ? GY + 12 + 7 * Math.sin(Math.PI * (x - J.x - J.w) / (HX + 150 - J.x - J.w)) : GY + 10; }, 4.2);   // 재생관: 물독 물이 담장 해자로
+    if (has('jaesaenggwan') && sc.parts[3].f) out += '<path d="M' + f1(J.x + J.w) + ' ' + (GY + 12) + ' C' + (HX - 60) + ' ' + (GY + 20) + ' ' + (HX + 120) + ' ' + (GY + 20) + ' ' + (HX + 150) + ' ' + (GY + 10) + ' L' + (W - 6) + ' ' + (GY + 10) + '" stroke="#86C0D6" stroke-width="5" fill="none" stroke-linecap="round" opacity=".85"/>' + waves(f1(J.x + J.w) * 1 + 24, W - 20, function (x) { return x < HX + 150 ? GY + 12 + 7 * Math.sin(Math.PI * (x - J.x - J.w) / (HX + 150 - J.x - J.w)) : GY + 10; }, 4.2);   // 재생관: 물독 물이 담장 해자로
     if ((has('gwanin') || has('salin')) && sc.parts[3].f && sc.parts[4].f) {   // 관인상생·살인상생: 담장이 지붕 처마를 떠받침
       var e = P.eaveR, tx = HX + 150;
       out += has('salin') ? (function () {   // 담 위에서 처마 밑까지 돌을 쌓아 받침
@@ -236,10 +237,10 @@
       })()
         : '<path d="M' + (tx + 4) + ' ' + P.wallTop + ' L' + f1(e[0] - 2) + ' ' + f1(e[1] + 4) + '" stroke="#7A5A3E" stroke-width="5" stroke-linecap="round"/>' + ink('M' + (tx + 4) + ' ' + P.wallTop + ' L' + f1(e[0] - 2) + ' ' + f1(e[1] + 4), 1, 0.5);
     }
-    if (has('paein') && sc.parts[4].f && sc.parts[1].f) { var l = P.eaveL, gx = f1(l[0] + 4), vx = f1(P.pipeX), gd = 'M' + gx + ' ' + f1(l[1] + 4) + ' L' + gx + ' ' + f1(Math.min(l[1] + 22, P.pipeY - 16)) + ' L' + vx + ' ' + f1(P.pipeY - 6); out += '<path d="' + gd + '" stroke="#6E7B70" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="' + vx + '" cy="' + P.pipeY + '" r="5" fill="#C9A24A" stroke="' + INK + '" stroke-width="1"/><path class="hss-flow" d="' + gd + '" stroke="#DDEEF5" stroke-width="1.3" fill="none"/>'; }   // 상관패인: 지붕 홈통 → 밸브
-    if (has('jaegeugin')) out += '<ellipse cx="' + (HX - 120) + '" cy="' + (GY + 4) + '" rx="34" ry="5" fill="#5F8396" opacity=".3" filter="' + url('soft') + '"/><circle class="hss-drip" cx="' + f1(J.x + J.w * 0.8) + '" cy="' + (GY - 6) + '" r="2" fill="#5F8396"/>';   // 재극인: 물독 물이 기단을 적심
-    if (has('sikjesal') && sc.parts[3].f) out += '<path d="M' + (HX + 150) + ' ' + (GY + 6) + ' L' + (W - 6) + ' ' + (GY + 6) + '" stroke="#7FA3B6" stroke-width="2.6" fill="none" stroke-linecap="round"/>' + waves(HX + 162, W - 16, function () { return GY + 6; }, 3);   // 식신제살: 물이 담 밑을 따라 흐르며 다듬음
-    if (has('bigeopjaeng')) P.pillarX.forEach(function (x, i) { if (i > 2) return; out += '<path d="M' + f1(x) + ' ' + (GY - 26 - i * 6) + ' Q' + f1((x + J.x) / 2) + ' ' + (GY - 60 - i * 8) + ' ' + f1(J.x + 4) + ' ' + f1(J.top + 2) + '" stroke="#7FA3B6" stroke-width="1.4" fill="none" stroke-dasharray="3 4" opacity=".8"/>'; });   // 비겁쟁재: 여러 기둥이 한 물독에서 물을 나눠 감
+    if (has('paein') && sc.parts[4].f && sc.parts[1].f) { var l = P.eaveL, gx = f1(l[0] + 4), vx = f1(P.pipeX), gd = 'M' + gx + ' ' + f1(l[1] + 4) + ' L' + gx + ' ' + f1(Math.min(l[1] + 22, P.pipeY - 16)) + ' L' + vx + ' ' + f1(P.pipeY - 6); out += '<path d="' + gd + '" stroke="#7D928C" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="' + vx + '" cy="' + P.pipeY + '" r="5" fill="#C9A24A" stroke="' + INK + '" stroke-width="1"/><path class="hss-flow" d="' + gd + '" stroke="#DDEEF5" stroke-width="1.3" fill="none"/>'; }   // 상관패인: 지붕 홈통 → 밸브
+    if (has('jaegeugin')) out += '<ellipse cx="' + (HX - 120) + '" cy="' + (GY + 4) + '" rx="34" ry="5" fill="#74B2CB" opacity=".3" filter="' + url('soft') + '"/><circle class="hss-drip" cx="' + f1(J.x + J.w * 0.8) + '" cy="' + (GY - 6) + '" r="2" fill="#74B2CB"/>';   // 재극인: 물독 물이 기단을 적심
+    if (has('sikjesal') && sc.parts[3].f) out += '<path d="M' + (HX + 150) + ' ' + (GY + 6) + ' L' + (W - 6) + ' ' + (GY + 6) + '" stroke="#63A9C6" stroke-width="2.6" fill="none" stroke-linecap="round"/>' + waves(HX + 162, W - 16, function () { return GY + 6; }, 3);   // 식신제살: 물이 담 밑을 따라 흐르며 다듬음
+    if (has('bigeopjaeng')) P.pillarX.forEach(function (x, i) { if (i > 2) return; out += '<path d="M' + f1(x) + ' ' + (GY - 26 - i * 6) + ' Q' + f1((x + J.x) / 2) + ' ' + (GY - 60 - i * 8) + ' ' + f1(J.x + 4) + ' ' + f1(J.top + 2) + '" stroke="#63A9C6" stroke-width="1.4" fill="none" stroke-dasharray="3 4" opacity=".8"/>'; });   // 비겁쟁재: 여러 기둥이 한 물독에서 물을 나눠 감
     return out;
   }
   // ── 용신·희신 = 금빛 햇살, 기신·구신 = 바랜 먹빛 ──
@@ -276,7 +277,7 @@
         var pick = cand.filter(function (c) { var J = P.jar; return free(c[0], Math.max(16, c[1]), 18 * k2, 11 * k2) && (p.i === 2 || Math.abs(c[0] - J.x) > J.w * 1.3 + 18 || Math.abs(c[1] - (J.y - J.h / 2)) > J.h / 2 + 12); })[0];
         if (!pick) return;   // 이름표·물독을 피할 자리가 없으면 생략(이름표의 역할 글자가 알려 줌)
         var cx = pick[0], cy = Math.max(16, pick[1]);   // 이름표를 피한 자리
-        out += '<g class="hss-drift hss-d3" opacity="' + (p.role === 'K' ? 0.75 : 0.55) + '"><ellipse cx="' + f1(cx) + '" cy="' + f1(cy + 3 * k2) + '" rx="' + f1(16 * k2) + '" ry="' + f1(5 * k2) + '" fill="#4E4842" stroke="#2E2A26" stroke-width=".6" stroke-opacity=".5"/><circle cx="' + f1(cx - 6 * k2) + '" cy="' + f1(cy) + '" r="' + f1(6 * k2) + '" fill="#4E4842" stroke="#2E2A26" stroke-width=".6" stroke-opacity=".5"/><circle cx="' + f1(cx + 4 * k2) + '" cy="' + f1(cy - 2 * k2) + '" r="' + f1(8 * k2) + '" fill="#4E4842" stroke="#2E2A26" stroke-width=".6" stroke-opacity=".5"/>' + ink('M' + f1(cx - 14 * k2) + ' ' + f1(cy + 6 * k2) + ' L' + f1(cx + 14 * k2) + ' ' + f1(cy + 6 * k2), 0.7, 0.4) + '</g>';
+        out += '<g class="hss-drift hss-d3" opacity="' + (p.role === 'K' ? 0.75 : 0.55) + '"><ellipse cx="' + f1(cx) + '" cy="' + f1(cy + 3 * k2) + '" rx="' + f1(16 * k2) + '" ry="' + f1(5 * k2) + '" fill="#7C8890" stroke="#4A555C" stroke-width=".6" stroke-opacity=".5"/><circle cx="' + f1(cx - 6 * k2) + '" cy="' + f1(cy) + '" r="' + f1(6 * k2) + '" fill="#7C8890" stroke="#4A555C" stroke-width=".6" stroke-opacity=".5"/><circle cx="' + f1(cx + 4 * k2) + '" cy="' + f1(cy - 2 * k2) + '" r="' + f1(8 * k2) + '" fill="#7C8890" stroke="#4A555C" stroke-width=".6" stroke-opacity=".5"/>' + ink('M' + f1(cx - 14 * k2) + ' ' + f1(cy + 6 * k2) + ' L' + f1(cx + 14 * k2) + ' ' + f1(cy + 6 * k2), 0.7, 0.4) + '</g>';
       }
     });
     return out;
@@ -285,21 +286,21 @@
   function tags(sc, S, P) {
     var J = P.jar, pos = [[HX + 40, GY + 52], [58, 186], [J.x, Math.min(H - 16, J.y + 26)], [(HX + 150 + W) / 2 - 10, P.wallTop - 30], [0, 0]], out = '';
     sc.parts.forEach(function (p, i) {
-      var mark = S.over === i ? '넘침' : S.need === i ? '필요' : '', col = mark === '넘침' ? SEAL : mark === '필요' ? GREEN : '#6A6255';
-      var rk = (P.plain ? { Y: '꼭 필요', H: '도움', K: '부담', G: '부담' } : { Y: '용신', H: '희신', K: '기신', G: '구신' })[p.role] || '', rc = p.role === 'Y' || p.role === 'H' ? '#A8700E' : '#5E5650';
+      var mark = S.over === i ? '넘침' : S.need === i ? '필요' : '', col = mark === '넘침' ? SEAL : mark === '필요' ? GREEN : '#55616A';
+      var rk = (P.plain ? { Y: '꼭 필요', H: '도움', K: '부담', G: '부담' } : { Y: '용신', H: '희신', K: '기신', G: '구신' })[p.role] || '', rc = p.role === 'Y' || p.role === 'H' ? '#9A6200' : '#55616A';
       var t1 = EASY[i] + ' ' + AMT(p.p), t2 = PART_KO[i] + (P.plain ? '' : '·' + p.gn), tw = Math.max(t1.length * 11.5, (t2.length + (rk ? 3 : 0)) * 9.6) + 30 + (mark ? 30 : 0);
       var x = Math.max(8, Math.min(W - tw - 8, pos[i][0] - tw / 2)), y = Math.max(8, pos[i][1] - 16), lead = '';
       if (i === 3 && P.eaveR && x < P.eaveR[0] + 8 && y < P.eaveR[1] + 12 && y + 34 > P.ridge) {
         x = W - tw - 12; y = Math.max(78, P.eaveR[1] - 62);
         var gx = (P.gateX || x + tw / 2) + 17, gy = (P.gateTop || P.wallTop) - 2;
-        lead = '<path d="M' + f1(x + tw * 0.55) + ' ' + (y + 34) + ' L' + f1(gx) + ' ' + f1(gy) + '" fill="none" stroke="' + INK + '" stroke-width=".9" stroke-dasharray="2 3" opacity=".55"/><circle cx="' + f1(gx) + '" cy="' + f1(gy) + '" r="2.6" fill="#FBF6EA" stroke="' + INK + '" stroke-width="1"/>';
+        lead = '<path d="M' + f1(x + tw * 0.55) + ' ' + (y + 34) + ' L' + f1(gx) + ' ' + f1(gy) + '" fill="none" stroke="' + INK + '" stroke-width=".9" stroke-dasharray="2 3" opacity=".55"/><circle cx="' + f1(gx) + '" cy="' + f1(gy) + '" r="2.6" fill="#FFFFFF" stroke="' + INK + '" stroke-width="1"/>';
       }
-      if (i === 4) { x = 14; y = 14; var a = P.roofPt, lx = x + tw * 0.7, ly = y + 34; lead = '<path d="M' + f1(lx) + ' ' + ly + ' Q' + f1(lx + 6) + ' ' + f1((ly + a[1]) / 2 + 6) + ' ' + f1(a[0]) + ' ' + f1(a[1]) + '" fill="none" stroke="' + INK + '" stroke-width=".9" stroke-dasharray="2 3" opacity=".55"/><circle cx="' + f1(a[0]) + '" cy="' + f1(a[1]) + '" r="2.6" fill="#FBF6EA" stroke="' + INK + '" stroke-width="1"/>'; }   // 지붕 이름표: 왼쪽 위 하늘 + 지시선
+      if (i === 4) { x = 14; y = 14; var a = P.roofPt, lx = x + tw * 0.7, ly = y + 34; lead = '<path d="M' + f1(lx) + ' ' + ly + ' Q' + f1(lx + 6) + ' ' + f1((ly + a[1]) / 2 + 6) + ' ' + f1(a[0]) + ' ' + f1(a[1]) + '" fill="none" stroke="' + INK + '" stroke-width=".9" stroke-dasharray="2 3" opacity=".55"/><circle cx="' + f1(a[0]) + '" cy="' + f1(a[1]) + '" r="2.6" fill="#FFFFFF" stroke="' + INK + '" stroke-width="1"/>'; }   // 지붕 이름표: 왼쪽 위 하늘 + 지시선
       var ox = x < 110 ? '0%' : x + tw > W - 110 ? '100%' : '50%', oy = y < 60 ? '0%' : y > H - 80 ? '100%' : '50%';
       P.tagRects.push([x, y, tw, 34]);
-      out += lead + '<g class="hss-tag" data-part="' + i + '" style="transform-origin:' + ox + ' ' + oy + '">' + '<rect x="' + f1(x + 1.5) + '" y="' + f1(y + 1.5) + '" width="' + f1(tw) + '" height="34" rx="3" fill="' + INK + '" opacity=".14"/><rect x="' + f1(x) + '" y="' + f1(y) + '" width="' + f1(tw) + '" height="34" rx="3" fill="#FBF6EA" stroke="' + col + '" stroke-width="' + (mark ? 1.6 : 0.8) + '" stroke-opacity="' + (mark ? 0.9 : 0.5) + '"/>' +
+      out += lead + '<g class="hss-tag" data-part="' + i + '" style="transform-origin:' + ox + ' ' + oy + '">' + '<rect x="' + f1(x + 1.5) + '" y="' + f1(y + 1.5) + '" width="' + f1(tw) + '" height="34" rx="3" fill="' + INK + '" opacity=".14"/><rect x="' + f1(x) + '" y="' + f1(y) + '" width="' + f1(tw) + '" height="34" rx="3" fill="#FFFFFF" stroke="' + col + '" stroke-width="' + (mark ? 1.6 : 0.8) + '" stroke-opacity="' + (mark ? 0.9 : 0.5) + '"/>' +
         '<rect x="' + f1(x + 5) + '" y="' + f1(y + 8) + '" width="18" height="18" rx="2" fill="' + EL_COL[p.el] + '"/><text x="' + f1(x + 14) + '" y="' + f1(y + 21.5) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#FFF8EC">' + ['木', '火', '土', '金', '水'][p.el] + '</text>' +
-        '<text x="' + f1(x + 28) + '" y="' + f1(y + 15) + '" font-size="12.5" font-weight="700" fill="' + INK + '">' + esc(t1) + '</text><text x="' + f1(x + 28) + '" y="' + f1(y + 28) + '" font-size="10" fill="#6A6255">' + esc(t2) + (rk ? '·<tspan fill="' + rc + '" font-weight="700">' + rk + '</tspan>' : '') + '</text>' +
+        '<text x="' + f1(x + 28) + '" y="' + f1(y + 15) + '" font-size="12.5" font-weight="700" fill="' + INK + '">' + esc(t1) + '</text><text x="' + f1(x + 28) + '" y="' + f1(y + 28) + '" font-size="10" fill="#55616A">' + esc(t2) + (rk ? '·<tspan fill="' + rc + '" font-weight="700">' + rk + '</tspan>' : '') + '</text>' +
         (mark ? '<rect x="' + f1(x + tw - 31) + '" y="' + f1(y + 7) + '" width="26" height="20" rx="2" fill="' + col + '"/><text x="' + f1(x + tw - 18) + '" y="' + f1(y + 21) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFF6EA">' + mark + '</text>' : '') + '</g>';
     });
     return '<g class="hss-tags">' + out + '</g>';
@@ -312,18 +313,18 @@
     var P = { plain: !!opt.plain, baseTh: sc.help < 30 ? 8 : sc.help < 42 ? 11 : sc.help < 58 ? 14 : 18, pillarX: [] };
     var title = esc('사주의 집 — ' + S.headline);
     var tilt = sc.pats.indexOf('jaeda') >= 0 ? ' transform="rotate(-1.6 ' + HX + ' ' + GY + ')"' : '';   // 재다신약: 큰 물독 무게에 집이 기울어짐
-    var out = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" class="hss mss" role="img" aria-label="' + title + '" data-v="' + VERSION + '"><title>' + title + '</title><style>' + CSS + '</style>' + defs();
+    var out = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" class="hss mss" role="img" aria-label="' + title + '" data-lt-keep data-v="' + VERSION + '"><title>' + title + '</title><style>' + CSS + '</style>' + defs();
     out += '<g class="hss-bg">' + background(sc) + '</g>';
     var jarS = jar(sc, P), pil = pillars(sc, P), bod = body(sc, P), rf = roof(sc, P), wl = wall(sc, P), pp = pipe(sc, P);
     out += roles(sc, P);
-    if (sc.parts[3].f && P.gateX) out += '<path d="M' + (HX + 26) + ' ' + (GY + 12) + ' Q' + (HX + 120) + ' ' + (GY + 10) + ' ' + (P.gateX + 4) + ' ' + (GY + 3) + ' L' + (P.gateX + 30) + ' ' + (GY + 3) + ' Q' + (HX + 140) + ' ' + (GY + 18) + ' ' + (HX + 40) + ' ' + (GY + 18) + ' Z" fill="#EBDFC4" opacity=".8"/>';   // 대문까지 마당 길
+    if (sc.parts[3].f && P.gateX) out += '<path d="M' + (HX + 26) + ' ' + (GY + 12) + ' Q' + (HX + 120) + ' ' + (GY + 10) + ' ' + (P.gateX + 4) + ' ' + (GY + 3) + ' L' + (P.gateX + 30) + ' ' + (GY + 3) + ' Q' + (HX + 140) + ' ' + (GY + 18) + ' ' + (HX + 40) + ' ' + (GY + 18) + ' Z" fill="#F6F7F2" opacity=".8"/>';   // 대문까지 마당 길
     out += '<g class="hss-p hss-p3">' + wl + '</g>';
     out += '<g' + tilt + '><g class="hss-p hss-p0">' + base(sc) + bod + pil + '</g><g class="hss-p hss-p4">' + rf + '</g></g>';
     var toJar = sc.ix.some(function (o) { return o.k === 'siksaengjae'; });
     out += toJar ? '<g class="hss-p hss-p2">' + jarS + '</g><g class="hss-p hss-p1">' + pp + '</g>' : '<g class="hss-p hss-p1">' + pp + '</g><g class="hss-p hss-p2">' + jarS + '</g>';
     P.tagRects = []; var tg = tags(sc, S, P);
     out += links(sc, P) + roleOver(sc, P) + tg;
-    out += '<rect width="' + W + '" height="' + H + '" filter="' + url('grain') + '" opacity=".5" pointer-events="none"/><rect x="3" y="3" width="' + (W - 6) + '" height="' + (H - 6) + '" rx="13" fill="none" stroke="#8C7B5E" stroke-width="2" opacity=".55"/>';
+    out += '<rect width="' + W + '" height="' + H + '" filter="' + url('grain') + '" opacity=".18" pointer-events="none"/><rect x="3" y="3" width="' + (W - 6) + '" height="' + (H - 6) + '" rx="13" fill="none" stroke="#A9BBC0" stroke-width="1.4" opacity=".55"/>';
     return out + '</svg>';
   }
   // 2026-12-10 사용자 "숫자식 표현을 바꿔": % 숫자 대신 말로(다섯 칸 평균 20% 기준 많음·보통·적음·없음)

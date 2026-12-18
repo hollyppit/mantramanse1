@@ -132,7 +132,7 @@
     return rows.map(function (r, i) {
       return '<div class="dp-tl' + (i === 0 ? ' up' : '') + '"><div class="dp-tl1"><b>' + esc(label(r)) + '</b><small>' + (mode === 'mar' ? '결혼 지수' : '연애 지수') + ' ' + r.v + '</small></div><div class="dp-tl2"><div class="dp-tlh">' + (i + 1) + '순위</div>' +
         bar('', r.v, { cls: 'dp-slim', color: '#D9869A', text: '' }) + '<div class="dp-tags">' + tagsOf(r, P, mode).map(function (t) { return chip(t, /변동|변화가 큰|서운함|충|형|원진/.test(t) ? 'warn' : ''); }).join('') + '</div>' +
-        '<details class="dp-tlb"><summary>' + (r.m ? '왜 이 달인가요' : '왜 이 해인가요') + '</summary><p>' + esc(whyPlain(r, P, mode)) + '</p>' + basis(esc((r.gz ? r.gz + ' · ' : '') + (r.rel ? '일지와 ' + r.rel + ' · ' : '') + (r.star ? '배우자성(' + P.grp + ') 들어옴 · ' : '') + (r.why.length ? r.why.join(' / ') : ''))) + '</details>' + '<p class="dp-tlb"><b>행동 · </b>' + esc(act(r, i)) + '</p></div></div>';
+        '<details class="dp-tlb"><summary>' + (r.m ? '왜 이 달인가요' : '왜 이 해인가요') + '</summary><p>' + esc(whyPlain(r, P, mode)) + '</p>' + basis(esc((r.gz ? r.gz + ' · ' : '') + (r.rel ? '일지와 ' + r.rel + ' · ' : '') + (r.star ? '배우자성(' + P.grp + ') 들어옴 · ' : '') + (r.why.length ? r.why.join(' / ') : ''))) + '</details>' + '<p class="dp-tlb">' + esc(act(r, i)) + '</p></div></div>';
     }).join('');
   }
 
@@ -219,8 +219,8 @@
     // ② 드러날 수 있는 위험 요소 — 팩폭 + 예방
     out.push(scene(sec('', cap('솔직하게, 결혼 생활에서 드러날 수 있는 위험') + '<p class="lead">듣기 불편할 거예요. 그래도 미리 알면 막을 수 있어요. 아래는 사주에서 읽히는 <b>관계의 약한 고리</b>이고, 결혼의 성패나 이별을 말하는 풀이가 아니에요.</p>')));
     rk.forEach(function (r, i) {
-      out.push(scene(sec('', '<div class="dp-tl dn dp-risk"><div class="dp-tl1"><b>' + (i + 1) + '</b><small>위험 요소</small></div><div class="dp-tl2"><div class="dp-tlt">' + esc(r.t) + '</div><p class="dp-mi"><span class="dp-risk-k">생기기 쉬운 일</span>' + esc(r.b) + '</p>' +
-        '<div class="dp-risk-pv"><h4 class="dp-sh">이렇게 예방하세요</h4><ul class="dp-ul">' + r.pv.map(li).join('') + '</ul></div>' + basis(esc('근거 · ' + r.ev.join(' · '))) + '</div></div>')));
+      out.push(scene(sec('', '<div class="dp-tl dn dp-risk"><div class="dp-tl1"><b>' + (i + 1) + '</b><small>위험 요소</small></div><div class="dp-tl2"><div class="dp-tlt">' + esc(r.t) + '</div><p class="dp-mi">' + esc(r.b) + '</p>' +
+        '<div class="dp-risk-pv"><ul class="dp-ul">' + r.pv.map(li).join('') + '</ul></div>' + basis(esc('근거 · ' + r.ev.join(' · '))) + '</div></div>')));
     });
     // ③ 위험이 커지는 시기
     var rt = riskTimes(H);

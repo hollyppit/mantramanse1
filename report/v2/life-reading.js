@@ -471,8 +471,8 @@
     var ys = (o.years || []).map(function (q) { return '<span>' + esc(q.y + '년') + '</span>'; }).join('');
     return '<div class="lr-c lr-mind lr-' + o.tone + '"><div class="lr-h"><span class="lr-b">' + esc(o.badgeText) + '</span><span class="lr-l">' + esc(o.label) + '</span></div>' +
       '<p class="lr-k">' + esc(o.key) + '</p>' + (ys ? '<div class="lr-y" data-yk="' + (o.tone === 'good' ? 'good' : 'bad') + '">' + ys + '</div>' : '') +
-      '<div class="lr-emo"><small>올라오기 쉬운 마음</small>' + o.emo.map(function (e) { return '<span>' + esc(e) + '</span>'; }).join('') + '</div>' +
-      '<div class="lr-mt"><b>마음 다루기</b>' + ul(o.mind) + '<b>이렇게 해 보세요</b>' + ul(o.act) + '</div></div>';
+      '<div class="lr-emo">' + o.emo.map(function (e) { return '<span>' + esc(e) + '</span>'; }).join('') + '</div>' +
+      '<div class="lr-mt">' + ul(o.mind + '. ' + o.act) + '</div></div>';
   }
   function mindCards(H, doms) {
     var v = plOf(H), X = root.MantraPsychLife; if (!v || !X) return null;

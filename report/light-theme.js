@@ -84,7 +84,7 @@
   }
   var done = typeof WeakMap === 'function' ? new WeakMap() : null, box = null, top = null;
   function sheets() {
-    var add = ''; [].forEach.call(doc.styleSheets, function (s) { var n = s.ownerNode; if (!n || n === box || n === top || n.hasAttribute && n.hasAttribute('data-lt-skip')) return; var l; try { l = s.cssRules; } catch (e) { return; } if (!l || done.get(n) === l.length) return; done.set(n, l.length); add += rules(l); });
+    var add = ''; [].forEach.call(doc.styleSheets, function (s) { var n = s.ownerNode; if (!n || n === box || n === top || n.closest && n.closest('[data-lt-skip],[data-lt-keep]')) return; var l; try { l = s.cssRules; } catch (e) { return; } if (!l || done.get(n) === l.length) return; done.set(n, l.length); add += rules(l); });
     if (!add && box) return; if (!box) { box = doc.createElement('style'); box.id = 'lt-gen'; top = doc.createElement('style'); top.id = 'lt-top'; }
     box.textContent += add; top.textContent = 'html.lt :is(' + DARK + '){' + dark0 + '}html.lt .xp-intro{color:var(--ink)}html.lt :is(#v-awk,#v-cinema,#v-gate){background-color:#080b0f;color:var(--ink)}' + HAND;
     (doc.head || H).appendChild(box); doc.head.appendChild(top);
@@ -101,11 +101,12 @@
     // 궁합 단독 화면: 낙관·주 단추 흰 글자, 입력 칸은 흰 종이
     + 'html.lt .cp-seal,html.lt .cp-root .btn.lc-primary{color:#fff!important}html.lt .cvm-h{opacity:1}html.lt .cvm:not(.g) .cvm-b{background:#b8321f}html.lt .cvm.g .cvm-b{background:#2f7a49}'
     // 명식 나란히 보기: 오행 칸은 뚜렷한 색 + 읽히는 글자
+    + 'html.lt [data-element="금"]{--element-color:#9aa6b2!important}'
     + 'html.lt .nc-dark{--wood:#2f7d55;--wood-on:#fff;--fire:#c2412d;--fire-on:#fff;--earth:#e2bb62;--earth-on:#2a2100;--metal:#cfd7e0;--metal-on:#1d2230;--water:#23272e;--water-on:#fff}html.lt .nc-dark .nc-tg{opacity:1}html.lt .cp-top{background:rgba(233,238,238,.9)!important}html.lt .cp-root :is(input[type=text],input[data-f=name],select,textarea){background:#fdfdfb!important;color:'+INK+'!important;border-color:rgba(52,72,80,.34)!important}';
 
   // ── 2) 그려진 것 손보기
   function inlineFix(e) {
-    if (e.closest(DARK)) return; var st = e.getAttribute('style');
+    if (e.closest(DARK + ',[data-lt-keep]')) return; var st = e.getAttribute('style');
     if (st && st.indexOf('lt-ok') < 0 && st.match(COL)) { for (var i = 0, ps = [].slice.call(e.style); i < ps.length; i++) { var p = ps[i], v = e.style.getPropertyValue(p); if (v && kind(p)) { var n = val(p, v); if (n !== v) e.style.setProperty(p, n, e.style.getPropertyPriority(p)); } } e.style.setProperty('--lt-ok', '1'); }
     if (e.ownerSVGElement || e.tagName === 'svg') ['fill', 'stroke', 'stop-color'].forEach(function (a) { var v = e.getAttribute(a); if (v && !e.hasAttribute('data-lt-' + a) && v.match(COL)) { e.setAttribute('data-lt-' + a, v); e.setAttribute(a, val(a, v)); } });
   }
@@ -118,7 +119,7 @@
   var wait = [], wt = 0;
   function late() { wt = 0; var q = wait; wait = []; if (on) q.forEach(function (e) { if (e.isConnected) guard(e); }); }
   function guard(e) {
-    var has = false; for (var n = e.firstChild; n; n = n.nextSibling) if (n.nodeType === 3 && n.nodeValue.trim()) { has = true; break; } if (!has || e.closest(DARK + ',.pw-sheet,script,style,option')) return;
+    var has = false; for (var n = e.firstChild; n; n = n.nextSibling) if (n.nodeType === 3 && n.nodeValue.trim()) { has = true; break; } if (!has || e.closest(DARK + ',[data-lt-keep],.pw-sheet,script,style,option')) return;
     if (!e.getClientRects().length) return;   // 접혀 있거나 가려진 것은 펼쳐질 때(open·hidden·class 변화) 잰다
     var svg = !!e.ownerSVGElement, c = getComputedStyle(e), f = parse(svg ? c.fill : c.color), b; if (!f) return; b = svg ? svgBack(e) : backing(e); if (!b) return;
     var o = 1, x = e; while (x && x.nodeType === 1 && x !== H) { var z = getComputedStyle(x), q = +z.opacity; if (q < 1 && z.animationName === 'none' && !(/opacity|all/.test(z.transitionProperty) && /[1-9]/.test(z.transitionDuration))) o *= q; x = x.parentElement;   // 나타나는 효과가 걸린 것은 다 보인 때로 잰다

@@ -30,7 +30,7 @@
   // ───────── 장 만들기·끼우기 ─────────
   var S = { me: null, name: '', gender: 'M', chapter: null, status: null, statusP: null, inp: null, res: null, rel: 'lover', editing: true, busy: false, err: '', locked: null, list: [], mode: 'pair' };
   // 여러 명 보기(2026-11-25, 스위치 loveGroup — 서버 status.group 이 true 일 때만 전환 단추가 보인다). 고른 사람·역할은 이 기기에만 저장
-  var GROUP_KEY = 'mt_love_compat_group', VIEW_SRC = '/report/v2/love-group-view.js?v=20261216-gd', GC_SRC = '/compat-group.js?v=20261216-gd2';
+  var GROUP_KEY = 'mt_love_compat_group', VIEW_SRC = '/report/v2/love-group-view.js?v=20261218-nl', GC_SRC = '/compat-group.js?v=20261216-gd2';
   var GS = (function () { var d = {}; try { d = JSON.parse(store.get(GROUP_KEY) || '{}') || {}; } catch (e) { } return { me: d.me !== false, sel: Array.isArray(d.sel) ? d.sel.filter(function (x) { return typeof x === 'string'; }) : [], roles: d.roles && typeof d.roles === 'object' ? d.roles : {}, rel: REL[d.rel] ? d.rel : 'family', res: null, editing: true, busy: false, err: '', adding: false, more: false }; })();
   function gSave() { store.set(GROUP_KEY, JSON.stringify({ me: GS.me, sel: GS.sel, roles: GS.roles, rel: GS.rel })); }
   var groupOn = function () { return !!(S.status && S.status.group); };
@@ -375,7 +375,7 @@
     var also = rs.slice(1).map(function (x) { return '<b>' + esc(x.type) + '</b> ' + esc(x.txt[1]); });
     return '<article class="lc-rel tone-' + t[0] + '"><div class="lc-rel-top">' + rs.map(function (x) { return '<span class="lc-badge">' + esc(x.type) + '</span>'; }).join('') + '<span class="lc-muted">' + rs.map(function (x) { return esc(x.name); }).join(' · ') + '</span><span class="lc-str" title="영향 세기">' + '●●●'.slice(0, strong) + '○○○'.slice(0, 3 - strong) + '</span></div>' +
       '<div class="lc-muted">' + esc(Rr.names.a) + '의 ' + posName(r.aPos, r.kind) + ' ↔ ' + esc(Rr.names.b) + '의 ' + posName(r.bAll || r.bPos, r.kind) + '</div>' +
-      '<p><b>' + esc(t[1]) + '</b></p><p><b>어디서 나타나요</b> ' + scene(r, Rr) + '</p>' + (also.length ? '<p><b>같은 자리에 함께</b> ' + also.join(' · ') + '</p>' : '') + '<p>' + esc(t[2]) + '</p><p class="lc-tip"><b>이렇게 해 보세요</b> ' + esc(t[3]) + '</p></article>';
+      '<p><b>' + esc(t[1]) + '</b></p><p><b>어디서 나타나요</b> ' + scene(r, Rr) + '</p>' + (also.length ? '<p><b>같은 자리에 함께</b> ' + also.join(' · ') + '</p>' : '') + '<p>' + esc(t[2]) + '</p><p class="lc-tip">' + esc(t[3]) + '</p></article>';
   }
   var AM_POS = { year: '연', month: '월', day: '일', hour: '시' };
   function amRec(r, a, b) {

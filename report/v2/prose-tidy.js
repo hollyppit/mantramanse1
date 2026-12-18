@@ -11,7 +11,6 @@
   var CSS =
     '.pt-run>p{margin-bottom:1.05em!important}' +
     '.pt-key{position:relative;margin:4px 0 16px!important;padding:13px 15px 13px 16px!important;border-radius:12px;border:1px solid rgba(224,188,116,.32);border-left:4px solid #e0bc74;background:linear-gradient(90deg,rgba(224,188,116,.12),rgba(255,255,255,.02) 75%)}' +
-    '.pt-key::before{content:"요지";display:block;margin:0 0 4px;font:800 .74rem/1.2 inherit;letter-spacing:.06em;color:#e0bc74}' +
     'b.pt-lead{font-weight:800;color:#fff}' +
     '.pt-list{display:grid;gap:10px;margin:6px 0 14px}' +
     '.pt-item{position:relative;padding:13px 15px 12px 46px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.035)}' +
@@ -71,8 +70,8 @@
     if (ps.length < 2) return; box.__pt = 1;
     var g = doc.createElement('div'); g.className = 'pt-dgrid'; box.insertBefore(g, ps[0]);
     ps.forEach(function (p) { var k = p.getAttribute('data-depth-key'), c = doc.createElement('div'); c.className = 'pt-dc k-' + k;
-      if (DL[k]) { var l = doc.createElement('span'); l.className = 'pt-dl'; l.textContent = DL[k]; c.appendChild(l); }
-      c.appendChild(p); g.appendChild(c); });
+      if (false && DL[k]) { var l = doc.createElement('span'); l.className = 'pt-dl'; l.textContent = DL[k]; c.appendChild(l); }
+c.appendChild(p); g.appendChild(c); });
   }
   function scan(rootEl) {
     css();

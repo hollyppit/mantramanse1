@@ -151,3 +151,7 @@
 /* 제목 바로 아래 겹치던 줄, 그리고 용어 단추(button.tn)가 금색 상자로 문장 가운데 박히던 것 */
 #chapter article .mb-skin .mb-fsec .reading-feature.reading-feature.reading-feature>section.dp-embed:first-of-type{border-top:0!important;padding-top:0!important}
 #chapter article .mb-skin button.tn{display:inline;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;font:inherit;color:inherit;text-decoration:underline dotted #8fb0e8;text-underline-offset:4px}
+
+/* 2026-12-18 쓸데없는 소제목 걷기: '命簿 · ○○' 꼬리 이름(표시만 — reading-text.js 가 블록을 알아보는 데 쓴다)과 개운 5계의 되풀이 줄 이름 */
+#chapter article .mb-skin .mb-no,#chapter article .mb-skin .fx-kick,#chapter article .mb-skin .gw5 .gw-row>b{display:none!important}
+#chapter article .mb-skin .gw5 .gw-row{grid-template-columns:1fr!important}

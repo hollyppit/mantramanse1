@@ -446,7 +446,7 @@
       h += '<div class="mv-box"><h4>솔직하게, 결혼은 할까</h4>' + P(PLAIN.marry[v.marry.lv]) + P(PLAIN.alone[v.alone.lv]) + P(PLAIN.remarry[v.remarry.lv]) +
         '<p class="mv-sub">결혼은 몇 번</p>' + P(PLAIN.times[v.marry.times]) + '<p class="mv-sub">결혼하면 어떻게 살까</p>' + P(PLAIN.form[v.marry.form.lv]) + flowPlain(v) +
         (v.marry.years.length ? '<p class="mv-sub">결혼하기 좋은 해</p><div class="mv-yrs">' + v.marry.years.map(function (y) { return yrChip(y); }).join('') + '</div><p class="mv-note">배우자 인연을 뜻하는 기운이 들어오거나 배우자 자리와 붙는 해예요. 이 해에 꼭 결혼한다는 뜻이 아니라, 결심하기 쉬운 해라는 뜻이에요.</p>' : '') +
-        (why.length ? '<p class="mv-sub">왜 이렇게 보냐면</p>' + ul(why) : '') +
+        (why.length ? ul(why) : '') +
         (v.alone.lv !== 'low' || v.marry.lv === 'low' ? '<p class="mv-sub">결혼을 안 하게 된다면</p>' + P(PLAIN.single[g]) + P(PLAIN.singleDom[v.dominant]) : '<p class="mv-sub">결혼운이 있는데 결혼을 안 한다면</p>' + P(PLAIN.single[g])) +
         '<p class="mv-note">' + e(OLD_NOTE) + '</p>' + basis('<p class="dp-note">' + e(v.marry.why.map(function (x) { return x.term; }).join(' · ') + ' · 결혼 횟수 ' + BLUNT.times[v.marry.times] + ' · 생활 모양 ' + (v.marry.form.why.join('·') || '특이 신호 없음')) + '</p>') + '</div>';
     }
@@ -455,7 +455,7 @@
       h += '<div class="mv-box"><h4>솔직하게, 자녀는 생길까</h4>' + P(PLAIN.child[v.child.lv]) + (v.hourKnown ? '' : P('태어난 시간을 몰라 자녀 자리는 빼고 봤어요.')) +
         '<p class="mv-sub">몇 명, 아들일까 딸일까</p>' + P(PLAIN.kids[v.child.count] + ' ' + PLAIN.sex[v.child.sex]) +
         (v.child.years.length ? '<p class="mv-sub">자녀 인연이 들어오는 해</p><div class="mv-yrs">' + v.child.years.map(function (y) { return yrChip(y, SEX_K[y.sex] ? SEX_K[y.sex] + ' 기운' : ''); }).join('') + '</div>' : v.age > 45 ? P('자녀 시기를 따지기엔 지난 나이라, 지금은 아래의 후배·아랫사람 인연으로 읽어요.') : P('앞으로 몇 해 안에는 자녀 기운이 크게 들어오는 해가 뚜렷하지 않아요. 바란다면 시기를 내가 먼저 정해 두는 쪽이 나아요.')) +
-        (v.child.bad.length && v.age <= 50 ? '<p class="mv-sub">자녀 일로 마음 쓸 일이 생기기 쉬운 해</p><div class="mv-yrs">' + v.child.bad.map(function (y) { return yrChip(y); }).join('') + '</div><p class="mv-note" style="opacity:1">아이 계획이 어긋나거나, 아이가 있다면 아이 문제로 신경 쓸 일이 늘기 쉬운 해예요. 무리한 일정은 피하고 몸을 먼저 챙기세요.</p>' : '') + (kw2.length ? '<p class="mv-sub">왜 이렇게 보냐면</p>' + ul(kw2) : '') +
+        (v.child.bad.length && v.age <= 50 ? '<p class="mv-sub">자녀 일로 마음 쓸 일이 생기기 쉬운 해</p><div class="mv-yrs">' + v.child.bad.map(function (y) { return yrChip(y); }).join('') + '</div><p class="mv-note" style="opacity:1">아이 계획이 어긋나거나, 아이가 있다면 아이 문제로 신경 쓸 일이 늘기 쉬운 해예요. 무리한 일정은 피하고 몸을 먼저 챙기세요.</p>' : '') + (kw2.length ? ul(kw2) : '') +
         '<p class="mv-sub">자녀운이 있는데 자녀가 없다면</p>' + P(PLAIN.unusedKid[g]) +
         '<p class="mv-sub">후배·부하·제자 인연</p>' + P(PLAIN.under[v.under.lv]) + P(v.under.hourGroup ? PLAIN.underHour[v.under.hourGroup] : '') + P(v.under.clash.length ? PLAIN.underClash : '') +
         '<p class="mv-note">' + e(OLD_NOTE + ' ' + KID_NOTE) + '</p>' + basis('<p class="dp-note">' + e(v.child.why.map(function (x) { return x.term; }).join(' · ') + ' · 아들 ' + v.child.sonTG + '·딸 ' + v.child.dauTG) + '</p>') + '</div>';

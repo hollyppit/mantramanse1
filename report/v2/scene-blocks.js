@@ -10,7 +10,7 @@
 (function (root) {
   'use strict';
   var R = root.ReportV2 = root.ReportV2 || {};
-  var VERSION = 'scene-blocks-20261210-anim2', V = '?v=20261210-anim2', MST_V = '?v=20261210-mst2';
+  var VERSION = 'scene-blocks-20261218-light', V = '?v=20261218-light', MST_V = '?v=20261210-mst2';
   // 2026-12-10 사용자: 상세풀이의 사주 물상 풍경은 오히려 어렵다 → 상세풀이에서는 빼고 사주의 집만(만세력 원국 탭의 물상 풍경은 그대로)
   var KIND = { 'scene:house': 'house', 'scene:mst': 'mst' }, FLAG = { house: 'houseScene', mst: 'readingMulsang' };
   var on = { mulsang: false, house: false, mst: false };
@@ -18,7 +18,7 @@
   var MST_AT = [['timeline_self_25', 'self', 'lead'], ['timeline_wealth_02', 'wealth', 'lead'], ['timeline_career_02', 'career', 'lead'], ['timeline_love_05', 'love', 'end']];
   var MST_TITLE = { self: '자연으로 보는 나 · 빛나는 자리와 덮이는 자리', wealth: '자연으로 보는 나 · 돈이 되는 길', career: '자연으로 보는 나 · 재능이 쓰이는 모습', love: '자연으로 보는 나 · 나를 살리는 사람' };
   var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  var CSS = '.rf-mst{margin:14px 0;padding:16px 18px;border-radius:14px;border:1px solid rgba(160,130,90,.28);background:linear-gradient(180deg,rgba(250,244,232,.9),rgba(255,255,255,.7));color:#3a2f24}.rf-mst .mst-t{font-size:12px;letter-spacing:.04em;color:#8a6a45;margin:0 0 6px}.rf-mst .mst-h{font-size:20px;font-weight:700;line-height:1.4;margin:0 0 6px;font-family:inherit}.rf-mst .mst-s{font-size:14.5px;line-height:1.65;margin:0 0 10px;color:#4a3e32}.rf-mst .mst-r{display:grid;grid-template-columns:7.5em 1fr;gap:4px 12px;padding:8px 0;border-top:1px dashed rgba(160,130,90,.3);font-size:14.5px;line-height:1.6}.rf-mst .mst-r b{color:#7a5530;font-weight:600}.rf-mst details{margin-top:8px;font-size:12.5px;color:#7a6a58}.rf-mst details div{margin:2px 0}@media(max-width:560px){.rf-mst .mst-r{grid-template-columns:1fr;gap:2px}.rf-mst .mst-h{font-size:18px}}';
+  var CSS = '.rf-mst{margin:14px 0;padding:16px 18px;border-radius:14px;border:1px solid rgba(52,72,80,.16);background:#fff;color:#1f2a30}.rf-mst .mst-t{font-size:12px;letter-spacing:.04em;color:#55616a;margin:0 0 6px}.rf-mst .mst-h{font-size:20px;font-weight:700;line-height:1.4;margin:0 0 6px;font-family:inherit}.rf-mst .mst-s{font-size:14.5px;line-height:1.65;margin:0 0 10px;color:#35414a}.rf-mst .mst-r{display:grid;grid-template-columns:7.5em 1fr;gap:4px 12px;padding:8px 0;border-top:1px dashed rgba(52,72,80,.2);font-size:14.5px;line-height:1.6}.rf-mst .mst-r b{color:#a63a2b;font-weight:600}.rf-mst details{margin-top:8px;font-size:12.5px;color:#55616a}.rf-mst details div{margin:2px 0}@media(max-width:560px){.rf-mst .mst-r{grid-template-columns:1fr;gap:2px}.rf-mst .mst-h{font-size:18px}}';
   function mstCss(d) { try { if (!d || d.getElementById('rf-mst-css')) return; var st = d.createElement('style'); st.id = 'rf-mst-css'; st.textContent = CSS; d.head.appendChild(st); } catch (e) { } }
   // 문단(p·li)이 아니라 div 로 쓴다 — fact-once.js 가 다른 장에 이미 나온 문장을 지우지 않게(장면 한 줄은 주제마다 일부러 다시 보여 준다)
   function mstCard(topic, f) {

@@ -22,6 +22,11 @@ var DEPTH_LABEL={strong:'타고난 힘',weak:'약한 고리',band:'자주 보이
    이어지는 문단을 큰 묶음(結論·속을 들여다보면·내 사주로 더 깊게·나에게 맞춰 보면·10년 단위·이렇게 해 보세요) 하나로 잇고, 번호와 제목은 묶음에 한 번만 붙인다.
    문장·순서는 그대로. 묶음 안의 문단은 mb-cont(줄·번호 없음), 이름표는 뜻이 갈리는 곳(약점·반전·타고난 힘 등)에만 남긴다. */
 var GROUP_TITLE={why:'속을 들여다보면',saju:'내 사주로 더 깊게 보면',match:'나에게 맞춰 보면',doing:'이렇게 해 보세요',time:'10년 단위로 보면'},QUIET=/^(내면의 구조|실제 생활에서는|현실적인 조언)$/,PLAIN_DO=/^(현실적인 조언|내게 맞는 한 가지|이렇게 쓰면 더 잘 풀려요)?$/;
+/* 2026-12-18 사용자 "'떠오르는 장면' '그래서 지금도' 이런 쓸데없는 소제목 없애, 전수적으로 — 끊겨서 안 읽힌다":
+   내용을 말해 주지 않는 이름표는 보이지 않게 하고 문단을 바로 잇는다. 묶는 규칙은 이름표 글자를 읽으므로 원문에는 남겨 둔다. 내용이 있는 제목(10년 단위·순위·표)은 그대로. */
+var GENERIC=/^(내 시그니처로 보는 .+|속을 들여다보면|내 사주로 더 깊게 보면|나에게 맞춰 보면|이렇게 해 보세요|내면의 구조|실제 생활에서는|실제로는 이래요|현실적인 조언|갈등과 약점|내게 맞는 한 가지|양면성과 반전|함께 보는 조건|운이 바꾸는 것|이 사주에서만 읽히는 포인트|타고난 힘|자주 보이는 모습|약한 고리|잘 맞는 쪽|지금 10년|지나온 해로 맞춰 보기|당신의 센 힘과 빈 곳|이게 내 무기예요|솔직히 여기가 약점이에요|이렇게 쓰면 더 잘 풀려요|오늘 바로 해볼 것)$/;
+// 이름표 '지금 10년'을 떼면 '이 10년은'이 무엇인지 흐려져 첫머리만 풀어 쓴다
+function nowTen(p){var t=p&&p.firstChild;while(t&&t.nodeType===1)t=t.firstChild;if(t&&t.nodeType===3)t.nodeValue=t.nodeValue.replace(/^\s*이 10년/,'지금 10년').replace(/^\s*(이 구간에선|이번 계절은)/,'지금 10년은');}
 function groupOf(sec,row,role,label){var c=sec.className;if(/text-reading-conclude/.test(c)||role==='reality')return 'top';if(/text-reading-psych/.test(c))return 'mind';if(/text-reading-(depth|insight)/.test(c))return 'saju';
  if(/text-reading-hit/.test(c)||row.querySelector('.plus-lens'))return 'match';if(/text-reading-periods/.test(c)||role==='narr-luck')return 'time';if(/^(practice|narr-key|reinforce)$/.test(role))return 'doing';
  if(/^narr-(inner|life|twist|combo)$/.test(role)||role==='risk'&&/갈등과 약점/.test(label))return 'why';return 'own';}
@@ -40,8 +45,8 @@ function arrange(doc,sections,rows){var n=0,used={},units=[],order=function(s){r
   var x=u.row,prev=units[i-1],next=units[i+1],cont=prev&&!prev.brk&&prev.g===u.g&&u.g!=='own',alone=!cont&&!(next&&!next.brk&&next.g===u.g),head=x.querySelector('.mb-h'),title='';x.classList.add('mb-g-'+u.g);
   if(cont)x.classList.add('mb-cont');
   if(u.g!=='top'&&!cont){if(head&&head!==u.lab)title='';else{title=u.g==='own'||alone||used[u.g]||u.g==='doing'&&!PLAIN_DO.test(u.label)?u.label||GROUP_TITLE[u.g]||'':GROUP_TITLE[u.g]||u.label;}
-   if(u.g==='own'&&!title&&!head){x.classList.add('mb-cont');}else{number(x,x.firstChild);if(title)x.insertBefore(el('h3','mb-t',title),x.querySelector('.mb-col'));used[u.g]=true;}}
-  if(u.lab){u.lab.classList.remove('mb-h');if(!u.label||u.label===title||QUIET.test(u.label))u.lab.classList.add('mb-quiet');}
+   if(u.g==='own'&&!title&&!head){x.classList.add('mb-cont');}else{number(x,x.firstChild);if(title&&!GENERIC.test(title))x.insertBefore(el('h3','mb-t',title),x.querySelector('.mb-col'));used[u.g]=true;}}
+  if(u.lab){u.lab.classList.remove('mb-h');if(!u.label||u.label===title||QUIET.test(u.label)||GENERIC.test(u.label))u.lab.classList.add('mb-quiet');}
  });}
 function articles(doc,sections){var rows=[];
  function el(t,c,x){var e=doc.createElement(t);e.className=c;if(x!=null)e.textContent=x;return e;}
@@ -54,7 +59,7 @@ function articles(doc,sections){var rows=[];
  sections.forEach(function(sec){var cls=sec.className;if(/text-reading-(chart|media|why|head)|rd-head|seal-lead-panel|s-end/.test(cls)||sec.querySelector('.mb-col'))return;
   var box;
   if((box=sec.querySelector('.reading-depth,.reading-insight'))){var ps=Array.from(box.children).filter(function(x){return x.tagName==='P'&&x.dataset.readingRole;});if(!ps.length)return;var title=take(box.querySelector('h3')),hadLab=sec.querySelector('.seal-role-label');if(hadLab)hadLab.remove();sec.classList.add('mb-multi');
-   ps.forEach(function(p,i){var lab=DEPTH_LABEL[p.dataset.depthKey]||'';row(box,p,[p],lab||(i?'':title),null,p.dataset.depthKey==='weak');});return;}
+   ps.forEach(function(p,i){var lab=DEPTH_LABEL[p.dataset.depthKey]||'';if(p.dataset.depthKey==='luck')nowTen(p);row(box,p,[p],lab||(i?'':title),null,p.dataset.depthKey==='weak');});return;}
   if(/text-reading-hit/.test(cls)){sec.classList.add('mb-multi');Array.from(sec.querySelectorAll('.ph-hit')).forEach(function(a){row(a.parentNode,a,[a],take(a.querySelector('.ph-k')));});return;}
   if((box=sec.querySelector('.psb'))){sec.classList.add('mb-multi');var kids=Array.from(box.children),lead=[],rest=[];kids.forEach(function(x){if(/\b(pf-w|psb-w)\b/.test(x.className)){if(lead.length){row(box,x,lead,'',lead.find(function(y){return y.tagName==='H4';})||null);lead=[];}row(box,x,[x],'',x.querySelector('.pf-q,b.n'));rest=[];}else if(!box.querySelector('.mb-item')&&!rest.length&&/^(H4|P)$/.test(x.tagName))lead.push(x);else rest.push(x);});
    if(lead.length){rest=lead.concat(rest);}if(rest.length){var nt=rest.filter(function(x){return /psb-note/.test(x.className);}),bd=rest.filter(function(x){return nt.indexOf(x)<0;});if(bd.length)row(box,nt[0]||null,bd,'',bd.find(function(x){return x.tagName==='H4'||/psb-k/.test(x.className);})||bd[0]);}return;}
