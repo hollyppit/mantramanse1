@@ -52,7 +52,7 @@
   function kind(p) { if (p.slice(0, 2) === '--') return /bg|panel|card|wash|tint/.test(p) ? bg : /(^--|-)(bd|line|rule|faint|border)/.test(p) ? line : vari; if (/^(color|-webkit-text-fill-color|caret-color)$/.test(p)) return ink; if (/^background/.test(p)) return bg; if (/shadow$/.test(p)) return shadow; if (p === 'fill' || p === 'stop-color') return fill; if (p === 'stroke') return stroke; if (/^(border|outline|column-rule|text-decoration)/.test(p)) return line; return null; }
   // 오행 수(水)는 검은색(2026-12-18 사용자). 어두운 바탕에서 보이게 파랑으로 쓰던 값들을 밝은 바탕에서는 먹색으로 되돌린다
   var WATER = { '74,122,181': 1, '63,111,168': 1, '86,107,136': 1, '127,156,201': 1, '111,143,196': 1, '106,143,234': 1, '79,127,214': 1, '91,141,239': 1, '90,127,191': 1, '111,147,234': 1 };
-  function water(c) { return WATER[c.slice(0, 3).join()] ? [35, 39, 46, c[3]] : null; }
+  function water(c) { var k = c.slice(0, 3).join(); return WATER[k] ? [35, 39, 46, c[3]] : k === '143,176,232' ? [75, 95, 107, c[3]] : null; }   // 뒤엣것은 어두운 화면의 강조 파랑(#8fb0e8): 그대로 진하게 하면 형광 파랑이 되어 회청색으로
   // 오행 막대 색(--t 같은 변수로만 오는 값): 수=먹색, 금=은회색
   var EL = { '106,143,234': [35, 39, 46], '201,206,217': [154, 166, 178], '216,222,233': [154, 166, 178] };
   function elem(p, c) { var e = p.slice(0, 2) === '--' && EL[c.slice(0, 3).join()]; return e ? e.concat(c[3]) : null; }
@@ -105,6 +105,11 @@
     + 'html.lt .cp-seal,html.lt .cp-root .btn.lc-primary{color:#fff!important}html.lt .cvm-h{opacity:1}html.lt .cvm:not(.g) .cvm-b{background:#b8321f}html.lt .cvm.g .cvm-b{background:#2f7a49}'
     // 명식 나란히 보기: 오행 칸은 뚜렷한 색 + 읽히는 글자
     + 'html.lt [data-element="금"]{--element-color:#9aa6b2!important}'
+    // 궁합 결과(2026-12-19): 배지는 모두 진한 바탕+흰 글자, 탁한 회색 카드는 흰 카드
+    + 'html.lt :is(.cv-chip,.cvp-rib .c-g,.c-g .cvp-badge,.cvp-g dt.tr,.cvp-yrs .c-g .cvp-mini){background:#2c7549!important;color:#fff!important}html.lt :is(.cv-chip.b,.cvp-rib .c-b,.c-b .cvp-badge,.cvp-g dt.ca,.cvp-yrs .c-b .cvp-mini){background:#b23a2c!important;color:#fff!important}html.lt :is(.cvp-rib .c-m,.c-m .cvp-badge,.cvp-yrs .c-m .cvp-mini){background:#8f6114!important;color:#fff!important}html.lt .cvp-rib :is(.c-g,.c-b,.c-m) *{color:#fff!important;opacity:1!important}html.lt .cvp-leg .c-g::before{background:#2c7549!important}html.lt .cvp-leg .c-b::before{background:#b23a2c!important}html.lt .cvp-leg .c-m::before{background:#8f6114!important}'
+    + 'html.lt :is(.gd-card,.cvm){background:#fff!important}html.lt .gd-pair{background:#fff!important}html.lt :is(.gd-p,.gd-row){background:#f5f8f9!important}html.lt .gd-tip{background:#edf1f3!important}html.lt .gd-arr{background:#e4eaec!important}html.lt .nc-gt tbody th{background:#e9eeee!important}html.lt .lg-m:not(.is-care){background:#fff!important}html.lt .lc-acts .lc-btn:not(.lc-primary){background:#fff!important;border-color:#b9c5ca!important}'
+    // 신년운세: 장 이름의 형광 파랑 → 낙관색, 낙관 글자는 흰색
+    + 'html.lt :is(.ny-kick,.ny-stage .nr-ch){color:#9a3226!important}html.lt .ny-gua .num::after{color:#fff!important}'
     + 'html.lt .nc-dark{--wood:#2f7d55;--wood-on:#fff;--fire:#c2412d;--fire-on:#fff;--earth:#e2bb62;--earth-on:#2a2100;--metal:#cfd7e0;--metal-on:#1d2230;--water:#23272e;--water-on:#fff}html.lt .nc-dark .nc-tg{opacity:1}html.lt .cp-top{background:rgba(233,238,238,.9)!important}html.lt .cp-root :is(input[type=text],input[data-f=name],select,textarea){background:#fdfdfb!important;color:'+INK+'!important;border-color:rgba(52,72,80,.34)!important}';
 
   // ── 2) 그려진 것 손보기

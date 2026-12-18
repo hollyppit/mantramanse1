@@ -172,3 +172,35 @@ html.lt #chapter#chapter article .mb-skin .ht-col.is-top em{color:var(--vz-ink)!
 html.lt #chapter#chapter article .mb-skin .viz-box .dp-chartnote{text-align:left!important}
 /* 인생의 계절: 가을(금)=은회색. 겨울(수)이 먹색이라 둘 다 검게 보이던 것 */
 html.lt #chapter#chapter article .mb-skin .lsz .e3{--sc:#66727e!important}
+
+/* 2026-12-19 전수 점검: 밝은 테마에 안 맞던 것 */
+/* 원국표의 수(水): 파란 칸 → 먹색 칸에 흰 글자 */
+html.lt #chapter#chapter article .mb-skin .mt-natal .tq-nt-g.el4{background:#23272e!important;border-color:#23272e!important}
+html.lt #chapter#chapter article .mb-skin .mt-natal .tq-nt-g.el4 :is(b,small){color:#fff!important;opacity:1!important}
+html.lt #chapter#chapter article .mb-skin .mt-natal .tq-nt-h i.el4{background:#23272e!important;color:#fff!important}
+html.lt #chapter#chapter article .mb-skin .mt-natal .tq-nt-g small{opacity:1!important}
+/* .seal-shell button 의 누런 바탕이 탭·칩·지우기 단추에 새던 것: 안 고른 것은 흰 바탕, 고른 것만 먹색 */
+html.lt #chapter#chapter article .mb-skin :is(.lnp-tab,.td-btn){border:1px solid #b9c5ca!important;border-radius:99px!important;background:#fff!important;color:#3d494f!important;font-weight:600!important}
+html.lt #chapter#chapter article .mb-skin :is(.lnp-tab,.td-btn).on{border-color:#2b3439!important;background:#2b3439!important;color:#fff!important}
+html.lt #chapter#chapter article .mb-skin .td-x{border:0!important;background:none!important;color:#586469!important;opacity:1!important}
+/* 실제로 무언가 하는 단추는 다른 화면과 같은 붉은 낙관색 */
+html.lt #chapter#chapter article .mb-skin :is(.cr-send,button.td-btn[data-td-run],.td-cpf>.td-btn){border:1px solid #b23a2c!important;border-radius:10px!important;background:#b23a2c!important;color:#fff!important;font-weight:700!important}
+html.lt #chapter#chapter article .mb-skin .cr-send:disabled{opacity:1!important;border-color:#c4ced2!important;background:#e4eaec!important;color:#55646c!important}
+/* 입력 칸은 흰 종이(회색이라 못 쓰는 칸처럼 보이던 것) */
+html.lt #chapter#chapter article .mb-skin :is(.td-cpr :is(input,select),.cr-box textarea){border:1px solid #b9c5ca!important;background:#fff!important;color:#20272b!important}
+html.lt #chapter#chapter article .mb-skin :is(.td-cpr input,.cr-box textarea)::placeholder{color:#66737a!important;opacity:1!important}
+/* 회색으로 탁하던 카드: 흰 바탕 + 같은 테두리 */
+html.lt #chapter#chapter article .mb-skin :is(.cr-box,.fd-card,.fdv-tp,.fdv-band,.hbm-f,.hbm-season,.lb-y,.pcv,.pcv-card,.td-rci,.td-topc,.wc-card,.dp-card){background-color:#fff!important}
+/* 사진 아래쪽이 하얗게 흐려지던 막을 걷는다 */
+html.lt #chapter#chapter article .mb-skin .dp-fig::after{display:none!important}
+html.lt #chapter#chapter article .mb-skin .dp-thumb{box-shadow:none!important}
+/* 흐리게 눌러 둔 작은 글씨 */
+html.lt #chapter#chapter article .mb-skin :is(.fdv-note,.hbm-note,.hbm-t,.fdv-nat,.fdv-lv.sub,.sw-g,.lv-rows em,.pcv-cards small,.pcv-cards small span,.pcv h4 span,.fdv small){opacity:1!important}
+html.lt #chapter#chapter article .mb-skin :is(.fdv-note,.hbm-note){font-size:13.5px!important;line-height:1.75!important;color:#586469!important}
+/* 고정폭·시스템 글꼴이라 혼자 튀던 줄 */
+html.lt #chapter#chapter article :is(.seal-role-label,.mb-sign,.seal-next small,.fx-road-n){font-family:"Noto Sans KR",sans-serif!important;letter-spacing:0!important}
+html.lt #chapter#chapter article .mb-skin :is(.seal-role-label,.seal-role-label .tt-more){color:#586469!important}
+html.lt #chapter#chapter article .mb-sign{font-size:13px!important;color:#586469!important}
+html.lt #chapter#chapter article .seal-next small{font-size:13px!important}
+html.lt #chapter#chapter article .mb-skin .fx-scale-l b:first-child{color:var(--vz-blue)!important}
+html.lt #chapter#chapter article .mb-skin .td-rcm a{color:#2f5f7d!important}
