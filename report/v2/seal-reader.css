@@ -38,20 +38,9 @@
 .mb-skin .seal-head h2{font-family:"Noto Serif KR",serif;color:#f2f4f8}
 .mb-skin .seal-editorial-hook{color:#b9c6dc}
 .mb-skin .mb-seal{position:absolute;right:0;top:26px;width:54px;height:54px;border:2px solid var(--mb-red);color:var(--mb-red);display:grid;place-items:center;font:500 13px/1.1 "Noto Serif KR",serif;text-align:center;transform:rotate(-6deg)!important;background:transparent;opacity:.9}
-.mb-skin .mb-row{display:grid!important;grid-template-columns:52px minmax(0,1fr);gap:14px;padding:22px 0!important;border-top:1px solid var(--mb-line);background:none}
-.mb-skin .mb-row.mb-ill{background:linear-gradient(90deg,#c23a2e16,#0000 70%)}
-.mb-skin .mb-no{writing-mode:vertical-rl;justify-self:center;font:500 19px/1 "Noto Serif KR",serif;letter-spacing:.3em;color:var(--mb-blue);opacity:0;transition:opacity .6s ease}
-.mb-skin .mb-ill .mb-no{color:#e0605a}
 .mb-skin .mb-col>.seal-role-label,.mb-skin .mb-col>h3:first-child{font:11px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.16em;color:#7f8ba3;margin:0 0 10px;font-weight:400}
 .mb-skin .mb-col>h3:not(:first-child){font-size:15px;color:#cfd8e8;margin:4px 0 10px}
-.mb-ban{display:inline-block;margin-left:8px;padding:1px 7px;border:1px solid var(--mb-red,#c23a2e);color:#e0605a;font:11px ui-monospace,monospace;letter-spacing:.12em;vertical-align:1px}
-.mb-skin .mb-key{position:relative;display:inline;font:500 clamp(19px,2.4vw,22px)/1.55 "Noto Serif KR",serif;color:#fff}
-.mb-skin .mb-ill .mb-key{color:#ffb4a8}
-.mb-skin .mb-key::after{content:"";position:absolute;left:-2px;right:-2px;top:3px;bottom:0;background:#05070c;transform-origin:right;transition:transform .9s cubic-bezier(.7,0,.2,1) .3s}
-.mb-skin .mb-row.mb-on .mb-key::after{transform:scaleX(0)}
-.mb-skin .mb-row.mb-on .mb-no{opacity:1}
 .mb-skin .mb-col p[data-reading-role]{color:#aeb7c8}
-.mb-skin .mb-col p[data-reading-role] .mb-key{display:block;margin-bottom:10px}
 .mb-sign{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin:0;padding:16px 0 0;border-top:1px solid #2a3550;font:11px ui-monospace,monospace;color:#7f8ba3;letter-spacing:.14em}
 .mb-sign b{font:500 15px "Noto Serif KR",serif;color:#c23a2e;letter-spacing:0}
 .mb-skin .seal-end{margin-top:12px}
@@ -60,9 +49,6 @@
 .mb-skin .seal-next small{color:#f4c6bf;font-family:ui-monospace,monospace}
 .mb-skin .seal-next i{background:transparent;border:1px solid #ffffff44}
 .mb-skin .reading-panel,.mb-skin .reading-overview{border-radius:4px}
-@media(max-width:560px){.mb-skin .mb-row{grid-template-columns:34px minmax(0,1fr);gap:10px}.mb-skin .mb-no{font-size:15px;letter-spacing:.2em}}
-@media(prefers-reduced-motion:reduce){.mb-skin .mb-key::after{display:none}.mb-skin .mb-no{opacity:1}}
-@media print{.mb-skin .mb-key::after{display:none}.mb-skin .mb-no{opacity:1}}
 /* 2026-11-09 명부 장 머리 바로잡기: 기존 봉인 카드(테두리·배경·이중 도장 테두리)를 걷고 명부 바탕 위에 바로 앉힌다. */
 .seal-shell.mb-skin{padding-top:6px}
 .seal-shell.mb-skin .seal-head.seal-gate{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:26px 74px 22px 0!important;margin:0;border-bottom:1px solid #2a3550!important}
@@ -77,25 +63,13 @@
 @media(max-width:560px){.seal-shell.mb-skin .seal-head.seal-gate{padding-right:62px!important}.seal-shell.mb-skin .seal-gate .mb-seal{width:46px;height:46px;font-size:11px}}
 /* 2026-11-09 명부 조항 등장 애니메이션(슬라이드형): 조항 전체가 왼쪽에서 미끄러져 들어오고 → 第N條가 위에서 내려앉고 →
    핵심 문장이 왼쪽부터 쓸려 나타나며 붉은 밑줄이 그어지고 → 나머지 문장이 아래에서 떠오른다. */
-.mb-skin .mb-row{opacity:0;transform:translateX(-32px);transition:opacity .6s ease,transform .85s cubic-bezier(.16,.84,.24,1)}
 .mb-skin .mb-row.mb-on{opacity:1;transform:none}
-.mb-skin .mb-no{transform:translateY(-18px);transition:opacity .5s ease .15s,transform .7s cubic-bezier(.16,.84,.24,1) .15s}
-.mb-skin .mb-row.mb-on .mb-no{transform:none}
-.mb-skin .mb-col p[data-reading-role] .mb-key{clip-path:inset(0 100% 0 0);transform:translateX(14px);transition:clip-path 1s cubic-bezier(.65,0,.25,1) .3s,transform 1s cubic-bezier(.16,.84,.24,1) .3s}
-.mb-skin .mb-row.mb-on p[data-reading-role] .mb-key{clip-path:inset(-4px -4px -6px -4px);transform:none}
-.mb-skin .mb-key::after{top:auto!important;bottom:-4px!important;left:0!important;right:auto!important;width:56px;height:2px;background:#c23a2e!important;transform:scaleX(0)!important;transform-origin:left!important;transition:transform .6s cubic-bezier(.65,0,.25,1) 1.15s!important}
-.mb-skin .mb-ill .mb-key::after{background:#f6d98f!important}
-.mb-skin .mb-row.mb-on .mb-key::after{transform:scaleX(1)!important}
-/* :where()로 우선순위를 낮춰 아래 .mb-on 규칙이 반드시 이기게 한다(이전엔 :not() 때문에 본문이 계속 투명했음). */
-.mb-skin .mb-col>:where(:not(.seal-role-label):not(h3:first-child)){opacity:0;transform:translateY(10px);transition:opacity .6s ease .75s,transform .7s cubic-bezier(.16,.84,.24,1) .75s}
-.mb-skin .mb-row.mb-on .mb-col>*{opacity:1;transform:none}
-.mb-skin .mb-col>p[data-reading-role]:first-of-type{transition-delay:.25s,.25s}
-@media(prefers-reduced-motion:reduce){.mb-skin .mb-row,.mb-skin .mb-no,.mb-skin .mb-col>*,.mb-skin .mb-col p[data-reading-role] .mb-key{opacity:1!important;transform:none!important;clip-path:none!important;transition:none!important}.mb-skin .mb-key::after{transform:scaleX(1)!important;transition:none!important}}
-@media print{.mb-skin .mb-row,.mb-skin .mb-no,.mb-skin .mb-col>*,.mb-skin .mb-col p[data-reading-role] .mb-key{opacity:1!important;transform:none!important;clip-path:none!important}}
+.mb-skin .mb-row{display:block;padding:0;border:0;background:none;opacity:0;transition:opacity .5s ease}
+@media(prefers-reduced-motion:reduce){.mb-skin .mb-row{opacity:1!important;transition:none!important}}
+@media print{.mb-skin .mb-row{opacity:1!important}}
 
 /* 2026-11-10 읽기 편하게: 배경 세로줄 제거, 기준 없이 붙던 첫 글자 밑줄 제거, 후킹 문구는 모두 빨간색(--hook-red) */
 .seal-shell.mb-skin::before{display:none!important}
-.mb-skin .mb-key::after,.mb-skin .mb-ill .mb-key::after,.mb-skin .mb-row.mb-on .mb-key::after{display:none!important}
 :root{--hook-red:#ff4a3d}
 #chapter .text-reading-section h3.reading-hook,.text-reading-section h3.reading-hook,.reading-hook,#chapter .text-reading-section p.reading-hook-sub,.text-reading-section p.reading-hook-sub,.seal-shell.mb-skin .seal-editorial-hook,.mb-skin .seal-editorial-hook,.seal-editorial-hook,.nexthook{color:var(--hook-red)!important}
 .nexthook small{color:var(--hook-red)!important;opacity:.8}
