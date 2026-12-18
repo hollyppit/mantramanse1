@@ -144,6 +144,12 @@ const assert = require('assert');
   mode = 'ok'; at = await P.attend(env, 9, day(0)); assert.deepEqual([at.first, at.won, at.owed], [false, 2, false]);
   st = await P.attendStatus(env, 9, day(0) + 120e3); assert.equal(st.owed, false, '받은 뒤에는 owed 없음');
   at = await P.attend(env, 9, day(0) + 180e3); assert.deepEqual([at.won, at.owed], [0, false], '이미 받음');
+  // 7일 보너스가 TEST_ 코드면 첫날에도 시험 호출(콘솔 시작 조건), 실제 코드면 7일째만
+  await admin('PUT', { streak7: { code: 'TEST_S7', amount: 30, on: true } });
+  at = await P.attend(env, 10, day(0)); assert.deepEqual([at.streak, at.bonus, at.won], [1, false, 32], 'TEST_ 7일 코드는 첫날 시험 호출');
+  at = await P.attend(env, 10, day(0) + 60e3); assert.deepEqual([at.won, at.owed], [0, false], '시험 호출도 하루 한 번');
+  await admin('PUT', { streak7: { code: 'S7B', amount: 30, on: true } });
+  at = await P.attend(env, 11, day(0)); assert.deepEqual([at.won], [2], '실제 코드는 7일째만');
   await admin('PUT', { attend: { on: false }, streak7: { on: false } });
 
   // 사이트 잠금 예외

@@ -112,13 +112,14 @@ export async function attendStatus(env, uk, now = Date.now()) {
   let owed = false;
   if (a.last === today) {
     const miss = async m => { if (!cfg[m].on) return false; let r = null; try { r = await kvOf(env).get(recKey(m, cfg[m].code, uk, today), 'json'); } catch { r = null; } return !(r && r.st === 'done'); };
-    owed = (await miss('attend')) || ((a.streak || 0) > 0 && a.streak % 7 === 0 && (await miss('streak7')));
+    owed = (await miss('attend')) || ((((a.streak || 0) > 0 && a.streak % 7 === 0) || isTest(cfg.streak7.code)) && (await miss('streak7')));
   }
   return { ok: true, today: a.last === today, streak: liveStreak(a, today), total: a.total || 0, owed,
     pts: { attend: cfg.attend.on ? cfg.attend.amount : 0, streak7: cfg.streak7.on ? cfg.streak7.amount : 0 } };
 }
+const isTest = c => /^TEST_/.test(c || '');
 export async function attend(env, uk, now = Date.now()) {
-  const today = kstDay(now), a = await loadAtt(env, uk);
+  const today = kstDay(now), a = await loadAtt(env, uk), cfg = await loadCfg(env);
   let first = false;
   if (a.last !== today) {
     a.streak = a.last === prevDay(today) ? (a.streak || 0) + 1 : 1; a.last = today; a.total = (a.total || 0) + 1; first = true;
@@ -127,8 +128,10 @@ export async function attend(env, uk, now = Date.now()) {
   // 포인트는 그날 기록마다 한 번(이미 받았으면 already). 도장은 찍혔는데 지급이 애매했으면 다시 누를 때 결과를 확인한다.
   const g = await grantPromo(env, uk, 'attend', now, today).catch(() => ({ ok: false }));
   const bonus = a.streak > 0 && a.streak % 7 === 0;
-  const b = bonus ? await grantPromo(env, uk, 'streak7', now, today).catch(() => ({ ok: false })) : null;
+  // 7일 보너스 코드가 TEST_(콘솔 '테스트하기')이면 7일째가 아니어도 하루 한 번 시험 호출 — 콘솔은 테스트 호출이 한 번 있어야 시작할 수 있다(실제 포인트 안 나감)
+  const tryB = bonus || isTest(cfg.streak7.code);
+  const b = tryB ? await grantPromo(env, uk, 'streak7', now, today).catch(() => ({ ok: false })) : null;
   const won = (g && g.granted ? g.amount : 0) + (b && b.granted ? b.amount : 0);
   const miss = x => !!x && !x.granted && !x.already && x.reason !== 'off';   // 켜져 있는데 못 받음(거절·애매·오류) → 다시 누를 수 있게
-  return { ok: true, first, today: true, streak: a.streak, total: a.total, bonus, won, owed: miss(g) || (bonus && miss(b)) };
+  return { ok: true, first, today: true, streak: a.streak, total: a.total, bonus, won, owed: miss(g) || (tryB && miss(b)) };
 }
