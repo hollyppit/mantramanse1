@@ -7,8 +7,8 @@
 (function (root) {
   'use strict';
   var PAGE = '#e9eeee', CARD = '#f8f9f7', INK = '#20272b', INK2 = '#3d494f', INK3 = '#586469', NAMED = { white: '#ffffff', black: '#000000' };
-  var DARK = '#v-awk,#v-cinema,#v-gate,#intro,.mt-intro,.reading-panel,[data-reading-panel],.lt-dark,video,canvas,dialog.hm-box';
-  var SKIP = /#v-awk|#v-cinema|#v-gate|\.awk|\.cn-|\.gate\b|#intro|\.reading-panel|\.pw-|\.paywall|\.ny-pro|\.mt-intro|::selection|\.lt-/;
+  var DARK = '.xp-intro,#v-awk,#v-cinema,#v-gate,#intro,.mt-intro,.reading-panel,[data-reading-panel],.lt-dark,video,canvas,dialog.hm-box';
+  var SKIP = /\.xp-intro|#v-awk|#v-cinema|#v-gate|\.awk|\.cn-|\.gate\b|#intro|\.reading-panel|\.pw-|\.paywall|\.ny-pro|\.mt-intro|::selection|\.lt-/;
   // ── 색 셈
   function parse(s) {
     s = String(s).trim().toLowerCase(); if (NAMED[s]) s = NAMED[s]; var m;
@@ -86,7 +86,7 @@
   function sheets() {
     var add = ''; [].forEach.call(doc.styleSheets, function (s) { var n = s.ownerNode; if (!n || n === box || n === top || n.hasAttribute && n.hasAttribute('data-lt-skip')) return; var l; try { l = s.cssRules; } catch (e) { return; } if (!l || done.get(n) === l.length) return; done.set(n, l.length); add += rules(l); });
     if (!add && box) return; if (!box) { box = doc.createElement('style'); box.id = 'lt-gen'; top = doc.createElement('style'); top.id = 'lt-top'; }
-    box.textContent += add; top.textContent = 'html.lt :is(' + DARK + '){' + dark0 + '}html.lt :is(#v-awk,#v-cinema,#v-gate){background-color:#080b0f;color:var(--ink)}' + HAND;
+    box.textContent += add; top.textContent = 'html.lt :is(' + DARK + '){' + dark0 + '}html.lt .xp-intro{color:var(--ink)}html.lt :is(#v-awk,#v-cinema,#v-gate){background-color:#080b0f;color:var(--ink)}' + HAND;
     (doc.head || H).appendChild(box); doc.head.appendChild(top);
   }
   // 손으로 정한 곳: 바탕·카드·단추처럼 계산보다 뜻이 먼저인 자리

@@ -15,4 +15,6 @@ ok(T.value('background-color', '#b23a2c') === T.str(T.parse('#b23a2c')), '낙관
 ok(/url\("a#fff\.png"\)/.test(T.value('background-image', 'url("a#fff.png")')), '그림 주소는 건드리지 않는다');
 const dark = T.readable([20, 20, 20, 1], T.parse('#b23a2c'), 4.5); ok(T.ratio(dark, T.parse('#b23a2c')) >= 4.5, '색 단추 위 글자');
 for (const [p, m] of [['report/v2/index.html', 'reader'], ['report/newyear/index.html', 'newyear'], ['report/index.html', 'me'], ['report/hub/index.html', 'me'], ['report/compat/index.html', 'compat']]) { const h = read(p); ok(h.includes('data-light="' + m + '"') && /light-theme\.js\?v=/.test(h), p + ' 연결'); ok(h.indexOf('light-theme.js') > h.lastIndexOf('.css'), p + ' 스타일 뒤에'); }
+// 주제 입장 장면(.xp-intro): 그림 위 제목이라 어두운 구역으로 남아야 한다(2026-12-18 제목이 먹색으로 바뀌어 안 보였음)
+{ const s = read('report/light-theme.js'); ok(/var DARK = '[^']*\.xp-intro/.test(s) && /var SKIP = \/[^\n]*xp-intro/.test(s), '입장 장면은 어둡게 남긴다'); }
 console.log(bad ? bad + ' FAILED / ' + n : 'PASS light-theme ' + n); process.exit(bad ? 1 : 0);
