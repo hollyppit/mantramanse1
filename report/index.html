@@ -379,6 +379,9 @@ html.hub-on .top { background: rgba(8, 10, 17, .82); -webkit-backdrop-filter: bl
 /* 2026-12-11 첫 진입 로딩 화면: 허브 첫 화면(안내자 선택·타임라인)이 다 그려질 때까지 이 한 장만 보인다(story.js showPage 가 걷어 냄). 0.35초 안에 끝나면 아무것도 안 보임 */
 #bootLd { position: fixed; inset: 0; z-index: 2000; display: grid; place-content: center; justify-items: center; gap: 20px; background: var(--bg); visibility: visible; opacity: 1; transition: opacity .45s ease; pointer-events: none; }
 #bootLd.out { opacity: 0; }
+/* 2026-12-18 다음에 나올 화면이 밝으면(마이페이지, 안개 테마를 켠 타임라인·캘린더·타로) 로딩 화면도 밝게. 어두운 입력·안내자 화면 앞에서는 그대로 */
+#bootLd.lit { background: #e9eeee; }
+#bootLd.lit img { filter: none; }
 #bootLd > * { opacity: 0; animation: ldIn .6s ease .35s forwards; }
 #bootLd img { display: block; width: 56px; height: 56px; filter: drop-shadow(0 0 18px rgba(205, 178, 122, .25)); }
 #bootLd i { display: block; width: 120px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent) 0 0 / 50% 100% no-repeat, rgba(205, 178, 122, .15); animation: ldIn .6s ease .35s forwards, ldBar 1.5s ease-in-out infinite; }
@@ -399,11 +402,13 @@ footer { padding: 40px 0 60px; color: var(--ink-3); font-size: .76rem; text-alig
 </style>
 <link rel="stylesheet" href="story/product-guide.css">
 <link rel="stylesheet" href="story/occult-cta.css">
-<link rel="stylesheet" href="/report/occult-theme.css"><script src="/report/light-theme.js?v=20261218-lt3"></script>
+<link rel="stylesheet" href="/report/occult-theme.css"><script src="/report/light-theme.js?v=20261218-lt4"></script>
 </head>
 <body>
 <noscript><style>html:not(.ready) body { visibility: visible; } #bootLd { display: none; }</style></noscript>
 <div id="bootLd" aria-hidden="true"><img src="/report/brand/logo-320.webp?v=20261120-sq" alt="" width="56" height="56" fetchpriority="high"><i></i></div>
+<script>(function () { try { var h = location.hash || '', g = function (k) { return localStorage.getItem(k); }, t = /[?&]mist=([01])\b/.exec(location.search + '&' + h), o = t ? t[1] : g('mt.theme.mist'), mist = o ? o === '1' : g('mt.theme.flag') === '1', saved = !!(JSON.parse(g('mantra-manse-v1') || 'null') || {}).year;
+  if ((/^#\/me(?=[/?&]|$)/.test(h) && !/[?&]theme=dark/.test(location.search)) || (mist && (/^#\/tarot/.test(h) || (saved && (h.length < 3 || /^#\/(timeline|today)(?=[/?&]|$)/.test(h)))))) document.getElementById('bootLd').classList.add('lit'); } catch (e) { } })();</script>
 <canvas id="amb" aria-hidden="true"></canvas>
 <div id="prog" aria-hidden="true"></div>
 <header class="top">
