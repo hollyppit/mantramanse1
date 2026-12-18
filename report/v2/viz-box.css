@@ -170,3 +170,5 @@ html.lt #chapter#chapter article .mb-skin .ht-col.ht-mid i{background:var(--vz-w
 html.lt #chapter#chapter article .mb-skin .ht-col.ht-hi i{background:var(--vz-bad)!important}
 html.lt #chapter#chapter article .mb-skin .ht-col.is-top em{color:var(--vz-ink)!important}
 html.lt #chapter#chapter article .mb-skin .viz-box .dp-chartnote{text-align:left!important}
+/* 인생의 계절: 가을(금)=은회색. 겨울(수)이 먹색이라 둘 다 검게 보이던 것 */
+html.lt #chapter#chapter article .mb-skin .lsz .e3{--sc:#66727e!important}
