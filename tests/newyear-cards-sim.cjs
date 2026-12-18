@@ -66,5 +66,5 @@ const rcss = fs.readFileSync(path.join(__dirname, '../report/newyear/newyear-rea
 for (const c of ['.nr-lead', '.nr-tb', '.nr-months', '.nr-score.is-good', '.nr-score.is-warn', '.nr-p.is-do']) assert.ok(rcss.includes(c), 'CSS ' + c);
 assert.ok(/#5cc98f/.test(css) && /#ea6b5f/.test(css), '초록·빨강 색');
 const html = fs.readFileSync(path.join(__dirname, '../report/newyear/index.html'), 'utf8');
-assert.match(html, /newyear-app\.js\?v=20261218-ny4/); assert.match(html, /newyear\.css\?v=20261218-u1/);
+assert.match(html, /newyear-app\.js\?v=20261219-ez/); assert.match(html, /newyear\.css\?v=20261218-u1/);
 console.log('newyear-cards-sim ok: 분기 ' + nQ + '·이달 ' + nFour + '·시기 ' + nPeak + '·지침 ' + nAct + '·토정 분야 ' + nTj + ', 화면 카드 함수·색 규칙');
