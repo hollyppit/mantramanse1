@@ -236,8 +236,7 @@
     if (x.role === 'situation') return '<p class="ny-p situation">' + firstBold(x.text) + '</p>';
     if (x.role === 'scene') return card('ny-scene', '이런 장면', '<p>' + emph(x.text) + '</p>');
     if (x.role === 'advice') return card('is-good ny-adv', '이렇게 해 보세요', '<p>' + emph(x.text) + '</p>');
-    if (x.role === 'do') return card('is-good', '해 볼 것', '<p>' + firstBold(x.text) + '</p>');
-    if (x.role === 'avoid') return card('is-warn', '피할 것', '<p>' + firstBold(x.text) + '</p>');
+    if (x.role === 'do' || x.role === 'avoid') { var lb = /^(해 볼 것|조심할 것|피할 것): /.exec(x.text); return card(x.role === 'do' ? 'is-good' : 'is-warn', lb ? lb[1] : x.role === 'do' ? '해 볼 것' : '피할 것', '<p>' + firstBold(lb ? x.text.slice(lb[0].length) : x.text) + '</p>'); }
     var cls = 'ny-p ' + x.role + (x.plain ? ' plain' : '');   // plain: 토정 칸이지만 옛 글귀가 아닌 풀이
     return '<p class="' + cls + '">' + emph(x.text) + '</p>';
   }
@@ -303,16 +302,32 @@
   }
   // 2026-12-06 여는 장 끝: 이 풀이의 색·굵기·칸이 무슨 뜻인지 한 번에
   function howToRead() {
-    return '<div class="ny-howto"><p class="ny-rows-t">이 풀이 읽는 법</p><ul>' +
+    return '<div class="ny-howto"><ul>' +
       '<li><span class="ny-dot is-good"></span><b class="ny-g">초록</b> 힘이 실리는 쪽, 밀어붙여도 좋은 때와 해 볼 일이에요.</li>' +
       '<li><span class="ny-dot is-warn"></span><b class="ny-r">빨강</b> 미리 챙길 쪽, 속도를 늦추고 지킬 때예요.</li>' +
       '<li><span class="ny-dot"></span><b>큰 첫 문장</b> 그 문단의 결론이에요. 바쁠 땐 큰 글씨만 읽어도 흐름이 잡혀요.</li>' +
       '<li><span class="ny-dot"></span><b>명리 근거 보기</b> 어려운 용어와 계산은 칸 끝 접기 안에 모아 두었어요.</li></ul></div>';
   }
+  /* 여는 장(2026-12-18 사용자 "좀 더 읽기 편하게 구성해 봐"): 괘 번호·한자 다음에 이름표 없는 문장이 줄줄이 이어져 무슨 이야기인지 알기 어려웠다
+     → ① 올해를 한마디로 ② 올해 나의 세 낱말 ③ 두 풀이를 함께 보면 ④ 토정비결 첫 글귀 순서로 묶고, 읽는 법은 접어 둔다. 문장은 그대로(낱말이 어디서 나왔는지는 낱말 옆 이름표로) */
+  function openSec(title, body) { return body ? '<section class="ny-sec"><h3 class="ny-sec-t">' + title + '</h3>' + body + '</section>' : ''; }
+  function wordsBox(text) {
+    var ws = (String(text).match(/「[^」]+」/g) || []).map(function (w) { return w.slice(1, -1); }), k = ws.length === 3 ? ['올해 들어오는 기운', '토정비결 괘', '한 해 흐름'] : ['올해 들어오는 기운', '한 해 흐름'];
+    return '<dl class="ny-words">' + ws.map(function (w, i) { return '<div><dt>' + k[i] + '</dt><dd>' + esc(w) + '</dd></div>'; }).join('') + '</dl>';
+  }
   function renderOpen(ch) {
-    var t = S.data.reading.tojeong;
-    return '<div class="ny-gua"><div class="num">' + esc(t.gua) + '</div><div class="zy">' + esc(t.zhouyi || '보충본 괘') + (t.source === 'nl-supplement' ? ' · 국립중앙도서관 필사본 보충' : ' · 규장각본') + '</div>' +
-      (t.guaxiang ? '<div class="gx">' + esc(t.guaxiang.join(' ')) + '</div>' : '') + '</div>' + (S.data.intro ? '<p class="ny-p note">' + esc(S.data.intro) + '</p>' : '') + paras(ch.paras) + howToRead() + mvCard();
+    var t = S.data.reading.tojeong, sp = plainFirst(ch.paras), first = [], verse = [], words = null, weave = [], notes = [];
+    sp.main.forEach(function (x) {
+      if (x.verses) verse.push(x); else if (x.role === 'note') notes.push(x);
+      else if (/^올해 나를 [세두] 낱말로 말하면/.test(x.text)) words = x; else (words ? weave : first).push(x);
+    });
+    return '<div class="ny-gua"><div class="num">' + esc(t.gua) + '</div><div class="zy">' + esc(t.zhouyi || '보충본 괘') + (t.source === 'nl-supplement' ? ' · 국립중앙도서관 필사본 보충' : ' · 규장각본') + '</div></div>' +
+      (S.data.intro ? '<p class="ny-p note">' + esc(S.data.intro) + '</p>' : '') +
+      openSec('올해를 한마디로', parasRaw(first)) +
+      (words ? openSec('올해 나의 ' + (/^올해 나를 두/.test(words.text) ? '두' : '세') + ' 낱말', wordsBox(words.text)) : '') +
+      openSec('토정비결과 사주를 함께 보면', parasRaw(weave)) +
+      openSec('토정비결 첫 글귀', parasRaw(verse)) +
+      basisFold(sp.basis) + '<details class="ny-basis"><summary>이 풀이 읽는 법</summary>' + parasRaw(notes) + howToRead() + '</details>' + mvCard();
   }
   // 내 사주 뮤직비디오(2026-11-18, /report/v2/music-video.js): 유료로 판매하는 해에만, 산 사람(또는 관리자)에게 열린다. 스위치 musicVideo
   function mvState() {

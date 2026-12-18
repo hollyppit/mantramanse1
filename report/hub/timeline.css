@@ -529,7 +529,12 @@ html.theme-mist #hub #tq .tq-body > ol.tq-glance, #hub #tq .tq-body > ol.tq-glan
 @media (max-width: 720px){ #hub .tq-tlist{ grid-template-columns: 1fr; } }
 @media (max-width: 420px){ #hub .tq-t{ min-height: 120px; gap: 12px; padding: 10px; } #hub .tq-t-img{ width: 84px; } #hub .tq-bundle{ flex-direction: column; align-items: stretch; } #hub .tq-bundle > span{ text-align: center; } }
 #hub .tq-bundle b{ color: var(--ink); }
-#hub .me-gate .me-login{ margin-top: 14px; }
+/* 로그인 없이 둘러보기: 다른 달·택일·두 번째 타로 때만 뜨는 로그인 안내(2026-12-18) */
+#hub .me-ask{ position: fixed; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(0,0,0,.6); }
+#hub .me-ask-in{ box-sizing: border-box; width: 100%; max-width: 360px; max-height: 100%; overflow: auto; padding: 26px 20px 10px; border-radius: 16px; background: #FBF8F1; color: #2A2420; text-align: center; box-shadow: 0 18px 50px rgba(0,0,0,.4); }
+#hub .me-ask-in h2{ margin: 0 0 8px; font-size: 1.2rem; line-height: 1.4; color: #2A2420; word-break: keep-all; } #hub .me-ask-in p{ margin: 0 0 18px; font-size: .95rem; line-height: 1.65; color: #574D45; word-break: keep-all; }
+#hub .me-ask .me-login{ max-width: none; } #hub .me-ask .me-lb.google{ border-color: #D5CCBE; }
+#hub .me-ask-no{ min-height: 46px; width: 100%; margin-top: 6px; border: 0 !important; background: none !important; box-shadow: none !important; color: #6B6058 !important; font: inherit; font-size: .92rem; cursor: pointer; }
 
 /* 2026-12-08 결제 유도: 주제 카드 맞춤 한 줄·첫 장 무료 */
 #hub .tq-t-me{ display:block; margin-top:6px; font-size:.8rem; line-height:1.5; color:#4A4038; }
