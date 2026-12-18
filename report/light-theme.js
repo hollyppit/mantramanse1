@@ -51,7 +51,7 @@
   var COL = /#[0-9a-f]{3,8}\b|rgba?\([^()]*\)|color\(srgb [^()]*\)|\b(?:white|black)\b/gi;
   function kind(p) { if (p.slice(0, 2) === '--') return /bg|panel|card|wash|tint/.test(p) ? bg : /(^--|-)(bd|line|rule|faint|border)/.test(p) ? line : vari; if (/^(color|-webkit-text-fill-color|caret-color)$/.test(p)) return ink; if (/^background/.test(p)) return bg; if (/shadow$/.test(p)) return shadow; if (p === 'fill' || p === 'stop-color') return fill; if (p === 'stroke') return stroke; if (/^(border|outline|column-rule|text-decoration)/.test(p)) return line; return null; }
   // 오행 수(水)는 검은색(2026-12-18 사용자). 어두운 바탕에서 보이게 파랑으로 쓰던 값들을 밝은 바탕에서는 먹색으로 되돌린다
-  var WATER = { '74,122,181': 1, '63,111,168': 1, '86,107,136': 1, '127,156,201': 1, '111,143,196': 1 };
+  var WATER = { '74,122,181': 1, '63,111,168': 1, '86,107,136': 1, '127,156,201': 1, '111,143,196': 1, '106,143,234': 1, '79,127,214': 1, '91,141,239': 1, '90,127,191': 1, '111,147,234': 1 };
   function water(c) { return WATER[c.slice(0, 3).join()] ? [35, 39, 46, c[3]] : null; }
   // 오행 막대 색(--t 같은 변수로만 오는 값): 수=먹색, 금=은회색
   var EL = { '106,143,234': [35, 39, 46], '201,206,217': [154, 166, 178], '216,222,233': [154, 166, 178] };
