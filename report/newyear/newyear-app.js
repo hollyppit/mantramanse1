@@ -306,7 +306,7 @@
     return '<div class="ny-howto"><p class="ny-rows-t">이 풀이 읽는 법</p><ul>' +
       '<li><span class="ny-dot is-good"></span><b class="ny-g">초록</b> 힘이 실리는 쪽, 밀어붙여도 좋은 때와 해 볼 일이에요.</li>' +
       '<li><span class="ny-dot is-warn"></span><b class="ny-r">빨강</b> 미리 챙길 쪽, 속도를 늦추고 지킬 때예요.</li>' +
-      '<li><span class="ny-dot"></span><b>굵은 첫 문장</b> 그 문단의 결론이에요. 바쁠 땐 굵은 글씨만 읽어도 흐름이 잡혀요.</li>' +
+      '<li><span class="ny-dot"></span><b>큰 첫 문장</b> 그 문단의 결론이에요. 바쁠 땐 큰 글씨만 읽어도 흐름이 잡혀요.</li>' +
       '<li><span class="ny-dot"></span><b>명리 근거 보기</b> 어려운 용어와 계산은 칸 끝 접기 안에 모아 두었어요.</li></ul></div>';
   }
   function renderOpen(ch) {
@@ -395,7 +395,7 @@
     var byD = function (l) { return (l || []).slice().sort(function (a, b) { return a.solarStart < b.solarStart ? -1 : 1; }); };
     var dates = function (l, cls) { return '<p class="ny-pk-d">' + byD(l).map(function (q) { return chip(cls, fd(q.solarStart) + ' ~ ' + fd(q.solarEnd)); }).join('') + '</p>'; };
     var body = function (l) { return parasRaw(l.filter(function (x) { return !/^가장 (힘이 실리는|조심할) 때:/.test(x.text); })); };
-    return help('사주로 본 열두 달 가운데 흐름이 가장 높은 때와 가장 낮은 때예요. 초록 상자 때에는 중요한 일을 몰아 두고, 빨간 상자 때에는 큰 결정을 미뤄 두면 안전해요.') +
+    return help('사주로 본 열두 달 가운데 흐름이 가장 높은 때와 가장 낮은 때예요. 초록 표시 때에는 중요한 일을 몰아 두고, 빨간 표시 때에는 큰 결정을 미뤄 두면 안전해요.') +
       (hi.length ? '<section class="ny-pk is-good"><h3 class="ny-pk-t"><span class="ny-pk-tag">' + (ch.highMild ? '비교적 나은 때' : '힘이 실리는 때') + '</span>' + (ch.highMild ? '중요한 일은 이때' : '이때 밀어붙이세요') + '</h3>' + dates(ch.high, 'is-good') + body(hi) + '</section>' : '') +
       (lo.length ? '<section class="ny-pk is-warn"><h3 class="ny-pk-t"><span class="ny-pk-tag">조심할 때</span>이때는 한 박자 쉬어 가세요</h3>' + dates(ch.low, 'is-warn') + body(lo) + '</section>' : '') +
       parasRaw(rest) + basisFold(sp.basis);
@@ -435,7 +435,7 @@
   }
   function render() {
     var cs = chapters(), ch = cs[S.idx]; if (!ch) return;
-    $('#ny-stage').innerHTML = renderChapter(ch);
+    $('#ny-stage').innerHTML = renderChapter(ch); if (root.NewyearArticles) root.NewyearArticles.apply($('#ny-stage'));   // 명부 조항 테마(상세풀이와 통일)
     $('#ny-stage').style.animation = 'none'; void $('#ny-stage').offsetWidth; $('#ny-stage').style.animation = '';
     $('#ny-prog-i').style.width = ((S.idx + 1) / cs.length * 100) + '%';
     $('#ny-count').textContent = (S.idx + 1) + '/' + cs.length;

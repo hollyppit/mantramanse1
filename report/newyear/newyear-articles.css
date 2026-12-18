@@ -1,0 +1,62 @@
+/* 신년운세 '명부 조항' 테마(2026-12-18) — 주제별 상세풀이 report/v2/article-theme.css 와 같은 색·글꼴·간격.
+   newyear.css 다음에 읽힌다. 그래프(지수 막대·분기 미리보기·달 칩·열두 달 띠)·괘·원문 서찰은 모양을 바꾸지 않는다. */
+.ny-stage { --a-line: #2a3550; --a-kick: #7f8ba3; --a-body: #aeb7c8; --a-good: #7fd3a7; --a-care: #ffb4a8; --a-fs: 18px; --a-lh: 1.9;
+  /* 읽는 칸 안에서는 낡은 금색 대신 상세풀이의 먹남색 */
+  --ink: #e6ecf7; --ink2: #aeb7c8; --ink3: #7f8ba3; --gold: #8fb0e8; --gold-l: #fff; --gold-d: #3b4a6d; --line: #2a3550; --line2: #2a3550; --earth: #7f8ba3;
+  background: #0c1220; border-radius: 16px; padding: 4px clamp(16px, 3vw, 28px) 28px; }
+.ny-stage .ny-sec { margin: 34px 0 0; padding-top: 0; border-top: 0; }
+.ny-stage .ny-sec::before { content: none; }
+.ny-stage .ny-sec-t, .ny-stage .ny-pk-t { margin: 0 0 14px; font: 600 clamp(20px, 2.6vw, 24px)/1.5 var(--f-serif); color: #fff; }
+.ny-stage .ny-help { font-size: 14px; color: var(--a-kick); margin: 0 0 14px; }
+/* 조항 */
+.na-row { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 14px; padding: 22px 0; border-top: 1px solid var(--a-line); }
+.na-row.is-warn { background: linear-gradient(90deg, #c23a2e16, #0000 70%); }
+.na-no { writing-mode: vertical-rl; justify-self: center; font: 500 19px/1 var(--f-serif); letter-spacing: .3em; color: #8fb0e8; }
+.is-warn > .na-no { color: #e0605a; }
+.na-k { margin: 0 0 10px; font: 13px/1.6 var(--f-sans); letter-spacing: .06em; color: var(--a-kick); }
+.na-ban, .na-ok { display: inline-block; margin-left: 8px; padding: 1px 7px; border: 1px solid #c23a2e; color: #e0605a; font-size: 12px; }
+.na-ban i { font-style: normal; }
+.na-ok { border-color: #3f7a5f; color: var(--a-good); }
+.na-h { margin: 0 0 10px; font: 500 clamp(19px, 2.4vw, 22px)/1.55 var(--f-serif); color: #fff; word-break: keep-all; }
+.is-warn > .na-col > .na-h { color: var(--a-care); }
+.na-h b, .na-h .ny-qt { font: inherit; color: inherit; }
+.na-col > :last-child { margin-bottom: 0 !important; }
+.na-col :is(.na-p, p.ny-vt, p.ny-vtip, li, .ny-qc-b, .ny-fc-b, .ny-yc-v, .ny-fsum, p:not([class])) { margin: 0 0 10px; font: 400 var(--a-fs)/var(--a-lh) var(--f-sans) !important; color: var(--a-body) !important; opacity: 1; word-break: keep-all; }
+.na-col :is(.ny-lead, .ny-vtip b, .ny-p b, .na-p b, li > b) { font-weight: 400; color: #e6ecf7 !important; }
+.na-col .ny-qt { font-weight: 400; color: #e6ecf7; }
+.na-col .ny-vtip { padding: 0; border: 0; }
+.na-col .ny-vnote { margin: 12px 0 0; font-size: 13px; line-height: 1.7; color: var(--a-kick); opacity: 1; }
+.na-col .ny-chips { margin: 6px 0 0; }
+/* 목록·분기·이달 네 가지·한 장 요약·할 일: 상자 없이 얇은 줄로만 */
+.na-col :is(.ny-rows, .ny-tips, .ny-qbox, .ny-four, .ny-year, .ny-howto) { margin: 0; padding: 0; border: 0; background: none; }
+.na-col :is(.ny-qgrid, .ny-fgrid, .ny-ygrid, .ny-tips ol) { display: block; }
+.na-col :is(.ny-qc, .ny-fc, .ny-yc, .ny-tips li) { margin: 0 !important; padding: 14px 0 !important; border: 0; border-top: 1px solid var(--a-line); border-radius: 0; background: none; }
+.na-col :is(.ny-qc, .ny-fc, .ny-yc, .ny-tips li):last-child { padding-bottom: 0 !important; }
+.na-col :is(.ny-qc-b, .ny-fc-b, .ny-yc-v) { margin: 0 !important; }
+.na-col :is(.ny-qc-h, .ny-fc-h) { margin: 0 0 6px; }
+.na-col :is(.ny-qc-h b, .ny-fc-h b) { font: 500 18px/1.5 var(--f-serif); color: #fff; }
+.na-col .ny-yc-k { margin: 0 0 4px; font: 13px/1.6 var(--f-sans); letter-spacing: .06em; color: var(--a-kick); }
+.na-col .ny-yc.is-good .ny-yc-k { color: var(--a-good); } .na-col .ny-yc.is-warn .ny-yc-k { color: #e0605a; }
+.na-col .ny-fsum { margin: 14px 0 0 !important; padding: 14px 0 0; border: 0; border-top: 1px solid var(--a-line); border-radius: 0; background: none; color: #e6ecf7 !important; }
+.na-col .ny-fsum b { display: block; margin: 0 0 4px; padding: 0; background: none !important; font: 13px/1.6 var(--f-sans); letter-spacing: .06em; color: var(--a-kick) !important; }
+.na-col .ny-tn { width: auto; height: auto; min-width: 20px; margin: 0; background: none; color: #8fb0e8; font: 500 17px/2 var(--f-serif); }
+.na-col .ny-ul li, .na-col .ny-rows li { margin: 0 0 8px; }
+.na-col .ny-ul li::before, .na-col .ny-rows li::before { top: .85em; width: 5px; height: 5px; border-radius: 50%; transform: none; background: #8fb0e8 !important; opacity: .8; }
+.na-col .ny-rows li.sum { padding-top: 10px; border-top: 1px solid var(--a-line); color: #e6ecf7 !important; }
+.na-col .ny-emo { margin: 0 0 12px !important; } .na-col .ny-emo small { font-size: 13px; color: var(--a-kick); opacity: 1; } .na-col .ny-emo span { border-color: #3b4a6d; color: #cfd8e8; font-weight: 400; }
+.na-col .ny-mt { margin: 0; padding: 0; border: 0; gap: 0; } .na-col .ny-mt b { margin: 8px 0 4px; font: 13px/1.6 var(--f-sans); letter-spacing: .06em; color: var(--a-kick); } .na-col .ny-mt ul { margin: 0; } .na-col .ny-mt li { margin: 0 0 4px; }
+/* 결정적 시기·행동 지침·월 카드: 큰 상자를 걷고 제목만 */
+.ny-stage .ny-pk { margin: 30px 0 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.ny-stage .ny-pk-tag { border-radius: 0; background: none !important; border: 1px solid #3f7a5f; color: var(--a-good); font-weight: 400; font-size: 13px; }
+.ny-stage .ny-pk.is-warn .ny-pk-tag { border-color: #c23a2e; color: #e0605a; }
+.ny-stage .ny-month { padding: 0; border: 0; background: none; box-shadow: none; }
+.ny-stage .ny-month h3 { font: 600 clamp(20px, 2.6vw, 24px)/1.5 var(--f-serif); }
+/* 그래프 칸·접기: 선과 바탕만 맞춘다 */
+.ny-stage :is(.ny-gauge, .ny-ov) { background: none; }
+.ny-stage :is(.ny-basis, .ny-saju) { margin-top: 14px; background: none; border-color: var(--a-line); }
+.ny-stage .ny-p.note { font-size: 14px; color: var(--a-kick); }
+.ny-stage :is(.ny-basis, .ny-saju) .ny-p { font-size: 15px; color: var(--a-body); background: none; }
+@media (max-width: 560px) {
+  .ny-stage { --a-fs: 16.5px; --a-lh: 1.85; margin: 0 -8px; }
+  .na-row { grid-template-columns: 34px minmax(0, 1fr); gap: 10px; } .na-no { font-size: 15px; letter-spacing: .2em; }
+}
