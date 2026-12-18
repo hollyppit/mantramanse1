@@ -1,0 +1,97 @@
+/* 2026-12-18 상세풀이 블록 디자인 통일 — 장 안(#chapter article) 블록 카드·제목·좋음/조심 색을 한 규칙으로.
+   블록마다 따로 만든 CSS(deep.css·reading-feature.css·스크립트가 넣는 <style>)가 모서리 4~14px·남색/반투명/금색/흰 테두리·제목 15~17px·초록 3가지·빨강 3가지로 섞여 있어
+   맨 마지막에 읽히는 이 파일이 #chapter 범위에서만 덮어쓴다(타임라인·만세력 화면에는 영향 없음). 레이아웃(줄·칸 배치)은 건드리지 않고 겉모습만. */
+#chapter article{
+  --u-card-bg:rgba(255,255,255,.035);
+  --u-card-bd:rgba(213,185,127,.24);
+  --u-r:12px;
+  --u-pad:14px 16px;
+  --u-title:#eadcc2;
+  --u-text:#f4ead7;
+  --u-good:#5cc98f;
+  --u-good-bg:rgba(92,201,143,.07);
+  --u-good-bd:rgba(92,201,143,.45);
+  --u-care:#ea6b5f;
+  --u-care-bg:rgba(234,107,95,.07);
+  --u-care-bd:rgba(234,107,95,.45);
+}
+
+/* ── 1) 보통 카드: 같은 바탕·테두리·모서리·여백 ── */
+#chapter article section :is(.pt-dc,.rk-board,.fd-card,.reading-overview,.plus-card,.fx-cross,.fx-rx,.is-hot,.dp-tl,.LI,.tev-ev,.dp-itrait,.lnp-panel,.dp-card){
+  background:var(--u-card-bg);
+  border:1px solid var(--u-card-bd);
+  border-radius:var(--u-r);
+  padding:var(--u-pad);
+  box-shadow:none;
+}
+#chapter article section :is(.reading-why-fold,.reading-basis-group){border-radius:var(--u-r);}
+/* 순위 카드(rk-card): 보통 카드와 같은 바탕, 1위·다음 단계만 초록 */
+#chapter article section .rk-card{background:var(--u-card-bg);border-color:var(--u-card-bd);border-radius:var(--u-r);}
+#chapter article section .rk-card:is(.is-top,.is-to){background:var(--u-good-bg);border-color:var(--u-good-bd);}
+#chapter article section .rk-card.rk-warn{border-color:var(--u-care-bd);}
+#chapter article section .dp-risk-pv{border-radius:var(--u-r);}
+#chapter article section .dp-embed{border-radius:var(--u-r);}
+
+/* ── 2) 좋음·조심 카드: 같은 초록·같은 빨강, 왼쪽 띠 3px ── */
+#chapter article section :is(.dp-pro,.rk-howto,.tev-mon,.t-good){
+  background:var(--u-good-bg);
+  border:1px solid var(--u-good-bd);
+  border-radius:var(--u-r);
+}
+#chapter article section :is(.dp-con,.dp-rtime){
+  background:var(--u-care-bg);
+  border:1px solid var(--u-care-bd);
+  border-left-width:3px;
+  border-radius:var(--u-r);
+}
+#chapter article section .t-ok{border-radius:var(--u-r);}
+#chapter article section :is(.fx-side,.fx-person){
+  background:var(--u-card-bg);
+  border:1px solid var(--u-card-bd);
+  border-top-width:3px;
+  border-radius:var(--u-r);
+  padding:var(--u-pad);
+}
+#chapter article section :is(.fx-side,.fx-person):first-child{border-top-color:var(--u-good);}
+#chapter article section :is(.fx-side,.fx-person):not(:first-child){border-top-color:var(--u-care);}
+#chapter article section .dp-pro h4,#chapter article section .dp-pro .dp-sh{color:var(--u-good);}
+#chapter article section .dp-con h4{color:var(--u-care);}
+
+/* ── 3) 블록 제목: 16px·굵게·같은 금빛 / 카드 안 소제목: 15px·굵게 ── */
+#chapter article section :is(h3.reading-feature-title,h3.fx-title,h3.fd-ilju,.rk-head,.lnp-h,.cap){
+  font-family:"Noto Sans KR",sans-serif;
+  font-size:16px;
+  font-weight:700;
+  line-height:1.45;
+  letter-spacing:0;
+  color:var(--u-title);
+}
+#chapter article section[data-sc*="_text_depth"] h3,
+#chapter article section[data-sc*="_text_insight"] h3,
+#chapter article section[data-sc*="_text_periods"] h3,
+#chapter article section[data-sc*="_text_plus"] h3{
+  font-family:"Noto Sans KR",sans-serif;
+  font-size:16px;
+  font-weight:700;
+  line-height:1.45;
+  color:var(--u-title);
+}
+#chapter article section :is(.pt-dc,.rk-board,.fd-card,.plus-card,.fx-side,.fx-person,.fx-cross,.fx-rx,.dp-tl,.dp-embed,.tev-ev,.lnp-panel,.dp-card) h4{
+  font-family:"Noto Sans KR",sans-serif;
+  font-size:15px;
+  font-weight:700;
+  line-height:1.45;
+}
+#chapter article section :is(.pt-dc,.rk-board,.fd-card,.plus-card,.fx-cross,.fx-rx,.dp-tl,.dp-embed,.tev-ev,.lnp-panel,.dp-card) h4:not([style*="color"]){color:var(--u-text);}
+
+/* 칸 이름표(.rd-step)가 문단 앞에 끼어도 문단 머리 이름표는 원래 모양(작은 글씨) 그대로 — seal-reader.css 의 h3:first-child 규칙과 같게 */
+.mb-skin .mb-col>.rd-step+h3{font:11px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.16em;color:#7f8ba3;margin:0 0 10px;font-weight:400}
+
+/* ── 4) 카드 사이 간격 한 가지 ── */
+#chapter article section :is(.pt-dc,.fd-card,.plus-card,.fx-cross,.fx-rx,.dp-tl,.tev-ev,.dp-pro,.dp-con)+:is(.pt-dc,.fd-card,.plus-card,.fx-cross,.fx-rx,.dp-tl,.tev-ev,.dp-pro,.dp-con){margin-top:10px;}
+
+/* ── 5) 폰: 여백 조금 줄이기 ── */
+@media (max-width:480px){
+  #chapter article{--u-pad:12px 14px;}
+  #chapter article section :is(h3.reading-feature-title,h3.fx-title,h3.fd-ilju,.rk-head,.lnp-h,.cap){font-size:15.5px;}
+}

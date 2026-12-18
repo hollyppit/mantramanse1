@@ -259,7 +259,7 @@ function healthMap(H){var sd=H&&H.sd;if(!sd||!sd.weakestEl)return null;
 /* ───── 후킹 큰 줄의 "내 답" 미리보기 ─────
    계산된 답이 있는 장은 후킹 큰 줄의 둘째 문장을 이 사람의 실제 답으로 쓴다(그래프·블록과 같은 값). 없으면 null → 일간별 문장을 쓴다. */
 // [kind, scope, 문구, 이름 뒤 조사('의' = 민준님의 …, '이' = 민준님이 …)]
-var TEASE_TIMING={timeline_wealth_06:['wealth','year','큰돈을 잡기 가장 좋은 해','이'],timeline_wealth_10:['wealth','month','돈이 가장 잘 모이는 달','의'],timeline_wealth_14:['wealth','year','재물운이 가장 강한 해','의'],timeline_career_08:['move','year','옮기기 가장 좋은 해','이']/* 2026-12-07 커리어 ④: 이 장 그래프(이직운) 1위 해와 같게 */,timeline_career_14:['career','year','일운이 가장 강한 해','의'],timeline_self_24:['career','month','움직이기 가장 좋은 달','이'],timeline_love_14:['love','year','인연운이 가장 강한 해','의']};
+var TEASE_TIMING={timeline_wealth_06:['wealth','year','큰돈을 잡기 가장 좋은 해','이'],timeline_wealth_10:['wealth','month','돈이 가장 잘 모이는 달','의'],timeline_wealth_14:['wealth','year','재물운이 가장 강한 해','의'],timeline_career_08:['career','year','옮기기 가장 좋은 해','이']/* 2026-12-18 이 장에 실제로 보이는 'TOP 3'(일 흐름 지수, kind career) 1위 해와 같게 — 예전 move(화면에 없는 이직 그래프) 1위는 TOP 3·본문 '무거운 해'와 엇갈렸음 */,timeline_career_14:['career','year','일운이 가장 강한 해','의'],timeline_self_24:['career','month','움직이기 가장 좋은 달','이'],timeline_love_14:['love','year','인연운이 가장 강한 해','의']};
 var SEA_KW={opportunity:'기회',expansion:'확장',harvest:'수확',accumulation:'축적',transition:'전환',defense:'방어'};
 function tjo(w,a,b){var t=String(w),c=t.charCodeAt(t.length-1)-0xAC00;return t+(c>=0&&c<11172&&c%28?a:b);}
 function teaser(c){var id=c&&(c.editorialContractId||c.id),H=c&&c.readingFeature,vd=c&&c.readingVisualData||{},sd=H&&H.sd;

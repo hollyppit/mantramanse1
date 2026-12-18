@@ -435,6 +435,10 @@
   var PTK=root.MantraPlainTerms;if(PTK&&PTK.sink&&PTK.sink.length){h+=section(c,ci,'terms','<details class="reading-basis-group reading-why-fold reading-term-fold"><summary>명리 근거 보기 · 쉬운 말로 풀기 전 원래 표현</summary>'+PTK.sink.map(function(t){return '<p data-reading-role="why">'+esc(t)+'</p>';}).join('')+'</details>','text-reading-why');PTK.sink=[];}
   if(whyLate)h+=whyLate;
   // 장 사이 사실 소개 반복(fact-once.js trimIntro): 근거 상자를 붙이기 전에, 이 장이 처음 소개하는 장이 아니면 소개 구절을 걷는다
+  // 2026-12-18 한 사람에게 한 판정만(trait-agree.js): 깊이·포인트 조각이 결론·앞 장과 반대 성향을 말하거나 엔진 값과 어긋나면 그 문장만 뺀다
+  if(R.TraitAgree&&!out.creative&&!out.education)h=R.TraitAgree.filter(c.readingVisualData,h,c.editorialContractId||c.id);
+  // 2026-12-18 장 끝 '가장 힘이 실리는 구간'은 같은 장 순위표(rt-rank) 1위와 같은 10년·같은 나이 표기로(서사는 다른 점수로 골라 5명 중 1명꼴로 다른 10년, 나머지도 나이 1살 차이였음)
+  (function(){var r1=/<ol class="rt-rank"><li[^>]*data-gz="([^"]+)"[^>]*>[\s\S]*?<strong>(?:<i[^>]*><\/i>)?(만 \d+~\d+세) \(\d{4}~\d{4}년\)(?: · 지금)?<\/strong>/.exec(h);if(!r1)return;h=h.replace(/만 \d+~\d+세\(([^)]{1,4}) (10년 운|대운)\)([이가]) 가장 힘이 실리는 구간/,function(all,gz,u,j){return r1[2]+'('+r1[1]+' '+u+')'+j+' 가장 힘이 실리는 구간';});})();
   if(R.FactOnce&&R.FactOnce.trimIntro&&!out.creative&&!out.education)h=R.FactOnce.trimIntro(c.readingVisualData,h,c.editorialContractId||c.id);
   var body=chapterFacts(c)+basisGroup('evidence');
   var claims=(c.interpretationAnalysis||{}).claims||[],sources=[],conditions=[];
