@@ -386,3 +386,11 @@ a.ny-ico, a.ny-btn { display: inline-flex; align-items: center; justify-content:
 /* 2026-12-16 사용자 요청 "토정비결 원문 해석 글씨가 흰색은 어색 — 검은색 명조체로": 카드의 .ny-vk(흰 굵은 글씨)가 같은 이름이라 한지 상자 원문 해석까지 덮었다 → 원문 상자 안은 먹색 명조 */
 .ny-verse .ny-vk { font-family: var(--f-serif); font-weight: 600; font-size: 1rem; line-height: 1.75; color: #1E160F; text-shadow: none; margin: 6px 0 0 !important; }
 @media (max-width: 520px) { .ny-verse .ny-vk { font-size: 1rem; } }
+
+/* 2026-12-18 상세풀이 카드(report/v2/block-unify.css)와 통일: 내용 카드 모서리 12px, 좋음 초록·조심 빨강 한 가지 */
+.ny-card, .ny-qc, .ny-gauge, .ny-ov, .ny-ovc, .ny-fc, .ny-fsum, .ny-yc, .ny-tips li, .ny-pk, .ny-howto, .ny-saju, .ny-basis, .ny-score { border-radius: 12px; }
+.ny-p.advice, .ny-p.tips.ny-list { border-radius: 0 12px 12px 0; border-left: 3px solid #5cc98f; background: rgba(92, 201, 143, .07); }
+.ny-p.advice::before, .ny-p.good::before { color: #7fe0ab; }
+.ny-p.tips.ny-list li::before { background: #5cc98f; }
+.ny-p.caution::before { color: #ff8f84; }
+.d-good { background: #5cc98f; } .d-burden { background: #ea6b5f; }   /* 주의(금색)는 4단계 구분이라 그대로 */
