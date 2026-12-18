@@ -735,7 +735,7 @@
       var KEEP = { 'ci-head': 1, 'ci-v1': 1, 'ci-t1': 1, 'ci-v2': 1, 'ci-t3': 1, 'ci-end': 1 }, main = [], more = [];
       ch.scenes.forEach(function (s) { (KEEP[s.sceneId] ? main : more).push(s); });
       if (more.length && main.length) {
-        var mainCh = Object.assign({}, ch, { scenes: main }), moreCh = Object.assign({}, ch, { id: 'c-char-more', base: 'c-char-more', title: '일간·일주 더 깊이 읽기', scenes: [{ sceneId: 'ci-more-head', sceneType: 'life', html: '<section class="scene rd-sec rd-head" data-sc="ci-more-head"><div class="no">CHARACTER</div><h2>일간과 일주, 조금 더 깊이</h2></section>' }].concat(more) });
+        var mainCh = Object.assign({}, ch, { scenes: main }), moreCh = Object.assign({}, ch, { id: 'c-char-more', base: 'c-char-more', aiEnabled: false /* 글이 화면에 다 있는 장 — 서버에 풀이를 청하면 400 으로 거절돼 '불러오지 못한 장 1'이 떴다(2026-12-19) */, title: '일간·일주 더 깊이 읽기', scenes: [{ sceneId: 'ci-more-head', sceneType: 'life', html: '<section class="scene rd-sec rd-head" data-sc="ci-more-head"><div class="no">CHARACTER</div><h2>일간과 일주, 조금 더 깊이</h2></section>' }].concat(more) });
         var list = rep.chapters.slice(), at = -1; list.forEach(function (c, i) { if (c.id === 'life_here') at = i; });
         list.splice(at >= 0 ? at + 1 : 0, 0, moreCh);
         S.rep = Object.assign({}, rep, { chapters: renumbered([mainCh].concat(list)) }); S.visited = {}; S.ended = {}; return;
