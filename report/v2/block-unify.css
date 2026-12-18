@@ -95,3 +95,6 @@
   #chapter article{--u-pad:12px 14px;}
   #chapter article section :is(h3.reading-feature-title,h3.fx-title,h3.fd-ilju,.rk-head,.lnp-h,.cap){font-size:15.5px;}
 }
+/* 일주 프로필 사실 줄: 이름표 칸(4.5em)이 좁아 '타고난 / 나'처럼 두세 글자씩 끊기던 것 */
+#chapter article .fd-facts div{grid-template-columns:6.4em minmax(0,1fr);}
+#chapter article .fd-facts dt{word-break:keep-all;letter-spacing:.02em;}
