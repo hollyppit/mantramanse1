@@ -157,3 +157,16 @@ html.lt #chapter#chapter article .lc-root .lc-part i{height:8px!important;border
 html.lt #chapter#chapter article .lc-root .lc-part p{margin:8px 0 0!important}
 /* 본문 글인데 회색 바탕이 깔려 따로 노는 칸처럼 보이던 것 */
 html.lt #chapter#chapter article .mb-skin :is(.plus-signature,.plus-lens){padding-left:0!important;padding-right:0!important;border:0!important;background:none!important;box-shadow:none!important}
+/* 2026-12-19 기운 겹쳐 보기: 수(水)=먹색. 자동 색 변환이 #2B303C 를 어두운 바탕으로 보고 흰색으로 바꿔 물 막대·동그라미가 사라지던 것 */
+html.lt #chapter#chapter article .mb-skin :is(.lv-el,.lv-era).e4{background:#23272e!important;color:#fff!important}
+html.lt #chapter#chapter article .mb-skin .lv-brow:has(.lv-el.e4) .lv-bar>i:first-child{background:#23272e!important;opacity:.8!important}
+html.lt #chapter#chapter article .mb-skin .lv-pent g:nth-of-type(5)>circle:not([fill="none"]){fill:#23272e!important;stroke:#1f2430!important}
+html.lt #chapter#chapter article .mb-skin .lv-pent g:nth-of-type(5)>text:first-of-type{fill:#fff!important}
+html.lt #chapter#chapter article .mb-skin .viz-box .lv-olv{margin:0!important;justify-content:center}
+/* 건강 시기 막대: 낮음=회청, 보통=주황, 높음=빨강(흰 투명 막대가 거의 안 보이던 것) */
+html.lt #chapter#chapter article .mb-skin .ht-col i{background:#a9b7bf!important;box-shadow:none!important}
+html.lt #chapter#chapter article .mb-skin .ht-col.is-top i{background:var(--vz-mid)!important}
+html.lt #chapter#chapter article .mb-skin .ht-col.ht-mid i{background:var(--vz-warn)!important}
+html.lt #chapter#chapter article .mb-skin .ht-col.ht-hi i{background:var(--vz-bad)!important}
+html.lt #chapter#chapter article .mb-skin .ht-col.is-top em{color:var(--vz-ink)!important}
+html.lt #chapter#chapter article .mb-skin .viz-box .dp-chartnote{text-align:left!important}

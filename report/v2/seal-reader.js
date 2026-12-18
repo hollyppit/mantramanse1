@@ -49,9 +49,12 @@ function arrange(doc,sections,rows){var n=0,used={},units=[],order=function(s){r
   if(u.lab){u.lab.classList.remove('mb-h');if(!u.label||u.label===title||QUIET.test(u.label)||GENERIC.test(u.label))u.lab.classList.add('mb-quiet');}
  });}
 // 그래프·순위는 테두리 상자로 묶어 이어 읽는 글과 구분한다(2026-12-18). 순위판과 그 뒤 '1위·2위' 카드는 한 상자. 생김새는 viz-box.css
-var VIZ='.rk-board,.dp-bar,.fx-meter,.dp-track,.fx-scale,.dp-chart,.dp-tl,.lr-life,.nc-scroll,.tev-g,.hb-list,.cw-bar,.fx-cross',VCARD=/\b(rk-card|rk-more)\b/;
+var VIZ='.rk-board,.dp-bar,.fx-meter,.dp-track,.fx-scale,.dp-chart,.dp-tl,.lr-life,.nc-scroll,.tev-g,.hb-list,.cw-bar,.fx-cross,.ht-chart,.wc-chw',VCARD=/\b(rk-card|rk-more)\b/;
 function boxes(doc,sections){sections.forEach(function(sec){
  Array.from(sec.querySelectorAll('.rd-periods')).forEach(function(x){if(!x.closest('details'))x.classList.add('viz-box');});
+ // 기운 겹쳐 보기(.lv-olv): 그래프와 그 제목만 상자에 넣고, 막대 아래 풀이 글·근거 접기는 상자 밖 본문으로
+ Array.from(sec.querySelectorAll('.lv-olv')).forEach(function(x){if(x.closest('details,.viz-box'))return;var h=x.previousElementSibling,b=doc.createElement('div'),p=x.parentNode,next=x.nextSibling;b.className='viz-box';p.insertBefore(b,x);
+  if(h&&h.classList.contains('fx-sub'))b.appendChild(h);b.appendChild(x);Array.from(x.querySelectorAll('.lv-bars>.lv-why,.lv-bars>details')).forEach(function(w){p.insertBefore(w,next);});});
  Array.from(sec.querySelectorAll('.reading-feature')).forEach(function(f){var open=null;Array.from(f.children).forEach(function(x){
   if(x.classList.contains('viz-box'))return;
   var card=VCARD.test(x.className),viz=card||!x.classList.contains('fd-sec')&&(x.matches(VIZ)||!!Array.from(x.querySelectorAll(VIZ)).find(function(v){return !v.closest('details');}));
