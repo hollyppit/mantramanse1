@@ -44,7 +44,7 @@ for (const mode of ['public', 'preview']) for (const b of people) {
       assert.ok(c.paras.every(p => p.side === 'hi' || p.side === 'lo'), '결정적 시기 side 빠짐');
       const firstLo = c.paras.findIndex(p => p.side === 'lo'), lastHi = c.paras.map(p => p.side).lastIndexOf('hi');
       assert.ok(firstLo < 0 || lastHi < firstLo, '힘이 실리는 때가 조심할 때보다 앞');
-      assert.equal(c.paras.filter(p => /^가장 힘이 실리는 때:/.test(p.text)).length, 1); assert.equal(c.paras.filter(p => /^가장 조심할 때:/.test(p.text)).length, 1);
+      assert.equal(c.paras.filter(p => /^가장 잘 풀리는 때:/.test(p.text)).length, 1); assert.equal(c.paras.filter(p => /^가장 조심할 때:/.test(p.text)).length, 1);
       assert.ok((c.high || []).every(q => q.solarStart && q.solarEnd) && (c.low || []).every(q => q.solarStart && q.solarEnd), '시기 날짜 칩 값');
       nPeak++;
     }

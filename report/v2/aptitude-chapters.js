@@ -52,7 +52,7 @@
   function pickSub(C, ids, used, avoidField) { var c = ids.map(function (id) { return C.subs[id]; }).filter(function (x) { return x && !(used && used[x.sub.id]) && !(avoidField && x.field.id === avoidField); }).sort(function (a, b) { return (b.sub.score - a.sub.score) || (a.sub.id < b.sub.id ? -1 : 1); }); return c[0] || null; }
   // 특기 결(2026-11-26): 1위 결 · 섞임이면 두 결
   function typeOf(t) { if (!t || !t.types) return null; var T = t.types, top = T.list.filter(function (x) { return x.id === T.top; })[0], sec = T.mix ? T.list.filter(function (x) { return x.id === T.second; })[0] : null; return top ? { T: T, top: top, sec: sec } : null; }
-  function typeLine(t) { var y = typeOf(t); if (!y) return ''; return y.T.mix ? t.name + ' 안에서도 결이 나뉘는데, ' + y.T.text : t.name + ' 안에서도 가장 앞선 결은 ' + y.top.name + '(' + y.top.levelK + ')이에요. ' + y.top.txt; }
+  function typeLine(t) { var y = typeOf(t); if (!y) return ''; return y.T.mix ? t.name + ' 중에서도 두 가지를 비슷하게 잘해요. ' + y.T.text : t.name + ' 중에서도 제일 잘하는 건 ' + y.top.name + '(' + y.top.levelK + ')이에요. ' + y.top.txt; }
   // 새 두 축(실내↔야외·짧고 굵게↔길고 꾸준히) 중 기운 것만
   function axisPick(C) { return C.r.sport.axes.filter(function (a) { return (a.id === 'in_out' || a.id === 'short_long') && a.ok && a.side !== 'bal'; }).map(function (a) { return a.text; }); }
   function trait(C, id) { var t = C.r.sport.traits.filter(function (x) { return x.id === id; })[0]; return t && t.ok ? t : null; }
@@ -75,25 +75,25 @@
     var core = {
       title: C.me + '은 ' + J.로(t1.name) + ' 힘을 쓰는 사람이에요. 시키지 않아도 ' + f1.name + ' 쪽 활동에 손이 먼저 가요.',
       reality: join([
-        '특기는 “이렇게 힘을 써요”, 적성은 “이런 분야에 끌려요”예요. ' + C.me + '에게 먼저 보이는 특기는 ' + t1.name + '(' + t1.levelK + ')' + (t2 ? '과 ' + t2.name + '(' + t2.levelK + ')' : '') + '이에요. ' + t1.interp,
+        '특기는 잘하는 것, 적성은 자꾸 끌리는 것이에요. ' + C.me + '의 대표 특기는 ' + t1.name + '(' + t1.levelK + ')' + (t2 ? '과 ' + t2.name + '(' + t2.levelK + ')' : '') + '이에요. ' + t1.interp,
         t1.link,
         typeLine(t1),
-        f1.name + '(' + f1.levelK + ')' + (f2 ? '과 ' + f2.name + '(' + f2.levelK + ')' : '') + ' 쪽이 먼저 끌리는 분야예요. ' + f1.interp + (links ? ' 이 분야는 ' + links + ' 특기와 이어져 있어요.' : ''),
+        f1.name + '(' + f1.levelK + ')' + (f2 ? '과 ' + f2.name + '(' + f2.levelK + ')' : '') + ' 쪽에 먼저 마음이 가요. ' + f1.interp + (links ? ' 여기서는 ' + links + ' 특기도 같이 쓸 수 있어요.' : ''),
       ]),
       strength: join([
-        top3.length ? f1.name + ' 안에서 먼저 볼 만한 세부 분야는 ' + top3.map(function (s) { return s.name + '(' + s.recK + ')'; }).join(', ') + '이에요.' : '',
+        top3.length ? f1.name + ' 중에서는 이런 걸 먼저 해 보세요. ' + top3.map(function (s) { return s.name + '(' + s.recK + ')'; }).join(', ') + '.' : '',
       ].concat(top3.slice(0, 2).map(function (s) { return s.name + ' — ' + s.why + ' 예를 들면 ' + s.ex.join('·') + '처럼요.'; })).concat([
-        f2 && f2.topSubs && f2.topSubs.length ? '두 번째로 끌리는 ' + f2.name + ' 쪽에서는 ' + (f2.topSubs[1] ? J.과(f2.topSubs[0].name) + ' ' + f2.topSubs[1].name : f2.topSubs[0].name) + ' 쪽이 앞서요.' : '',
+        f2 && f2.topSubs && f2.topSubs.length ? '그다음으로 끌리는 ' + f2.name + ' 중에서는 ' + (f2.topSubs[1] ? J.과(f2.topSubs[0].name) + ' ' + f2.topSubs[1].name : f2.topSubs[0].name) + ' 쪽이 잘 맞아요.' : '',
         axisPick(C).length ? DD().AXIS_PICK + axisPick(C).join(' ') : '',
       ])),
       risk: join([
-        f.complement ? '곁들이면 좋은 쪽은 ' + f.complement.name + '(' + f.complement.levelK + ')이에요. ' + f.complement.text : '',
+        f.complement ? '하나 더 해 본다면 ' + f.complement.name + '(' + f.complement.levelK + ')이에요. ' + f.complement.text : '',
         t1.care,
       ]),
       reinforce: join([
         (f.typeActs || []).map(function (a) { return DD().TYPE_ACT.replace('{talent}', a.talentName).replace('{type}', a.typeName).replace('{acts}', a.acts.join('·')); }).join(' '),
-        f.longTerm ? '오래 붙잡고 다듬어 볼 활동으로는 ' + J.이(f.longTerm.name) + ' 잘 맞아요(' + f.longTerm.from + '). ' + f.longTerm.why : '',
-        C.kid ? '지금 나이에는 하나를 깊게 파기보다 여러 활동을 맛보며 손이 가는 쪽을 찾는 시기예요.' : '',
+        f.longTerm ? '몇 년 두고 오래 할 활동으로는 ' + J.이(f.longTerm.name) + ' 잘 맞아요(' + f.longTerm.from + '). ' + f.longTerm.why : '',
+        C.kid ? '아직은 하나만 깊게 팔 때가 아니에요. 이것저것 해 보면서 자꾸 하고 싶은 걸 찾으세요.' : '',
       ]),
       practice: f.activities[0] ? '이번 달에 ' + J.을(f.activities[0].name) + ' 한 번 체험해 보세요(' + f.activities[0].recK + '). ' + (top3[0] && top3[0].consider[0] ? top3[0].consider[0] : '') : '',
       why: join([
@@ -115,8 +115,8 @@
     var top = C.P && C.P.top ? C.P.top.slice(0, 3) : [];
     var tail = function (tid, c) { var g = D.STAGE_TYPE[c.category] || 'make'; return D.COMBO_TAIL[tid][g]; };
     var seenG = {};   // 같은 무대 유형이 다시 나오면 꼬리 문장은 한 번만
-    var combo = top.map(function (c) { var g = D.STAGE_TYPE[c.category] || 'make', tl = seenG[g] ? '' : tail(t1.id, c); seenG[g] = 1; return t1.name + ' × ' + c.name + ' — ' + J.은(c.name) + ' ' + (D.STAGE[c.category] || '나에게 맞는 무대') + '예요. ' + tl; });
-    var t2 = ts[1], combo2 = t2 && top[0] ? t2.name + ' × ' + top[0].name + ' — 두 번째 무기인 ' + J.이(D.WORK[t2.id].weapon) + ' 같은 무대를 받쳐 줘요. ' + tail(t2.id, top[0]) : '';
+    var combo = top.map(function (c) { var g = D.STAGE_TYPE[c.category] || 'make', tl = seenG[g] ? '' : tail(t1.id, c); seenG[g] = 1; return t1.name + ' × ' + c.name + ' — ' + J.은(c.name) + ' ' + (D.STAGE[c.category] || '나에게 맞는 일') + '이에요. ' + tl; });
+    var t2 = ts[1], combo2 = t2 && top[0] ? t2.name + ' × ' + top[0].name + ' — ' + J.을(D.WORK[t2.id].weapon) + ' 함께 쓸 수 있어요. ' + tail(t2.id, top[0]) : '';
     // 쉬는 쪽 활동 방식과 일하는 방식이 같은 방향인지
     var ps = poles(C), pmap = {}; ps.forEach(function (p) { pmap[p.key] = p; });
     var axes = {}; C.r.sport.axes.forEach(function (a) { axes[a.id] = a; });
@@ -131,15 +131,15 @@
     var jwm = root.MantraJobWeapon, jw = null; try { jw = jwm ? jwm.judge(M, ch, { n: 3 }) : null; } catch (e) { jw = null; }
     var twLines = jw && jw.ok && jw.pick.length >= 2 && D.TALENT_WAY && D.TALENT_WAY[t1.id] ? [(C.kid ? D.TALENT_WAY_KID : D.TALENT_WAY_LEAD).replace('{a}', jw.pick[0].name).replace('{b}', jw.pick[1].name), t1.name + ' — ' + D.TALENT_WAY[t1.id][jw.pick[0].id] + ' ' + D.TALENT_WAY[t1.id][jw.pick[1].id].replace(/^(S+) 쪽으로 쓰면/, '$1 쪽이면')] : [];
     var role = function (t) { var w = D.WORK[t.id], y = typeOf(t), wt = y && D.WORK_TYPE[y.top.id]; return (wt ? [C.kid ? wt.kidRole : wt.role] : []).concat(C.kid ? w.kidRoles : w.roles).join(', '); };
-    function typeWork(t) { var y = typeOf(t), wt = y && D.WORK_TYPE[y.top.id]; if (!wt) return ''; return '그중에서도 ' + y.top.name + ' 결이 앞서요' + (y.sec ? '(' + y.sec.name + ' 결도 비슷)' : '') + '. ' + (C.kid ? wt.kid : wt.work); }
+    function typeWork(t) { var y = typeOf(t), wt = y && D.WORK_TYPE[y.top.id]; if (!wt) return ''; return '특히 ‘' + y.top.name + '’ 쪽이 강해요' + (y.sec ? '(‘' + y.sec.name + '’도 비슷)' : '') + '. ' + (C.kid ? wt.kid : wt.work); }
     var core = {
       title: C.kid ? C.me + '이 진로에서 쓸 수 있는 무기는 ' + J.예요(W1.weapon) + '.' : C.me + '이 일에서 밥값을 하는 무기는 ' + J.예요(W1.weapon) + '.',
       reality: join([
-        C.kid ? '아직 직업을 정할 나이는 아니라, 나중에 일할 때 어떤 힘이 무기가 되는지 미리 보는 장이에요. 진로·전공을 고를 때 참고로 보세요.' : '',
-        C.me + '에게 먼저 보이는 특기는 ' + ts.map(function (t) { return t.name + '(' + t.levelK + ')'; }).join(', ') + '이에요. ' + W1.use,
+        C.kid ? '아직 직업을 정할 나이는 아니에요. 나중에 진로나 전공을 고를 때 내가 뭘 잘하는지 떠올려 보세요.' : '',
+        C.me + '의 특기는 ' + ts.map(function (t) { return t.name + '(' + t.levelK + ')'; }).join(', ') + '이에요. ' + W1.use,
         typeWork(t1),
-        t2 ? t2.name + ' 쪽에서는 — ' + D.WORK[t2.id].use + (typeWork(t2) ? ' ' + typeWork(t2) : '') : '',
-      ].concat(top.length ? ['직업 적성에서 강점 활용 분야로 나온 ' + J.과(top.map(function (c) { return c.name + '(조화도 ' + c.score + ')'; }).join(', ')) + ' 특기를 엮으면 이렇게 읽혀요.'].concat(combo).concat([combo2]) : []).concat(twLines)),
+        t2 ? t2.name + '도 있어요. ' + D.WORK[t2.id].use + (typeWork(t2) ? ' ' + typeWork(t2) : '') : '',
+      ].concat(top.length ? ['당신에게 잘 맞는 일은 ' + top.map(function (c) { return c.name; }).join(', ') + ' 쪽이에요. ' + (C.kid ? '나중에 어른이 되어 이 일을 하면 이런 모습일 거예요.' : '여기서 특기를 쓰면 이런 모습이에요.')].concat(combo).concat([combo2]) : []).concat(twLines)),
       strength: join(ts.map(function (t) { var w = D.WORK[t.id]; return t.name + ' — 맞는 역할: ' + role(t) + '. ' + (C.kid ? w.kidProof : w.proof); })),
       risk: join(ts.slice(0, 2).map(function (t) { return t.name + ' — ' + D.WORK[t.id].trap; }).concat(match)),
       reinforce: join(ts.map(function (t) { return t.name + ' 키우기 — ' + D.WORK[t.id].grow; })),
@@ -177,14 +177,14 @@
     var core = {
       title: C.kid ? C.me + '은 공부 밖에서 ' + J.로(rc[0].sub.name) + ' 기운을 채우기 쉬워요.' : C.me + '은 일 밖에서 ' + J.로(rc[0].sub.name) + ' 날을 세워야 일도 잘 풀려요.',
       reality: join([
-        (C.kid ? '공부하고 생활하는 방식은 ' : '일하는 방식은 ') + lead + ' 쪽으로 기울어 있어요. 쉬는 시간은 같은 쪽을 더 쓰기보다, 덜 쓰는 쪽을 채워 줄 때 회복이 빨라요.',
+        (C.kid ? '공부하고 생활하는 모습을 보면 ' : '일하는 모습을 보면 ') + lead + ' 쪽이 강해요. 쉴 때까지 똑같이 지내면 지쳐요. 평소에 안 하던 걸 해야 빨리 풀려요.',
       ].concat(rc.map(function (x) { return kidWord(x.why); }))),
       strength: join(rc.map(function (x) {
         return x.sub.name + '(' + x.field.name + ' · ' + x.sub.recK + ') — ' + x.sub.ex.join('·') + '. ' + x.sub.why;
       })),
-      risk: join(C.kid ? ['시험·과제가 몰리는 시기처럼 같은 일이 반복될 때 쉽게 지칠 수 있어요. 그럴수록 위 활동을 짧게라도 끼워 넣어 리듬을 바꿔 주세요.'] : burden.length ? ['특히 ' + burden.map(function (e) { return String(e.name).replace(/ ?환경$/, ''); }).join('·') + ' 같은 환경이 겹치는 시기에는 지치기 쉬운 편이에요.'].concat(burden.map(function (e) { return D.REST_ENV[e.env] || ''; })) : []),
-      reinforce: join(C.kid ? [ranked.length ? ranked.map(function (x) { return x.sub.name; }).join('·') + ' 쪽은 나중에 진로로도 이어질 수 있는 활동이에요. ' + D.SIDE_KID : ''] :
-        ranked.map(function (x) { var s = D.SIDE[x.sub.id]; return x.sub.name + '(' + x.sub.recK + ') — ' + s.path + ' ' + s.step; }).concat(ranked.length ? [D.SIDE_NOTE + ' 처음 드는 비용·반복 수입 같은 돈의 구조는 재물운 심화 ‘이렇게 벌면 편해요’ 장에서 따로 짚어요.'] : [])),
+      risk: join(C.kid ? ['시험과 과제가 몰려 매일이 똑같아지면 금방 지쳐요. 그럴 때일수록 위 활동을 20분이라도 해 보세요.'] : burden.length ? ['특히 ' + burden.map(function (e) { return String(e.name).replace(/ ?환경$/, ''); }).join('·') + ' 같은 환경에 오래 있으면 금방 지쳐요.'].concat(burden.map(function (e) { return D.REST_ENV[e.env] || ''; })) : []),
+      reinforce: join(C.kid ? [ranked.length ? ranked.map(function (x) { return x.sub.name; }).join('·') + ' 쪽은 나중에 진로가 될 수도 있어요. ' + D.SIDE_KID : ''] :
+        ranked.map(function (x) { var s = D.SIDE[x.sub.id]; return x.sub.name + '(' + x.sub.recK + ') — ' + s.path + ' ' + s.step; }).concat(ranked.length ? [D.SIDE_NOTE + ' 처음에 돈이 얼마나 드는지는 재물운 심화 ‘이렇게 벌면 편해요’ 장에 적어 뒀어요.'] : [])),
       practice: join([routine].concat(['short_long', 'in_out'].map(function (k) { var a = C.r.sport.axes.filter(function (x) { return x.id === k; })[0]; return a && a.ok && a.side !== 'bal' ? D.REST_AXIS[k][a.side] : ''; }))),
       why: join([
         ps.length ? (C.kid ? '생활 방식' : '일하는 방식') + '(마주 보는 두 방식의 합이 100%): ' + ps.map(function (p) { return p.name + ' ' + p.v + '%'; }).join(' · ') + '.' : '',
@@ -225,13 +225,13 @@
     var C = ctx(H.M, H.ch, ''); if (!C) return null;
     if (kind === 'work') {
       var t = C.ts.slice(0, 2), D = DD(); if (!t.length) return null;
-      return '<section class="dp-embed dp dp-apt"><div class="cap">특기로 본 일하는 힘</div><p class="lead">' + esc('일하는 방식 위에, 힘을 쓰는 방식(특기)을 겹쳐 보면 ') + t.map(function (x) { return '<b class="em-k">' + esc(x.name) + '</b>(' + esc(x.levelK) + ')'; }).join('·') + esc(' 쪽이 먼저 보여요. 위의 일하는 방식이 “어떤 환경이 편한가”라면, 특기는 “그 환경에서 무엇으로 힘을 쓰는가”예요.') + '</p><p class="em-line is-good"><b>한마디로</b>' + esc(J.예요(D.WORK[t[0].id].weapon) + '.') + '</p>' +   // 커리어 무기 장 첫 문단(WORK.use)과 겹치지 않게
+      return '<section class="dp-embed dp dp-apt"><div class="cap">특기로 본 일하는 힘</div><p class="lead">' + esc('일할 때 제일 잘하는 건 ') + t.map(function (x) { return '<b class="em-k">' + esc(x.name) + '</b>(' + esc(x.levelK) + ')'; }).join('·') + esc(' 쪽이에요. 편한 자리에 앉는 것만큼, 거기서 뭘 잘하는지 아는 것도 중요해요.') + '</p><p class="em-line is-good"><b>한마디로</b>' + esc(J.예요(D.WORK[t[0].id].weapon) + '.') + '</p>' +   // 커리어 무기 장 첫 문단(WORK.use)과 겹치지 않게
         (typeOf(t[0]) ? '<p><b class="em-k">' + esc(t[0].name) + '</b>' + esc(' — ' + D.TYPE_BLOCK.replace('{type}', J.예요(typeOf(t[0]).top.name))) + '</p>' : '') +
-        '<p class="dp-mi">' + esc('이 특기가 어떤 직업 분야에서 무기가 되는지는 뒤의 “' + TITLES[IDS.work] + '” 장에서 자세히 풀어요.') + '</p></section>';
+        '<p class="dp-mi">' + esc('이 특기로 어떤 일을 하면 좋은지는 뒤의 “' + TITLES[IDS.work] + '” 장에 있어요.') + '</p></section>';
     }
     if (kind === 'rest') {
       var rc = recharge(C); if (!rc.length) return null;
-      return '<section class="dp-embed dp dp-apt"><div class="cap">일 밖에서 기운을 채우는 활동</div><p class="lead">' + esc(rc.map(function (x) { return x.sub.name + '(' + x.sub.ex[0] + ')'; }).join(', ') + ' 쪽이 ' + (C.kid ? '생활 방식' : '일하는 방식') + '의 반대쪽을 채워 줘요. ' + (C.kid ? String(rc[0].why).replace(/일하는/g, '생활하는') : rc[0].why)) + '</p>' +
+      return '<section class="dp-embed dp dp-apt"><div class="cap">일 밖에서 기운을 채우는 활동</div><p class="lead">' + esc(rc.map(function (x) { return x.sub.name + '(' + x.sub.ex[0] + ')'; }).join(', ') + ' 쪽을 해 보세요. ' + (C.kid ? '공부할' : '일할') + ' 때 못 쓰던 머리와 몸을 쓰게 돼요. ' + (C.kid ? String(rc[0].why).replace(/일하는/g, '생활하는') : rc[0].why)) + '</p>' +
         '<p class="dp-mi">' + esc('왜 이 활동인지, 지치기 쉬운 시기와 주간 루틴은 앞의 “' + TITLES[IDS.rest] + '” 장에 있어요.') + '</p></section>';
     }
     if (kind === 'money') return moneyBlock(C);
@@ -248,7 +248,7 @@
     if (!subs.length) return null;
     return '<section class="dp-embed dp dp-apt"><div class="cap">활동으로 넓히는 만남 자리</div><p class="lead">' + esc(D.MEET_SIDE[side] || D.MEET_SIDE.bal) + '</p>' +
       '<div class="dp-tags">' + subs.map(function (x) { return '<span class="dp-chip">' + esc(x.sub.name + ' · ' + x.sub.ex[0]) + '</span>'; }).join('') + '</div>' +
-      '<p class="dp-mi">' + esc((soc && soc.ok ? '사회·교류형은 ' + soc.levelK + '이에요. ' : '') + D.MEET_TIP) + '</p></section>';
+      '<p class="dp-mi">' + esc((soc && soc.ok ? '사람들과 어울리는 활동은 ' + soc.levelK + '이에요. ' : '') + D.MEET_TIP) + '</p></section>';
   }
 
   // 인연운 '사랑할 때의 나'(timeline_love_04) 끝: 활동으로 보는 데이트 방식(2026-11-26 세분화) — 20세 미만은 넣지 않는다
@@ -261,7 +261,7 @@
     var subs = D.DATE_IDS.map(function (id) { return C.subs[id]; }).filter(Boolean).sort(function (a, b) { return (b.sub.score - a.sub.score) || (a.sub.id < b.sub.id ? -1 : 1); }).slice(0, 3);
     if (!how && !lines.length && !subs.length) return null;
     return '<section class="dp-embed dp dp-apt"><div class="cap">활동으로 보는 데이트 방식</div>' +
-      (how ? '<p class="lead">' + esc(t1.name + ' 특기 안에서 ' + y.top.name + ' 결이 앞서서, 관계에서도 ' + J.예요(how) + '. ' + D.AFFECTION_TIP) + '</p>' : '') +
+      (how ? '<p class="lead">' + esc('‘' + y.top.name + '’ 솜씨가 있어서, 사랑할 때도 ' + J.예요(how) + '. ' + D.AFFECTION_TIP) + '</p>' : '') +
       (lines.length ? '<div class="wc-grid">' + lines.map(function (l, n) { return '<div class="wc-card is-good"><p class="wc-h"><span class="wc-ic" aria-hidden="true">♡</span>' + esc(lineKeys[n]) + '</p><p>' + esc(l) + '</p></div>'; }).join('') + '</div>' : '') +   // 2026-12-06 가독성: 데이트 성향 줄마다 카드
       (subs.length ? '<p class="wc-k">함께 해 보기 좋은 활동</p><div class="dp-tags">' + subs.map(function (x) { return '<span class="dp-chip">' + esc(x.sub.name + ' · ' + x.sub.ex[0]) + '</span>'; }).join('') + '</div>' : '') +
       '<p class="dp-mi">' + esc(D.DATE_NOTE) + '</p></section>';
@@ -305,13 +305,13 @@
     var p = pair(M, chA, chB, nameA, nameB); if (!p) return '';
     var D = DD(), na = p.names[0], nb = p.names[1];
     var li = function (a) { return '<ul>' + a.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>'; };
-    var common = p.common.length ? J.은('두 사람') + ' ' + p.common.map(function (c) { return c.name; }).join(', ') + ' 쪽에 함께 끌리기 쉬워요. 둘 다 ‘드러남’ 이상인 분야만 골랐어요.'
-      : '두 사람이 끌리는 분야가 서로 달라요. 각자 좋아하는 활동에 상대를 한 번씩 초대해 보는 방식이 잘 맞아요.';
-    return '<div class="lc-card lc-apt"><h3>두 사람이 함께 하면 좋은 활동</h3><p class="lc-sub">같은 특기·적성 계산으로 두 사람을 나란히 봤어요</p>' +
+    var common = p.common.length ? J.은('두 사람') + ' ' + p.common.map(function (c) { return c.name; }).join(', ') + ' 쪽을 둘 다 좋아해요. 같이 하면 금방 시간이 가요.'
+      : '두 사람은 좋아하는 게 서로 달라요. 이번 주는 내가 좋아하는 것, 다음 주는 상대가 좋아하는 것을 번갈아 해 보세요.';
+    return '<div class="lc-card lc-apt"><h3>두 사람이 함께 하면 좋은 활동</h3><p class="lc-sub">다음 데이트 때 하나만 골라 보세요</p>' +
       '<p class="lc-lead">' + esc(common) + '</p>' +
       (p.acts.length ? '<div class="lc-k">함께 해 볼 활동</div>' + li(p.acts.map(function (x) { return x.name + ' · ' + x.field + ' — ' + x.ex.slice(0, 2).join(', '); })) : '') +
-      (p.express ? '<div class="lc-k">마음을 전하는 방식</div><p>' + esc(p.express.same ? '두 사람 모두 ' + J.예요(p.express.a.how) + '. 표현 방식이 같아서 서로의 마음을 알아보기 쉬워요.' : J.은(na) + ' ' + p.express.a.how + ', ' + J.은(nb) + ' ' + J.예요(p.express.b.how) + '. 방식이 달라도 둘 다 마음을 전하는 중이라는 걸 알아 두면 서운함이 줄어요.') + '</p>' : '') +
-      (p.roles.length ? '<div class="lc-k">서로 채워 주는 역할</div>' + li(p.roles.map(function (r) { return J.은(r.who) + ' ' + r.name + ' 쪽 힘이 뚜렷해서, 함께 할 때 ' + r.role + '을 맡으면 편해요.'; })) : '') +
+      (p.express ? '<div class="lc-k">마음을 전하는 방식</div><p>' + esc(p.express.same ? '두 사람 모두 ' + J.예요(p.express.a.how) + '. 표현하는 법이 같아서 말 안 해도 금방 알아들어요.' : J.은(na) + ' ' + p.express.a.how + ', ' + J.은(nb) + ' ' + J.예요(p.express.b.how) + '. 방법이 다를 뿐, 둘 다 마음을 전하고 있는 거예요. 그걸 알면 덜 서운해요.') + '</p>' : '') +
+      (p.roles.length ? '<div class="lc-k">서로 채워 주는 역할</div>' + li(p.roles.map(function (r) { return J.은(r.who) + ' ' + r.name + ' 쪽을 잘해서, 같이 할 때 ' + r.role + '을 맡으면 편해요.'; })) : '') +
       (p.axes.length ? '<div class="lc-k">활동 방식 맞춰 보기</div>' + li(p.axes.map(function (a) { return a.text; })) : '') +
       '<p class="lc-note">' + esc(D.PAIR_NOTE) + '</p></div>';
   }
@@ -325,7 +325,7 @@
     var y = typeOf(t1), typeLineM = y && D.TYPE_MONEY[y.top.id] ? D.TYPE_MONEY[y.top.id] : '';
     var axm = {}; C.r.sport.axes.forEach(function (a) { axm[a.id] = a; });
     var rhythm = ['short_long', 'in_out'].map(function (k) { var a = axm[k]; return a && a.ok && a.side !== 'bal' ? D.MONEY_AXIS[k][a.side] : ''; }).filter(Boolean);
-    var rows = subs.map(function (x) { var m = D.MONEY[x.sub.id]; return '<div class="dp-talent"><h4>' + esc(x.sub.name + ' · ' + x.sub.recK) + '</h4><p>' + esc('버는 방식 ' + m.model + ' · 처음 드는 비용 ' + m.cost + ' · ' + m.repeat + '. ' + m.eff + '.') + '</p><p class="dp-mi">' + esc('주의: ' + m.caution) + '</p></div>'; }).join('');
+    var rows = subs.map(function (x) { var m = D.MONEY[x.sub.id]; return '<div class="dp-talent"><h4>' + esc(x.sub.name + ' · ' + x.sub.recK) + '</h4><p>' + esc('버는 방식 ' + m.model + ' · 처음 드는 비용 ' + m.cost + '. ' + m.repeat + '. ' + m.eff + '.') + '</p><p class="dp-mi">' + esc('주의: ' + m.caution) + '</p></div>'; }).join('');
     return '<section class="dp-embed dp dp-apt"><div class="cap">특기가 돈이 되는 구조</div><p class="lead">' + esc(lead) + '</p>' +
       (typeLineM || rhythm.length ? '<p>' + esc([typeLineM].concat(rhythm).filter(Boolean).join(' ')) + '</p>' : '') + rows +
       '<p class="dp-mi">' + esc(D.MONEY_NOTE) + '</p></section>';
@@ -345,10 +345,10 @@
     });
     var keys = ['gear', 'lesson', 'material', 'low'].filter(function (k) { return groups[k]; }); if (!keys.length) return null;
     var sl = C.r.sport.axes.filter(function (a) { return a.id === 'short_long'; })[0], spendAx = sl && sl.ok && sl.side !== 'bal' ? D.SPEND_AXIS[sl.side] : '';   // 2026-11-26: 지출이 새는 모양
-    return '<section class="dp-embed dp dp-apt"><div class="cap">취미에 나가는 돈 점검</div><p class="lead">' + esc((C.kid ? '해 보면 좋은 활동' : '추천 활동') + '을 시작하기 전에, 돈이 어떤 모양으로 나가는지 먼저 보면 새는 돈을 줄일 수 있어요.') + '</p>' +
+    return '<section class="dp-embed dp dp-apt"><div class="cap">취미에 나가는 돈 점검</div><p class="lead">' + esc((C.kid ? '해 보면 좋은 활동' : '추천 활동') + '을 시작하기 전에 돈이 얼마나, 언제 나가는지부터 보세요. 새는 돈이 줄어요.') + '</p>' +
       keys.map(function (k) { return '<div class="dp-talent"><h4>' + esc(D.COST_NAME[k] + ' · ' + groups[k].join(', ')) + '</h4><p>' + esc(D.COST_TIP[k]) + '</p></div>'; }).join('') +
       (spendAx ? '<p>' + esc(spendAx) + '</p>' : '') +
-      '<p class="dp-mi">' + esc('활동은 특기·적성 풀이(종합풀이 “' + TITLES[IDS.self] + '”)의 추천에서 가져왔어요. 이 사주의 돈 쓰는 성향은 이 장 위쪽 풀이와 함께 보세요.') + '</p></section>';
+      '<p class="dp-mi">' + esc('왜 이 활동인지는 종합풀이 “' + TITLES[IDS.self] + '” 장에 있어요.') + '</p></section>';
   }
 
   // ───────── 공개 스위치(flow-chapters.js 와 같은 방식) ─────────

@@ -380,7 +380,7 @@
     var ys = keep(H, ageOk(H, Mr.years, 20, 60), true).filter(function (q) { return seunRows(H)[q.y]; });
     if (ys.length) cs.push(card({ tone: 'good', badge: false, label: '결혼하기 좋은 해', key: '배우자 인연이 직접 들어와요', years: ys, tip: '만나는 사람이 있다면 이 해에 결혼 이야기를 꺼내 보세요.' }));
     return cap('솔직하게, 결혼은 할까, 하면 어떻게 살까') + grid(cs) +
-      '<p class="lr-note">옛 방식으로 읽은 결이에요. 지금은 결혼을 안 하는 것도 하나의 선택이고, 마음먹기에 따라 얼마든지 달라져요.</p>' +
+      '<p class="lr-note">옛 방식으로 읽은 거예요. 지금은 결혼을 안 하는 것도 하나의 선택이고, 마음먹기에 따라 얼마든지 달라져요.</p>' +
       basis('<p class="dp-note">' + esc((Mr.why || []).map(function (x) { return x.term; }).join(' · ') + ' · 결혼 횟수 ' + Mr.times + ' · 생활 모양 ' + (Mr.form ? Mr.form.lv + '(' + (Mr.form.why || []).join('·') + ')' : '') + ' · 결혼 적기 ' + (Mr.years || []).map(function (q) { return q.y; }).join(', ')) + '</p>');
   }
   // 인연운 · 결혼생활에서 가장 조심해야 할 갈등(love_09): 이성 관계 · 다시 꾸리는 결 · 크게 흔들릴 해
@@ -389,15 +389,15 @@
     var acs = aff ? (aff.match(/<div class="lr-c [\s\S]*?<\/div>(?=<div class="lr-c |<\/div><p class="lr-note)/g) || []) : [];
     cs = cs.concat(acs);
     if (Re.lv !== 'low') {   // 2026-12-16 사용자 요청: 고객 화면엔 이혼 쪽 시기(해) 칩을 넣지 않고 당부만(시기는 만세력 상담자용)
-      cs.push(card({ tone: Re.lv === 'high' ? 'hot' : 'warn', badgeText: Re.lv === 'high' ? '꼭 당부' : '가끔 점검', label: '부부 사이', key: Re.lv === 'high' ? '첫 인연이 끝까지 안 갈 수 있는 결이에요' : '한 번 크게 흔들리는 때가 와요',
-        text: Re.lv === 'high' ? '서두른 결혼일수록 흔들리기 쉬워요.' : '그때 대화를 끊지 않는 게 관건이에요.', tip: '크게 흔들릴 때는 이별·별거 같은 큰 결정을 미루고, 감정이 가라앉은 뒤에 정하세요.' })); }
+      cs.push(card({ tone: Re.lv === 'high' ? 'hot' : 'warn', badgeText: Re.lv === 'high' ? '꼭 당부' : '가끔 점검', label: '부부 사이', key: Re.lv === 'high' ? '첫 결혼이 끝까지 안 갈 수도 있어요' : '한 번 크게 흔들리는 때가 와요',
+        text: Re.lv === 'high' ? '서두른 결혼일수록 흔들리기 쉬워요.' : '그때 서로 말을 끊지 않아야 해요.', tip: '크게 흔들릴 때는 이별·별거 같은 큰 결정을 미루고, 감정이 가라앉은 뒤에 정하세요.' })); }
     if (!cs.length) return '';
     return cap('솔직하게, 부부 사이가 흔들릴 때') + grid(cs) + '<p class="lr-note">꼭 그런 일이 생긴다는 뜻은 아니에요. 흔들리기 쉬운 때를 미리 알고 지키자는 당부예요.</p>' +
       basis('<p class="dp-note">' + esc((v.affair ? '이성 관계 ' + v.affair.lv + (v.affair.why.length ? '(' + v.affair.why.join(', ') + ')' : '') : '') + ' · 재혼·이혼 경향 ' + Re.lv) + '</p>');   // 흔들릴 해 목록은 고객 화면에 넣지 않음(만세력 상담자용)
   }
   // 인연운 · 나의 자식운과 부모가 되었을 때의 모습(love_11): 자녀 인연 · 몇 명 · 들어오는 해 · 마음 쓸 해 + 아들·딸 모습
   var KID_K = { high: ['good', '자녀 인연이 뚜렷해요'], mid: ['calm', '자녀 인연은 보통이에요'], low: ['warn', '자녀 인연이 늦거나 약한 편이에요'] };
-  var KIDS_K = { '0~1': '없거나 한 명 쪽', '1~2': '한두 명 쪽', '2~3': '두세 명 쪽' }, SEX_W = { son: '아들 기운이 더 커요', dau: '딸 기운이 더 커요', both: '아들·딸 기운이 고르게 있어요', none: '' };
+  var KIDS_K = { '0~1': '없거나 한 명 쪽', '1~2': '한두 명 쪽', '2~3': '두세 명 쪽' }, SEX_W = { son: '아들일 가능성이 조금 더 커요', dau: '딸일 가능성이 조금 더 커요', both: '아들과 딸은 반반이에요', none: '' };
   function lKidsHtml(H, v) {
     var K = v && v.child; if (!K) return '';
     var kk = KID_K[K.lv] || KID_K.mid, cs = [], by = birthYear(H), age = by ? nowY(H) - by : v.age;

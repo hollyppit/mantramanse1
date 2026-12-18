@@ -58,7 +58,7 @@
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var b = readForm(), err = $('#ny-form-err');
-    if (!b.gender) { err.textContent = '성별을 골라 주세요. 사주 풀이(대운 방향)에 필요해요.'; err.hidden = false; return; }
+    if (!b.gender) { err.textContent = '성별을 골라 주세요. 성별에 따라 풀이가 달라져요.'; err.hidden = false; return; }
     try { if (b.calendar === 'lunar') root.Manse.lunarToSolar(b.year, b.month, b.day, !!b.leap); } catch (x) { err.textContent = x.message; err.hidden = false; return; }
     err.hidden = true; S.remember = form.remember.checked; start(b, 0);
   });

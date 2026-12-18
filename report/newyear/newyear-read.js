@@ -90,7 +90,7 @@
         sec('두 풀이를 함께 보면', prose(weave)) +
         sec('내가 받은 괘', '<div class="ny-gua"><div class="num">' + esc(t.gua) + '</div><div class="zy">' + esc(t.zhouyi || '보충본 괘') + (t.source === 'nl-supplement' ? ' · 국립중앙도서관 필사본 보충' : ' · 규장각본') + '</div></div>' + prose(verse)) +
         (S.data.intro ? '<p class="nr-cap">' + esc(S.data.intro) + '</p>' : '') + fold() +
-        '<details class="nr-fold"><summary>이 풀이 읽는 법</summary>' + notes.map(function (x) { return '<p>' + esc(x.text) + '</p>'; }).join('') + '<p>초록은 힘이 실리는 때와 해 볼 일, 빨강은 속도를 늦추고 챙길 때예요. 왼쪽에 초록 줄이 있는 글이 해 볼 일이에요.</p><p>지수는 0~100으로 매겨요. 분야마다 기준이 달라서 숫자보다 옆의 평가 글자로 봐 주세요.</p></details>' + h.mvCard();
+        '<details class="nr-fold"><summary>이 풀이 읽는 법</summary>' + notes.map(function (x) { return '<p>' + esc(x.text) + '</p>'; }).join('') + '<p>초록은 잘 풀리는 때와 해 볼 일, 빨강은 속도를 늦추고 챙길 때예요. 왼쪽에 초록 줄이 있는 글이 해 볼 일이에요.</p><p>지수는 0~100으로 매겨요. 분야마다 기준이 달라서 숫자보다 옆의 평가 글자로 봐 주세요.</p></details>' + h.mvCard();
     }
     // ── 총운
     function total(ch) {
@@ -143,7 +143,7 @@
       var f = ''; if (four) {
         var rows = [], sum = []; String(four.text).split('\n').filter(Boolean).forEach(function (t) { var q = /^(재물|일|관계|건강) — ([\s\S]*)$/.exec(t), tn = (four.tones || [])[rows.length]; if (q) rows.push({ k: q[1], v: q[2], cls: TONE[tn], tag: h.RLAB[tn] }); else sum.push(t); });
         var g = rows.some(function (r) { return r.cls === 'is-good'; }), w = rows.some(function (r) { return r.cls === 'is-warn'; });
-        f = table(rows) + (four.dir === 'bad' && g ? '<p class="nr-cap">초록은 이달 들어오는 기운의 쓰임새가 좋다는 뜻이에요. 이달 전체 흐름은 무거운 편이라 아래 한 줄을 먼저 지켜 주세요.</p>' : four.dir === 'good' && w ? '<p class="nr-cap">이달 전체 흐름은 좋은 편이라도, 빨간 칸은 따로 챙겨 주세요.</p>' : '') + (sum.length ? para(sum.join(' '), 'is-key') : '');
+        f = table(rows) + (four.dir === 'bad' && g ? '<p class="nr-cap">초록은 이달에 해 보면 좋은 일이에요. 그래도 이달은 좀 힘든 달이라, 아래 한 줄을 먼저 지켜 주세요.</p>' : four.dir === 'good' && w ? '<p class="nr-cap">이달은 좋은 달이에요. 그래도 빨간 칸은 따로 챙겨 주세요.</p>' : '') + (sum.length ? para(sum.join(' '), 'is-key') : '');
       }
       html += head + '<p class="nr-state">사주 흐름 ' + chip(TONE[m.direction], h.DIR[m.direction] || '') + (m.tojeongTone ? ' 토정비결 ' + chip(TONE[m.tojeongTone], h.DIR[m.tojeongTone] || '') : '') + '</p>' +
         (m.hook ? '<p class="nr-lead">' + emph(plain(m.hook)) + '</p>' : '') + prose(free) +
@@ -156,7 +156,7 @@
     function peak(ch) {
       var list = take(ch.paras).filter(function (x) { return !/^가장 (힘이 실리는|조심할) 때:/.test(x.text); }), hi = list.filter(function (x) { return x.side === 'hi'; }), lo = list.filter(function (x) { return x.side === 'lo'; }), rest = list.filter(function (x) { return !x.side; });
       var dates = function (l, cls) { return '<p class="nr-dates">' + (l || []).slice().sort(function (a, b) { return a.solarStart < b.solarStart ? -1 : 1; }).map(function (q) { return chip(cls, h.fd(q.solarStart) + ' ~ ' + h.fd(q.solarEnd)); }).join('') + '</p>'; };
-      return (hi.length ? sec(ch.highMild ? '비교적 나은 때' : '힘이 실리는 때', dates(ch.high, 'is-good') + prose(hi), 'is-good') : '') + (lo.length ? sec('한 박자 쉬어 갈 때', dates(ch.low, 'is-warn') + prose(lo), 'is-warn') : '') + prose(rest) + fold() + note(ch);
+      return (hi.length ? sec(ch.highMild ? '비교적 나은 때' : '잘 풀리는 때', dates(ch.high, 'is-good') + prose(hi), 'is-good') : '') + (lo.length ? sec('한 박자 쉬어 갈 때', dates(ch.low, 'is-warn') + prose(lo), 'is-warn') : '') + prose(rest) + fold() + note(ch);
     }
     // ── 행동 지침
     function action(ch) {

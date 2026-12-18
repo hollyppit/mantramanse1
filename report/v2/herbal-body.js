@@ -104,7 +104,7 @@
   function seasonHtml(b, now) {
     var d = data(), s = seasonOf(now), line = d && d.seasons && d.seasons[s]; if (!line) return '';
     var txt = typeof line === 'string' ? line : line.text || '';
-    var add = b.temp === 'cold' && (s === '가을' || s === '겨울') ? ' 찬 사주라 이 계절엔 남보다 한 겹 더 입고, 찬 음료를 줄이는 게 특히 중요해요.' : b.temp === 'hot' && (s === '봄' || s === '여름') ? ' 더운 사주라 이 계절엔 열이 쉽게 차올라요. 한낮 무리와 맵고 기름진 음식을 줄이세요.' : '';
+    var add = b.temp === 'cold' && (s === '가을' || s === '겨울') ? ' 몸이 찬 편이라 이 계절엔 남보다 한 겹 더 입고, 찬 음료를 줄이는 게 특히 중요해요.' : b.temp === 'hot' && (s === '봄' || s === '여름') ? ' 열이 많은 편이라 이 계절엔 더위가 쉽게 차올라요. 한낮 무리와 맵고 기름진 음식을 줄이세요.' : '';
     return '<div class="hbm-season"><b>' + s + '을 나는 법</b> · 황제내경은 ' + esc(txt) + esc(add) + '</div>';
   }
   function wrap(title, sub, inner) { return '<figure class="hbm"><h4>' + esc(title) + '</h4>' + (sub ? '<p class="hbm-sub">' + esc(sub) + '</p>' : '') + inner + '<p class="hbm-note">' + NOTE + '</p></figure>'; }
@@ -117,13 +117,13 @@
   function drivers(b, set) { var l = set.filter(function (e) { return b.pct[EL.indexOf(e)] >= 20; }); if (!l.length) l = [set.slice().sort(function (x, y) { return b.pct[EL.indexOf(y)] - b.pct[EL.indexOf(x)]; })[0]]; return l.map(function (e) { return EP[e]; }).join('·'); }
   function why(a, c, d) { return '<p class="hbm-why">' + a + ' <b>' + c + '</b>' + d + '</p>'; }
   function tempWhy(b) {
-    if (b.temp === 'hot') return why(esc(drivers(b, ['화', '목', '토'])) + ' 기운이 많은 사주는 몸에서', '열이 많은 체질', '로 드러날 수 있어요. 얼굴이 쉽게 달아오르고, 입이 마르고, 더위를 잘 타는 식이에요. 그래서 그 열을 식혀 주는 <b>서늘한 성질의 음식</b>이 좋아요.');
-    if (b.temp === 'cold') return why(esc(drivers(b, ['수', '금'])) + ' 기운이 많은 사주는 몸에서', '찬 체질', '로 드러날 수 있어요. 손발이 차고, 배가 쉽게 식고, 추위를 잘 타는 식이에요. 그래서 몸을 데워 주는 <b>따뜻한 성질의 음식</b>이 좋아요.');
-    return why('다섯 기운의 온도가 고른 사주는 몸도', '한쪽으로 크게 기울지 않는 체질', '이에요. 그래서 아주 차거나 뜨거운 음식보다 <b>순한 성질의 음식</b>을 고루 먹는 게 좋아요. 황제내경도 곡식으로 기르고, 과일로 돕고, 고기로 보태고, 채소로 채우라고 했어요.');
+    if (b.temp === 'hot') return why('타고나길', '열이 많은 체질', '이에요. 얼굴이 쉽게 달아오르고, 입이 마르고, 더위를 잘 타는 편이죠. 사주에 ' + esc(drivers(b, ['화', '목', '토'])) + ' 기운이 많아서 그래요. 그래서 열을 식혀 주는 <b>서늘한 성질의 음식</b>이 좋아요.');
+    if (b.temp === 'cold') return why('타고나길', '몸이 찬 체질', '이에요. 손발이 차고, 배가 쉽게 식고, 추위를 잘 타는 편이죠. 사주에 ' + esc(drivers(b, ['수', '금'])) + ' 기운이 많아서 그래요. 그래서 몸을 데워 주는 <b>따뜻한 성질의 음식</b>이 좋아요.');
+    return why('몸이 너무 차지도, 너무 뜨겁지도 않은', '고른 체질', '이에요. 그래서 아주 차거나 뜨거운 음식보다 <b>순한 성질의 음식</b>을 고루 먹는 게 좋아요. 황제내경도 곡식으로 기르고, 과일로 돕고, 고기로 보태고, 채소로 채우라고 했어요.');
   }
   function humWhy(b) {
-    if (b.hum === 'damp') return why('물·젖은 흙 기운이 많은 사주는 몸에서', '습기가 잘 고이는 체질', '로 드러날 수 있어요. 몸이 붓고 무겁게 느껴지는 식이에요. 그래서 단 간식·기름진 음식은 줄이고 <b>담백한 음식</b> 위주로 골랐어요.');
-    if (b.hum === 'dry') return why('불은 많고 물이 적은 사주는 몸에서', '쉽게 마르는 체질', '로 드러날 수 있어요. 피부·목·눈이 건조한 식이에요. 그래서 맵고 뜨거운 음식은 줄이고 <b>물기를 채워 주는 음식</b> 위주로 골랐어요.');
+    if (b.hum === 'damp') return why('게다가', '몸이 잘 붓고 무거워지는 편', '이에요. 그래서 단 간식·기름진 음식은 줄이고 <b>담백한 음식</b> 위주로 골랐어요.');
+    if (b.hum === 'dry') return why('게다가', '피부·목·눈이 쉽게 마르는 편', '이에요. 그래서 맵고 뜨거운 음식은 줄이고 <b>물기를 채워 주는 음식</b> 위주로 골랐어요.');
     return '';
   }
   function mealHtml(b, nm) {
@@ -131,17 +131,17 @@
     var g3 = b.yong && b.yong !== b.weak ? pick(b, { el: b.yong }, 3, skip) : [];
     var less = lessFoods(b, 4), st = E2T[b.strong];
     var inner = group(b.temp === 'cold' ? '① 몸을 데우는 음식' : b.temp === 'hot' ? '① 열을 식혀 주는 음식' : '① 매일 편하게 먹기 좋은 음식', tempWhy(b) + humWhy(b), g1) +
-      group('② ' + ORG_NAME[ORG[b.weak]] + ' 쪽을 챙기는 음식', why(esc(EP[b.weak]) + ' 기운이 적은 사람은 몸에서', esc(BODY[b.weak]) + '이 먼저 지치는 체질', '로 드러날 수 있어요. 황제내경은 ' + E2T[b.weak] + '이 이쪽으로 들어간다고 했어요. 그래서 <b>' + E2T[b.weak] + '이 있으면서 사주 온도에도 맞는 음식</b>을 골랐어요.'), g2) +
-      (g3.length ? group('③ ' + EP[b.yong] + ' 기운을 보태는 음식', why('사주의 균형을 잡아 주는 기운이', esc(EP[b.yong]) + ' 기운', '이에요. 그래서 ' + E2T[b.yong] + '이 있는 음식을 곁들이면 좋아요.'), g3) : '') +
+      group('② ' + ORG_NAME[ORG[b.weak]] + ' 쪽을 챙기는 음식', why('피곤이 쌓이면', esc(BODY[b.weak]), '에서 먼저 드러날 수 있어요. 사주에 ' + esc(EP[b.weak]) + ' 기운이 적은 편이거든요. 황제내경은 ' + E2T[b.weak] + '이 이쪽으로 들어간다고 했어요. 그래서 <b>' + E2T[b.weak] + '이 나면서 내 체질에도 맞는 음식</b>을 골랐어요.'), g2) +
+      (g3.length ? group('③ ' + EP[b.yong] + ' 기운을 보태는 음식', why('나에게 가장 도움이 되는 건', esc(EP[b.yong]) + ' 기운', '이에요. 그래서 ' + E2T[b.yong] + '이 나는 음식을 곁들이면 좋아요.'), g3) : '') +
       '<div class="hbm-less"><b>한 번에 많이 먹지 않기</b>' +
-        why(esc(EP[b.strong]) + ' 기운이 많은 사람이', esc(st) + '까지 몰아 먹으면', ' 그 기운이 더 쏠려요. 황제내경은 ' + st + '을 너무 많이 먹으면 ' + OVER[st] + '고 했어요.') +
-        (less.length ? '<p class="hbm-why">' + esc(less.map(function (f) { return f.name; }).join(', ')) + '도 ' + (b.temp === 'cold' ? '찬 성질이라 찬 사주에는 익히거나 따뜻한 음식과 곁들이는 게 좋아요.' : b.temp === 'hot' ? '뜨거운 성질이라 더운 사주에는 양을 줄이는 게 좋아요.' : '성질이 한쪽 끝에 있어 몰아 먹지 않는 게 좋아요.') + '</p>' : '') + '</div>';
-    return wrap(nm + '의 몸에 맞는 밥상', '사주에 많은 기운과 적은 기운이 몸에서 어떻게 드러날 수 있는지 먼저 짚고, 그걸 덜어 주는 음식을 골랐어요. 음식을 누르면 동의보감·본초강목에 적힌 내용이 나와요.', inner);
+        why(esc(st) + '은', '조금 덜 먹는 게', ' 좋아요. 사주에 ' + esc(EP[b.strong]) + ' 기운이 이미 많아서, 몰아 먹으면 더 치우쳐요. 황제내경은 ' + st + '을 너무 많이 먹으면 ' + OVER[st] + '고 했어요.') +
+        (less.length ? '<p class="hbm-why">' + esc(less.map(function (f) { return f.name; }).join(', ')) + '도 ' + (b.temp === 'cold' ? '찬 성질이에요. 몸이 찬 편이니 익히거나 따뜻한 음식과 곁들이는 게 좋아요.' : b.temp === 'hot' ? '뜨거운 성질이에요. 열이 많은 편이니 양을 줄이는 게 좋아요.' : '아주 차거나 뜨거운 성질이라, 한 번에 많이 먹지 않는 게 좋아요.') + '</p>' : '') + '</div>';
+    return wrap(nm + '의 몸에 맞는 밥상', '내 몸이 어떤 편인지 먼저 보고, 거기에 맞는 음식을 골랐어요. 음식을 누르면 동의보감·본초강목에 적힌 내용이 나와요.', inner);
   }
   // 2) 지칠 때 차(나는 언제 쉽게 지칠까)
   function teaHtml(b, nm) {
     var teas = pick(b, { cat: 'tea' }, 4, {}); if (!teas.length) return '';
-    var sub = b.temp === 'hot' ? drivers(b, ['화', '목', '토']) + ' 기운이 많아 열이 많은 체질로 드러날 수 있는 사주라, 지칠 때 열을 더 올리는 진한 커피보다 서늘하거나 순한 차가 좋아요.' : b.temp === 'cold' ? drivers(b, ['수', '금']) + ' 기운이 많아 찬 체질로 드러날 수 있는 사주라, 지칠 때 찬 음료보다 몸을 데우거나 순한 차가 좋아요.' : '사주 온도가 고른 편이라, 지칠 때 한쪽으로 치우치지 않는 순한 차가 좋아요.';
+    var sub = b.temp === 'hot' ? '열이 많은 체질이라, 지칠 때 열을 더 올리는 진한 커피보다 서늘하거나 순한 차가 좋아요.' : b.temp === 'cold' ? '몸이 찬 체질이라, 지칠 때 찬 음료보다 몸을 데우는 차나 순한 차가 좋아요.' : '몸이 너무 차지도 뜨겁지도 않은 편이라, 지칠 때도 순한 차가 잘 맞아요.';
     return wrap('지칠 때 한 잔', sub + ' 차를 누르면 옛 기록이 나와요.', group('', '', teas));
   }
   // 3) 계절 생활(올해·이번 달 몸 챙길 때)

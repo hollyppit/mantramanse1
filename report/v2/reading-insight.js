@@ -157,7 +157,7 @@ function text(lens,slot,v,opt){var d=D(),t,x;opt=opt||{};var J=function(lead,res
  if(slot==='bandg'){t=d.BANDG&&d.BANDG[lens]&&d.BANDG[lens][v.band+'|'+v.g];var pb=d.BANDG&&d.BANDG.PLAIN&&d.BANDG.PLAIN[v.band];return t&&pb?J(pb+'이고, 가장 큰 기운은 '+v.g+'('+GLOSS[v.g]+')이에요. ',t):'';}
  if(slot==='dwn'){t=d.DWN&&d.DWN[lens]&&d.DWN[lens][v.group];return t?(opt.noIntro?v.year+'년부터는 '+t.replace(/^\d{4}년부터는? /,''):v.year+'년부터는 '+v.group+'('+GLOSS[v.group]+') 기운의 대운으로 바뀌어요. '+t):'';}
  // 2026-12-05 올해와 내년이 같은 기운이면 같은 문장을 두 번 쓰지 않고 '내년에도 이어져요'로
- if(slot==='sen'&&opt.f&&opt.f.seg&&opt.f.seg.group===v.group&&d.SEG&&d.SEG[lens]&&d.SEG[lens][v.group])return v.year+'년에도 올해와 같은 기운이 한 해 더 이어져요. 올해 시작한 일을 서둘러 바꾸기보다 한 해 더 다져 가는 쪽이 맞아요.';
+ if(slot==='sen'&&opt.f&&opt.f.seg&&opt.f.seg.group===v.group&&d.SEG&&d.SEG[lens]&&d.SEG[lens][v.group])return v.year+'년도 올해와 비슷하게 흘러가요. 올해 시작한 일은 서둘러 바꾸지 말고 한 해 더 밀고 가세요.';
  if(slot==='sen'){t=d.SEN&&d.SEN[lens]&&d.SEN[lens][v.group];if(t&&opt.noIntro)t=String(t).replace(/^내년은 /,'내년('+v.year+'년)은 ');return t?J(v.year+'년 세운의 천간은 '+v.group+'('+GLOSS[v.group]+') 기운이에요. ',t):'';}
  if(slot==='dwr_old'){var k3=SEUN_TYPE_KEY[v.type],p3=d.DWR&&d.DWR.POS&&d.DWR.POS[lens]&&d.DWR.POS[lens][v.place],t3=d.DWR&&d.DWR.TYPE&&d.DWR.TYPE[lens]&&d.DWR.TYPE[lens][k3];
   return p3&&t3?J('지금 대운의 지지는 내 '+(v.place==='day'?'일지':'월지')+'와 '+v.type+josa(v.type,'이','가')+' 걸려 있어요. '+p3+' ',t3):'';}
@@ -179,11 +179,15 @@ function assign(sd){if(CACHE&&CACHE.has(sd))return CACHE.get(sd);
  if(CACHE)CACHE.set(sd,out);return out;}
 function paragraphs(c,sd){var id=c&&(c.editorialContractId||c.id);if(!id||!sd||!sd.dayMaster||!PLAN_BY_ID[id])return [];
  var a=assign(sd),FO=R.FactOnce,seenP={};   // 긴 문장이 짧은 꼴로 바뀌면 두 문단이 같아질 수 있어 같은 글은 한 번만(2026-12-04)
- return (a[id]||[]).map(function(x){var t=FO&&x.fk&&x.short&&!FO.own(sd,x.fk,id)?x.short:x.text,u=FO&&FO.uniq?FO.uniq(sd,t,id):t;
+ var P0=root.MantraPlainTerms,plain=!!P0&&!root.MANTRA_NO_PLAIN;
+ return (a[id]||[]).map(function(x){
+  // 2026-12-19 '가장 큰 기운 ○○과 … 조합이에요' 같은 계산 머리말·'…있어서예요' 꼬리말은 본문에서 빼고 장 끝 근거에만 남긴다
+  if(plain&&x.short&&x.short!==x.text){if(P0.keep)P0.keep(x.text.replace(x.short,' ').replace(/\s+/g,' ').trim());x={key:x.key,text:x.short,short:x.short,fk:x.fk};}
+  var t=FO&&x.fk&&x.short&&!FO.own(sd,x.fk,id)?x.short:x.text,u=FO&&FO.uniq?FO.uniq(sd,t,id):t;
   // 2026-12-05 앞 문장이 다른 장과 겹쳐 빠지고 '…있어서예요.'·'근거는 …' 꼬리만 남으면 꼬리도 뺀다
   if(u!==t)u=String(u).split(/(?<=[.!?])\s+/).filter(function(s,i){return !(i===0&&(/(?:있어서|이뤄서)예요\.$/.test(s)||/^근거는 /.test(s)));}).join(' ').trim();
   return {key:x.key,text:u};}).filter(function(p){var k=String(p.text||'').replace(/\s+/g,'');if(!k||seenP[k])return false;seenP[k]=1;return true;});}
-function html(c,esc){var sd=c&&c.readingVisualData,ps=paragraphs(c,sd),AF=R.AgeFit,ab=AF?AF.band(sd):'';if(ab)ps=ps.map(function(p){return {key:p.key,text:AF.text(p.text,ab)};}).filter(function(p){return p.text;});if(!ps.length)return '';
+function html(c,esc,part){var sd=c&&c.readingVisualData,ps=paragraphs(c,sd),AF=R.AgeFit,ab=AF?AF.band(sd):'';if(ab)ps=ps.map(function(p){return {key:p.key,text:AF.text(p.text,ab)};}).filter(function(p){return p.text;});if(part==='more')return ps.slice(1).map(function(p){return '<p class="lead" data-reading-role="insight" data-insight-key="'+p.key+'">'+esc(p.text)+'</p>';}).join('');if(part==='one')ps=ps.slice(0,1);if(!ps.length)return '';
  return '<div class="reading-insight"><h3>이 사주에서만 읽히는 포인트</h3>'+ps.map(function(p){return '<p class="lead" data-reading-role="insight" data-insight-key="'+p.key+'">'+esc(p.text)+'</p>';}).join('')+'</div>';}
 R.ReadingInsightData=R.ReadingInsightData||{};
 R.ReadingInsight={paragraphs:paragraphs,html:html,facts:facts,assign:assign,PLAN:PLAN,SPARE:SPARE,FALLBACK:FALLBACK};

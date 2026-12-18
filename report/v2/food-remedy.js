@@ -111,13 +111,13 @@
     var nm = name ? String(name).replace(/님$/, '') + '님' : '나';
     var head = function (e, tag) { return '<b style="color:' + ELC[e] + '">' + EP[e] + ' 기운 음식' + (tag ? '<em>' + tag + '</em>' : '') + '<small>' + TASTE[e] + '</small></b>'; };
     var up = b.need.map(function (e, i) {
-      return '<div class="fdv-tp" style="--c:' + ELC[e] + '">' + head(e, i ? '곁들여' : '가장 자주') + '<span>' + esc(EP[e] + ' 기운이 ' + (i ? '힘을 보태 줘요' : '가장 필요해요')) + '</span><div class="fdv-chips">' + chipsFor(e, b) + '</div></div>';
+      return '<div class="fdv-tp" style="--c:' + ELC[e] + '">' + head(e, i ? '곁들여' : '가장 자주') + '<span>' + (i ? '함께 먹으면 더 좋아요' : '나에게 가장 도움이 되는 음식이에요') + '</span><div class="fdv-chips">' + chipsFor(e, b) + '</div></div>';
     }).join('');
-    var down = b.down.map(function (e) { return '<div class="fdv-tp" style="--c:rgba(233,122,112,.7)"><b>' + EP[e] + ' 기운 쪽<small>' + TASTE[e] + '</small></b><span class="fdv-less">' + esc(LESS[e]) + '</span><span>' + esc(EP[e]) + ' 기운이 부담이 돼요</span></div>'; }).join('');
+    var down = b.down.map(function (e) { return '<div class="fdv-tp" style="--c:rgba(233,122,112,.7)"><b>' + EP[e] + ' 기운 쪽<small>' + TASTE[e] + '</small></b><span class="fdv-less">' + esc(LESS[e]) + '</span><span>' + '나에게는 많으면 부담이 돼요</span></div>'; }).join('');
     var flat = b.rows.filter(function (r) { return r.kind === 'ok'; }).map(function (r) { return EP[r.el] + ' 기운 음식(' + FOOD[r.el].slice(0, 2).join(', ') + ')'; });
-    return '<figure class="fdv"><h4>' + esc(nm) + '에게 맞는 음식과 생활</h4><p class="fdv-sub">개운법과 같은 기준(가장 필요한 기운·부담이 되는 기운)으로 골랐어요</p>' +
+    return '<figure class="fdv"><h4>' + esc(nm) + '에게 맞는 음식과 생활</h4><p class="fdv-sub">나에게 도움이 되는 것과 줄이면 좋은 것을 나눠 적었어요</p>' +
       '<div class="fdv-band up"><div class="fdv-lab">자주 올리면 좋은 음식</div><div class="fdv-tastes">' + up + '</div></div>' +
-      (down ? '<div class="fdv-band down"><div class="fdv-lab">한 끼에 몰리지 않게 조금 덜</div><div class="fdv-tastes">' + down + '</div></div>' : '') +
+      (down ? '<div class="fdv-band down"><div class="fdv-lab">조금 덜 먹으면 좋은 음식</div><div class="fdv-tastes">' + down + '</div></div>' : '') +
       (flat.length ? '<div class="fdv-band flat"><span class="fdv-lab">평소대로 괜찮아요</span><span class="fdv-flat">' + esc(flat.join(' · ')) + '</span></div>' : '') +
       (b.life || '') +
       '<p class="fdv-tip">' + (TIP[cid] || TIP.timeline_self_37) + '</p>' +

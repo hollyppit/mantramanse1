@@ -67,33 +67,33 @@
       var Mr = mv.marry || {}, Re = mv.remarry || {}, K = mv.child || {}, A = mv.affair || {};
       var div = false,   // 2026-12-16 사용자 요청: 신년운세엔 '부부 사이 흔들릴 해' 시기 카드 없음(아래 '평소 부부 사이' 당부만)
          bad = !div && has(Mr.bad, Y), wed = age >= 20 && age <= 60 && has(Mr.years, Y);
-      if (wed) out.love.push(C('good', '결혼', '배우자 인연이 직접 들어오는 해예요', '', '만나는 사람이 있다면 결혼 이야기를 꺼내 보세요.'));
-      else if (!bad && !div && has(Mr.good, Y)) out.love.push(C('good', '관계', '서로 마음이 붙기 쉬운 해예요', '', '고백·화해 이야기를 꺼내기 좋아요.'));
+      if (wed) out.love.push(C('good', '결혼', '결혼까지 이어질 사람이 가까이 오는 해예요', '', '만나는 사람이 있다면 결혼 이야기를 꺼내 보세요.'));
+      else if (!bad && !div && has(Mr.good, Y)) out.love.push(C('good', '관계', '서로 마음이 잘 통하는 해예요', '', '고백하거나 먼저 사과하기 좋은 때예요.'));
       if (bad) out.love.push(C('warn', '관계', '말 한마디에 크게 다투기 쉬운 해예요', '', '이별 같은 큰 결정은 감정이 가라앉은 뒤로 미루세요.'));
       if (div) out.love.push(C('hot', '부부 사이', '부부 사이가 크게 흔들릴 수 있는 해예요', '', '이 해에는 별거·이별 같은 큰 결정을 미루고, 대화를 끊지 마세요.'));
       if (A.lv && A.lv !== 'low' && age >= 18 && age <= 65 && has(A.years, Y)) out.love.push(C(A.lv === 'high' ? 'hot' : 'warn', '이성 관계', '마음이 흔들리는 인연이 찾아오기 쉬운 해예요', '', '한 사람에게 마음을 정했다면, 오해 살 만한 자리는 처음부터 만들지 마세요.'));
-      if (age >= 20 && age <= 45 && has(K.years, Y)) out.love.push(C('good', '자녀', '자녀 인연이 들어오는 해예요', '', '아이를 바란다면 올해 맞춰 준비해 보세요.'));
+      if (age >= 20 && age <= 45 && has(K.years, Y)) out.love.push(C('good', '자녀', '아이 소식을 기대해 볼 만한 해예요', '', '아이를 바란다면 올해 맞춰 준비해 보세요.'));
       if (age <= 55 && has(K.bad, Y)) out.love.push(C('warn', '자녀', '아이 일로 마음 쓸 일이 생기기 쉬운 해예요', '', '아이 건강과 마음을 한 번 더 들여다보세요.'));
     }
 
     // 건강
     var B = lv && lv.body;
-    if (B && has(B.years, Y)) out.health.push(C('warn', '몸 조심', '다치거나 수술을 조심할 해예요', '몸이 받는 부담이 한꺼번에 겹쳐요.', '운전·운동·높은 곳 작업은 한 단계 더 조심하고, 미뤄 둔 검진은 상반기에 끝내 두세요.'));
+    if (B && has(B.years, Y)) out.health.push(C('warn', '몸 조심', '다치거나 수술을 조심할 해예요', '피곤한 일이 한꺼번에 몰려요.', '운전·운동·높은 곳 작업은 평소보다 더 조심하고, 미뤄 둔 검진은 상반기에 끝내 두세요.'));
     out.mind = mindOf(out, g('MantraPsychLife'));   // 2026-12-16 올해 카드가 고른 것만 마음 다루기로('평소' 카드 앞에서)
     // 올해 해에 걸린 건 없어도, 평소 기울기가 뚜렷한 것은 '평소' 카드로(분야마다 최대 2장, 올해 카드가 이미 말한 축은 빼고)
     var std = function (key, list) { var n = 0; list.forEach(function (x) { if (x && n < 2) { out[key].push(x); n++; } }); };
     var stdAx = function (a, hitNow, label, key, tip) { return a && a.lv !== 'low' && !hitNow ? C('warn', '평소 ' + label, key, '', tip) : null; };
-    var LEAK = { '재다신약': ['돈 들어올 일은 많은데, 붙잡아 둘 힘이 모자라요', '들어오는 날 바로 떼어 두는 통장을 따로 만드세요.'], '군겁쟁재': ['내 돈을 나눠 가지려는 사람이 주변에 많아요', '돈 이야기는 정에 끌려 정하지 마세요.'] };
+    var LEAK = { '재다신약': ['돈 들어올 일은 많은데, 들어온 돈이 금방 나가요', '들어오는 날 바로 떼어 두는 통장을 따로 만드세요.'], '군겁쟁재': ['내 돈을 나눠 가지려는 사람이 주변에 많아요', '돈 이야기는 정에 끌려 정하지 마세요.'] };
     if (adult) std('wealth', ((Mo && Mo.leak) || []).map(function (k) { var p = LEAK[k]; return p ? C('warn', '평소 새는 길', p[0], '', p[1]) : null; }).concat([
       stdAx(axis(sh, 'vfraud'), vf, '사기·배신', '사람을 쉽게 믿는 편이에요', '돈 걸린 일은 혼자 정하지 마세요.'),
       stdAx(axis(sh, 'vlend'), vl, '돈 떼임·보증', '빌려주면 돌려받기 어려운 편이에요', '보증은 거절하세요.')]));
     if (adult) std('career', [stdAx(axis(sh, 'vsuit'), vs, '구설', '말 한마디가 뒷말로 돌기 쉬운 편이에요', '여럿 앞에서 남 이야기는 삼가세요.')]);
     if (mv && age >= 20 && age <= 70) { var A2 = mv.affair || {}, R2 = mv.remarry || {};
       std('love', [A2.lv && A2.lv !== 'low' && !out.love.some(function (c) { return c.label === '이성 관계'; }) ? C('warn', '평소 이성 관계', '마음이 흔들리는 인연이 한 번씩 찾아오는 편이에요', '', '오해 살 만한 자리와 연락은 처음부터 만들지 마세요.') : null,
-        R2.lv && R2.lv !== 'low' && !out.love.some(function (c) { return c.label === '부부 사이'; }) ? C('warn', '평소 부부 사이', '관계가 한 번 크게 흔들리는 결이 있어요', '', '서운한 건 쌓아 두지 말고 그때그때 말하세요.') : null]); }
+        R2.lv && R2.lv !== 'low' && !out.love.some(function (c) { return c.label === '부부 사이'; }) ? C('warn', '평소 부부 사이', '살면서 사이가 한 번 크게 흔들리기 쉬워요', '', '서운한 건 쌓아 두지 말고 그때그때 말하세요.') : null]); }
     return out;
   }
-  var CALM = { wealth: '올해 돈 문제로 크게 걸리는 신호는 없어요', career: '올해 일에서 크게 걸리는 신호는 없어요', love: '올해 인연 문제로 크게 걸리는 신호는 없어요', health: '올해 다치거나 수술을 조심할 신호는 뚜렷하지 않아요' };
+  var CALM = { wealth: '올해 돈 때문에 크게 속 썩을 일은 안 보여요', career: '올해 일 때문에 크게 흔들릴 일은 안 보여요', love: '올해 사람 때문에 크게 속상할 일은 안 보여요', health: '올해 다치거나 수술을 조심할 신호는 뚜렷하지 않아요' };
   var LABEL = { wealth: '돈', career: '일', love: '인연', health: '몸' };
   // 분야 장에 붙일 절 하나: { id:'honest', title, paras:[{ role:'verdict', cards, text }] } — text 는 문장 검사(quality.js·sentences)용
   // 안내 한 줄은 카드 색에 맞춘다(2026-12-16 사용자: 좋음 카드 아래 '막아 두자'가 어색) — 좋음만·조심만·섞임
@@ -101,11 +101,11 @@
     if (!cs.length) return '';
     var good = cs.some(function (c) { return c.tone === 'good'; }), bad = cs.some(function (c) { return c.tone !== 'good'; });
     if (good && bad) return '꼭 그렇게 된다는 뜻은 아니에요. 좋은 신호는 잡고, 조심 신호는 미리 막아 두자는 뜻이에요.';
-    if (good) return '꼭 그렇게 된다는 뜻은 아니에요. 들어오는 기회를 놓치지 않게 미리 준비해 두자는 뜻이에요.';
+    if (good) return '꼭 그렇게 된다는 뜻은 아니에요. 기회가 왔을 때 놓치지 않게 미리 준비해 두세요.';
     return '꼭 그렇게 된다는 뜻은 아니에요. 미리 알고 막아 두자는 신호예요.';
   }
   // 2026-12-18 지수가 낮은 해(앞에서 '버거운 해'라고 말한 분야)인데 따로 걸린 사건 신호가 없으면, '걸리는 신호 없음'만 덩그러니 있어 앞말과 어긋나 보였다 — 뜻을 한 줄로 잇는다
-  var CALM_LOW = { wealth: '큰돈이 한 번에 빠지는 일이 안 보인다는 뜻이지, 새는 돈까지 없다는 말은 아니에요.', career: '자리를 잃거나 크게 다툴 일이 안 보인다는 뜻이지, 버거움이 없다는 말은 아니에요.', love: '관계가 깨질 일이 안 보인다는 뜻이지, 서운함까지 없다는 말은 아니에요.', health: '그렇다고 몸이 편한 해는 아니에요. 피로가 쌓이는 해라 쉬는 시간은 그대로 챙겨야 해요.' };
+  var CALM_LOW = { wealth: '큰돈이 한 번에 빠지는 일이 안 보인다는 뜻이지, 새는 돈까지 없다는 말은 아니에요.', career: '자리를 잃거나 크게 다툴 일이 안 보인다는 뜻이지, 일이 힘들지 않다는 말은 아니에요.', love: '관계가 깨질 일이 안 보인다는 뜻이지, 서운함까지 없다는 말은 아니에요.', health: '그렇다고 몸이 편한 해는 아니에요. 피로가 쌓이는 해라 쉬는 시간은 그대로 챙겨야 해요.' };
   function section(H, key, lvl) {
     if (!H || !H[key]) return null;
     var cards = H[key].length ? H[key] : [C('calm', LABEL[key], CALM[key], lvl === 'low' ? CALM_LOW[key] || '' : '', '')];

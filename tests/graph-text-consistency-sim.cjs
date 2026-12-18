@@ -1,6 +1,6 @@
 /* 그래프와 풀이가 같은 말을 하는지 검사:  node tests/graph-text-consistency-sim.cjs
    - '지금 대운'이 모든 곳(사주 데이터 · 풀이 그래프 · 타임라인 화면)에서 같은 대운이다(날짜 기준: 대운 시작일 ≤ 오늘 < 다음 대운 시작일).
-   - 전성기 장이 고른 시기 = 그래프 "앞으로 힘이 실리는 시기 순위"의 위쪽과 같은 순서, 가장 강한 때 = 그래프 1위.
+   - 전성기 장이 고른 시기 = 그래프 "앞으로 잘 풀리는 시기 순위"의 위쪽과 같은 순서, 가장 강한 때 = 그래프 1위.
    - 교운기(지금 대운이 12개월 안에 끝나거나 시작된 지 12개월 미만)인 사람은 대운 풀이에 '교운기'와 바뀌는 대운 이름이 나온다.
    - 교운기로 곧 끝나는 대운은 전성기 순위와 그래프 순위 모두에서 빠진다.
    - 풀이 문장에 undefined·NaN 이 없다. */
@@ -20,7 +20,7 @@ for(let y=1950;y<=2010;y+=3)for(const [m,d,h,g] of [[1,15,3,'M'],[4,9,11,'F'],[6
  if(R.StoryDirector&&R.StoryDirector.lifeMap){const lm=R.StoryDirector.lifeMap(M,ch,now).filter(x=>x.isCurrent);ok(lm.length===1&&lm[0].ganzhi===cur.ganzhi,tag+' 타임라인 화면의 지금 대운 '+lm.map(x=>x.ganzhi)+' ≠ '+cur.ganzhi);}
  const c=R.PeakReading.build(sd,'검사'),core=c.readingCore,txt=Object.values(core).join(' ');
  ok(!/undefined|NaN|\[object/.test(txt),tag+' 전성기 문장에 undefined/NaN');
- const ov=R.ReadingText.overview(c),ri=ov.search(/앞으로 힘이 실리는 (?:시기|10년) 순위/),rank=ri<0?'':ov.slice(ri).split('</ol>')[0]; // 2026-12-04 순위 제목에서 간지를 빼서 li data-gz 로 읽는다
+ const ov=R.ReadingText.overview(c),ri=ov.search(/앞으로 잘 풀리는 (?:시기|10년) 순위/),rank=ri<0?'':ov.slice(ri).split('</ol>')[0]; // 2026-12-04 순위 제목에서 간지를 빼서 li data-gz 로 읽는다
  const rankGz=[...rank.matchAll(/data-gz="([^"]+)"/g)].map(x=>x[1]);
  const picks=(c.readingVisualData.peakPicks||[]).map(sy=>sd.daewoon.find(p=>p.startYear===sy)).filter(Boolean);
  const shift=sd.daewoonShift;

@@ -52,7 +52,7 @@
   var EL_K = ['목', '화', '토', '금', '수'], EL_H = ['木', '火', '土', '金', '水'], GN = ['비겁', '식상', '재성', '관성', '인성'];
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   // 본문엔 비율 숫자 대신 높낮이 말(2026-12-09 규칙) — 20 이상 넉넉·10 미만 적음(조합 판정과 같은 기준)
-  var lvW = function (v) { v = Number(v) || 0; return v >= 30 ? '넉넉해요.' : v >= 20 ? '평균쯤이에요.' : v >= 10 ? '조금 모자라요.' : '적어요.'; };
+  var lvW = function (v) { v = Number(v) || 0; return v >= 30 ? '넉넉해요.' : v >= 20 ? '보통이에요.' : v >= 10 ? '조금 모자라요.' : '적어요.'; };
   var bat = function (w) { var t = String(w).replace(/\([^)]*\)/g, '').replace(/[^가-힣]+$/, ''), c = t.charCodeAt(t.length - 1) - 0xAC00; return c >= 0 && c <= 11171 && c % 28 !== 0; };
   var J = { 은: function (w) { return w + (bat(w) ? '은' : '는'); }, 이: function (w) { return w + (bat(w) ? '이' : '가'); }, 을: function (w) { return w + (bat(w) ? '을' : '를'); }, 예요: function (w) { return w + (bat(w) ? '이에요' : '예요'); } };
   var fill = function (t, o) { return String(t).replace(/\{(\w+)\}/g, function (m, k) { return o[k] == null ? '' : o[k]; }); };
@@ -223,32 +223,32 @@
     var A = B.A, wd = WD(), d = DD();
     if (!B.sure) {
       if (A.status === 'undetermined') return sec('나의 핵심 주특기', esc(fill(d.none.undetermined, { cand: A.candidates.map(function (e) { return EL_K[e]; }).join('·') || '없음' })), '', wd.disclaimer);
-      return sec('나의 핵심 주특기', esc(d.none.self), A.hiddenPow.length ? '<p>' + esc('세력과 뿌리는 넉넉한데 천간에 드러나지 않은 힘(' + A.hiddenPow.map(function (e) { return EL_K[e]; }).join('·') + ')은 그 기운이 천간에 오는 운에서 겉으로 올라오기 쉬워요.') + '</p>' : '', wd.disclaimer);
+      return sec('나의 핵심 주특기', esc(d.none.self), A.hiddenPow.length ? '<p>' + esc('속에 넉넉히 있는데 겉으로 안 보이는 힘(' + A.hiddenPow.map(function (e) { return EL_K[e]; }).join('·') + ')도 있어요. 평소엔 나도 모르다가, 때가 되면 "나한테 이런 면이 있었나" 싶게 나와요.') + '</p>' : '', wd.disclaimer);
     }
     var ws = pickWeapons(B, use); if (!ws.length) return null; var w = ws[0], g = w.group;
-    var lead = esc(J.은('주특기') + ' ') + '<b>' + esc(wTitle(w)) + '</b>' + esc('이에요' + (w.typeK ? '(' + w.typeK + ')' : '') + '. ' + wd.el[w.el].strengths.join('·') + ' 쪽이 대표 강점이에요.');
+    var lead = esc(J.은('주특기') + ' ') + '<b>' + esc(wTitle(w)) + '</b>' + esc('이에요. ' + wd.el[w.el].strengths.join('·') + ' 같은 일을 남들보다 쉽게 해내요.');
     var body = '';
-    if (use.power || use.rootExp || use.overlap) body += '<h4>' + esc('주특기의 형성 근거') + '</h4>' + formationPlain(B, w, use);   // 2판: 실제 글자·자리를 쉬운 문장으로
-    if (use.tenGod) body += '<h4>' + esc('강점이 발현되는 방식') + '</h4><p>' + esc(EL_K[w.el] + ' 기운이 ' + w.groupName + '(' + wd.group[g].way + ')으로 드러나요. ' + wd.elGroup[w.el][g] + '이 이 명식의 쓰는 방식이에요.' + (w.type && wd.typeNote ? ' ' + wd.typeNote[w.type] : '') + (w.tgs.length ? ' 천간에 드러난 ' + J.은(w.tgs.join('·')) + ' ' + w.tgs.map(function (t) { return wd.tg[t]; }).join(', ') + '으로 읽혀요.' : '')) + '</p>';
-    if (ws[1]) { var v = ws[1]; body += v.link ? '<h4>' + esc('주특기의 힘을 이어 받는 보조 역량') + '</h4><p>' + esc('보조 역량은 ' + wTitle(v) + '(' + v.groupName + ')이에요. 주특기가 낳는 힘을 이어 받는 ' + v.link.name + ' 구조라, ' + wd.elGroup[v.el][v.group] + '으로 주특기의 결과를 현실로 옮겨요.') + '</p>' : '<h4>' + esc('보조 주특기와의 결합') + '</h4><p>' + esc('보조 주특기는 ' + wTitle(v) + '(' + v.groupName + ')이에요. ' + wd.group[g].short + '에 ' + J.이(wd.group[v.group].short) + ' 붙어, ' + wd.elGroup[v.el][v.group] + '이 주특기를 옆에서 받쳐 줘요.') + '</p>'; }   // 6판: 생으로 이어지는 2순위는 '보조 역량'
+    if (use.power || use.rootExp || use.overlap) body += '<h4>' + esc('이걸 주특기로 본 이유') + '</h4>' + formationPlain(B, w, use);   // 2판: 실제 글자·자리를 쉬운 문장으로
+    if (use.tenGod) body += '<h4>' + esc('평소에 이렇게 나와요') + '</h4><p>' + esc('당신이 잘 쓰는 건 ' + J.예요(wd.elGroup[w.el][g]) + '. ' + (w.tgs.length ? '사람들 눈에는 ' + J.이(w.tgs.map(function (t) { return wd.tg[t]; }).join(', ')) + ' 먼저 보여요.' : '')) + '</p>';
+    if (ws[1]) { var v = ws[1]; body += v.link ? '<h4>' + esc('주특기를 거들어 주는 힘') + '</h4><p>' + esc('두 번째로 잘하는 건 ' + wTitle(v) + '이에요. 주특기로 시작한 일을 ' + J.이(wd.elGroup[v.el][v.group]) + ' 이어받아 끝까지 가게 해 줘요.') + '</p>' : '<h4>' + esc('보조 주특기와의 결합') + '</h4><p>' + esc('두 번째로 잘하는 건 ' + wTitle(v) + '이에요. 주특기만으로 안 풀릴 때 ' + J.이(wd.elGroup[v.el][v.group]) + ' 옆에서 거들어 줘요.') + '</p>'; }   // 6판: 생으로 이어지는 2순위는 '보조 역량'
     // 3판: 능력의 발현 조합(짝 십성) — 같은 십성이라도 짝에 따라 드러나는 형태가 다르다
     var ps = w.partners || [], GNV = ['비겁', '식상', '재성', '관성', '인성'], pk = function (a, b) { return Math.min(a, b) + '-' + Math.max(a, b); };
     if (use.tenGod) {
-      var pl = ps.map(function (p) { var P = wd.pair[pk(g, p.group)]; if (!P) return ''; var bad = p.tone === 'bad' && P.tension; return '<li><b>' + esc(w.groupName + ' + ' + GNV[p.group] + ' — ' + P.name) + '</b> ' + esc((bad ? P.tension : P.desc) + (bad ? '' : ' 주로 ' + wd.forms[g][p.group] + ' 쪽으로 드러나기 쉬워요.')) + '</li>'; }).filter(Boolean);
-      body += '<h4>' + esc('능력의 발현 조합') + '</h4>' + (pl.length ? '<ul class="dp-ul">' + pl.join('') + '</ul>' : '<p>' + esc(wd.noPartner) + '</p>');
+      var pl = ps.map(function (p) { var P = wd.pair[pk(g, p.group)]; if (!P) return ''; var bad = p.tone === 'bad' && P.tension; return '<li><b>' + esc(P.name) + '</b> ' + esc((bad ? P.tension : P.desc) + (bad ? '' : ' ' + wd.forms[g][p.group] + ' 같은 일에서 빛나요.')) + '</li>'; }).filter(Boolean);
+      body += '<h4>' + esc('다른 재주와 만나면') + '</h4>' + (pl.length ? '<ul class="dp-ul">' + pl.join('') + '</ul>' : '<p>' + esc('주특기 하나가 혼자 튀는 편이에요. 이것저것 섞기보다 그 하나를 깊게 파는 게 빨라요.') + '</p>');
     }
-    body += '<h4>' + esc('과잉 작용 시 주의점') + '</h4><p>' + esc(wd.el[w.el].overLine + ' ' + d.self.distort[g]) + (/기신|구신/.test(w.role || '') ? esc(' 이 명식에선 주특기가 균형상 이미 많은 쪽(' + w.role + ')이라 더 주의가 필요해요.') : '') + '</p>';
-    body += '<h4>' + esc('장기적인 발현 환경') + '</h4><p>' + esc(fitLine(B, w) + ' ' + d.self.grow[g]) + '</p>';   // 강약과 주특기의 관계 + 십성별 키우는 환경
+    body += '<h4>' + esc('지나치면 이렇게 돼요') + '</h4><p>' + esc(wd.el[w.el].overLine + ' ' + d.self.distort[g]) + (/기신|구신/.test(w.role || '') ? esc(' 당신은 이 힘이 이미 넘치는 편이라 더 조심해야 해요.') : '') + '</p>';
+    body += '<h4>' + esc('오래 잘하려면') + '</h4><p>' + esc(fitLine(B, w) + ' ' + d.self.grow[g]) + '</p>';   // 강약과 주특기의 관계 + 십성별 키우는 환경
     body += timingBlock(B, 'self', use, w);
     var hk = A.provisional && A.hourKeep, pv = hk ? (hk.keep >= hk.of ? wd.statusNote.provisional : wd.statusNote.provisionalSome.replace('{k}', hk.keep)) + ' ' : '';   // 시간 모름: 종합풀이에만 한 번
-    var mi = pv + (A.yong ? (A.yong.isWeapon ? wd.yongRel.same : /기신|구신/.test(w.role || '') ? wd.yongRel.gisin : wd.yongRel.other) + ' ' : '') + fill(d.selfFoot.conf, { c: wd.confidence[w.confidence].replace('판정 근거 ', '') });
+    var mi = pv + (A.yong ? (A.yong.isWeapon ? '잘하는 일을 할수록 생활도 편해지는 사주예요.' : /기신|구신/.test(w.role || '') ? '잘하는 일이라고 쉬지 않고 하면 탈이 나요. 일부러라도 쉬는 날을 두세요.' : '잘하는 것과 부족해서 채워야 할 것이 달라요. 특기는 특기대로 쓰고, 부족한 건 생활 습관으로 채우세요.') + ' ' : '') + fill(d.selfFoot.conf, { c: wd.confidence[w.confidence].replace('판정 근거 ', '') });
     return sec(A.label === '잠정 주특기' ? '나의 핵심 주특기 · 잠정' : '나의 핵심 주특기', lead, body, mi);
   }
   function wealthBlock(B, use) {
     if (!B.sure) return null; var ws = pickWeapons(B, use); if (!ws.length) return null;
     var w = ws[0], g = w.group, wd = WD(), d = DD(), dEl = B.M.stemEl(B.ch.pillars.day.s), jEl = (dEl + 2) % 5, jf = B.A.facts[jEl];
     var st = jf.cond.force ? 'strong' : jf.cond.exposed ? 'exposed' : jf.roots.length ? 'hidden' : 'weak';
-    var lead = esc('경제활동에서 쓰는 주특기는 ') + '<b>' + esc(EL_K[w.el] + ' · ' + wd.el[w.el].title) + '</b>' + esc('이에요. ' + d.wealth.relation[g]);
+    var lead = esc('돈 버는 데 쓰는 주특기는 ') + '<b>' + esc(EL_K[w.el] + ' · ' + wd.el[w.el].title) + '</b>' + esc('이에요. ' + d.wealth.relation[g]);
     var body = '';
     if (use.power) body += '<p>' + esc(fill(d.wealth.jaeLine, { el: EL_K[jEl] + '(' + EL_H[jEl] + ')', pct: jf.pct, state: d.wealth.jaeState[st], w: EL_K[w.el] })) + '</p>';
     // 2판(2026-11-26): 주특기 십성 × 재성 실제 세력(또는 강약) + 엔진이 성립으로 판정한 재물 구조
@@ -258,18 +258,18 @@
     var pats = ((B.ch.patterns && B.ch.patterns.list) || []).filter(function (p) { return W2.pattern[p.name] && p.status !== '불성립'; }).map(function (p) { return W2.pattern[p.name]; });
     if (relX || pats.length) body += '<p>' + esc([relX].concat(pats.slice(0, 1)).filter(Boolean).join(' ')) + '</p>';
     var wps = (w.partners || []).filter(function (p) { return p.tone !== 'bad'; }), pkw = function (a, b) { return Math.min(a, b) + '-' + Math.max(a, b); }, mlist = wps.map(function (p) { var P = wd.pair[pkw(g, p.group)]; return P ? P.name + ': ' + P.money : ''; }).filter(Boolean);
-    body += '<h4>' + esc('수익 창출 방식') + '</h4><p>' + esc(d.wealth.mode[g] + '이 이 주특기와 결이 맞아요.' + (mlist.length ? ' 능력 조합으로 보면 — ' + mlist.join(' / ') : '')) + '</p>';
-    body += '<h4>' + esc('사업·직장·투자에서의 강점') + '</h4><p>' + esc(d.wealth.edge[g] + (ws[1] ? (ws[1].link ? ' 보조 역량 ' : ' 보조 주특기 ') + EL_K[ws[1].el] + '(' + ws[1].groupName + ')' + (bat(ws[1].groupName) ? '은' : '는') + ' ' + d.wealth.mode[ws[1].group].split(' — ')[0] + '를 곁가지로 열어 줘요.' : '')) + '</p><ul class="dp-ul">' + W2.arena[g].map(function (t, i) { return '<li><b>' + esc(W2.arenaK[i]) + '</b> — ' + esc(t) + '</li>'; }).join('') + '</ul>';
+    body += '<h4>' + esc('이렇게 버는 게 맞아요') + '</h4><p>' + esc(d.wealth.mode[g] + ' 같은 쪽이 잘 맞아요.' + (mlist.length ? ' ' + mlist.join(' ') : '')) + '</p>';
+    body += '<h4>' + esc('직장·사업·투자에서는') + '</h4><p>' + esc(d.wealth.edge[g] + (ws[1] ? ' 부수입으로는 ' + J.을(d.wealth.mode[ws[1].group].split(' — ')[0]) + ' 하나 더 해 봐도 좋아요.' : '')) + '</p><ul class="dp-ul">' + W2.arena[g].map(function (t, i) { return '<li><b>' + esc(W2.arenaK[i]) + '</b> — ' + esc(t) + '</li>'; }).join('') + '</ul>';
     body += timingBlock(B, 'wealth', use, w);
-    body += '<h4>' + esc('재물활동에서 주의할 점') + '</h4><p>' + esc(d.wealth.caution[g] + ' ' + fill(W2.overTail, { o: wd.el[w.el].over.replace(' · ', '·') })) + '</p>';
-    body += '<h4>' + esc('장기적인 재물 전략') + '</h4><p>' + esc(W2.strat[g] + ', ' + W2.stratMod[zk]) + '</p>';
-    return sec('경제활동의 주특기', lead, body, '주특기의 정체와 형성 근거는 종합풀이 “나의 타고난 강점과 약점”에서 풀었어요. 수익을 약속하는 풀이가 아니라, 돈을 다룰 때 힘이 실리는 방식을 읽은 거예요.');
+    body += '<h4>' + esc('돈 앞에서 조심할 것') + '</h4><p>' + esc(d.wealth.caution[g] + ' ' + fill(W2.overTail, { o: wd.el[w.el].over.replace(' · ', '·') })) + '</p>';
+    body += '<h4>' + esc('길게 보면') + '</h4><p>' + esc(W2.strat[g] + '. ' + W2.stratMod[zk]) + '</p>';
+    return sec('경제활동의 주특기', lead, body, '돈을 얼마 번다고 약속하는 풀이가 아니에요. 나에게 맞는 버는 방법을 고를 때 참고하세요.');
   }
   function careerBlock(B, use) {
     if (!B.sure) return null; var ws = pickWeapons(B, use); if (!ws.length) return null;
     var w = ws[0], g = w.group, wd = WD(), d = DD(), G = B.ch.weights.groups.map(function (x) { return Math.round(x * 10) / 10; });
-    var lead = esc('직업에서 쓰는 주특기는 ') + '<b>' + esc(EL_K[w.el] + ' · ' + w.groupName + ' — ' + d.career.type[g]) + '</b>' + esc('이에요.');
-    var body = '<h4>' + esc('업무 수행 방식') + '</h4><p>' + esc(d.career.how[g]) + '</p>';
+    var lead = esc('일할 때 당신은 ') + '<b>' + esc(d.career.type[g] + '(' + EL_K[w.el] + ')') + '</b>' + esc('이에요.');
+    var body = '<h4>' + esc('이렇게 일할 때 잘해요') + '</h4><p>' + esc(d.career.how[g]) + '</p>';
     var C2 = d.career2, P = null; try { P = B.M.careerProfile ? B.M.careerProfile(B.ch) : null; } catch (e) { P = null; }
     if (use.tenGod) {
       // 2판(2026-11-26): 주특기 십성 g × 넉넉한(20% 이상) 직업 십성 k 조합 문장 — 다른 묶음이 없으면 같은 묶음, 그것도 없으면 '모두 적음'
@@ -279,7 +279,7 @@
       var JWm = root.MantraJobWeapon, jw = null; try { jw = JWm ? JWm.judge(B.M, B.ch, { n: 4 }) : null; } catch (e) { jw = null; }
       if (jw && jw.ok && jw.jobs.length && d.jobWay) { var JD = d.jobWay, wn = jw.weapon.elK + '(' + jw.weapon.title + ')', cj = function (a) { var t = a.join(', '), c = t.charCodeAt(t.length - 1) - 0xAC00; return t; };
         body += '<h4>' + esc(JD.title) + '</h4><p>' + esc(fill(JD.lead, { w: wn, a: jw.pick[0].name, b: jw.pick[1] ? jw.pick[1].name : '' }) + (jw.costly.length ? fill(JD.costly, { c: cj(jw.costly.map(function (x) { return x.name; })) }) : '')) + '</p>' + (jw.leadPlain ? '<p>' + esc(jw.leadPlain + jw.pick.filter(function (p) { return p.condPlain; }).map(function (p) { return ' ' + p.name + ': ' + p.condPlain + '.'; }).join('')) + '</p>' : '') + (jw.weaponNote ? '<p>' + esc(jw.weaponNote) + '</p>' : '') + '<ul class="dp-ul">' + jw.jobs.map(function (x) { return '<li><b>' + esc(x.name) + (x.role ? ' · 그중 ' + x.role.n : '') + '</b> — ' + esc((x.mat > 0 || !JD.item3 ? fill(JD.item, { w: jw.weapon.elK, verb: x.way.verb }) : fill(JD.item3, { verb: x.way.verb })) + (x.role ? '. ' + x.role.d : '') + (x.costNote ? ' ' + x.costNote : '')) + '</li>'; }).join('') + '</ul>'; }
-      else body += '<h4>' + esc('주특기와 일에 쓰는 세 가지 힘') + '</h4><p>' + esc(fill(d.career.mixLine, { g3: lvW(G[3]), g1: lvW(G[1]), g2: lvW(G[2]) }) + ' ' + (ck && C2.combo[ck] ? C2.combo[ck] : C2.comboNone)) + '</p>';
+      else body += '<h4>' + esc('일할 때 쓰는 세 가지 힘') + '</h4><p>' + esc(fill(d.career.mixLine, { g3: lvW(G[3]), g1: lvW(G[1]), g2: lvW(G[2]) }) + ' ' + (ck && C2.combo[ck] ? C2.combo[ck] : C2.comboNone)) + '</p>';
     }
     // 기존 직업 분석(엔진 careerProfile)과 맞춰 보기: 일하는 방식 축 · 앞선 직업 분야 · 업무 환경 — 서로 다르면 억지로 맞추지 않고 둘 다 살리는 자리를 제안
     if (P && P.workStyle) {
@@ -294,14 +294,14 @@
       if (tops.length) ax.push(fill(C2.topLine, { list: tops.join(', '), how: jw && jw.ok && jw.pick[0] ? jw.pick[0].verb + ' 역할' : C2.topHow[g] }));   // 2026-11-28 직업 판정(특기 × 쓰는 방식)과 같은 방식으로
       var good = P.envSummary && P.envSummary.text && String(P.envSummary.text).replace(/편입니다.$/, '편이에요.').replace(/습니다.$/, '어요.'), bad = P.burdenEnvs && P.burdenEnvs[0] && P.burdenEnvs[0].name;
       if (good) ax.push(bad ? fill(C2.env, { good: good, bad: bad }) : fill(C2.envNoBad, { good: good }));
-      if (ax.length) body += '<h4>' + esc('기존 직업 분석과 맞춰 보기') + '</h4><ul class="dp-ul">' + ax.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>';
+      if (ax.length) body += '<h4>' + esc('나에게 편한 일자리') + '</h4><ul class="dp-ul">' + ax.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>';
     }
     var cps = (w.partners || []).filter(function (p) { return p.tone !== 'bad'; }), pkc = function (a, b) { return Math.min(a, b) + '-' + Math.max(a, b); };
-    if (cps.length && use.tenGod) body += '<h4>' + esc('능력 조합으로 본 일하는 방식') + '</h4><ul class="dp-ul">' + cps.map(function (p) { var P = wd.pair[pkc(g, p.group)]; return P ? '<li><b>' + esc(P.name) + '</b> — ' + esc(P.work) + '</li>' : ''; }).join('') + '</ul>';   // 3판: 같은 십성이라도 짝에 따라 일하는 형태가 다름
-    body += '<h4>' + esc('조직과 협업에서') + '</h4><p>' + esc(d.career.lead[g]) + '</p>';
+    if (cps.length && use.tenGod) body += '<h4>' + esc('다른 재주까지 쓰면') + '</h4><ul class="dp-ul">' + cps.map(function (p) { var P = wd.pair[pkc(g, p.group)]; return P ? '<li><b>' + esc(P.name) + '</b> — ' + esc(P.work) + '</li>' : ''; }).join('') + '</ul>';   // 3판: 같은 십성이라도 짝에 따라 일하는 형태가 다름
+    body += '<h4>' + esc('같이 일할 때') + '</h4><p>' + esc(d.career.lead[g]) + '</p>';
     body += timingBlock(B, 'career', use, w);
-    body += '<h4>' + esc('경력 발전 방향') + '</h4><p>' + esc(d.career.move[g] + ' ' + d.career.over[g]) + '</p>';
-    return sec('직업적 주특기', lead, body, '직업은 주특기 하나로 정하지 않아요. 위의 기존 분석과 함께 보세요.');
+    body += '<h4>' + esc('이직·승진을 고민할 때') + '</h4><p>' + esc(d.career.move[g] + ' ' + d.career.over[g]) + '</p>';
+    return sec('직업적 주특기', lead, body, '직업을 주특기 하나로 정하진 마세요. 하고 싶은 일과 지금 형편도 같이 놓고 고르세요.');
   }
   function loveBlock(B, use) {
     if (!B.sure) return null; var ws = pickWeapons(B, use); if (!ws.length) return null;
@@ -311,9 +311,9 @@
     var L2 = d.love2;
     // 2026-12-06 가독성: 글 묶음 대신 칸 카드(강점·전략 초록, 주의 빨강)
     var wc = function (t, h, k, ic) { return '<div class="wc-card' + (k ? ' is-' + k : '') + '"><p class="wc-h"><span class="wc-ic" aria-hidden="true">' + ic + '</span>' + esc(t) + '</p>' + h + '</div>'; }, wp = function (t) { return '<p>' + esc(t) + '</p>'; };
-    var body = '<div class="wc-grid">' + wc('관계에서의 강점과 매력', wp(L2.charm[w.el]), 'good', '✦');   // 2판: 주특기 오행별로 상대에게 전해지는 매력
-    body += wc('애정 표현과 의사소통', wp(d.love.talk[g]), '', '💬');
-    body += wc('상대방과의 상호작용', wp(d.partnerBy[g]), '', '⇄') + '</div>';   // 내 주특기 십성별로 맞물리는 상대·부딪히는 지점
+    var body = '<div class="wc-grid">' + wc('이런 점에 끌려요', wp(L2.charm[w.el]), 'good', '✦');   // 2판: 주특기 오행별로 상대에게 전해지는 매력
+    body += wc('마음을 표현할 때', wp(d.love.talk[g]), '', '💬');
+    body += wc('잘 맞는 사람, 부딪히는 사람', wp(d.partnerBy[g]), '', '⇄') + '</div>';   // 내 주특기 십성별로 맞물리는 상대·부딪히는 지점
     if (use.tenGod) {
       // 주특기 오행과 배우자성 오행의 생극(같음·낳음·누름·눌림·받음) + 배우자성 세력 + 배우자 자리(일지)의 원국 합충 — 사실과 관계 방식만, 상대·시기 단정 없음
       var sgName = (male ? '재성' : '관성') + ' ' + EL_K[sgEl], sgPct = B.A.facts[sgEl].pct, rk = ['same', 'gen', 'ctrl', 'ctrlBy', 'genBy'][(sgEl - w.el + 5) % 5];
@@ -323,31 +323,31 @@
       var sp = [fill(d.love.spouseLine, { tg: J.이(sTg), sg: sgName, pct: sgPct, amt: sgPct >= 20 ? '넉넉한 편이에요' : sgPct < 10 ? '적은 편이에요' : '보통이에요' }), fill(L2.rel[rk], { sg: sgName })];
       if (sgPct < 10) sp.push(fill(L2.sgWeak, { pct: sgPct }));
       if (names.length && (hasBond || hasMove)) sp.push(fill(L2.day, { br: M.BR[ch.pillars.day.b], names: names.join('·') + (/[합형충진파해]$/.test(names[names.length - 1]) && /[형충]$/.test(names[names.length - 1]) ? '으로' : (bat(names[names.length - 1]) ? '으로' : '로')), mean: L2.dayMean[hasBond && hasMove ? 'both' : hasBond ? 'bond' : 'move'] }));
-      body += '<div class="wc-grid wc-one">' + wc('주특기와 배우자 자리', '<ul class="wc-ul">' + sp.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>', '', '◎') + '</div>';
+      body += '<div class="wc-grid wc-one">' + wc('배우자와 나', '<ul class="wc-ul">' + sp.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>', '', '◎') + '</div>';
     }
-    body += '<div class="wc-grid">' + wc('관계에서 주의할 성향', wp(d.love.over[g]), 'warn', '!') + wc('관계를 발전시키는 활용 전략', wp(L2.strategy[g]), 'good', '↗') + '</div>';
+    body += '<div class="wc-grid">' + wc('이럴 때 조심하세요', wp(d.love.over[g]), 'warn', '!') + wc('더 가까워지려면', wp(L2.strategy[g]), 'good', '↗') + '</div>';
     body += timingBlock(B, 'love', use, w);
 
-    return sec('관계에서의 주특기 · ' + EL_K[w.el] + '(' + w.groupName + ')', lead, body, '인연의 시기와 상대는 배우자 자리·재성·관성·합충을 함께 보는 이 장의 다른 풀이를 기준으로 하세요.');
+    return sec('관계에서의 주특기 · ' + EL_K[w.el], lead, body, '언제, 어떤 사람을 만나는지는 이 장의 다른 풀이를 봐 주세요.');
   }
   function remedyBlock(B, use) {
     if (!B.sure) return null; var ws = pickWeapons(B, use); if (!ws.length) return null;
     var w = ws[0], g = w.group, d = DD(), A = B.A, dEl = B.M.stemEl(B.ch.pillars.day.s);
-    var body = '<h4>' + esc('주특기 강화 루틴') + '</h4><ul class="dp-ul">' + d.remedy.grow[g].map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>';
+    var body = '<h4>' + esc('주특기를 키우는 습관') + '</h4><ul class="dp-ul">' + d.remedy.grow[g].map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>';
     var rp = (w.partners || []).filter(function (p) { return p.tone !== 'bad' && p.group !== g; })[0];
     if (rp && use.tenGod) body += '<p>' + esc(fill(d.remedy.partnerGrow, { p: GN[rp.group], r: d.remedy.grow[rp.group][0] })) + '</p>';   // 3판: 짝 능력을 함께 키우는 루틴
-    if (ws[1]) body += ws[1].link ? '<h4>' + esc('보조 역량 활용') + '</h4><p>' + esc('주특기로 만든 것을 보조 역량 ' + EL_K[ws[1].el] + '(' + ws[1].groupName + ') 쪽 루틴 — “' + d.remedy.grow[ws[1].group][0] + '” — 으로 이어 가세요.') + '</p>' : '<h4>' + esc('보조 주특기 활용') + '</h4><p>' + esc('주특기가 막힐 땐 보조 주특기 ' + EL_K[ws[1].el] + '(' + ws[1].groupName + ') 쪽 루틴 — “' + d.remedy.grow[ws[1].group][0] + '” — 으로 우회하세요.') + '</p>';
-    body += '<h4>' + esc('과잉 성향 조절') + '</h4><p>' + esc(d.remedy.calm[g] + '을(를) 하나 정해 두세요.' + (/기신|구신/.test(w.role || '') ? ' 주특기가 이 명식에서 이미 많은 힘(' + w.role + ')이라 조절 규칙이 특히 중요해요.' : '')) + '</p>';
-    if (A.yong && use.tenGod) { var yg = (A.yong.el - dEl + 5) % 5; if (yg !== g) body += '<h4>' + esc('부족한 기능 보완') + '</h4><p>' + esc(d.remedy.lack[yg] + ' (균형에 필요한 기운: ' + EL_K[A.yong.el] + ' · ' + GN[yg] + ')') + '</p>'; }
+    if (ws[1]) body += ws[1].link ? '<h4>' + esc('이어서 해 볼 것') + '</h4><p>' + esc('위 습관이 몸에 붙으면 “' + d.remedy.grow[ws[1].group][0] + '”도 이어서 해 보세요.') + '</p>' : '<h4>' + esc('잘 안 풀릴 때') + '</h4><p>' + esc('하던 대로 해도 안 풀리면 억지로 밀지 말고 “' + d.remedy.grow[ws[1].group][0] + '”로 바꿔 보세요.') + '</p>';
+    body += '<h4>' + esc('지나치지 않게') + '</h4><p>' + esc(d.remedy.calm[g] + '을 하나 정해 두세요.' + (/기신|구신/.test(w.role || '') ? ' 이미 많이 쓰고 있는 힘이라 이 규칙이 특히 중요해요.' : '')) + '</p>';
+    if (A.yong && use.tenGod) { var yg = (A.yong.el - dEl + 5) % 5; if (yg !== g) body += '<h4>' + esc('부족한 걸 채우려면') + '</h4><p>' + esc(d.remedy.lack[yg] + ' (채우면 좋은 기운: ' + EL_K[A.yong.el] + ')') + '</p>'; }
     body += timingBlock(B, 'remedy', use, w);
-    return sec('주특기로 운을 쓰는 법', esc('색이나 물건보다 먼저, 주특기 ') + '<b>' + esc(EL_K[w.el] + '(' + w.groupName + ')') + '</b>' + esc('을(를) 생활에서 다루는 습관이 개운의 바탕이에요.'), body, '실천 항목은 예시예요. 내 생활에 맞는 것 하나만 골라 4주 해 보는 걸 권해요.');
+    return sec('주특기로 운을 쓰는 법', esc('행운의 색이나 물건보다 먼저 할 일이 있어요. 잘하는 일 ') + '<b>' + esc(wTitle(w)) + '</b>' + esc('을 매일 조금씩 쓰는 거예요.'), body, '다 하려고 하지 마세요. 내 생활에 맞는 것 하나만 골라 4주만 해 보세요.');
   }
   // ── 발현 그래프 블록(기존 점수 막대와 다른 모양: 단계 이름 눈금의 선 + 흐름 등급 띠, 점수 숫자 없음) ──
   var EC = ['#4FB477', '#E5664F', '#D2A24C', '#B8C0CF', '#5B8DEF'], FAV_C = { good: '#5FBF9A', ok: 'rgba(255,255,255,.28)', care: '#FF9A3C' };
   var LV_Y = { strong: 4, on: 3, shaky: 3, sup: 2, quiet: 1, trim: 0, hit: 0 };
   function graphRows(B, scope) {
     var tl = B.tl, M = B.M, ch = B.ch; if (!tl) return null;
-    if (scope === 'daeun') return { rows: tl.daeun, labs: tl.daeun.map(function (r) { return r.startAge + '세'; }), when: tl.daeun.map(function (r) { return r.startAge + '세 대운(' + r.startYear + '~)'; }), nowIdx: curIdx(tl.daeun, B.now) };
+    if (scope === 'daeun') return { rows: tl.daeun, labs: tl.daeun.map(function (r) { return r.startAge + '세'; }), when: tl.daeun.map(function (r) { return r.startAge + '세부터 10년(' + r.startYear + '~)'; }), nowIdx: curIdx(tl.daeun, B.now) };
     // 2026-11-27 세운 그래프는 지난 10년 + 앞으로 10년(20년). 시기 줄·요약 문장은 지금부터 앞쪽만(그래프 블록 from)
     if (scope === 'seun') { if (!B.tl20) { try { B.tl20 = W().timeline(M, ch, { fromY: B.nowY - 10, years: 20, wolY: B.nowY }); if (B.tl20) B.tl20.seun.forEach(prim); } catch (e) { B.tl20 = null; } } var T20 = B.tl20 || tl, y0 = B.tl20 ? B.nowY - 10 : B.nowY, src = M.seunRange(ch, y0, y0 + T20.seun.length - 1) || []; T20.seun.forEach(function (r, i) { if (r) r.src = src[i]; });
       return { rows: T20.seun, labs: T20.seun.map(function (r) { return "'" + String(r.year).slice(2); }), when: T20.seun.map(function (r) { return r.year + '년'; }), nowIdx: T20.seun.findIndex(function (r) { return r.year === B.nowY; }) }; }
@@ -379,7 +379,7 @@
       }
     });
     var area = pts.length > 1 ? '<polygon points="' + pts[0].split(',')[0] + ',' + yOf(0) + ' ' + pts.join(' ') + ' ' + pts[pts.length - 1].split(',')[0] + ',' + yOf(0) + '" fill="rgba(243,227,181,.07)"/>' : '';
-    var GL = [[4, '강하게 발현'], [2, '보조·강화'], [0, '제약·조정']];
+    var GL = [[4, '잘 나옴'], [2, '보통'], [0, '잘 안 먹힘']];
     var grid = [4, 3, 2, 1, 0].map(function (g) { var y = yOf(g); return '<line x1="0" x2="' + wd + '" y1="' + y + '" y2="' + y + '" stroke="rgba(255,255,255,' + (g % 2 ? '.04' : '.10') + ')"/>'; }).join('');
     var axis = '<svg width="' + AXW + '" height="' + H + '" viewBox="0 0 ' + AXW + ' ' + H + '" style="flex:0 0 auto;display:block" aria-hidden="true">' + GL.map(function (g) { return '<text x="' + (AXW - 6) + '" y="' + (yOf(g[0]) + 4) + '" text-anchor="end" font-size="11" fill="rgba(255,255,255,.62)">' + g[1] + '</text>'; }).join('') +
       (use.favor ? '<text x="' + (AXW - 6) + '" y="' + (yF + 1) + '" text-anchor="end" font-size="11" fill="rgba(255,255,255,.62)">바람</text><text x="' + (AXW - 6) + '" y="' + yQ + '" text-anchor="end" font-size="11" fill="rgba(255,255,255,.62)">구간</text>' : '') + '</svg>';
@@ -389,7 +389,7 @@
     if (ni >= 0 && G.rows[ni] && G.rows[ni].best) gl.push(chip('<b style="color:#F3E3B5">지금</b> ' + esc(G.when[ni]) + (nq ? ' · <b style="color:' + Q_C[nq.k] + '">' + esc(QN[nq.k]) + '</b>' : ' · ' + esc(G.rows[ni].best.levelK)), 'now'));
     if (use.favor) {
       var fut = qs.map(function (q, i) { return q && i >= Math.max(0, ni) ? { i: i, k: q.k } : null; }).filter(Boolean), pk = fut.filter(function (o) { return o.k === 'peak'; }), sh = pk.length ? pk : fut.filter(function (o) { return o.k === 'show'; });
-      if (sh.length) gl.push(chip('<b style="color:#7FD8A8">' + (pk.length ? '★ 가장 좋은 때' : '기량이 서는 때') + '</b> ' + esc(sh.slice(0, 3).map(function (o) { return G.when[o.i]; }).join(' · ') + (sh.length > 3 ? ' 외 ' + (sh.length - 3) + '번' : '')), 'best'));
+      if (sh.length) gl.push(chip('<b style="color:#7FD8A8">' + (pk.length ? '★ 가장 좋은 때' : '실력이 나오는 때') + '</b> ' + esc(sh.slice(0, 3).map(function (o) { return G.when[o.i]; }).join(' · ') + (sh.length > 3 ? ' 외 ' + (sh.length - 3) + '번' : '')), 'best'));
     }
     return (gl.length ? '<div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px">' + gl.join('') + '</div>' : '') +
       '<div class="wc-chw" style="display:flex;align-items:flex-start;margin:4px 0 8px">' + axis + '<div class="wc-ch" style="flex:1 1 auto;min-width:0;overflow-x:auto"' + (ni >= 0 ? ' data-nx="' + (ni * CW + CW / 2) + '"' : '') + '><svg width="' + wd + '" height="' + H + '" viewBox="0 0 ' + wd + ' ' + H + '" style="display:block" role="img" aria-label="주특기 활성도 단계 그래프">' + nowBand + grid + area +
@@ -426,7 +426,7 @@
     var pick = function (f) { return G.rows.map(function (r, i) { return i >= from && f(r) ? G.when[i] : null; }).filter(Boolean); };
     var isOn = function (r) { return r && r.best && /strong|on|shaky/.test(r.best.level); };
     var onL = pick(isOn), cruise = use.favor ? pick(function (r) { return r && r.best && !isOn(r) && r.favor && r.favor.k === 'good'; }) : [], both = use.favor ? pick(function (r) { return isOn(r) && r.favor && r.favor.k === 'good'; }) : [], over = use.favor ? pick(function (r) { return isOn(r) && r.favor && r.favor.k === 'care'; }) : [], low = pick(function (r) { return r && r.best && /hit|trim/.test(r.best.level); });
-    var lim = function (a) { return a.slice(0, 4).join(', ') + (a.length > 4 ? ' 외 ' + (a.length - 4) + '구간' : ''); };
+    var lim = function (a) { return a.slice(0, 4).join(', ') + (a.length > 4 ? ' 외 ' + (a.length - 4) + '번' : ''); };
     var T = g[topic] || g.self, lines = [];
     var allOver = onL.length && over.length === onL.length && !both.length;   // 켜지는 구간이 모두 조심이면 같은 목록을 두 번 말하지 않는다
     lines.push(allOver ? fill(T.allOver, { list: lim(onL) }) : onL.length ? fill(T.on, { list: lim(onL), s: strong }) : fill(T.none, { s: strong }));
@@ -435,7 +435,7 @@
     if (cruise.length && T.cruise) lines.push(fill(T.cruise, { list: lim(cruise) }));
     if (low.length) lines.push(fill(T.low, { list: lim(low) }));
     var leg = '선 = 기량, 주특기 발현도(' + EL_K[w.el] + ' · ' + WD().el[w.el].title + ')' + (use.favor ? ' · 아래 띠 = 바람, ' + favName + '(초록 좋음·회색 무난·주황 조심)' : '') + ' · 점 색 = 그 시기에 들어오는 기운의 색 · 선과 띠는 따로 매긴 값이라 더하지 않아요';
-    return sec(fill(g.cap[scope], { t: TOPIC_K[topic] }), esc(fill(T.lead[scope] || T.lead.seun, { s: strong })), svgChart(G, use) + '<ul class="dp-mi dp-key wc-key" title="' + esc(leg) + '"><li><b>선</b> 내 주특기(' + esc(EL_K[w.el] + ' · ' + WD().el[w.el].title) + ')가 살아나는 정도</li>' + (use.favor ? '<li><b>바람</b> 그때 운의 흐름 — 초록 좋음 · 회색 무난 · 주황 조심</li><li><b>구간</b> 바람과 기량을 함께 본 이름 · ★ 전성기 · 금색 칸 = 지금</li>' : '<li><b>금색 칸</b> 지금</li>') + '<li><b>점 색</b> 그 시기에 들어오는 기운</li></ul><ul class="dp-ul">' + lines.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>', '');
+    return sec(fill(g.cap[scope], { t: TOPIC_K[topic] }), esc(fill(T.lead[scope] || T.lead.seun, { s: strong })), svgChart(G, use) + '<ul class="dp-mi dp-key wc-key" title="' + esc(leg) + '"><li><b>선</b> 높을수록 내 주특기(' + esc(EL_K[w.el] + ' · ' + WD().el[w.el].title) + ')가 잘 나오는 때</li>' + (use.favor ? '<li><b>바람</b> 그때의 운 — 초록 좋음 · 회색 무난 · 주황 조심</li><li><b>구간</b> 운과 실력을 함께 보고 붙인 이름 · ★ 전성기 · 금색 칸 = 지금</li>' : '<li><b>금색 칸</b> 지금</li>') + '<li><b>점 색</b> 그 시기에 들어오는 기운</li></ul><ul class="dp-ul">' + lines.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>', '');
   }
   // ── 바람·기량·결과 블록(view:'axes') — 이 장 위의 흐름 순위(바람)를 그대로 받아, 같은 시기의 기량·결과를 겹친다 ──
   function monthLuck(B, y, m) { var list = (B.M.wolun(B.ch, y - 1) || []).concat(B.M.wolun(B.ch, y) || []), x = list.filter(function (o) { var k = new Date(o.startMs + 9 * 3600e3); return k.getUTCFullYear() === y && k.getUTCMonth() + 1 === m; })[0]; return x ? prim(W().luck(B.M, B.ch, x, 'wolun')) : null; }

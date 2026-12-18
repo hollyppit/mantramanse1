@@ -18,20 +18,21 @@ function hashId(id){var n=0;for(var i=0;i<String(id).length;i++)n=(n*31+String(i
 function lead(list,id,salt,k,v){return list[(hashId(id)+salt)%list.length].replace(k,v);}
 // 2026-12-05 사용자: 용어를 쉽게 풀어 달라 — 머리말은 '관성(책임·자리)' 대신 그 힘이 무엇인지 풀어 쓰고, 원래 문장은 장 끝 '명리 근거 보기'로(plain-terms.js sink)
 var STRONG_P=['내 사주에서 가장 크게 드러나는 힘은 {d}이에요.','타고난 사주에서 가장 먼저 쓰게 되는 힘은 {d}이에요.','내 안에서 제일 먼저 움직이는 힘은 {d}이에요.'],WEAK_P=['반대로 가장 약한 쪽은 {d}이에요.','가장 덜 채워진 쪽은 {d}이에요.','일부러 챙겨야 하는 쪽은 {d}이에요.'],YONG_P=['나를 채워 주는 기운은 {d}이에요.','부족한 곳을 메워 주는 기운은 {d}이에요.','내 흐름을 받쳐 주는 기운은 {d}이에요.'];
-function plainLead(orig,list,id,salt,d){var P=root.MantraPlainTerms;if(!P||root.MANTRA_NO_PLAIN||!d)return orig;P.keep(orig);return typeof list==='string'?list.replace('{d}',d):list[(hashId(id)+salt)%list.length].replace('{d}',d);}
+function plainLead(orig,list,id,salt,d){var P=root.MantraPlainTerms;if(!P||root.MANTRA_NO_PLAIN||!d)return orig;P.keep(orig);return '';}   // 2026-12-19 '가장 약한 쪽은 …힘이에요' 머리말은 본문에서 빼고(문단이 바로 생활 얘기로 시작하게) 원래 문장만 근거에 남긴다
 function pickStrongest(sd){var g=sd.groups||{},best=null;GROUPS.forEach(function(k){if(Number.isFinite(g[k])&&(best===null||g[k]>g[best]))best=k;});return GROUPS.indexOf(sd.dominantGroup)>=0?sd.dominantGroup:best;}
 function pickWeakest(sd){var g=sd.groups||{},best=null;GROUPS.forEach(function(k){if(Number.isFinite(g[k])&&(best===null||g[k]<g[best]))best=k;});return GROUPS.indexOf(sd.weakestGroup)>=0?sd.weakestGroup:best;}
 // 한 장에 붙일 문단: [{key,text}]. 데이터가 없는 값은 건너뛰고, 사주 값이 없으면 빈 배열.
 function paragraphs(c,sd){var id=c&&(c.editorialContractId||c.id),d=R.ReadingDepthData&&R.ReadingDepthData[id];if(!d||!sd)return [];var out=[];
- var top=pickStrongest(sd),weak=pickWeakest(sd),band=sd.strength&&sd.strength.band,yong=sd.usefulElements&&sd.usefulElements.yong,dw=sd.currentDaewoon,tg=dw&&(dw.pull&&dw.pull.group||TG_GROUP[dw.stemTG]),nowY=sd.nowYear;
+ var plainOn=root.MantraPlainTerms&&!root.MANTRA_NO_PLAIN,top=pickStrongest(sd),weak=pickWeakest(sd),band=sd.strength&&sd.strength.band,yong=sd.usefulElements&&sd.usefulElements.yong,dw=sd.currentDaewoon,tg=dw&&(dw.pull&&dw.pull.group||TG_GROUP[dw.stemTG]),nowY=sd.nowYear;
  var ti=GROUPS.indexOf(top),wi=GROUPS.indexOf(weak),bi=BANDS.indexOf(band),yi=ELS.indexOf(yong),FO=R.FactOnce,first=function(k){return !FO||FO.own(sd,k,id);};
  if(ti>=0&&d.g&&d.g[ti])out.push({key:'strong',text:(first('strong:'+top)?plainLead(lead(LEAD_STRONG,id,0,'{g}',top+'('+GLOSS[top]+')'),STRONG_P,id,0,root.MantraPlainTerms&&root.MantraPlainTerms.TGD[top])+' ':'')+d.g[ti]});
  // 2026-11-23: 머리말 없이 강점 문단 바로 뒤에 오면 이음말을 붙여 보완으로 읽히게.
  // 2026-12-05: 이음말은 뒷문단이 실제로 약한 점(약해·부족·적어…)을 말할 때만, '한편'·'다만'을 돌려 쓰고, 지시문('~하려면')·사실문에는 붙이지 않는다(자동 '대신' 57곳)
  if(wi>=0&&d.w&&d.w[wi]&&weak!==top){var wl=first('weak:'+weak)?plainLead(lead(LEAD_WEAK,id,1,'{g}',weak+'('+GLOSS[weak]+')'),WEAK_P,id,1,root.MantraPlainTerms&&root.MantraPlainTerms.TGD[weak])+' ':'',wt=String(d.w[wi]).replace(/^대신 /,'');var lack=/^[^.]{0,40}(?:약해|약한|약하|부족|모자라|적어|적은 편|서툴|흐려|느슨)/.test(wt)&&!/^[^.]{0,20}(?:려면|하세요)/.test(wt);if(!wl&&out.length&&lack&&!/^(?:다만|한편|하지만|그런데|반면|또)/.test(wt))wt=(hashId(id)%2?'한편 ':'다만 ')+wt;out.push({key:'weak',text:wl+wt});}
- if(bi>=0&&d.b&&d.b[bi])out.push({key:'band',text:first('band:'+band)?BAND_LEADS[band][hashId(id)%BAND_LEADS[band].length]+' '+trimBand(d.b[bi]):d.b[bi]});
- if(yi>=0&&d.y&&d.y[yi])out.push({key:'yong',text:first('yong:'+yong)?plainLead(lead(LEAD_YONG,id,2,'{e}',yong+'('+EL_GLOSS[yong]+')'),YONG_P,id,2,root.MantraPlainTerms&&root.MantraPlainTerms.ELP[yong])+' '+trimYong(d.y[yi]):d.y[yi]});
+ if(bi>=0&&d.b&&d.b[bi])out.push({key:'band',text:d.b[bi]});
+ if(yi>=0&&d.y&&d.y[yi])out.push({key:'yong',text:first('yong:'+yong)?plainLead(lead(LEAD_YONG,id,2,'{e}',yong+'('+EL_GLOSS[yong]+')'),YONG_P,id,2,root.MantraPlainTerms&&root.MantraPlainTerms.ELP[yong])+' '+d.y[yi]:d.y[yi]});
  if(d.t&&tg&&dw&&(!nowY||(dw.startYear<=nowY&&nowY<=dw.endYear))){var ki=GROUPS.indexOf(tg);if(ki>=0&&d.t[ki])out.push({key:'luck',text:(first('luck:'+tg+':'+dw.ganzhi)&&!(root.MantraPlainTerms&&!root.MANTRA_NO_PLAIN&&/^지금 10년/.test(d.t[ki]))?plainLead(lead(LEAD_LUCK,id,3,'{g}',tg+'('+GLOSS[tg]+')'),'지금 10년은 {d} 시기예요.',id,3,root.MantraPlainTerms&&root.MantraPlainTerms.TG10[tg])+' ':'')+d.t[ki]});}
+ out=out.map(function(p){return {key:p.key,text:String(p.text).trim()};});
  // 다른 장에서 이미 보여 준 문장은 뺀다(같은 데이터 문장이 여러 장에 실린 경우).
  if(FO&&FO.uniq)out=out.map(function(p){return {key:p.key,text:FO.uniq(sd,p.text,id)};}).filter(function(p){return p.text;});
  // 2026-12-05 같은 처방(달력·자동이체·거절 문구·하루 보류…)이 장마다 말만 바꿔 되풀이되지 않게: 같은 처방 낱말이 든 문장은 리포트에서 두 장까지만
@@ -60,8 +61,12 @@ var LEAN={
  timeline_wealth_05:{set:'saveSpend',a:/모으는 쪽에 강점이 있어요|계산하며 쌓아 가는 힘이 커요|마음먹으면 확실히 모아요/,b:/쓰는 쪽에 마음이 기울기 쉬워요|눈앞의 필요에 쓰기 쉬워요/},
  timeline_wealth_08:{set:'invest',a:/큰 변동을 견디기 힘들어요/,b:/변동을 견디는 체력이 있어요/}};
 var DUP_KW=[['cal',/달력|기념일/],['auto',/자동이체|자동 이체/],['ledger',/가계부/],['refuse',/거절 문구|거절하는 말/],['hold',/하룻밤|하루를 두|하루 묵|24시간/],['alarm',/알람/],['check',/체크리스트/]];
-function html(c,esc){var sd=c&&c.readingVisualData,ps=paragraphs(c,sd),AF=R.AgeFit,ab=AF?AF.band(sd):'';if(ab)ps=ps.map(function(p){return {key:p.key,text:AF.text(p.text,ab)};}).filter(function(p){return p.text;});if(!ps.length)return '';
+// 본문에 보일 문단: 약한 점(weak) + 살아나는 방법(yong) 둘. 하나가 비면 다음 차례(지금 10년 → 강약 → 강점)로 채운다
+var SHOW=['weak','yong','luck','band','strong'],SHOW_N=2;
+function split(c,sd){var ps=paragraphs(c,sd),keep=SHOW.filter(function(k){return ps.some(function(p){return p.key===k;});}).slice(0,SHOW_N);return {show:ps.filter(function(p){return keep.indexOf(p.key)>=0;}),more:ps.filter(function(p){return keep.indexOf(p.key)<0;})};}
+function more(c,esc){var sd=c&&c.readingVisualData,ps=split(c,sd).more,AF=R.AgeFit,ab=AF?AF.band(sd):'';if(ab)ps=ps.map(function(p){return {key:p.key,text:AF.text(p.text,ab)};}).filter(function(p){return p.text;});return ps.map(function(p){return '<p class="lead" data-reading-role="depth" data-depth-key="'+p.key+'">'+esc(p.text)+'</p>';}).join('');}
+function html(c,esc){var sd=c&&c.readingVisualData,ps=(c&&c.placeChapter?paragraphs(c,sd):split(c,sd).show),AF=R.AgeFit,ab=AF?AF.band(sd):'';if(ab)ps=ps.map(function(p){return {key:p.key,text:AF.text(p.text,ab)};}).filter(function(p){return p.text;});if(!ps.length)return '';
  return '<div class="reading-depth"><h3>내 사주로 더 깊게 보면</h3>'+ps.map(function(p){return '<p class="lead" data-reading-role="depth" data-depth-key="'+p.key+'">'+esc(p.text)+'</p>';}).join('')+'</div>';}
 R.ReadingDepthData=R.ReadingDepthData||{};
-R.ReadingDepth={paragraphs:paragraphs,html:html,GROUPS:GROUPS,BANDS:BANDS,ELS:ELS};
+R.ReadingDepth={paragraphs:paragraphs,html:html,more:more,GROUPS:GROUPS,BANDS:BANDS,ELS:ELS};
 })(typeof window!=='undefined'?window:globalThis);

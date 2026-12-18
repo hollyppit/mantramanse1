@@ -188,8 +188,8 @@
  function topicGroups(topic,sd){return topic==='wealth'?['재성','식상']:topic==='career'?['관성','식상']:(sd&&sd.gender==='M'?['재성','식상']:['관성','식상']);}
  // 타이밍 장 공통: 인생 전체 대운 흐름 그래프 → 앞으로 올 시기 순위·점수·이유 → (해당 장) 가까운 12개월 순위. 점수는 엔진의 적합도(fitScore)와 주제에 맞는 십성으로만 만든 읽기용 지표이고 확률이 아니다.
  var TIMING_TOPIC={timeline_self_20:'life',timeline_self_peak:'life',timeline_self_24:'life',timeline_wealth_06:'wealth',timeline_wealth_10:'wealth',timeline_wealth_14:'wealth',timeline_career_08:'career',timeline_career_12:'career',timeline_career_14:'career',timeline_love_08:'love',timeline_love_14:'love'},MONTH_IDS={timeline_self_24:1,timeline_wealth_14:1,timeline_career_14:1,timeline_love_14:1,timeline_career_08:1,timeline_wealth_06:1,timeline_love_08:1};
- var GROUP_MEANING={life:{비겁:'내 힘으로 밀고 나가는 기운',식상:'재주와 표현이 살아나는 기운',재성:'결과가 손에 잡히는 기운',관성:'자리와 책임이 커지는 기운',인성:'배움과 도움이 들어오는 기운'},wealth:{재성:'돈이 직접 오가는 기운',식상:'재주가 수입으로 바뀌는 기운',비겁:'사람과 돈이 얽히는 기운',관성:'신용과 안정 수입의 기운',인성:'실력을 쌓아 두는 기운'},career:{관성:'자리와 승진의 기운',식상:'결과물로 인정받는 기운',재성:'성과가 보상으로 이어지는 기운',비겁:'독립과 경쟁의 기운',인성:'자격과 배움의 기운'},love:{관성:'인연이 진지해지는 기운',재성:'만남이 현실로 이어지는 기운',식상:'마음을 표현하는 기운',비겁:'친구 같은 인연과 자존심의 기운',인성:'마음을 돌보는 기운'}};
- var COND_TEXT={순풍:'원래 사주와 흐름이 잘 맞아 순풍을 받아요',보통:'원래 사주를 무난하게 받쳐 줘요',주의:'힘을 쓰려면 조심이 필요한 흐름이 섞여 있어요',부담:'버거운 흐름이 섞여 있어 힘을 아껴 써야 해요'};
+ var GROUP_MEANING={life:{비겁:'내 힘으로 밀고 나가는 기운',식상:'재주와 표현이 살아나는 기운',재성:'결과가 손에 잡히는 기운',관성:'자리와 책임이 커지는 기운',인성:'배우고 도움받는 기운'},wealth:{재성:'돈이 직접 오가는 기운',식상:'재주가 수입으로 바뀌는 기운',비겁:'사람과 돈이 얽히는 기운',관성:'월급처럼 일정한 돈이 들어오는 기운',인성:'실력을 쌓아 두는 기운'},career:{관성:'자리가 오르고 책임이 커지는 기운',식상:'결과물로 인정받는 기운',재성:'성과가 보상으로 이어지는 기운',비겁:'독립하거나 경쟁이 붙는 기운',인성:'자격을 따고 배우는 기운'},love:{관성:'인연이 진지해지는 기운',재성:'만남이 현실로 이어지는 기운',식상:'마음을 표현하는 기운',비겁:'친구 같은 인연이 오는 기운',인성:'마음을 돌보는 기운'}};
+ var COND_TEXT={순풍:'나와 잘 맞아서 일이 순하게 풀려요',보통:'크게 좋지도 나쁘지도 않게 무난해요',주의:'조심할 일이 섞여 있어요',부담:'버거운 일이 섞여 있어 무리하면 안 돼요'};
  // 2026-12-05 '배움과 도움이 들어오는 기운이 들어오는 10년'처럼 뜻 문구와 틀이 겹치지 않게: 뜻이 '~는 기운'이면 '~는 10년/해/달'로 바로 잇는다
  function meaningWhen(m,unit){m=m||'새로운 기운';return /[가-힣]+는 기운$/.test(m)?m.replace(/ 기운$/,' '+unit):m+'이 들어오는 '+unit;}
  // 2026-12-06 self_24 는 같은 장 'TOP 3'(ReadingFeature 커리어 달 순위)와 같은 점수로 해·달 막대를 그린다(1월 66점 ↔ 98점 엇갈림 해소)
@@ -204,42 +204,42 @@
   return Math.round(Math.max(5,Math.min(99,n)));}
  function timingReason(p,topic,gender){var g=TG_GROUP[p.stemTG],m=GROUP_MEANING[topic][g],want=timingWant(topic,gender),out='';
   if(p.stemTG)out+=meaningWhen(m,'10년')+'이고, ';   // 2026-11-27 쉬운 말 먼저, 십성 이름은 괄호(용어로 시작하지 않게)
-  out+=(COND_TEXT[p.condition]||'원래 사주와의 관계는 보통이에요')+'.';
-  if(want&&g===want[0])out+=' '+TOPIC_LABEL[topic]+((TOPIC_LABEL[topic].charCodeAt(TOPIC_LABEL[topic].length-1)-0xAC00)%28?'과':'와')+' 가장 직접 닿는 기운이라 이 10년이 특히 중요해요.';
-  if(hasClash(p))out+=' 원래 사주를 흔드는 글자가 있어 변동이 섞여요.';
+  out+=(COND_TEXT[p.condition]||'크게 좋지도 나쁘지도 않게 무난해요')+'.';
+  if(want&&g===want[0])out+=' '+TOPIC_LABEL[topic]+((TOPIC_LABEL[topic].charCodeAt(TOPIC_LABEL[topic].length-1)-0xAC00)%28?'과':'와')+' 가장 가까운 시기라 이 10년이 특히 중요해요.';
+  if(hasClash(p))out+=' 갑작스러운 변화도 섞여 있어요.';
   return out;}
  // 타이밍 장 그래프: 대운(10년)·세운(해마다)·월운(달마다) 세 층. 만세력 운세 흐름 그래프처럼 가운데 선(50점=보통)에서 위(힘이 실림)·아래(조심)로 막대를 그린다.
  // 막대 색 = 그 시기에 두드러지는 오행(2026-11-25, 만세력·타임라인과 같은 /luck-element-theme.js: 2026-12-16부터 지지 기준). 길흉이 아니며, 좋음·무난·조심은 점수 옆 보조 표시. 점수는 읽기용 지표예요(확률 아님).
  var STEM_EL={갑:'목',을:'목',병:'화',정:'화',무:'토',기:'토',경:'금',신:'금',임:'수',계:'수'},TIMING_COLOR={목:'#6fae7f',화:'#c8705f',토:'#c4a65e',금:'#cfcabd',수:'#6f8fc4'};
- var TIERS=[{k:'good',n:'좋음',min:65},{k:'ok',n:'무난',min:45},{k:'care',n:'조심',min:-1}],SEASON_KW={opportunity:'기회',expansion:'확장',harvest:'수확',accumulation:'축적',transition:'전환',defense:'방어'};
+ var TIERS=[{k:'good',n:'좋음',min:65},{k:'ok',n:'무난',min:45},{k:'care',n:'조심',min:-1}],SEASON_KW={opportunity:'새 기회',expansion:'넓히기',harvest:'거두기',accumulation:'쌓기',transition:'방향 바꾸기',defense:'지키기'};
  function tierOf(n){for(var i=0;i<TIERS.length;i++)if(n>=TIERS[i].min)return TIERS[i];return TIERS[TIERS.length-1];}
  // 2026-12-06 해·달 점수(ReadingFeature.rank 값)의 등급: 재물·인연 지수는 만세력·타임라인과 같은 공용 기준(luck-grade.js metric)으로,
  // 그 밖(커리어 흐름·인생 흐름)은 위 TIERS 로. 그래프 칸·순위 표시·순위 문장(서사·준비 달력·사건표)이 모두 이 함수 하나로 등급을 읽는다
  function gradeOf(topic,n){var LG=root.MantraLuckGrade;if(LG&&LG.metric&&(topic==='wealth'||topic==='love')&&Number.isFinite(n)){var k=LG.metric(topic,n).k;for(var i=0;i<TIERS.length;i++)if(TIERS[i].k===k)return TIERS[i];}return tierOf(n);}
  function stemEl(gz){return STEM_EL[String(gz||'').charAt(0)]||'';}
- var EL_ORD=['목','화','토','금','수'],EL_HJ=['木','火','土','金','水'],EL_WORDS=['자라나고 뻗어 가는 기운','드러나고 퍼지는 기운','받쳐 주고 다지는 기운','정리되고 완성되는 기운','모이고 깊어지는 기운'],EL_COL=['#46C27E','#F2604F','#EDBB3A','#C9CED9','#6A8FEA'];
+ var EL_ORD=['목','화','토','금','수'],EL_HJ=['木','火','土','金','水'],EL_WORDS=['새로 시작함','밖으로 드러남','단단히 다짐','정리하고 끝냄','쉬며 모음'],EL_COL=['#46C27E','#F2604F','#EDBB3A','#C9CED9','#6A8FEA'];
  // 간지 글자(한글·한자) → 주요 오행 번호. 엔진·공용 모듈이 없으면 천간 오행으로
  function elIdx(gz){gz=String(gz||'');var Mn=root.Manse,T=root.MantraLuckTheme;if(Mn&&T&&gz.length>=2){var s=Mn.STEM_K.indexOf(gz.charAt(0)),b=Mn.BR_K.indexOf(gz.charAt(1));if(s<0)s=Mn.STEM.indexOf(gz.charAt(0));if(b<0)b=Mn.BR.indexOf(gz.charAt(1));if(s>=0&&b>=0){try{var m=T.mainEl(Mn,{s:s,b:b});if(m)return m.el;}catch(e){}}}var e=stemEl(gz);return e?EL_ORD.indexOf(e):-1;}
  function colorOf(gz){var i=elIdx(gz);return i>=0?EL_COL[i]:'#d5b97f';}
- function legendHtml(){return '<div class="rt-legend" aria-label="막대 색은 그 시기에 두드러지는 오행이에요">'+EL_ORD.map(function(k,i){return '<span style="--t:'+EL_COL[i]+'"><i></i>'+EL_HJ[i]+' '+k+' '+EL_WORDS[i]+'</span>';}).join('')+'<small>막대가 위로 길수록 힘이 실리는 때, 아래로 길수록 조심할 때예요. 색은 그때 강한 기운이에요(좋고 나쁨과는 상관없어요).</small></div>';}
+ function legendHtml(){return '<div class="rt-legend" aria-label="막대 색은 그 시기에 두드러지는 오행이에요">'+EL_ORD.map(function(k,i){return '<span style="--t:'+EL_COL[i]+'"><i></i>'+EL_HJ[i]+' '+k+' '+EL_WORDS[i]+'</span>';}).join('')+'<small>막대가 위로 길수록 잘 풀리는 때, 아래로 길수록 조심할 때예요. 색은 좋고 나쁨과 상관없어요.</small></div>';}
  function luckScore(x,topic,gender){var want=timingWant(topic,gender),sg=TG_GROUP[x.stemTG],bg=TG_GROUP[x.branchTG],cond=({순풍:8,보통:0,주의:-8,부담:-12}[x.condition]||0),n;
   if(!want)n=50+cond*1.6+({opportunity:6,expansion:7,harvest:7,accumulation:3}[x.season]||0);
   else n=50+(sg===want[0]?25:sg===want[1]?12:0)+(bg===want[0]?12:bg===want[1]?6:0)+cond;
   if(hasClash(x))n-=8;return Math.round(Math.max(5,Math.min(99,n)));}
  function luckReason(x,topic,unit){var g=TG_GROUP[x.stemTG],m=(GROUP_MEANING[topic]||{})[g],el=stemEl(x.ganzhi),out='';
   var when=unit==='해'&&x.year?x.year+'년은 ':unit!=='해'&&x.month?x.month+'월은 ':'';if(x.stemTG)out+=when+meaningWhen(m,unit==='해'?'해':'달')+(unit==='해'?'예요.':'이에요.');   // 2026-12-04 그래프·순위는 쉬운 말만(간지·십성 이름 뺌)
-  if(x.condition)out+=' '+(COND_TEXT[x.condition]||'원래 사주와의 관계는 보통이에요')+'.';
-  if(hasClash(x))out+=' 흔드는 글자가 있어 서두르지 않는 게 좋아요.';return out;}
+  if(x.condition)out+=' '+(COND_TEXT[x.condition]||'크게 좋지도 나쁘지도 않게 무난해요')+'.';
+  if(hasClash(x))out+=' 갑작스러운 변화가 생기기 쉬우니 서두르지 마세요.';return out;}
  function bars(items,aria){var dense=items.length>10?' rt-dense':'';return '<div class="rt-flow'+dense+'" role="img" aria-label="'+esc(aria)+'"><div class="rt-bands" aria-hidden="true"><span>50</span></div>'+items.map(function(x){var t=x.tier||tierOf(x.n),v=Math.max(-50,Math.min(50,x.n-50)),up=v>=0;var ei=elIdx(x.gz||(x.p&&x.p.ganzhi)||x.ganzhi);return '<div class="rt-col t-'+t.k+(up?' is-up':' is-down')+(x.cur?' is-current':'')+(x.past?' is-past':'')+'" style="--v:'+(Math.abs(v)/50).toFixed(3)+(ei>=0?';--t:'+EL_COL[ei]:'')+'" title="'+esc(String(x.title||'').replace(/<[^>]+>/g,''))+' '+x.n+'점 · '+(ei>=0?EL_ORD[ei]+' 기운 · ':'')+t.n+'"><div class="rt-plot"><i class="rt-bar"></i><span class="rt-tag"><em>'+t.n+'</em></span></div><small class="rt-lab">'+x.label+'</small></div>';}).join('')+'</div>';}
- var COND_SHORT={순풍:'이때도 흐름이 잘 맞아요',보통:'이때도 무난하게 받쳐 줘요',주의:'이때도 조심이 필요한 흐름이 섞여요',부담:'이때도 버거운 흐름이 섞여요'};
+ var COND_SHORT={순풍:'이때도 일이 순하게 풀려요',보통:'이때도 무난해요',주의:'이때도 조심할 일이 섞여요',부담:'이때도 무리하면 안 돼요'};
  // 같은 조건 문장은 한 장 안에서 처음 한 번만 다 쓰고, 두 번째는 짧게('이때도 …'), 세 번째부터는 뺀다.
  // 한 장에 순위 목록이 여럿(10년·해·달)이라 장 단위로 센다(REASON_SEEN 은 html() 이 장마다 새로 만든다, 2026-12-04).
  var REASON_SEEN=null;
  // 2026-12-05 조건 문장을 뺄 때 '…10년이고,'처럼 앞 절만 남지 않게 문장을 맺고, '여기도'는 바로 앞 항목에 흔드는 글자가 있을 때만 쓴다
- function dedupeReasons(items){var seen=REASON_SEEN||{},prevClash=false;return items.map(function(x){var r=String(x.reason||''),clash=/흔드는 글자가 있어/.test(r);Object.keys(COND_TEXT).forEach(function(k){var t=COND_TEXT[k];if(r.indexOf(t)>=0){seen[k]=(seen[k]||0)+1;if(seen[k]===2)r=r.replace(t,COND_SHORT[k]);else if(seen[k]>2)r=r.replace(' '+t+'.','').replace(t+'.','');}});
+ function dedupeReasons(items){var seen=REASON_SEEN||{},prevClash=false;return items.map(function(x){var r=String(x.reason||''),clash=/갑작스러운 변화/.test(r);Object.keys(COND_TEXT).forEach(function(k){var t=COND_TEXT[k];if(r.indexOf(t)>=0){seen[k]=(seen[k]||0)+1;if(seen[k]===2)r=r.replace(t,COND_SHORT[k]);else if(seen[k]>2)r=r.replace(' '+t+'.','').replace(t+'.','');}});
   if(!Object.keys(COND_TEXT).some(function(k){return r.indexOf(COND_TEXT[k])>=0||r.indexOf(COND_SHORT[k])>=0;}))r=r.replace(/10년이고,\s*/,'10년이에요. ');
-  if(clash){seen.clash=(seen.clash||0)+1;if(seen.clash>1)r=r.replace(/ ?(?:원래 사주(?:와|를) )?흔드는 글자가 있어 (?:변동이 섞여요|서두르지 않는 게 좋아요)\./,seen.clash===2?(prevClash?' 여기도 흔드는 글자가 있어요.':' 이때도 원래 사주를 흔드는 글자가 있어요.'):'');}
-  prevClash=clash;r=r.replace(/이고,\s*$/,'이에요.').trim();return r===x.reason?x:Object.assign({},x,{reason:r});});}
+  if(clash){seen.clash=(seen.clash||0)+1;if(seen.clash>1)r=r.replace(/ ?갑작스러운 변화(?:도 섞여 있어요|가 생기기 쉬우니 서두르지 마세요)\./,seen.clash===2?(prevClash?' 여기도 변화가 잦아요.':' 이때도 변화가 잦아요.'):'');}
+  prevClash=clash;r=r.replace(/이고,\s*$/,'이에요.').trim();if((x.tier||tierOf(x.n)).k==='care')r=r.replace(COND_TEXT.보통,'큰일은 없지만 기대만큼 풀리지는 않아요').replace(COND_SHORT.보통,'이때도 기대는 조금 낮추세요');   /* 2026-12-19 '조심' 표시 옆에서 '무난해요'라고 말하던 것 */return r===x.reason?x:Object.assign({},x,{reason:r});});}
  function rankList(items,cls){items=dedupeReasons(items||[]);return items.length?'<ol class="rt-rank'+(cls?' '+cls:'')+'">'+items.map(function(x,i){var t=x.tier||tierOf(x.n);return '<li class="t-'+t.k+'" data-gz="'+esc(x.gz||'')+'"><span class="rt-no">'+(i+1)+'위</span><div><strong><i class="rt-dot" style="--e:'+colorOf(x.gz)+'"></i>'+x.title+'</strong><em>'+x.n+'점 <span class="rt-pill">'+t.n+'</span></em>'+(x.reason?'<p>'+esc(x.reason)+'</p>':'')+'</div></li>';}).join('')+'</ol>':'';}
  function gzHtml(gz){return '<b class="rt-dw"><i class="rt-dot" style="--e:'+colorOf(gz)+'"></i>'+esc(gz||'')+'</b>';}
  function kwHtml(x){var k=SEASON_KW[x&&x.season];return k?'<span class="rt-kw">'+k+'</span>':'';}
@@ -272,7 +272,7 @@
  function unitRuler(on){var L=['daeun','seun','wolun'],open=function(u){var U=UNITS[u];return '<div class="u-nb u-'+u+(on&&on.indexOf(u)>=0?' on':'')+'"><p class="u-nh"><b>'+U[0]+' 운</b><small>'+U[1]+' · '+U[2]+'</small></p><p class="u-ns">'+NEST_SUB[u]+'</p>';};return '<div class="u-nest" aria-label="운의 단위: 10년 운 안에 1년 운, 1년 운 안에 1달 운">'+L.map(open).join('')+'</div></div></div></div>';}
  function unitHead(u){var U=UNITS[u];return '<div class="u-head"><i class="u-chip u-'+u+'">'+U[0]+'</i><b>'+U[2]+'</b><span>'+U[3]+'</span></div>';}
  // 운 문단의 단위 알아보기: 달 > 10년 > 해 순서로 보고, 문단 앞에 단위 표를 붙인다
- function unitOfPara(t){t=String(t||'');if(/\d{4}년 \d{1,2}월|12개월|달은|달이에요|월은 /.test(t))return 'wolun';if(/대운|10년은|만 \d+~\d+세/.test(t))return 'daeun';if(/\d{4}년|해는|올해|내년|5년 중/.test(t))return 'seun';return '';}
+ function unitOfPara(t){t=String(t||'').replace(/\([^)]*\)/g,'');if(/\d{4}년 \d{1,2}월|12개월|달은|달이에요|월은 /.test(t))return 'wolun';if(/대운|10년은|만 \d+~\d+세/.test(t))return 'daeun';if(/\d{4}년|해는|올해|내년|5년 중/.test(t))return 'seun';return '';}
  function unitParasHtml(text,role){var prev='';return readingParagraphs(text,false).map(function(t){var u=unitOfPara(t),chip=u&&u!==prev;prev=u||prev;return '<p class="lead u-p'+(u?' u-'+u:'')+'" data-reading-role="'+esc(role)+'">'+(chip?unitChip(u)+' ':'')+esc(t)+'</p>';}).join('');}   // 같은 단위 문단이 이어지면 표는 첫 문단에만
  function rankedTiming(periods,now,topic,gender,monthly,withMonths,annual,rf,order,compact){
   var rows=(periods||[]).filter(function(p){return Number.isFinite(p.startYear)&&Number.isFinite(p.endYear)&&Number.isFinite(p.startAge)&&p.startAge<90;});if(!rows.length)return '';
@@ -287,16 +287,16 @@
   // 2026-11-28 전성기 장: 바람(이 그래프 점수)과 기량(주특기 발현도)로 고른 순서가 오면 그 순서로(풀이 본문과 같은 순위)
   var tp=order&&order.length?order.map(function(y){return dw.filter(function(x){return x.ord===y;})[0];}).filter(Boolean):topOf(dw,3);
   // 2026-12-07 '…과 가장 직접 닿는 기운이라 이 10년이 특히 중요해요'는 순위 첫 항목에서만(같은 목록 안 반복 금지)
-  var IMP=/ \S+[과와] 가장 직접 닿는 기운이라 이 10년이 특히 중요해요\./,impN=0;tp=tp.map(function(x){if(!IMP.test(x.reason||''))return x;return impN++?Object.assign({},x,{reason:x.reason.replace(IMP,'')}):x;});
+  var IMP=/ \S+[과와] 가장 가까운 시기라 이 10년이 특히 중요해요\./,impN=0;tp=tp.map(function(x){if(!IMP.test(x.reason||''))return x;return impN++?Object.assign({},x,{reason:x.reason.replace(IMP,'')}):x;});
   // 2026-12-07 같은 10년이 주제마다 다른 등급으로 보이는 까닭을 머리에 적는다('커리어 기준 점수')
   var BASIS=' · '+TOPIC_LABEL[topic]+' 기준 점수';
-  out+='<section class="rt-unit u-daeun">'+(compact?'':unitHead('daeun')+bars(dw,TOPIC_LABEL[topic]+' 대운 흐름 그래프'))+(tp.length?'<p class="rt-sub">'+(compact?'앞으로 가장 힘이 실리는 10년':order&&order.length?'앞으로 힘이 실리는 10년 순위 · 내 주특기까지 함께 봤어요'+BASIS:'앞으로 힘이 실리는 10년 순위'+BASIS+' (같은 10년도 주제마다 점수가 달라요)')+'</p>'+rankList(brief(tp)):'')+'</section>';
+  out+='<section class="rt-unit u-daeun">'+(compact?'':unitHead('daeun')+bars(dw,TOPIC_LABEL[topic]+' 대운 흐름 그래프'))+(tp.length?'<p class="rt-sub">'+(compact?'앞으로 가장 잘 풀리는 10년':order&&order.length?'앞으로 잘 풀리는 10년 순위 · 내 주특기까지 함께 봤어요'+BASIS:'앞으로 잘 풀리는 10년 순위'+BASIS+' (같은 10년도 주제마다 점수가 달라요)')+'</p>'+rankList(brief(tp)):'')+'</section>';
   if(withMonths&&annual&&annual.length){
    var yr=annual.filter(function(y){return Number.isFinite(y.year);}).map(function(y){var fr=rf&&Number.isFinite(rf.y[y.year]),n=fr?rf.y[y.year]:luckScore(y,topic,gender);return {n:n,tier:fr?gradeOf(rf.topic,n):null,gz:y.ganzhi,cur:!!y.isNow,past:false,ord:y.year,label:'<span class="rt-age">'+y.year+'</span>'+(y.isNow?'<em class="rt-now">올해</em>':''),title:y.year+'년'+(y.isNow?' · 올해':''),reason:luckReason(y,topic,'해')};});
-   if(yr.length)out+='<section class="rt-unit u-seun">'+(compact?'':unitHead('seun')+'<p class="rt-sub">앞으로 10년, 해마다</p>'+bars(yr,TOPIC_LABEL[topic]+' 세운 흐름 그래프'))+'<p class="rt-sub">'+(compact?'가장 힘이 실리는 해':'힘이 실리는 해 순위'+BASIS)+'</p>'+rankList(brief(topOf(yr,3)))+'</section>';}
+   if(yr.length)out+='<section class="rt-unit u-seun">'+(compact?'':unitHead('seun')+'<p class="rt-sub">앞으로 10년, 해마다</p>'+bars(yr,TOPIC_LABEL[topic]+' 세운 흐름 그래프'))+'<p class="rt-sub">'+(compact?'가장 잘 풀리는 해':'잘 풀리는 해 순위'+BASIS)+'</p>'+rankList(brief(topOf(yr,3)))+'</section>';}
   if(withMonths&&monthly&&monthly.length){
    var mo=monthly.filter(function(m){return Number.isFinite(m.year)&&Number.isFinite(m.month);}).map(function(m,i){var fr=rf&&Number.isFinite(rf.m[m.year+'-'+m.month]),n=fr?rf.m[m.year+'-'+m.month]:luckScore(m,topic,gender);return {n:n,tier:fr?gradeOf(rf.topic,n):null,gz:m.ganzhi,cur:!!m.isNow,past:false,ord:m.year*12+m.month,label:'<b class="rt-dw rt-mo">'+m.month+'월</b>'+(m.isNow?'<em class="rt-now">이번 달</em>':''),title:m.year+'년 '+m.month+'월'+(m.term?' ('+esc(m.term)+' 무렵부터)':''),reason:luckReason(m,topic,'달')};});
-   if(mo.length)out+='<section class="rt-unit u-wolun">'+(compact?'':unitHead('wolun')+'<p class="rt-sub">가까운 12개월, 달마다</p>'+bars(mo,TOPIC_LABEL[topic]+' 월운 흐름 그래프'))+'<p class="rt-sub">'+(compact?'가장 힘이 실리는 달':'힘이 실리는 달 순위'+BASIS)+'</p>'+rankList(brief(topOf(mo,3)),'rt-months')+'</section>';}
+   if(mo.length)out+='<section class="rt-unit u-wolun">'+(compact?'':unitHead('wolun')+'<p class="rt-sub">가까운 12개월, 달마다</p>'+bars(mo,TOPIC_LABEL[topic]+' 월운 흐름 그래프'))+'<p class="rt-sub">'+(compact?'가장 잘 풀리는 달':'잘 풀리는 달 순위'+BASIS)+'</p>'+rankList(brief(topOf(mo,3)),'rt-months')+'</section>';}
   return out+'</figure>';}
  // 2026-12-05 기신은 '부딪히기 쉬운 기운' 대신 '나를 지치게 하는 기운'(충의 흔들림과 헷갈리지 않게), 오행은 생활 이름(불·쇠…)으로. 같은 그래프는 리포트에서 처음 한 장만 그리고, 다음 장은 한 줄 요약
  var ROLE_TAG={용신:'나를 채워 주는 기운',희신:'나를 돕는 기운',한신:'중간 기운',구신:'부담이 되는 기운',기신:'나를 지치게 하는 기운'};
@@ -338,7 +338,7 @@
  else if(band==='신강')text+=' 스스로 밀고 나가는 힘도 받쳐줘서 한번 정한 일은 쉽게 놓지 않으세요. 대신 다른 방법을 받아들이는 데 시간이 걸려요.';
  else if(band==='중화')text+=' 자기 뜻을 밀고 나가면서도 상황을 살피는 힘이 함께 있어요. 모두의 조건을 맞추려 할 때는 내 결정이 늦어져요.';
  var hooks={비겁:'내 기준을 지키는 힘, 언제 고집으로 바뀔까요?',식상:'생각을 밖으로 꺼내야 마음이 풀리는 이유가 있어요.',재성:'말보다 결과를 먼저 보는 눈을 갖고 있어요.',관성:'남들은 넘기는 약속도 그냥 지나치지 못하시죠?',인성:'머리로 납득해야 마음도 움직이시죠?'},hook=hooks[top];var alt={비겁:['남이 정해 주는 건 싫고 내가 정하는 건 끝까지 가죠?','양보하면 지는 것 같은 순간, 있지 않나요?'],식상:['속에 담아 두면 답답하고 말하고 나면 후회되죠?','말이 먼저 나가는 날과 막히는 날, 차이는 어디서 올까요?'],재성:['돈이든 시간이든 남는 게 있어야 마음이 놓이죠?','내 몫이 얼마인지 계산부터 하게 되는 순간이 있어요.'],관성:['해야 한다는 생각이 쉬는 시간까지 따라오죠?','기대에 맞추느라 내 마음은 뒤로 미룬 적 있죠?'],인성:['알아야 안심이 되는데, 알수록 시작은 늦어지죠?','충분히 이해하고 나서야 움직이는 편이죠?']},pick=(Number(String(id).replace(/[^0-9]/g,'')||0)+String(c.title||'').length)%3;if(alt[top]&&pick>0)hook=alt[top][pick-1];
- if(id==='timeline_self_02'){hook=top==='관성'?'잘 달리는 것만큼, 제때 멈추는 게 중요한 차예요.':top==='식상'?'시동은 빠른데, 멈출 타이밍을 놓치시나요?':top==='인성'?'지도와 연료를 챙기느라 출발이 늦어지는 차예요.':'내 사주가 자동차라면, 힘이 실리는 부품부터 달라요.';text=name+' '+({관성:'약속과 책임을 지키는 관성 기운이 강해요. 자동차로 치면 브레이크와 안전장치를 꼼꼼히 챙기는 차예요.\n\n일을 맡기면 빠진 게 없는지 확인하고 끝까지 챙기세요. 대신 달려도 되는 길에서도 자꾸 멈춰 확인하는 습관이 있어요.',인성:'배우고 준비하는 인성 기운이 강해요. 자동차로 치면 연료를 넉넉히 채우고 지도를 익혀야 출발하는 차예요.\n\n낯선 일도 꼼꼼히 준비해서 실수를 줄이세요. 대신 준비를 끝낼 기준이 없으면 출발이 늦어져요.',식상:'직접 표현하고 실행하는 식상 기운이 강해요. 자동차로 치면 시동이 빠르고 가속이 시원한 차예요.\n\n생각한 것을 직접 해보면서 답을 찾으세요. 대신 여러 일을 동시에 벌이면 마무리를 놓쳐요.',재성:'시간과 돈, 결과를 챙기는 재성 기운이 강해요. 자동차로 치면 연비와 도착 시간을 자주 확인하는 차예요.\n\n들인 만큼 무엇이 남는지 꼼꼼히 살피세요. 대신 숫자만 보느라 함께하는 사람의 마음을 지나칠 때가 있어요.',비겁:'내 기준으로 움직이는 비겁 기운이 강해요. 자동차로 치면 핸들을 스스로 잡고 내가 정한 길로 가는 차예요.\n\n결정한 일은 남의 말에 쉽게 흔들리지 않고 밀고 나가세요. 대신 함께하는 사람의 속도도 살펴야 해요.'}[top]);}
+ if(id==='timeline_self_02'){hook=top==='관성'?'잘 달리는 것만큼, 제때 멈추는 게 중요한 차예요.':top==='식상'?'시동은 빠른데, 멈출 타이밍을 놓치시나요?':top==='인성'?'지도와 연료를 챙기느라 출발이 늦어지는 차예요.':'내 사주가 자동차라면, 나는 어떤 차일까요?';text=name+' '+({관성:'약속과 책임을 중요하게 여기는 사람이에요. 자동차로 치면 브레이크와 안전장치를 꼼꼼히 챙기는 차예요.\n\n일을 맡기면 빠진 게 없는지 확인하고 끝까지 챙겨요. 대신 달려도 되는 길에서도 자꾸 멈춰 확인하는 습관이 있어요.',인성:'배우고 준비한 다음에야 움직이는 사람이에요. 자동차로 치면 연료를 넉넉히 채우고 지도를 익혀야 출발하는 차예요.\n\n낯선 일도 꼼꼼히 준비해서 실수가 적어요. 대신 준비를 끝낼 기준이 없으면 출발이 늦어져요.',식상:'생각이 나면 바로 해 봐야 하는 사람이에요. 자동차로 치면 시동이 빠르고 가속이 시원한 차예요.\n\n생각한 것을 직접 해 보면서 답을 찾아요. 대신 여러 일을 동시에 벌이면 마무리를 놓쳐요.',재성:'시간과 돈, 결과를 꼼꼼히 챙기는 사람이에요. 자동차로 치면 연비와 도착 시간을 자주 확인하는 차예요.\n\n들인 만큼 무엇이 남는지 꼼꼼히 살펴요. 대신 숫자만 보느라 함께하는 사람의 마음을 지나칠 때가 있어요.',비겁:'내 기준대로 움직이는 사람이에요. 자동차로 치면 핸들을 스스로 잡고 내가 정한 길로 가는 차예요.\n\n결정한 일은 남의 말에 쉽게 흔들리지 않고 밀고 나가요. 대신 함께하는 사람의 속도도 살펴야 해요.'}[top]);}
  else if(id==='timeline_self_03'){hook='겉으로 보이는 나와 가까운 사람이 아는 나는 왜 다를까요?';var day=sd.pillars&&sd.pillars.day;if(day)text+=' '+day.ko+' 일주는 이 기운이 일상의 관계에서 드러나는 모습을 함께 보는 자리예요.';}
  else {var title=c.title||'';hook=TITLE_HOOKS[String(title).replace(/[\s?？.]/g,'')]||hook||title.replace(/[?？]$/,'');}
  return {hook:hook,text:/^timeline_self_0[23]$/.test(id)?text:null};
@@ -363,13 +363,13 @@
   lines=lines.filter(function(t){return t&&!/undefined|NaN|null/.test(t);});if(!lines.length)return '';
   return '<div class="reading-basis-group reading-facts"><h3>이 사주에서 확인된 조건</h3>'+lines.map(function(t){return '<p class="reading-mine" data-reading-role="evidence"><b>내 사주에서는</b> '+esc(t)+'.</p>';}).join('')+'</div>';}
  function compatHtml(c){var sd=c&&c.readingVisualData,cp=sd&&sd.compat;if(!cp||!(cp.good||[]).length)return '';
-  return '<div class="reading-compat"><h3>내 사주로 계산한 나의 궁합 일주</h3><p class="rc-note">내 원국의 억부·조후·오행 균형을 기준으로 60일주를 하나씩 비교한 값이에요. 상대의 전체 사주가 아니라 일주 두 글자만 가정한 참고라서, 두 사람의 전체 사주를 보면 달라질 수 있어요.</p>'
-   +cpList('나와 잘 맞는 일주','보완도가 높은 순',cp.good,true,'reasons',5)
-   +cpList('충돌·마찰에 주의할 일주','일지 충·형 같은 자극이 큰 순',cp.risky,true,'cautions',5)
-   +cpList('내가 끌리는 일주','내 사주가 좋아하는 타입',cp.toThem,false,'',3)
-   +cpList('나를 좋아하기 쉬운 일주','상대 일주가 나를 좋아하기 쉬운 조합',cp.toMe,false,'',3)
-   +cpList('서로 끌리는 일주','양쪽 끌림이 모두 높은 조합',cp.mutual,false,'',3)
-   +'<p class="rc-note">충돌·마찰 일주는 만나면 안 된다는 뜻이 아니에요. 서로 자극이 큰 조합이라 속도를 맞추고 대화를 더 해야 편해진다는 뜻이고, 끌림이 강해도 궁합 조건은 따로 볼 수 있어요.</p></div>';}
+  return '<div class="reading-compat"><h3>나와 잘 맞는 사람, 부딪히는 사람</h3><p class="rc-note">태어난 날에 따라 사람을 60가지로 나누고, 나와 하나씩 맞춰 본 결과예요. 태어난 날만 본 것이라, 두 사람의 사주를 다 놓고 보면 달라질 수 있어요.</p>'
+   +cpList('나와 잘 맞는 사람','나에게 없는 걸 채워 주는 순',cp.good,true,'reasons',5)
+   +cpList('부딪히기 쉬운 사람','자주 부딪히는 순',cp.risky,true,'cautions',5)
+   +cpList('내가 끌리는 사람','내가 좋아하는 타입',cp.toThem,false,'',3)
+   +cpList('나를 좋아하기 쉬운 사람','상대가 먼저 다가오기 쉬워요',cp.toMe,false,'',3)
+   +cpList('서로 끌리는 사람','둘 다 마음이 가요',cp.mutual,false,'',3)
+   +'<p class="rc-note">부딪히기 쉽다고 만나면 안 된다는 뜻은 아니에요. 천천히 맞춰 가며 얘기를 더 많이 해야 편해지는 사이예요. 끌린다고 꼭 잘 맞는 것도 아니고요.</p></div>';}
  // 서사 엔진(life-narrative.js, 스위치 lifeNarrative): 결과가 있으면 본문 5단계·후킹·근거 펼쳐보기를 그 결과로 쓴다. 없으면 기존 DB 문안 그대로.
  function narrativeBasis(ln){var ev=ln.evidence||{};return '<details class="reading-basis-group reading-narrative-basis"><summary>명리 근거 보기 · 왜 이렇게 풀이했나요?</summary>'+(ev.lines||[]).map(function(t){t=plainBasis(t);return t?'<p data-reading-role="why">'+esc(t)+'</p>':'';}).join('')+((ev.terms||[]).length?'<dl class="reading-terms">'+ev.terms.map(function(x){return '<dt>'+esc(x.term)+'</dt><dd>'+esc(plainBasis(x.text))+'</dd>';}).join('')+'</dl>':'')+'</details>';}
  // 시기표 카드가 다루는 운 문단(life-narrative.js chapterLuck·luckStage0 의 대운 문장): 지금 대운·교운기·다음 대운·말년 대운
@@ -380,7 +380,7 @@
  function periodsHtml(card,c){var items=card.items||[],sd=c&&c.readingVisualData,topic=c&&/^(wealth|career|love)$/.test(c.editorialTopicId||'')?c.editorialTopicId:((c&&(c.editorialContractId||c.id)||'').split('_')[1]||'life'),pk=sd?[sd.gender,sd.dayPillar&&sd.dayPillar.ko,sd.daewoon&&sd.daewoon[0]&&sd.daewoon[0].startYear,sd.nowYear].join('|'):'',seen=PERIOD_SEEN[pk]||(PERIOD_SEEN[pk]={});if(!/^(wealth|career|love)$/.test(topic))topic='life';
   var cur=items.filter(function(x){return x.tense==='current';})[0],crossTxt='';if(card.cross&&cur){var ye=+String(cur.years).split('~')[1]||0,ae=+(String(cur.age).match(/~(d+)/)||[])[1]||0;crossTxt=ye?ye+'년에 10년 운이 바뀌어요. 앞뒤 한 해씩('+(ye-1)+'~'+(ye+1)+'년'+(ae?', 만 '+(ae-1)+'~'+(ae+1)+'세':'')+')은 일·관계·생활이 흔들리기 쉬우니, 큰 결정은 새 흐름이 자리 잡는 걸 보고 내리세요.':card.cross;}
   var showCross=crossTxt&&!seen.cross,showFoot=!seen.foot,showLine=!seen.line;if(showCross)seen.cross=1;seen.foot=1;seen.line=1;
-  return '<div class="rd-periods u-daeun"><h3>10년 단위로 보면 '+unitChip('daeun')+'</h3>'+(showLine?'<p class="u-line">칸 하나가 10년이에요. 해마다·달마다의 흐름은 "운이 바꾸는 것"에서 짚어요.</p>':'')+'<ol class="rp-list">'+items.map(function(x){var tr=sd&&R.ReadingText&&dwTier(sd,topic,x.gz,+String(x.years).slice(0,4)),t=tr?TIER_TAG[tr.k]:(TONE_TAG[x.tone]||TONE_TAG.mixed),now=x.tense==='current';
+  return '<div class="rd-periods u-daeun"><h3>10년 단위로 보면 '+unitChip('daeun')+'</h3>'+(showLine?'<p class="u-line">칸 하나가 10년이에요.</p>':'')+'<ol class="rp-list">'+items.map(function(x){var tr=sd&&R.ReadingText&&dwTier(sd,topic,x.gz,+String(x.years).slice(0,4)),t=tr?TIER_TAG[tr.k]:(TONE_TAG[x.tone]||TONE_TAG.mixed),now=x.tense==='current';
    return '<li class="rp-item '+t[0]+(now?' rp-now':'')+(x.tense==='past'?' rp-past':'')+'"><div class="rp-when"><b>'+esc(x.label)+'</b><span class="rp-age">'+esc(x.age)+' · '+esc(x.years)+'</span><em class="rp-tone">'+esc(t[1])+'</em></div><p>'+esc(x.text)+'</p></li>';}).join('')+'</ol>'
   +(showCross?'<p class="rp-note">'+esc(crossTxt)+'</p>':'')+(showFoot?'<p class="rp-foot">지난 시기는 기억과 맞춰 보고, 앞으로의 시기는 준비할 방향으로 읽어 주세요. 좋음·무난·조심은 그 10년이 이 주제에서 나에게 얼마나 잘 맞는지예요.</p>':'')+'</div>';}
  // 2026-12-04: 고객 화면에서 '경술 대운'·'己酉 대운' 같은 간지 이름은 빼고 나이·연도와 쉬운 말로(본문 DB·블록 문장 모두, 글자 부분만)
@@ -425,13 +425,17 @@
    var paras=items.map(function(b){return readingParagraphs(plainBasis(b.text),false).filter(function(t){return MINE.test(t)||(!NOTE_SENTENCE.test(t)&&!CALC_SENTENCE.test(t));}).map(function(t){return MINE.test(t)?'<p class="reading-mine" data-reading-role="'+role+'"><b>내 사주에서는</b> '+esc(t.replace(MINE,''))+'</p>':'<p data-reading-role="'+role+'">'+esc(t)+'</p>';}).join('');}).join('');if(!paras)return '';return role==='why'?'<details class="reading-basis-group reading-why-fold"><summary>명리 근거 보기 · 왜 이렇게 풀이했나요?</summary>'+paras+'</details>':'<div class="reading-basis-group"><h3>명리로 본 근거</h3>'+paras+'</div>';}
   if(psyFirst){put('b',0,section(c,ci,'psych_first',psyFirst,'text-reading-psych'));psyFirst='';}
   if((c.editorialContractId||c.id)==='timeline_self_28'&&!out.creative&&!out.education&&!(feat&&feat.rest)){var cph=compatHtml(c);if(cph)put('c',45,section(c,ci,'compat',cph,'text-reading-compat'));}
-  if(R.ReadingDepth&&!out.creative&&!out.education){var depth=R.ReadingDepth.html(c,esc);if(depth)put('b',30,section(c,ci,'depth',depth,'text-reading-depth'));}
+  if(R.ReadingDepth&&!out.creative&&!out.education){var depth=R.ReadingDepth.html(c,esc),dmore=FLOW&&R.ReadingDepth.more?R.ReadingDepth.more(c,esc):'';if(depth)put('b',30,section(c,ci,'depth',depth,'text-reading-depth'));
+   // 2026-12-19 한 장에 서로 다른 얘기가 4~5문단씩 이어져 읽기 힘들던 것: 본문에는 둘만, 나머지는 장 끝에 접어 둔다(글은 그대로 있음)
+   if(FLOW&&R.ReadingInsight)dmore+=R.ReadingInsight.html(c,esc,'more');
+   if(dmore)put('d',90,section(c,ci,'depth_more','<details class="reading-basis-group rd-again"><summary>조금 더 읽어 보기</summary>'+dmore+'</details>','text-reading-depth'));}
   // 안 쓰던 엔진 블록(engine-blocks.js): 전체 인생 흐름 ← 30년 대운 구간, 기질·자동차 비유 ← 격국
   if(R.EngineBlocks&&!out.creative&&!out.education){var eb=R.EngineBlocks.html(c,esc);if(eb)put('c',60,section(c,ci,'engine',eb,'text-reading-engine'));}if(R.LuckLayerBlocks&&!out.creative&&!out.education){var lb=R.LuckLayerBlocks.html(c,esc);if(lb)put('c',70,section(c,ci,'luck',lb,'text-reading-luck'));}   /* 운 분석 층 블록(2026-11-18) */
-  if(R.ReadingInsight&&!out.creative&&!out.education){var insight=R.ReadingInsight.html(c,esc);if(insight)put('b',40,section(c,ci,'insight',insight,'text-reading-insight'));}
+  if(R.ReadingInsight&&!out.creative&&!out.education){var insight=R.ReadingInsight.html(c,esc,FLOW?'one':'');if(insight)put('b',40,section(c,ci,'insight',insight,'text-reading-insight'));}
   if(FLOW)['a','b','c','d'].forEach(function(k){BK[k].slice().sort(function(x,y){return x.p-y.p||x.n-y.n;}).forEach(function(x){h+=x.h;});});   /* 2026-12-18 사용자 요청으로 '1 한 줄 결론' 같은 번호 이름표는 뺀다. 순서는 그대로 */
   // 2026-12-05 용어를 풀어 쓴 문장의 원래 모습(plain-terms.js sink)은 장 끝 '명리 근거 보기'에 모은다
-  var PTK=root.MantraPlainTerms;if(PTK&&PTK.sink&&PTK.sink.length){h+=section(c,ci,'terms','<details class="reading-basis-group reading-why-fold reading-term-fold"><summary>명리 근거 보기 · 쉬운 말로 풀기 전 원래 표현</summary>'+PTK.sink.map(function(t){return '<p data-reading-role="why">'+esc(t)+'</p>';}).join('')+'</details>','text-reading-why');PTK.sink=[];}
+  var PTK=root.MantraPlainTerms;var BODY_T=h.replace(/<[^>]+>/g,' '),TERMS=((PTK&&PTK.sink)||[]).map(function(t){return t.split(/(?<=[.!?])\s+/).filter(function(s){return !s.trim()||BODY_T.indexOf(esc(s.trim()))<0;}).join(' ').trim();}).filter(Boolean);   /* 2026-12-19 본문에 이미 있는 문장은 근거에서 다시 쓰지 않는다 */
+  if(PTK&&PTK.sink&&!TERMS.length)PTK.sink=[];if(TERMS.length){h+=section(c,ci,'terms','<details class="reading-basis-group reading-why-fold reading-term-fold"><summary>명리 근거 보기 · 쉬운 말로 풀기 전 원래 표현</summary>'+TERMS.map(function(t){return '<p data-reading-role="why">'+esc(t)+'</p>';}).join('')+'</details>','text-reading-why');PTK.sink=[];}
   if(whyLate)h+=whyLate;
   // 장 사이 사실 소개 반복(fact-once.js trimIntro): 근거 상자를 붙이기 전에, 이 장이 처음 소개하는 장이 아니면 소개 구절을 걷는다
   // 2026-12-18 한 사람에게 한 판정만(trait-agree.js): 깊이·포인트 조각이 결론·앞 장과 반대 성향을 말하거나 엔진 값과 어긋나면 그 문장만 뺀다
@@ -439,7 +443,7 @@
   // 2026-12-18 같은 칸에 점수 순위판(rk-board)이 있으면 같은 주제를 다른 기준으로 줄 세운 命簿 점검표는 뺀다(1번이 서로 달라 엇갈림: love_06·career_07/09/10·wealth_09)
   if(/class="rk-board/.test(h))h=h.replace(/<section class="dp-embed dp fx"><p class="fx-kick">命簿 · 점검표<\/p>(?:(?!<section)[\s\S])*?<\/section>/g,'');
   // 2026-12-18 장 끝 '가장 힘이 실리는 구간'은 같은 장 순위표(rt-rank) 1위와 같은 10년·같은 나이 표기로(서사는 다른 점수로 골라 5명 중 1명꼴로 다른 10년, 나머지도 나이 1살 차이였음)
-  (function(){var r1=/<ol class="rt-rank"><li[^>]*data-gz="([^"]+)"[^>]*>[\s\S]*?<strong>(?:<i[^>]*><\/i>)?(만 \d+~\d+세) \(\d{4}~\d{4}년\)(?: · 지금)?<\/strong>/.exec(h);if(!r1)return;h=h.replace(/만 \d+~\d+세\(([^)]{1,4}) (10년 운|대운)\)([이가]) 가장 힘이 실리는 구간/,function(all,gz,u,j){return r1[2]+'('+r1[1]+' '+u+')'+j+' 가장 힘이 실리는 구간';});})();
+  (function(){var r1=/<ol class="rt-rank"><li[^>]*data-gz="([^"]+)"[^>]*>[\s\S]*?<strong>(?:<i[^>]*><\/i>)?(만 \d+~\d+세) \(\d{4}~\d{4}년\)(?: · 지금)?<\/strong>/.exec(h);if(!r1)return;h=h.replace(/만 \d+~\d+세\(([^)]{1,4}) (10년 운|대운)\)([이가]) 가장 잘 풀리는 때/,function(all,gz,u,j){return r1[2]+'('+r1[1]+' '+u+')'+j+' 가장 잘 풀리는 때';});})();
   if(R.FactOnce&&R.FactOnce.trimIntro&&!out.creative&&!out.education)h=R.FactOnce.trimIntro(c.readingVisualData,h,c.editorialContractId||c.id);
   var body=chapterFacts(c)+basisGroup('evidence');
   var claims=(c.interpretationAnalysis||{}).claims||[],sources=[],conditions=[];

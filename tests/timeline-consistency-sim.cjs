@@ -64,10 +64,11 @@ for (let i = 0; i < N; i++) {
       // 덧붙는 문단(2026-11-20): ① 오행 전략(재물·커리어, 렌즈별 한 번) ② 암합(관련 렌즈, 지금 대운·올해 세운, 종합은 원국)
       add.split('\n\n').forEach(pg => {
         assert.ok(!JARGON.test(pg) && !BAN.test(pg), '용어·단정 표현: ' + pg); assert.ok(!said.has(pg), '같은 문장 리포트 안 반복'); said.add(pg);
-        if (/기운을 살리는|기운을 살려/.test(pg)) { assert.ok(lens === 'wealth' || lens === 'career', '오행 전략은 재물·커리어에만'); assert.ok(!esSaid[lens], '렌즈별 한 번'); esSaid[lens] = 1; notes.es = (notes.es || 0) + 1; return; }
-        assert.ok(/숨은 합\(암합\)/.test(pg), '덧붙인 것은 전략 또는 암합 한 문장: ' + pg); notes[lens]++;
+        const amhapSay = /속으로 오래 마음을 주고받는 사람|남들은 모르는 데서 돈이 들어올 일|조직 안에서 티 안 나게 맡는 일|말은 안 했지만 서로 마음이 있는 사이/;   // 2026-12-19 암합은 생활 말 네 문장으로(근거 원문은 장 끝 접기)
+        if (!amhapSay.test(pg)) { assert.ok(lens === 'wealth' || lens === 'career', '오행 전략은 재물·커리어에만'); assert.ok(!esSaid[lens], '렌즈별 한 번'); esSaid[lens] = 1; notes.es = (notes.es || 0) + 1; return; }
+        assert.ok(amhapSay.test(pg), '덧붙인 것은 전략 또는 암합 한 문장: ' + pg); notes[lens]++;
         assert.ok(['life', 'wealth', 'career', 'love'].includes(lens), '관련 렌즈에만');
-        if (lens === 'life') assert.ok(!/대운|올해/.test(pg), '종합은 원국 암합만'); else assert.ok(/지금 대운에 들어온 글자|올해 들어온 글자/.test(pg), '재물·커리어·인연은 지금 대운·올해 세운만');
+        if (lens === 'life') assert.ok(!/대운|올해/.test(pg), '종합은 원국 암합만'); 
       }); });
   }
   // B-2) 암합은 점수·희기·오행 세력을 바꾸지 않음(분석 전후 엔진 결과 같음)

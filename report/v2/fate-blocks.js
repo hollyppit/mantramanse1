@@ -26,10 +26,10 @@
   function grpTxt(g) { return g ? g + '(' + (GRP_MEAN[g] || '') + ')' : ''; }
 
   /* ── 오행별 생활 재료 ── */
-  var ACT = { 목: '배우고 새로 시작하는 일', 화: '드러내고 알리는 일', 토: '쌓고 지키는 일', 금: '정리하고 결단하는 일', 수: '흐름을 읽고 옮겨 가는 일' };
+  var ACT = { 목: '배우고 새로 시작하는 일', 화: '사람들 앞에 나서서 알리는 일', 토: '꾸준히 모으고 관리하는 일', 금: '기준대로 정리하고 마무리 짓는 일', 수: '정보를 모으고 여기저기 다니는 일' };
   var SIGN = { 목: '새로 배울 거리와 사람이 생길 때', 화: '나를 알릴 자리가 열릴 때', 토: '오래 쌓아 온 것이 인정받을 때', 금: '군더더기를 정리하고 기준을 세웠을 때', 수: '자리를 옮기거나 새 정보가 들어올 때' };
-  var TRAP = { 목: '벌여 놓은 일이 너무 많아 하나도 끝나지 않는', 화: '보여 주는 데 힘을 다 써 속이 비는', 토: '익숙한 것만 붙들다 기회를 놓치는', 금: '너무 날카롭게 잘라 내 사람과 기회를 함께 잃는', 수: '이리저리 흘러 다니며 한곳에 쌓이지 않는' };
-  var WARN = { 목: '할 일을 자꾸 새로 벌일 때', 화: '남의 시선과 반응에 마음이 쏠릴 때', 토: '변화가 귀찮아 하던 대로만 할 때', 금: '옳고 그름만 따지며 선을 그을 때', 수: '마음이 붕 떠 이곳저곳 옮겨 다닐 때' };
+  var TRAP = { 목: '벌여 놓은 일이 너무 많아 하나도 끝나지 않는', 화: '보여 주는 데 힘을 다 쓰고 실속은 못 챙기는', 토: '익숙한 것만 붙들다 기회를 놓치는', 금: '너무 날카롭게 잘라 내 사람과 기회를 함께 잃는', 수: '이리저리 흘러 다니며 한곳에 쌓이지 않는' };
+  var WARN = { 목: '할 일을 자꾸 새로 벌일 때', 화: '남의 시선과 반응에 마음이 쏠릴 때', 토: '변화가 귀찮아 하던 대로만 할 때', 금: '옳고 그름만 따지며 선을 그을 때', 수: '마음이 붕 떠서 이것저것 건드리기만 할 때' };
   var REM = {
     목: { color: '초록·청록', dir: '동쪽', time: '아침', place: '숲길·서점·식물이 있는 카페', small: '아침 10분 새 글 한 편 읽기', week: '배우고 싶던 것 하나 등록하기', month: '한 달 동안 매일 조금씩 쌓는 기록 하나 끝내기' },
     화: { color: '빨강·주황', dir: '남쪽', time: '한낮', place: '햇볕 드는 창가·공연장·사람 많은 거리', small: '오늘 한 사람에게 먼저 말 걸기', week: '내가 한 일을 한 번 밖에 보여 주기', month: '한 달에 한 번 사람 앞에 서는 자리 만들기' },
@@ -52,10 +52,10 @@
   };
   var gLine = function (topic, kind, g) { return g && SCN_G[topic] && SCN_G[topic][kind][g] || ''; };
   var SCN = {
-    wealth: { best: '돈이 모이는 그림', worst: '돈이 새는 그림', bestDo: function (b) { return ACT[b.yong] + '에서 수입이 붙어요. ' + gLine('wealth', 'best', b.yongG); }, worstDo: function (b) { return TRAP[b.gi] + ' 쪽으로 돈이 흘러가요. ' + gLine('wealth', 'worst', b.giG); } },
-    career: { best: '일이 풀리는 그림', worst: '일이 막히는 그림', bestDo: function (b) { return jo(ACT[b.yong], '을', '를') + ' 맡을 때 실력이 드러나요. ' + gLine('career', 'best', b.yongG); }, worstDo: function (b) { return TRAP[b.gi] + ' 방식으로 일하면 성과가 흩어져요. ' + gLine('career', 'worst', b.giG); } },
-    self: { best: '내가 가장 빛나는 그림', worst: '내가 가장 무너지는 그림', bestDo: function (b) { return jo(ACT[b.yong], '을', '를') + ' 할 때 표정부터 달라져요. ' + gLine('self', 'best', b.yongG); }, worstDo: function (b) { return TRAP[b.gi] + ' 모습이 반복될 때 스스로 지쳐 가요. ' + gLine('self', 'worst', b.giG); } },
-    love: { best: '관계가 깊어지는 그림', worst: '관계가 식는 그림', bestDo: function (b) { return jo(ACT[b.yong], '을', '를') + ' 함께할 때 마음이 가까워져요. ' + gLine('love', 'best', b.yongG); }, worstDo: function (b) { return TRAP[b.gi] + ' 모습이 관계에서도 드러나요. ' + gLine('love', 'worst', b.giG); } }
+    wealth: { best: '돈이 모이는 그림', worst: '돈이 새는 그림', bestDo: function (b) { return ACT[b.yong] + '에서 수입이 붙어요. ' + gLine('wealth', 'best', b.yongG); }, worstDo: function (b) { return TRAP[b.gi] + ' 사이에 돈이 새요. ' + gLine('wealth', 'worst', b.giG); } },
+    career: { best: '일이 풀리는 그림', worst: '일이 막히는 그림', bestDo: function (b) { return jo(ACT[b.yong], '을', '를') + ' 맡으면 실력이 금방 보여요. ' + gLine('career', 'best', b.yongG); }, worstDo: function (b) { return TRAP[b.gi] + ' 식으로 일하면 애쓴 만큼 남는 게 없어요. ' + gLine('career', 'worst', b.giG); } },
+    self: { best: '내가 가장 빛나는 그림', worst: '내가 가장 무너지는 그림', bestDo: function (b) { return jo(ACT[b.yong], '을', '를') + ' 할 때 표정부터 달라져요. ' + gLine('self', 'best', b.yongG); }, worstDo: function (b) { return TRAP[b.gi] + ' 날이 이어지면 나부터 지쳐요. ' + gLine('self', 'worst', b.giG); } },
+    love: { best: '관계가 깊어지는 그림', worst: '관계가 식는 그림', bestDo: function (b) { return jo(ACT[b.yong], '을', '를') + ' 함께할 때 마음이 가까워져요. ' + gLine('love', 'best', b.yongG); }, worstDo: function (b) { return TRAP[b.gi] + ' 버릇이 둘 사이에서도 나와요. ' + gLine('love', 'worst', b.giG); } }
   };
   function scenario(H, part) {
     var b = base(H), t = SCN[part.topic] || SCN.wealth, cur = b.cur, curTxt = cur ? '10년 운(' + cur.startYear + '~' + cur.endYear + '년)' : '10년 운';
@@ -64,9 +64,9 @@
       var good = kind === 'best', el = good ? b.yong : b.gi;
       return '<div class="fx-side fx-' + kind + (curSide === kind ? ' is-now' : '') + '"><p class="fx-sk">' + (good ? '最上 · 최고' : '最下 · 최악') + '</p><h4>' + esc(good ? t.best : t.worst) + '</h4>' +
         '<dl><div><dd>' + esc(good ? SIGN[el] : WARN[el]) + '</dd></div><div><dd>' + esc(good ? t.bestDo(b) : t.worstDo(b)) + '</dd></div><div><dt>명리 근거</dt><dd>' + esc((good ? '나를 채워 주는 기운(용신)' : '나를 지치게 하는 기운(기신)') + ' · ' + el + '(' + EL_HJ[el] + ')') + '</dd></div></dl>' +
-        (curSide === kind ? '<p class="fx-now">지금 ' + esc(curTxt) + '은 이쪽 기운이 들어와 있어요.</p>' : '') + '</div>';
+        (curSide === kind ? '<p class="fx-now">지금 ' + esc(curTxt) + '은 이쪽으로 가기 쉬운 때예요.</p>' : '') + '</div>';
     };
-    return '<section class="dp-embed dp fx"><p class="fx-kick">命簿 · 두 갈래 길</p><h3 class="fx-title">같은 사주, 두 갈래 결말</h3><p class="fx-lead">' + esc(who(H) + '의 사주에서 결말을 가르는 건 ' + b.yong + '(' + EL_HJ[b.yong] + ') 기운을 쓰느냐, ' + b.gi + '(' + EL_HJ[b.gi] + ') 기운에 끌려가느냐예요.') + '</p><div class="fx-two">' + col('best') + col('worst') + '</div></section>';
+    return '<section class="dp-embed dp fx"><p class="fx-kick">命簿 · 두 갈래 길</p><h3 class="fx-title">같은 사주, 두 갈래 결말</h3><p class="fx-lead">' + esc(who(H) + '도 ' + ({ career: '일하는 버릇에 따라 회사 생활이', self: '하루를 어떻게 보내느냐에 따라 사는 모습이', love: '상대를 어떻게 대하느냐에 따라 사이가' }[part.topic] || '돈 쓰는 버릇에 따라 통장이') + ' 이만큼 달라져요.') + '</p><div class="fx-two">' + col('best') + col('worst') + '</div></section>';
   }
 
   /* ② 맞는 사람 · 거리 둘 사람 */
@@ -83,9 +83,9 @@
     var card = function (good) {
       var el = good ? b.yong : b.gi;
       return '<div class="fx-person fx-' + (good ? 'best' : 'worst') + '"><p class="fx-sk">' + (good ? '貴人 · 곁에 둘 사람' : '警 · 거리 둘 사람') + '</p><h4>' + esc(PPL_EL[el] + ' 사람') + '</h4>' +
-        '<dl><div><dd>' + esc(EL_KO[el] + ' 기운이 강한 사람 · ' + EL_KO[el] + ' 기운의 날(' + STEMS_OF[el] + ')에 태어난 사람') + '</dd></div><div><dd>' + esc(good ? w.good : w.bad) + '</dd></div><div><dd>' + esc(good ? '내 사주가 가장 필요로 하는 기운을 가진 사람이라, ' + ({ wealth: '돈 앞에서 치우치던 선택의', career: '같이 일하면 서로의' }[part.topic] || '곁에 있으면') + ' 균형이 맞아요.' : '내 사주에 이미 많거나 나를 지치게 하는 기운을 가진 사람이라, ' + ({ wealth: '씀씀이가', career: '일하는 방식이' }[part.topic] || '함께 있으면') + ' 한쪽으로 더 기울어요.') + '</dd></div>' + (good ? '' : '<div><dd>' + esc(w.tip) + '</dd></div>') + '</dl></div>';
+        '<dl><div><dd>' + esc(EL_KO[el] + ' 기운이 강한 사람 · ' + EL_KO[el] + ' 기운의 날(' + STEMS_OF[el] + ')에 태어난 사람') + '</dd></div><div><dd>' + esc(good ? w.good : w.bad) + '</dd></div><div><dd>' + esc(good ? '나한테 없는 걸 가진 사람이라, ' + ({ wealth: '돈 앞에서 내가 놓친 걸 짚어 줘요.', career: '같이 일하면 내 빈틈이 메워져요.' }[part.topic] || '곁에 있으면 마음이 놓여요.') : '내 나쁜 버릇을 부추기는 사람이라, ' + ({ wealth: '같이 있으면 씀씀이가 커져요.', career: '같이 일하면 일이 더 꼬여요.' }[part.topic] || '만나고 오면 더 지쳐요.')) + '</dd></div>' + (good ? '' : '<div><dd>' + esc(w.tip) + '</dd></div>') + '</dl></div>';
     };
-    return '<section class="dp-embed dp fx"><p class="fx-kick">命簿 · 인연 대장</p><h3 class="fx-title">곁에 둘 사람과 거리 둘 사람</h3><p class="fx-lead">' + esc('사람의 좋고 나쁨이 아니라, ' + who(H) + '의 사주와 기운이 맞물리는 방식이에요.') + '</p><div class="fx-two">' + card(true) + card(false) + '</div></section>';
+    return '<section class="dp-embed dp fx"><p class="fx-kick">命簿 · 인연 대장</p><h3 class="fx-title">곁에 둘 사람과 거리 둘 사람</h3><p class="fx-lead">' + esc('나쁜 사람이라는 뜻은 아니에요. ' + who(H) + '과 잘 맞는지만 본 거예요.') + '</p><div class="fx-two">' + card(true) + card(false) + '</div></section>';
   }
 
   /* ③ 개운 처방전 */
@@ -95,21 +95,21 @@
     var cells = [['今日 · 오늘', r.small], ['今週 · 이번 주', r.week], ['今月 · 이번 달', r.month]];
     return '<section class="dp-embed dp fx"><p class="fx-kick">命簿 · 처방전</p><h3 class="fx-title">' + esc(topic) + '</h3><div class="fx-rx"><div class="fx-rx-h"><span>처방 받는 사람</span><b>' + esc(who(H)) + '</b><span>처방 근거</span><b>' + esc('나를 채워 주는 기운 ' + b.yong + '(' + EL_HJ[b.yong] + ')' + (b.hee ? ' · 돕는 기운 ' + b.hee + '(' + EL_HJ[b.hee] + ')' : '')) + '</b></div>' +
       '<ol class="fx-steps">' + cells.map(function (c) { return '<li><small>' + esc(c[0]) + '</small><p>' + esc(c[1]) + '</p></li>'; }).join('') + '</ol>' +
-      '<dl class="fx-rx-m"><div><dt>곁에 둘 색</dt><dd>' + esc(r.color) + '</dd></div><div><dt>좋은 방향</dt><dd>' + esc(r.dir) + '</dd></div><div><dt>좋은 때</dt><dd>' + esc(r.time) + '</dd></div><div><dt>기운이 차는 곳</dt><dd>' + esc(r.place) + '</dd></div></dl>' +
-      '<p class="fx-rx-f">' + esc(b.gi + '(' + EL_HJ[b.gi] + ') 기운이 강해지는 ' + (REM[b.gi] ? REM[b.gi].time : '') + '에는 큰 결정을 미루세요.') + '</p><span class="fx-stamp" aria-hidden="true">처방</span></div></section>';
+      '<dl class="fx-rx-m"><div><dt>곁에 둘 색</dt><dd>' + esc(r.color) + '</dd></div><div><dt>좋은 방향</dt><dd>' + esc(r.dir) + '</dd></div><div><dt>좋은 때</dt><dd>' + esc(r.time) + '</dd></div><div><dt>가면 힘이 나는 곳</dt><dd>' + esc(r.place) + '</dd></div></dl>' +
+      '<p class="fx-rx-f">' + esc((REM[b.gi] ? REM[b.gi].time : '밤') + '에는 큰 결정을 미루세요. 쉽게 지치고 판단이 흐려지는 시간이에요.') + '</p><span class="fx-stamp" aria-hidden="true">처방</span></div></section>';
   }
 
   /* ④ 미래의 내가 보내는 편지 — 사주 값(가장 큰 십성군·약한 십성군·용신·지금 대운)을 미래의 내가 돌아보며 말해 주는 형식 */
-  var ENGINE = { 비겁: '버티는 힘', 식상: '표현하는 힘', 재성: '현실을 다루는 힘', 관성: '책임을 지는 힘', 인성: '배우고 품는 힘' };
+  var ENGINE = { 비겁: '자립심', 식상: '표현력', 재성: '돈 감각', 관성: '책임감', 인성: '생각하는 힘' };
   var BRAKE = { 비겁: '네 편을 믿고 기대는 일', 식상: '하고 싶은 말을 밖으로 꺼내는 일', 재성: '내 몫을 챙기고 계산하는 일', 관성: '스스로 정한 규칙을 지키는 일', 인성: '쉬면서 채우는 일' };
   function letter(H) {
     var b = base(H), r = REM[b.yong] || REM.토, cur = b.cur, sh = H.sd && H.sd.daewoonShift, name = H.name ? H.name : '나';
     var paras = [
       '너는 ' + jo(ENGINE[b.top] || '너만의 힘', '을', '를') + ' 가장 크게 가지고 태어났어. 다들 무너질 때 혼자 버틴 날들, 기억나지? 그게 이 힘이었어.',
       b.low ? '그런데 ' + jo(BRAKE[b.low] || '쉬는 일', '은', '는') + ' 늘 서툴렀어. 솔직히 그것 때문에 손해 본 적도 꽤 있잖아. 약점이라기보다 안 써 본 근육이니까, 이제는 조금씩 써.' : '',
-      '너를 돕는 기운은 ' + b.yong + '(' + EL_HJ[b.yong] + ')' + (jo(b.yong, '이', '') === b.yong + '이' ? '이야. ' : '야. ') + r.time + '에, ' + r.place.split('·')[0] + ' 같은 곳에서, ' + jo(ACT[b.yong], '을', '를') + ' 해 봐. 답답할 때마다 그게 제일 빨리 통했어.',
+      '너한테는 ' + EL_KO[b.yong] + ' 기운이 약이야. ' + r.time + '에, ' + r.place.split('·')[0] + ' 같은 곳에서, ' + jo(ACT[b.yong], '을', '를') + ' 해 봐. 답답할 때마다 그게 제일 빨리 통했어.',
       sh && sh.phase === 'ending' && sh.to ? '지금 너는 ' + cur.startYear + '~' + cur.endYear + '년의 10년 운 끝자락에 있어. ' + Number(sh.date.slice(0, 4)) + '년 ' + Number(sh.date.slice(5, 7)) + '월부터는 새 10년 운이 시작돼. 끝내는 10년에서 남길 것 하나, 새 10년에 시작할 것 하나만 정하자. 둘 다 안 정하면 10년이 그냥 바뀌기만 해.'
-        : sh && sh.phase === 'starting' && sh.from ? '지금 너는 앞의 10년 운을 막 지나 ' + cur.startYear + '~' + cur.endYear + '년의 새 10년 운에 들어섰어. 바뀐 흐름이 몸에 붙는 데 1년쯤 걸리니 서두르지 마. 대신 이 10년에 남길 것 하나는 지금 정해.'
+        : sh && sh.phase === 'starting' && sh.from ? '지금 너는 앞의 10년 운을 막 지나 ' + cur.startYear + '~' + cur.endYear + '년의 새 10년 운에 들어섰어. 새 생활이 몸에 붙는 데 1년쯤 걸리니 서두르지 마. 대신 이 10년에 남길 것 하나는 지금 정해.'
         : cur ? '지금 너는 ' + cur.startYear + '~' + cur.endYear + '년의 10년 운을 지나고 있어. 이 10년이 끝날 때 "그때 뭐 했지?" 소리 안 나오게, 남길 것 하나만 정하자.' : '',
       '나는 그 길을 먼저 지나왔어. 미룬 건 다 후회로 남았고, 그때 정한 그 하나만 고마움으로 남았어.'
     ].filter(Boolean);

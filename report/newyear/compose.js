@@ -5,8 +5,8 @@
 (function (root) {
   'use strict';
   var TG_GROUP = { 비견: '비겁', 겁재: '비겁', 식신: '식상', 상관: '식상', 편재: '재성', 정재: '재성', 편관: '관성', 정관: '관성', 편인: '인성', 정인: '인성' };
-  var TG_PLAIN = { 비견: '나와 같은 편, 동료', 겁재: '경쟁자, 나눠 가질 사람', 식신: '꾸준히 만들어 내는 힘', 상관: '말과 표현, 튀는 재능', 편재: '움직이는 큰돈, 바깥 활동', 정재: '꼬박꼬박 들어오는 돈, 살림', 편관: '갑작스러운 책임과 압박', 정관: '나를 다잡는 질서와 평가', 편인: '혼자 파고드는 공부, 직감', 정인: '도와주는 사람, 자격과 문서' };
-  var BAND_PLAIN = { 순풍: '순풍(밀어 주는 흐름)', 보통: '보통(크게 기울지 않는 흐름)', 주의: '주의(조심할 일이 앞서는 흐름)', 부담: '부담(버텨야 하는 흐름)' };
+  var TG_PLAIN = { 비견: '나와 같은 편, 동료', 겁재: '경쟁자, 나눠 가질 사람', 식신: '꾸준히 만들고 해내는 일', 상관: '말과 표현, 튀는 재주', 편재: '움직이는 큰돈, 바깥 활동', 정재: '꼬박꼬박 들어오는 돈, 살림', 편관: '갑작스러운 책임과 압박', 정관: '지켜야 할 규칙과 평가', 편인: '혼자 파고드는 공부, 직감', 정인: '도와주는 사람, 자격과 문서' };
+  var BAND_PLAIN = { 순풍: '순풍(일이 잘 풀리는 편)', 보통: '보통(큰일 없이 지나가는 편)', 주의: '주의(조심할 일이 많은 편)', 부담: '부담(버텨야 할 일이 많은 편)' };
   var REL_PLAIN = { 천간합: '어울림', 천간충: '생각이 흔들림', 육합: '손잡음', 삼합: '큰 어울림', 반합: '반쯤 어울림', 방합: '같은 방향으로 모임', 충: '크게 흔들림', 형: '서로 긁힘', 파: '틀어짐', 해: '서운함', 원진: '괜한 미움', 귀문관: '예민해짐' };
   var EL_PLAIN = { 목: '나무(목)', 화: '불(화)', 토: '흙(토)', 금: '쇠(금)', 수: '물(수)' };
   var EL_HJ = { 목: '木', 화: '火', 토: '土', 금: '金', 수: '水' };
@@ -165,7 +165,7 @@
     function openRich() {
       var tone = modOk ? mod.tone : null, gside = { good: 'up', neutral: 'mid', caution: 'down', burden: 'down' }[tone], bside = { 순풍: 'up', 보통: 'mid', 주의: 'down', 부담: 'down' }[sj.year.band];
       var yw = yearWords(), w1 = yw[0], w2 = yw[1], words = yw.filter(Boolean), out = [];
-      if (words.length >= 2) out.push({ role: 'situation', text: '올해 나를 ' + (words.length === 3 ? '세' : '두') + ' 낱말로 말하면 ' + words.map(function (w) { return '「' + w + '」'; }).join('·') + '이에요. ' + (w2 && w1 ? '첫째는 올해 글자가 내 사주에 들어오는 모양, 둘째는 괘의 결, 셋째는 사주로 본 한 해 흐름에서 나왔어요.' : '앞은 올해 글자가 내 사주에 들어오는 모양, 뒤는 사주로 본 한 해 흐름에서 나왔어요.') });
+      if (words.length >= 2) out.push({ role: 'situation', text: '올해 나를 ' + (words.length === 3 ? '세' : '두') + ' 낱말로 말하면 ' + words.map(function (w) { return '「' + w + '」'; }).join('·') + '이에요. ' + (w2 && w1 ? '올해 마음이 흔들리는 날에는 이 세 낱말부터 떠올려 보세요.' : '올해 마음이 흔들리는 날에는 이 두 낱말부터 떠올려 보세요.') });
       if (gside && bside) out.push({ role: 'situation', text: RICH.OPEN_WEAVE[gside][bside] });
       return out;
     }
@@ -175,13 +175,13 @@
     // 관계 블록의 {relWithPlain} = 그 관계를 만드는 원국 기둥의 쉬운 이름
     var PILLAR_PLAIN = { 연주: '태어난 해의 기운', 월주: '태어난 달의 기운', 일주: '나 자신(태어난 날)의 기운', 시주: '태어난 시의 기운' };
     // 2026-12-07 전수 검토: 올해 글자가 원국과 합·충 등을 하나도 만들지 않고 삼재도 아니면 '기회와 위기' 절이 비었다 — 그 자체를 풀어 준다
-    var QUIET_YEAR = { hook: '올해는 아무도 당신 판을 흔들지 않아요. 그래서 핑계도 없는 해예요.', situation: '올해 들어오는 글자가 타고난 사주와 세게 부딪히거나 묶이는 자리가 없어서, 바깥 일에 휘둘리기보다 내 선택이 결과를 더 많이 정해요.', scene: '갑자기 판이 뒤집히는 일은 드물어요. 대신 미뤄 둔 일도 누가 등 떠밀어 주지 않아서, 연말까지 그대로 남아 있기 쉬워요.', advice: '올해 기회는 밖에서 오지 않고 내가 만들어요. 꼭 끝낼 일 두세 가지를 봄이 오기 전에 정해 두세요.' };
+    var QUIET_YEAR = { hook: '올해는 당신을 흔드는 사람이 별로 없어요. 그래서 핑계도 댈 수 없는 해예요.', situation: '남 때문에 계획이 틀어지는 일이 적어요. 내가 하면 되고, 안 하면 그대로예요.', scene: '갑자기 큰일이 터지는 일은 드물어요. 대신 미뤄 둔 일도 누가 등 떠밀어 주지 않아서, 연말까지 그대로 남아 있기 쉬워요.', advice: '올해 기회는 밖에서 오지 않고 내가 만들어요. 꼭 끝낼 일 두세 가지를 봄이 오기 전에 정해 두세요.' };
     var relBlock = null;
     if (relTypes.length) {
       relBlock = pick(BLOCKS, 'relation', withCtx({ rel: relTypes }), 'rel');
       if (relBlock) {
         var relType = relBlock.id.replace(/^relation\./, '').replace(/#alt$/, ''), rr = sj.year.relations.find(function (x) { return x.type === relType; }) || sj.year.relations[0];
-        ctx.place.relWithPlain = PILLAR_PLAIN[rr.with[0]] || '타고난 기운';
+        ctx.place.relWithPlain = rr.with[0] === '일주' ? '타고난 내 성격' : PILLAR_PLAIN[rr.with[0]] || '타고난 기운';
         relBlock = pick(BLOCKS, 'relation', withCtx({ rel: relTypes }), 'rel');   // 자리표시를 채워 다시 만든다(같은 해시라 같은 블록)
       }
     }
@@ -295,16 +295,16 @@
         // 달 글귀가 아예 없는 괘(보충본)는 '짚지 않는다'가 아니라 '전해지지 않는다'이고, 네 장에 같은 말이 반복되지 않게 화면 첫 장(재물)에서만 이유를 말한다
         var noMonths = !mod.months || !Object.keys(mod.months).length, tone = '(' + (DIR_KO[mod.tone] || '보통') + ')';
         ps.push({ role: 'tojeong', plain: true, text: noMonths
-          ? (key !== 'wealth' ? label + ' 쪽도 괘 전체의 결' + tone + '을 따라 읽어요.' : '이 괘는 열두 달 글귀가 전해지지 않는 보충본이라, ' + label + ' 쪽은 괘 전체의 결' + tone + '을 따라 읽으면 돼요.' + (DERIVED ? ' 달마다의 흐름은 12개월 운세에서 괘 글귀로 풀어 드려요.' : ''))
-          : '올해 괘의 열두 달 글귀는 ' + label + ' 이야기를 따로 짚지 않아요. 그래서 ' + label + ' 쪽은 괘 전체의 결' + tone + '을 따라 읽으면 돼요.' });
+          ? (key !== 'wealth' ? label + ' 쪽도 괘 전체 분위기' + tone + '대로 보면 돼요.' : '이 괘는 열두 달 글귀가 전해지지 않는 보충본이라, ' + label + ' 쪽은 괘 전체 분위기' + tone + '대로 보면 돼요.' + (DERIVED ? ' 달마다의 흐름은 12개월 운세에서 괘 글귀로 풀어 드려요.' : ''))
+          : '올해 괘의 열두 달 글귀는 ' + label + ' 이야기를 따로 짚지 않아요. 그래서 ' + label + ' 쪽은 괘 전체 분위기' + tone + '대로 보면 돼요.' });
       }
       // 일·사람 장에서는 돈 이야기 문장(재물 구하는 일이 뜻대로…)을 고르지 않는다
       var mine = function (t) { return re.test(t) && (key === 'wealth' || key === 'health' || !DOM_RE.wealth.test(t)); };
       // 2026-12-18 한 해 풀이 문장에 달 숫자가 있으면(「2·5·7·9·12월에 재물…」) 바로 위 달 목록(음력 1·3·5…월)과 달라 보여서 이 장에선 고르지 않는다(총운 장 좋은 점에는 그대로)
       var noMon = function (t) { return !/\d월/.test(t); };
       var gq = (mod.good || []).filter(function (t) { return mine(t) && noMon(t); })[0], cq = (mod.caution || []).filter(function (t) { return mine(t) && noMon(t); })[0];
-      var gcq = [gq ? '좋은 쪽은 ' + quoteOf(gq) : '', cq ? '조심할 쪽은 ' + quoteOf(cq) : ''].filter(Boolean).join(', ');
-      if (gq || cq) ps.push({ role: 'tojeong', plain: true, gq: gq || null, cq: cq || null, text: ['한 해 풀이에서 ' + label + '과 닿는 말을 고르면 ', '한 해 풀이 가운데 ' + label + '과 닿는 말은 ', label + '과 관련해 한 해 풀이에서 고른 말은 ', label + '에 관해 한 해 풀이가 짚는 말은 '][DOM_IDX[key]] + gcq + '예요.' });
+      var gcq = [gq ? '좋은 말은 ' + quoteOf(gq) + '예요.' : '', cq ? '조심하라는 말은 ' + quoteOf(cq) + '예요.' : ''].filter(Boolean).join(' ');
+      if (gq || cq) ps.push({ role: 'tojeong', plain: true, gq: gq || null, cq: cq || null, text: ['토정비결 한 해 풀이에서 ' + label + ' 이야기만 뽑았어요. ', '토정비결은 올해 ' + label + ' 쪽을 이렇게 말해요. ', '옛 책이 올해 ' + label + ' 쪽에 남긴 말이에요. ', '토정비결이 올해 ' + label + ' 쪽에 당부하는 말이에요. '][DOM_IDX[key]] + gcq });
       return ps;
     }
     function domainRich(key, title, lvl, bodyText) {
@@ -313,8 +313,8 @@
       if (tjp.length) secs.push({ id: 'tojeong', title: '토정비결이 말하는 올해 ' + DOM_LABEL[key], paras: dedupe(tjp) });
       // 일간 문안은 등급과 따로 쓰여서, 지수가 높거나 낮을 때 한 줄로 이어 준다(낮은 해에 '수입이 오른다'만 읽히지 않게)
       var WAY = { wealth: '돈이 들고 나는 길', career: '일이 풀리는 길', love: '사람과 얽히는 방식', health: '몸이 반응하는 방식' }[key];
-      var KEEP = { wealth: '솔직히 늘리는 것보다 새지 않게 지키는 게 먼저예요', career: '솔직히 새 일을 벌이는 것보다 지금 자리를 지키는 게 먼저예요', love: '솔직히 넓히는 것보다 곁의 관계를 지키는 게 먼저예요', health: '솔직히 몸을 쓰는 것보다 아끼는 게 먼저예요' }[key] || '솔직히 벌이는 것보다 지키는 게 먼저예요';
-      var bridge = lvl === 'low' ? '지수는 낮은 편이라, ' + KEEP + '. 그 안에서 올해 ' + WAY + '은 이렇게 읽혀요.' : lvl === 'high' ? '지수가 높은 편이라 바탕은 든든해요. 그 위에서 올해 ' + WAY + '은 이렇게 읽혀요.' : null;
+      var KEEP = { wealth: '솔직히 늘리는 것보다 새지 않게 지키는 게 먼저예요', career: '솔직히 새 일을 벌이는 것보다 지금 자리를 지키는 게 먼저예요', love: '솔직히 새로운 사람을 만나는 것보다 곁에 있는 사람을 챙기는 게 먼저예요', health: '솔직히 무리하는 것보다 잘 쉬는 게 먼저예요' }[key] || '솔직히 새로 벌이는 것보다 지키는 게 먼저예요';
+      var bridge = lvl === 'low' ? '점수가 낮은 해예요. ' + KEEP + '. 올해 ' + WAY + '은 이래요.' : lvl === 'high' ? '점수가 높은 해라 시작이 든든해요. 올해 ' + WAY + '은 이래요.' : null;
       var me = (bridge ? [{ role: 'basis', text: bridge }] : []).concat([{ role: 'situation', text: dd.text }, { role: 'scene', text: dd.scene }, { role: 'advice', text: dd.advice }]);
       if (RICH.YONG_DOMAIN[yongEl]) me.push({ role: 'situation', text: RICH.YONG_DOMAIN[yongEl][key] });
       secs.push({ id: 'me', title: '내 사주와 ' + PACK.name + ' — ' + title, paras: dedupe(me) });
@@ -354,8 +354,8 @@
     //   → 두 풀이를 함께 지키는 한 줄로 바꾸고, 줄 색도 사주 방향 대신 중간색(sumDir: 'neutral')으로
     //   한 사람 풀이 안에서 같은 문장이 되풀이되지 않게 쪽마다 6개를 차례로 쓰고, 다 쓰면 그 달은 이 줄을 뺀다(아래 비교 안내가 이미 두 풀이를 함께 말한다)
     var BRIDGE = {
-      down: ['사주로는 힘이 실리지만 토정비결은 조심을 말하는 달이에요. 하던 일은 밀고 가되, 큰돈·보증·새 약속은 한 번 더 따져 보세요.', '하고 싶은 일은 시작해도 좋아요. 다만 토정비결이 짚은 부분은 확인 목록으로 남겨 두세요.', '움직여도 되는 달이지만 서두르지는 마세요. 큰 결정은 하루 묵혔다가 내리면 두 풀이를 함께 지킬 수 있어요.', '기회는 잡되 계약서와 숫자는 두 번 읽어 보세요.', '일은 앞으로 밀고, 돈과 약속은 한 걸음 뒤에서 지켜보세요.', '새 일을 벌여도 괜찮지만, 빌려주거나 보증 서는 일만은 이달 피하세요.'],
-      up: ['토정비결은 밝게 보지만 사주로는 힘이 덜 실리는 달이에요. 좋은 제안은 받되, 판을 키우는 일은 다음 달로 미루세요.', '기대는 걸어도 좋지만 몸과 돈은 아껴 쓰세요. 지출은 꼭 필요한 것만 남겨 두면 충분해요.', '반가운 소식이 와도 바로 크게 벌이지 말고, 작게 해 보고 늘려 가세요.', '좋은 말은 마음의 힘으로 쓰고, 실제 결정은 한 박자 늦게 내리세요.', '들뜨는 일이 생겨도 잠과 끼니는 평소대로 지켜 주세요.', '새로 시작하기보다 하던 일을 단단히 다지는 데 힘을 쓰세요.'],
+      down: ['사주는 좋게 보는데 토정비결은 조심하라고 하는 달이에요. 하던 일은 계속하되, 큰돈·보증·새 약속은 한 번 더 따져 보세요.', '하고 싶은 일은 시작해도 좋아요. 다만 토정비결이 조심하라고 한 건 메모해 두고 한 번 더 확인하세요.', '움직여도 되는 달이지만 서두르지는 마세요. 큰 결정은 하루 자고 나서 내리세요.', '기회는 잡되 계약서와 숫자는 두 번 읽어 보세요.', '일은 열심히 하고, 돈과 약속은 천천히 정하세요.', '새 일을 벌여도 괜찮지만, 빌려주거나 보증 서는 일만은 이달 피하세요.'],
+      up: ['토정비결은 좋게 보는데 사주는 조금 지치는 달로 봐요. 좋은 제안은 받되, 일을 크게 벌이는 건 다음 달로 미루세요.', '기대는 걸어도 좋지만 몸과 돈은 아껴 쓰세요. 지출은 꼭 필요한 것만 남겨 두면 충분해요.', '반가운 소식이 와도 바로 크게 벌이지 말고, 작게 해 보고 늘려 가세요.', '좋은 말은 기분 좋게 듣고, 결정은 하루 늦게 내리세요.', '들뜨는 일이 생겨도 잠과 끼니는 평소대로 지켜 주세요.', '새로 시작하지 말고 하던 일부터 제대로 끝내세요.'],
     };
     function monthRows(sm, c) {
       if (!RICH) return null;
@@ -373,25 +373,25 @@
     // 두 풀이가 엇갈리는 달의 안내(2026-12-05): 왜 따로 보여 주는지는 처음 한 번만, 뒤 달은 그 달 방향에 맞춘 한마디로(같은 두 문장이 여러 달에 되풀이되지 않게)
     var ADV = { good: '밝게', neutral: '무난하게', caution: '조심스럽게', burden: '무겁게' }, RANK2 = { good: 2, neutral: 1, caution: 0, burden: -1 };
     var DIFF_NOTE = {
-      up: ['이달은 토정비결이 사주보다 밝게 봐요. 글귀의 좋은 말은 힘을 내는 데 쓰고, 결정과 지출은 사주 쪽 말대로 천천히 하세요.', '토정비결은 {t}, 사주는 {s} 보는 달이에요. 기대는 걸되 속도는 한 단계 낮춰 두세요.', '이달은 두 풀이의 온도 차가 커요. 글귀가 건네는 힘은 마음에 두고, 몸과 돈은 사주 쪽 조언대로 아껴 쓰세요.', '글귀보다 사주 쪽이 조심을 더 말하는 달이에요. 큰 약속만 한 번 더 확인하면 돼요.'],
-      down: ['이달은 사주가 토정비결보다 밝게 봐요. 하고 싶은 일은 하되, 글귀가 짚은 부분만 따로 챙기세요.', '사주는 {s}, 토정비결은 {t} 보는 달이에요. 시작은 해도 판을 크게 키우는 건 한 박자 늦춰 보세요.', '이달도 두 풀이가 반대쪽을 가리켜요. 사주 쪽 힘은 쓰고, 글귀의 경고는 확인 목록으로 남겨 두세요.', '글귀가 사주보다 조심을 더 말하는 달이에요. 서두르지만 않으면 충분해요.'],
+      up: ['이달은 토정비결이 사주보다 밝게 봐요. 좋은 말에 기운은 내되, 돈 쓰는 일과 결정은 천천히 하세요.', '토정비결은 {t}, 사주는 {s} 보는 달이에요. 기대는 해도 좋아요. 다만 서두르지는 마세요.', '이달은 두 풀이가 꽤 다르게 말해요. 좋은 말은 마음에만 담아 두고, 몸과 돈은 아껴 쓰세요.', '글귀보다 사주 쪽이 조심을 더 말하는 달이에요. 큰 약속만 한 번 더 확인하면 돼요.'],
+      down: ['이달은 사주가 토정비결보다 밝게 봐요. 하고 싶은 일은 하세요. 글귀가 조심하라고 한 것만 따로 챙기면 돼요.', '사주는 {s}, 토정비결은 {t} 보는 달이에요. 시작은 해도 좋지만 처음부터 크게 벌이지는 마세요.', '이달도 두 풀이가 반대쪽을 가리켜요. 할 일은 그대로 하고, 글귀가 걱정한 건 적어 두고 확인하세요.', '글귀가 사주보다 조심을 더 말하는 달이에요. 서두르지만 않으면 충분해요.'],
     };
     function diffNote(c) {
       var put = function (t) { return t.replace('{t}', ADV[c.tojeong]).replace('{s}', ADV[c.saju]); };
-      if (!diffCnt.any) { diffCnt.any = 1; return put('토정비결 글귀는 이달을 {t} 보는데, 사주로는 {s} 읽혀요. 두 풀이는 계산하는 바탕이 달라서, 한쪽으로 합치지 않고 따로 보여 드려요.'); }
+      if (!diffCnt.any) { diffCnt.any = 1; return put('토정비결 글귀는 이달을 {t} 보는데, 사주는 {s} 봐요. 둘이 다르게 말할 때는 조심하라는 쪽을 먼저 챙기면 손해 볼 일이 적어요.'); }
       var side = RANK2[c.tojeong] > RANK2[c.saju] ? 'up' : 'down', i = diffCnt[side] = (diffCnt[side] || 0) + 1, list = DIFF_NOTE[side];
       return put(list[(i - 1) % list.length]);
     }
     function againBlock(sm, mgroup) {
       var key = sm.direction + mgroup, first = mbFirst[key]; if (!first) return null;
       var n = againCnt[key] = (againCnt[key] || 0) + 1, k = sm.direction === 'good' ? 'good' : sm.direction === 'neutral' ? 'neutral' : 'bad';
-      var HOOK = ['음력 ' + first.m + '월과 비슷한 결이 다시 오는 달이에요.', '음력 ' + first.m + '월의 흐름이 한 번 더 이어지는 달이에요.', '음력 ' + first.m + '월과 비슷한 기운이 또 들어오는 달이에요.'];
+      var HOOK = ['음력 ' + first.m + '월에 겪은 일과 비슷한 일이 다시 생기는 달이에요.', '음력 ' + first.m + '월이 한 번 더 온 것 같은 달이에요.', '음력 ' + first.m + '월과 많이 닮은 달이에요.'];
       var ADVICE = {
-        good: ['그때 잘 통했던 방법을 이달에도 다시 써 보세요.', '그때 미뤄 둔 일이 있다면 이달에 마저 꺼내 보세요.', '한 번 해 본 흐름이라 이번엔 속도를 조금 더 내도 괜찮아요.'],
-        neutral: ['그때 해 둔 정리를 이어서 다듬으면 충분해요.', '그때 세운 순서를 그대로 이어 가면 돼요.', '익숙한 흐름이니 새 일보다 마무리에 힘을 쓰세요.'],
-        bad: ['그때 버텨 낸 원칙이 있죠? 이달에도 그대로 꺼내 쓰세요.', '그때 조심했던 일을 이번에도 한 번 더 확인하세요.', '이미 한 번 지나 본 흐름이라, 어디서 미끄러지는지 당신이 제일 잘 알아요.'],
+        good: ['그때 잘 통했던 방법을 이달에도 다시 써 보세요.', '그때 미뤄 둔 일이 있다면 이달에 마저 꺼내 보세요.', '한 번 해 본 일이라 이번엔 조금 더 빨리 해도 괜찮아요.'],
+        neutral: ['그때 해 둔 정리를 이어서 다듬으면 충분해요.', '그때 세운 순서를 그대로 이어 가면 돼요.', '이미 익숙한 달이에요. 새 일보다 하던 일을 끝내세요.'],
+        bad: ['그때 어떻게 버텼는지 기억나죠? 이달에도 그대로 하면 돼요.', '그때 조심했던 일을 이번에도 한 번 더 확인하세요.', '이미 한 번 겪어 봤으니, 어디서 실수하는지 당신이 제일 잘 알아요.'],
       };
-      var sit = first.tg === sm.stemTG ? ['그달처럼 ', '이번에도 ', '다시 한번 '][(n - 1) % 3] + '\'' + TG_PLAIN[sm.stemTG] + '\' 기운이 들어와요.' : '이번엔 \'' + TG_PLAIN[sm.stemTG] + '\' 기운이라, 들어오는 모양만 조금 달라요.';
+      var sit = first.tg === sm.stemTG ? ['그달처럼 ', '이번에도 ', '다시 한번 '][(n - 1) % 3] + '\'' + TG_PLAIN[sm.stemTG] + '\' 쪽 일이 많아져요.' : '이번엔 \'' + TG_PLAIN[sm.stemTG] + '\' 쪽 일로 온다는 것만 달라요.';
       return { hook: HOOK[(n - 1) % 3], situation: sit, scene: '', advice: ADVICE[k][(n - 1) % 3] };
     }
     var months = sj.lunarMonths.map(function (lm, li) {
@@ -447,36 +447,36 @@
     //   2026-12-07 오픈 전 검토: 달 칸 색(사주)은 '좋음'인데 '다음 달도 조심하라는 결'로 읽혀 모순처럼 보이던 것 — 토정비결 기준임을 문장에 밝힌다
     function nextLine(lm, li, mm) {
       var nx = sj.lunarMonths[li + 1];
-      if (!nx || nx.lunarMonth <= lm.lunarMonth && lm.lunarMonth === 12) return '이 달로 올해 괘의 열두 달 글이 끝나요. 잘 맞았던 달과 아니었던 달을 적어 두면, 다음 해 풀이를 읽을 때 기준이 돼요.';
+      if (!nx || nx.lunarMonth <= lm.lunarMonth && lm.lunarMonth === 12) return '이 달로 올해 괘의 열두 달 글이 끝나요. 어느 달이 잘 맞았는지 적어 두세요. 내년 풀이를 읽을 때 꽤 재미있어요.';
       var nm = MM ? MM[nx.lunarMonth] : null, a = TONE_SIDE[mm && mm.tone], b = TONE_SIDE[nm && nm.tone], n = nx.lunarMonth + '월';
       // 같은 경우가 여러 달 이어져도 뒷문장이 똑같이 반복되지 않게 돌려 쓴다(months 계산이 이 함수 아래 var 보다 먼저 돌아서 셈은 처음 쓸 때 만든다)
       var NEXT_TAIL = {
-        uu: ['이달 얻은 것을 정리해 두면 그대로 다음 달의 힘이 돼요.', '잘 풀린 방법을 한 줄로 적어 두고 다음 달에도 써 보세요.', '좋은 흐름이 길 때일수록 쉬는 날 하루는 꼭 남겨 두세요.', '이달 도와준 사람에게 고마움을 전해 두면 다음 달 길이 더 넓어져요.', '이어지는 흐름이니 새로 벌이기보다 시작한 일을 키워 보세요.', '지금 속도를 그대로 가져가되, 지출만 한 번 점검해 두세요.', '밝은 달이 이어질 때 미뤄 둔 연락 하나를 먼저 해 보세요.', '이달 잘된 일을 사진이나 메모로 남겨 두면 버거운 달에 힘이 돼요.'],
-        ud: ['이달 벌인 일은 이달 안에 매듭지어 두세요.', '다음 달로 넘길 약속과 결제는 이달 안에 줄여 두세요.', '좋은 흐름일 때 비상금 한 칸을 채워 두세요.', '이달 받은 도움과 약속을 정리해 두면 다음 달이 덜 흔들려요.', '다음 달 일정은 지금보다 한 칸 비워 두고 잡으세요.'],
-        du: ['이달은 무리하지 말고 준비만 해 두세요.', '이달 쌓아 둔 준비가 다음 달에 바로 쓰여요.', '밝아질 달에 할 일 하나를 지금 적어 두세요.', '지금 아낀 힘을 다음 달에 쓰면 돼요.', '이달 미뤄 둔 연락은 다음 달 초에 하면 잘 닿아요.'],
-        dd: ['이달 세운 원칙을 그대로 가져가세요.', '조심하는 달이 이어지니 일정에 쉬는 칸부터 넣어 두세요.', '버티는 힘이 필요한 때라, 잠과 식사부터 지켜 주세요.', '큰 결정은 조금 더 미뤄 두고 작은 일부터 끝내세요.', '마음이 무거우면 믿는 사람 한 명에게 털어놓으세요.', '조심하는 달이 길어도 결국 지나가요. 이 시기엔 하루 단위로만 계획하세요.', '이달 지킨 것 하나를 스스로 칭찬해 주세요.'],
-        x: ['이달의 흐름을 한 번 정리하고 넘어가세요.', '이달 잘된 일과 아쉬운 일을 하나씩 적어 두세요.', '달이 바뀌기 전에 다음 달 할 일 하나만 정해 두세요.', '평소 리듬을 지키는 것만으로 충분한 흐름이에요.', '이달 쓴 돈과 시간을 한 번 훑어보고 넘어가세요.', '다음 달에는 미뤄 둔 작은 일 하나를 꺼내 보세요.', '큰 변화보다 생활 습관 하나를 다듬기 좋은 때예요.', '이달 만난 사람 가운데 다시 연락할 사람을 정해 두세요.'],
+        uu: ['이달에 잘된 일은 다음 달에도 이어서 해 보세요.', '잘 풀린 방법을 한 줄로 적어 두고 다음 달에도 써 보세요.', '일이 잘된다고 쉬는 날까지 없애지는 마세요. 하루는 비워 두세요.', '이달 도와준 사람에게 고맙다고 꼭 말하세요. 다음 달에 또 도와줘요.', '새 일을 또 벌이지 말고, 이미 시작한 일을 키워 보세요.', '지금처럼만 하면 돼요. 카드값만 한 번 확인해 두세요.', '밝은 달이 이어질 때 미뤄 둔 연락 하나를 먼저 해 보세요.', '이달 잘된 일을 사진이나 메모로 남겨 두세요. 힘든 달에 꺼내 보면 기운이 나요.'],
+        ud: ['이달에 벌인 일은 이달 안에 끝내세요.', '다음 달로 넘길 약속과 결제는 이달 안에 줄여 두세요.', '일이 잘 풀릴 때 비상금을 조금 떼어 두세요.', '이달에 한 약속을 적어 두세요. 다음 달에 잊고 미안해할 일이 없어요.', '다음 달 일정은 이달보다 조금 헐렁하게 잡으세요.'],
+        du: ['이달은 무리하지 말고 준비만 해 두세요.', '이달에 준비해 둔 게 다음 달에 바로 쓸모 있어요.', '다음 달에 하고 싶은 일 하나를 지금 적어 두세요.', '이달은 쉬어 가도 돼요. 다음 달에 하면 돼요.', '이달 미뤄 둔 연락은 다음 달 초에 하면 잘 닿아요.'],
+        dd: ['이달에 조심한 것을 다음 달에도 똑같이 조심하세요.', '달력에 일보다 쉬는 날부터 먼저 적어 넣으세요.', '힘들수록 잘 자고 잘 먹는 것부터 지키세요.', '큰 결정은 조금 더 미뤄 두고 작은 일부터 끝내세요.', '마음이 무거우면 믿는 사람 한 명에게 털어놓으세요.', '힘든 달이 길어도 지나가요. 이럴 때는 오늘 하루만 생각하세요.', '이달 지킨 것 하나를 스스로 칭찬해 주세요.'],
+        x: ['이달에 무슨 일이 있었는지 한 번 돌아보고 넘어가세요.', '이달 잘된 일과 아쉬운 일을 하나씩 적어 두세요.', '달이 바뀌기 전에 다음 달 할 일 하나만 정해 두세요.', '평소대로만 지내도 충분해요.', '이달 쓴 돈과 시간을 한 번 훑어보고 넘어가세요.', '다음 달에는 미뤄 둔 작은 일 하나를 꺼내 보세요.', '크게 바꾸지 말고 작은 습관 하나만 고쳐 보세요.', '이달 만난 사람 가운데 다시 연락할 사람을 정해 두세요.'],
       };
       nextCnt = nextCnt || {};
       var kind = a === 'up' && b === 'up' ? 'uu' : a === 'up' && b === 'down' ? 'ud' : a === 'down' && b === 'up' ? 'du' : a === 'down' && b === 'down' ? 'dd' : 'x';
       var i = nextCnt[kind] = (nextCnt[kind] || 0) + 1, tail = NEXT_TAIL[kind][i - 1] || '';   // 다 쓰면 앞 문장만(같은 문장을 다시 쓰지 않는다)
-      if (kind === 'uu') return ('다음 달(' + n + ')도 토정비결 ' + WD + '의 결이 밝게 이어져요. ' + tail).trim();
-      if (kind === 'ud') return ('다음 달(' + n + ')은 토정비결 ' + WDI + ' 조심을 말하는 달이에요. ' + tail).trim();
-      if (kind === 'du') return ('다음 달(' + n + ')에는 토정비결 ' + WD + '의 결이 밝아져요. ' + tail).trim();
-      if (kind === 'dd') return ('다음 달(' + n + ')도 토정비결 ' + WDN + ' 조심하라는 결이 이어져요. ' + tail).trim();
-      return ('다음 달(' + n + ')은 토정비결 ' + WD + '의 결이 ' + (b === 'up' ? '밝은 쪽' : b === 'down' ? '조심하는 쪽' : '어느 한쪽으로 기울지 않는 쪽') + '이에요. ' + tail).trim();
+      if (kind === 'uu') return ('다음 달(' + n + ')에도 토정비결 ' + WDN + ' 좋은 말을 해요. ' + tail).trim();
+      if (kind === 'ud') return ('다음 달(' + n + ')은 토정비결 ' + WDI + ' 조심하라고 하는 달이에요. ' + tail).trim();
+      if (kind === 'du') return ('다음 달(' + n + ')에는 토정비결 ' + WDI + ' 한결 밝아져요. ' + tail).trim();
+      if (kind === 'dd') return ('다음 달(' + n + ')에도 토정비결 ' + WDN + ' 조심하라고 해요. ' + tail).trim();
+      return ('다음 달(' + n + ')에는 토정비결 ' + WDI + ' ' + (b === 'up' ? '좋은 말을 해요. ' : b === 'down' ? '조심하라고 해요. ' : '좋지도 나쁘지도 않게 말해요. ') + tail).trim();
     }
 
 
     // ── 5. 결정적 시기 ─────────────────────────
     var hiMild = !(sj.peaks.high || []).some(function (p) { return p.band === '순풍'; });   // 2026-12-18 가장 나은 달도 '보통'뿐인 해
     // 블록은 관리자 검수(승인한 것만 공개)를 거치므로 새 블록 대신 여기 둔다
-    var PEAK_MILD = { id: 'peak.mild', hook: '올해는 크게 치고 나갈 달이 드물어요. 그나마 흐름이 덜 막히는 이 무렵에 중요한 일을 모아 두세요.', situation: '열두 달 가운데 상대적으로 나은 때예요. 큰 승부보다 미뤄 둔 일을 차례로 끝내기 좋은 때예요.', scene: '서류 마감, 미뤄 둔 연락, 정리할 계약처럼 손만 대면 끝나는 일이 이 무렵엔 덜 꼬여요.', advice: '이 무렵에 끝낼 일 두세 가지를 미리 적어 두세요. 판을 키우기보다 하나씩 끝내는 쪽이 남아요.' };
+    var PEAK_MILD = { id: 'peak.mild', hook: '올해는 크게 치고 나갈 달이 드물어요. 그나마 일이 덜 막히는 이 무렵에 중요한 일을 모아 두세요.', situation: '열두 달 중에 그나마 숨통이 트이는 때예요. 새 일을 벌이지 말고 미뤄 둔 일부터 하나씩 끝내세요.', scene: '서류 마감, 미뤄 둔 연락, 정리할 계약처럼 손만 대면 끝나는 일이 이 무렵엔 덜 꼬여요.', advice: '이 무렵에 끝낼 일 두세 가지를 미리 적어 두세요. 욕심내서 다 하려다 하나도 못 끝내면 아까우니까요.' };
     var hi = hiMild ? PEAK_MILD : pick(BLOCKS, 'peak', withCtx({ monthDir: 'good' }), 'hi'), lo = pick(BLOCKS, 'peak', withCtx({ monthDir: 'burden' }), 'lo');
     var byDate = function (l) { return l.slice().sort(function (a, b) { return a.solarStart < b.solarStart ? -1 : 1; }); };
     var pHigh = byDate(sj.peaks.high), pLow = byDate(sj.peaks.low), pSpan = function (p) { return md(p.solarStart) + '~' + md(p.solarEnd) + '(' + p.gz + '월)'; };
     var sideOf = function (sd) { return function (x) { x.side = sd; return x; }; };   // side: 화면이 힘이 실리는 때(초록)·조심할 때(빨강) 상자로 나누는 값(2026-12-06)
-    var peakPs = paras('가장 힘이 실리는 때: ' + pHigh.map(pSpan).join(', ') + '.', hi);
+    var peakPs = paras('가장 잘 풀리는 때: ' + pHigh.map(pSpan).join(', ') + '.', hi);
     if (RICH) peakPs = peakPs.concat(peakRich(pHigh, 'hi'));
     peakPs.forEach(sideOf('hi'));
     var peakLo = paras('가장 조심할 때: ' + pLow.map(pSpan).join(', ') + '.', lo);
@@ -488,15 +488,15 @@
       list.forEach(function (p) {
         var sm = sj.months.filter(function (m) { return m.gz === p.gz && m.solarStart === p.solarStart; })[0]; if (!sm) return;
         var grp = TG_GROUP[sm.stemTG], mo = +p.solarStart.slice(5, 7);
-        var t = '양력 ' + mo + '월 무렵(' + p.gz + '월)에는 \'' + TG_PLAIN[sm.stemTG] + '\' 기운이 들어와요.' + (side === 'lo' && !saidGood && /정인|정관|정재|식신|편재/.test(sm.stemTG) ? (saidGood = true, ' 듣기엔 좋은 기운이어도, 흐름이 무거운 때라 이 무렵엔 부담 쪽으로 기울기 쉬워요.') : '');   // 조심할 때에 '도와주는 사람'처럼 좋게 들리는 기운이면 한 번 짚는다
+        var t = '양력 ' + mo + '월 무렵(' + p.gz + '월)에는 \'' + TG_PLAIN[sm.stemTG] + '\' 쪽 일이 많아져요.' + (side === 'lo' && !saidGood && /정인|정관|정재|식신|편재/.test(sm.stemTG) ? (saidGood = true, ' 듣기엔 좋은 말이지만, 힘든 때라 이 무렵엔 오히려 짐처럼 느껴지기 쉬워요.') : '');   // 조심할 때에 '도와주는 사람'처럼 좋게 들리는 기운이면 한 번 짚는다
         var lm = sj.lunarMonths.filter(function (x) { return x.sajuIndex === sm.index; })[0], mm = lm && modOk && MM ? MM[lm.lunarMonth] : null, ts = mm ? TONE_SIDE[mm.tone] : null;
-        if (ts && seenLm[lm.lunarMonth]) t += ' 이 무렵도 앞에서 본 토정비결 음력 ' + lm.lunarMonth + '월 글귀에 걸려 있어요.';   // 두 시기가 같은 음력 달이면 같은 문장을 되풀이하지 않는다
-        else if (ts) t += ' 같은 무렵 토정비결 음력 ' + lm.lunarMonth + (side === 'hi' && ts === 'up' || side === 'lo' && ts !== 'up' ? '월도 ' : '월은 ') + (ts === 'up' ? '밝은 결이라, 두 풀이가 ' + (side === 'hi' ? '같이 밀어주는 때예요.' : '엇갈려요.' + (saidX ? '' : ' ' + WDN + ' 밝게 말해도 사주로는 조심할 때라 속도만 줄이세요.')) : '조심을 말해서, 두 풀이가 ' + (side === 'lo' ? '함께 몸을 사리라고 하는 때예요.' : '엇갈려요.' + (saidX ? '' : ' 사주로는 힘이 실려도 ' + WD + ' 말대로 한 번 더 살피세요.')));
+        if (ts && seenLm[lm.lunarMonth]) t += ' 이 무렵도 앞에서 본 토정비결 음력 ' + lm.lunarMonth + '월 글귀와 겹치는 때예요.';   // 두 시기가 같은 음력 달이면 같은 문장을 되풀이하지 않는다
+        else if (ts) t += ' 같은 무렵 토정비결 음력 ' + lm.lunarMonth + (side === 'hi' && ts === 'up' || side === 'lo' && ts !== 'up' ? '월도 ' : '월은 ') + (ts === 'up' ? '좋은 말을 해서, 두 풀이가 ' + (side === 'hi' ? '같이 밀어주는 때예요.' : '엇갈려요.' + (saidX ? '' : ' ' + WDN + ' 밝게 말해도 사주로는 조심할 때라 속도만 줄이세요.')) : '조심을 말해서, 두 풀이가 ' + (side === 'lo' ? '함께 몸을 사리라고 하는 때예요.' : '엇갈려요.' + (saidX ? '' : ' 사주로는 좋은 때여도 ' + WD + ' 말대로 한 번 더 살피세요.')));
         if (ts) seenLm[lm.lunarMonth] = 1;
         if (ts && (ts === 'up') !== (side === 'hi')) saidX = true;
         out.push({ role: 'situation', text: t });
         if (!seenG[grp] && RICH.PEAK_DO[grp]) { seenG[grp] = 1; out.push({ role: 'advice', text: RICH.PEAK_DO[grp][side] }); }
-        else if (seenG[grp]) out[out.length - 1].text += side === 'hi' ? ' 앞 시기와 같은 기운이라, 그때 정한 일을 이어 가면 돼요.' : ' 앞 시기와 같은 기운이라, 앞에서 말한 방법을 그대로 써 주세요.';
+        else if (seenG[grp]) out[out.length - 1].text += side === 'hi' ? ' 앞 달과 비슷하니, 그때 정한 일을 이어 가면 돼요.' : ' 앞 달과 비슷하니, 앞에서 말한 대로 하면 돼요.';
       });
       return out;
     }
@@ -513,7 +513,7 @@
         var a = RICH.ACT_Q[q.group]; if (!a) return null;
         var side = q.dir === 'good' || q.dir === 'neutral' ? 'up' : 'down', key = q.group + side, t = a[side];
         if (qSaid[t]) t = a[side + '2'] && !qSaid[a[side + '2']] ? a[side + '2'] : null;
-        if (!t) { t = (lastQ[key] + 1) + '분기' + (side === 'up' ? '에 시작한 일을 한 번 더 밀어 보세요.' : '에 세운 원칙을 다시 지켜 주세요.'); }
+        if (!t) { t = (lastQ[key] + 1) + '분기' + (side === 'up' ? '에 시작한 일을 한 번 더 밀어 보세요.' : '에 조심한 것을 이번에도 똑같이 조심하세요.'); }
         qSaid[t] = 1; lastQ[key] = qi; qDirs.push(q.dir); return q.name + ': ' + t;
       }).filter(Boolean).join('\n') }];
       if (RICH.YONG_LIFE[yongEl]) out.push({ role: 'situation', tone: 'good', text: RICH.YONG_LIFE[yongEl] });
@@ -522,7 +522,7 @@
       var sum = [];
       if (yw.length >= 2) sum.push('올해의 낱말: ' + yw.map(function (w) { return '「' + w + '」'; }).join('·'));
       if (gx) sum.push('괘의 첫 글귀: ' + gx + (modOk && mod.theme ? ' — ' + mod.theme : ''));
-      if (pHigh.length) sum.push('힘이 실리는 때: 양력 ' + monthsOf(pHigh) + ' 무렵');
+      if (pHigh.length) sum.push('잘 풀리는 때: 양력 ' + monthsOf(pHigh) + ' 무렵');
       if (pLow.length) sum.push('숨 고를 때: 양력 ' + monthsOf(pLow) + ' 무렵');
       if (ctx.place.yongPlain) sum.push('힘이 되는 기운: ' + ctx.place.yongPlain + (ctx.place.giPlain ? ', 조심할 기운: ' + ctx.place.giPlain : ''));
       if (sum.length >= 3) out.push({ role: 'rows', label: '올해를 한 장으로', text: sum.join('\n') });
@@ -546,7 +546,7 @@
     // 2026-12-18 장 흐름 정리(사용자 "내용이 각각 따로 노는 느낌"): 장 머리 말고 절·뒤쪽 첫 줄이 모두 '올해는 …한 해예요'로 시작해
     //  한 해를 여러 번 서로 다르게 단정하는 것처럼 읽혔다(총운 '목을 조이는 해' 뒤 '거리가 좁혀지는 해', 건강 '몸이 약해요' 뒤 '몸도 서류도 편한 해').
     //  절의 첫 줄은 '어느 쪽에서 본 말인지'를 앞에 붙여 장 머리의 결론을 받치는 한 측면으로 읽히게 한다. 문장 뒷부분·판정은 그대로.
-    var FRAME = { 'total:opportunity': '사람과 기회 쪽으로 보면 ', 'health:safety': '사고·안전만 놓고 보면 ' }, ACT = ['힘이 되는 쪽으로 보면 ', '조심할 쪽으로 보면 '];
+    var FRAME = { 'total:opportunity': '사람과 기회를 보면 ', 'health:safety': '사고·안전만 놓고 보면 ' }, ACT = ['올해는 ', '반대로 '];
     var frameHook = function (p, f) { if (p && p.role === 'hook' && f && /^올해는 /.test(p.text || '')) p.text = f + p.text.slice(4); };
     chapters.forEach(function (c) {
       (c.sections || []).forEach(function (sc) { (sc.paras || []).forEach(function (p) { frameHook(p, FRAME[c.id + ':' + sc.id]); }); });

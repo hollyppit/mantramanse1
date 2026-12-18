@@ -48,7 +48,7 @@
     '.pf-now{border-radius:10px;padding:10px 12px;background:rgba(255,74,61,.12);font-size:15px;font-weight:700;line-height:1.6;color:#ffd9d4;word-break:keep-all}.pf-now small{color:#ff8a80;opacity:1}'+
     '.pf-w details{margin-top:8px}';
   function css() { var d = root.document; if (!d || d.getElementById('psb-css')) return; var s = d.createElement('style'); s.id = 'psb-css'; s.textContent = CSS; (d.head || d.documentElement).appendChild(s); }
-  var NOTE = '<p class="psb-note">사주로 읽은 마음의 결이에요. 실제 경험을 판정하거나 진단하지 않아요. 맞지 않는 부분은 가볍게 넘기세요.</p>';
+  var NOTE = '<p class="psb-note">사주로 본 마음 이야기예요. 실제 경험을 판정하거나 진단하지 않아요. 맞지 않는 부분은 가볍게 넘기세요.</p>';
   function wound(w, full) {
     return '<div class="psb-w"><b class="n">' + esc(w.name) + '</b><p class="hk">' + esc(w.hook) + '</p>' +
       (full && w.scenes && w.scenes.length ? '<ul>' + w.scenes.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul>' : '') +
@@ -89,7 +89,7 @@
   B[CH.self22] = function (r) {
     var s = r.solution, techs = (s.psych.techs || []).slice(0, 3), acts = (s.myeongri.acts || []).slice(0, 4), el = s.myeongri.elem;
     if (!techs.length && !acts.length) return '';
-    return '<figure class="psb"><h4>내 마음 사용법</h4><p class="psb-sub">마음이 무너질 때 꺼내 쓰는 방법이에요. 심리 기법과 사주 쪽 실천을 함께 골랐어요.</p>' +
+    return '<figure class="psb"><h4>내 마음 사용법</h4><p class="psb-sub">마음이 무너질 때 꺼내 쓰는 방법이에요. 마음 다루는 연습과 생활에서 해 볼 일을 함께 골랐어요.</p>' +
       (techs.length ? '<div class="psb-k">마음 다루는 연습</div>' + techs.map(tool).join('') : '') +
       (acts.length ? '<div class="psb-k">생활에서 해 볼 것</div><ul class="psb-acts">' + acts.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') + '</ul>' : '') +
       (el && el.mind ? '<div class="psb-tr"><b>마음을 받쳐 주는 기운</b> — ' + esc(el.mind) + ' (' + esc(el.acts.slice(0, 3).join(' · ')) + ')</div>' : '') +
@@ -101,22 +101,22 @@
     return '<figure class="psb"><h4>' + title + '</h4><p class="psb-sub">' + sub + '</p>' + ws.map(function (w) { return '<div class="psb-w"><b class="n">' + esc(w.name) + '</b><div class="psb-two"><div class="g">' + esc(w.guard) + '</div><div class="h">' + esc(w.heal) + '</div></div></div>'; }).join('') +
       (ts.length ? '<div class="psb-k">반복을 끊는 연습</div>' + ts.map(tool).join('') : '') + NOTE + '</figure>';
   }
-  B[CH.love06] = function (r) { return areaBlock(r, LOVE_W, '관계에서 반복되는 마음의 결', '같은 실수가 반복된다면, 마음이 먼저 배운 반응 때문일 수 있어요.'); };
-  B[CH.career10] = function (r) { return areaBlock(r, WORK_W, '일에서 나를 붙잡는 마음의 결', '습관 뒤에는 대개 오래된 마음이 있어요. 사주로 보면 이런 결이 보여요.'); };
+  B[CH.love06] = function (r) { return areaBlock(r, LOVE_W, '관계에서 되풀이되는 내 마음', '같은 실수가 반복된다면, 예전에 몸에 밴 버릇 때문일 수 있어요.'); };
+  B[CH.career10] = function (r) { return areaBlock(r, WORK_W, '일할 때 나를 붙잡는 마음', '습관 뒤에는 대개 오래된 마음이 있어요. 사주로 보면 이런 마음이 보여요.'); };
   B[CH.wealth07] = function (r) {
     var E = root.MantraPsychData && root.MantraPsychData.EMOTION || {}, seen = {}, list = [];
     r.daeun.filter(function (p) { return p.now; }).concat(r.seun.slice(0, 1)).forEach(function (p) { (p.emotions || []).forEach(function (e) { if (MONEY_E.indexOf(e.id) >= 0 && !seen[e.id]) { seen[e.id] = 1; list.push(e); } }); });
     if (!list.length) return '';
-    return '<figure class="psb"><h4>지금 돈 결정에 섞이기 쉬운 마음</h4><p class="psb-sub">나쁜 선택은 정보보다 마음 상태에서 먼저 나와요. 지금 시기에 이런 마음이 끼어들기 쉬워요.</p><div class="psb-e">' +
+    return '<figure class="psb"><h4>지금 돈 결정에 섞이기 쉬운 마음</h4><p class="psb-sub">돈을 잘못 쓰는 건 몰라서가 아니라 마음이 흔들려서일 때가 많아요. 요즘은 이런 마음이 끼어들기 쉬워요.</p><div class="psb-e">' +
       list.slice(0, 3).map(function (e) { return '<div><b>' + esc(e.name) + '</b><span>' + esc(e.when) + '</span><em>' + esc(MONEY_TIP[e.id] || e.care) + '</em></div>'; }).join('') + '</div>' + NOTE + '</figure>';
   };
   // 2026-12-13 주제별 무료 첫 장 초반: 같은 사람의 상위 마음의 결 2개를 주제 장면으로 다시 쓴 문안 — [짧은 제목(명사구), 장면1, 장면2, 그래서 지금]
   var FIRST = { timeline_self_03: 'self', timeline_wealth_01: 'wealth', timeline_career_01: 'career', timeline_love_01: 'love' };
   var FIRST_HEAD = {
-    self: ['혹시, 이런 기억 있나요?', '사주에 남은 마음의 결로 보면, {님}은 이런 장면이 익숙했을 가능성이 커요.'],
-    wealth: ['돈 앞에서, 이런 적 있었죠?', '돈 버릇은 숫자보다 마음에서 먼저 생겨요. {님}의 사주에 남은 결로 보면 이래요.'],
-    career: ['일하면서, 이런 순간 있었을 거예요', '일하는 방식은 실력보다 오래된 마음에서 먼저 정해져요. {님}의 사주에 남은 결로 보면 이래요.'],
-    love: ['사람 사이에서, 이런 일 겪어 봤죠?', '연애가 늘 비슷하게 흘러간다면, 마음이 먼저 배운 반응 때문일 수 있어요. {님}의 사주에 남은 결로 보면 이래요.']
+    self: ['혹시, 이런 기억 있나요?', '사주로 보면, {님}은 이런 장면이 익숙했을 가능성이 커요.'],
+    wealth: ['돈 앞에서, 이런 적 있었죠?', '돈 버릇은 마음에서 먼저 생겨요. {님}의 사주를 보면 이래요.'],
+    career: ['일하면서, 이런 순간 있었을 거예요', '일하는 버릇은 실력보다 오래된 마음에서 나와요. {님}의 사주에는 이런 모습이 보여요.'],
+    love: ['사람 사이에서, 이런 일 겪어 봤죠?', '연애가 늘 비슷하게 끝난다면, 나도 모르게 하는 행동이 있을 거예요. {님}은 이런 편이에요.']
   };
   var FIRST_COPY = {
     unseen: {
