@@ -300,7 +300,9 @@
       }
       // 일·사람 장에서는 돈 이야기 문장(재물 구하는 일이 뜻대로…)을 고르지 않는다
       var mine = function (t) { return re.test(t) && (key === 'wealth' || key === 'health' || !DOM_RE.wealth.test(t)); };
-      var gq = (mod.good || []).filter(mine)[0], cq = (mod.caution || []).filter(mine)[0];
+      // 2026-12-18 한 해 풀이 문장에 달 숫자가 있으면(「2·5·7·9·12월에 재물…」) 바로 위 달 목록(음력 1·3·5…월)과 달라 보여서 이 장에선 고르지 않는다(총운 장 좋은 점에는 그대로)
+      var noMon = function (t) { return !/\d월/.test(t); };
+      var gq = (mod.good || []).filter(function (t) { return mine(t) && noMon(t); })[0], cq = (mod.caution || []).filter(function (t) { return mine(t) && noMon(t); })[0];
       var gcq = [gq ? '좋은 쪽은 ' + quoteOf(gq) : '', cq ? '조심할 쪽은 ' + quoteOf(cq) : ''].filter(Boolean).join(', ');
       if (gq || cq) ps.push({ role: 'tojeong', plain: true, gq: gq || null, cq: cq || null, text: ['한 해 풀이에서 ' + label + '과 닿는 말을 고르면 ', '한 해 풀이 가운데 ' + label + '과 닿는 말은 ', label + '과 관련해 한 해 풀이에서 고른 말은 ', label + '에 관해 한 해 풀이가 짚는 말은 '][DOM_IDX[key]] + gcq + '예요.' });
       return ps;
@@ -312,7 +314,7 @@
       // 일간 문안은 등급과 따로 쓰여서, 지수가 높거나 낮을 때 한 줄로 이어 준다(낮은 해에 '수입이 오른다'만 읽히지 않게)
       var WAY = { wealth: '돈이 들고 나는 길', career: '일이 풀리는 길', love: '사람과 얽히는 방식', health: '몸이 반응하는 방식' }[key];
       var KEEP = { wealth: '솔직히 늘리는 것보다 새지 않게 지키는 게 먼저예요', career: '솔직히 새 일을 벌이는 것보다 지금 자리를 지키는 게 먼저예요', love: '솔직히 넓히는 것보다 곁의 관계를 지키는 게 먼저예요', health: '솔직히 몸을 쓰는 것보다 아끼는 게 먼저예요' }[key] || '솔직히 벌이는 것보다 지키는 게 먼저예요';
-      var bridge = lvl === 'low' ? '지수는 낮은 편이라, ' + KEEP + '. 그 안에서 올해 ' + WAY + '은 이렇게 읽혀요.' : lvl === 'high' ? '지수도 높은 편이에요. 올해 ' + WAY + '을 알고 쓰면 확실히 더 크게 돌아와요.' : null;
+      var bridge = lvl === 'low' ? '지수는 낮은 편이라, ' + KEEP + '. 그 안에서 올해 ' + WAY + '은 이렇게 읽혀요.' : lvl === 'high' ? '지수가 높은 편이라 바탕은 든든해요. 그 위에서 올해 ' + WAY + '은 이렇게 읽혀요.' : null;
       var me = (bridge ? [{ role: 'basis', text: bridge }] : []).concat([{ role: 'situation', text: dd.text }, { role: 'scene', text: dd.scene }, { role: 'advice', text: dd.advice }]);
       if (RICH.YONG_DOMAIN[yongEl]) me.push({ role: 'situation', text: RICH.YONG_DOMAIN[yongEl][key] });
       secs.push({ id: 'me', title: '내 사주와 ' + PACK.name + ' — ' + title, paras: dedupe(me) });
@@ -467,7 +469,10 @@
 
 
     // ── 5. 결정적 시기 ─────────────────────────
-    var hi = pick(BLOCKS, 'peak', withCtx({ monthDir: 'good' }), 'hi'), lo = pick(BLOCKS, 'peak', withCtx({ monthDir: 'burden' }), 'lo');
+    var hiMild = !(sj.peaks.high || []).some(function (p) { return p.band === '순풍'; });   // 2026-12-18 가장 나은 달도 '보통'뿐인 해
+    // 블록은 관리자 검수(승인한 것만 공개)를 거치므로 새 블록 대신 여기 둔다
+    var PEAK_MILD = { id: 'peak.mild', hook: '올해는 크게 치고 나갈 달이 드물어요. 그나마 흐름이 덜 막히는 이 무렵에 중요한 일을 모아 두세요.', situation: '열두 달 가운데 상대적으로 나은 때예요. 큰 승부보다 미뤄 둔 일을 차례로 끝내기 좋은 때예요.', scene: '서류 마감, 미뤄 둔 연락, 정리할 계약처럼 손만 대면 끝나는 일이 이 무렵엔 덜 꼬여요.', advice: '이 무렵에 끝낼 일 두세 가지를 미리 적어 두세요. 판을 키우기보다 하나씩 끝내는 쪽이 남아요.' };
+    var hi = hiMild ? PEAK_MILD : pick(BLOCKS, 'peak', withCtx({ monthDir: 'good' }), 'hi'), lo = pick(BLOCKS, 'peak', withCtx({ monthDir: 'burden' }), 'lo');
     var byDate = function (l) { return l.slice().sort(function (a, b) { return a.solarStart < b.solarStart ? -1 : 1; }); };
     var pHigh = byDate(sj.peaks.high), pLow = byDate(sj.peaks.low), pSpan = function (p) { return md(p.solarStart) + '~' + md(p.solarEnd) + '(' + p.gz + '월)'; };
     var sideOf = function (sd) { return function (x) { x.side = sd; return x; }; };   // side: 화면이 힘이 실리는 때(초록)·조심할 때(빨강) 상자로 나누는 값(2026-12-06)
@@ -477,7 +482,7 @@
     var peakLo = paras('가장 조심할 때: ' + pLow.map(pSpan).join(', ') + '.', lo);
     if (RICH) peakLo = peakLo.concat(peakRich(pLow, 'lo'));
     peakPs = peakPs.concat(peakLo.map(sideOf('lo')));
-    var peak = { id: 'peak', title: '올해의 결정적 시기', high: sj.peaks.high, low: sj.peaks.low, paras: dedupe(peakPs) };
+    var peak = { id: 'peak', title: '올해의 결정적 시기', high: sj.peaks.high, low: sj.peaks.low, highMild: hiMild, paras: dedupe(peakPs) };
     function peakRich(list, side) {
       var out = [], seenG = {}, seenLm = {}, saidX = false, saidGood = false;   // 엇갈릴 때 덧붙이는 말은 처음 한 번만
       list.forEach(function (p) {

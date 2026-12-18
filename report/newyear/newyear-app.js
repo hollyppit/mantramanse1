@@ -266,6 +266,8 @@
       if (!x || x.merged || !x.text && !x.verses) return;
       if (x.verses) return main.push(x);
       if (KEEP[x.role] || WHOLE[x.role]) return main.push(x.text ? Object.assign({}, x, { text: PT(stripHj(x.text)) }) : x);
+      // 2026-12-18 '제목\n· 항목\n· 항목' 목록은 한 줄로 이어 붙이면 읽기 어려워 목록 상자로(원래 글은 근거에)
+      if (/\n· /.test(x.text)) { var ls = PT(String(x.text)).split('\n'); main.push({ role: 'rows', label: ls[0], text: ls.slice(1).map(function (l) { return l.replace(/^·\s*/, ''); }).join('\n') }); basis.push(Object.assign({}, x, { text: String(x.text).split('\n').join(' '), role: 'basis' })); return; }
       var a = [], b = []; String(x.text).split(/(?<=[.!?])\s+/).forEach(function (s) {
         if (!s) return; var bare = s.replace(YEARNAME, '');
         if (HARD.test(bare)) return b.push(s);
@@ -341,7 +343,7 @@
   function renderMonths(ch) {
     var ms = ch.months || [], m = ms[S.month] || ms[0];
     var chips = '<div class="ny-mchips" role="tablist">' + ms.map(function (x, i) { return '<button type="button" role="tab" class="' + (x.direction ? 'm-' + esc(x.direction) : '') + '" data-m="' + i + '" aria-current="' + (i === S.month) + '">' + x.lunarMonth + '월' + (x.direction ? '<small>' + esc(DIR[x.direction] || '') + '</small>' : '') + '</button>'; }).join('') + '</div>';
-    var legend = ms.some(function (x) { return x.direction; }) ? help('달 칸 색은 사주로 본 그달 흐름이에요. <span class="ny-dot is-good"></span>초록 좋음 · <span class="ny-dot is-mid"></span>회색 보통 · <span class="ny-dot is-warn"></span>빨강 조심·버팀. 달을 누르면 그달 풀이가 열려요.') : '';
+    var legend = ms.some(function (x) { return x.direction; }) ? help('달 칸은 음력 달이고, 색은 사주로 본 그달 흐름이에요. <span class="ny-dot is-good"></span>초록 좋음 · <span class="ny-dot is-mid"></span>회색 보통 · <span class="ny-dot is-warn"></span>빨강 조심·버팀. 달을 누르면 그달 풀이가 열려요.') : '';
     var flow = function (k, d) { return d ? '<span class="ny-mflow"><em>' + k + '</em>' + chip(TONE[d], DIR[d] || '') + '</span>' : ''; };
     var card = !m ? '' : m.locked ? '<div class="ny-month"><h3>' + esc(m.label) + '</h3><p class="when">' + esc(m.solar) + '</p></div>' + lockCard(ch) :
       '<div class="ny-month ' + (TONE[m.direction] || '') + '"><h3>' + esc(m.label) + (m.compare && CMP[m.compare] ? '<span class="ny-cmp ' + m.compare + '">' + CMP[m.compare] + '</span>' : '') + '</h3>' +
@@ -394,7 +396,7 @@
     var dates = function (l, cls) { return '<p class="ny-pk-d">' + byD(l).map(function (q) { return chip(cls, fd(q.solarStart) + ' ~ ' + fd(q.solarEnd)); }).join('') + '</p>'; };
     var body = function (l) { return parasRaw(l.filter(function (x) { return !/^가장 (힘이 실리는|조심할) 때:/.test(x.text); })); };
     return help('사주로 본 열두 달 가운데 흐름이 가장 높은 때와 가장 낮은 때예요. 초록 상자 때에는 중요한 일을 몰아 두고, 빨간 상자 때에는 큰 결정을 미뤄 두면 안전해요.') +
-      (hi.length ? '<section class="ny-pk is-good"><h3 class="ny-pk-t"><span class="ny-pk-tag">힘이 실리는 때</span>이때 밀어붙이세요</h3>' + dates(ch.high, 'is-good') + body(hi) + '</section>' : '') +
+      (hi.length ? '<section class="ny-pk is-good"><h3 class="ny-pk-t"><span class="ny-pk-tag">' + (ch.highMild ? '비교적 나은 때' : '힘이 실리는 때') + '</span>' + (ch.highMild ? '중요한 일은 이때' : '이때 밀어붙이세요') + '</h3>' + dates(ch.high, 'is-good') + body(hi) + '</section>' : '') +
       (lo.length ? '<section class="ny-pk is-warn"><h3 class="ny-pk-t"><span class="ny-pk-tag">조심할 때</span>이때는 한 박자 쉬어 가세요</h3>' + dates(ch.low, 'is-warn') + body(lo) + '</section>' : '') +
       parasRaw(rest) + basisFold(sp.basis);
   }
