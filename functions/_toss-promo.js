@@ -107,7 +107,14 @@ async function loadAtt(env, uk) { let r = null; try { r = await kvOf(env).get(AT
 const liveStreak = (a, today) => a.last === today || a.last === prevDay(today) ? (a.streak || 0) : 0;
 export async function attendStatus(env, uk, now = Date.now()) {
   const today = kstDay(now), a = await loadAtt(env, uk), cfg = await loadCfg(env);
-  return { ok: true, today: a.last === today, streak: liveStreak(a, today), total: a.total || 0,
+  // owed: 오늘 도장은 찍었는데 켜져 있는 출석 포인트(7일째면 보너스도)를 아직 못 받음 → 도장판이 '포인트 받기' 단추를 다시 보인다
+  //   (2026-12-18 시험: 관리자 금액이 콘솔 1회 최대보다 커서 지급이 거절됐는데, 도장이 찍혀 다시 누를 길이 없었다)
+  let owed = false;
+  if (a.last === today) {
+    const miss = async m => { if (!cfg[m].on) return false; let r = null; try { r = await kvOf(env).get(recKey(m, cfg[m].code, uk, today), 'json'); } catch { r = null; } return !(r && r.st === 'done'); };
+    owed = (await miss('attend')) || ((a.streak || 0) > 0 && a.streak % 7 === 0 && (await miss('streak7')));
+  }
+  return { ok: true, today: a.last === today, streak: liveStreak(a, today), total: a.total || 0, owed,
     pts: { attend: cfg.attend.on ? cfg.attend.amount : 0, streak7: cfg.streak7.on ? cfg.streak7.amount : 0 } };
 }
 export async function attend(env, uk, now = Date.now()) {
@@ -122,5 +129,6 @@ export async function attend(env, uk, now = Date.now()) {
   const bonus = a.streak > 0 && a.streak % 7 === 0;
   const b = bonus ? await grantPromo(env, uk, 'streak7', now, today).catch(() => ({ ok: false })) : null;
   const won = (g && g.granted ? g.amount : 0) + (b && b.granted ? b.amount : 0);
-  return { ok: true, first, today: true, streak: a.streak, total: a.total, bonus, won };
+  const miss = x => !!x && !x.granted && !x.already && x.reason !== 'off';   // 켜져 있는데 못 받음(거절·애매·오류) → 다시 누를 수 있게
+  return { ok: true, first, today: true, streak: a.streak, total: a.total, bonus, won, owed: miss(g) || (bonus && miss(b)) };
 }

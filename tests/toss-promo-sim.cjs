@@ -139,8 +139,11 @@ const assert = require('assert');
   at = await P.attend(env, 8, Date.parse('2026-12-20T14:59:00Z')); assert.equal(at.streak, 1);
   at = await P.attend(env, 8, Date.parse('2026-12-20T15:01:00Z')); assert.deepEqual([at.first, at.streak], [true, 2]);
   // 4112(예산 부족)면 그날 기록을 지워 다시 누르면 받을 수 있음
-  mode = 'budget'; at = await P.attend(env, 9, day(0)); assert.equal(at.won, 0);
-  mode = 'ok'; at = await P.attend(env, 9, day(0)); assert.deepEqual([at.first, at.won], [false, 2]);
+  mode = 'budget'; at = await P.attend(env, 9, day(0)); assert.deepEqual([at.won, at.owed], [0, true], '지급 거절 → owed');
+  st = await P.attendStatus(env, 9, day(0) + 60e3); assert.deepEqual([st.today, st.owed], [true, true], '도장은 찍혔고 포인트는 못 받음 → 다시 받기 단추');
+  mode = 'ok'; at = await P.attend(env, 9, day(0)); assert.deepEqual([at.first, at.won, at.owed], [false, 2, false]);
+  st = await P.attendStatus(env, 9, day(0) + 120e3); assert.equal(st.owed, false, '받은 뒤에는 owed 없음');
+  at = await P.attend(env, 9, day(0) + 180e3); assert.deepEqual([at.won, at.owed], [0, false], '이미 받음');
   await admin('PUT', { attend: { on: false }, streak7: { on: false } });
 
   // 사이트 잠금 예외
