@@ -492,7 +492,7 @@
       .sort(function (a, b) { return b.bad.length - a.bad.length || a.y - b.y; }).slice(0, 3).sort(function (a, b) { return a.y - b.y; });
     if (!rs.length) return null;
     var cs = rs.map(function (r) { var ns = r.bad.map(function (it) { return PL_NAME[it.dom]; }).filter(function (q, i, a) { return a.indexOf(q) === i; });
-      return card({ tone: ns.length >= 3 ? 'hot' : 'warn', badgeText: ns.length >= 3 ? '특히 조심' : '마음 조심', label: '마음이 바쁜 해', key: ns.join(' · ') + '이(가) 한꺼번에 흔들려요', years: [{ y: r.y }], tip: '큰 결정은 한 번에 하나씩. 잠·끼니·운동 같은 기본 일과를 먼저 지키고, 혼자 버티기 힘들면 일찍 도움을 청하세요.' }); });
+      return card({ tone: ns.length >= 3 ? 'hot' : 'warn', badgeText: ns.length >= 3 ? '특히 조심' : '마음 조심', label: '마음이 바쁜 해', key: ns.join(' · ') + ' 걱정이 한꺼번에 와요', years: [{ y: r.y }], tip: '큰 결정은 한 번에 하나씩. 잠·끼니·운동 같은 기본 일과를 먼저 지키고, 혼자 버티기 힘들면 일찍 도움을 청하세요.' }); });
     return { html: cap('솔직하게, 마음이 바쁜 해') + '<p class="lr-t">여러 일이 한 해에 몰리면 일보다 마음이 먼저 지쳐요. 미리 알면 하나씩 풀 수 있어요.</p>' + grid(cs), why: rs.map(function (r) { return r.y + ': ' + r.bad.map(function (it) { return it.labels.join('·') + (it.why.length ? '(' + it.why.join(', ') + ')' : ''); }).join(' / '); }) };
   }
   // 기존 블록(h) 뒤, 근거 접기 앞에 끼우고 근거는 한 접기로 합친다
