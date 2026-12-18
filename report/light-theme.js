@@ -1,9 +1,9 @@
-/* 밝은 테마(2026-12-18 사용자 "전체 장을 밝은 테마로 — 전수적으로 세세하게, 글씨 안 보이지 않게" · "마이페이지도") — 상세풀이·신년운세·마이페이지 공용
+/* 밝은 테마(2026-12-18 사용자 "전체 장을 밝은 테마로 — 전수적으로 세세하게, 글씨 안 보이지 않게" · "마이페이지도") — 상세풀이·신년운세·마이페이지·궁합 공용
    색이 CSS 십여 개와 스크립트 수십 개(<style> 주입·style="" ·SVG 속성)에 흩어져 있어, 파일마다 덮지 않고 한 곳에서 바꾼다.
    1) 규칙 변환: 실린 스타일시트의 색을 읽어 밝은 바탕용 값으로 바꾼 덮어쓰기(html.lt …)를 만든다. 나중에 끼어드는 <style>도 따라간다.
    2) 안전망: 화면에 그려진 글자마다 실제 배경과의 명암비를 재서 4.5 미만이면 같은 색조로 진하게(어두운 단추 위면 밝게) 고친다.
    DARK 구역(입장 영상·그림 패널·영상)은 어두운 그대로 둔다. ?theme=dark 로 예전 색을 볼 수 있다.
-   <html data-light="reader|newyear|me">: me 는 #/me 화면일 때만 켠다(허브는 한 페이지에 여러 화면이 산다). 색 규칙은 tests/light-theme-sim.cjs 로 확인한다. */
+   <html data-light="reader|newyear|me|compat">: me 는 #/me 화면일 때만 켠다(허브는 한 페이지에 여러 화면이 산다). 색 규칙은 tests/light-theme-sim.cjs 로 확인한다. */
 (function (root) {
   'use strict';
   var PAGE = '#e9eeee', CARD = '#f8f9f7', INK = '#20272b', INK2 = '#3d494f', INK3 = '#586469', NAMED = { white: '#ffffff', black: '#000000' };
@@ -50,7 +50,10 @@
   function vari(c) { return hsl(c)[2] < 0.35 ? bg(c) : ink(c); }
   var COL = /#[0-9a-f]{3,8}\b|rgba?\([^()]*\)|color\(srgb [^()]*\)|\b(?:white|black)\b/gi;
   function kind(p) { if (p.slice(0, 2) === '--') return /bg|panel|card|wash|tint/.test(p) ? bg : /(^--|-)(bd|line|rule|faint|border)/.test(p) ? line : vari; if (/^(color|-webkit-text-fill-color|caret-color)$/.test(p)) return ink; if (/^background/.test(p)) return bg; if (/shadow$/.test(p)) return shadow; if (p === 'fill' || p === 'stop-color') return fill; if (p === 'stroke') return stroke; if (/^(border|outline|column-rule|text-decoration)/.test(p)) return line; return null; }
-  function value(p, v) { var f = kind(p); if (!f || !v) return v; if (p === 'text-shadow') return 'none'; return v.replace(COL, function (m) { if (/url\(/i.test(m)) return m; var c = parse(m); return c ? str(f(c)) : m; }).replace(/url\([^)]*\)/g, function (u) { return u; }); }
+  // 오행 수(水)는 검은색(2026-12-18 사용자). 어두운 바탕에서 보이게 파랑으로 쓰던 값들을 밝은 바탕에서는 먹색으로 되돌린다
+  var WATER = { '74,122,181': 1, '63,111,168': 1, '86,107,136': 1, '127,156,201': 1, '111,143,196': 1 };
+  function water(c) { return WATER[c.slice(0, 3).join()] ? [35, 39, 46, c[3]] : null; }
+  function value(p, v) { var f = kind(p); if (!f || !v) return v; if (p === 'text-shadow') return 'none'; return v.replace(COL, function (m) { if (/url\(/i.test(m)) return m; var c = parse(m); return c ? str(water(c) || f(c)) : m; }).replace(/url\([^)]*\)/g, function (u) { return u; }); }
   function val(p, v) { return /url\(/i.test(v) ? v.split(/(url\((?:"[^"]*"|'[^']*'|[^)]*)\))/).map(function (x, i) { return i % 2 ? x : value(p, x); }).join('') : value(p, v); }
 
   var T = { parse: parse, ratio: ratio, over: over, readable: readable, ink: ink, bg: bg, line: line, value: val, hsl: hsl, str: str, PAGE: PAGE, CARD: CARD };
@@ -61,7 +64,8 @@
 
   // ── 1) 규칙 변환
   var SHORT = ['background', 'border', 'border-top', 'border-right', 'border-bottom', 'border-left', 'border-color', 'outline', 'box-shadow', 'text-shadow'];
-  function sel(s) { var d = 0, o = [], b = ''; for (var i = 0; i < s.length; i++) { var ch = s[i]; if (ch === '(' || ch === '[') d++; if (ch === ')' || ch === ']') d--; if (ch === ',' && !d) { o.push(b); b = ''; } else b += ch; } o.push(b); return o.map(function (x) { x = x.trim(); return SKIP.test(x) ? '' : /^(html|:root)\b/.test(x) ? x.replace(/^(html|:root)/, 'html.lt') : 'html.lt ' + x; }).filter(Boolean).join(','); }
+  function sel(s) { var d = 0, o = [], b = ''; for (var i = 0; i < s.length; i++) { var ch = s[i]; if (ch === '(' || ch === '[') d++; if (ch === ')' || ch === ']') d--; if (ch === ',' && !d) { o.push(b); b = ''; } else b += ch; } o.push(b); return o.map(function (x) { x = x.trim(); return SKIP.test(x) ? '' : /^(html|:root)\b/.test(x) ? x.replace(/^(html|:root)/, 'html.lt') : PRE + x; }).filter(Boolean).join(','); }
+  var PRE = MODE === 'compat' ? ':where(html.lt) ' : 'html.lt ';   // 궁합: compat.css 가 love-compat.js 의 lc-* 를 더 센 선택자로 지우므로(background:none 등) 원래 세기를 그대로 지킨다
   var dark0 = '';
   function decls(st) {
     var out = '', seen = {};
@@ -93,7 +97,11 @@
     // 주 단추(붉은 낙관색)
     + 'html.lt :is(.ny-go,.ny-btn:not(.ghost)){background:#b23a2c!important;border-color:#b23a2c!important;color:#fff!important}html.lt .ny-btn[disabled]{opacity:.6}html.lt .pcv-el{opacity:1!important}html.lt .fx-mt.is-hi i em{background:#2b4a7a!important}html.lt #hub#hub .me-danger{color:#8e2a22!important;opacity:1!important}'
     // 상세풀이 위 막대·장 고르기 줄·시작 단추
-    + 'html.lt :is(.bar,#wstrip){background:'+PAGE+'!important}html.lt #wstrip.ws-h{box-shadow:0 -60px 0 '+PAGE+'!important}html.lt :is(.td-foot,.td-rct span,.seal-mark){opacity:1!important}html.lt button.seal-next[data-seal-next]{background:#a8332a!important;border-color:#8e2a22!important;color:#fff!important}html.lt .seal-next :is(b,small,i){color:#fff!important;opacity:1!important}html.lt .seal-actions button:not(.seal-next){color:'+INK+'!important}html.lt .xp-red{background:#b23a2c!important;border-color:#b23a2c!important;color:#fff!important}';
+    + 'html.lt :is(.bar,#wstrip){background:'+PAGE+'!important}html.lt #wstrip.ws-h{box-shadow:0 -60px 0 '+PAGE+'!important}html.lt :is(.td-foot,.td-rct span,.seal-mark){opacity:1!important}html.lt button.seal-next[data-seal-next]{background:#a8332a!important;border-color:#8e2a22!important;color:#fff!important}html.lt .seal-next :is(b,small,i){color:#fff!important;opacity:1!important}html.lt .seal-actions button:not(.seal-next){color:'+INK+'!important}html.lt .xp-red{background:#b23a2c!important;border-color:#b23a2c!important;color:#fff!important}'
+    // 궁합 단독 화면: 낙관·주 단추 흰 글자, 입력 칸은 흰 종이
+    + 'html.lt .cp-seal,html.lt .cp-root .btn.lc-primary{color:#fff!important}html.lt .cvm-h{opacity:1}html.lt .cvm:not(.g) .cvm-b{background:#b8321f}html.lt .cvm.g .cvm-b{background:#2f7a49}'
+    // 명식 나란히 보기: 오행 칸은 뚜렷한 색 + 읽히는 글자
+    + 'html.lt .nc-dark{--wood:#2f7d55;--wood-on:#fff;--fire:#c2412d;--fire-on:#fff;--earth:#e2bb62;--earth-on:#2a2100;--metal:#cfd7e0;--metal-on:#1d2230;--water:#23272e;--water-on:#fff}html.lt .nc-dark .nc-tg{opacity:1}html.lt .cp-top{background:rgba(233,238,238,.9)!important}html.lt .cp-root :is(input[type=text],input[data-f=name],select,textarea){background:#fdfdfb!important;color:'+INK+'!important;border-color:rgba(52,72,80,.34)!important}';
 
   // ── 2) 그려진 것 손보기
   function inlineFix(e) {

@@ -1,6 +1,6 @@
 /* 궁합 단독 화면(2026-12-08). 결과·입력 모양은 report/v2/love-compat.js 가 넣는 스타일(lc-*)을 그대로 쓰고, 여기는 바탕·머리줄만 */
 :root{
-  --bg:#0B0C0E; --bg2:#0D1120; --ink:#EDE8DC; --ink2:#BDB8AB; --ink3:#8A8678; --gold:#D5B97F; --red:#D9694F; --wood:#5E9E78;
+  --bg:#0B0C0E; --bg2:#0D1120; --ink:#EDE8DC; --ink2:#BDB8AB; --ink3:#8A8678; --gold:#D5B97F; --red:#D9694F; --wood:#5E9E78; --fire:#D0634A; --earth:#BC9C62; --metal:#AEB9C6; --water:#4A7AB5;
   --line:rgba(205,178,122,.2); --line2:rgba(236,231,219,.1);
   --seal:#A3302A; --seal-l:#CC4A3C; --rule:rgba(237,232,220,.3);
 }
