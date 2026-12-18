@@ -53,7 +53,10 @@
   // 오행 수(水)는 검은색(2026-12-18 사용자). 어두운 바탕에서 보이게 파랑으로 쓰던 값들을 밝은 바탕에서는 먹색으로 되돌린다
   var WATER = { '74,122,181': 1, '63,111,168': 1, '86,107,136': 1, '127,156,201': 1, '111,143,196': 1 };
   function water(c) { return WATER[c.slice(0, 3).join()] ? [35, 39, 46, c[3]] : null; }
-  function value(p, v) { var f = kind(p); if (!f || !v) return v; if (p === 'text-shadow') return 'none'; return v.replace(COL, function (m) { if (/url\(/i.test(m)) return m; var c = parse(m); return c ? str(water(c) || f(c)) : m; }).replace(/url\([^)]*\)/g, function (u) { return u; }); }
+  // 오행 막대 색(--t 같은 변수로만 오는 값): 수=먹색, 금=은회색
+  var EL = { '106,143,234': [35, 39, 46], '201,206,217': [154, 166, 178], '216,222,233': [154, 166, 178] };
+  function elem(p, c) { var e = p.slice(0, 2) === '--' && EL[c.slice(0, 3).join()]; return e ? e.concat(c[3]) : null; }
+  function value(p, v) { var f = kind(p); if (!f || !v) return v; if (p === 'text-shadow') return 'none'; return v.replace(COL, function (m) { if (/url\(/i.test(m)) return m; var c = parse(m); return c ? str(water(c) || elem(p, c) || f(c)) : m; }).replace(/url\([^)]*\)/g, function (u) { return u; }); }
   function val(p, v) { return /url\(/i.test(v) ? v.split(/(url\((?:"[^"]*"|'[^']*'|[^)]*)\))/).map(function (x, i) { return i % 2 ? x : value(p, x); }).join('') : value(p, v); }
 
   var T = { parse: parse, ratio: ratio, over: over, readable: readable, ink: ink, bg: bg, line: line, value: val, hsl: hsl, str: str, PAGE: PAGE, CARD: CARD };

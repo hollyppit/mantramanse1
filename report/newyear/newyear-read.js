@@ -104,7 +104,7 @@
       html += sec('두 풀이가 만나는 지점', body('compare'));
       (ch.sections || []).forEach(function (s) { if (!used[s.id]) html += sec(s.title, prose(take(raw(s)))); });
       var cs = h.chapters(), doms = ['wealth', 'career', 'love', 'health'].map(function (id) { var i = cs.findIndex(function (c) { return c.id === id; }); return i >= 0 && cs[i].score != null && !cs[i].locked ? { i: i, c: cs[i] } : null; }).filter(Boolean);
-      if (doms.length) html += sec('네 분야로 나눠 보면', '<div class="nr-doms">' + doms.map(function (d) { return '<button type="button" class="' + h.gaugeCls(+d.c.score, d.c.level, false) + '" data-go="' + d.i + '"><span>' + esc(h.GNAME[d.c.id]) + '</span><b>' + esc(d.c.score) + '</b><em>' + esc(d.c.band || '') + '</em><i aria-hidden="true">›</i></button>'; }).join('') + '</div>');
+      if (doms.length) html += sec('네 분야로 나눠 보면', '<div class="nr-doms">' + doms.map(function (d) { return '<button type="button" class="' + h.gaugeCls(+d.c.score, d.c.level, false) + '" data-go="' + d.i + '"><span>' + esc(h.GNAME[d.c.id]) + '</span><b>' + esc(d.c.score) + '</b><u class="nr-dbar" aria-hidden="true"><s style="width:' + Math.max(3, Math.min(100, +d.c.score || 0)) + '%"></s></u><em>' + esc(d.c.band || '') + '</em><i aria-hidden="true">›</i></button>'; }).join('') + '</div>');
       return html + fold();
     }
     function strip(tl) { return tl && tl.length ? '<ol class="ny-tones">' + tl.map(function (t) { return '<li class="t-' + esc(t.tone || 'none') + '" title="' + esc(t.theme || '') + '"><b>' + t.m + '월</b><span>' + esc(h.DIR[t.tone] || '-') + '</span></li>'; }).join('') + '</ol>' : ''; }

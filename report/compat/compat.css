@@ -63,3 +63,11 @@ a{color:var(--gold)}
 .cp-root .lc-box.bad{background:none;border-left-color:var(--seal-l)}
 .cp-root .lc-rel{padding:10px 0 10px 14px;border-radius:0;background:none;border-left:2px solid var(--line2)}
 .cp-root .lc-part i{height:3px;border-radius:0}
+
+/* 궁합의 그림·막대는 흰 테두리 상자로 본문과 나눈다(2026-12-18, 상세풀이 viz-box 와 같은 모양) */
+html.lt .cp-root :is(.nc-scroll,.nc-el,.lg-wrap,.lg-bal){box-sizing:border-box;margin:12px 0 18px!important;padding:16px!important;border:1px solid #c9d3d7!important;border-radius:14px!important;background:#fff!important}
+html.lt .cp-root .lc-part{margin:0!important;padding:14px 16px!important;border:1px solid #c9d3d7!important;border-bottom:0!important;border-radius:0!important;background:#fff!important}
+html.lt .cp-root :not(.lc-part)+.lc-part{border-radius:14px 14px 0 0!important}
+html.lt .cp-root .lc-part:not(:has(+.lc-part)){margin-bottom:18px!important;border-bottom:1px solid #c9d3d7!important;border-radius:0 0 14px 14px!important}
+html.lt .cp-root .lc-part i{height:8px!important;border-radius:99px!important}
+html.lt .cp-root .lc-part p{margin:8px 0 0!important}

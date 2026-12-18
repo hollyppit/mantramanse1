@@ -48,6 +48,42 @@ function arrange(doc,sections,rows){var n=0,used={},units=[],order=function(s){r
    if(u.g==='own'&&!title&&!head){x.classList.add('mb-cont');}else{number(x,x.firstChild);if(title&&!GENERIC.test(title))x.insertBefore(el('h3','mb-t',title),x.querySelector('.mb-col'));used[u.g]=true;}}
   if(u.lab){u.lab.classList.remove('mb-h');if(!u.label||u.label===title||QUIET.test(u.label)||GENERIC.test(u.label))u.lab.classList.add('mb-quiet');}
  });}
+// 그래프·순위는 테두리 상자로 묶어 이어 읽는 글과 구분한다(2026-12-18). 순위판과 그 뒤 '1위·2위' 카드는 한 상자. 생김새는 viz-box.css
+var VIZ='.rk-board,.dp-bar,.fx-meter,.dp-track,.fx-scale,.dp-chart,.dp-tl,.lr-life,.nc-scroll,.tev-g,.hb-list,.cw-bar,.fx-cross',VCARD=/\b(rk-card|rk-more)\b/;
+function boxes(doc,sections){sections.forEach(function(sec){
+ Array.from(sec.querySelectorAll('.rd-periods')).forEach(function(x){if(!x.closest('details'))x.classList.add('viz-box');});
+ Array.from(sec.querySelectorAll('.reading-feature')).forEach(function(f){var open=null;Array.from(f.children).forEach(function(x){
+  if(x.classList.contains('viz-box'))return;
+  var card=VCARD.test(x.className),viz=card||!x.classList.contains('fd-sec')&&(x.matches(VIZ)||!!Array.from(x.querySelectorAll(VIZ)).find(function(v){return !v.closest('details');}));
+  if(!viz){open=null;return;}
+  if(card&&open){open.appendChild(x);return;}
+  var b=doc.createElement('div');b.className='viz-box';f.insertBefore(b,x);b.appendChild(x);open=card||x.querySelector('.rk-board')?b:null;});});});}
+// 읽는 중간에 끼어 흐름을 끊던 것을 장 끝으로 모은다(2026-12-18): 명리 근거 접기, 앞에서 본 그래프 다시 보기, '참고예요' 안내. 병원 안내는 제자리.
+var NOTE='.psb-note,.plus-note,.lr-note,.fdv-note,.dp-note,.bdm-note',NOTE_T=/참고|말은 아니|뜻은? ?아니|뜻이 아니|예고는 아니|기준은 아니|정하지는 않|미리 정하는 풀이가 아니|결과는 아니/,NOTE_KEEP=/병원|의료|진료|알레르기/;
+function same(a,b){var g=function(t){return Array.from(new Set(String(t).replace(/[^가-힣]/g,'')));},x=g(a),y=g(b);if(x.length<3||y.length<3)return false;return x.filter(function(c){return y.indexOf(c)>=0;}).length/Math.min(x.length,y.length)>0.6;}
+function tail(doc,sections){var first=sections[0];if(!first||!first.parentNode)return;var el=function(t,c,x){var e=doc.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e;},basis=[],again=[],notes=[],touched=[];
+ sections.forEach(function(sec){if(/text-reading-(why|head)|s-end/.test(sec.className))return;
+  Array.from(sec.querySelectorAll('.reading-feature')).forEach(function(f){var t=f.querySelector(':scope>.reading-feature-title'),c=f.querySelector('.cap,.fx-title,.dp-h,.lr-head');if(t&&c&&same(t.textContent,c.textContent)){if(c.closest('.viz-box'))t.classList.add('mb-dup');else c.classList.add('mb-dup');}});
+  Array.from(sec.querySelectorAll('details')).forEach(function(d){if(d.closest('.viz-box,.hbm')||d.parentNode.closest('details'))return;var sm=d.querySelector('summary'),t=sm?sm.textContent.trim():'';
+   if(d.classList.contains('rd-again')){again.push(d);touched.push(sec);return;}
+   if(!/^(명리 근거 보기$|근거 자세히)/.test(t))return;var box=d.closest('.lr-in,.mv-box,.fd-card,.fd,.dp-embed,.pf-w,.reading-feature'),h=box&&box.querySelector('.cap,.fx-title,.lr-head,.dp-h,.pf-q,h3,h4')||sec.querySelector('.reading-feature-title');
+   sm.textContent=(h&&h.textContent.trim().replace(/^(1년 운|10년 운|1달 운)\s*/,''))||t.replace(/^근거 자세히 · /,'')||t;basis.push(d);touched.push(sec);});
+  Array.from(sec.querySelectorAll('.plus-signature li small')).forEach(function(x){var li=x.closest('li'),n=li&&li.querySelector('strong,b'),t=x.textContent.trim();if(!/^근거/.test(t))return;var d=el('details');d.appendChild(el('summary','',(n?n.textContent.trim():'나의 시그니처')));d.appendChild(el('p','',t.replace(/^근거:\s*/,'')));basis.push(d);x.remove();});
+  Array.from(sec.querySelectorAll('.plus-summary')).forEach(function(x){x.classList.add('viz-box');});
+  Array.from(sec.querySelectorAll(NOTE)).forEach(function(x){var t=x.textContent.trim();if(x.closest('.viz-box,details')||NOTE_KEEP.test(t)&&!/bdm-note/.test(x.className)||!NOTE_T.test(t)&&!/psb-note/.test(x.className))return;if(notes.indexOf(t)<0)notes.push(t);var r=x.closest('.mb-item');x.remove();if(r&&!r.textContent.trim())r.remove();touched.push(sec);});});
+ sections.forEach(function(sec){
+  // 순위 제목은 순위 상자 바로 앞으로(다른 제목 달린 블록이 먼저 나오면 제목이 두 줄로 겹쳤다)
+  Array.from(sec.querySelectorAll('.reading-feature')).forEach(function(f){var t=f.querySelector(':scope>.reading-feature-title'),b=f.querySelector('.rk-board'),v=b&&b.closest('.viz-box'),h=f.querySelector('.fx-title,.cap');if(!t||!v||t.classList.contains('mb-dup')||!h||v.contains(h)||!(h.compareDocumentPosition(v)&4))return;v.parentNode.insertBefore(t,v);});
+  // 순위판이 이미 말한 순서 설명을 카드마다 되풀이하던 줄
+  Array.from(sec.querySelectorAll('.rk-card .dp-mi')).forEach(function(x){if(/^「[^」]+」[은는] (다른 [^ ]+ 항목과 점수가 같아|가장 먼저, 가장 가볍게|앞의 \d+가지가 몸에 붙은)/.test(x.textContent.trim()))x.remove();});
+  Array.from(sec.querySelectorAll('.fx-sk')).forEach(function(x){var n=x.firstChild;if(n&&n.nodeType===3)n.nodeValue=n.nodeValue.replace(/^\s*[一-龥]+\s*·\s*/,'');});
+  Array.from(sec.querySelectorAll('.bdm-src')).forEach(function(x){if(x.closest('details'))return;var t='출처: '+x.textContent.trim();if(notes.indexOf(t)<0)notes.push(t);x.remove();});});
+ touched.forEach(function(sec){if(!sec.textContent.trim()&&!sec.querySelector('img,video,svg'))sec.hidden=true;});
+ if(!basis.length&&!again.length&&!notes.length)return;var box=el('div','mb-tail');box.style.order=9400;
+ again.forEach(function(d){box.appendChild(d);});
+ if(basis.length){var all=el('details','mb-basis');all.appendChild(el('summary','','명리 근거 모아 보기'));basis.forEach(function(d){all.appendChild(d);});box.appendChild(all);}
+ if(notes.length)box.appendChild(el('p','mb-notes',notes.sort(function(a,b){return /^출처/.test(a)-/^출처/.test(b);}).join(' ')));
+ var why=sections.find(function(x){return /text-reading-why/.test(x.className)&&x.parentNode===first.parentNode;});first.parentNode.insertBefore(box,why||null);}
 function articles(doc,sections){var rows=[];
  function el(t,c,x){var e=doc.createElement(t);e.className=c;if(x!=null)e.textContent=x;return e;}
  function finish(row,ill){row.classList.add('mb-row');if(ill)row.classList.add('mb-ill');var col=el('div','mb-col');while(row.firstChild)col.appendChild(row.firstChild);row.appendChild(col);
@@ -70,7 +106,7 @@ function articles(doc,sections){var rows=[];
   var role=paras[0].dataset.readingRole||'';if(role==='evidence')return;var lab=sec.querySelector('.seal-role-label'),h=sec.querySelector('h3'),labText=(lab&&lab.textContent)||(h&&h.textContent)||'';
   var ill=/risk|conflict|caution|warn|weak/.test(role)||/약점|주의|조심|갈등|다르게 드러나는/.test(labText);
   finish(sec,ill);if(!lab&&h)h.classList.add('seal-role-label');wrapFirstSentence(paras[0],doc);});
- arrange(doc,sections,rows);return rows;}
+ arrange(doc,sections,rows);boxes(doc,sections);tail(doc,sections);return rows.filter(function(r){return r.parentNode;});}
 function myeongbu(o){var doc=o.doc,shell=o.shell;if(/[?&]skin=plain\b/.test(String(root.location&&root.location.search||'')))return null;shell.classList.add('mb-skin');
  var sd=o.c.readingVisualData||{},dp=sd.dayPillar&&sd.dayPillar.hanja,no=o.ordinal,kick=o.controls.querySelector('.seal-kicker');
  if(kick){kick.innerHTML='<span>冥府 命簿 · 제 '+esc(no)+' 권'+(o.total?' / '+esc(o.total):'')+'</span>'+(dp?'<span>열람자 · '+esc(dp)+' 일주</span>':'');}

@@ -20,6 +20,7 @@ const N = +arg('charts', 8), OUT = path.resolve(root, arg('out', 'docs/READING_N
     fetch: () => Promise.reject(new Error('offline')), MANTRA_FLAGS: { lifeNarrative: true, premiumDepth: true, topicDeep: true, luckCycle: true, elementFlow: true } });
   const html = fs.readFileSync(path.join(v2, 'index.html'), 'utf8'), srcs = [...html.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
   const fileOf = s => s.startsWith('/') ? path.join(root, s) : path.join(v2, s), failed = [];
+  { const st = G.__css = {}, hd = Object.assign(el(), { appendChild: x => { st[x.id || 'x' + Object.keys(st).length] = x; } }); G.document.head = hd; G.document.getElementById = i => st[i] || null; } // 화면에서 붙는 스타일 모으기
   for (const s of srcs) { const f = fileOf(s); if (!fs.existsSync(f)) { failed.push(s); continue; } try { vm.runInThisContext(fs.readFileSync(f, 'utf8'), { filename: f }); } catch (e) { failed.push(s + ' — ' + e.message.slice(0, 80)); } }
   const R = G.ReportV2, M = G.Manse, P = G.MantraPlainTerms;
   require(path.join(root, 'report/newyear/node-loader.js'));
@@ -54,15 +55,15 @@ const N = +arg('charts', 8), OUT = path.resolve(root, arg('out', 'docs/READING_N
   }
   const merge = (R.ChapterMerge && R.ChapterMerge.GROUPS) || {}, partOf = {}; Object.entries(merge).forEach(([h, ps]) => ps.forEach(p => partOf[p] = h));
   const dir = path.join(root, 'output/flow-preview'); fs.mkdirSync(dir, { recursive: true });
-  const css = ['viewer.css', 'reader.css', 'reading-feature.css', 'deep.css', 'seal-reader.css', '/report/natal-table.css', '/report/occult-theme.css', 'life.css', 'explore.css', 'block-unify.css', 'article-theme.css'].map(h => '<link rel="stylesheet" href="' + (h[0] === '/' ? h : '/report/v2/' + h) + '?t=' + Date.now() + '">').join('');
-  const js = ['prose-tidy.js', 'reader-tidy.js'].map(h => '<script src="/report/v2/' + h + '?t=' + Date.now() + '"></script>').join('');
+  const css = ['viewer.css', 'reader.css', 'reading-feature.css', 'deep.css', 'seal-reader.css', '/report/natal-table.css', '/report/occult-theme.css', 'life.css', 'explore.css', 'block-unify.css', 'article-theme.css', 'viz-box.css'].map(h => '<link rel="stylesheet" href="' + (h[0] === '/' ? h : '/report/v2/' + h) + '?t=' + Date.now() + '">').join('');
+  const js = ['no-score.js', 'prose-tidy.js', 'reader-tidy.js'].map(h => '<script src="/report/v2/' + h + '?t=' + Date.now() + '"></script>').join('');
   const myeong = '<script src="/report/v2/seal-reader.js?t=' + Date.now() + '"></script><script>document.querySelectorAll("article.chap .seal-body").forEach(function(b){ReportV2.SealReader.articles(document,Array.from(b.querySelectorAll(".rd-sec"))).forEach(function(r){r.classList.add("mb-on")})})</script>';
   for (const chart of [...new Set(docs.map(d => d.chart))]) for (const tp of ['self', 'wealth', 'career', 'love']) {
     const list = docs.filter(d => d.chart === chart && d.id.split('_')[1] === tp);
     if (!list.length) continue;
     const order = []; list.forEach(d => { if (partOf[d.id]) return; order.push(d); (merge[d.id] || []).forEach(p => { const x = list.find(y => y.id === p); if (x) order.push(Object.assign({ part: true }, x)); }); });
     const toc = order.filter(d => !d.part).map((d, i) => '<a href="#' + d.id + '">' + (i + 1) + '. ' + d.title + '</a>').join(' · ');
-    const html = '<!doctype html><html lang="ko" data-light="reader"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' + css + '<script src="/report/light-theme.js?t=' + Date.now() + '"></script><style data-lt-skip>body{margin:0}.toc{font-size:12px;padding:10px;line-height:1.9}.toc a{color:#9ab}#chapter{max-width:760px;margin:0 auto;padding:0 12px}article.chap{margin:28px 0 60px}.partmark{font-size:12px;color:#8fb0e8;margin:30px 0 0;border-top:1px dashed #2a3550;padding-top:10px}</style></head><body><div class="toc">' + toc + '</div><main id="chapter">' +
+    const html = '<!doctype html><html lang="ko" data-light="reader"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' + css + Object.values(globalThis.__css || {}).filter(x => x.textContent).map(x => '<style id="' + (x.id || '') + '">' + x.textContent + '</style>').join('') + '<script src="/report/light-theme.js?t=' + Date.now() + '"></script><style data-lt-skip>body{margin:0}.toc{font-size:12px;padding:10px;line-height:1.9}.toc a{color:#9ab}#chapter{max-width:760px;margin:0 auto;padding:0 12px}article.chap{margin:28px 0 60px}.partmark{font-size:12px;color:#8fb0e8;margin:30px 0 0;border-top:1px dashed #2a3550;padding-top:10px}</style></head><body><div class="toc">' + toc + '</div><main id="chapter">' +
       order.map(d => (d.part ? '<p class="partmark">이어서 · ' + d.title + '</p>' : '') + '<article class="chap" id="' + d.id + '"><div class="seal-shell mb-skin"><div class="seal-body">' + d.out + '</div></div></article>').join('') + '</main>' + myeong + js + '</body></html>';
     fs.writeFileSync(path.join(dir, chart + '-' + tp + '.html'), html);
   }
