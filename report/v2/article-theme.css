@@ -1,0 +1,102 @@
+/* 2026-12-18 '명부 조항' 테마로 전체 장 통일 (사용자 "전체 장 이 테마로 통일해 줘. 그래프 같은 거 빼고 문단이 나오는 거")
+   왼쪽 第N條 · 작은 이름표 · 명조 제목(첫 문장) · 회색 본문 · 얇은 가로줄. 문단을 감싸던 카드·박스·왼쪽 띠는 걷는다.
+   그래프(막대·선·원)·순위판(.rk-board)·합충 그림·원국표·근거 접기는 건드리지 않는다. 자리 옮김은 seal-reader.js articles(). 맨 마지막에 읽힌다. */
+#chapter article .mb-skin{--a-line:#2a3550;--a-kick:#7f8ba3;--a-body:#aeb7c8;--a-head:#f2f4f8;--a-good:#7fd3a7;--a-care:#ffb4a8;--a-serif:"Noto Serif KR",serif;--a-mono:"Noto Sans KR",sans-serif;--a-fs:18px;--a-lh:1.9}
+
+/* 1) 조항 */
+#chapter article .mb-skin .seal-body>.rd-sec:not(.mb-row){padding:22px 0!important}
+#chapter article .mb-skin .seal-body>.rd-sec.mb-multi{padding:0!important}
+#chapter article .mb-skin .mb-row{margin:0!important}
+#chapter article .mb-skin .mb-multi :is(.reading-depth,.reading-insight,.psb),
+#chapter article .mb-skin .mb-row :is(.ph-hit,.plus-card,.bdm,.fdv,.hbm,.psb-w,.pf-w,.rd-periods){margin:0;padding:0;border:0;border-radius:0;background:none;font-size:inherit}
+#chapter article .mb-skin .mb-col :is(p,li,dd,.hk,.pf-now,.psb-two>div){font-family:inherit;font-size:var(--a-fs);font-weight:400;line-height:var(--a-lh);color:var(--a-body);word-break:keep-all}
+#chapter article .mb-skin .mb-col p:last-child{margin-bottom:0}
+#chapter article .mb-skin .mb-col .seal-role-label,
+#chapter article .mb-skin .mb-col>h3:first-child:not(.mb-h),
+#chapter article .mb-skin .mb-col :is(.pf-sc small,.pf-now small,.psb-two small,.psb-t small,.plus-summary dt,.plus-summary dt,.bdm li>b){display:block;font:13px/1.6 var(--a-mono);letter-spacing:.06em;color:var(--a-kick);opacity:1;margin:0 0 6px}
+#chapter article .mb-skin .mb-row>.mb-col>p.seal-role-label:first-child{font:13px/1.6 var(--a-mono);color:var(--a-kick);margin:0 0 10px;letter-spacing:.06em}
+/* 명조 제목: 첫 문장 또는 블록 제목 */
+#chapter article .mb-skin .mb-row>.mb-col :is(.mb-h,.mb-key,p.mb-h,.pf-w .pf-q){display:block;margin:0 0 10px;padding:0;border:0;font:500 clamp(19px,2.4vw,22px)/1.55 var(--a-serif)!important;letter-spacing:0;color:#fff;word-break:keep-all}
+#chapter article .mb-skin .mb-row.mb-ill>.mb-col :is(.mb-h,.mb-key,p.mb-h,.pf-w .pf-q){color:var(--a-care)}
+#chapter article .mb-skin .mb-col .mb-key :is(b,strong){font:inherit;color:inherit}
+#chapter article .mb-skin .mb-col .mb-key:only-child,#chapter article .mb-skin .mb-col .mb-h:last-child{margin-bottom:0}
+
+#chapter article .mb-skin section :is(.mb-col p.lead,.reading-feature p.lead,p.lead[data-reading-role]){font-size:var(--a-fs)!important;line-height:var(--a-lh)!important;font-family:inherit}
+/* 2) 한 줄 결론 문단: 색 상자 없이 */
+#chapter article .mb-skin .text-reading-conclude p[data-reading-role]{padding:0!important;border:0;background:none;border-radius:0;font-size:var(--a-fs)!important;font-weight:400;color:var(--a-body)!important}
+
+/* 3) 글 덩어리 정리(prose-tidy)의 '요지' 상자·번호 카드 → 조항 본문 모양으로 */
+#chapter article .mb-skin .pt-key{margin:0 0 1.05em!important;padding:0!important;border:0;background:none;border-radius:0}
+#chapter article .mb-skin .pt-key::before{display:none}
+#chapter article .mb-skin b.pt-lead{font-weight:400;color:#e6ecf7}
+#chapter article .mb-skin .pt-list{display:block;margin:0}
+#chapter article .mb-skin .pt-item{padding:14px 0 14px 34px;border:0;border-top:1px solid var(--a-line);border-radius:0;background:none}
+#chapter article .mb-skin .pt-item>p:first-of-type{color:#e6ecf7;font-weight:400}
+#chapter article .mb-skin .pt-no{left:0;top:16px;width:auto;height:auto;background:none;color:#8fb0e8;font:500 17px/1.5 var(--a-serif)}
+
+/* 4) 마음의 결·지나온 해·요약·몸과 마음·밥상·10년 단위 */
+#chapter article .mb-skin .mb-col .pf-no{display:none}
+#chapter article .mb-skin .mb-col .pf-sc{margin:0 0 14px;padding:0;border:0}
+#chapter article .mb-skin .mb-col .pf-sc p{margin:0}
+#chapter article .mb-skin .mb-col .pf-now{padding:0;border-radius:0;background:none;color:#e6ecf7}
+#chapter article .mb-skin .mb-col :is(.psb-tr,.psb-help,.psb-e span,.psb-e em){font-size:var(--a-fs);font-weight:400;line-height:var(--a-lh);color:var(--a-body);opacity:1}
+#chapter article .mb-skin .mb-col :is(.psb-tr b,.psb-help b,.psb-help a){color:#e6ecf7;font-weight:400}
+#chapter article .mb-skin .mb-col .psb-k:not(.mb-h){font:13px/1.6 var(--a-mono);letter-spacing:.06em;color:var(--a-kick);margin:14px 0 6px}
+#chapter article .mb-skin .mb-col .psb-two{display:block}
+#chapter article .mb-skin .mb-col .psb-two>div{padding:0;background:none;margin:0 0 12px}
+#chapter article .mb-skin .mb-col :is(.psb-t,.psb-e>div,.psb-tr,.psb-help,.bdm li){padding:12px 0;border:0;border-top:1px solid var(--a-line);border-radius:0;background:none;margin:0}
+#chapter article .mb-skin .mb-col :is(.psb-t>b,.psb-e b){color:#e6ecf7;font-weight:400;font-size:var(--a-fs)}
+#chapter article .mb-skin .mb-col .bdm ul{gap:0;margin:12px 0}
+#chapter article .mb-skin .mb-col .bdm p b{color:#e6ecf7;font-weight:400}
+#chapter article .mb-skin .mb-col :is(.psb-sub,.fdv-sub,.hbm-sub){opacity:1;margin:0 0 12px;font-size:var(--a-fs);color:var(--a-body)}
+#chapter article .mb-skin .mb-col :is(.psb-note,.bdm-src,.bdm-note,.plus-note,.rp-foot,.u-line){font-size:13px!important;line-height:1.7;color:var(--a-kick)!important;opacity:1}
+#chapter article .mb-skin .mb-multi .psb>.psb-note{margin:0;padding:0 0 22px 66px}
+#chapter article .mb-skin .mb-col .u-p{padding-left:0;border-left:0}
+#chapter article .mb-skin .mb-col .ph-q b{color:inherit;font-weight:inherit}
+#chapter article .mb-skin .mb-col .ph-n{margin:0;color:#e6ecf7}
+#chapter article .mb-skin .mb-col .plus-pair{border:0;padding:0}
+#chapter article .mb-skin .mb-col .plus-signature :is(li strong){color:#e6ecf7;font-weight:400;font-size:var(--a-fs)}
+#chapter article .mb-skin .mb-col .plus-summary dl{grid-template-columns:1fr;gap:0}
+#chapter article .mb-skin .mb-col .plus-summary dt{padding-top:12px;border-top:1px solid var(--a-line)}
+#chapter article .mb-skin .mb-col .plus-summary dd{margin:0 0 12px}
+#chapter article .mb-skin .mb-col .rp-item{background:none!important;border:0!important;padding:8px 0 14px}
+#chapter article .mb-skin .mb-col .rp-item::before{top:15px}
+#chapter article .mb-skin .mb-col .rp-when b{color:#e6ecf7;font-weight:400}
+#chapter article .mb-skin .mb-col .rp-note{margin:8px 0 10px;padding:0;border:0;background:none}
+
+/* 5) 심화 블록(그래프가 섞인 절): 제목은 명조, 글은 회색, 글 카드는 상자 대신 가로줄 */
+#chapter article .mb-skin section :is(h3.reading-feature-title,h3.fx-title,.cap,.dp-h,.lr-head){margin:0 0 10px;padding:0;border:0;text-align:left;font:500 clamp(19px,2.4vw,22px)/1.55 var(--a-serif);letter-spacing:0;color:var(--a-head);word-break:keep-all}
+#chapter article .mb-skin section .fx-kick{font:13px/1.6 var(--a-mono);letter-spacing:.06em;color:var(--a-kick);margin:0 0 8px}
+#chapter article .mb-skin .reading-feature :is(p.lead,.dp-lead2,.fx-lead,.dp-idesc,.rk-d,.lr-ok,.lr-t,.tev-g p,.dp-tlb,.dp-part p,.dp-card p,.dp-talent p,.lr-tip,.lr-note,.rk-line,.hb-line,.dp-iwhy,.dp-pl,.dp-mi,.rk-do,.gw-row p,.fx-ul li,.fx-list li,.fx-check li,.dp-ul li,.dp-pro li,.dp-con li){font-size:var(--a-fs);font-weight:400;line-height:var(--a-lh);color:var(--a-body);word-break:keep-all}
+#chapter article .mb-skin .reading-feature :is(.dp-embed,.lr-sec):not(.rk-card):not(.lr-sec .lr-sec){margin:0 0 22px;padding:22px 0 0;border:0!important;border-top:1px solid var(--a-line)!important;border-radius:0;background:none}
+#chapter article .mb-skin .reading-feature>.reading-feature-title+*>.dp-embed:first-child,#chapter article .mb-skin .reading-feature>.reading-feature-title+.dp-embed{padding-top:0;border-top:0!important}
+#chapter article .mb-skin .reading-feature :is(.rk-card,.dp-talent,.dp-card,.dp-part,.lr-c,.fx-side,.fx-person,.dp-pro,.dp-con,.dp-rem,.dp-star,.dp-sin,.dp-tl,.fx-cross,.fx-rx,.tev-g,.rk-howto,.gw-row,.gw-hi,.dp-why>div,.dp-itrait){margin:0;padding:16px 0;border:0!important;border-top:1px solid var(--a-line)!important;border-radius:0;background:none!important;box-shadow:none}
+#chapter article .mb-skin .reading-feature :is(.dp-pc,.dp-grid2,.dp-parts,.lr-grid,.fx-two,.dp-why){grid-template-columns:1fr;gap:0;margin:0 0 10px}
+#chapter article .mb-skin .reading-feature :is(.rk-head h4,.dp-jobtxt h4,.dp-card h4,.dp-talent h4,.dp-pro h4,.dp-con h4,.tev-ev h4,.lr-k,.dp-ph1 b,.fx-side h4,.fx-person h4){font:500 18px/1.55 var(--a-serif);letter-spacing:0;color:var(--a-head);word-break:keep-all}
+#chapter article .mb-skin .reading-feature :is(.rk-warn .rk-head h4,.dp-con h4,.lr-warn .lr-k,.fx-worst h4){color:var(--a-care)}
+#chapter article .mb-skin .reading-feature .rk-card .rk-badge{padding:0;border-radius:0;background:none!important;font:13px/1.6 var(--a-mono);letter-spacing:.06em;color:#8fb0e8!important}
+#chapter article .mb-skin .reading-feature .rk-card.rk-warn .rk-badge{color:#e0605a!important}
+#chapter article .mb-skin .reading-feature .rk-card .rk-do{margin:10px 0 0;padding:0;border:0!important;border-radius:0;background:none!important;color:#e6ecf7}
+#chapter article .mb-skin .reading-feature :is(.rk-k,.rk-mk){display:block;padding:0;margin:0 0 2px;border:0;background:none;font:13px/1.6 var(--a-mono);letter-spacing:.06em;color:var(--a-kick)!important}
+#chapter article .mb-skin .reading-feature .tev-ev{margin:0 0 8px;padding:16px 0 4px;border:0;border-top:1px solid var(--a-line);border-radius:0;background:none}
+#chapter article .mb-skin .reading-feature :is(p.lead,.dp-lead2) b{color:#e6ecf7;font-weight:400}
+
+/* 6) 심화 블록 안에 남은 글 상자·제각각 글자 크기 정리 */
+#chapter article .mb-skin .reading-feature :is(.rk-lv,.rk-habit,.rk-moment,.em-line,.hb-item,.is-hot,.gw-p,.dl-av,.dp-rtime,.dp-risk-pv,.tev-mon,.lnp-panel,.reading-mine,.ch-good,.ch-bad){padding:0;border:0!important;border-radius:0;background:none!important;box-shadow:none}
+#chapter article .mb-skin .reading-feature :is(.hb-item,.is-hot,.gw-p,.dl-av,.dp-rtime,.dp-risk-pv,.tev-mon,.em-line,.lnp-panel,.ch-good,.ch-bad){margin:0;padding:14px 0;border-top:1px solid var(--a-line)!important}
+#chapter article .mb-skin .reading-feature :is(p:not([class]),.rk-lv,.rk-howto,.em-line,.em-line li,.fx-rx-f,.fx-lean,.lnp-tx,.lnp-sum,.lnp-rest,.lnp-j,.mv-mi,.mv-pl,.mv-note,.mv-sub,.pp-trap,.pp-verdict,.tev-fit,.tev-do,.dp-rt-w,.dp-rt-do,.psb-tr,.hb-item p,.gw-p p,.dp-risk-pv li,.lr-sec dd,.fx-two dd,.plus-lead):not(.fd-card *,.fx-letter *,.fd-oracle *,.rk-board *,.fx-steps *){font-size:var(--a-fs);font-weight:400;line-height:var(--a-lh);color:var(--a-body);word-break:keep-all}
+#chapter article .mb-skin .reading-feature :is(.em-line.is-good>b,.rk-lv.is-good b,.dp-rt-do){color:var(--a-good)}
+#chapter article .mb-skin .reading-feature :is(.em-line.is-warn>b,.rk-lv.is-warn b){color:var(--a-care)}
+#chapter article .mb-skin .reading-feature :is(.dp-why-k,.tev-why,.rk-k){display:block;font:13px/1.6 var(--a-mono);letter-spacing:.06em;color:var(--a-kick)!important}
+#chapter article .mb-skin .reading-feature :is(.dp-note,.fx-note,.dp-chartnote,.hb-legend,.rk-legend){font-size:13.5px;font-weight:400;line-height:1.75;letter-spacing:0;font-family:inherit;color:var(--a-kick)}
+#chapter article .mb-skin .mb-multi .psb>.psb-note{font-size:13px;line-height:1.7;color:var(--a-kick);font-weight:400;opacity:1}
+#chapter article .mb-skin .mb-col .plus-lead{color:var(--a-body)!important}
+#chapter article .mb-skin .mb-col details>summary{font-size:14px;font-weight:400;color:var(--a-kick);min-height:44px;padding:10px 0;box-sizing:border-box;cursor:pointer}
+#chapter article .mb-skin .mb-col details{font-size:15px;line-height:1.8;color:var(--a-body);opacity:1;margin:4px 0 0}
+
+@media(max-width:560px){
+ #chapter article .mb-skin{--a-fs:16.5px;--a-lh:1.85}
+ #chapter article .mb-skin .mb-multi .psb>.psb-note{padding-left:44px}
+}
+/* 작은 이름표가 고정폭 글꼴이라 윈도우에서 한글이 점점이 깨져 보이던 것 */
+#chapter article .mb-skin :is(.mb-ban,.fx-sk,.fx-k,.fx-two dt,.fd-kick,.fd-k,.fd-eng){font-family:"Noto Sans KR",sans-serif;font-size:12px;letter-spacing:.06em}

@@ -429,8 +429,7 @@
   // 안 쓰던 엔진 블록(engine-blocks.js): 전체 인생 흐름 ← 30년 대운 구간, 기질·자동차 비유 ← 격국
   if(R.EngineBlocks&&!out.creative&&!out.education){var eb=R.EngineBlocks.html(c,esc);if(eb)put('c',60,section(c,ci,'engine',eb,'text-reading-engine'));}if(R.LuckLayerBlocks&&!out.creative&&!out.education){var lb=R.LuckLayerBlocks.html(c,esc);if(lb)put('c',70,section(c,ci,'luck',lb,'text-reading-luck'));}   /* 운 분석 층 블록(2026-11-18) */
   if(R.ReadingInsight&&!out.creative&&!out.education){var insight=R.ReadingInsight.html(c,esc);if(insight)put('b',40,section(c,ci,'insight',insight,'text-reading-insight'));}
-  if(FLOW){var kinds=['a','b','c','d'].filter(function(k){return BK[k].length;}),STEP={a:'한 줄 결론',b:'왜 그런지',c:'숫자·시기로 확인',d:'그래서 이렇게'},sn=0;
-   kinds.forEach(function(k){var L=BK[k].slice().sort(function(x,y){return x.p-y.p||x.n-y.n;});if(kinds.length>=3&&L.length){sn++;L[0].h=L[0].h.replace(/^(<section\b[^>]*>)/,'$1<p class="rd-step rd-step-'+k+'" aria-hidden="true"><span>'+sn+'</span>'+STEP[k]+'</p>');}L.forEach(function(x){h+=x.h;});});}
+  if(FLOW)['a','b','c','d'].forEach(function(k){BK[k].slice().sort(function(x,y){return x.p-y.p||x.n-y.n;}).forEach(function(x){h+=x.h;});});   /* 2026-12-18 사용자 요청으로 '1 한 줄 결론' 같은 번호 이름표는 뺀다. 순서는 그대로 */
   // 2026-12-05 용어를 풀어 쓴 문장의 원래 모습(plain-terms.js sink)은 장 끝 '명리 근거 보기'에 모은다
   var PTK=root.MantraPlainTerms;if(PTK&&PTK.sink&&PTK.sink.length){h+=section(c,ci,'terms','<details class="reading-basis-group reading-why-fold reading-term-fold"><summary>명리 근거 보기 · 쉬운 말로 풀기 전 원래 표현</summary>'+PTK.sink.map(function(t){return '<p data-reading-role="why">'+esc(t)+'</p>';}).join('')+'</details>','text-reading-why');PTK.sink=[];}
   if(whyLate)h+=whyLate;

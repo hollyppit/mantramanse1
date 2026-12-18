@@ -15,16 +15,37 @@ function sourceHtml(c,p){var core=c.readingCore||{},paras=c.readingParagraphs||[
 var HZ=['','一','二','三','四','五','六','七','八','九','十'];
 function hzNum(n){if(n<=10)return HZ[n];var t=Math.floor(n/10),o=n%10;return (t>1?HZ[t]:'')+'十'+(o?HZ[o]:'');}
 function wrapFirstSentence(p,doc){var walker=doc.createTreeWalker(p,4,null),node,acc=0,re=/[.!?。](?=\s|$)/;while((node=walker.nextNode())){var m=re.exec(node.nodeValue);if(m){var cut=m.index+m[0].length;if(cut<node.nodeValue.length)node.splitText(cut);var range=doc.createRange();range.setStart(p,0);range.setEndAfter(node);var span=doc.createElement('span');span.className='mb-key';try{span.appendChild(range.extractContents());p.insertBefore(span,p.firstChild);}catch(e){return false;}return true;}acc+=node.nodeValue.length;}var all=doc.createElement('span');all.className='mb-key';while(p.firstChild)all.appendChild(p.firstChild);p.appendChild(all);return true;}
+/* 2026-12-18 전체 장 '명부 조항' 통일: 문단으로 된 블록은 모두 第N條 + 작은 이름표 + 명조 첫 문장 + 회색 본문 한 가지 모양으로.
+   글자는 바꾸지 않고 자리만 옮긴다. 그래프·순위판·그림·근거 접기는 그대로 둔다(겉모양은 article-theme.css). */
+var DEPTH_LABEL={strong:'타고난 힘',weak:'약한 고리',band:'자주 보이는 모습',yong:'잘 맞는 쪽',luck:'지금 10년'};
+function articles(doc,sections){var n=0,rows=[];
+ function el(t,c,x){var e=doc.createElement(t);e.className=c;if(x!=null)e.textContent=x;return e;}
+ function finish(row,ill,tagHost){n++;row.classList.add('mb-row');if(ill)row.classList.add('mb-ill');var num=el('div','mb-no','第'+hzNum(n)+'條'),col=el('div','mb-col');num.setAttribute('aria-hidden','true');while(row.firstChild)col.appendChild(row.firstChild);row.appendChild(num);row.appendChild(col);
+  if(ill&&tagHost)tagHost.appendChild(el('span','mb-ban','禁 · 주의'));rows.push(row);return col;}
+ // 블록 하나를 조항 하나로: kick=작은 이름표, head=명조 제목이 될 요소(없으면 첫 문단의 첫 문장)
+ function row(parent,before,nodes,kick,head,ill){var r=el('div','mb-item'),k=null;if(kick||ill){k=el('p','seal-role-label',kick||'');r.appendChild(k);}parent.insertBefore(r,before);nodes.forEach(function(x){r.appendChild(x);});
+  if(head)head.classList.add('mb-h');else{var p=nodes[0]&&(nodes[0].tagName==='P'?nodes[0]:nodes[0].querySelector('p'));if(p&&!p.querySelector('.mb-key'))wrapFirstSentence(p,doc);}finish(r,ill,k);return r;}
+ function take(x){var t=x?x.textContent.trim():'';if(x)x.remove();return t;}
+ sections.forEach(function(sec){var cls=sec.className;if(/text-reading-(chart|media|why|head)|rd-head|seal-lead-panel|s-end/.test(cls)||sec.querySelector('.mb-no'))return;
+  var box;
+  if((box=sec.querySelector('.reading-depth,.reading-insight'))){var ps=Array.from(box.children).filter(function(x){return x.tagName==='P'&&x.dataset.readingRole;});if(!ps.length)return;var title=take(box.querySelector('h3')),hadLab=sec.querySelector('.seal-role-label');if(hadLab)hadLab.remove();sec.classList.add('mb-multi');
+   ps.forEach(function(p,i){var lab=DEPTH_LABEL[p.dataset.depthKey]||'';row(box,p,[p],[i?'':title,lab].filter(Boolean).join(' · '),null,p.dataset.depthKey==='weak');});return;}
+  if(/text-reading-hit/.test(cls)){sec.classList.add('mb-multi');Array.from(sec.querySelectorAll('.ph-hit')).forEach(function(a){row(a.parentNode,a,[a],take(a.querySelector('.ph-k')));});return;}
+  if((box=sec.querySelector('.psb'))){sec.classList.add('mb-multi');var kids=Array.from(box.children),lead=[],rest=[];kids.forEach(function(x){if(/\b(pf-w|psb-w)\b/.test(x.className)){if(lead.length){row(box,x,lead,'',lead.find(function(y){return y.tagName==='H4';})||null);lead=[];}row(box,x,[x],'',x.querySelector('.pf-q,b.n'));rest=[];}else if(!box.querySelector('.mb-item')&&!rest.length&&/^(H4|P)$/.test(x.tagName))lead.push(x);else rest.push(x);});
+   if(lead.length){rest=lead.concat(rest);}if(rest.length){var nt=rest.filter(function(x){return /psb-note/.test(x.className);}),bd=rest.filter(function(x){return nt.indexOf(x)<0;});if(bd.length)row(box,nt[0]||null,bd,'',bd.find(function(x){return x.tagName==='H4'||/psb-k/.test(x.className);})||bd[0]);}return;}
+  if(/text-reading-plus/.test(cls)){sec.classList.add('mb-multi');Array.from(sec.querySelectorAll('.plus-card')).forEach(function(c){var h=c.querySelector('h3'),lens=c.classList.contains('plus-lens');if(lens)row(c.parentNode,c,[c],take(h));else row(c.parentNode,c,[c],'',h||c.querySelector('p'));});return;}
+  if((box=sec.querySelector('.bdm,.fdv,.hbm,.rd-periods'))){var bh=box.querySelector('h4,h3');if(!bh||box.closest('details'))return;bh.classList.add('mb-h');finish(sec,false);return;}
+  if(/text-reading-feature/.test(cls))return;
+  var paras=Array.from(sec.querySelectorAll('p[data-reading-role]'));if(!paras.length)return;
+  var role=paras[0].dataset.readingRole||'';if(role==='evidence')return;var lab=sec.querySelector('.seal-role-label'),h=sec.querySelector('h3'),labText=(lab&&lab.textContent)||(h&&h.textContent)||'';
+  var ill=/risk|conflict|caution|warn|weak/.test(role)||/약점|주의|조심|갈등|다르게 드러나는/.test(labText);
+  finish(sec,ill,lab||h);wrapFirstSentence(paras[0],doc);});
+ return rows;}
 function myeongbu(o){var doc=o.doc,shell=o.shell;if(/[?&]skin=plain\b/.test(String(root.location&&root.location.search||'')))return null;shell.classList.add('mb-skin');
  var sd=o.c.readingVisualData||{},dp=sd.dayPillar&&sd.dayPillar.hanja,no=o.ordinal,kick=o.controls.querySelector('.seal-kicker');
  if(kick){kick.innerHTML='<span>冥府 命簿 · 제 '+esc(no)+' 권'+(o.total?' / '+esc(o.total):'')+'</span>'+(dp?'<span>열람자 · '+esc(dp)+' 일주</span>':'');}
  var mark=o.controls.querySelector('.seal-mark');if(mark){mark.className='seal-mark mb-seal';mark.innerHTML='閻羅<br>之印';}
- var n=0,rows=[];o.sections.forEach(function(sec){if(/text-reading-(chart|media|why|head|plus)|rd-head|seal-lead-panel/.test(sec.className))return;var paras=Array.from(sec.querySelectorAll('p[data-reading-role]'));if(!paras.length||sec.querySelector('.mb-no'))return;
-  var role=paras[0].dataset.readingRole||'',lab=sec.querySelector('.seal-role-label'),h=sec.querySelector('h3'),labText=(lab&&lab.textContent)||(h&&h.textContent)||'';n++;
-  var ill=/risk|conflict|caution|warn|weak/.test(role)||/약점|주의|조심|갈등|다르게 드러나는/.test(labText);sec.classList.add('mb-row');if(ill)sec.classList.add('mb-ill');
-  var num=doc.createElement('div');num.className='mb-no';num.setAttribute('aria-hidden','true');num.textContent='第'+hzNum(n)+'條';var col=doc.createElement('div');col.className='mb-col';while(sec.firstChild)col.appendChild(sec.firstChild);sec.appendChild(num);sec.appendChild(col);
-  if(ill){var tagHost=lab||h;if(tagHost){var b=doc.createElement('span');b.className='mb-ban';b.textContent='禁 · 주의';tagHost.appendChild(b);}}
-  wrapFirstSentence(paras[0],doc);rows.push(sec);});
+ var rows=articles(doc,o.sections);
  var sign=doc.createElement('p');sign.className='mb-sign';sign.innerHTML='기록 대조 완료 <b>錄</b>';var nr=o.note.querySelector('.seal-next-row');if(nr)o.note.insertBefore(sign,nr);
  var nb=o.note.querySelector('.seal-next small');if(nb)nb.textContent=o.total&&Number(no)>=Number(o.total)?'이 주제 끝 · 다음으로':'다음 권 넘기기 · 제 '+(Number(no)+1)+' 권';   /* 2026-12-13 마지막 장에 '제 26 권 / 25'처럼 없는 권이 보이던 것 */
  var reduce=root.matchMedia&&root.matchMedia('(prefers-reduced-motion: reduce)').matches;if(reduce||!root.IntersectionObserver){rows.forEach(function(r){r.classList.add('mb-on');});return null;}
@@ -88,5 +109,5 @@ function capture(article){var a=article&&article.ownerDocument.activeElement;if(
 function restoreFocus(article,f){if(!f)return;var a=Array.from(article.querySelectorAll('[data-seal-focus]')).find(function(n){return n.dataset.sealFocus===f.key;})||Array.from(article.querySelectorAll('[id]')).find(function(n){return n.id===f.id;});if(a){a.focus({preventScroll:true});if(typeof a.setSelectionRange==='function'&&typeof f.start==='number')a.setSelectionRange(f.start,f.end);}}
 // 한 번에 한 장만 보이게: host(#chapter)에 seal-single, 현재 장 .chap 에 is-current. 다른 장은 DOM 에 남아 이동·진도 계산에 쓰인다.
 function focus(host,index){if(!host)return;host.classList.add('seal-single');Array.prototype.forEach.call(host.querySelectorAll('.chap'),function(a){a.classList.toggle('is-current',String(a.dataset.ch)===String(index));});}
-R.SealReader={focus:focus,progress:progress,unmountBook:unmountBook,capture:capture,restoreFocus:restoreFocus,media:media,mountBook:mountBook,version:VERSION,plan:plan,mount:mount,unmount:unmount,hash:hash,state:state,save:save};if(typeof module!=='undefined')module.exports=R.SealReader;
+R.SealReader={articles:articles,focus:focus,progress:progress,unmountBook:unmountBook,capture:capture,restoreFocus:restoreFocus,media:media,mountBook:mountBook,version:VERSION,plan:plan,mount:mount,unmount:unmount,hash:hash,state:state,save:save};if(typeof module!=='undefined')module.exports=R.SealReader;
 })(typeof window!=='undefined'?window:globalThis);

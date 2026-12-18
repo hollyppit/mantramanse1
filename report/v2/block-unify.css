@@ -84,9 +84,6 @@
 }
 #chapter article section :is(.pt-dc,.rk-board,.fd-card,.plus-card,.fx-cross,.fx-rx,.dp-tl,.dp-embed,.tev-ev,.lnp-panel,.dp-card) h4:not([style*="color"]){color:var(--u-text);}
 
-/* 칸 이름표(.rd-step)가 문단 앞에 끼어도 문단 머리 이름표는 원래 모양(작은 글씨) 그대로 — seal-reader.css 의 h3:first-child 규칙과 같게 */
-.mb-skin .mb-col>.rd-step+h3{font:11px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.16em;color:#7f8ba3;margin:0 0 10px;font-weight:400}
-
 /* ── 4) 카드 사이 간격 한 가지 ── */
 #chapter article section :is(.pt-dc,.fd-card,.plus-card,.fx-cross,.fx-rx,.dp-tl,.tev-ev,.dp-pro,.dp-con)+:is(.pt-dc,.fd-card,.plus-card,.fx-cross,.fx-rx,.dp-tl,.tev-ev,.dp-pro,.dp-con){margin-top:10px;}
 
