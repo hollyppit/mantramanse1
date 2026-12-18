@@ -91,7 +91,7 @@
     // 신년운세 뒤 배경: 검은 산·해·달은 한지 위 옅은 먹 그림으로
     + 'html.lt .ny-sky{background:' + PAGE + '}html.lt .ny-sky>i{opacity:.1!important}html.lt .ny-sky.ny-sky-img{background-image:none!important}html.lt .ny-sky.ny-sky-img::after{display:none}'
     // 주 단추(붉은 낙관색)
-    + 'html.lt :is(.ny-go,.ny-btn:not(.ghost)){background:#b23a2c!important;border-color:#b23a2c!important;color:#fff!important}html.lt .ny-btn[disabled]{opacity:.6}html.lt .pcv-el{opacity:1!important}html.lt .fx-mt.is-hi i em{background:#2b4a7a!important}html.lt .me-danger{color:#8e2a22!important}html.lt .me-danger[disabled]{opacity:.85!important}'
+    + 'html.lt :is(.ny-go,.ny-btn:not(.ghost)){background:#b23a2c!important;border-color:#b23a2c!important;color:#fff!important}html.lt .ny-btn[disabled]{opacity:.6}html.lt .pcv-el{opacity:1!important}html.lt .fx-mt.is-hi i em{background:#2b4a7a!important}html.lt #hub#hub .me-danger{color:#8e2a22!important;opacity:1!important}'
     // 상세풀이 위 막대·장 고르기 줄·시작 단추
     + 'html.lt :is(.bar,#wstrip){background:'+PAGE+'!important}html.lt #wstrip.ws-h{box-shadow:0 -60px 0 '+PAGE+'!important}html.lt :is(.td-foot,.td-rct span,.seal-mark){opacity:1!important}html.lt button.seal-next[data-seal-next]{background:#a8332a!important;border-color:#8e2a22!important;color:#fff!important}html.lt .seal-next :is(b,small,i){color:#fff!important;opacity:1!important}html.lt .seal-actions button:not(.seal-next){color:'+INK+'!important}html.lt .xp-red{background:#b23a2c!important;border-color:#b23a2c!important;color:#fff!important}';
 
@@ -130,7 +130,7 @@
 
   // ── 켜기
   var on = false;
-  function set(v) { if (v === on) return; on = v; H.classList.toggle('lt', v); var m = doc.querySelector('meta[name=theme-color]'); if (m) { m.__d = m.__d || (MODE === 'me' ? '#080A11' : m.content); m.content = v ? PAGE : m.__d; if (v && MODE === 'me') root.setTimeout(function () { if (on) m.content = PAGE; }, 0); } if (v) { sheets(); later(doc.body); } }
+  function set(v) { if (v === on) return; on = v; H.classList.toggle('lt', v); var m = doc.querySelector('meta[name=theme-color]'); if (m) { m.__d = m.__d || (MODE === 'me' ? '#080A11' : m.content); m.content = v ? PAGE : m.__d; if (v && MODE === 'me') root.setTimeout(function () { if (on) m.content = PAGE; }, 80); } if (v) { sheets(); later(doc.body); } }
   var queue = [], timer = 0; function later(n) { if (!n) return; queue.push(n); if (!timer) timer = root.setTimeout(flush, 30); }
   function flush() { timer = 0; var q = queue; queue = []; if (!on) return; sheets(); q = q.filter(function (n, i) { return n.isConnected && !q.some(function (m, j) { return m !== n && m.contains(n) || m === n && j < i; }); }); q.forEach(scan); }
   function want() { return MODE !== 'me' || /^#\/me\b/.test(root.location.hash); }
