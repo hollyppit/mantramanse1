@@ -1,10 +1,11 @@
-// /api/toss/push — 토스 미니앱 '오늘의 카드' 매일 아침 알림. 로직은 functions/_toss-push.js
-//   POST { session, action:'status' } → { ok, ready, code, subscribed }   미니앱이 동의 창에 쓸 발송 코드(templateCode)와 신청 여부
-//   POST { session, action:'on'|'off' } → { ok, subscribed, sent? }       토스 알림 동의 뒤 신청 / 그만 받기
+// /api/toss/push — 토스 미니앱 '오늘의 운 확인하기' 매일 아침 알림. 로직은 functions/_toss-push.js
+//   POST { session, kind:'luck', action:'status' } → { ok, ready, code, subscribed, ds }   미니앱이 동의 창에 쓸 발송 코드(templateCode)와 신청 여부
+//   POST { session, kind:'luck', action:'on', ds } · {action:'off'} → { ok, subscribed, sent? }   토스 알림 동의 뒤 신청(ds = 일간 번호 0~9) / 그만 받기
+//     kind 가 없으면 옛 '오늘의 카드'(타로) 번들이다 → ready:false 로 답해 그 화면의 신청 카드를 숨긴다.
 //   POST { action:'run', force?, dry? } + 머리글 x-push-secret(매일 8시 Worker) 또는 관리자 Bearer → 오늘 발송 결과
 //   GET  (관리자) → 설정 + 신청자 수 · PUT (관리자) { code?, on?, test? } → 저장한 설정
 import { reply, preflight, allowedOrigin, tossReady, readSession } from '../../_toss.js';
-import { loadCfg, applyCfg, setSub, isSub, runDaily, sendOne, CFG_KEY, SUB_PREFIX } from '../../_toss-push.js';
+import { loadCfg, applyCfg, setSub, getSub, okDs, runDaily, sendOne, CFG_KEY, SUB_PREFIX } from '../../_toss-push.js';
 import { kvOf } from '../../_store.js';
 import { isAdmin } from '../../_lib.js';
 
@@ -32,10 +33,12 @@ export async function onRequestPost({ request, env }) {
   const s = await readSession(env, b && b.session);
   if (!s) return reply(request, env, { ok: false, error: 'login' }, 401);
   const cfg = await loadCfg(env);
-  if (action === 'status') return reply(request, env, { ok: true, ready: !!cfg.code, code: cfg.code || null, subscribed: await isSub(env, s.userKey) });
+  const luck = b.kind === 'luck';
+  if (action === 'status') { const sub = luck ? await getSub(env, s.userKey) : null; return reply(request, env, { ok: true, ready: luck && !!cfg.code, code: (luck && cfg.code) || null, subscribed: !!sub, ds: sub ? sub.ds : null }); }
   if (action === 'on' || action === 'off') {
-    if (action === 'on' && !cfg.code) return reply(request, env, { ok: false, error: 'not-ready' }, 409);
-    await setSub(env, s.userKey, action === 'on');
+    if (action === 'on' && (!luck || !cfg.code)) return reply(request, env, { ok: false, error: 'not-ready' }, 409);
+    if (action === 'on' && !okDs(b.ds)) return reply(request, env, { ok: false, error: 'bad-ds' }, 400);
+    await setSub(env, s.userKey, action === 'on', b.ds);
     const out = { ok: true, subscribed: action === 'on' };
     if (action === 'on' && cfg.test) { const t = await sendOne(env, s.userKey).catch(() => ({ ok: false })); out.sent = !!t.ok; }
     return reply(request, env, out);

@@ -1,4 +1,4 @@
-// 토스 미니앱 '오늘의 카드' 매일 아침 알림 시계(2026-12-17). 한국 시간 오전 8시(UTC 23:00)에 사이트 /api/toss/push {action:'run'} 을 부른다.
+// 토스 미니앱 '오늘의 운 확인하기' 매일 아침 알림 시계(2026-12-17). 한국 시간 오전 8시(UTC 23:00)에 사이트 /api/toss/push {action:'run'} 을 부른다.
 // 실제 발송·하루 한 번 막기는 사이트(functions/_toss-push.js)가 한다. 이 Worker 는 비밀 머리글만 실어 부른다.
 // 비밀값: TOSS_PUSH_SECRET (사이트 Pages 환경변수와 같은 값, 16자 이상) — wrangler secret put 으로만 넣는다.
 export async function callRun(env, fetchImpl = fetch) {
