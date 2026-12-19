@@ -25,7 +25,7 @@
     var g = sd && sd.groups ? sd.groups : {}, groups = ['비겁', '식상', '재성', '관성', '인성'], top = groups.slice().sort(function (a, b) { return (g[b] || 0) - (g[a] || 0); })[0];
     var day = ch.pillars.day, cd = ch.cells.day, spouseGroup = ch.gender === 'F' ? '관성' : '재성';
     var spouse = { branchHan: M.BR.charAt(day.b), branchKor: M.BR_K.charAt(day.b), branchTG: cd.branchTG, unseong: cd.unseong || '', group: spouseGroup, pct: Math.round(g[spouseGroup] || 0),
-      note: '전통 해석에서 일지는 배우자 자리, ' + (ch.gender === 'F' ? '여성은 관성' : '남성은 재성') + '을 배우자성으로 봅니다. 성별과 관계 형태에 따라 해석은 달라질 수 있습니다.' };
+      note: '전통 해석에서 일지는 배우자 자리, ' + (ch.gender === 'F' ? '여성은 관성' : '남성은 재성') + '을 배우자성으로 봐요. 성별과 관계 형태에 따라 해석은 달라질 수 있어요.' };
     var Y = M.yearPillarAt(now).sajuYear, love = [];
     try {
       M.seunRange(ch, Y, Y + 9).forEach(function (it) {
@@ -56,7 +56,7 @@
     h += '<details class="lb-d" open><summary>조화 구성</summary><ul class="gd-parts">' + x.parts.map(function (p) { return '<li><span>' + E(p.label) + '</span><i>비중 ' + p.w + '%</i><b>' + (p.pts > 0 ? '+' : '') + p.pts + '</b></li>'; }).join('') + '</ul></details>';
     if (x.reasons.length) h += '<details class="lb-d"><summary>잘 맞는 점</summary><ul class="gd-l">' + x.reasons.map(function (r) { return '<li>' + E(r) + '</li>'; }).join('') + '</ul></details>';
     var cau = x.cautions.concat(x.tags.filter(function (t) { return t.kind === 'friction'; }).map(function (t) { return t.where + ' ' + t.name + ' — 마찰·변화 신호'; }));
-    h += '<details class="lb-d"><summary>살펴볼 점</summary><ul class="gd-l">' + (cau.length ? cau.map(function (r) { return '<li>' + E(r) + '</li>'; }).join('') : '<li>뚜렷한 마찰 신호는 계산되지 않았습니다.</li>') + '</ul></details>';
+    h += '<details class="lb-d"><summary>살펴볼 점</summary><ul class="gd-l">' + (cau.length ? cau.map(function (r) { return '<li>' + E(r) + '</li>'; }).join('') : '<li>뚜렷한 마찰 신호는 보이지 않아요.</li>') + '</ul></details>';
     var at = (x.toThem ? x.toThem.reasons : []).concat(x.toMe ? x.toMe.reasons : []);
     if (at.length) h += '<details class="lb-d"><summary>끌림의 근거</summary><ul class="gd-l">' + at.map(function (r) { return '<li>' + E(r) + '</li>'; }).join('') + '</ul></details>';
     return h + '</div>';
@@ -70,25 +70,25 @@
       var l = pickList(m, sel), k = SORTS[sel.sort] ? sel.sort : 'score', cur = null;
       if (sel.ps != null && sel.pb != null && (sel.ps % 2) === (sel.pb % 2)) cur = m.pairs.filter(function (x) { return x.s === sel.ps && x.b === sel.pb; })[0] || null;
       else if (sel.pick != null) cur = m.pairs.filter(function (x) { return x.i === sel.pick; })[0] || null;
-      h += '<p class="cs-in">상대의 <b>일주(일간+일지) 두 글자</b>만 가정한 상성입니다. 실제 인연은 서로의 전체 사주와 만남의 방식에 따라 달라지며, 좋고 나쁨을 가르는 판정이 아닙니다.</p>';
+      h += '<p class="cs-in">상대의 <b>일주(일간+일지) 두 글자</b>만 놓고 본 어울림이에요. 실제 인연은 서로의 전체 사주와 만나는 방식에 따라 달라지니, 좋다 나쁘다로 받아들이지는 마세요.</p>';
       h += '<div class="cs-chips gd-opt"><span class="gd-lb">상대 가정</span><button type="button" class="cs-c' + (m.partner === 'opposite' ? ' sel' : '') + '" data-gdp="opposite">이성(전통 기준)</button><button type="button" class="cs-c' + (m.partner === 'any' ? ' sel' : '') + '" data-gdp="any">성별 무관</button></div>';
       h += '<div class="cs-chips gd-opt"><span class="gd-lb">유형</span><button type="button" class="cs-c' + (!sel.type ? ' sel' : '') + '" data-gdy="">전체 ' + m.pairs.length + '</button>' + TYPES.map(function (t) { var n = m.pairs.filter(function (x) { return x.type === t; }).length; return n ? '<button type="button" class="cs-c' + (sel.type === t ? ' sel' : '') + '" data-gdy="' + t + '">' + t + ' ' + n + '</button>' : ''; }).join('') + '</div>';
       h += '<div class="cs-chips gd-opt"><span class="gd-lb">정렬</span>' + Object.keys(SORTS).map(function (s) { return '<button type="button" class="cs-c' + (k === s ? ' sel' : '') + '" data-gds="' + s + '">' + SORTS[s] + '</button>'; }).join('') + '</div>';
       h += '<div class="gd-grid" role="list">' + l.slice(0, 12).map(function (x) {
         return '<button type="button" class="gd-p el' + x.el + (cur && cur.i === x.i ? ' sel' : '') + '" data-gdk="' + x.i + '" aria-pressed="' + (cur && cur.i === x.i ? 'true' : 'false') + '"><i>' + E(x.han) + '</i><span>' + E(x.kor) + '</span><b>' + valOf(x, k) + '</b><small>' + E(x.type) + '</small></button>'; }).join('') + '</div>';
-      if (l.length > 12) h += '<p class="cs-in">조건에 맞는 일주 ' + l.length + '개 중 상위 12개입니다.</p>';
+      if (l.length > 12) h += '<p class="cs-in">조건에 맞는 일주 ' + l.length + '개 중 상위 12개예요.</p>';
       // 직접 고르기
       var stems = '甲乙丙丁戊己庚辛壬癸', brs = '子丑寅卯辰巳午未申酉戌亥', ps = sel.ps, pb = sel.pb;
-      h += '<details class="lb-d"' + (ps != null || pb != null ? ' open' : '') + '><summary>상대의 일주를 직접 고르기</summary><p class="cs-in">상대의 일간과 일지를 알고 있을 때 고르세요. 서로 맞지 않는 조합(음양이 다름)은 존재하지 않는 일주입니다.</p><div class="gd-sel">' +
+      h += '<details class="lb-d"' + (ps != null || pb != null ? ' open' : '') + '><summary>상대의 일주를 직접 고르기</summary><p class="cs-in">상대의 일간과 일지를 알고 있을 때 고르세요. 서로 맞지 않는 조합(음양이 다름)은 실제로는 없는 일주예요.</p><div class="gd-sel">' +
         stems.split('').map(function (c, i) { return '<button type="button" class="cs-c' + (ps === i ? ' sel' : '') + '" data-gdps="' + i + '">' + c + '</button>'; }).join('') + '</div><div class="gd-sel">' +
         brs.split('').map(function (c, i) { return '<button type="button" class="cs-c' + (pb === i ? ' sel' : '') + '" data-gdpb="' + i + '">' + c + '</button>'; }).join('') + '</div>';
-      if (ps != null && pb != null && (ps % 2) !== (pb % 2)) h += '<p class="cs-in" role="alert">' + stems.charAt(ps) + brs.charAt(pb) + '은(는) 존재하지 않는 일주입니다. 일간과 일지의 음양이 같아야 합니다.</p>';
+      if (ps != null && pb != null && (ps % 2) !== (pb % 2)) h += '<p class="cs-in" role="alert">' + stems.charAt(ps) + brs.charAt(pb) + '은(는) 실제로는 없는 일주예요. 일간과 일지의 음양이 같아야 해요.</p>';
       h += '</details>';
-      if (cur) h += detail(cur, m); else h += '<p class="cs-in">일주를 누르면 조화 구성·끌림·살펴볼 점이 나옵니다. 내 일주는 <b>' + E(m.myDay) + '</b>입니다.</p>';
+      if (cur) h += detail(cur, m); else h += '<p class="cs-in">일주를 누르면 조화 구성·끌림·살펴볼 점이 나와요. 내 일주는 <b>' + E(m.myDay) + '</b>예요.</p>';
     } else {
       var sp = m.spouse;
-      h += '<p class="cs-in">전통 해석의 배우자 자리와 앞으로의 애정 지수입니다. 결혼이나 만남의 시기를 확정하지 않습니다.</p><div class="cs-card"><p class="cs-ct">배우자 자리(일지)와 배우자성</p><h4>' + E(sp.branchHan) + ' ' + E(sp.branchKor) + ' <small>일지 · ' + E(sp.branchTG) + (sp.unseong ? ' · 12운성 ' + E(sp.unseong) : '') + '</small></h4>' +
-        bar('배우자성(' + sp.group + ') 비중', sp.pct, sp.pct === 0 ? '원국에는 직접 드러나지 않음 — 부재를 뜻하지는 않습니다' : '') + '<p class="cs-vol">' + E(sp.note) + '</p></div>';
+      h += '<p class="cs-in">전통 해석의 배우자 자리와 앞으로의 애정 지수예요. 결혼이나 만남의 시기를 못 박는 건 아니에요.</p><div class="cs-card"><p class="cs-ct">배우자 자리(일지)와 배우자성</p><h4>' + E(sp.branchHan) + ' ' + E(sp.branchKor) + ' <small>일지 · ' + E(sp.branchTG) + (sp.unseong ? ' · 12운성 ' + E(sp.unseong) : '') + '</small></h4>' +
+        bar('배우자성(' + sp.group + ') 비중', sp.pct, sp.pct === 0 ? '원국에는 직접 드러나지 않음 — 인연이 없다는 뜻은 아니에요' : '') + '<p class="cs-vol">' + E(sp.note) + '</p></div>';
       var cur2 = m.love.filter(function (w) { return w.year === sel.year; })[0] || m.love.filter(function (w) { return w.isNow; })[0] || m.love[0];
       if (cur2) {
         h += '<p class="cs-t">앞으로 10년 애정 지수 (0~100, 55 이상 무난 · 70 이상 높음)</p><div class="cs-yr" role="list">' + m.love.map(function (w) { return '<button type="button" class="cs-y' + (w.year === cur2.year ? ' sel' : '') + (w.isNow ? ' now' : '') + '" data-gdy2="' + w.year + '" aria-pressed="' + (w.year === cur2.year) + '"><u style="height:' + Math.max(6, w.score) + '%"></u><b>' + w.score + '</b><span>' + String(w.year).slice(2) + '</span></button>'; }).join('') + '</div>';
@@ -107,7 +107,7 @@
           (s.action ? '<p class="lb-a"><b>해 볼 것</b> ' + E(s.action) + '</p>' : '') + '</div>';
       }
     }
-    return h + '<p class="lb-f">명리 모델 안의 상대 지표이며 특정 상대나 관계의 결과를 예측·보장하지 않습니다.</p></section>';
+    return h + '<p class="lb-f">점수는 서로 견주어 보려고 매긴 값이에요. 특정한 상대나 관계가 꼭 그렇게 된다는 뜻은 아니에요.</p></section>';
   }
 
   R.Garden = { model: model, html: html, TYPES: TYPES };

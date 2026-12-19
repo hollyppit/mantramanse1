@@ -30,7 +30,7 @@
   // ───────── 장 만들기·끼우기 ─────────
   var S = { me: null, name: '', gender: 'M', chapter: null, status: null, statusP: null, inp: null, res: null, rel: 'lover', editing: true, busy: false, err: '', locked: null, list: [], mode: 'pair' };
   // 여러 명 보기(2026-11-25, 스위치 loveGroup — 서버 status.group 이 true 일 때만 전환 단추가 보인다). 고른 사람·역할은 이 기기에만 저장
-  var GROUP_KEY = 'mt_love_compat_group', VIEW_SRC = '/report/v2/love-group-view.js?v=20261218-nl', GC_SRC = '/compat-group.js?v=20261216-gd2';
+  var GROUP_KEY = 'mt_love_compat_group', VIEW_SRC = '/report/v2/love-group-view.js?v=20261220-card', GC_SRC = '/compat-group.js?v=20261216-gd2';
   var GS = (function () { var d = {}; try { d = JSON.parse(store.get(GROUP_KEY) || '{}') || {}; } catch (e) { } return { me: d.me !== false, sel: Array.isArray(d.sel) ? d.sel.filter(function (x) { return typeof x === 'string'; }) : [], roles: d.roles && typeof d.roles === 'object' ? d.roles : {}, rel: REL[d.rel] ? d.rel : 'family', res: null, editing: true, busy: false, err: '', adding: false, more: false }; })();
   function gSave() { store.set(GROUP_KEY, JSON.stringify({ me: GS.me, sel: GS.sel, roles: GS.roles, rel: GS.rel })); }
   var groupOn = function () { return !!(S.status && S.status.group); };
@@ -42,7 +42,7 @@
     return o;
   }
   function chapter(act) {
-    var head = '<section class="scene rd-head rd-chead" data-sc="lc-head"><div class="rd-rule" aria-hidden="true"></div><div class="no">LOVE · MATCH</div><h2>' + esc(TITLE) + '</h2><p class="sub">마음에 둔 사람, 지금 곁에 있는 사람의 생년월일을 넣으면 두 사람의 사주를 직접 맞대어 봅니다.</p></section>';
+    var head = '<section class="scene rd-head rd-chead" data-sc="lc-head"><div class="rd-rule" aria-hidden="true"></div><div class="no">LOVE · MATCH</div><h2>' + esc(TITLE) + '</h2><p class="sub">마음에 둔 사람, 지금 곁에 있는 사람의 생년월일을 넣으면 두 사람의 사주를 직접 맞대어 봐요.</p></section>';
     var body = '<section class="scene rv rd-react lc-wrap" data-sc="lc-main"><div class="lc-root" data-lc-root>' + rootHtml() + '</div></section>';
     return {
       id: ID, base: ID, title: TITLE, kind: 'life', act: act, editorialTopicId: TOPIC, editorialContractId: ID, aiEnabled: false, readingDeferred: false,   // aiEnabled:false → 풀이 AI(full-reading.js) 대상 아님. readingSupplementary 는 본문을 '더 깊이 읽기'로 접어서 쓰지 않는다
@@ -211,7 +211,7 @@
       '<div class="lc-row"><div class="lc-f"><span>생년월일</span><div class="lc-sel">' + sel('year', minY, y, i.year, '년') + sel('month', 1, 12, i.month, '월') + sel('day', 1, dim, i.day, '일') + '</div></div></div>' +
       '<div class="lc-row"><div class="lc-f"><span>태어난 시각</span><div class="lc-sel">' + sel('hour', 0, 23, i.hour, '시') + sel('minute', 0, 59, i.minute, '분') + '</div></div><label class="lc-ck"><input type="checkbox" data-f="hourUnknown"' + (i.hourUnknown ? ' checked' : '') + '> 시간 모름</label></div>' +
       '<div class="lc-row"><label class="lc-f"><span>출생지</span><select data-f="city">' + CITIES.map(function (c) { return '<option value="' + c[0] + '"' + (c[0] === i.city ? ' selected' : '') + '>' + c[0] + '</option>'; }).join('') + '</select></label></div>' +
-      '<p class="lc-note">시간 계산 기준(진태양시·자시 등)은 내 사주와 같은 설정을 씁니다. 시간을 모르면 시주 없이 비교합니다. 상대 정보는 이 기기에만 저장돼요.</p>' +
+      '<p class="lc-note">태어난 시간은 내 사주와 같은 기준(진태양시·자시 등)으로 계산해요. 상대가 태어난 시간을 모르면 시간은 빼고 비교해요. 상대 정보는 이 기기에만 저장돼요.</p>' +
       (GS.adding ? '<div class="lc-go"><button type="submit" class="btn lc-btn lc-primary">목록에 추가</button><button type="button" class="btn lc-btn" data-lc="gcancel">취소</button><span class="lc-muted">추가만 하고 횟수는 쓰지 않아요</span></div></form>' :
       '<div class="lc-go"><button type="submit" class="btn lc-btn lc-primary"' + (S.busy || out ? ' disabled' : '') + '>' + (S.busy ? '두 사주를 맞대어 보는 중…' : S.locked && S.standalone ? '무료로 미리 보기' : '궁합 보기') + '</button>' + (S.err || out ? '<span class="lc-err" role="alert">' + esc(S.err || ERR['quota-out']) + '</span>' : '') + '</div>' + (out ? passBox() : '') + '</form>');
   }
@@ -250,7 +250,7 @@
   }
   var viewP = null;
   // 명식 나란히 보기(2026-11-28, /compat-natal.js — 만세력 궁합 탭과 같은 카드, 어두운 화면용 dark): 결과 맨 위. 원국은 서버 chartOf 와 같게 이 기기 엔진으로 계산(합충 판정은 엔진 relationsAmong 그대로)
-  var NC_SRC = '/compat-natal.js?v=20261216-mob4', ncP = null;
+  var NC_SRC = '/compat-natal.js?v=20261220-card', ncP = null;
   function ncScript() {
     if (root.MantraNatalCompare || !root.document) return Promise.resolve();
     return ncP || (ncP = new Promise(function (ok) { var s = root.document.createElement('script'); s.src = NC_SRC; s.onload = function () { ok(); paint(); }; s.onerror = function () { ncP = null; ok(); }; root.document.head.appendChild(s); }));
@@ -476,7 +476,7 @@
       '<h4>일간으로 본 서로의 자리 · 강약</h4><ul>' + tgLine(a, b, Rr.stems.aSeesB) + tgLine(b, a, Rr.stems.bSeesA) + (Rr.stems.hap ? '<li><b>일간끼리 천간합</b> — 마음이 쉽게 끌리는 인연이에요.</li>' : '') + (Rr.stems.chung ? '<li><b>일간끼리 천간충</b> — 생각이 정면으로 맞서 말다툼이 잦아요.</li>' : '') + '<li>강약: ' + esc(a) + ' ' + esc(Rr.strength.a) + ' · ' + esc(b) + ' ' + esc(Rr.strength.b) + '</li>' + (Rr.balanceNotes || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
       (ip.length ? '<h4>원국 상호작용</h4>' + ul(ip.map(function (x) { return x.text; })) : '') + (res.hourKnown && !res.hourKnown.b ? '<p class="lc-note">상대의 태어난 시각을 몰라 시주 없이 비교했어요.</p>' : '') + '</details>';
     var cvx = root.MantraCompatVerdict, verdictCard = res.verdict && cvx ? (cvx.injectCss(), '<div class="lc-card lc-cv"><h3>관계 흐름, 솔직하게</h3>' + cvx.plainHtml(res.verdict, { rel: S.rel, esc: esc }) + '</div>') : '';
-    return hero + glance + verdictCard + dirs + relSec + amhapCard(res) + dayCard(res) + aptPairCard(Rr) + evidence + '<p class="lc-note">궁합 점수는 두 사람의 사주를 견준 상대적인 참고 지표이며, 관계가 잘될 확률이 아닙니다. 같은 점수라도 서로 맞춰 가는 노력에 따라 관계는 달라집니다.</p>';
+    return hero + glance + verdictCard + dirs + relSec + amhapCard(res) + dayCard(res) + aptPairCard(Rr) + evidence + '<p class="lc-note">궁합 점수는 두 사람의 사주를 견주어 본 참고 점수예요. 잘될 확률이 아니니, 같은 점수라도 서로 맞춰 가는 만큼 관계는 달라져요.</p>';
   }
 
   // 두 사람이 함께 하면 좋은 활동(2026-11-25, aptitude-chapters.js pairHtml — 스위치 aptChapters). 서버 호출 없이 두 명식을 화면에서 계산한다

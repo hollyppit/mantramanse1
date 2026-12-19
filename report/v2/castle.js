@@ -32,7 +32,7 @@
   function jobCol(j) {
     return '<div class="cs-col"><h5>' + E(j.name) + (j.isTop ? ' <i>상위 3</i>' : '') + '</h5>' + bar('적합 조화도', j.score, j.band) + bar('활동성', j.activity) + bar('지속성', j.sustainability) + bar('부담도(낮을수록 편함)', j.burden) +
       (j.strengths.length ? '<p class="cs-t g">잘 맞는 이유</p><ul>' + j.strengths.map(function (x) { return '<li>' + E(x) + '</li>'; }).join('') + '</ul>' : '') +
-      (j.cautions.length ? '<p class="cs-t w">살펴볼 점</p><ul>' + j.cautions.map(function (x) { return '<li>' + E(x) + '</li>'; }).join('') + '</ul>' : '<p class="cs-t w">살펴볼 점</p><ul><li>뚜렷한 주의 신호는 계산되지 않았습니다.</li></ul>') +
+      (j.cautions.length ? '<p class="cs-t w">살펴볼 점</p><ul>' + j.cautions.map(function (x) { return '<li>' + E(x) + '</li>'; }).join('') + '</ul>' : '<p class="cs-t w">살펴볼 점</p><ul><li>뚜렷한 주의 신호는 보이지 않아요.</li></ul>') +
       (j.examples.length ? '<p class="cs-t">예시 직무</p><p class="cs-ex">' + j.examples.map(E).join(' · ') + '</p>' : '') + '</div>';
   }
 
@@ -42,11 +42,11 @@
       [['job', '직업 비교'], ['biz', '사업·독립'], ['wealth', '재물 흐름']].map(function (t) { return '<button type="button" role="tab" data-cst="' + t[0] + '" aria-selected="' + (tab === t[0]) + '" class="' + (tab === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div>';
     if (tab === 'job') {
       var pick = (sel.jobs && sel.jobs.length ? sel.jobs : [m.jobs[0].key, m.jobs[1].key]).filter(function (k) { return m.jobs.some(function (j) { return j.key === k; }); });
-      h += '<p class="cs-in">분야를 눌러 최대 2개까지 나란히 비교해 보세요. 점수는 원국과의 조화도이며 성공이나 수입을 보장하지 않습니다.</p><div class="cs-chips">' + m.jobs.map(function (j) {
+      h += '<p class="cs-in">분야를 눌러 최대 2개까지 나란히 비교해 보세요. 점수는 내 사주와 얼마나 잘 맞는지를 나타낼 뿐, 성공이나 수입을 보장하지는 않아요.</p><div class="cs-chips">' + m.jobs.map(function (j) {
         return '<button type="button" class="cs-c' + (pick.indexOf(j.key) >= 0 ? ' sel' : '') + '" data-csj="' + j.key + '" aria-pressed="' + (pick.indexOf(j.key) >= 0) + '"><b>' + E(j.name) + '</b><span>' + j.score + '</span></button>'; }).join('') + '</div>';
       h += '<div class="cs-cmp c' + pick.length + '">' + pick.map(function (k) { return jobCol(m.jobs.filter(function (j) { return j.key === k; })[0]); }).join('') + '</div>';
     } else if (tab === 'biz') {
-      h += '<p class="cs-in">일하는 방식의 성향입니다. 한쪽이 높다고 좋고 나쁜 것이 아니라, 맞는 환경이 달라집니다.</p>';
+      h += '<p class="cs-in">어떤 방식으로 일하는 게 편한지 보여 줘요. 한쪽이 높다고 좋거나 나쁜 게 아니라, 잘 맞는 환경이 달라요.</p>';
       h += '<div class="cs-ax">' + m.style.map(function (a) {
         return '<div class="cs-a"><div class="cs-al"><span>' + E(a.left) + ' <b>' + a.value + '</b></span><span><b>' + a.other + '</b> ' + E(a.right) + '</span></div><div class="cs-ab" role="img" aria-label="' + E(a.left + ' ' + a.value + ' 대 ' + a.right + ' ' + a.other) + '"><i style="width:' + a.value + '%"></i></div>' +
           (a.drivers.length ? '<small>영향: ' + a.drivers.map(E).join(' · ') + '</small>' : '') + '</div>'; }).join('') + '</div>';
@@ -56,15 +56,15 @@
       if (m.envs.length) h += '<p class="cs-t w">부담이 커지기 쉬운 환경</p><ul class="cs-env">' + m.envs.map(function (e) { return '<li><b>' + E(e.name) + '</b> <i>부담 ' + e.burden + '</i><small>' + E(e.desc) + '</small><ul>' + e.why.map(function (x) { return '<li>' + E(x) + '</li>'; }).join('') + '</ul></li>'; }).join('') + '</ul>';
     } else {
       var cur = m.wealth.filter(function (w) { return w.year === sel.year; })[0] || m.wealth.filter(function (w) { return w.isNow; })[0] || m.wealth[0];
-      h += '<p class="cs-in">앞으로 10년의 재물 지수입니다(0~100, 55 이상이면 무난, 70 이상이면 높음). 돈의 액수가 아니라 재정 활동·적합·안정 신호를 합친 상대 지표입니다.</p>';
+      h += '<p class="cs-in">앞으로 10년의 재물 지수예요(0~100, 55 이상이면 무난, 70 이상이면 높음). 돈의 액수가 아니라 재정 활동·적합·안정 신호를 합친 상대 지표입니다.</p>';
       if (cur) {
         h += '<div class="cs-yr" role="list">' + m.wealth.map(function (w) { return '<button type="button" class="cs-y' + (w.year === cur.year ? ' sel' : '') + (w.isNow ? ' now' : '') + '" data-csy="' + w.year + '" aria-pressed="' + (w.year === cur.year) + '"><u style="height:' + Math.max(6, w.score) + '%"></u><b>' + w.score + '</b><span>' + String(w.year).slice(2) + '</span></button>'; }).join('') + '</div>';
         h += '<div class="cs-card"><p class="cs-ct">' + cur.year + '년 · ' + E(cur.ganzhi) + ' · ' + cur.age + '세</p><h4>재물 지수 ' + cur.score + ' <small>' + E(cur.band) + '</small></h4><p class="cs-sum">' + E(cur.summary) + '</p>' +
           cur.parts.map(function (x) { return bar(PARTS[x.key], x.v, '반영 ' + x.w + '%'); }).join('') + '<p class="cs-vol">변동성 ' + cur.vol + ' (점수에는 반영되지 않는 참고 값)</p>' +
           (cur.reasons.length ? '<details class="lb-d"><summary>근거 보기</summary><ul>' + cur.reasons.map(function (x) { return '<li>' + E(x) + '</li>'; }).join('') + '</ul></details>' : '') + '</div>';
-      } else h += '<p class="cs-in">재물 흐름을 계산하지 못했습니다.</p>';
+      } else h += '<p class="cs-in">재물 흐름을 계산하지 못했어요.</p>';
     }
-    return h + '<p class="lb-f">명리 모델 안의 상대 지표이며 투자·직업 선택을 대신하는 조언이 아닙니다.</p></section>';
+    return h + '<p class="lb-f">점수는 서로 견주어 보려고 매긴 값이에요. 투자나 직업 선택을 대신하는 조언은 아니에요.</p></section>';
   }
 
   R.Castle = { model: model, html: html };

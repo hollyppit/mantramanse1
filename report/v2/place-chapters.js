@@ -317,8 +317,8 @@
     return false;
   }
   // 필요한 공용 모듈(만세력과 같은 파일)을 순서대로 싣고, 게시된 명당 목록을 받는다
-  var DEPS = ['/region-gu-data.js', '/region-data.js', '/region-reading-data.js', '/region-reading.js', '/region-terrain-data.js?v=20261213b', '/region-climate-data.js?v=20261213', '/fengshui-data.js', '/fengshui-engine.js', '/ten-god-roles.js?v=20261210-pct',
-    '/wish-spots.js?v=20261213-plain', '/place-timing.js?v=20261213', '/wish-saju.js?v=20261213-place', '/wish-timing.js?v=20261213', '/place-fengshui.js?v=20261213'];
+  var DEPS = ['/region-gu-data.js', '/region-data.js', '/region-reading-data.js', '/region-reading.js', '/region-terrain-data.js?v=20261213b', '/region-climate-data.js?v=20261213', '/fengshui-data.js?v=20261220-card', '/fengshui-engine.js', '/ten-god-roles.js?v=20261210-pct',
+    '/wish-spots.js?v=20261220-card', '/place-timing.js?v=20261213', '/wish-saju.js?v=20261213-place', '/wish-timing.js?v=20261213', '/place-fengshui.js?v=20261213'];
   var HAS = { '/region-gu-data.js': 'MantraRegionGu', '/region-data.js': 'MantraRegion', '/region-reading.js': 'MantraRegionReading', '/fengshui-engine.js': 'MantraFengshui', '/ten-god-roles.js': 'MantraTenGodRoles' };
   var spotsData = null, depP = null;
   function loadDeps() {

@@ -75,11 +75,11 @@
 
   // 방위 → 소원 → 점수
   function relationOf(E, Eg) {   // 방향 오행 E 가 소원 오행 Eg 에 어떻게 작용하는가
-    if (E === Eg) return { score: 100, text: '같은 기운이라 힘을 보탭니다' };
-    if ((E + 1) % 5 === Eg) return { score: 85, text: '이를 생해 도와줍니다' };
-    if ((Eg + 1) % 5 === E) return { score: 55, text: '이 기운이 흘러 들어가 기운이 빠질 수 있습니다' };
-    if ((Eg + 2) % 5 === E) return { score: 40, text: '이 기운에 눌리는 쪽입니다' };
-    return { score: 20, text: '이를 누르는 쪽입니다' };
+    if (E === Eg) return { score: 100, text: '같은 기운이라 힘을 보태요' };
+    if ((E + 1) % 5 === Eg) return { score: 85, text: '그 기운을 키워 줘요' };
+    if ((Eg + 1) % 5 === E) return { score: 55, text: '그 기운이 흘러 들어오는 쪽이라 힘이 빠질 수 있어요' };
+    if ((Eg + 2) % 5 === E) return { score: 40, text: '그 기운에 눌리는 쪽이에요' };
+    return { score: 20, text: '그 기운을 누르는 쪽이에요' };
   }
   function wishElement(ch, M, w) {
     var dEl = M.stemEl(ch.pillars.day.s), g = w.grp;
@@ -111,7 +111,7 @@
     if (!RR || !RG || !RG.directionFrom) throw new Error('region-reading.js 와 region-data.js 가 필요합니다');
     var wEl = wishElement(ch, M, w), items = [], WSJ = G.MantraWishSaju, PF = G.MantraPlaceFengshui, an = null, evalY = opts.evalYear || new Date().getFullYear();
     try { an = WSJ ? WSJ.analyze(M, ch, w.id) : null; } catch (e) { an = null; }
-    var fitTxt = function (e) { if (!an) return ''; var n = an.needs.filter(function (x) { return x.el === e; })[0], av = an.avoid.filter(function (x) { return x.el === e; })[0]; return n ? '이 소원에 채울 기운(' + n.kinds.join('·') + ')' : av ? '이 소원에 더하지 않을 기운(' + av.role + ')' : '이 소원에는 중립'; };
+    var fitTxt = function (e, s) { s = s || '이 소원'; if (!an) return ''; var n = an.needs.filter(function (x) { return x.el === e; })[0], av = an.avoid.filter(function (x) { return x.el === e; })[0]; return n ? s + '에 힘을 보태 줘요(' + n.kinds.join('·') + ')' : av ? s + '에는 더하지 않는 게 나아요(' + av.role + ')' : s + '과는 크게 상관없어요'; };
     (spots || []).forEach(function (sp) {
       if (sp.on === false) return;
       var dr = RG.directionFrom(base, sp), E = EL.indexOf(dr.element), a = RR.analyze(M, ch, E, opts.mode);
@@ -120,30 +120,30 @@
       if (an) {
         var fD = WSJ.fitOfEls(an, [E]), fP = pe0 ? WSJ.fitOfEls(an, [pe0.el]) : null, f = fP == null ? fD : fD * 0.6 + fP * 0.4;
         wish = Math.round(clamp(50 + 50 * f, 0, 100));
-        wishText = '소원 ‘' + w.name + '’: 이 방향의 ' + dr.element + ' 기운은 ' + fitTxt(E) + (pe0 ? ', 장소 기운 ' + EL[pe0.el] + (pe0.el === 0 || pe0.el === 3 ? '은 ' : '는 ') + fitTxt(pe0.el) : '') + '입니다.';
+        wishText = '이 방향의 ' + dr.element + ' 기운은 ' + fitTxt(E, '‘' + w.name + '’ 소원') + '.' + (pe0 ? ' 장소 자체의 ' + EL[pe0.el] + ' 기운은 ' + fitTxt(pe0.el) + '.' : '');
       } else if (wEl) {
         var rel = relationOf(E, wEl.el), ur = ch.unified && ch.unified.roles ? uRole(ch, wEl.el) : null, re = ur ? null : roleOf(ch, 'eokbu', wEl.el), rj = ur ? null : roleOf(ch, 'johu', wEl.el), vals = ur ? [ROLE_V[ur] || 0] : [re ? ROLE_V[re] : 0]; if (rj) vals.push(ROLE_V[rj]);
         var avg = vals.reduce(function (x, y) { return x + y; }, 0) / vals.length, factor = clamp(0.7 + 0.15 * avg, 0.4, 1);
         wish = Math.round(rel.score * factor);
-        wishText = '소원 분야 ‘' + w.name + '’은 ' + wEl.label + '(' + EL[wEl.el] + ') 기운과 연결되며, 이 방향의 ' + dr.element + ' 기운은 ' + rel.text + '.';
-        roleTxt = ' 이 사주에서 ' + EL[wEl.el] + ' 기운은 ' + (ur ? ur : '억부 ' + (re || '해당 없음') + (rj ? '·조후 ' + rj : '')) + '입니다.';
-      } else { wish = dir; wishText = '종합 소원은 특정 분야 없이 방위 적합도를 그대로 따릅니다.'; }
+        wishText = '‘' + w.name + '’ 소원은 ' + wEl.label + '(' + EL[wEl.el] + ') 기운과 이어지는데, 이 방향의 ' + dr.element + ' 기운은 ' + rel.text + '.';
+        roleTxt = ' 이 사주에서 ' + EL[wEl.el] + ' 기운은 ' + (ur ? ur : '억부 ' + (re || '해당 없음') + (rj ? '·조후 ' + rj : '')) + '이에요.';
+      } else { wish = dir; wishText = '종합 소원은 한 분야를 따로 두지 않아서, 방향이 얼마나 맞는지를 그대로 따라요.'; }
       var tg = tagScore(sp.tags || [], w.id), ds = distScore(dr.distKm);
       // 장소 기운(장소 자체의 오행 × 통합 용신 역할, 소원 오행과의 관계) · 형세
-      var pe = placeEl(sp), place = null, placeTxt = '장소 기운: 산 모양·물 같은 장소 정보가 없어 점수에서 뺐습니다.';
+      var pe = placeEl(sp), place = null, placeTxt = '장소 기운: 산 모양이나 물 같은 장소 정보가 없어서 점수에서 뺐어요.';
       if (pe) {
         var rl = uRole(ch, pe.el), rs = ROLE_S[rl] != null ? ROLE_S[rl] : 60;
         place = an ? Math.round(rs * 0.5 + clamp(50 + 50 * WSJ.fitOfEls(an, [pe.el]), 0, 100) * 0.5) : wEl ? Math.round(rs * 0.6 + relationOf(pe.el, wEl.el).score * 0.4) : rs;
-        placeTxt = '장소 기운: ' + pe.why + ' → ' + EL[pe.el] + ' 기운이며, 이 사주에서 ' + (rl || '중립') + '입니다' + (an ? ', ' + fitTxt(pe.el) : wEl ? '. 소원 기운(' + EL[wEl.el] + ')에는 ' + relationOf(pe.el, wEl.el).text : '') + '.';
+        placeTxt = '장소 기운: ' + pe.why + ' → ' + EL[pe.el] + ' 기운이에요. 이 사주에서는 ' + (rl || '중립') + '이고' + (an ? ', ' + fitTxt(pe.el) : wEl ? ', 소원 기운(' + EL[wEl.el] + ')과 견주면 ' + relationOf(pe.el, wEl.el).text : ', 특정 소원과는 견주지 않았어요') + '.';
       }
       var fm = formScore(sp), form = fm ? fm.score : null;
-      var formTxt = (fm ? '형세: ' + (fm.good.length ? '좋은 점 ' + fm.good.join('·') : '좋은 조건 없음') + (fm.bad.length ? ' / 아쉬운 점 ' + fm.bad.join('·') : '') + '.' : '형세: 지형 정보가 없어 점수에서 뺐습니다.') + (sp.hyeongguk ? ' 전해지는 형국: ' + sp.hyeongguk + '.' : '') + (sp.lore ? ' 전해지는 이야기: ' + sp.lore + (/[.다요]$/.test(sp.lore) ? '' : '.') : '');
+      var formTxt = (fm ? '형세: ' + (fm.good.length ? '좋은 점 ' + fm.good.join('·') : '좋은 조건 없음') + (fm.bad.length ? ' / 아쉬운 점 ' + fm.bad.join('·') : '') + '.' : '형세: 지형 정보가 없어서 점수에서 뺐어요.') + (sp.hyeongguk ? ' 전해지는 형국: ' + sp.hyeongguk + '.' : '') + (sp.lore ? ' 전해지는 이야기: ' + sp.lore + (/[.다요]$/.test(sp.lore) ? '' : '.') : '');
       // 장소 풍수(사주와 무관)·현공 시간 요소
       var pf = PF ? PF.analyze(sp, { evalYear: evalY }) : null, ta = PF ? PF.timeAt(base, sp, evalY, null) : null, era = null, eraTxt = '';
       if (pf) {
         era = 50 + (pf.xk && pf.xk.ok ? pf.xk.good * 15 : 0) + (ta ? clamp(ta.tone, -2, 1) * 12 : 0) + (pf.era && pe && pe.el === pf.era.el ? 6 : 0);
         era = Math.round(clamp(era, 0, 100));
-        eraTxt = '현공(시간): ' + (pf.xk && pf.xk.ok ? '지금 운 기준 ' + pf.xk.patternNow + '. ' : '') + (ta ? '찾아가는 쪽 방위 별 — ' + ta.text + '. ' : '') + (pf.era && pe && pe.el === pf.era.el ? '장소 기운(' + EL[pe.el] + ')이 지금 ' + pf.era.period + '운의 때를 얻은 기운과 같습니다.' : '');
+        eraTxt = '현공(시간): ' + (pf.xk && pf.xk.ok ? '지금 운 기준 ' + pf.xk.patternNow + '. ' : '') + (ta ? '찾아가는 쪽 방위 별 — ' + ta.text + '. ' : '') + (pf.era && pe && pe.el === pf.era.el ? '장소 기운(' + EL[pe.el] + ')이 지금 ' + pf.era.period + '운의 때를 얻은 기운과 같아요.' : '');
       }
       var comp = [[W.dir, dir], [W.wish, wish], [W.place, place], [W.form, form], [W.tag, tg], [W.era, era], [W.dist, ds]].filter(function (x) { return x[1] != null; });
       var wsum = comp.reduce(function (s, x) { return s + x[0]; }, 0), total = Math.round(comp.reduce(function (s, x) { return s + x[0] * x[1]; }, 0) / wsum);

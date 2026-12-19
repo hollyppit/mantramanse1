@@ -127,19 +127,19 @@
     // 이유·주의(생활 언어 위주, 용어는 괄호로)
     const sTG = M.tenGod(d.s, s), bTG = M.tenGod(d.s, M.mainHidden(b)), sEl = M.stemEl(s);
     const elWord = M.EL_K[sEl], eun = /[목금]$/.test(elWord) ? '은' : '는';
-    const reasons = [`상대 일간 ${M.STEM[s]}${M.EL[sEl]}${eun} 나(${M.STEM[d.s]}) 기준 ${sTG}(${M.TG_GROUP ? M.TG_GROUP[mod5(sEl - dEl)] : ''}) 기운입니다`];
-    if (role >= 0.2) reasons.push('내 사주에 필요한 기운(통합 용신 기준)을 들여옵니다');
-    else if (role <= -0.2) reasons.push('내 사주가 이미 많거나 꺼리는 기운을 더 키우는 편입니다');
+    const reasons = [`상대 일간 ${M.STEM[s]}${M.EL[sEl]}${eun} 나(${M.STEM[d.s]}) 기준 ${sTG}(${M.TG_GROUP ? M.TG_GROUP[mod5(sEl - dEl)] : ''}) 기운이에요`];
+    if (role >= 0.2) reasons.push('내 사주에 필요한 기운(통합 용신 기준)을 가져와요');
+    else if (role <= -0.2) reasons.push('내 사주가 이미 많거나 꺼리는 기운을 더 키우는 편이에요');
     // 기준별 판단(억부·조후·격국·통관) — 점수에 따로 더하지 않고 설명으로만
     const th = u.theories || {}, view = [];
     for (const k of ['eokbu', 'johu', 'gyeok', 'tonggwan']) { const t = th[k]; if (!t || !t.applicable) continue; const fav = (t.favor || []).includes(sEl), avd = (t.avoid || []).includes(sEl); if (fav || avd) view.push(`${M.josa(THEORY_K[k], '으로/로')}는 ${fav ? '도움' : '부담'}`); }
-    if (view.length) reasons.push(`일간 오행(${M.EL_K[sEl]})${eun} ${view.join(', ')}${view.some(x => x.endsWith('도움')) && view.some(x => x.endsWith('부담')) ? ' — 기준마다 판단이 달라 조건부로 봅니다' : ''}`);
-    if (johu >= 0.25) reasons.push('두 글자의 온도·습도가 원국의 기후 치우침을 맞춰 줍니다'); else if (johu <= -0.25) reasons.push('두 글자의 온도·습도가 원국의 기후 치우침을 더 키웁니다');
+    if (view.length) reasons.push(`일간 오행(${M.EL_K[sEl]})${eun} ${view.join(', ')}${view.some(x => x.endsWith('도움')) && view.some(x => x.endsWith('부담')) ? ' — 기준마다 판단이 달라 조건부로 봐요' : ''}`);
+    if (johu >= 0.25) reasons.push('두 글자의 온도·습도가 원국의 기후 치우침을 맞춰 줘요'); else if (johu <= -0.25) reasons.push('두 글자의 온도·습도가 원국의 기후 치우침을 더 키워요');
     const effP = effects.filter(x => x.v > 0.02).map(x => x.code), effN = effects.filter(x => x.v < -0.02).map(x => x.code);
-    if (effP.length) reasons.push(`원국 구조와 잘 맞물립니다(${[...new Set(effP)].join('·')})`);
+    if (effP.length) reasons.push(`원국 구조와 잘 맞물려요(${[...new Set(effP)].join('·')})`);
     tags.filter(t => t.kind === 'bond').forEach(t => reasons.push(`${t.where} ${t.name} — 결속·연결 신호`));
-    const cautions = tags.filter(t => t.kind === 'friction').map(t => `${t.where} ${t.name} — 변화·마찰 신호${t.note === 'relieve' ? '(맞는 글자가 내게 부담이던 기운이라 오히려 정리되는 면도 있습니다)' : t.note === 'protect' ? '(맞는 글자가 내게 꼭 필요한 기운이라 더 조심하세요)' : ''}`);
-    if (effN.length) cautions.push(`원국 구조의 약점을 건드릴 수 있습니다(${[...new Set(effN)].join('·')})`);
+    const cautions = tags.filter(t => t.kind === 'friction').map(t => `${t.where} ${t.name} — 변화·마찰 신호${t.note === 'relieve' ? '(맞는 글자가 내게 부담이던 기운이라 오히려 정리되는 면도 있어요)' : t.note === 'protect' ? '(맞는 글자가 내게 꼭 필요한 기운이라 더 조심하세요)' : ''}`);
+    if (effN.length) cautions.push(`원국 구조의 약점을 건드릴 수 있어요(${[...new Set(effN)].join('·')})`);
     return {
       version: VERSION, i: M.gzIndex ? M.gzIndex(s, b) : ((6 * s - 5 * b) % 60 + 60) % 60, s, b, ganzhi: M.STEM[s] + M.BR[b], ganzhiK: M.STEM_K[s] + M.BR_K[b], score, type, condition, risk,
       elementFit: role, stemRelation: stem, branchRelation: branch, tenGodEffect: struct, climateFit: johu, balanceFit: 0, relationFit: natal, excessRisk: 0,

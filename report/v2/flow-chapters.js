@@ -79,7 +79,15 @@
   }
   // 화면의 존댓말 변환(polite-text.js)이 '모입니다'를 '모예요'로 바꾸는 일이 있어, 동사 '-이다'형은 미리 해요체로 넘긴다
   var VERB_YO = { 모입니다: '모여요', 트입니다: '트여요', 움직입니다: '움직여요', 쓰입니다: '쓰여요', 보입니다: '보여요' };
-  function yo(t) { return String(t).replace(/(모|트|움직|쓰|보)입니다/g, function (m) { return VERB_YO[m] || m; }); }
+  // 격국 카드(gyeok-structure.js)는 만세력과 같이 쓰는 파일이라 '~습니다' 그대로 두고, 이 장에 옮길 때만 해요체로 바꾼다(2026-12-20)
+  var END_YO = { 있습니다: '있어요', 없습니다: '없어요', 않습니다: '않아요', 좋습니다: '좋아요', 남습니다: '남아요', 했습니다: '했어요', 쉽습니다: '쉬워요', 어렵습니다: '어려워요', 자연스럽습니다: '자연스러워요', 합니다: '해요', 됩니다: '돼요', 봅니다: '봐요', 줍니다: '줘요', 큽니다: '커요', 씁니다: '써요', 바뀝니다: '바뀌어요', 바꿉니다: '바꿔요', 이룹니다: '이뤄요', 앞세웁니다: '앞세워요', 집니다: '져요', 납니다: '나요', 깁니다: '겨요', 힙니다: '혀요', 립니다: '려요' };
+  var END_RE = new RegExp(Object.keys(END_YO).sort(function (a, b) { return b.length - a.length; }).join('|'), 'g');
+  function yo(t) {
+    // '월령의 식신이 중심이라 …'는 바로 앞 제목과 같은 말이고 쉬운 말 변환을 거치면 문장이 꼬여, 앞머리를 빼고 본론부터 말한다
+    t = String(t).replace(/월령의 [가-힣]+(?:\([^()]*\))?[이가] 중심이라 /g, '').replace(/월령이 일간과 같은 기운이라/g, '태어난 달이 나와 같은 기운이라').replace(/월령이 일간의 가장 강한 자리\(양인\)라/g, '태어난 달이 내 힘을 가장 세게 밀어 주는 자리라').replace(/월령이 일간과 같은 오행의 다른 음양\(겁재\)이라/g, '태어난 달이 나와 닮은 경쟁자 같은 기운이라');
+    return String(t).replace(/(모|트|움직|쓰|보)입니다/g, function (m) { return VERB_YO[m] || m; })
+      .replace(/([가-힣]+(?:\([^()]*\))?)입니다/g, function (m, w) { return J.예요(w); }).replace(END_RE, function (m) { return END_YO[m]; });
+  }
   function rows(core) { return Object.keys(core).filter(function (k) { return core[k]; }).map(function (k) { return { role: k, text: core[k] }; }); }
   function chapter(id, core, vd, M, ch) {
     if (core.why) { var wp = String(core.why).split('\n\n'); wp[0] = '이 사주: ' + wp[0]; core.why = wp.join('\n\n'); }   // reading-text basisGroup 이 '이 사주: ' 줄은 숫자가 있어도 남긴다

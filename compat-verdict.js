@@ -361,7 +361,7 @@
     h += row('세운 길', yrs(v.good));
     h += row('세운 위기', yrs(v.bad));
     h += periodsHtml(v, { rel: o.rel || v.rel, esc: esc, mode: 'consult' });
-    h += '<p class="note">합·충·배우자성·흐름 점수의 겹침으로 본 경향입니다. 위기 해는 이별·별거·큰 다툼이 나기 쉬운 해, 길한 해는 관계 진전·약속이 쉬운 해로 읽습니다.</p></section>';
+    h += '<p class="note">합·충·배우자성·흐름 점수의 겹침으로 본 경향이에요. 위기 해는 이별·별거·큰 다툼이 나기 쉬운 해, 길한 해는 관계 진전·약속이 쉬운 해로 읽어요.</p></section>';
     return h;
   }
   var CSS = '.cv-box{border:1px solid rgba(160,120,70,.35);border-radius:14px;padding:14px 16px;margin:12px 0;line-height:1.7}.cv-box p{margin:6px 0}.cv-h{font-weight:800;margin-top:14px!important}.cv-ul{margin:4px 0 6px;padding-left:18px}.cv-ul li{margin:3px 0}.cv-ul li.g::marker{color:#3f8f5a}.cv-ul li.b::marker{color:#d2462f}.cv-chip{display:inline-block;padding:1px 10px;border-radius:999px;margin:2px 6px 2px 0;font-weight:800;color:#fff;background:#3f8f5a}.cv-tip{font-size:.94em}.cv-note{font-size:.86em;opacity:.75}.lc-cv .cv-box{border:0;padding:0;margin:0}' +

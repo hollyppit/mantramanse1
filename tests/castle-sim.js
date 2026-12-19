@@ -24,7 +24,7 @@ const BANNED = /(반드시 성공|확실히|100%|보장합니다|무조건|파�
     const html = Cs.html(m, { tab, jobs: [m.jobs[0].key, m.jobs[5].key], year: m.wealth[3].year });
     ok(!/undefined|NaN|\[object/.test(html), tag + ' ' + tab + ' 깨진 값 없음');
     ok(!BANNED.test(html), tag + ' ' + tab + ' 단정/보장 표현 없음');
-    ok(/아닙니다|보장하지 않/.test(html), tag + ' ' + tab + ' 면책 문구');
+    ok(/대신하는 조언은 아니에요/.test(html), tag + ' ' + tab + ' 면책 문구');
   });
   const job = Cs.html(m, { tab: 'job', jobs: [m.jobs[0].key, m.jobs[11].key] });
   ok((job.match(/class="cs-col"/g) || []).length === 2 && /살펴볼 점/.test(job) && /잘 맞는 이유/.test(job), tag + ' 두 분야 나란히 비교');

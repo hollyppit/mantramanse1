@@ -73,10 +73,13 @@
   }
   // 자동차 비유: 격국 = 설계도, 안정성 = 차체 상태
   var BODY = { seong: '필요한 부품이 다 있어서 웬만해서는 안 흔들리는 차예요.', rescued: '덜컹거릴 때는 있어도 브레이크가 잘 듣는 차예요.', plain: '크게 좋은 부품도, 말썽 부리는 부품도 없는 무난한 차예요. 잘 맞는 때가 오면 속도가 확 붙어요.', pa: '길이 험하면 많이 흔들리는 차예요. 힘든 일이 몰리기 전에 쉬는 날과 기댈 사람을 미리 챙겨 두세요.', hold: '한 종류로 딱 나누기 어려운 차예요. 어떤 길을 달리느냐에 따라 다르게 달려요.' };
+  // 격국마다 잘 달리는 길 한 줄(고객용 쉬운 말). gyeok-structure.js 의 good 문장은 상담용이라 괄호에 그대로 넣지 않는다(2026-12-20)
+  var ROAD = { 정관: '규칙과 역할이 분명한 곳에서 차근차근 올라갈 때 가장 잘 달려요.', 편관: '책임도 크고 결정권도 있는 자리에서 가장 잘 달려요.', 정재: '일한 만큼 쌓이는 곳에서 꾸준히 갈 때 가장 잘 달려요.', 편재: '떠오른 생각을 실제 거래로 바꿀 수 있는 곳에서 가장 잘 달려요.', 식신: '좋아하는 걸 꾸준히 만들어 돈으로 바꾸는 길에서 가장 잘 달려요.', 상관: '재주를 갈고닦아 전문가로 인정받는 길에서 가장 잘 달려요.', 정인: '공부한 것이 자격과 자리로 이어지는 길에서 가장 잘 달려요.', 편인: '남들이 잘 모르는 분야를 깊이 파고드는 길에서 가장 잘 달려요.', 건록: '내 힘을 마음껏 쓸 일이 있는 곳에서 가장 잘 달려요.', 양인: '빠른 결단이 필요한 자리에서 가장 잘 달려요.', 월겁: '목표와 규칙이 분명해서 경쟁심을 쏟을 수 있는 곳에서 가장 잘 달려요.' };
+  function roadOf(name) { var k = Object.keys(ROAD).filter(function (x) { return String(name).replace('칠살', '편관').indexOf(x) >= 0; })[0]; return k ? ROAD[k] : '나에게 맞는 환경을 고르면 가장 잘 달려요.'; }
   function carPlan(E) {
     var g = gyeok(); if (!g) return '';
     var rep = g.rep, st = rep.type === 'special' ? 'seong' : rep.type === 'hold' ? 'hold' : (rep.stability || 'plain');
-    var li = '<li><b>설계도 · ' + E(rep.type === 'hold' ? '판정 유보' : rep.name) + '</b> ' + E(rep.type === 'special' ? '한 가지만 아주 잘하도록 만든 차예요. 이것저것 하지 말고 잘하는 길로만 달리세요.' : rep.type === 'hold' ? '' : '이 설계도에 맞는 길(' + (rep.txt && rep.txt.good && rep.txt.good[1] ? String(rep.txt.good[1]).replace(/니다\.$/, '니다').replace(/[.。]$/, '') : '맞는 환경') + ')에서 가장 잘 달려요.') + '</li>' +
+    var li = '<li><b>설계도 · ' + E(rep.type === 'hold' ? '판정 유보' : rep.name) + '</b> ' + E(rep.type === 'special' ? '한 가지만 아주 잘하도록 만든 차예요. 이것저것 하지 말고 잘하는 길로만 달리세요.' : rep.type === 'hold' ? '' : roadOf(rep.name)) + '</li>' +
       '<li><b>차체 상태</b> ' + E(BODY[st] || BODY.plain) + '</li>' +
       (g.major.length ? '<li><b>달린 장치</b> ' + E(g.major.map(function (o) { return o.name; }).join(' · ')) + '<small>' + E(g.major.map(function (o) { return o.txt.short || ''; }).filter(Boolean).join(' / ')) + '</small></li>' : '');
     return box('命簿 · 설계도', '이 차의 설계도와 차체 상태', '엔진이 같아도 설계도와 차체가 다르면 달리는 모습이 달라요. 당신 차는 이래요.', '<ul class="fx-ul">' + li + '</ul>', '격국 판정은 오행·강약 탭의 사주 격국 분석과 같은 계산이에요.', E);

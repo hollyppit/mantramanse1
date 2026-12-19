@@ -127,7 +127,7 @@
     var tips = tipsLeft.length ? '<div class="lc-card"><h3>무리를 편하게 하는 요령</h3>' + ul(tipsLeft) + '</div>' : '';
     var detail = GCm && GCm.detailHtml && V.detail ? GCm.detailHtml(V, { esc: esc, months: res.months }) : '';
     return hero + detail + mapCard + arrowCard + balCard + medCard + monCard + tips +
-      '<p class="lc-note">여러 명 궁합은 두 사람씩 견준 궁합 점수와 각자의 월운 흐름을 모아 본 참고 지표예요. 누가 좋고 나쁜 사람인지를 정하지 않으며, 같은 무리라도 역할과 대화 방식에 따라 관계는 달라집니다.</p>';
+      '<p class="lc-note">여러 명 궁합은 두 사람씩 견준 궁합 점수와 각자의 월운 흐름을 모아 본 참고 지표예요. 누가 좋고 나쁜 사람인지를 정하지 않으며, 같은 무리라도 맡은 역할과 대화하는 방식에 따라 관계는 달라져요.</p>';
   }
 
   function css() {

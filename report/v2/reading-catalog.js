@@ -3760,7 +3760,7 @@ function generationChapter(existing,c,sd){
  R.ReadingFlow.FIELDS.forEach(function(f){core[f[0]]=f[0]==='why'?basic.why:'';});
  var oldScenes=(existing && existing.scenes || []).filter(function(scene){return !scene.readingRole;}).map(function(scene){return Object.assign({},scene,{readingSupplementary:true,readingInline:!!scene.readingInline || /^ci-/.test(scene.sceneId || '')});});
  var id=existing?existing.id:c.id;
- return Object.assign({},existing || {},{id:id,base:existing?existing.base:c.id,title:c.title,act:existing?existing.act:i+1,kind:'life',aiEnabled:true,readingSupplementary:false,readingCore:core,readingSection:i+1,editorialContractId:c.id,editorialTopicId:c.topicId,editorialDraft:true,readingDeferred:true,readingNotice:'검수된 문안을 불러오고 있습니다. 잠시만 기다려 주세요.',scenes:[{sceneId:id+'_editorial_header',sceneType:'chapterIntro',compact:true}].concat(R.ReadingFlow.scenes(core,id)).concat([{sceneId:id+'_editorial_end',sceneType:'chapterEnding'}]).concat(oldScenes)});
+ return Object.assign({},existing || {},{id:id,base:existing?existing.base:c.id,title:c.title,act:existing?existing.act:i+1,kind:'life',aiEnabled:true,readingSupplementary:false,readingCore:core,readingSection:i+1,editorialContractId:c.id,editorialTopicId:c.topicId,editorialDraft:true,readingDeferred:true,readingNotice:'풀이를 불러오고 있어요. 잠시만 기다려 주세요.',scenes:[{sceneId:id+'_editorial_header',sceneType:'chapterIntro',compact:true}].concat(R.ReadingFlow.scenes(core,id)).concat([{sceneId:id+'_editorial_end',sceneType:'chapterEnding'}]).concat(oldScenes)});
 }
 // 저장된 카탈로그의 이름이 옛 이름이면 화면에서는 새 이름으로 덮어쓴다(운영 카탈로그를 다시 게시하기 전까지).
 var TITLE_OVERRIDE={timeline_self_28:'대인관계 궁합'};

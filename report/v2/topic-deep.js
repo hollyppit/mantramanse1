@@ -10,6 +10,7 @@
   'use strict';
   var R = root.ReportV2 = root.ReportV2 || {}, DOC = root.document;
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var ez = function (t) { return typeof easySum === 'function' ? easySum(t) : t; };   // 엔진 요약 → 쉬운 문장(reading-feature.js 전역 함수)
   var yo = function (t) { return String(t || '').replace(/([가-힣])입니다\./g, function (m, c) { return c + ((c.charCodeAt(0) - 0xAC00) % 28 ? '이에요.' : '예요.'); }); };   // 2026-12-04 '~입니다.' → 해요체
   var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
   var EL = ['목', '화', '토', '금', '수'], EL_HJ = ['木', '火', '土', '金', '水'];
@@ -19,19 +20,19 @@
   function LG() { return root.MantraLuckGrade || (typeof require === 'function' ? require('../../luck-grade.js') : null); }
   function sig(key, v) { var G = LG(), g = G.metric(key, v); return { k: g.k, n: g.n, c: G.color(g, 'light') }; }
   var SUB = {
-    windfall: { name: '횡재운', what: '뜻밖의 수입·기회 신호와 들어온 것을 지키는 힘' }, business: { name: '사업운', what: '내 일을 벌이고 굴리는 힘' },
-    job: { name: '취업운', what: '조직과 닿는 기회와 받쳐 주는 구조' }, move: { name: '이직운', what: '자리를 옮기는 신호와 옮겨도 유리한 구조' },
-    career: { name: '직업운', what: '내 적성 분야가 살아나는 정도' }, marriage: { name: '결혼운', what: '결속 신호와 배우자 자리의 안정' },
-    family: { name: '부모·가족운', what: '가족 영역의 움직임과 가정의 안정' }, child: { name: '자식운', what: '자녀 자리의 활성과 안정' },
-    social: { name: '대인·구설운', what: '교류의 활발함과 말·약속의 마찰' }, noble: { name: '귀인운', what: '도와주는 사람이 붙는 신호' },
-    study: { name: '학업운', what: '배움이 쌓이는 집중 환경' }, estate: { name: '문서·이사운', what: '계약·거처 쪽 움직임과 안정' },
-    wealth: { name: '재물운', what: '재정 활동성·적합도·안정성' }, love: { name: '애정운', what: '관계 활성도·적합도·안정성' },
+    windfall: { name: '횡재운', what: '뜻밖의 돈이나 기회가 들어오고, 그걸 지키는 운' }, business: { name: '사업운', what: '내 일을 벌이고 키워 가는 운' },
+    job: { name: '취업운', what: '회사와 인연이 닿고 자리를 얻는 운' }, move: { name: '이직운', what: '자리를 옮길 기회가 오고, 옮겨서 나아지는 운' },
+    career: { name: '직업운', what: '내가 잘하는 일이 잘 풀리는 운' }, marriage: { name: '결혼운', what: '함께할 마음이 깊어지고 배우자와 편안한 운' },
+    family: { name: '부모·가족운', what: '가족에게 일이 생기거나 집안이 편안한 운' }, child: { name: '자식운', what: '자녀와 인연이 깊어지고 편안한 운' },
+    social: { name: '대인·구설운', what: '사람을 만나는 일과 말·약속 때문에 생기는 다툼' }, noble: { name: '귀인운', what: '도와주는 사람이 나타나는 운' },
+    study: { name: '학업운', what: '공부에 집중하고 배운 게 쌓이는 운' }, estate: { name: '문서·이사운', what: '계약이나 이사할 일이 생기고 잘 마무리되는 운' },
+    wealth: { name: '재물운', what: '돈이 들어오고 안정되게 모이는 운' }, love: { name: '애정운', what: '만남이 생기고 관계가 편안해지는 운' },
   };
 
   // ── 스위치 ──
   var on = false, ready = false, rev = 0, waiters = [];
   function flagLocal() { try { var f = root.MANTRA_FLAGS; if (f && f.topicDeep === true) return true; var h = root.location && root.location.hostname || ''; if (/^(localhost|127\.0\.0\.1)$/.test(h) || /^[a-z0-9][a-z0-9-]*\.mantramanse\.pages\.dev$/i.test(h)) return /[?&]mantraFlags=[A-Za-z,]*\btopicDeep\b/.test(root.location.search || ''); } catch (e) { } return false; }
-  var DEPS = ['/luck-grade.js?v=20261125-strict', '/compat-pair.js?v=20261210-pct', '/fengshui-data.js', '/fengshui-engine.js', '/wealth-career-data.js', '/wealth-career-data-2.js', '/wealth-career-data-3.js', '/wealth-career-jobs.js', '/wealth-career-roles.js?v=20261206', '/wealth-career.js?v=20261207-nm', '/region-data.js', '/region-reading-data.js', '/region-reading.js', '/wish-spots.js', '/weapon-data.js?v=20261210-pct', '/weapon.js?v=20261129-jt', '/job-weapon.js?v=20261207-nm'];   // 마지막 셋: 직업 = 특기 × 쓰는 방식(2026-11-28)
+  var DEPS = ['/luck-grade.js?v=20261125-strict', '/compat-pair.js?v=20261220-card', '/fengshui-data.js?v=20261220-card', '/fengshui-engine.js', '/wealth-career-data.js?v=20261220-card', '/wealth-career-data-2.js?v=20261220-card', '/wealth-career-data-3.js?v=20261220-card', '/wealth-career-jobs.js?v=20261220-card', '/wealth-career-roles.js?v=20261206', '/wealth-career.js?v=20261207-nm', '/region-data.js', '/region-reading-data.js', '/region-reading.js', '/wish-spots.js?v=20261220-card', '/weapon-data.js?v=20261210-pct', '/weapon.js?v=20261129-jt', '/job-weapon.js?v=20261207-nm'];   // 마지막 셋: 직업 = 특기 × 쓰는 방식(2026-11-28)
   var spots = null;
   function loadScripts() {
     return DEPS.reduce(function (p, src) { return p.then(function () { return new Promise(function (ok) { var s = DOC.createElement('script'); s.src = src; s.async = false; s.onload = ok; s.onerror = ok; DOC.head.appendChild(s); }); }); }, Promise.resolve());
@@ -82,24 +83,24 @@
     var calm = function (r) { return /무난|뚜렷한 쏠림이 없/.test(r.sum) && r.s.k !== 'ok'; };
     var rd = function (r) { var T = LT(); if (!T || !T.readDomain) return null; try { return T.readDomain(M, ch, r.x, lv, key, { score: r.v, name: S.name, grade: r.s.k }); } catch (e) { return null; } };
     // 2026-12-04 가독성: '~입니다' → 해요체, 실천 줄은 '토 기운 — 할 일' 한 줄, 근거(내부 점수·용신 기준)는 화면에서 빼고 title 로만
-    var said = function (r) { var g = gl(r), t = calm(r) || !r.sum ? '' : yo(r.sum); return esc(g) + (g && t ? ' ' : '') + esc(t); };
+    var said = function (r) { var g = gl(r), t = calm(r) || !r.sum ? '' : yo(ez(r.sum)); return esc(g) + (g && t ? ' ' : '') + esc(t); };
     var how = function (r) { var d = rd(r); return d ? '<br><small class="td-how"><b>' + esc(d.hanja + ' ' + d.elName + ' 기운') + '</b> — ' + esc(yo(d.recommend[0] || d.words.join('·'))) + '</small>' : ''; };
     body += '<p class="td-note">' + (scope === 'month' ? '앞으로 12개월' : '앞으로 10년') + ' 등급: <b>좋음 ' + cnt.good + unit + '</b> · 무난 ' + cnt.ok + unit + ' · <b>조심 ' + cnt.care + unit + '</b> <span class="td-mut">(이 사주의 평소 ' + esc(S.name) + '과 견준 등급)</span></p>';
     // 2026-12-06 읽기 쉽게: TOP 3 를 순위 카드로, 같은 문장은 한 번만, 해 볼 일은 따로 한 줄. 강조는 빨강
     var seenS = {}, uniq = function (t) { return String(t || '').split(/(?<=요\.)\s+/).filter(function (x) { x = x.trim(); if (!x || seenS[x]) return false; seenS[x] = 1; return true; }).join(' '); };
-    var saidU = function (r) { var g = gl(r), t = calm(r) || !r.sum ? '' : yo(r.sum); return esc(uniq((g ? g + ' ' : '') + t)); };
+    var saidU = function (r) { var g = gl(r), t = calm(r) || !r.sum ? '' : yo(ez(r.sum)); return esc(uniq((g ? g + ' ' : '') + t)); };
     var howU = function (r) { var d = rd(r); if (!d) return ''; var t = uniq(yo(d.recommend[0] || d.words.join('·'))); return t ? '<p class="td-do"><b>' + esc(d.hanja + ' ' + d.elName + ' 기운') + '</b> — ' + esc(t) + '</p>' : ''; };
     body += '<h4 class="td-h">' + esc(S.name) + '이 가장 살아나는 ' + unit + ' TOP 3</h4><ol class="td-top">' + top.map(function (r, n) {
-      return '<li class="td-topc' + (n === 0 ? ' is-top' : '') + '"' + (r.why ? ' title="' + esc('근거: ' + r.why) + '"' : '') + '><div class="td-toph"><b class="td-rk">' + (n + 1) + '위</b><b class="td-when">' + esc(r.label) + (r.age != null ? ' (' + r.age + '세)' : '') + '</b>' + chip(r.s) + '<span class="td-sc">' + r.v + '점</span></div>' + (function () { var t = saidU(r), h = howU(r); return (t ? '<p class="td-say">' + t + '</p>' : '') + h + (!t && !h ? '<p class="td-say td-mut">위 순위와 같은 흐름이에요. 이 ' + unit + '에도 같은 방식으로 챙기면 돼요.</p>' : ''); })() + '</li>';
-    }).join('') + '</ol>' + (top[0].s.k !== 'good' ? '<p class="td-mut">이 기간에는 ' + esc(S.name) + ' 좋음인 ' + (unit === '달' ? '달이' : '해가') + ' 없어, 상대적으로 높은 ' + (unit === '달' ? '달을' : '해를') + ' 골랐어요.</p>' : '');
+      return '<li class="td-topc' + (n === 0 ? ' is-top' : '') + '"' + (r.why ? ' title="' + esc('근거: ' + r.why) + '"' : '') + '><div class="td-toph"><b class="td-rk">' + (n + 1) + '위</b><b class="td-when">' + esc(r.label) + (r.age != null ? ' (' + r.age + '세)' : '') + '</b>' + chip(r.s) + '<span class="td-sc">' + r.v + '점</span></div>' + (function () { var t = saidU(r), h = howU(r); return (t ? '<p class="td-say">' + t + '</p>' : '') + h + (!t && !h ? '<p class="td-say td-mut">위 순위와 비슷한 ' + unit + '예요. 같은 방식으로 챙기면 돼요.</p>' : ''); })() + '</li>';
+    }).join('') + '</ol>' + (top[0].s.k !== 'good' ? '<p class="td-mut">이 기간에는 ' + esc(S.name) + ' 좋음인 ' + (unit === '달' ? '달이' : '해가') + ' 없어서, 그중 점수가 높은 ' + (unit === '달' ? '달을' : '해를') + ' 골랐어요.</p>' : '');
     var warn = '<div class="td-warnbox"><p class="td-wh"><b>' + (low.s.k === 'care' ? '가장 조심할 ' : '상대적으로 가장 약한 ') + unit + '</b>: ' + esc(low.label) + ' ' + chip(low.s) + ' <span class="td-sc">' + low.v + '점</span></p><p class="td-say">' + saidU(low) + '</p>' + howU(low);
     if (key === 'windfall') {
       var lossTop = rows.filter(function (r) { return r.loss; }).sort(function (a, b) { return b.loss.score - a.loss.score; }).slice(0, 2);
-      if (lossTop.length) warn += '<p class="td-wh"><b>뜻밖의 재물 손실 위험이 큰 ' + (scope === 'month' ? '달' : '해') + '</b> ' + lossTop.map(function (r) { return esc(r.label) + '(손실 위험 ' + r.loss.score + '점)'; }).join(', ') + '</p><p class="td-say">이 시기엔 보증·고위험 투자·큰 지출을 한 번 더 확인하세요.</p>';
+      if (lossTop.length) warn += '<p class="td-wh"><b>뜻밖의 재물 손실 위험이 큰 ' + (scope === 'month' ? '달' : '해') + '</b> ' + lossTop.map(function (r) { return esc(r.label) + '(손실 위험 ' + r.loss.score + '점)'; }).join(', ') + '</p><p class="td-say">이때는 보증을 서거나 위험한 투자, 큰돈 쓰는 일을 결정하기 전에 한 번 더 확인하세요.</p>';
     }
     body += warn + '</div>';
-    var lead = who(H) + '의 <b>' + esc(S.name) + '</b>(' + esc(S.what) + ')을 ' + (scope === 'month' ? '앞으로 12개월' : '앞으로 10년') + ' 동안 계산했어요. 막대 색은 그 시기 지지(地支)의 오행이고, 좋음·무난·조심은 숫자 옆 보조 표시예요.';
-    return box((scope === 'month' ? '앞으로 12개월 ' : '앞으로 10년 ') + S.name + ' 그래프', lead, body + '<p class="td-foot">점수는 이 앱 해석 모델의 상대 지표이며 사건을 예측하지 않습니다.</p>');
+    var lead = who(H) + '의 <b>' + esc(S.name) + '</b>(' + esc(S.what) + ')을 ' + (scope === 'month' ? '앞으로 12개월' : '앞으로 10년') + ' 동안 살펴봤어요. 막대가 길수록 점수가 높고, 옆에 좋음·무난·조심을 함께 적었어요. 막대 색은 그때 두드러지는 기운이에요.';
+    return box((scope === 'month' ? '앞으로 12개월 ' : '앞으로 10년 ') + S.name + ' 그래프', lead, body + '<p class="td-foot">점수는 시기끼리 견줘 보려고 매긴 것이고, 어떤 일이 일어난다고 예측하는 건 아니에요.</p>');
   }
 
   /* ② 직업·활동 적성(wealth-career.js) */
@@ -107,7 +108,7 @@
   // 2026-12-06 직업 추천 3판과 같은 원칙: 많은 기운·구조 점수(wealth-career s1)에, 그 방식을 이끄는 기운이 나를 거드는지(용신·희신)
   //  지치게 하는지(기신·구신)를 겹쳐 순서를 정한다. 원래 점수만 보면 300명 중 136명이 부담 기운 방식을 1위로 받았다.
   var INC_MAIN = { prod: [1], biz: [2], tech: [4, 1], org: [3, 4], edu: [4, 1], net: [0] }, INC_UF = { 용신: 2, 희신: 1, 한신: 0, 구신: -1, 기신: -2 };
-  var INC_COST = { prod: '혼자 다 만들어 내려 하지 말고 마감과 분량을 나눠 잡으세요.', biz: '판을 키우기 전에 버틸 현금과 그만둘 기준부터 정해 두세요.', tech: '혼자 파고들기만 하지 말고 결과를 보여 줄 자리를 정해 두세요.', org: '책임을 다 짊어지지 말고 맡을 범위를 분명히 정해 두세요.', edu: '준비에만 오래 머물지 말고 짧게 자주 전하는 쪽으로 가세요.', net: '사람에게 쓰는 시간과 돈의 한도를 먼저 정해 두세요.' };
+  var INC_COST = { prod: '혼자 다 만들어 내려 하지 말고 마감과 분량을 나눠 잡으세요.', biz: '크게 벌이기 전에 버틸 돈이 얼마인지, 언제 그만둘지부터 정해 두세요.', tech: '혼자 파고들기만 하지 말고 결과를 보여 줄 자리를 정해 두세요.', org: '책임을 다 짊어지지 말고 맡을 범위를 분명히 정해 두세요.', edu: '준비에만 오래 머물지 말고 짧게 자주 전하는 쪽으로 가세요.', net: '사람에게 쓰는 시간과 돈의 한도를 먼저 정해 두세요.' };
   function incomeRows(H) {
     var wc = wcOf(H); if (!wc || !wc.s1 || !wc.s1.rows) return null;
     var ch = H.ch, ro = ch && ch.unified && ch.unified.roles || {}, dEl = ch && ch.pillars ? Math.floor(ch.pillars.day.s / 2) % 5 : 0;
@@ -123,12 +124,12 @@
     // 2026-12-06 읽기 쉽게: 한눈 순위판 → 3위까지 카드(쉬운 뜻 + 명리 근거는 접기) → 나머지 접기
     var body = rkBoard(rows.map(function (r) { return { name: r.name, score: r.score, note: r.burden ? '오래 하면 소모 큼' : r.qualified ? '' : '조건 일부 부족' }; })) +
       rkCards(rows, 3, function (r, n) {
-        return rkCard(n, r.name, r.score + '점', '<p class="rk-d">' + esc(INC_PLAIN[r.id] || '') + (r.qualified ? '' : ' 다만 이 방식에 필요한 조건 중 일부가 사주에 약하게 들어 있어요.') + '</p>' +
-          (r.helps ? rkLine('오래 가는 정도', '이 방식을 이끄는 기운이 내 사주를 거들어 주는 쪽이라 오래 해도 덜 지쳐요.') : '') +
-          (r.burden ? rkLine('오래 하려면', '이 방식을 이끄는 기운이 내 사주에는 힘을 빼는 쪽이라, 잘해도 쉽게 지칠 수 있어요. ' + (INC_COST[r.id] || '')) : '') +
+        return rkCard(n, r.name, r.score + '점', '<p class="rk-d">' + esc(INC_PLAIN[r.id] || '') + (r.qualified ? '' : ' 다만 이렇게 벌 때 필요한 힘 중 일부가 사주에서 약한 편이에요.') + '</p>' +
+          (r.helps ? rkLine('오래 가는 정도', '이렇게 벌 때 쓰는 기운이 나를 도와주는 쪽이라, 오래 해도 덜 지쳐요.') : '') +
+          (r.burden ? rkLine('오래 하려면', '이렇게 벌 때 쓰는 기운이 나를 지치게 하는 쪽이라, 오래 하면 힘들어져요. ' + (INC_COST[r.id] || '')) : '') +
           (r.evidence && r.evidence.length ? '<details class="rk-basis"><summary>명리 근거 보기</summary><ul class="dp-ul">' + r.evidence.slice(0, 3).map(function (e) { return '<li>' + esc(e) + '</li>'; }).join('') + '</ul></details>' : ''));
       });
-    return box('나에게 맞는 돈 버는 방식 순위', who(H) + ' 사주에 많은 기운과 그 기운들이 서로 돕는 모양으로 먼저 점수를 매기고, 그 방식을 이끄는 기운이 나를 거들어 주는지 힘을 빼는지로 한 번 더 고쳐 돈 버는 방식 ' + rows.length + '가지를 견줬어요. 점수가 높을수록 힘이 덜 들고 오래 가는 방식이에요.', body);
+    return box('나에게 맞는 돈 버는 방식 순위', '돈 버는 방식 ' + rows.length + '가지를 놓고, ' + who(H) + ' 사주가 무엇을 잘하고 오래 해도 덜 지치는지 견줘 봤어요. 점수가 높을수록 힘이 덜 들고 오래 할 수 있는 방식이에요.', body);
   }
   // 순위 공용 모양(reading-feature.css .rk-*): 한눈 순위판·카드·접기
   var INC_PLAIN = { tech: '기술이나 전문 지식 하나를 깊게 파서 그 값을 받는 방식이에요.', edu: '아는 것을 정리해 가르치고 전해서 버는 방식이에요.', prod: '직접 만들고 표현한 결과물로 버는 방식이에요.', org: '조직 안에서 자리와 책임을 맡아 버는 방식이에요.', net: '사람을 잇고 함께 일하면서 버는 방식이에요.', biz: '사고팔고 굴리면서 직접 장사·사업으로 버는 방식이에요.' };
@@ -142,24 +143,24 @@
   function jwBrief(H) {
     var jw = jwOf(H, 4); if (!jw) return null;
     var body = '<ol class="td-ol">' + jw.jobs.map(function (x) { return '<li><b>' + esc(x.name) + '</b> <span class="td-mut">' + esc(jw.weapon.elK + ' 특기 × ' + x.way.name) + '</span></li>'; }).join('') + '</ol>';
-    return box('특기와 쓰는 방식으로 본 맞는 일', '같은 재능도 가르치는 사람, 만드는 사람, 파는 사람으로 갈려요. ' + who(H) + ' 사주는 ' + jw.weapon.elK + '(' + jw.weapon.title + ')라는 특기를 ' + jw.pick.map(function (p) { return p.name; }).join('·') + ' 쪽으로 쓸 때 힘이 덜 들어요. 자세한 직업 순위는 커리어운 ‘나는 어떤 일을 해야 잘할까?’에 있어요.', body);
+    return box('특기와 쓰는 방식으로 본 맞는 일', '같은 재능도 가르치는 사람, 만드는 사람, 파는 사람으로 갈려요. ' + who(H) + ' 사주는 ' + jw.weapon.elK + '(' + jw.weapon.title + ')라는 특기를 ' + jw.pick.map(function (p) { return p.name; }).join('·') + ' 쪽으로 쓸 때 힘이 덜 들고 일도 잘 풀려요. 자세한 직업 순위는 커리어운 ‘나는 어떤 일을 해야 잘할까?’에 있어요.', body);
   }
   function jobs(H, n) {
     var jw = jwOf(H, n || 10);
-    if (jw) { var BR0 = { license: '자격·면허 필요', experience: '경력·포트폴리오 필요', open: '자유 진입' };
+    if (jw) { var BR0 = { license: '자격·면허 필요', experience: '경력·작업물 필요', open: '누구나 시작 가능' };
       // 2026-12-06 읽기 쉽게: 한눈 순위판(직업 이름·쓰는 방식) → 3위까지 카드(하는 일·버는 구조·조심할 점 이름표) → 나머지 접기
       var bodyJ = (jw.weaponNote ? '<p class="rk-d">' + esc(jw.weaponNote) + '</p>' : '') + rkBoard(jw.jobs.map(function (x) { return { name: x.job.name, score: null, note: x.role ? '그중 ' + x.role.n : x.way.name }; })) + rkCards(jw.jobs, 3, function (x, n) { var j = x.job;
-        return rkCard(n, j.name, '', '<p class="td-mut">' + esc([x.way.name + (x.mat > 0 ? ' · ' + jw.weapon.elK + ' 특기' : ''), BR0[j.barrier] || ''].filter(Boolean).join(' · ')) + '</p>' + (x.role ? rkLine('나에게 맞는 갈래', x.role.n + ' — ' + x.role.d) : '') + (x.avoidRole ? rkLine('피하면 좋은 갈래', x.avoidRole.n + ' — ' + x.avoidRole.d) : '') + (x.costNote ? rkLine('오래 하려면', x.costNote) : '') + rkLine('하는 일', j.how) + rkLine('버는 구조', j.income) + rkLine('조심할 점', j.caution) + rkLine('진입 경로', j.path) + (x.why ? '<details class="rk-basis"><summary>명리 근거 보기</summary><p>' + esc(x.why + '이에요.') + '</p></details>' : '')); });
-      return box('나에게 맞는 직업 TOP ' + jw.jobs.length, jwLead(jw), bodyJ + (jw.costly.length ? '<p class="td-mut">' + esc(jw.costly.map(function (x) { return x.name; }).join(', ') + ' 쪽은 특기는 통하지만 대가가 커서 순위에서 내렸어요.') + '</p>' : '') + '<p class="td-foot">명리상 맞는 구조와 실제 진입 가능성은 별개입니다. 자격 요건은 시행 기관에서 최신 정보를 확인하세요.</p>'); }
+        return rkCard(n, j.name, '', '<p class="td-mut">' + esc([x.way.name + (x.mat > 0 ? ' · ' + jw.weapon.elK + ' 특기' : ''), BR0[j.barrier] || ''].filter(Boolean).join(' · ')) + '</p>' + (x.role ? rkLine('나에게 맞는 갈래', x.role.n + ' — ' + x.role.d) : '') + (x.avoidRole ? rkLine('피하면 좋은 갈래', x.avoidRole.n + ' — ' + x.avoidRole.d) : '') + (x.costNote ? rkLine('오래 하려면', x.costNote) : '') + rkLine('하는 일', j.how) + rkLine('돈 버는 방법', j.income) + rkLine('조심할 점', j.caution) + rkLine('시작하는 길', j.path) + (x.why ? '<details class="rk-basis"><summary>명리 근거 보기</summary><p>' + esc(x.why + '이에요.') + '</p></details>' : '')); });
+      return box('나에게 맞는 직업 TOP ' + jw.jobs.length, jwLead(jw), bodyJ + (jw.costly.length ? '<p class="td-mut">' + esc(jw.costly.map(function (x) { return x.name; }).join(', ') + ' 쪽은 특기를 쓸 수는 있지만 오래 하면 많이 지쳐서 순위를 내렸어요.') + '</p>' : '') + '<p class="td-foot">사주에 잘 맞는 일이라고 해서 바로 할 수 있다는 뜻은 아니에요. 필요한 자격은 시행 기관에서 최신 정보를 확인하세요.</p>'); }
     var wc = wcOf(H); if (!wc || !wc.s3 || !wc.s3.jobs || !wc.s3.jobs.length) return null;
-    var list = wc.s3.jobs.slice(0, n || 10), BR = { license: '자격·면허 필요', experience: '경력·포트폴리오 필요', open: '자유 진입' };
+    var list = wc.s3.jobs.slice(0, n || 10), BR = { license: '자격·면허 필요', experience: '경력·작업물 필요', open: '누구나 시작 가능' };
     var fitOf = function (j) { return j._fit && j._fit.total != null ? j._fit.total : null; };
     var body = rkBoard(list.map(function (j) { return { name: j.name, score: fitOf(j), note: j.typeName || '' }; })) + rkCards(list, 3, function (j, i) {
       var fit = fitOf(j);
       return rkCard(i, j.name, fit != null ? Math.round(fit) + '점' : '', '<p class="td-mut">' + esc([j.typeName, j.barrierLabel || BR[j.barrier] || '', (j.cats || []).map(function (c) { return c.name; }).slice(0, 2).join('·')].filter(Boolean).join(' · ')) + '</p>' +
-        (j.link && j.link.text ? '<p class="rk-d">' + esc(j.link.text) + '</p>' : '') + rkLine('하는 일', j.how) + rkLine('버는 구조', j.income) + rkLine('조심할 점', j.caution) + rkLine('진입 경로', j.path));
+        (j.link && j.link.text ? '<p class="rk-d">' + esc(j.link.text) + '</p>' : '') + rkLine('하는 일', j.how) + rkLine('돈 버는 방법', j.income) + rkLine('조심할 점', j.caution) + rkLine('시작하는 길', j.path));
     });
-    return box('나에게 맞는 직업 TOP ' + list.length, '수익 방식과 업무 환경을 함께 놓고 직업 DB에서 골랐어요.', body + '<p class="td-foot">명리상 맞는 구조와 실제 진입 가능성은 별개입니다. 자격 요건은 시행 기관에서 최신 정보를 확인하세요.</p>');
+    return box('나에게 맞는 직업 TOP ' + list.length, '나에게 맞는 돈 버는 방식과 일하는 환경에 함께 맞는 직업을 골랐어요.', body + '<p class="td-foot">사주에 잘 맞는 일이라고 해서 바로 할 수 있다는 뜻은 아니에요. 필요한 자격은 시행 기관에서 최신 정보를 확인하세요.</p>');
   }
   function env(H) {
     var wc = wcOf(H); if (!wc || !wc.s2 || !wc.s2.axes) return null;
@@ -167,13 +168,13 @@
       var t = function (l) { return (l && l[0] && l[0].text) || ''; }, why = [].concat(a.basis || []).slice(0, 1);
       return '<div class="td-axis"><small>' + esc(a.name) + '</small><b class="td-axl">' + esc(a.leanLabel || a.label || '') + '</b>' + (t(a.strength) ? '<p class="em-line is-good"><b>이럴 때 힘이 나요</b>' + esc(t(a.strength)) + '</p>' : '') + (t(a.burden) ? '<p class="em-line is-warn"><b>이럴 때 지쳐요</b>' + esc(t(a.burden)) + '</p>' : '') + (t(a.example) ? '<p class="td-axe"><span>잘 맞는 예</span>' + esc(t(a.example)) + '</p>' : '') + (why.length ? '<details class="rk-basis"><summary>명리 근거 보기</summary><p>' + esc(why[0]) + '</p></details>' : '') + '</div>';
     }).join('') + '</div>';
-    return box('나에게 맞는 업무 환경 5가지', '조직·독립, 속도, 사람과의 거리 같은 일하는 환경을 원국 값으로 판정했어요. 점수가 아니라 방향과 강도로 보여 드려요.', body);
+    return box('나에게 맞는 업무 환경 5가지', '같은 일도 어디서 하느냐에 따라 힘이 나기도 하고 지치기도 해요. 어떤 곳이 나와 맞는지 다섯 가지로 나눠 봤어요.', body);
   }
   function weak(H) {
     var wc = wcOf(H); if (!wc || !wc.s4 || !wc.s4.items || !wc.s4.items.length) return null;
     var t = function (l) { return (l && l[0] && l[0].text) || ''; };
     var body = '<ol class="td-rc">' + wc.s4.items.map(function (it, n) { return '<li class="td-rci is-warn2"><div class="td-rch"><b class="td-rcb">' + (n + 1) + '</b><b class="td-rcn">' + esc(t(it.title) || it.domain) + '</b></div><div class="td-rct"><span>' + esc(it.domain) + '</span>' + (it.levelLabel ? '<span class="is-bad">' + esc(it.levelLabel) + '</span>' : '') + '</div>' + (t(it.why) ? '<p class="td-rcp"><b>왜</b> ' + esc(t(it.why)) + '</p>' : '') + (t(it.scene) ? '<p class="td-rcm">이런 장면 — ' + esc(t(it.scene)) + '</p>' : '') + (t(it.fix) ? '<p class="em-line is-good"><b>이렇게 막아요</b>' + esc(t(it.fix)) + '</p>' : '') + '</li>'; }).join('') + '</ol>';
-    return box('일에서 약해지기 쉬운 지점', '원국 구조에서 읽히는 “약해질 가능성”이에요. 해당하지 않으면 가볍게 넘기세요.', body);
+    return box('일에서 약해지기 쉬운 지점', '일을 하다 보면 약해지기 쉬운 점을 사주에서 골랐어요. 내 얘기가 아니다 싶으면 가볍게 넘기세요.', body);
   }
   function industry(H) {
     var FD = root.MantraFengshuiData; if (!FD || !FD.INDUSTRY || !H.ch) return null;
@@ -187,8 +188,8 @@
     var rt = function (r) { return /용신|희신|돕/.test(r || '') ? 'good' : /기신|구신|지치|부담/.test(r || '') ? 'bad' : ''; };
     var card = function (r, warn) { return { name: r.x.name, score: r.v, scoreLab: '맞는 정도', warn: warn, tags: [{ t: '주 기운 ' + EL[r.x.el] + '(' + EL_HJ[r.x.el] + ') · ' + (r.r1 || '-'), tone: rt(r.r1) }, { t: '보조 ' + EL[r.x.sub] + '(' + EL_HJ[r.x.sub] + ') · ' + (r.r2 || '-'), tone: rt(r.r2) }, r.wb ? { t: '타고난 특기와 같은 기운 +' + r.wb, tone: 'good' } : '', r.jf && r.jf.adj ? { t: (r.jf.adj > 0 ? '일하는 방식 ‘' + r.jf.wayName + '’ 쪽 +' : '득이 안 되는 방식 ‘' + r.jf.wayName + '’ 쪽 ') + r.jf.adj, tone: r.jf.adj > 0 ? 'good' : 'bad' } : ''], say: r.x.note || '' }; };
     var body = '<h4 class="td-h">잘 맞는 업종</h4>' + rcards(goodRows.map(function (r) { return card(r, false); })) +
-      '<h4 class="td-h td-h-warn">운영 방식으로 보완이 필요한 업종</h4><p class="td-note">하면 안 된다는 뜻이 아니라, 나를 지치게 하는 기운이 주인 업종이라 사람·시간·역할 나누기로 보완해야 오래 갈 수 있어요.</p>' + rcards(warnRows.slice().reverse().map(function (r) { return card(r, true); })).replace(/td-rci is-top/, 'td-rci') .replace(/class="td-rcb">(d)위/g, 'class="td-rcb">주의');
-    return box('내 사주와 맞는 업종 순위', '업종마다 주·보조 오행을 정하고, 그 기운이 ' + who(H) + ' 사주에 꼭 필요한 기운인지, 부담이 되는 기운인지로 순위를 매겼어요.' + (rows.some(function (r) { return r.jf && r.jf.adj; }) ? ' 직업 추천과 같은 일하는 방식의 업종은 점수를 더하고(중심 방식 +15·곁 방식 +8), 득이 안 되는 방식만 쓰는 업종은 뺐어요(−12).' : '') + (wEl != null ? ' 여기에 타고난 특기 ' + EL[wEl] + '(' + EL_HJ[wEl] + ')' + (/[목금]/.test(EL[wEl]) ? '이' : '가') + ' 주 기운인 업종은 10점, 보조 기운인 업종은 5점을 더했어요.' : ''), body + '<p class="td-foot">업종 오행 분류는 전통 분류에 따른 참고용이며, 실제 사업성은 상권·시장 조사가 더 중요합니다.</p>');
+      '<h4 class="td-h td-h-warn">일하는 방법을 바꿔야 오래 가는 업종</h4><p class="td-note">하면 안 된다는 뜻은 아니에요. 오래 하면 지치기 쉬운 업종이라, 혼자 다 하지 말고 사람과 시간을 나눠 써야 오래 할 수 있어요.</p>' + rcards(warnRows.slice().reverse().map(function (r) { return card(r, true); })).replace(/td-rci is-top/, 'td-rci') .replace(/class="td-rcb">\d위/g, 'class="td-rcb">주의');
+    return box('내 사주와 맞는 업종 순위', '업종마다 많이 쓰는 기운이 달라요. 그 기운이 ' + who(H) + '을 도와주는지, 지치게 하는지를 보고 순위를 매겼어요.' + (rows.some(function (r) { return r.jf && r.jf.adj; }) ? ' 앞에서 추천한 직업과 일하는 방식이 같은 업종은 점수를 더하고(중심 방식 +15·곁 방식 +8), 나에게 득이 안 되는 방식만 쓰는 업종은 뺐어요(−12).' : '') + (wEl != null ? ' 여기에 타고난 특기 ' + EL[wEl] + '(' + EL_HJ[wEl] + ')' + (/[목금]/.test(EL[wEl]) ? '이' : '가') + ' 주 기운인 업종은 10점, 보조 기운인 업종은 5점을 더했어요.' : ''), body + '<p class="td-foot">업종을 오행으로 나눈 것은 전통 분류를 따른 참고용이에요. 실제로 사업이 될지는 상권과 시장을 조사해 보는 게 더 중요해요.</p>');
   }
 
   /* ③ 궁합: 2026-12-07 사용자 요청 "만세력 궁합 탭과 이 사이트가 연결되면 안 돼, 서로 다른 공간" → 이 풀이 전용 목록(mantra-report-v1-partners)만 읽고 쓴다. 만세력 목록(mantra-manse-v1-partners)은 읽지도 쓰지도 않는다. */
@@ -254,7 +255,7 @@
       (rels.length ? '<h4 class="td-h">두 사주가 만나는 자리</h4><ul class="dp-ul">' + rels.map(function (x) { return '<li><b>' + esc(x.name) + ' · ' + esc(x.txt[1]) + '</b> — ' + esc(x.txt[2] || '') + (x.txt[3] ? '<br><small>이렇게: ' + esc(x.txt[3]) + '</small>' : '') + '</li>'; }).join('') + '</ul>' : '') +
       (r.stems && r.stems.aSeesB ? '<p class="td-note">' + who(H) + '에게 상대는 <b>' + esc(r.stems.aSeesB) + '</b>, 상대에게 ' + who(H) + '은 <b>' + esc(r.stems.bSeesA) + '</b>의 사람이에요.</p>' : '') +
       '<details class="td-more"><summary>다른 상대 추가하기</summary>' + compatForm(id, rel, H) + '</details>';
-    return box(who(H) + ' × ' + (p.name || '상대') + ' · ' + relN + ' 궁합', '', body + '<p class="td-foot">궁합 점수는 명리 모델의 참고 지표이며 관계의 결과를 정하지 않습니다.</p>');
+    return box(who(H) + ' × ' + (p.name || '상대') + ' · ' + relN + ' 궁합', '', body + '<p class="td-foot">궁합 점수는 사주로 본 참고용이에요. 두 사람이 앞으로 어떻게 될지를 정하지는 않아요.</p>');
   }
   function compatRank(H, rel, id) {
     var list = partners(); if (!root.PairCompat) return null;
@@ -308,11 +309,11 @@
     try { if (F && F.bazhai && F.birthYearFromChart) { var bz = F.bazhai({ birthYear: F.birthYearFromChart(H.ch), gender: H.ch.gender }); stars = bz && bz.personStars; kua = bz && bz.person; } } catch (e) { }
     var rows = FD.PALACE.map(function (p, i) { var t = RR.toneOfElement(H.M, H.ch, EL[p.el], md), st = stars && stars[i]; return { p: p, i: i, t: t, net: t.net || 0, st: st }; }).sort(function (a, b) { return b.net - a.net || a.i - b.i; });
     var body = rcards(rows.map(function (r, n) {
-      var lab = (RD.TONE_LABEL || {})[r.t.tone] || r.t.tone, agree = r.st ? (r.st.good === (r.net > 0) ? '풍수(팔택)로 봐도 같은 방향이에요.' : '풍수(팔택)로는 엇갈려요 — 사주 쪽을 우선해 가볍게 보세요.') : '';
+      var lab = (RD.TONE_LABEL || {})[r.t.tone] || r.t.tone, agree = r.st ? (r.st.good === (r.net > 0) ? '풍수(팔택)로 봐도 같은 방향이에요.' : '풍수(팔택)로는 다르게 나왔어요. 이럴 때는 사주 쪽을 먼저 보고, 풍수는 가볍게 참고하세요.') : '';
       return { name: r.p.dir + '쪽', warn: n === rows.length - 1 && r.net < 0, tags: [EL[r.p.el] + '(' + EL_HJ[r.p.el] + ') 기운', { t: '사주로 보면 ' + lab, tone: toneOfNet(r.net) }, r.st ? { t: '팔택 ' + r.st.name + (r.st.good ? '(길)' : '(흉)'), tone: r.st.good ? 'good' : 'bad' } : ''], say: agree, basis: elBasis(H, EL[r.p.el], r.p.dir + '쪽', md, r.st ? ['팔택: ' + (kua ? '본명괘 ' + (kua.gua || '') + '(' + (kua.groupName || '') + ') · ' : '') + r.p.dir + '쪽 = ' + r.st.name + (r.st.good ? '(길성)' : '(흉성)') + ' — 사주 판정과 점수를 합치지 않음'] : []) };
     }), 3);
-    var lead = kind === 'biz' ? '사업장을 고를 때 지금 사는 곳에서 어느 방향 지역이 ' + who(H) + ' 사주의 ' + ({ eokbu: '힘의 균형(약한 쪽을 돕는 기준)', johu: '온도·습도 균형', both: '힘의 균형과 온도·습도 균형' }[md]) + ' 기준과 맞는지 순위로 정리했어요.' : '거처를 옮기거나 방을 고를 때 참고할 방향 순위예요. ' + who(H) + ' 사주의 ' + ({ eokbu: '힘의 균형(약한 쪽을 돕는 기준)', johu: '온도·습도 균형', both: '힘의 균형과 온도·습도 균형' }[md]) + ' 기준으로 방향마다 맞는 기운을 따져 봤어요. 자세한 근거는 각 방향 아래 ‘명리 근거 보기’에 있어요.';
-    return box(kind === 'biz' ? '사업장 방향 추천 순위' : '내 사주에 맞는 거주 방향 순위', lead + (kua ? ' 팔택은 본명괘 <b>' + esc(kua.gua || '') + '</b>(' + esc(kua.groupName || '') + ') 기준이에요.' : ''), body + '<p class="td-foot">사주(필요한 기운)와 풍수(건물·방위의 조건)는 다른 체계라 점수를 합치지 않고 나란히 보여 드립니다.</p>');
+    var lead = kind === 'biz' ? '사업할 곳을 찾을 때 지금 사는 곳에서 어느 방향이 좋은지 순위로 정리했어요. ' + who(H) + ' 사주의 ' + ({ eokbu: '힘의 균형(약한 쪽을 돕는 것)', johu: '온도·습도 균형', both: '힘의 균형과 온도·습도 균형' }[md]) + '을 기준으로 봤어요.' : '거처를 옮기거나 방을 고를 때 참고할 방향 순위예요. ' + who(H) + ' 사주의 ' + ({ eokbu: '힘의 균형(약한 쪽을 돕는 것)', johu: '온도·습도 균형', both: '힘의 균형과 온도·습도 균형' }[md]) + '을 기준으로 방향마다 나와 맞는지 따져 봤어요. 자세한 근거는 각 방향 아래 ‘명리 근거 보기’에 있어요.';
+    return box(kind === 'biz' ? '사업장 방향 추천 순위' : '내 사주에 맞는 거주 방향 순위', lead + (kua ? ' 팔택은 본명괘 <b>' + esc(kua.gua || '') + '</b>(' + esc(kua.groupName || '') + ') 기준이에요.' : ''), body + '<p class="td-foot">사주와 풍수는 보는 방법이 서로 달라서, 점수를 합치지 않고 나란히 보여 드려요.</p>');
   }
   function regions(H) {
     var RG = root.MantraRegion, RR = root.MantraRegionReading; if (!RG || !RR || !RG.REGIONS) return null;
@@ -320,7 +321,7 @@
     var top = rows.slice(0, 5), body = rcards(top.map(function (x) { return { name: x.r.name, tags: [x.t.direction + '쪽', x.t.element + ' 기운', x.rd && x.rd.toneLabel ? { t: x.rd.toneLabel, tone: toneOfNet(x.net) } : ''], say: x.rd && x.rd.headline ? (x.rd.headline.text || x.rd.headline) : '', sub: x.rd && x.rd.overall && x.rd.overall[0] ? esc(x.rd.overall[0].text) : '' }; }), 3);
     var last = rows[rows.length - 1];
     body += '<div class="td-warnbox"><p class="td-wh"><b>가장 신중하게 볼 지역</b>: ' + esc(last.r.name) + '(' + esc(last.t.direction) + '쪽)</p>' + (last.rd && last.rd.headline ? '<p class="td-wh">' + esc(last.rd.headline.text || last.rd.headline) + '</p>' : '') + '</div>';
-    return box('내 사주에 맞는 지역 TOP 5', '전국 ' + rows.length + '개 시·도를 남한 중앙부(대전) 기준 방위오행으로 놓고 ' + who(H) + ' 사주의 필요한 기운과 비교했어요.', body + '<p class="td-foot">' + esc(RG.NOTE || '방위오행은 상징적 대응이며 실제 지역의 오행량이나 생활 조건을 뜻하지 않습니다.') + '</p>');
+    return box('내 사주에 맞는 지역 TOP 5', '전국 ' + rows.length + '개 시·도를 대전에서 본 방향에 따라 다섯 기운으로 나누고, ' + who(H) + '에게 필요한 기운과 견줘 봤어요.', body + '<p class="td-foot">' + esc(RG.NOTE || '지역의 기운은 방향에 따라 상징으로 붙인 것이고, 그 지역의 실제 생활 조건을 뜻하지는 않아요.') + '</p>');
   }
   function house(H) {
     var F = root.MantraFengshui; if (!F || !F.analyze) return null;
@@ -334,7 +335,7 @@
       (good.length ? '<h4 class="td-h">힘을 받는 방위</h4><ul class="dp-ul">' + good.slice(0, 4).map(function (p) { return '<li><b>' + esc(p.dir) + '</b> — ' + esc(p.xiangTone > 0 ? p.xiangText : p.shanText) + '</li>'; }).join('') + '</ul>' : '') +
       (bad.length ? '<h4 class="td-h">보완이 필요한 방위</h4><ul class="dp-ul">' + bad.slice(0, 3).map(function (p) { return '<li><b>' + esc(p.dir) + '</b> — ' + esc(p.shanText) + '</li>'; }).join('') + '</ul>' : '') +
       (an.form && an.form.verdict ? '<p class="td-note">형세: ' + esc(an.form.verdict) + '</p>' : '');
-    return box('우리 집 현공풍수 · ' + (c.name || '우리 집'), '저장한 집 정보로 현공비성·형세를 계산했어요.', body + '<p class="td-foot">산성은 사람·건강, 향성은 재물·사회운의 상징입니다. 풍수 판정은 생활 환경의 참고이며 운세를 보장하지 않습니다.</p>');
+    return box('우리 집 현공풍수 · ' + (c.name || '우리 집'), '저장한 집 정보로 현공비성·형세를 계산했어요.', body + '<p class="td-foot">산성은 사람과 건강을, 향성은 재물과 사회운을 나타내요. 풍수는 사는 곳을 살필 때 참고하는 것이고, 운세를 보장하지는 않아요.</p>');
   }
   function wish(H, wishId) {
     var WS = root.MantraWishSpots, RG = root.MantraRegion; if (!WS || !spots || !spots.length) return null;
@@ -353,7 +354,7 @@
       var own = sents[n].filter(function (t) { return common.indexOf(t) < 0; });
       return { name: x.name, score: Math.round(x.score), scoreLab: '맞는 정도', tags: [x.typeName, x.direction ? x.direction + '쪽' : '', x.distKm != null ? x.distKm + 'km' : '', x.toneLabel ? { t: x.toneLabel, tone: /맞|좋|길/.test(x.toneLabel) ? 'good' : /피|흉|조심/.test(x.toneLabel) ? 'bad' : '' } : ''], say: own.join(' ') || sents[n].join(' '), sub: x.source && /^https?:\/\//.test(x.source.url || '') ? '<a href="' + esc(x.source.url) + '" target="_blank" rel="noopener">장소 출처 보기</a>' : '', basis: elBasis(H, x.element, x.direction ? x.direction + '쪽' : '', md, (x.reasons || []).slice(1).filter(Boolean).concat(x.parts && rk.weights ? ['맞는 정도 ' + Math.round(x.score) + '점 = 방위 ' + x.parts.dir + '×' + rk.weights.dir + '% + 소원 분야 ' + x.parts.wish + '×' + rk.weights.wish + '% + 장소 태그 ' + x.parts.tag + '×' + rk.weights.tag + '% + 거리 ' + x.parts.dist + '×' + rk.weights.dist + '%'] : [])) };
     }));   // 2026-12-04 각도·기준점 줄(방위: … 345.3°)은 빼고 쉬운 이유만
-    return box('나의 소원성취 명당 TOP 5 · ' + wn, esc(base.name) + ' 기준으로, 관리자가 출처를 확인해 등록한 장소만 ' + who(H) + ' 사주와 소원 분야에 맞춰 점수순으로 골랐어요.', body + '<p class="td-foot">점수는 장소끼리 비교하기 위한 상대값이며 소원의 성취를 보장하지 않습니다.</p>');
+    return box('나의 소원성취 명당 TOP 5 · ' + wn, esc(base.name) + ' 기준이에요. 출처를 확인한 장소 중에서 ' + who(H) + ' 사주와 소원에 잘 맞는 곳을 점수가 높은 순서로 골랐어요.', body + '<p class="td-foot">점수는 장소끼리 견줘 보려고 매긴 것이고, 소원이 이루어진다고 보장하지는 않아요.</p>');
   }
 
   // ── 장 → 블록 ──

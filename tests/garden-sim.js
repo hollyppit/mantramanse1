@@ -31,9 +31,9 @@ const BANNED = /(운명의 상대|반드시|무조건|결혼하게|이혼|헤어
   const l1 = G.html(m, { tab: 'pair', type: types[0], sort: 'mutual', pick: m.pairs[0].i });
   const cnt = (l1.match(/data-gdk=/g) || []).length;
   ok(cnt === Math.min(12, m.pairs.filter(p => p.type === types[0]).length), tag + ' 유형 필터 개수 ' + cnt);
-  ok(/조화 구성/.test(l1) && /일주\(일간\+일지\) 두 글자/.test(l1) && /예측·보장하지 않습니다/.test(l1), tag + ' 상세·한계 문구');
+  ok(/조화 구성/.test(l1) && /일주\(일간\+일지\) 두 글자/.test(l1) && /꼭 그렇게 된다는 뜻은 아니에요/.test(l1), tag + ' 상세·한계 문구');
   const bad = G.html(m, { tab: 'pair', ps: 0, pb: 1 }), good = G.html(m, { tab: 'pair', ps: 0, pb: 0 });
-  ok(/존재하지 않는 일주/.test(bad) && !/상대 일주 가정/.test(bad), tag + ' 음양 불일치 거부');
+  ok(/실제로는 없는 일주/.test(bad) && !/상대 일주 가정/.test(bad), tag + ' 음양 불일치 거부');
   ok(/상대 일주 가정 · 甲子/.test(good), tag + ' 직접 입력 상세');
   const lv = G.html(m, { tab: 'love', year: m.love[3].year, topic: 'marriage' });
   ok(/배우자 자리/.test(lv) && /애정 지수/.test(lv) && /결혼/.test(lv), tag + ' 사랑의 흐름 화면');

@@ -31,18 +31,18 @@
 
   // 합충 종류별 문구: [톤, 이름, 뜻, 대처, 세기]
   const REL_TXT = {
-    '충': ['bad', '정면으로 부딪치는 관계', '서로를 가장 강하게 자극합니다. 끌림도 크지만 한번 틀어지면 크게 싸웁니다.', '감정이 올라올 때 바로 반응하지 말고 하루 뒤에 이야기하세요.', 3],
-    '형': ['bad', '서로 눌러서 불편해지는 관계', '가까워질수록 서로를 압박하고 지적하게 됩니다. 사소한 문제가 돈·법·건강 같은 현실 문제로 번지기 쉽습니다.', '지적은 짧게, 돈과 계약은 문서로 정리하세요.', 2],
-    '파': ['bad', '자꾸 어긋나는 관계', '큰 갈등보다 약속·계획이 틀어지는 식으로 나타납니다.', '일정과 역할을 미리 정해 두면 대부분 해결됩니다.', 1],
-    '해': ['bad', '서운함이 쌓이는 관계', '말하지 않은 서운함이 쌓여 서서히 멀어지기 쉽습니다.', '서운한 점은 그날 바로 말하세요.', 1.5],
-    '원진': ['bad', '미운 정이 드는 관계', '끌리는데 이유 없이 거슬립니다. 애증이 반복되는 사이입니다.', '원인을 따지기보다 거리를 조절하세요.', 1.5],
-    '귀문관': ['mid', '예민하게 얽히는 관계', '서로의 감정을 깊이 읽어 집착·의심으로 번지기 쉽지만, 정신적으로는 깊이 통합니다.', '확인하고 싶을 때는 추측하지 말고 직접 물어보세요.', 1],
-    '육합': ['good', '서로 끌어당기는 짝', '자연스럽게 마음이 가고 호흡이 잘 맞습니다.', '편한 만큼 선을 지키세요.', 3],
-    '삼합': ['good', '한 방향으로 힘이 모이는 관계', '같은 목표를 향하면 시너지가 큽니다.', '목표를 함께 정하고 역할을 나누세요.', 3],
-    '반합': ['good', '손발이 맞는 관계', '같은 방향으로 움직이는 힘이 있습니다.', '공동 계획을 세워 보세요.', 2],
-    '방합': ['good', '같은 결로 묶이는 관계', '비슷한 기질이라 말이 잘 통합니다. 한쪽으로 쏠리는 점만 주의하세요.', '서로 다른 시각을 일부러 들어 보세요.', 2],
-    '천간합': ['good', '마음이 통하는 합', '생각과 뜻이 끌려 의기투합하기 쉽습니다.', '감정만으로 중요한 결정을 하지 마세요.', 2.5],
-    '천간충': ['bad', '생각이 맞서는 관계', '의견과 방침이 부딪쳐 말다툼이 잦습니다.', '결론을 서두르지 말고 합의는 문서로 남기세요.', 2],
+    '충': ['bad', '정면으로 부딪치는 관계', '서로를 가장 강하게 자극하는 사이예요. 그래서 끌림도 크지만, 한번 틀어지면 크게 싸워요.', '감정이 올라올 때 바로 반응하지 말고 하루 뒤에 이야기하세요.', 3],
+    '형': ['bad', '서로 눌러서 불편해지는 관계', '가까워질수록 서로 지적하고 몰아붙이게 돼요. 그러다 보면 사소한 다툼이 돈이나 건강 같은 현실 문제로 번지기 쉬워요.', '지적은 짧게, 돈과 계약은 문서로 정리하세요.', 2],
+    '파': ['bad', '자꾸 어긋나는 관계', '크게 싸우지는 않는데, 약속이나 계획이 자꾸 틀어져요.', '일정과 역할을 미리 정해 두면 대부분 해결돼요.', 1],
+    '해': ['bad', '서운함이 쌓이는 관계', '말하지 않고 넘긴 서운함이 쌓여서 조금씩 멀어지기 쉬워요.', '서운한 점은 그날 바로 말하세요.', 1.5],
+    '원진': ['bad', '미운 정이 드는 관계', '끌리는데 이유 없이 거슬릴 때가 있어요. 그래서 좋았다 미웠다를 되풀이하는 사이예요.', '원인을 따지기보다 거리를 조절하세요.', 1.5],
+    '귀문관': ['mid', '예민하게 얽히는 관계', '서로의 감정을 너무 잘 읽어서 집착이나 의심으로 번지기 쉬워요. 그만큼 마음은 깊이 통하는 사이예요.', '확인하고 싶을 때는 추측하지 말고 직접 물어보세요.', 1],
+    '육합': ['good', '서로 끌어당기는 짝', '애쓰지 않아도 마음이 가고 손발이 잘 맞아요.', '편한 만큼 선을 지키세요.', 3],
+    '삼합': ['good', '한 방향으로 힘이 모이는 관계', '같은 목표가 생기면 혼자일 때보다 훨씬 멀리 가요.', '목표를 함께 정하고 역할을 나누세요.', 3],
+    '반합': ['good', '손발이 맞는 관계', '하고 싶은 일이 비슷해서, 같이 움직일 때 일이 잘 풀려요.', '공동 계획을 세워 보세요.', 2],
+    '방합': ['good', '같은 결로 묶이는 관계', '성격이 비슷해서 말이 잘 통해요. 다만 둘 다 같은 쪽으로만 생각하기 쉬우니 그 점만 조심하세요.', '서로 다른 시각을 일부러 들어 보세요.', 2],
+    '천간합': ['good', '마음이 통하는 합', '생각이 잘 맞아서 금방 한편이 돼요.', '감정만으로 중요한 결정을 하지 마세요.', 2.5],
+    '천간충': ['bad', '생각이 맞서는 관계', '생각하는 방식이 달라서 말다툼이 잦아요.', '결론을 서두르지 말고 합의는 문서로 남기세요.', 2],
   };
   const BAD_BRANCH = { '충': 25, '형': 36, '원진': 38, '해': 42, '파': 46 };
   const GOOD_BRANCH = { '육합': 92, '삼합': 86, '반합': 84, '방합': 78 };
@@ -126,13 +126,13 @@
     const tilt = c => ({ t: c.temp >= 0.6 ? 1 : c.temp <= -0.6 ? -1 : 0, h: c.hum >= 0.8 ? 1 : c.hum <= -0.8 ? -1 : 0 });
     const tA = tilt(cA), tB = tilt(cB);
     let climAdj = 0;
-    if (tA.t && tA.t === -tB.t) { climAdj += 8; balanceNotes.push(`${tA.t > 0 ? nm.a : nm.b}의 더운 기운과 ${tA.t > 0 ? nm.b : nm.a}의 차가운 기운이 서로를 식히고 데워 줍니다.`); }
-    else if (tA.t && tA.t === tB.t) { climAdj -= 8; balanceNotes.push(`두 사람 모두 ${tA.t > 0 ? '더운' : '추운'} 사주라 같은 쪽으로 치우친 기운이 겹칩니다.`); }
-    if (tA.h && tA.h === -tB.h) { climAdj += 5; balanceNotes.push('한쪽의 건조함과 다른 쪽의 습함이 서로를 맞춰 줍니다.'); }
-    else if (tA.h && tA.h === tB.h) { climAdj -= 5; balanceNotes.push(`두 사람 모두 ${tA.h > 0 ? '습한' : '건조한'} 쪽이라 같은 약점이 겹칩니다.`); }
-    if (Math.abs(hA) < 8 && Math.abs(hB) < 8) balanceNotes.unshift('두 사람 모두 강약이 중간에 가까워 어느 한쪽이 크게 기울지 않습니다.');
-    else if (hA * hB < 0) balanceNotes.unshift('한 사람은 힘이 남고 한 사람은 모자라 서로 기대기 좋은 강약입니다.');
-    else if (Math.abs(hA) >= 6 && Math.abs(hB) >= 6) balanceNotes.unshift(`두 사람 모두 ${hA > 0 ? '힘이 남는' : '힘이 모자란'} 쪽이라 같은 약점이 함께 드러나기 쉽습니다.`);
+    if (tA.t && tA.t === -tB.t) { climAdj += 8; balanceNotes.push(`${tA.t > 0 ? nm.a : nm.b}의 더운 기운과 ${tA.t > 0 ? nm.b : nm.a}의 차가운 기운이 서로를 식히고 데워 줘요.`); }
+    else if (tA.t && tA.t === tB.t) { climAdj -= 8; balanceNotes.push(`두 사람 모두 ${tA.t > 0 ? '더운' : '추운'} 사주라 같은 쪽으로 치우친 기운이 겹쳐요.`); }
+    if (tA.h && tA.h === -tB.h) { climAdj += 5; balanceNotes.push('한쪽의 건조함과 다른 쪽의 습함이 서로를 맞춰 줘요.'); }
+    else if (tA.h && tA.h === tB.h) { climAdj -= 5; balanceNotes.push(`두 사람 모두 ${tA.h > 0 ? '습한' : '건조한'} 쪽이라 같은 약점이 겹쳐요.`); }
+    if (Math.abs(hA) < 8 && Math.abs(hB) < 8) balanceNotes.unshift('두 사람 모두 강약이 중간에 가까워 어느 한쪽이 크게 기울지 않아요.');
+    else if (hA * hB < 0) balanceNotes.unshift('한 사람은 힘이 남고 한 사람은 모자라 서로 기대기 좋은 강약이에요.');
+    else if (Math.abs(hA) >= 6 && Math.abs(hB) >= 6) balanceNotes.unshift(`두 사람 모두 ${hA > 0 ? '힘이 남는' : '힘이 모자란'} 쪽이라 같은 약점이 함께 드러나기 쉬워요.`);
     balance = Math.round(clamp(balance + climAdj, 20, 96));
 
     const parts = ['yong', 'dayStem', 'dayBranch', 'harmony', 'balance'].map(k => ({ key: k, label: PART_LABEL_V1[k], score: { yong, dayStem, dayBranch, harmony, balance }[k], weight: cfg.w[k] }));
@@ -186,10 +186,10 @@
   };
   // 가중치 근거(관리자·검수 화면에서 그대로 보여 줄 수 있는 문장)
   const REL_WHY = {
-    lover: '함께 사는 사이라 배우자 자리(일지)를 가장 크게 보고, 서로가 배우자의 기운(남자의 재성·여자의 관성)인지와 십성 보완을 함께 봅니다.',
-    work: '일로 만나는 사이라 속마음(일지)보다 서로의 역할(십성)과 생산·관리 분담, 기운 보완을 크게 봅니다.',
-    friend: '대등한 사이라 성향(일간)과 전체 글자의 어울림을 크게 보고, 비겁·식상 교류를 함께 봅니다.',
-    family: '오래 함께 지내는 사이라 기운 보완과 성향을 크게 보고, 돌봄(인성)과 누가 이끄는지(강약)를 함께 봅니다.',
+    lover: '함께 사는 사이라 배우자 자리(일지)를 가장 크게 보고, 서로가 배우자의 기운(남자의 재성·여자의 관성)인지와 십성 보완을 함께 봐요.',
+    work: '일로 만나는 사이라 속마음(일지)보다 서로의 역할(십성)과 생산·관리 분담, 기운 보완을 크게 봐요.',
+    friend: '대등한 사이라 성향(일간)과 전체 글자의 어울림을 크게 보고, 비겁·식상 교류를 함께 봐요.',
+    family: '오래 함께 지내는 사이라 기운 보완과 성향을 크게 보고, 돌봄(인성)과 누가 이끄는지(강약)를 함께 봐요.',
   };
   const PART_LABEL = { yong: '오행·용신 보완', dayStem: '일간 궁합', dayBranch: '일지·배우자궁', harmony: '간지 전체 조화', tenGod: '십성 상호 보완', relation: '관계별 상호작용' };
   const PART_KEYS = ['yong', 'dayStem', 'dayBranch', 'harmony', 'tenGod', 'relation'];
@@ -203,16 +203,16 @@
 
   // 십성 묶음별 문구: 도움(긍정) · 부담(부정) · 조언 · 관계별로 드러나는 모습
   const TG_TXT = {
-    0: { good: '함께 버티고 협력하는 힘', bad: '경쟁심과 고집, 몫을 두고 다투는 마음', tip: '역할과 몫을 처음부터 나눠 두면 경쟁이 협력으로 바뀝니다.',
-      rel: { lover: '친구처럼 편하게 기대는 사이가 됩니다.', work: '같은 목표를 향해 같이 밀어붙이는 동료가 됩니다.', friend: '어깨를 나란히 하는 단짝이 됩니다.', family: '형제처럼 서로 편을 들어 줍니다.' } },
+    0: { good: '함께 버티고 협력하는 힘', bad: '경쟁심과 고집, 몫을 두고 다투는 마음', tip: '역할과 몫을 처음부터 나눠 두면 다툴 일이 줄고 같이 하는 힘이 커져요.',
+      rel: { lover: '그래서 친구처럼 편하게 기대게 돼요.', work: '같은 목표를 향해 같이 밀어붙이는 동료가 돼요.', friend: '그래서 무슨 일이든 같이하는 단짝이 돼요.', family: '무슨 일이 있어도 서로 편을 들어 줘요.' } },
     1: { good: '표현하고 만들어 내는 활동력', bad: '말이 앞서고 기운이 새어 나가는 피로', tip: '아이디어는 함께 내되, 끝맺는 일정은 한 사람이 챙기세요.',
-      rel: { lover: '마음을 말과 행동으로 표현하게 해 줍니다.', work: '아이디어와 결과물을 만들어 내는 힘이 됩니다.', friend: '같이 있으면 재미있고 활동적이 됩니다.', family: '집 안에 활기와 대화를 불어넣습니다.' } },
-    2: { good: '현실 성과와 자원 관리', bad: '돈·일 욕심이 커지며 생기는 과로와 계산', tip: '돈과 일의 기준을 숫자로 정해 두면 다툼이 줄어듭니다.',
-      rel: { lover: '생활을 현실적으로 꾸리게 해 줍니다.', work: '성과를 숫자로 만들고 자원을 관리하게 해 줍니다.', friend: '현실적인 조언과 정보를 나눕니다.', family: '살림과 경제를 든든하게 받쳐 줍니다.' } },
+      rel: { lover: '그래서 속으로만 하던 생각을 말과 행동으로 꺼내게 돼요.', work: '같이 일하면 아이디어가 잘 나오고 결과물도 빨리 나와요.', friend: '같이 있으면 재미있고, 안 하던 일도 해 보게 돼요.', family: '그래서 집 안에 말소리와 웃음이 많아져요.' } },
+    2: { good: '현실 성과와 자원 관리', bad: '돈·일 욕심이 커지며 생기는 과로와 계산', tip: '돈과 일의 기준을 숫자로 정해 두면 다툼이 줄어요.',
+      rel: { lover: '그래서 함께 살림과 계획을 세우기가 쉬워져요.', work: '그래서 하는 일이 실제 성과와 돈으로 이어져요.', friend: '고민을 말하면 바로 써먹을 수 있는 조언이 돌아와요.', family: '그래서 살림과 돈 걱정을 덜어 줘요.' } },
     3: { good: '책임감과 규율, 바로 세워 주는 힘', bad: '압박과 통제, 잔소리로 느껴지는 부담', tip: '지적은 짧게 하고, 기대하는 것은 미리 말로 정해 두세요.',
-      rel: { lover: '관계를 책임지게 하고 중심을 잡아 줍니다.', work: '일의 기준과 규칙을 세워 줍니다.', friend: '바른말을 해 주는 친구가 됩니다.', family: '집안의 규칙과 체계를 잡아 줍니다.' } },
-    4: { good: '보호와 배움, 정서적인 지지', bad: '기대고 미루게 되는 마음, 지나친 간섭', tip: '도움을 받는 만큼 스스로 할 일을 정해 두면 의존이 성장으로 바뀝니다.',
-      rel: { lover: '마음을 편하게 받아 주는 쉼터가 됩니다.', work: '배우고 의지할 수 있는 선배·조언자가 됩니다.', friend: '고민을 들어 주는 친구가 됩니다.', family: '돌보고 감싸 주는 역할을 합니다.' } },
+      rel: { lover: '그래서 관계를 가볍게 여기지 않게 되고, 흔들릴 때 중심을 잡아 줘요.', work: '그래서 일의 기준과 순서가 분명해져요.', friend: '듣기 싫어도 꼭 필요한 말을 해 주는 친구예요.', family: '그래서 집안일이 흐트러지지 않게 잡아 줘요.' } },
+    4: { good: '보호와 배움, 정서적인 지지', bad: '기대고 미루게 되는 마음, 지나친 간섭', tip: '도움을 받는 만큼 스스로 할 일을 정해 두면 기대기만 하지 않고 같이 커 가요.',
+      rel: { lover: '그래서 힘든 날 가장 먼저 찾게 되는 쉼터예요.', work: '배우고 의지할 수 있는 선배·조언자가 돼요.', friend: '고민이 생기면 제일 먼저 떠오르는 친구예요.', family: '집에서 돌보고 감싸 주는 역할을 해요.' } },
   };
 
   // 내 사주가 필요로 하는 기운을 기준별로 따로 본다(억부·조후는 섞지 않는다)
@@ -284,29 +284,29 @@
     const s = clamp((50 - help) / 20, -1, 1), uv = gg => nv.uniV[mod5(dA + gg)], out = [];
     const add = (v, code, txt) => { if (v) out.push({ v, code, txt }); };
     if (g === 4) {
-      add(0.6 * s, s >= 0 ? '방신' : '인성과잉', s >= 0 ? '힘이 모자란 쪽을 받쳐 주는 보호막이 됩니다.' : '이미 힘이 넘치는데 더 받쳐 주어 게을러지거나 기대기 쉽습니다.');
-      if (nat[3] >= 0.25) add(0.4, '관인상생', '원래 지고 있던 책임감·압박을 상대의 배려가 버틸 힘으로 바꿔 줍니다(관인상생).');
-      if (nat[1] >= 0.2 && uv(1) > 0) add(-0.4, '편인도식', '표현·활동 기운을 눌러 하고 싶은 말을 삼키게 만들 수 있습니다(인성이 식상을 누름).');
-      if (nat[4] >= 0.3) add(-0.4, '인성태과', '원국에 이미 많은 기운이라 보살핌이 간섭이나 잔소리로 느껴지기 쉽습니다.');
+      add(0.6 * s, s >= 0 ? '방신' : '인성과잉', s >= 0 ? '힘이 모자랄 때 뒤에서 받쳐 주는 든든한 사람이에요.' : '이미 힘이 넘치는데 더 받쳐 주니, 게을러지거나 기대기만 하기 쉬워요.');
+      if (nat[3] >= 0.25) add(0.4, '관인상생', '원래 지고 있던 책임감·압박을 상대의 배려가 버틸 힘으로 바꿔 줘요(관인상생).');
+      if (nat[1] >= 0.2 && uv(1) > 0) add(-0.4, '편인도식', '표현·활동 기운을 눌러 하고 싶은 말을 삼키게 될 수 있어요(인성이 식상을 누름).');
+      if (nat[4] >= 0.3) add(-0.4, '인성태과', '그런 기운이 이미 많아서 챙겨 주는 말도 간섭이나 잔소리로 들리기 쉬워요.');
     } else if (g === 0) {
-      add(0.5 * s, s >= 0 ? '방신' : '비겁과잉', s >= 0 ? '혼자 감당하기 버거운 일을 함께 짊어져 줍니다.' : '둘 다 고집이 세져 누가 먼저 양보할지 다투기 쉽습니다.');
-      if (s > 0 && nat[2] + nat[3] >= 0.45) add(0.3, '비겁방신', '혼자 감당하던 돈·책임을 나눠 들어 줍니다.');
-      if (s < 0 && nat[2] >= 0.1) add(-0.4, '군겁쟁재', '돈과 몫을 두고 경쟁하는 구도가 생기기 쉽습니다(군겁쟁재).');
-      if (nat[0] >= 0.35) add(-0.3, '비겁태과', '원국에 같은 기운이 이미 많아 서로 고집이 세지고 시야가 좁아질 수 있습니다.');
+      add(0.5 * s, s >= 0 ? '방신' : '비겁과잉', s >= 0 ? '혼자 감당하기 버거운 일을 함께 짊어져 줘요.' : '둘 다 고집이 세져서, 누가 먼저 양보할지를 두고 다투기 쉬워요.');
+      if (s > 0 && nat[2] + nat[3] >= 0.45) add(0.3, '비겁방신', '혼자 감당하던 돈·책임을 나눠 들어 줘요.');
+      if (s < 0 && nat[2] >= 0.1) add(-0.4, '군겁쟁재', '돈이나 몫을 나눌 때 서로 더 가지려고 다투기 쉬워요(군겁쟁재).');
+      if (nat[0] >= 0.35) add(-0.3, '비겁태과', '비슷한 기운이 이미 많아서 서로 고집만 세지고 다른 길을 못 볼 수 있어요.');
     } else if (g === 1) {
-      add(-0.5 * s, s <= 0 ? '설수' : '설기', s <= 0 ? '넘치는 내 힘을 밖으로 풀어 표현과 결과물로 바꿔 줍니다.' : '힘이 모자란데 자꾸 내보내게 만들어 쉽게 지칩니다.');
-      if (nat[2] >= 0.15 && help >= 40) add(0.3, '식상생재', '상대의 아이디어와 활동이 성과·돈으로 이어집니다(식상생재).');
-      if (nat[3] >= 0.3) add(0.4, '식상제살', '짓누르던 압박을 상대 덕분에 말과 행동으로 풀어냅니다(식상제살).');
-      else if (nat[3] >= 0.1 && uv(3) > 0) add(-0.3, '상관견관', '지키려는 규칙·체면을 상대가 건드려 부딪칠 수 있습니다(상관견관).');
+      add(-0.5 * s, s <= 0 ? '설수' : '설기', s <= 0 ? '남아도는 힘을 밖으로 풀어서 말과 결과물로 바꾸게 해 줘요.' : '힘이 모자란데 자꾸 쓰게 만들어서 쉽게 지쳐요.');
+      if (nat[2] >= 0.15 && help >= 40) add(0.3, '식상생재', '상대의 아이디어와 활동이 성과·돈으로 이어져요(식상생재).');
+      if (nat[3] >= 0.3) add(0.4, '식상제살', '짓누르던 압박을 상대 덕분에 말과 행동으로 풀어내요(식상제살).');
+      else if (nat[3] >= 0.1 && uv(3) > 0) add(-0.3, '상관견관', '지키려는 규칙·체면을 상대가 건드려 부딪칠 수 있어요(상관견관).');
     } else if (g === 2) {
-      add(-0.5 * s, s <= 0 ? '재용' : '재다신약', s <= 0 ? '넘치는 힘을 돈과 성과로 쓰게 해 줍니다.' : '감당할 힘보다 일·돈 거리가 많아져 버거워집니다.');
-      if (nat[1] >= 0.2) add(0.35, '식신생재', '타고난 재능과 손재주를 현실 성과로 바꿔 줍니다(식신생재).');
-      if (nat[3] >= 0.12 && help >= 45) add(0.2, '재생관', '현실 기반이 생겨 일과 자리가 더 단단해집니다(재생관).');
-      if (nat[4] >= 0.2 && uv(4) > 0) add(-0.35, '재극인', '꼭 필요한 배움·휴식을 돈·일 문제가 밀어낼 수 있습니다(재극인).');
+      add(-0.5 * s, s <= 0 ? '재용' : '재다신약', s <= 0 ? '넘치는 힘을 돈과 성과로 쓰게 해 줘요.' : '감당할 힘보다 챙길 일과 돈이 많아져서 버거워져요.');
+      if (nat[1] >= 0.2) add(0.35, '식신생재', '타고난 재능과 손재주를 현실 성과로 바꿔 줘요(식신생재).');
+      if (nat[3] >= 0.12 && help >= 45) add(0.2, '재생관', '현실 기반이 생겨 일과 자리가 더 단단해져요(재생관).');
+      if (nat[4] >= 0.2 && uv(4) > 0) add(-0.35, '재극인', '꼭 필요한 배움·휴식을 돈·일 문제가 밀어낼 수 있어요(재극인).');
     } else if (g === 3) {
-      add(-0.55 * s, s <= 0 ? '관용' : '극신', s <= 0 ? '넘치는 힘에 방향과 규칙을 잡아 줍니다.' : '힘이 모자란데 책임과 압박까지 겹쳐 눌리기 쉽습니다.');
-      if (nat[4] >= 0.2) add(0.35, '관인상생', '상대가 주는 책임이 안에 있던 배움·인내와 이어져 성장으로 바뀝니다(관인상생).');
-      if (nat[3] >= 0.25) add(-0.35, '관살혼잡', '이미 짊어진 책임 위에 기준이 하나 더 생겨 헷갈리고 피곤해집니다(관살혼잡).');
+      add(-0.55 * s, s <= 0 ? '관용' : '극신', s <= 0 ? '남아도는 힘을 어디에 쓸지 방향을 잡아 줘요.' : '안 그래도 힘이 모자란데 책임까지 얹히니 숨이 막히기 쉬워요.');
+      if (nat[4] >= 0.2) add(0.35, '관인상생', '상대가 주는 책임이 안에 있던 배움·인내와 이어져 성장으로 바뀌어요(관인상생).');
+      if (nat[3] >= 0.25) add(-0.35, '관살혼잡', '이미 짊어진 책임 위에 기준이 하나 더 생겨 헷갈리고 피곤해져요(관살혼잡).');
     }
     return out;
   }
@@ -391,11 +391,11 @@
     for (const r of natal) {
       if (r.type === '충' && r.members.length === 2) {
         const hit = oBr.find(o => r.members.some(m => pairRel(self.pillars[m].b, o.b, '육합')));
-        if (hit) out.push({ tone: 'good', v: 1, text: `${you}의 ${M.josa(posName(hit.k), '이/가')} ${M.josa(me === '나' ? '내 원국의 ' + r.name : me + ' 원국의 ' + r.name, '을/를')} 합으로 묶어 부딪침을 누그러뜨립니다.` });
+        if (hit) out.push({ tone: 'good', v: 1, text: `${you}의 ${M.josa(posName(hit.k), '이/가')} ${M.josa(me === '나' ? '내 원국의 ' + r.name : me + ' 원국의 ' + r.name, '을/를')} 합으로 묶어 부딪침을 누그러뜨려요.` });
       }
       if (r.type === '육합' && r.members.length === 2) {
         const hit = oBr.find(o => r.members.some(m => pairRel(self.pillars[m].b, o.b, '충')));
-        if (hit) out.push({ tone: 'bad', v: 1, text: `${you}의 ${M.josa(posName(hit.k), '이/가')} ${me === '나' ? '내' : me + '의'} 원국에 있던 합(${r.name})을 충으로 흔들어, 익숙하던 균형이 깨지기 쉽습니다.` });
+        if (hit) out.push({ tone: 'bad', v: 1, text: `${you}의 ${M.josa(posName(hit.k), '이/가')} ${me === '나' ? '내' : me + '의'} 원국에 있던 합(${r.name})을 충으로 흔들어, 익숙하던 균형이 깨지기 쉬워요.` });
       }
     }
     return out;
@@ -418,21 +418,21 @@
     const help = [], burden = [], advice = [];
     if (best) {
       const eff = best.effs.filter(x => x.v > 0).sort((a, b) => b.v - a.v)[0];
-      help.push(`${you}의 ${best.name} 기운(${EL(best.e)})이 ${meTo} ${TG_TXT[best.g].good}이 됩니다. ${TG_TXT[best.g].rel[rel]}`);
+      help.push(`${you}의 ${best.name} 기운(${EL(best.e)})이 ${meTo} ${M.josa(TG_TXT[best.g].good, '이/가')} 돼요. ${TG_TXT[best.g].rel[rel]}`);
       if (eff) help.push(eff.txt);
       const side = best.effs.find(x => x.v < 0);
       if (side) burden.push(`다만 같은 ${best.name} 기운이 ${side.txt}`);
     }
-    if (el.top && el.top.pct >= 8) help.push(`오행으로 보면 ${meTo} 필요한 ${EL(el.top.e)} 기운(${el.top.role})이 ${you}에게 ${Math.round(el.top.pct)}% 있습니다.`);
+    if (el.top && el.top.pct >= 8) help.push(`오행으로 보면 ${meTo} 필요한 ${EL(el.top.e)} 기운(${el.top.role})이 ${you}에게 ${Math.round(el.top.pct)}% 있어요.`);
     if (worst) {
       const eff = worst.effs.filter(x => x.v < 0).sort((a, b) => a.v - b.v)[0];
-      burden.push(`${you}의 ${worst.name} 기운(${EL(worst.e)})은 ${meTo} ${TG_TXT[worst.g].bad}으로 다가오기 쉽습니다.${eff ? ' ' + eff.txt : ''}`);
+      burden.push(`${you}의 ${worst.name} 기운(${EL(worst.e)})은 ${meTo} ${TG_TXT[worst.g].bad}으로 다가오기 쉬워요.${eff ? ' ' + eff.txt : ''}`);
       advice.push(TG_TXT[worst.g].tip);
     }
-    if (el.conflict) burden.push(`억부(강약)로는 ${el.eok > 0 ? '도움' : '부담'}이지만 조후(온도·습도)로는 ${el.jo > 0 ? '도움' : '부담'}이라, 함께 있을 때 편한 면과 지치는 면이 같이 나타납니다.`);
-    else if (el.worst && el.worst.pct >= 25 && el.f < 0) burden.push(`${you}에게 많은 ${EL(el.worst.e)} 기운은 ${meTo} ${el.worst.role}이라 오래 붙어 있으면 기운이 새기 쉽습니다.`);
-    if (best && !advice.length) advice.push(`${you}의 ${TG_TXT[best.g].good}을 믿고 맡기는 영역을 정해 두면 도움이 더 커집니다.`);
-    else if (best) advice.push(`${you}에게 ${M.josa(best.name === '인성' ? '조언과 지지' : best.name === '식상' ? '아이디어와 표현' : best.name === '재성' ? '현실 계획과 살림' : best.name === '관성' ? '기준과 마감' : '함께 버티는 일', '을/를')} 부탁하면 관계가 편해집니다.`);
+    if (el.conflict) burden.push(`억부(강약)로는 ${el.eok > 0 ? '도움' : '부담'}이지만 조후(온도·습도)로는 ${el.jo > 0 ? '도움' : '부담'}이라, 함께 있을 때 편한 면과 지치는 면이 같이 나타나요.`);
+    else if (el.worst && el.worst.pct >= 25 && el.f < 0) burden.push(`${you}에게 많은 ${EL(el.worst.e)} 기운은 ${meTo} ${el.worst.role}이라 오래 붙어 있으면 기운이 새기 쉬워요.`);
+    if (best && !advice.length) advice.push(`${you}의 ${TG_TXT[best.g].good}을 믿고 맡기는 영역을 정해 두면 도움이 더 커져요.`);
+    else if (best) advice.push(`${you}에게 ${M.josa(best.name === '인성' ? '조언과 지지' : best.name === '식상' ? '아이디어와 표현' : best.name === '재성' ? '현실 계획과 살림' : best.name === '관성' ? '기준과 마감' : '함께 버티는 일', '을/를')} 부탁하면 사이가 한결 편해져요.`);
     const score = Math.round(clamp(52 + 70 * (0.5 * el.f + 0.5 * tg.f), 8, 98));
     // 생활 언어 풀이(plain): 전문 용어·비율 없이 같은 판단을 다시 쓴다. help/burden/advice 는 근거(전문) 문장으로 그대로 둔다.
     const strip = t => String(t).replace(/\s*\([^)]*\)/g, '').trim();
@@ -446,7 +446,7 @@
     }
     if (worst) {
       const eff = worst.effs.filter(x => x.v < 0).sort((a, b) => a.v - b.v)[0];
-      plain.burden.push(`가끔은 ${you}의 ${P_BAD[worst.g]}이 ${meTo} 부담으로 느껴질 수 있어요.${eff ? ' ' + strip(eff.txt) : ''}`);
+      plain.burden.push(`가끔은 ${you === '나' ? '내가' : M.josa(you, '이/가')} ${P_BAD[worst.g]}, ${meTo} 부담이 될 수 있어요.${eff ? ' ' + strip(eff.txt) : ''}`);
     }
     // 억부·조후가 엇갈리는 정상 복합 판단: 지우지 않고 두 이유를 한 문장으로 잇는다
     if (el.conflict) plain.burden.push(el.eok > 0
@@ -458,7 +458,7 @@
       element: el.top ? { e: el.top.e, role: el.top.role, pct: el.top.pct } : null, help, burden, advice, plain };
   }
   const P_GOOD = { 0: '어려울 때 함께 버티고 협력해 주는 사람', 1: '마음을 표현하고 움직이게 해 주는 사람', 2: '현실 감각과 살림을 챙겨 주는 사람', 3: '중심을 잡아 주고 책임감을 일깨우는 사람', 4: '마음을 받쳐 주고 배우게 해 주는 사람' };
-  const P_BAD = { 0: '경쟁하거나 고집을 부리는 모습', 1: '말이 앞서거나 기운을 빼는 모습', 2: '돈·일 욕심이나 계산적인 모습', 3: '압박하거나 잔소리하는 모습', 4: '지나치게 간섭하거나 기대게 만드는 모습' };
+  const P_BAD = { 0: '지지 않으려고 고집을 부려서', 1: '말을 앞세우거나 일을 자꾸 벌여서', 2: '돈과 일을 너무 따져서', 3: '몰아붙이거나 잔소리를 해서', 4: '너무 챙기고 간섭해서' };
   // 항목을 생활 언어로 부를 때
   const PART_PLAIN = { yong: '서로 부족한 기운을 채워 주는 점', dayStem: '타고난 성향', dayBranch: '속마음과 생활 리듬', harmony: '두 사람 사주 전체의 어울림', tenGod: '서로 맡아 주는 역할', relation: '이 관계에서 기대하는 역할' };
 
@@ -514,7 +514,7 @@
     const ba = directionText(M, B, A, elBA, tBA, rel, nm.b, nm.a);   // A → B
     if (rel === 'lover') {
       const sp = (n, d, gender, who, other) => { const g = SPOUSE_G[gender]; if (g == null || n.v == null) return;
-        const s = d.groups[g].share; const line = s >= 0.4 ? `${other}에게 ${who}의 배우자 기운(${GROUP[g]})이 아주 많아, 끌림이 강한 만큼 집착·간섭으로 번지기 쉽습니다.` : s >= 0.12 ? `${other}에게는 ${who}의 배우자 기운(${GROUP[g]})이 알맞게 있어, 짝으로서 자연스럽게 끌립니다.` : `${other}에게는 ${who}의 배우자 기운(${GROUP[g]})이 적어, 설렘보다 편안함으로 이어지는 사이입니다.`;
+        const s = d.groups[g].share; const line = s >= 0.4 ? `${other}에게 ${who}의 배우자 기운(${GROUP[g]})이 아주 많아, 끌림이 강한 만큼 집착·간섭으로 번지기 쉬워요.` : s >= 0.12 ? `${other}에게는 ${who}의 배우자 기운(${GROUP[g]})이 알맞게 있어, 짝으로서 자연스럽게 끌려요.` : `${other}에게는 ${who}의 배우자 기운(${GROUP[g]})이 적어, 설렘보다 편안함으로 이어지는 사이예요.`;
         (s >= 0.4 ? d === tAB ? ab.burden : ba.burden : d === tAB ? ab.help : ba.help).push(line);
         const ga = n => n === '나' ? '내가' : M.josa(n, '이/가'), D = d === tAB ? ab : ba;
         const pl = s >= 0.4 ? `${other}에게는 ${ga(who)} 배우자로 끌리는 기운이 아주 많아, 끌림이 강한 만큼 집착이나 간섭으로 번지기 쉬워요.` : s >= 0.12 ? `${other}에게는 ${ga(who)} 배우자로 끌리는 기운이 있어, 짝으로서 자연스럽게 끌려요.` : `${other}에게는 ${ga(who)} 배우자로 끌리는 기운이 적어, 설렘보다 편안함으로 이어지는 사이예요.`;
@@ -525,7 +525,7 @@
     let asym = null;
     if (Math.abs(gap) >= 15) {   // 무작위 쌍의 방향 점수 차 상위 약 30%
       const more = gap > 0 ? ab : ba, less = gap > 0 ? ba : ab;
-      asym = { gap, text: `${more.to === '나' ? '내가' : more.to + (jongOf(more.to) ? '이' : '가')} 받는 도움(${more.score}점)이 ${less.to === '나' ? '내가' : less.to + (jongOf(less.to) ? '이' : '가')} 받는 도움(${less.score}점)보다 큽니다. ${more.best ? `${more.from}의 ${more.best.name} 기운이 ${more.to === '나' ? '나에게' : more.to + '에게'} 꼭 맞는 반면, ` : ''}${less.to === '나' ? '나에게' : less.to + '에게'} 필요한 기운은 상대 쪽에 상대적으로 적습니다. 도움이 한쪽으로 기울기 쉬우니, 덜 받는 쪽의 필요를 일부러 챙겨 주세요.` };
+      asym = { gap, text: `${more.to === '나' ? '내가' : more.to + (jongOf(more.to) ? '이' : '가')} 받는 도움(${more.score}점)이 ${less.to === '나' ? '내가' : less.to + (jongOf(less.to) ? '이' : '가')} 받는 도움(${less.score}점)보다 커요. ${more.best ? `${more.from}의 ${more.best.name} 기운이 ${more.to === '나' ? '나에게' : more.to + '에게'} 꼭 맞는 반면, ` : ''}${less.to === '나' ? '나에게' : less.to + '에게'} 필요한 기운은 상대 쪽에 상대적으로 적어요. 도움이 한쪽으로 기울기 쉬우니, 덜 받는 쪽의 필요를 일부러 챙겨 주세요.` };
       const ga = n => n === '나' ? '내가' : M.josa(n, '이/가');
       asym.plain = `${ga(more.to)} 받는 도움이 ${less.to === '나' ? '나보다' : less.to + '보다'} 조금 더 큰 사이예요. 도움이 한쪽으로 기울기 쉬우니, ${ga(less.to)} 무엇을 필요로 하는지 일부러 물어보고 챙겨 주세요.`;
     }
@@ -533,9 +533,9 @@
     // 종합평 세 칸
     const goods = items.filter(x => x.tone === 'good'), bads = items.filter(x => x.tone === 'bad');
     const helpEach = [...ab.help.slice(0, 1), ...ba.help.slice(0, 1)];
-    if (goods[0]) helpEach.push(`${who(nm.a)} ${M.josa(posName(goods[0].aPos, goods[0].kind), '과/와')} ${who(nm.b)} ${M.josa(posName(goods[0].bAll || goods[0].bPos, goods[0].kind), '이/가')} ${goods[0].txt[1]}입니다. ${goods[0].txt[2]}`);
+    if (goods[0]) helpEach.push(`${who(nm.a)} ${M.josa(posName(goods[0].aPos, goods[0].kind), '과/와')} ${who(nm.b)} ${M.josa(posName(goods[0].bAll || goods[0].bPos, goods[0].kind), '이/가')} ${goods[0].txt[1]}${jongOf(goods[0].txt[1]) ? '이에요' : '예요'}. ${goods[0].txt[2]}`);
     const whyConflict = [...ab.burden.slice(0, 1), ...ba.burden.slice(0, 1)];
-    if (bads[0]) whyConflict.push(`${who(nm.a)} ${M.josa(posName(bads[0].aPos, bads[0].kind), '과/와')} ${who(nm.b)} ${M.josa(posName(bads[0].bAll || bads[0].bPos, bads[0].kind), '이/가')} ${bads[0].txt[1]}입니다. ${bads[0].txt[2]}`);
+    if (bads[0]) whyConflict.push(`${who(nm.a)} ${M.josa(posName(bads[0].aPos, bads[0].kind), '과/와')} ${who(nm.b)} ${M.josa(posName(bads[0].bAll || bads[0].bPos, bads[0].kind), '이/가')} ${bads[0].txt[1]}${jongOf(bads[0].txt[1]) ? '이에요' : '예요'}. ${bads[0].txt[2]}`);
     [...hAB.interplay].filter(x => x.tone === 'bad').slice(0, 1).forEach(x => whyConflict.push(x.text));
     const grow = [REL_GROW[rel], ...ab.advice.slice(0, 1), ...ba.advice.slice(0, 1)];
     if (bads[0]) grow.push(bads[0].txt[3]);
@@ -544,11 +544,11 @@
 
     // 강약·기후 메모(점수는 ①에 흡수 — 설명으로만 남긴다)
     const hA = A.strength.help - 50, hB = B.strength.help - 50, balanceNotes = [];
-    if (Math.abs(hA) < 8 && Math.abs(hB) < 8) balanceNotes.push('두 사람 모두 강약이 중간에 가까워 어느 한쪽이 크게 기울지 않습니다.');
-    else if (hA * hB < 0) balanceNotes.push('한 사람은 힘이 남고 한 사람은 모자라 서로 기대기 좋은 강약입니다.');
-    else if (Math.abs(hA) >= 6 && Math.abs(hB) >= 6) balanceNotes.push(`두 사람 모두 ${hA > 0 ? '힘이 남는' : '힘이 모자란'} 쪽이라 같은 약점이 함께 드러나기 쉽습니다.`);
-    if (elAB.conflict) balanceNotes.push(`${nm.a} 쪽은 억부와 조후가 ${nm.b}의 기운을 다르게 봅니다(억부 ${elAB.eok > 0 ? '도움' : '부담'} · 조후 ${elAB.jo > 0 ? '도움' : '부담'}). 두 기준을 따로 계산해 급한 정도 비율로 합쳤습니다.`);
-    if (elBA.conflict) balanceNotes.push(`${nm.b} 쪽은 억부와 조후가 ${nm.a}의 기운을 다르게 봅니다(억부 ${elBA.eok > 0 ? '도움' : '부담'} · 조후 ${elBA.jo > 0 ? '도움' : '부담'}). 두 기준을 따로 계산해 급한 정도 비율로 합쳤습니다.`);
+    if (Math.abs(hA) < 8 && Math.abs(hB) < 8) balanceNotes.push('두 사람 모두 강약이 중간에 가까워 어느 한쪽이 크게 기울지 않아요.');
+    else if (hA * hB < 0) balanceNotes.push('한 사람은 힘이 남고 한 사람은 모자라 서로 기대기 좋은 강약이에요.');
+    else if (Math.abs(hA) >= 6 && Math.abs(hB) >= 6) balanceNotes.push(`두 사람 모두 ${hA > 0 ? '힘이 남는' : '힘이 모자란'} 쪽이라 같은 약점이 함께 드러나기 쉬워요.`);
+    if (elAB.conflict) balanceNotes.push(`${nm.a} 쪽은 억부와 조후가 ${nm.b}의 기운을 다르게 봐요(억부 ${elAB.eok > 0 ? '도움' : '부담'} · 조후 ${elAB.jo > 0 ? '도움' : '부담'}). 두 기준을 따로 계산해 급한 정도 비율로 합쳤어요.`);
+    if (elBA.conflict) balanceNotes.push(`${nm.b} 쪽은 억부와 조후가 ${nm.a}의 기운을 다르게 봐요(억부 ${elBA.eok > 0 ? '도움' : '부담'} · 조후 ${elBA.jo > 0 ? '도움' : '부담'}). 두 기준을 따로 계산해 급한 정도 비율로 합쳤어요.`);
 
     const elOut = (el, tg) => ({ score: elScore(el.f), top: el.top, dayEl: el.dayEl, dayRole: el.dayRole, reasons: [], eokbu: +el.eok.toFixed(3), johu: el.jo == null ? null : +el.jo.toFixed(3), climate: +el.clim.toFixed(3), conflict: el.conflict, weights: { eokbu: el.eU, johu: el.jU }, tenGod: tgScore(tg.f) });
     return {
