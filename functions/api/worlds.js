@@ -1,10 +1,11 @@
 // 운명 세계 지도: 세계(테마 월드) 정의 — 이름·설명·색·배경·입장 연출·무료/유료·연결 챕터·순서·활성화
 // GET /api/worlds — 공개. { worlds: [...] } 저장본이 없으면 빈 배열(뷰어가 코드 기본값을 쓴다). 비활성 세계는 관리자에게만 보인다.
 // PUT /api/worlds — 관리자 전용. { worlds: [...] } 통째로 저장(검증·정리 후).
-// 저장 위치: GLOSSARY_KV 'worlds:config'
+// PUT { products: { newyear, compat } } — 신년운세·궁합 상품 카드 그림만 저장(2026-12-20). 주제 목록 저장과 서로 지우지 않게 따로 둔다. GET 응답에도 products 로 함께 나간다.
+// 저장 위치: GLOSSARY_KV 'worlds:config' · 'worlds:products'
 import { json, isAdmin, configError } from '../_lib.js';
 
-const KEY = 'worlds:config', MAX = 12;
+const KEY = 'worlds:config', PKEY = 'worlds:products', MAX = 12;
 const MEDIA = /^(\/api\/clipfile\?k=[\w.-]{1,120}|\/[\w./-]{1,200}|https:\/\/[^\s"'<>]{1,500})$/;
 const str = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
 const media = v => (typeof v === 'string' && MEDIA.test(v.trim()) ? v.trim() : '');
@@ -39,16 +40,24 @@ export function cleanWorlds(list) {
   return out;
 }
 
+// 상품 카드 그림: 빈 값이면 기본 그림을 쓴다
+export const cleanProducts = v => { const o = {}; for (const k of ['newyear', 'compat']) { const u = media(v && v[k]); if (u) o[k] = u; } return o; };
+
 export async function onRequestGet({ request, env }) {
-  if (!env.GLOSSARY_KV) return json({ worlds: [] });
-  const saved = await env.GLOSSARY_KV.get(KEY, 'json'), list = cleanWorlds(saved && saved.worlds);
-  return json({ worlds: isAdmin(request, env) ? list : list.filter(w => w.enabled) });
+  if (!env.GLOSSARY_KV) return json({ worlds: [], products: {} });
+  const [saved, prod] = await Promise.all([env.GLOSSARY_KV.get(KEY, 'json'), Promise.resolve(env.GLOSSARY_KV.get(PKEY, 'json')).catch(() => null)]), products = cleanProducts(prod), list = cleanWorlds(saved && saved.worlds);
+  return json({ worlds: isAdmin(request, env) ? list : list.filter(w => w.enabled), products });
 }
 
 export async function onRequestPut({ request, env }) {
   const err = configError(env); if (err) return json({ error: err }, 500);
   if (!isAdmin(request, env)) return json({ error: '관리자 인증이 필요합니다' }, 401);
   let b; try { b = await request.json(); } catch { return json({ error: '잘못된 요청 형식입니다' }, 400); }
+  if (b && b.products && typeof b.products === 'object' && b.worlds === undefined) {
+    const products = cleanProducts(b.products);
+    await env.GLOSSARY_KV.put(PKEY, JSON.stringify(products));
+    return json({ ok: true, products });
+  }
   const worlds = cleanWorlds(b && b.worlds);
   await env.GLOSSARY_KV.put(KEY, JSON.stringify({ worlds, at: new Date().toISOString() }));
   return json({ ok: true, worlds });

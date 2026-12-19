@@ -631,8 +631,8 @@ html:not(.theme-mist) #hub #tq .tq-gt.e-water{ box-shadow: inset 0 0 0 1px rgba(
   #hub #tq .tq-chart.tq-gcards .tq-bar > .tq-gc-us{ font-size: .7rem; }
   #hub .tq-fc small{ font-size: .72rem; }
 }
-/* 2026-12-13 신년운세 카드(상세풀이 목록 안): 그림 대신 붉은 연도 낙관 */
-html #hub .tq-t-img.tq-t-nyseal{ display: grid; place-content: center; text-align: center; gap: 2px; background: linear-gradient(160deg, #a5402e, #6e2318) !important; color: #f6e7c8; font-family: var(--f-serif); }
+/* 2026-12-13 신년운세 카드(상세풀이 목록 안): 그림 대신 먹색 연도 낙관(관리자가 그림을 올리면 그 그림) */
+html #hub .tq-t-img.tq-t-nyseal{ display: grid; place-content: center; text-align: center; gap: 2px; background: linear-gradient(160deg, #3A4F5C, #1F2C35) !important; color: #f6e7c8; font-family: var(--f-serif); }
 #hub .tq-t-nyseal b{ font-size: 22px; font-weight: 700; line-height: 1; } #hub .tq-t-nyseal small{ font-size: 12px; letter-spacing: .2em; opacity: .9; }
 @media (max-width: 960px){ #hub .tq-t-nyseal b{ font-size: 17px; } #hub .tq-t-nyseal small{ font-size: 10px; } }
 
@@ -644,7 +644,7 @@ html #hub .tq-t-img.tq-t-nyseal{ display: grid; place-content: center; text-alig
 
 /* ═══ 2026-12-18 주제별 상세풀이 포스터형 카드 (사용자 "상품 구성 더 확 꽂히게, 가격은 빼자" + 손그림: 왼쪽 세로 큰 그림 · 오른쪽 제목·소개·버튼, 모바일·PC 모두) ═══
    그림은 카드 높이를 꽉 채우는 세로 포스터(카드 폭의 34%, 최대 160px), 오른쪽은 굵은 제목 → 한 줄 부제 → 맞춤 후킹 한 줄(진하게) → 오른쪽 칸 폭 버튼.
-   금액 줄은 없다(hub-timeline.js). '첫 장 무료'·'구매함'·'무료'·'N회 포함'은 그림 위 붉은 띠(.tq-t-badge).
+   금액 줄은 없다(hub-timeline.js). '첫 장 무료'·'구매함'·'무료'·'N회 포함'은 그림 위 띠(2026-12-20 먹색)(.tq-t-badge).
    앞의 960px 이하 격자(grid-template-areas·.tq-t-b contents)를 #hub .tq-tlist 로 한 단계 높여 덮는다. */
 #hub .tq-tlist{ gap: 14px; }
 #hub .tq-tlist .tq-t{ display: grid; grid-template-columns: min(34%, 160px) minmax(0, 1fr); grid-template-areas: none; column-gap: 14px; row-gap: 0; align-items: stretch; min-height: 0; padding: 12px; border-radius: 18px; }
@@ -654,14 +654,14 @@ html #hub .tq-t-img.tq-t-nyseal{ display: grid; place-content: center; text-alig
 html #hub .tq-tlist .tq-t-img img, html.theme-mist #hub .tq-tlist .tq-t-img img{ filter: none; }
 #hub .tq-tlist .tq-t:hover .tq-t-img img{ transform: scale(1.04); }
 #hub .tq-tlist .tq-t-img::after{ content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); background: linear-gradient(180deg, transparent 62%, rgba(20,10,6,.28)); }
-#hub .tq-t-badge{ position: absolute; z-index: 1; top: 10px; left: 0; padding: 4px 10px 4px 9px; border-radius: 0 999px 999px 0; background: #a8412f; color: #fff; font-style: normal; font-size: .74rem; font-weight: 800; letter-spacing: .01em; line-height: 1.3; white-space: nowrap; box-shadow: 0 4px 10px -4px rgba(0,0,0,.45); }
+#hub .tq-t-badge{ position: absolute; z-index: 1; top: 10px; left: 0; padding: 4px 10px 4px 9px; border-radius: 0 999px 999px 0; background: rgba(24,32,38,.78); color: #fff; font-style: normal; font-size: .74rem; font-weight: 800; letter-spacing: .01em; line-height: 1.3; white-space: nowrap; box-shadow: 0 4px 10px -4px rgba(0,0,0,.45); }
 #hub .tq-t-badge.is-own, #hub .tq-t-badge.is-free{ background: #2E7D50; }
 #hub .tq-tlist .tq-t-h{ grid-area: auto; align-self: auto; padding-top: 0; font-size: 1.32rem; font-weight: 800; line-height: 1.25; letter-spacing: -.01em; gap: 7px; }
 #hub .tq-tlist .tq-t-l{ grid-area: auto; font-size: .84rem; line-height: 1.4; -webkit-line-clamp: 1; }
 #hub .tq-tlist .tq-t-me, #hub .tq-tlist .tq-t-ask{ grid-area: auto; margin-top: 4px; font-size: .95rem; line-height: 1.6; font-weight: 400;   /* 2026-12-18 사용자 "굵은 글씨 말고 보통 굵기로" */ color: var(--ink); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 html.theme-mist #hub .tq-tlist .tq-t-me{ color: #2A231D; }
 #hub .tq-tlist .tq-t-f{ grid-area: auto; margin-top: auto; padding-top: 10px; border-top: 0; display: flex; flex-direction: column; align-items: stretch; }
-#hub .tq-tlist .tq-t-go{ width: 100%; min-height: 46px; padding: 0 12px; border-radius: 12px; font-size: .95rem; font-weight: 800; letter-spacing: -.01em; box-shadow: 0 8px 16px -10px rgba(120,30,20,.7); }
+#hub .tq-tlist .tq-t-go{ width: 100%; min-height: 46px; padding: 0 12px; border-radius: 12px; font-size: .95rem; font-weight: 800; letter-spacing: -.01em; box-shadow: 0 8px 16px -10px rgba(20,32,40,.6); }
 #hub .tq-tlist .tq-t-nyseal{ display: grid; place-content: center; }
 #hub .tq-tlist .tq-t-nyseal b{ font-size: 26px; } #hub .tq-tlist .tq-t-nyseal small{ font-size: 13px; }
 @media (min-width: 961px){

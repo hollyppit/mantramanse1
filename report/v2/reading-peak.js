@@ -14,7 +14,7 @@ function eligible(p){return !!scenes[p.season]&&p.startAge<80&&['순풍','보통
 function reason(p,sd){
  var rs=p.assessment&&p.assessment.reasons||[],positive=rs.filter(function(t){return /→ 보완$/.test(t);}),parts=[];
  if(positive.some(function(t){return /억부/.test(t);})){
-  parts.push(sd.strength&&sd.strength.band==='신약'?'원래 사주는 일과 책임의 무게가 큰 편이라, 혼자 이 악물고 버틴 날이 많았을 거예요. 이 시기에는 나를 받쳐 주는 힘이 들어와 비로소 숨통이 트여요.':sd.strength&&sd.strength.band==='신강'?'원래 사주에는 내 뜻대로 밀고 나가는 힘이 이미 넘쳐요. 이 시기에는 그 힘이 헛돌지 않고 일과 결과로 이어지는 길이 열려요.':'원래 사주가 한쪽으로만 쏠리지 않도록, 이 시기가 균형을 잡아 줘요.');
+  parts.push(sd.strength&&sd.strength.band==='신약'?'원래 사주는 일과 책임의 무게가 큰 편이라, 혼자 이 악물고 버틴 날이 많았을 가능성이 커요. 이 시기에는 나를 받쳐 주는 힘이 들어와 비로소 숨통이 트여요.':sd.strength&&sd.strength.band==='신강'?'원래 사주에는 내 뜻대로 밀고 나가는 힘이 이미 넘쳐요. 이 시기에는 그 힘이 헛돌지 않고 일과 결과로 이어지는 길이 열려요.':'원래 사주가 한쪽으로만 쏠리지 않도록, 이 시기가 균형을 잡아 줘요.');
  }
  var climate=positive.find(function(t){return /조후/.test(t);});
  if(climate)parts.push(/더운 원국/.test(climate)?'사주를 자동차에 빗대면 뜨겁게 달아오른 엔진에 냉각수가 들어오는 때예요. 원래 사주에 몰린 열기를 이 시기가 가라앉혀 줘요.':/찬 원국/.test(climate)?'사주를 자동차에 빗대면 차갑게 식은 엔진이 예열되는 때예요. 원래 사주가 차가운 쪽이라, 이 시기가 시동이 걸리게 데워 줘요.':'원래 사주의 차고 더운 쪽을 이 시기가 고르게 맞춰 주는 때예요.');

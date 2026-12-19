@@ -135,7 +135,7 @@
       LVF = { flags: { luckEnv: on('luckEnv'), luckOverlay: on('luckOverlay'), tenGodRoles: on('tenGodRoles'), luckCycle: on('luckCycle') }, ow: f.overlayWeights || null };
       /* 작용 지도(2026-12-12): 일진 캘린더 월운 카드 아래 — 스위치와 상관없이 불러온다 */
       /* 큰 계절 줄(2026-12-16): 대운 계절 구간·세운 3년 — 스위치 luckCycle 일 때만 */
-      var lcP = LVF.flags.luckCycle && !root.MantraLuckCycle && !document.querySelector('script[src^="/luck-cycle.js"]') ? H.load('/luck-cycle.js?v=20261216-lcmob').catch(function () { }) : Promise.resolve();
+      var lcP = LVF.flags.luckCycle && !root.MantraLuckCycle && !document.querySelector('script[src^="/luck-cycle.js"]') ? H.load('/luck-cycle.js?v=20261220-calm').catch(function () { }) : Promise.resolve();
       var mine = ['/compat-natal.js', '/luck-natal-map.js'].reduce(function (pr, u) { return pr.then(function () { if (document.querySelector('script[src^="' + u + '"]')) return; return H.load(u + '?v=20261213-calhid').catch(function () { }); }); }, lcP);
       if (!LVF.flags.luckEnv && !LVF.flags.luckOverlay) return mine.then(function () { return null; });
       var V = '?v=20261216-mob3', need = [].concat(LVF.flags.luckOverlay ? ['/luck-overlay.js'] : [], ['/ten-god-roles.js'], LVF.flags.luckEnv ? ['/luck-env.js'] : [], ['/amhap.js', '/element-strategy.js', '/luck-layers-view.js']);   /* 암합·오행 전략(2026-11-20, 만세력과 같은 공용 모듈) */

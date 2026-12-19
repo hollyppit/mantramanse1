@@ -173,7 +173,7 @@
     // 지나온 대운의 사건 신호는 과거형으로 바꿔 맞춰 보기 문형을 지킨다
     if (p.tense === 'past' && !youth) evs = evs.map(function (t) { return t.replace(/겹쳐요/g, '겹쳤어요').replace(/있어요/g, '있었어요').replace(/쉬워요\./g, '쉬웠어요.'); });
     // 2026-12-06 지나온 10년의 환경·이어짐 문장도 과거형으로(지난 22~32세를 '굴리는 시기예요'처럼 지금 일로 말하지 않게)
-    if (p.tense === 'past') parts = parts.map(function (t) { return sentences(t).map(function (x) { return /(?:었|았|였)을 수 있어요\.$|을 거예요\.$|었어요\.$|았어요\.$|였어요\.$/.test(x) ? x : pastOne(x); }).join(' '); });
+    if (p.tense === 'past') parts = parts.map(function (t) { return sentences(t).map(function (x) { return /(?:을 수 있어요|을 가능성이 커요|을지도 몰라요|을 거예요|지 않나요\?)\.?$|었어요\.$|았어요\.$|였어요\.$/.test(x) ? x : pastOne(x); }).join(' '); });
     return parts.concat(evs).join(' ');
   }
   function shared(M, ch, now, kind, scope) { var RF = root.ReportV2 && root.ReportV2.ReadingFeature; var r = RF && RF.rank ? RF.rank(M, ch, now, kind, scope) : null; return r && r.length ? r : null; }
@@ -475,7 +475,7 @@
   // 만 20세 미만: 일반 규칙의 '어른 생활을 이미 겪었다'는 문장(직장·결혼·자녀·계약 + ~있을 거예요)은 빼고,
   // 어른 생활 이야기가 남으면 그 장 첫머리에 '미리 보기'라는 한 문장을 붙인다(장 제목을 넣어 장마다 다른 문장)
   var ADULT_RE = /회사|직장|출근|퇴근|연봉|이직|퇴사|승진|상사|동료|부서|사업|창업|대출|월급|결혼생활|결혼|배우자|남편|아내|아이가|아이를|아이와|부부|시댁|처가|보증|계약|연차|육아|자녀|전세|할부|투자|거래처|납품|팀장/;
-  var PAST_CLAIM_RE = /있을 거예요|했을 거예요|었을 거예요|았을 거예요|봤을 거예요|왔을 거예요|적이 있|해 왔|해 봤/;
+  var PAST_CLAIM_RE = /(?:적|경험|기억|날|일|해)[이도은]?,? (?:꽤 |몇 번 |하나쯤 |한두 번 )?있을 (?:가능성|수 있|지도)|있을지도|[했었았봤왔됐졌났렸쳤켰샀갔겪섰컸]을 (?:가능성|수 있|수도 있)|[했었았봤왔됐졌났렸쳤켰샀갔섰컸]을지도|있을 거예요|했을 거예요|었을 거예요|았을 거예요|봤을 거예요|왔을 거예요|적이 있|해 왔|해 봤/;
   function youngView(rows, chapterId, D0) {
     var sents = function (t) { return String(t).split(/(?<=[.!?])\s+/); };
     var t = ((D0.CH_TITLE || {})[chapterId] || '').replace(' · ', '의 ');

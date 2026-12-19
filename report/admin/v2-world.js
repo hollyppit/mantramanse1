@@ -5,7 +5,9 @@
 (function () {
   'use strict';
   var R = window.ReportV2, X = R.Explore, C = window.V2Content, esc = C.esc, toast = C.toast;
-  var W = { list: [], saved: false, dirty: false, busy: false, prev: null };
+  // 신년운세·궁합 상품 카드 그림(2026-12-20 사용자 요청): 두 상품은 주제가 아니라 배경 이미지 칸이 없어 따로 둔다. 올리거나 빼면 바로 저장된다
+  var PRODS = [['newyear', '신년운세', '비워 두면 연도가 적힌 기본 그림이 나옵니다.'], ['compat', '궁합', '비워 두면 보는 사람의 일주 그림이 나옵니다.']];
+  var W = { prod: {}, list: [], saved: false, dirty: false, busy: false, prev: null };
   var $ = function (s, e) { return (e || document).querySelector(s); }, $$ = function (s, e) { return [].slice.call((e || document).querySelectorAll(s)); };
   var KEY = 'mt_v2_world_ts', TS = { date: '1992-06-23', time: '01:30', gender: 'M' };
   try { Object.assign(TS, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { }
@@ -17,9 +19,33 @@
   function load(box) {
     box.innerHTML = '<div class="card"><p class="muted">불러오는 중…</p></div>';
     C.api('/api/worlds').then(function (d) {
-      W.saved = !!(d.worlds && d.worlds.length); W.list = X.mergeWorlds(d.worlds || []).map(function (w) { return Object.assign({ line: '', desc: '', notice: '', bgImage: '', bgVideo: '', introImage: '', introVideo: '', introImageF: '', introVideoF: '', color: '', accent: '', chapters: [] }, w); });
+      W.prod = d.products || {}; W.saved = !!(d.worlds && d.worlds.length); W.list = X.mergeWorlds(d.worlds || []).map(function (w) { return Object.assign({ line: '', desc: '', notice: '', bgImage: '', bgVideo: '', introImage: '', introVideo: '', introImageF: '', introVideoF: '', color: '', accent: '', chapters: [] }, w); });
       W.dirty = false; draw(box);
     }).catch(function (e) { box.innerHTML = '<div class="card"><p class="err">' + esc(e.message) + '</p></div>'; });
+  }
+
+  function prodHtml() {
+    return '<b style="color:var(--gold)">신년운세·궁합 상품 이미지</b><p class="muted" style="margin:6px 0 10px">타임라인 "주제별 상세풀이" 목록에 나오는 두 상품의 그림입니다. 파일을 고르면 바로 저장되고, 사용자가 화면을 새로 열 때부터 바뀝니다. 세로로 긴 그림(예: 800×1200)이 잘 맞습니다.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px">' + PRODS.map(function (p) {
+      var u = W.prod[p[0]] || '';
+      return '<div style="display:flex;gap:14px;align-items:flex-start;min-width:0">' + (u ? '<img src="' + esc(u) + '" alt="' + p[1] + ' 상품 이미지" style="flex:none;width:96px;height:144px;object-fit:cover;border-radius:10px">' : '<span class="muted" style="flex:none;display:grid;place-items:center;width:96px;height:144px;border-radius:10px;border:1px dashed currentColor;font-size:.78rem">기본 그림</span>') +
+        '<div style="min-width:0;display:grid;gap:8px"><b>' + p[1] + '</b><small class="muted">' + p[2] + '</small><input type="file" data-prod="' + p[0] + '" aria-label="' + p[1] + ' 이미지 고르기" accept="image/jpeg,image/png,image/webp,image/avif" style="max-width:100%"><div><button type="button" data-prodclr="' + p[0] + '"' + (u ? '' : ' disabled') + '>기본 그림으로</button></div><small class="muted" data-prodmsg="' + p[0] + '" role="status"></small></div></div>';
+    }).join('') + '</div>';
+  }
+  function bindProd(box) {
+    var el = $('#wdProd', box); if (!el) return; el.innerHTML = prodHtml();
+    var put = function (k, url, done) {
+      var next = Object.assign({}, W.prod); next[k] = url;
+      return C.api('/api/worlds', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ products: next }) }).then(function (r) { if (!r.products) throw new Error('저장되지 않았습니다'); W.prod = r.products; toast(done); bindProd(box); });
+    };
+    var fail = function (k) { return function (e) { var m = $('[data-prodmsg="' + k + '"]', el); if (m) m.textContent = '실패: ' + e.message; toast(e.message, true); }; };
+    $$('[data-prod]', el).forEach(function (inp) {
+      inp.onchange = function () {
+        var f = inp.files[0], k = inp.dataset.prod, m = $('[data-prodmsg="' + k + '"]', el); if (!f || W.busy) return; W.busy = true; m.textContent = '올리는 중…';
+        C.api('/api/clipfile?name=' + encodeURIComponent('product-' + k + '-' + f.name), { method: 'POST', headers: { 'content-type': f.type || 'application/octet-stream' }, body: f })
+          .then(function (r) { if (!r.key) throw new Error('업로드 응답에 키가 없습니다'); return put(k, '/api/clipfile?k=' + r.key, '상품 이미지를 바꿨습니다'); }).catch(fail(k)).then(function () { W.busy = false; });
+      };
+    });
+    $$('[data-prodclr]', el).forEach(function (b) { b.onclick = function () { if (W.busy) return; W.busy = true; b.disabled = true; put(b.dataset.prodclr, '', '기본 그림으로 되돌렸습니다').catch(fail(b.dataset.prodclr)).then(function () { W.busy = false; }); }; });
   }
 
   function mediaRow(i, k, label, kind) {
@@ -79,9 +105,9 @@
     var n = W.list.length;
     box.innerHTML = '<div class="card"><b style="color:var(--gold)">운명의 타임라인 · 주제·표지 설정</b><p class="muted" style="margin:6px 0 10px">운명의 타임라인과 주제별 무빙툰이 함께 사용하는 주제 목록입니다. 이름·색·순서·배경·입장 연출·연결 챕터를 바꿀 수 있고, 저장하면 새로 여는 무빙툰부터 반영됩니다. 기존 챕터는 지워지지 않고 세계에 연결만 바뀝니다.</p>' +
       '<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button type="button" id="wdSave" class="gold"' + (W.dirty ? '' : ' disabled') + '>저장</button><button type="button" id="wdAdd"' + (n >= 12 ? ' disabled' : '') + '>세계 추가</button><button type="button" id="wdReset"' + (W.saved ? '' : ' disabled') + '>기본값으로 되돌리기</button><a class="btn" href="/report/v2/?map=1992-06-23,01:30,M" target="_blank" rel="noopener" style="text-decoration:none">사용자 화면에서 세계 지도 열기 ↗</a><span class="muted" id="wdState">' + (W.saved ? '저장된 설정을 쓰는 중' : '코드 기본값을 쓰는 중') + '</span></div></div>' +
-      W.list.map(function (w, i) { return card(w, i, n); }).join('') +
+      '<div class="card" id="wdProd"></div>' + W.list.map(function (w, i) { return card(w, i, n); }).join('') +
       '<div class="card"><b style="color:var(--gold)">미리보기</b><div class="pvh" style="margin:8px 0"><label>생년월일<input type="date" id="wdD" value="' + esc(TS.date) + '"></label><label>시각<input type="time" id="wdT" value="' + esc(TS.time) + '"></label><label>성별<select id="wdG"><option value="M"' + (TS.gender === 'M' ? ' selected' : '') + '>남</option><option value="F"' + (TS.gender === 'F' ? ' selected' : '') + '>여</option></select></label><button type="button" id="wdPrev">미리보기 만들기</button></div><div id="wdPv">' + previewHtml() + '</div><p class="muted" style="font-size:.76rem;margin-top:8px">저장 전 변경도 이 미리보기에는 반영됩니다. 세계가 비어 있으면 사용자 지도에서 숨겨집니다.</p></div>';
-    bind(box); ensureChapters(box);
+    bind(box); bindProd(box); ensureChapters(box);
   }
 
   // 관심 분야마다 달라질 수 있는 목차의 합집합(같은 id 는 처음 본 제목 사용). 엔진·테스트 사주가 필요해서 한 번만 비동기로 만든다.

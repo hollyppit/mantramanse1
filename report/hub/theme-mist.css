@@ -760,12 +760,13 @@ html.theme-mist #hub .tq{ --sj: #4A47C9; --sj-solid: #4A47C9; }
 html.theme-mist #hub .tq-bar.sjy u{ background: repeating-linear-gradient(135deg, rgba(74,71,201,.22) 0 2px, transparent 2px 6px), rgba(52,72,80,.06); }
 html.theme-mist #hub .tq-sjc{ background: rgba(74,71,201,.06) !important; }
 /* 주제별 상세풀이 목록·전체 열기·안내(2026-12-08) — 밝은 안개 테마 */
-html.theme-mist #hub .tq-bundle{ border-color: rgba(178,58,44,.45); background: linear-gradient(120deg, rgba(178,58,44,.09), rgba(255,255,255,.7)); box-shadow: var(--frame); }
-html.theme-mist #hub .tq-bundle > span{ background: var(--seal); color: #fff; }
-html.theme-mist #hub .tq-t{ background: #F4F6F5; border-color: color-mix(in srgb, var(--wa, #8C6A35) 35%, rgba(52,72,80,.18)); box-shadow: var(--frame); }
+/* 2026-12-20 사용자 "빨간색이 너무 많아 부담": 버튼은 먹남색, 한자 표·테두리는 회색조, 붉은색은 장 번호와 지금 메뉴에만 */
+html.theme-mist #hub .tq-bundle{ border-color: rgba(52,72,80,.2); background: linear-gradient(120deg, rgba(47,68,80,.08), rgba(255,255,255,.7)); box-shadow: var(--frame); }
+html.theme-mist #hub .tq-bundle > span{ background: #2F4450; color: #fff; } html.theme-mist #hub .tq-bundle em{ background: #F3EAD7; color: #6B4A12; }
+html.theme-mist #hub .tq-t{ background: #F4F6F5; border-color: rgba(52,72,80,.18); box-shadow: var(--frame); }
 html.theme-mist #hub .tq-t-img{ background: #DCE4E6; } html.theme-mist #hub .tq-t-img img{ filter: grayscale(.35) sepia(.1) brightness(1.1) contrast(.9); }
-html.theme-mist #hub .tq-t-h{ color: #1B2226; } html.theme-mist #hub #tq .tq-t .tq-ic{ display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 4px; background: var(--seal); color: #fff; font-size: .8rem; }
-html.theme-mist #hub .tq-t-price{ color: #1B2226; } html.theme-mist #hub .tq-t-go{ background: var(--seal); color: #fff; }
+html.theme-mist #hub .tq-t-h{ color: #1B2226; } html.theme-mist #hub #tq .tq-t .tq-ic{ display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 4px; background: #E1E8EA; color: #2F4450; font-size: .8rem; }
+html.theme-mist #hub .tq-t-price{ color: #1B2226; } html.theme-mist #hub .tq-t-go{ background: #2F4450; color: #fff; } html.theme-mist #hub .tq-t:hover .tq-t-go, html.theme-mist #hub .tq-bundle:hover > span{ background: #3D5866; }
 html.theme-mist #hub .tq-t-own, html.theme-mist #hub .tq-t-free{ background: rgba(46,125,80,.12); color: #2E7D50; }
 html.theme-mist #hub .tq-promo{ border-color: rgba(178,58,44,.5); background: rgba(255,255,255,.6); } html.theme-mist #hub .tq-promo-go{ color: var(--seal); }
 html.theme-mist #hub #tq .tq-bundle p > b{ color: #1B2226; } html.theme-mist #hub .tq-bundle small{ color: var(--ink-2); }

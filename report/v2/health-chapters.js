@@ -68,7 +68,7 @@
       title: title,
       reality: join([lines.length ? lines.join(' ') : '다섯 기운을 고르게 타고나서, 유난히 약한 곳이 눈에 띄지 않아요.', '피곤한 날 어디가 먼저 뻐근해지는지 떠올려 보면, 아마 이미 알고 있던 곳일 거예요. 바빠서 모른 척 넘겼던 그곳부터 챙기면 돼요.']),
       strength: mid.length ? mid.map(function (e) { return PART[e].organ; }).join('·') + ' 쪽은 튼튼한 편이라, 다른 데가 지쳐도 여기가 버텨 줘요.' : '컨디션이 좋을 때와 나쁠 때가 확 다르지만, 좋을 때는 회복이 남들보다 빨라요.',
-      risk: join([hi.length ? PART[hi[0]].organ + ' 쪽은 바쁠 때 무리가 한꺼번에 몰려요. 그래서 "이번 주만 버티자"가 세 주째 이어지면 그쪽부터 불편해지기 쉬워요.' : lo.length ? PART[lo[0]].organ + ' 쪽은 평소 힘이 적어서, 한 번 무리하면 회복이 남들보다 오래 걸려요. 밤새고 이틀을 통째로 날린 적 있죠?' : '', MED]),
+      risk: join([hi.length ? PART[hi[0]].organ + ' 쪽은 바쁠 때 무리가 한꺼번에 몰려요. 그래서 "이번 주만 버티자"가 세 주째 이어지면 그쪽부터 불편해지기 쉬워요.' : lo.length ? PART[lo[0]].organ + ' 쪽은 평소 힘이 적어서, 한 번 무리하면 회복이 남들보다 오래 걸려요. 밤새고 이틀을 통째로 날린 적 있지 않나요?' : '', MED]),
       reinforce: C.yong != null ? '당신에게 제일 필요한 건 ' + el(C.yong) + ' 기운이라, 이런 습관이 몸에 제일 잘 맞아요. ' + HABIT[C.yong] : HABIT[top != null ? top : 2],
       practice: top != null ? HABIT[top].split('. ')[0].replace(/\.$/, '') + '. 이번 주는 이것 하나만 하고, 주말에 몸이 전보다 가벼운지 살펴보세요.' : '이번 주 잠든 시간과 밥 먹은 시간을 한 번씩만 떠올려 보세요. 제일 들쭉날쭉한 쪽 하나만 고르게 맞추면 돼요.',
       why: join(['오행 비율(월령 가중): ' + C.pct.map(function (v, e) { return EK[e] + ' ' + pc(v); }).join(' · ') + '. 32% 이상은 과해지기 쉬운 쪽, 8% 이하는 약해지기 쉬운 쪽으로 봤어요.', '원국 온도 ' + C.cl.temp.toFixed(2) + ' · 습도 ' + C.cl.hum.toFixed(2) + '(±0.6·±0.8 이상이면 조열·한랭·습·건조로 함께 봤어요).', '오행과 장부의 대응은 전통 명리의 일반 대응이에요.']),

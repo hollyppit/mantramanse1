@@ -372,7 +372,7 @@
       why.push(fill('lc.span.why.part', { d1: P.yong > 0 || (P.yong === 0 && rvm > 0) ? '도움' : '부담', what: Math.abs(P.structure) >= Math.abs(P.relation) ? '원국에 모자란 부분을 채우거나 넘치는 부분을 키우는 작용 때문에' : '원국과 부딪치거나 묶이는 작용(합·충) 때문에', d2: fitAvg > 0 ? '좋은' : '무거운' }, trace));
     var r2 = roleOf(ch, second);
     var scene = youth ? '어린 시절에는 ' + T('lc.grpYouth.' + gi, trace)
-      : past ? '그 시기에는 ' + GRP[gi].plain + ' 주제가 컸을 거예요 — ' + T('lc.grp.' + gi, trace)
+      : past ? '그 시기에는 ' + GRP[gi].plain + ' 주제가 컸을 수 있어요 — ' + T('lc.grp.' + gi, trace)
         : '생활에서는 ' + GRP[gi].plain + ' 주제로 나타나요 — ' + T('lc.grp.' + gi, trace);
     var impact = '이 사주에서 ' + J(nm(main), '은/는') + ' ' + ROLE_PLAIN[role] + '(' + role + ')이에요. ' + T((past ? 'lc.rolePast.' : youth ? 'lc.roleYouth.' : 'lc.roleFx.') + role, trace) + condRoleNote(ch, main, trace)
       + (mix >= 2 ? ' 함께 많은 ' + J(nm(second), '은/는') + ' ' + ROLE_PLAIN[r2] + '(' + r2 + ')이에요.' : '')
