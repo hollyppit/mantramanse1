@@ -187,7 +187,7 @@ function paragraphs(c,sd){var id=c&&(c.editorialContractId||c.id);if(!id||!sd||!
   // 2026-12-05 앞 문장이 다른 장과 겹쳐 빠지고 '…있어서예요.'·'근거는 …' 꼬리만 남으면 꼬리도 뺀다
   if(u!==t)u=String(u).split(/(?<=[.!?])\s+/).filter(function(s,i){return !(i===0&&(/(?:있어서|이뤄서)예요\.$/.test(s)||/^근거는 /.test(s)));}).join(' ').trim();
   return {key:x.key,text:u};}).filter(function(p){var k=String(p.text||'').replace(/\s+/g,'');if(!k||seenP[k])return false;seenP[k]=1;return true;});}
-function html(c,esc,part){var sd=c&&c.readingVisualData,ps=paragraphs(c,sd),AF=R.AgeFit,ab=AF?AF.band(sd):'';if(ab)ps=ps.map(function(p){return {key:p.key,text:AF.text(p.text,ab)};}).filter(function(p){return p.text;});if(part==='more')return ps.slice(1).map(function(p){return '<p class="lead" data-reading-role="insight" data-insight-key="'+p.key+'">'+esc(p.text)+'</p>';}).join('');if(part==='one')ps=ps.slice(0,1);if(!ps.length)return '';
+function html(c,esc,part){var sd=c&&c.readingVisualData,ps=paragraphs(c,sd),AF=R.AgeFit,ab=AF?AF.band(sd):'';if(ab)ps=ps.map(function(p){return {key:p.key,text:AF.text(p.text,ab)};}).filter(function(p){return p.text;});if(part==='more'||part==='all')return ps.slice(part==='all'?0:1).map(function(p){return '<p class="lead" data-reading-role="insight" data-insight-key="'+p.key+'">'+esc(p.text)+'</p>';}).join('');if(part==='one')ps=ps.slice(0,1);if(!ps.length)return '';
  return '<div class="reading-insight"><h3>이 사주에서만 읽히는 포인트</h3>'+ps.map(function(p){return '<p class="lead" data-reading-role="insight" data-insight-key="'+p.key+'">'+esc(p.text)+'</p>';}).join('')+'</div>';}
 R.ReadingInsightData=R.ReadingInsightData||{};
 R.ReadingInsight={paragraphs:paragraphs,html:html,facts:facts,assign:assign,PLAN:PLAN,SPARE:SPARE,FALLBACK:FALLBACK};

@@ -196,11 +196,13 @@
       res = { chapterId: id, lens: c.lens, rule: 'premium-base:' + pf.dom, hook: base.hook, rows: rows0.map(function (r) { return { stage: r.stage, label: c.label[r.stage], text: r.text }; }), evidence: c.evidence(c.P, null, ['근거 강도: 보통 — 맞는 세부 규칙이 없어, 가장 큰 기운 묶음으로 읽은 바탕 풀이예요.']), trace: [], version: c.version };
     }
     var rows = res.rows.slice(), at = function (stage) { for (var i = 0; i < rows.length; i++) if (rows[i].stage === stage) return i; return -1; };
-    // ① 내면의 구조 — 핵심 진단 바로 뒤
+    // ① 내면의 구조 — 갈등과 약점 바로 뒤
     var innerFn = INNER[id] || (D.INNER && D.INNER[id]), inner = '';
     if (innerFn) { try { inner = INNER[id] ? innerFn(pf, D, c.pick, c.P) : innerFn(helper(pf, D, c)); } catch (e) { inner = ''; } inner = inner ? dd(inner) : ''; }
     if (inner && pf.young && ADULT_RE.test(inner)) inner = '';
-    if (inner) rows.splice(at('core') + 1, 0, { stage: 'inner', label: '내면의 구조', text: inner });
+    // 2026-12-19 결론→생활 장면→약점은 한 규칙이 이어 쓴 글이라 그 사이에 끼우지 않고, 셋이 끝난 바로 뒤에 '왜 그런지'로 잇는다(사용자 "문장이 전체적으로 자연스럽게 이어졌으면")
+    var inAt = at('conflict'); if (inAt < 0) inAt = at('life'); if (inAt < 0) inAt = at('core');
+    if (inner) rows.splice(inAt + 1, 0, { stage: 'inner', label: '내면의 구조', text: inner });
     // ② 양면성과 반전 — 갈등과 약점 뒤, 운이 바꾸는 것 앞
     // 수식 문단 앞에 '알아보는 장면' 한 줄(premium-depth-scenes.js) — 이 사람에게 이미 나온 장면은 건너뛰고 다음 후보를 쓴 뒤, 없으면 장면 없이 문단만
     var SC = root.MantraPremiumDepthScenes, scenesUsed = [];
@@ -210,7 +212,7 @@
       return '';
     };
     var mods = pickMods(id, pf, c.pick), modRows = mods.map(function (m, k) { var body = dd(m.text), sc = body ? sceneFor(m) : ''; return { stage: k ? 'combo' : 'twist', label: k ? '함께 보는 조건' : '양면성과 반전', text: body ? (sc ? sc + ' ' + body : body) : '' }; }).filter(function (r) { return r.text; });
-    var ci = at('conflict'); if (ci < 0) ci = at('life');
+    var ci = at('inner'); if (ci < 0) ci = at('conflict'); if (ci < 0) ci = at('life');
     Array.prototype.splice.apply(rows, [ci + 1, 0].concat(modRows));
     // ③ 내게 맞는 한 가지 + 다음 장 — 맨 끝
     var key = !workOff(id, pf) && !(id === 'timeline_love_05' && pf.yongG === pf.dom) && pf.yongG && D.KEY[id] ? D.KEY[id][pf.yongG] || '' : '';

@@ -55,9 +55,10 @@ import {applyLongSplit,checkLongSplitUsed} from './longsplit-20261124.mjs';   //
 import {applyNatural,checkNaturalUsed} from './natural-20261205.mjs';   // 화면 글 자연스러움·반복 전수 정리(2026-12-05)
 import {applyNatural2,checkNatural2Used} from './natural2-20261206.mjs';   // 한 문안 안 거의 같은 말(후킹↔장면↔위험) 정리(2026-12-06)
 import {applyFactbomb,checkFactbombUsed} from './factbomb-20261209.mjs';   // 팩폭 문안 층(2026-12-09, docs/FACTBOMB_STYLE_2026-12-09.md)
+import {applyFlow,checkFlowUsed} from './flow-20261219.mjs';   // 이어 읽히는 문안 층(2026-12-19)
 import {applyEasy,checkEasyUsed} from './easy-20261219.mjs';   // 쉽게 읽히는 문안 층(2026-12-19)
 export const bundles={overview:[...ovA,...ovB,...ovC],deepplus:deepPlus,pilot,self:applyLowVariants([...s01,...s02,...s03,...s04,...s05,...s06]),self2:applyLowVariants([...s07,...s08,...s09,...s10,...s11,...s12]),self3:[...s13,...s14,...s15,...s16,...s17],self4:[...s18,...s19,...s20,...s21,...s22],remedy:[...rm0104,...rm0508].map(e=>({...e,notice:REMEDY_NOTE})),creative:[...cr0104,...cr0508].map(e=>({...e,notice:CREATIVE_NOTE})),health:[...h0104,...h0506,...h0708,...h0910].map(e=>({...e,notice:e.notice||HEALTH_SAFETY})),love:applyLoveConflicts([...l0104,...l0508,...l0912]).map(e=>({...e,notice:e.notice||LOVE_NOTE})),career:applyCareerConflicts([...c0104,...c0508,...c0912]).map(e=>({...e,notice:e.notice||CAREER_NOTE})),wealth:applyWealthConflicts([...w0104,...w0508,...w0912]).map(e=>({...e,notice:e.notice||WEALTH_NOTE}))};
 // 장 사이에 똑같이 들어 있던 상황별 적용 문장을 뒤 장에서 다시 쓴 것으로 바꾼다(app-overrides.mjs).
-for(const k of Object.keys(bundles))bundles[k]=applyEasy(applyFactbomb(applyNatural2(applyNatural(applyLongSplit(applyConsistency(applyPolish(applyConcrete(applyEnrich(applyAppOverrides(bundles[k]))))))))));   // consistency: 사람 검토로 찾은 모순·반복 문장 정리(2026-11-24)
-checkConsistencyUsed();checkLongSplitUsed();checkNaturalUsed();checkNatural2Used();checkFactbombUsed();checkEasyUsed();   // concrete: 추상 문장을 생활 장면으로, polish: 내부 설명 문장을 사용자 말로(2026-11-07)
+for(const k of Object.keys(bundles))bundles[k]=applyFlow(applyEasy(applyFactbomb(applyNatural2(applyNatural(applyLongSplit(applyConsistency(applyPolish(applyConcrete(applyEnrich(applyAppOverrides(bundles[k])))))))))));   // consistency: 사람 검토로 찾은 모순·반복 문장 정리(2026-11-24)
+checkConsistencyUsed();checkLongSplitUsed();checkNaturalUsed();checkNatural2Used();checkFactbombUsed();checkEasyUsed();checkFlowUsed();   // concrete: 추상 문장을 생활 장면으로, polish: 내부 설명 문장을 사용자 말로(2026-11-07)
 export const allEntries=Object.values(bundles).flat();

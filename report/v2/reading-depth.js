@@ -63,7 +63,8 @@ var LEAN={
 var DUP_KW=[['cal',/달력|기념일/],['auto',/자동이체|자동 이체/],['ledger',/가계부/],['refuse',/거절 문구|거절하는 말/],['hold',/하룻밤|하루를 두|하루 묵|24시간/],['alarm',/알람/],['check',/체크리스트/]];
 // 본문에 보일 문단: 약한 점(weak) + 살아나는 방법(yong) 둘. 하나가 비면 다음 차례(지금 10년 → 강약 → 강점)로 채운다
 var SHOW=['weak','yong','luck','band','strong'],SHOW_N=2;
-function split(c,sd){var ps=paragraphs(c,sd),keep=SHOW.filter(function(k){return ps.some(function(p){return p.key===k;});}).slice(0,SHOW_N);return {show:ps.filter(function(p){return keep.indexOf(p.key)>=0;}),more:ps.filter(function(p){return keep.indexOf(p.key)<0;})};}
+// 2026-12-19 본문 앞쪽에 반전·조건 문단(twist·combo)이 이미 있으면 따로 노는 조각이 늘어 하나만 보이고 나머지는 '조금 더 읽어 보기'로
+function split(c,sd){var ps=paragraphs(c,sd),keep=SHOW.filter(function(k){return ps.some(function(p){return p.key===k;});}).slice(0,c&&c.flowModules?1:SHOW_N);return {show:ps.filter(function(p){return keep.indexOf(p.key)>=0;}),more:ps.filter(function(p){return keep.indexOf(p.key)<0;})};}
 function more(c,esc){var sd=c&&c.readingVisualData,ps=split(c,sd).more,AF=R.AgeFit,ab=AF?AF.band(sd):'';if(ab)ps=ps.map(function(p){return {key:p.key,text:AF.text(p.text,ab)};}).filter(function(p){return p.text;});return ps.map(function(p){return '<p class="lead" data-reading-role="depth" data-depth-key="'+p.key+'">'+esc(p.text)+'</p>';}).join('');}
 function html(c,esc){var sd=c&&c.readingVisualData,ps=(c&&c.placeChapter?paragraphs(c,sd):split(c,sd).show),AF=R.AgeFit,ab=AF?AF.band(sd):'';if(ab)ps=ps.map(function(p){return {key:p.key,text:AF.text(p.text,ab)};}).filter(function(p){return p.text;});if(!ps.length)return '';
  return '<div class="reading-depth"><h3>내 사주로 더 깊게 보면</h3>'+ps.map(function(p){return '<p class="lead" data-reading-role="depth" data-depth-key="'+p.key+'">'+esc(p.text)+'</p>';}).join('')+'</div>';}
