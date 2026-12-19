@@ -56,6 +56,8 @@ for (let k = 0; k < N; k++) {
   r.mediators.forEach(m => { if (m.by >= 0) ok(m.by !== m.pair[0] && m.by !== m.pair[1], '중재자가 당사자'); });
   // ⑤ 금지 표현
   const txt = textOf(r); const bad = txt.match(BAN); ok(!bad, `금지 표현 '${bad && bad[0]}'`);
+  // 따로 떼어 보이는 한 줄에 누가 누구에게 그러는지 빠지지 않게(2026-12-20)
+  const dt = GC.detailHtml(r, {}); ok(dt.length > 500, '자세히 보기 비어 있음'); ok(!/가끔은 (이미 힘이 넘|표현·활동 기운을|그런 기운이|비슷한 기운이|힘이 모자란데)|같은 이유로/.test(dt), '자세히 보기: 주어 빠진 문장'); stats.alone = (stats.alone || 0) + (dt.match(/받는 쪽/g) || []).length;
   // 통계
   stats.arrows.push(r.arrows.length / (size * (size - 1)));
   r.arrows.forEach(a => stats.kinds[a.kind] = (stats.kinds[a.kind] || 0) + 1);
@@ -109,3 +111,5 @@ ok(ar > 0.1 && ar < 0.7, `화살표 비율 ${ar.toFixed(2)} (10~70%)`);
 ok(stats.ms < 1500, `계산 시간 ${stats.ms}ms`);
 if (fails.length) { const u = [...new Set(fails)]; console.log(`실패 ${fails.length}건\n` + u.slice(0, 20).join('\n')); process.exit(1); }
 console.log('통과');
+
+if (!stats.alone) { console.log('받는 쪽 문장이 한 번도 안 나옴'); process.exitCode = 1; }
