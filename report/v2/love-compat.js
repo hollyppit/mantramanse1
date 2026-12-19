@@ -250,7 +250,7 @@
   }
   var viewP = null;
   // 명식 나란히 보기(2026-11-28, /compat-natal.js — 만세력 궁합 탭과 같은 카드, 어두운 화면용 dark): 결과 맨 위. 원국은 서버 chartOf 와 같게 이 기기 엔진으로 계산(합충 판정은 엔진 relationsAmong 그대로)
-  var NC_SRC = '/compat-natal.js?v=20261220-card', ncP = null;
+  var NC_SRC = '/compat-natal.js?v=20261220-fix', ncP = null;
   function ncScript() {
     if (root.MantraNatalCompare || !root.document) return Promise.resolve();
     return ncP || (ncP = new Promise(function (ok) { var s = root.document.createElement('script'); s.src = NC_SRC; s.onload = function () { ok(); paint(); }; s.onerror = function () { ncP = null; ok(); }; root.document.head.appendChild(s); }));
