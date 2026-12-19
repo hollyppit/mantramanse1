@@ -138,7 +138,7 @@
     정재: '꼼꼼한 돈 감각', 편관: '압박을 견디는 끈기', 정관: '책임감', 편인: '혼자 깊이 파는 성격', 정인: '배우기 좋아하는 성격'
   };
   var AREA_P = { '어린 시절·가족': '어린 시절·집안', '사회생활·직장': '사회생활·일터', '나와 배우자': '나 자신·배우자', '자녀·말년': '자녀·노년' };
-  var AREA_S = { '어린 시절·가족': '집안일', '사회생활·직장': '직장 생활', '나와 배우자': '가까운 사이', '자녀·말년': '자녀나 노후 문제' }, AREA_R = { '어린 시절·가족': '집안', '사회생활·직장': '일터', '나와 배우자': '나 자신이나 배우자', '자녀·말년': '자녀나 노후' };
+  var AREA_S = { '어린 시절·가족': '가족과 있을 때', '사회생활·직장': '직장 생활에서', '나와 배우자': '가까운 사이에서', '자녀·말년': '자녀나 노후 문제에서' }, AREA_R = { '어린 시절·가족': '집안', '사회생활·직장': '일터', '나와 배우자': '가까운 사이', '자녀·말년': '자녀' };
   function qt(n) { return '‘' + n + '’'; }
   function names(o) { return Object.keys(o).sort(function (a, b) { return b.length - a.length; }).join('|'); }
   var NM = '(?:([가-힣A-Za-z0-9 ]{1,14}님)은 )?', AGAIN_TAIL = '(여기서는 이렇게 나타나요\\.|여기서도 영향을 줘요\\.|이 주제에서도 힘을 써요\\.|이 이야기에도 닿아 있어요\\.|이 주제로 옮겨 보면 이래요\\.|이 주제에서도 이어져요\\.)';
@@ -149,8 +149,9 @@
     [new RegExp('^' + NM + '사주에 (' + TG_N + ')의 힘이 두드러져요\\.$'), function (m, nm, t) { return (nm ? nm + '은 ' : '당신은 ') + TGS[t] + '.'; }],
     [new RegExp('^(앞에서 본 )?(' + STAR_N + '|' + REL_N + ')(이|가|은|는|을|를) ' + AGAIN_TAIL + '$'), function (m, pre, t, j, tail) { return (pre || '') + qt(SHORTM[t]) + jo(SHORTM[t], j) + ' ' + tail.replace('힘을 써요', '영향을 줘요'); }],
     [new RegExp('^(앞에서 본 )?(' + TG_N + ')의 (?:힘|기운)(이|가|은|는|을|를) ' + AGAIN_TAIL + '$'), function (m, pre, t, j, tail) { return (pre || '') + qt(SHORTM[t] || TGD[t]) + jo(SHORTM[t] || TGD[t], j) + ' ' + tail; }],
-    [new RegExp('^(' + STAR_N + ')(?:은|는) 내 사주의 (' + AREA_N + ') 자리에 있어요\\.$'), function (m, t, a) { return '이런 모습은 주로 ' + AREA_S[a] + '에서 드러나요.'; }],
+    [new RegExp('^(' + STAR_N + ')(?:은|는) 내 사주의 (' + AREA_N + ') 자리에 있어요\\.$'), function (m, t, a) { return '이런 모습은 주로 ' + AREA_S[a] + ' 드러나요.'; }],
     [new RegExp('^(' + REL_N + ')(?:은|는) 내 사주의 (' + AREA_N + ') 자리와 (' + AREA_N + ') 자리를 잇고 있어요\\.$'), function (m, t, a, b) { return AREA_R[a] + jo(AREA_R[a], '과') + ' ' + AREA_R[b] + ' 문제가 얽힐 때 특히 그래요.'; }],
+    [new RegExp('^(' + REL_N + ')(?:은|는) 내 사주의 (' + AREA_N + ') 자리와 (' + AREA_N + ') 자리와 (' + AREA_N + ') 자리(?:와 (' + AREA_N + ') 자리)?를 잇고 있어요\\.$'), function (m, t, a, b, c, d) { return d ? '집안, 일터, 부부, 자녀까지 삶의 여러 쪽에서 두루 그래요.' : [a, b, c].map(function (x) { return AREA_R[x]; }).join(', ') + ' 문제가 얽힐 때 특히 그래요.'; }],
     [new RegExp('^지금 들어와 있는 (\\d+)년 운은 (' + TG_N + ')의 색이 짙어요\\.$'), function (m, n, t) { return '지금 ' + n + '년은 ' + TG10[t] + ' 시기예요.'; }],
     [new RegExp('^내 사주의 얼굴이 되는 기운은 (' + TG_N + ')(?:이에요|예요)\\.$'), function (m, t) { return '당신은 ' + TGS[t] + '.'; }],
     [new RegExp('^계절과 뿌리까지 따졌을 때 힘이 가장 작은 쪽은 (' + TG_N + ')(?:이에요|예요)\\.$'), function (m, t) { return '가장 약한 쪽은 ' + TGD[t] + jo(TGD[t], '이에요') + '.'; }]

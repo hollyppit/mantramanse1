@@ -71,15 +71,13 @@ var PLAN=[
  ['timeline_love_06','love',['pat2','rel2','tg_ys']],
  ['timeline_love_07','love',['tg_db','dwy','lack']],
  ['timeline_love_09','love',['rel1','pat1','tg_hb']],
- ['timeline_love_10','love',['tg_ys','tg_yb','st_y']],
- ['timeline_love_11','love',['tg_hs','tg_hb','st_h']],
+ // 2026-12-19 부모님(love_10)·자녀(love_11·self_34) 장은 연애 관점 글이 섞여 이야기가 튀므로 배정하지 않는다
  ['timeline_love_12','love',['pat2','st_m','pair']],
  ['timeline_love_13','love',['tg_db','tg_ms','dwy']],
  ['timeline_love_15','love',['lack','dwy','clim']],
  ['timeline_self_27','love',['pair','rel1','st_d','bandg']],
  ['timeline_self_28','love',['tg_hb','tg_db','rel2']],
- ['timeline_self_29','love',['tg_db','st_d','dwy']],
- ['timeline_self_34','love',['tg_hs','tg_hb','st_h']]
+ ['timeline_self_29','love',['tg_db','st_d','dwy']]
 ];
 // 마지막 보루: 선호 요소가 모두 없거나 이미 쓰였으면 이 순서로 아직 안 쓴 요소를 찾는다.
 var SPARE=['pair','bandg','clim','st_d','st_m','st_y','tg_ms','tg_mb','tg_db','tg_ys','tg_yb','dwg','dwy','seg','pat1','pat2','lack','rel1','rel2','rel3','dwn','sen','dwr','ser','st_h','tg_hs','tg_hb'];
@@ -157,7 +155,7 @@ function text(lens,slot,v,opt){var d=D(),t,x;opt=opt||{};var J=function(lead,res
  if(slot==='bandg'){t=d.BANDG&&d.BANDG[lens]&&d.BANDG[lens][v.band+'|'+v.g];var pb=d.BANDG&&d.BANDG.PLAIN&&d.BANDG.PLAIN[v.band];return t&&pb?J(pb+'이고, 가장 큰 기운은 '+v.g+'('+GLOSS[v.g]+')이에요. ',t):'';}
  if(slot==='dwn'){t=d.DWN&&d.DWN[lens]&&d.DWN[lens][v.group];return t?(opt.noIntro?v.year+'년부터는 '+t.replace(/^\d{4}년부터는? /,''):v.year+'년부터는 '+v.group+'('+GLOSS[v.group]+') 기운의 대운으로 바뀌어요. '+t):'';}
  // 2026-12-05 올해와 내년이 같은 기운이면 같은 문장을 두 번 쓰지 않고 '내년에도 이어져요'로
- if(slot==='sen'&&opt.f&&opt.f.seg&&opt.f.seg.group===v.group&&d.SEG&&d.SEG[lens]&&d.SEG[lens][v.group])return v.year+'년도 올해와 비슷하게 흘러가요. 올해 시작한 일은 서둘러 바꾸지 말고 한 해 더 밀고 가세요.';
+ if(slot==='sen'&&opt.f&&opt.f.seg&&opt.f.seg.group===v.group&&d.SEG&&d.SEG[lens]&&d.SEG[lens][v.group])return '올해 흐름은 '+v.year+'년까지 이어져요. 그러니 올해 시작한 일은 서둘러 바꾸지 말고 한 해 더 밀고 가세요.';
  if(slot==='sen'){t=d.SEN&&d.SEN[lens]&&d.SEN[lens][v.group];if(t&&opt.noIntro)t=String(t).replace(/^내년은 /,'내년('+v.year+'년)은 ');return t?J(v.year+'년 세운의 천간은 '+v.group+'('+GLOSS[v.group]+') 기운이에요. ',t):'';}
  if(slot==='dwr_old'){var k3=SEUN_TYPE_KEY[v.type],p3=d.DWR&&d.DWR.POS&&d.DWR.POS[lens]&&d.DWR.POS[lens][v.place],t3=d.DWR&&d.DWR.TYPE&&d.DWR.TYPE[lens]&&d.DWR.TYPE[lens][k3];
   return p3&&t3?J('지금 대운의 지지는 내 '+(v.place==='day'?'일지':'월지')+'와 '+v.type+josa(v.type,'이','가')+' 걸려 있어요. '+p3+' ',t3):'';}
@@ -187,7 +185,7 @@ function paragraphs(c,sd){var id=c&&(c.editorialContractId||c.id);if(!id||!sd||!
   // 2026-12-05 앞 문장이 다른 장과 겹쳐 빠지고 '…있어서예요.'·'근거는 …' 꼬리만 남으면 꼬리도 뺀다
   if(u!==t)u=String(u).split(/(?<=[.!?])\s+/).filter(function(s,i){return !(i===0&&(/(?:있어서|이뤄서)예요\.$/.test(s)||/^근거는 /.test(s)));}).join(' ').trim();
   return {key:x.key,text:u};}).filter(function(p){var k=String(p.text||'').replace(/\s+/g,'');if(!k||seenP[k])return false;seenP[k]=1;return true;});}
-function html(c,esc,part){var sd=c&&c.readingVisualData,ps=paragraphs(c,sd),AF=R.AgeFit,ab=AF?AF.band(sd):'';if(ab)ps=ps.map(function(p){return {key:p.key,text:AF.text(p.text,ab)};}).filter(function(p){return p.text;});if(part==='more'||part==='all')return ps.slice(part==='all'?0:1).map(function(p){return '<p class="lead" data-reading-role="insight" data-insight-key="'+p.key+'">'+esc(p.text)+'</p>';}).join('');if(part==='one')ps=ps.slice(0,1);if(!ps.length)return '';
+function html(c,esc,part){var sd=c&&c.readingVisualData,ps=paragraphs(c,sd),AF=R.AgeFit,ab=AF?AF.band(sd):'';if(ab)ps=ps.map(function(p){return {key:p.key,text:(AF.para||AF.text)(p.text,ab,c&&(c.editorialContractId||c.id))};}).filter(function(p){return p.text;});if(part==='more'||part==='all')return ps.slice(part==='all'?0:1).map(function(p){return '<p class="lead" data-reading-role="insight" data-insight-key="'+p.key+'">'+esc(p.text)+'</p>';}).join('');if(part==='one')ps=ps.slice(0,1);if(!ps.length)return '';
  return '<div class="reading-insight"><h3>이 사주에서만 읽히는 포인트</h3>'+ps.map(function(p){return '<p class="lead" data-reading-role="insight" data-insight-key="'+p.key+'">'+esc(p.text)+'</p>';}).join('')+'</div>';}
 R.ReadingInsightData=R.ReadingInsightData||{};
 R.ReadingInsight={paragraphs:paragraphs,html:html,facts:facts,assign:assign,PLAN:PLAN,SPARE:SPARE,FALLBACK:FALLBACK};

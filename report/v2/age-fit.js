@@ -34,6 +34,9 @@
     if (!b || !t) return t || '';
     return String(t).split(/\n{2,}/).map(function (p) { return split(p).filter(function (s) { return !odd(s, b, scene); }).join(' ').trim(); }).filter(Boolean).join('\n\n');
   }
+  // 2026-12-20 은퇴한 나이(만 65세 이상)의 커리어 장: 장 본문은 은퇴 뒤 일을 말하는데 붙는 문단이 회의·팀장 이야기면 앞뒤가 튀므로 문단째 뺀다
+  var OFFICE = /사무실|회사|직장|출근|퇴근|상사|팀장|팀원|회의|연봉|승진|이직|입사|부서|동료/;
+  function para(t, b, id) { if (b === 'senior' && /^timeline_career_/.test(id || '') && OFFICE.test(String(t || ''))) return ''; return text(t, b); }
   function hits(t, b, scene) { return split(t).filter(function (s) { return odd(s, b, scene); }); }
   // 나이대별 대체 문장: 문단이 통째로 빠졌을 때 쓰는, 지금 나이에서 확인할 수 있는 장면(주제별)
   var FILL = {
@@ -52,6 +55,6 @@
   };
   // title 을 넣어 장마다 다른 문장이 되게 한다(장 사이 같은 문장 반복 방지)
   function fill(b, topic, title) { var f = FILL[b] && (FILL[b][topic] || FILL[b].self) || ''; return f && title ? '‘' + String(title).replace(/[?？]$/, '') + '’ 이야기를 지금 나이에 빗대 보면, ' + f : '지금 나이에서는 ' + f; }
-  R.AgeFit = { set: set, ageOf: ageOf, band: band, odd: odd, text: text, hits: hits, fill: fill, ADULT: ADULT, NOW_EXP: NOW_EXP, SENIOR_ODD: SENIOR_ODD, NEGATED: NEGATED };
+  R.AgeFit = { set: set, ageOf: ageOf, band: band, odd: odd, text: text, para: para, hits: hits, fill: fill, ADULT: ADULT, NOW_EXP: NOW_EXP, SENIOR_ODD: SENIOR_ODD, NEGATED: NEGATED };
   if (typeof module !== 'undefined' && module.exports) module.exports = R.AgeFit;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -93,16 +93,16 @@
         R2.lv && R2.lv !== 'low' && !out.love.some(function (c) { return c.label === '부부 사이'; }) ? C('warn', '평소 부부 사이', '살면서 사이가 한 번 크게 흔들리기 쉬워요', '', '서운한 건 쌓아 두지 말고 그때그때 말하세요.') : null]); }
     return out;
   }
-  var CALM = { wealth: '올해 돈 때문에 크게 속 썩을 일은 안 보여요', career: '올해 일 때문에 크게 흔들릴 일은 안 보여요', love: '올해 사람 때문에 크게 속상할 일은 안 보여요', health: '올해 다치거나 수술을 조심할 신호는 뚜렷하지 않아요' };
+  var CALM = { wealth: '따로 걸리는 신호가 없어서, 올해 돈 때문에 크게 속 썩을 일은 안 보여요', career: '따로 걸리는 신호가 없어서, 올해 일 때문에 크게 흔들릴 일은 안 보여요', love: '따로 걸리는 신호가 없어서, 올해 사람 때문에 크게 속상할 일은 안 보여요', health: '다치거나 수술을 조심하라는 신호는 올해 뚜렷하게 보이지 않아요' };
   var LABEL = { wealth: '돈', career: '일', love: '인연', health: '몸' };
   // 분야 장에 붙일 절 하나: { id:'honest', title, paras:[{ role:'verdict', cards, text }] } — text 는 문장 검사(quality.js·sentences)용
   // 안내 한 줄은 카드 색에 맞춘다(2026-12-16 사용자: 좋음 카드 아래 '막아 두자'가 어색) — 좋음만·조심만·섞임
   function noteOf(cs) {
     if (!cs.length) return '';
     var good = cs.some(function (c) { return c.tone === 'good'; }), bad = cs.some(function (c) { return c.tone !== 'good'; });
-    if (good && bad) return '꼭 그렇게 된다는 뜻은 아니에요. 좋은 신호는 잡고, 조심 신호는 미리 막아 두자는 뜻이에요.';
-    if (good) return '꼭 그렇게 된다는 뜻은 아니에요. 기회가 왔을 때 놓치지 않게 미리 준비해 두세요.';
-    return '꼭 그렇게 된다는 뜻은 아니에요. 미리 알고 막아 두자는 신호예요.';
+    if (good && bad) return '꼭 그렇게 된다는 게 아니라, 좋은 신호는 잡고 조심할 일은 미리 막아 두자는 뜻이에요.';
+    if (good) return '꼭 그렇게 된다는 뜻은 아니니, 기회가 왔을 때 놓치지 않게 미리 준비해 두세요.';
+    return '꼭 그렇게 된다는 게 아니라, 미리 알고 막아 두자는 신호예요.';
   }
   // 2026-12-18 지수가 낮은 해(앞에서 '버거운 해'라고 말한 분야)인데 따로 걸린 사건 신호가 없으면, '걸리는 신호 없음'만 덩그러니 있어 앞말과 어긋나 보였다 — 뜻을 한 줄로 잇는다
   var CALM_LOW = { wealth: '큰돈이 한 번에 빠지는 일이 안 보인다는 뜻이지, 새는 돈까지 없다는 말은 아니에요.', career: '자리를 잃거나 크게 다툴 일이 안 보인다는 뜻이지, 일이 힘들지 않다는 말은 아니에요.', love: '관계가 깨질 일이 안 보인다는 뜻이지, 서운함까지 없다는 말은 아니에요.', health: '그렇다고 몸이 편한 해는 아니에요. 피로가 쌓이는 해라 쉬는 시간은 그대로 챙겨야 해요.' };
@@ -117,7 +117,7 @@
     var it = H && H.mind && H.mind[key]; if (!it || !it.length) return null;
     return { id: 'honest-mind', title: '올해 흔들릴 때, 마음 다루는 법', paras: [{ role: 'mind', items: it,
       text: it.map(function (x) { return [x.key + '.', x.mind.join('. ') + '.', x.act.join('. ') + '.'].join(' '); }).join(' '),
-      note: '일이 꼭 생긴다는 뜻은 아니에요. 그 해에 마음이 먼저 지치지 않도록 미리 챙길 것을 적었어요.' }] };
+      note: '그런 일이 꼭 생긴다는 게 아니라, 마음이 먼저 지치지 않도록 미리 챙길 것을 적었어요.' }] };
   }
   root.NewyearHonest = { build: build, section: section, mindSection: mindSection };
 })(typeof window !== 'undefined' ? window : globalThis);

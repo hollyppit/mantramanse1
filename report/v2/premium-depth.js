@@ -77,8 +77,8 @@
   var gName = function (D, g) { return D.G[g] + '(' + D.GT[g] + ')'; };
 
   // 2026-12-19 계산 설명('다섯 가지 힘 가운데 …') 대신 생활에서 어떤 모습인지로 말한다
-  var D_MAX = { bi: '무슨 일이든 내 생각대로 해야 직성이 풀려요. 남이 정해 준 대로 하면 금방 시들해져요.', sik: '속에 있는 걸 꺼내야 사는 사람이에요. 말이든 글이든 손으로 만드는 것이든, 표현할 데가 없으면 답답해해요.', jae: '머릿속에서 늘 현실을 계산해요. 이게 득이 되는지, 얼마가 드는지부터 떠올라요.', gwan: '맡은 일은 끝까지 해내야 마음이 놓여요. 남들이 대충 넘기는 것도 그냥 못 지나가요.', in: '움직이기 전에 생각을 오래 해요. 충분히 알아보고 납득이 돼야 몸이 움직여요.' };
-  var D_MIN = { bi: '대신 내 주장을 끝까지 밀고 가는 건 어려워해요. 결정적인 순간에 남의 말에 흔들려요.', sik: '대신 속마음을 꺼내는 건 서툴러요. 말 안 해도 알아주길 바라다 혼자 서운해져요.', jae: '대신 돈이나 실속을 챙기는 건 자꾸 뒤로 밀려요. 좋은 일 하고도 남는 게 없을 때가 있어요.', gwan: '대신 정해진 틀에 맞추는 건 답답해해요. 누가 시키면 하려던 것도 하기 싫어져요.', in: '대신 쉬면서 돌아보는 시간은 부족해요. 생각보다 행동이 앞서서 뒤늦게 아차 할 때가 있어요.' };
+  var D_MAX = { bi: '무슨 일이든 내 생각대로 해야 직성이 풀려요. 그래서 남이 정해 준 대로 하는 일에는 금방 시들해져요.', sik: '속에 있는 걸 꺼내야 사는 사람이에요. 말이든 글이든 손으로 만드는 것이든, 꺼내 놓을 데가 없으면 답답해서 못 견뎌요.', jae: '머릿속에서 늘 현실을 계산해요. 무슨 얘기를 들어도 이게 득이 되는지, 얼마가 드는지부터 떠올라요.', gwan: '맡은 일은 끝까지 해내야 마음이 놓여요. 그래서 남들이 대충 넘기는 것도 그냥 못 지나가요.', in: '움직이기 전에 생각을 오래 해요. 충분히 알아보고 납득이 돼야 비로소 몸이 움직여요.' };
+  var D_MIN = { bi: '그런데 막상 내 주장을 끝까지 밀고 가야 할 때는 약해져서, 결정적인 순간에 남의 말에 흔들려요.', sik: '그런데 정작 속마음을 꺼내는 건 서툴러서, 말 안 해도 알아주길 바라다 혼자 서운해져요.', jae: '그러다 보니 돈이나 실속을 챙기는 건 자꾸 뒤로 밀려서, 좋은 일 하고도 남는 게 없을 때가 있어요.', gwan: '그만큼 정해진 틀에 맞추는 건 답답해해서, 누가 시키면 하려던 것도 하기 싫어져요.', in: '그러느라 쉬면서 돌아보는 시간은 부족해서, 뒤늦게 아차 할 때가 있어요.' };
   var L_PULL = { bi: '당신은 자기 주관이 뚜렷하고 당당한 사람에게 눈이 가요.', sik: '당신은 말이 재미있고 표현이 많은 사람에게 눈이 가요.', jae: '당신은 능력 있고 현실적인 사람에게 눈이 가요.', gwan: '당신은 반듯하고 책임감 있는 사람에게 눈이 가요.', in: '당신은 생각이 깊고 차분한 사람에게 눈이 가요.' };
   var L_FIT = { bi: '당신에게는 내 편에 서서 함께 버텨 주는 사람이 그래요.', sik: '당신에게는 내 얘기를 꺼내게 해 주고 같이 웃는 사람이 그래요.', jae: '당신에게는 생활을 야무지게 챙기고 같이 계획을 세우는 사람이 그래요.', gwan: '당신에게는 약속을 지키고 기준이 분명한 사람이 그래요.', in: '당신에게는 조급해하지 않고 내 말을 끝까지 들어 주는 사람이 그래요.' };
   // ── ① 내면의 구조: 장마다 읽는 값이 다르다 ──
@@ -90,27 +90,27 @@
     timeline_wealth_03: function (pf, D) {
       var G = pf.G, bi = G[0], sik = G[1], jae = G[2];
       var head = '';
-      var read = bi >= jae * 2 && bi >= 25 ? '번 돈이 사람들한테 나가요. 밥값, 빌려준 돈, 의리로 낸 돈이 통장에서 제일 먼저 빠져요.'
+      var read = bi >= jae * 2 && bi >= 25 ? '당신이 번 돈은 주로 사람들한테 나가요. 밥값, 빌려준 돈, 의리로 낸 돈이 통장에서 제일 먼저 빠지니, 돈이 왜 안 남는지 궁금하면 사람에게 쓴 돈부터 세어 보세요.'
         // 2026-12-06 비교 말은 화면에 보이는 정수로 — 31% 와 33% 에 '보다 무거워'가 붙지 않게, 차이가 크면 '맞먹어'도 쓰지 않는다
-        : jae >= 30 && pf.help < 42 ? '버는 동안 많이 지치고, 그 피로를 돈으로 풀어요. 힘들게 번 날일수록 지갑이 쉽게 열려요.'
-          : jae < 10 ? '돈에 큰 관심이 없는 편이라, 얼마가 나갔는지도 잘 몰라요. 일부러 챙겨야 남아요.'
-            : sik >= 10 && jae >= 10 ? '버는 재주는 있어요. 문제는 관리예요. 들어온 돈이 어디로 갔는지 모를 때 새고 있는 거예요.'
-              : '크게 새는 구멍은 없어요. 매달 무심코 쓰는 작은 돈, 거기서 새요.';
+        : jae >= 30 && pf.help < 42 ? '당신은 버는 동안 많이 지치고, 그 피로를 다시 돈으로 풀어요. 그래서 힘들게 번 날일수록 지갑이 쉽게 열려요.'
+          : jae < 10 ? '당신은 돈에 큰 관심이 없는 편이라 얼마가 나갔는지도 잘 몰라요. 그러니 저절로 모이기를 기다리지 말고 일부러 챙겨야 남아요.'
+            : sik >= 10 && jae >= 10 ? '당신은 버는 재주는 있는데 들어온 돈을 관리하는 데 약해요. 돈이 어디로 갔는지 떠오르지 않는다면, 바로 거기서 새고 있는 거예요.'
+              : '그래도 당신에게 크게 새는 구멍은 없어요. 샌다면 매달 무심코 쓰는 작은 돈에서 새요.';
       return head + read;
     },
     timeline_career_07: function (pf, D) {
       var G = pf.G, gw = G[3], me = G[0] + G[1], org = pf.senior || pf.young ? '모임' : '조직';
       var head = '';
-      var read = gw < 10 ? org + '의 규칙 자체가 답답하게 느껴지는 사람이에요. "왜 꼭 이렇게 해야 하지?"가 자주 떠오를 거예요.'
-        : gw > me ? org + '에서 할 말을 삼키는 편이에요. 싸움이 나기보다 속에 쌓여요.'
+      var read = gw < 10 ? org + '의 규칙 자체를 답답하게 느끼는 사람이에요. 그래서 "왜 꼭 이렇게 해야 하지?" 하는 생각이 자주 들 거예요.'
+        : gw > me ? org + '에서 할 말을 삼키는 편이에요. 그래서 겉으로는 싸움이 안 나는데, 속에는 하나씩 쌓여요.'
           : me >= gw * 2 ? '아닌 건 아니라고 말하는 사람이에요. 그래서 ' + (pf.young ? '규칙이나 앞장서는 사람' : '윗사람이나 규칙') + '과 자주 부딪혀요.'
             : '맞출 때는 맞추고, 아닌 것 같으면 한마디 하는 편이에요.';
-      return head + read + (pf.help < 42 ? ' 부딪히고 나면 남들보다 오래 지치니, 싸울 일은 골라서 싸우세요.' : pf.help > 58 ? ' 버티는 건 잘하니, 한 걸음 물러서는 연습만 더하면 돼요.' : ' 버틸 줄도 물러설 줄도 아는 편이에요.');
+      return head + read + (pf.help < 42 ? ' 게다가 한번 부딪히고 나면 남들보다 오래 지치니, 나설 일은 골라서 나서세요.' : pf.help > 58 ? ' 버티는 힘은 이미 충분하니, 한 걸음 물러서는 연습만 더하면 돼요.' : ' 다행히 버틸 때와 물러설 때를 가릴 줄 아니, 중요한 일에서만 목소리를 내면 돼요.');
     },
     // 끌림·맞음: 주 규칙이 이미 '어떤 사람에게 끌리고 누구와 맞는지'를 말하므로, 여기서는 그 판단이 나온 값만 보여 준다(다른 사람형을 새로 말하면 모순)
     timeline_love_05: function (pf, D, pick, P) {
       var G = pf.G, i = GN.indexOf(pf.dom), id = pick && pick.id || '';
-      if (id === 'l05-mix') return '마음속에 두 가지 이상형이 같이 있어요. 하나는 반듯하고 믿음직한 사람, 하나는 자유롭고 자극적인 사람이에요. 그래서 설레는 사람과 같이 살기 편한 사람이 서로 다를 때가 많아요.';
+      if (id === 'l05-mix') return '당신 마음속에는 두 가지 이상형이 같이 있어요. 하나는 반듯하고 믿음직한 사람이고, 다른 하나는 자유롭고 자극적인 사람이에요. 그래서 설레는 사람과 같이 살기 편한 사람이 서로 다를 때가 많아요.';
       var s = '사람은 자기와 닮은 사람에게 먼저 끌려요. ' + L_PULL[pf.dom];
       if (pf.yongG && pf.yongG !== pf.dom) s += ' 그런데 오래 편한 사람은 나에게 없는 걸 채워 주는 사람이에요. ' + L_FIT[pf.yongG];
       return s;
@@ -154,12 +154,12 @@
   }
 
   // ── ② 수식 문단 고르기: 주 규칙이 이미 쓴 조건(same)은 건너뛰고, 약점 1 + 강점 1 을 우선 ──
-  function pickMods(chapterId, pf, pick) {
+  function pickMods(chapterId, pf, pick, ch) {
     var D = X(), list = (D.MODS[chapterId] || []);
     var used = pick ? pick.all.concat([].concat.apply([], pick.any || [])) : [];
     if (workOff(chapterId, pf)) return [];
     // 주 규칙이 이미 쓴 조건(그 긴장을 만든 태그 + 문단의 same)은 건너뛴다 — 같은 얘기 두 번 금지
-    var ok = list.filter(function (m) { var tg = pf.tensions[m.t]; return tg && !(pf.young && (m.adult || ADULT_RE.test(m.text))) && !(m.same || []).concat(tg).some(function (t) { return used.indexOf(t) >= 0; }); });
+    var ok = list.filter(function (m) { var tg = pf.tensions[m.t]; return tg && !(m.side && [m.side[1], '', null].indexOf(vsSide(pf, ch, m.side[0])) < 0) /* 2026-12-20 같은 장 저울이 반대쪽이면 그 문단을 쓰지 않는다 */ && !(pf.young && (m.adult || ADULT_RE.test(m.text))) && !(m.same || []).concat(tg).some(function (t) { return used.indexOf(t) >= 0; }); });
     var risk = ok.filter(function (m) { return !m.good; }), good = ok.filter(function (m) { return m.good; });
     var out = []; if (risk[0]) out.push(risk[0]); if (good[0]) out.push(good[0]); else if (risk[1]) out.push(risk[1]);
     return out;
@@ -200,6 +200,7 @@
     var innerFn = INNER[id] || (D.INNER && D.INNER[id]), inner = '';
     if (innerFn) { try { inner = INNER[id] ? innerFn(pf, D, c.pick, c.P) : innerFn(helper(pf, D, c)); } catch (e) { inner = ''; } inner = inner ? dd(inner) : ''; }
     if (inner && pf.young && ADULT_RE.test(inner)) inner = '';
+    if (inner && pf.senior && /^timeline_career_/.test(id) && /회사|직장|출근|퇴근|상사|팀장|회의|연봉|승진/.test(inner)) inner = '';   // 2026-12-20 은퇴 뒤 이야기를 하는 장에 회사 생활 문단이 끼지 않게
     // 2026-12-19 결론→생활 장면→약점은 한 규칙이 이어 쓴 글이라 그 사이에 끼우지 않고, 셋이 끝난 바로 뒤에 '왜 그런지'로 잇는다(사용자 "문장이 전체적으로 자연스럽게 이어졌으면")
     var inAt = at('conflict'); if (inAt < 0) inAt = at('life'); if (inAt < 0) inAt = at('core');
     if (inner) rows.splice(inAt + 1, 0, { stage: 'inner', label: '내면의 구조', text: inner });
@@ -211,7 +212,7 @@
       for (var i = 0; i < list.length; i++) { if (pf.young && ADULT_RE.test(list[i])) continue; var s = dd(list[i]); if (s) { scenesUsed.push(m.t); return s; } }
       return '';
     };
-    var mods = pickMods(id, pf, c.pick), modRows = mods.map(function (m, k) { var body = dd(m.text), sc = body ? sceneFor(m) : ''; return { stage: k ? 'combo' : 'twist', label: k ? '함께 보는 조건' : '양면성과 반전', text: body ? (sc ? sc + ' ' + body : body) : '' }; }).filter(function (r) { return r.text; });
+    var mods = pickMods(id, pf, c.pick, c.ch), modRows = mods.map(function (m, k) { var body = dd(m.text), sc = body ? sceneFor(m) : ''; return { stage: k ? 'combo' : 'twist', label: k ? '함께 보는 조건' : '양면성과 반전', text: body ? (sc ? sc + ' ' + body : body) : '' }; }).filter(function (r) { return r.text; });
     var ci = at('inner'); if (ci < 0) ci = at('conflict'); if (ci < 0) ci = at('life');
     Array.prototype.splice.apply(rows, [ci + 1, 0].concat(modRows));
     // ③ 내게 맞는 한 가지 + 다음 장 — 맨 끝

@@ -7,6 +7,13 @@
  var adminView=function(){try{return !!(root.sessionStorage&&root.sessionStorage.getItem('mt_pw'))||/[?&]preview=1(&|$)/.test(root.location&&root.location.search||'');}catch(e){return false;}}; // 오류 코드 접기는 관리자에게만(2026-12-07)
  var esc=function(t){return String(t==null?'':t).replace(/[&<>"']/g,function(x){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x];});};
  var sentences=function(t){return String(t||'').split(/(?<=[.!?。])\s+|\n{2,}/).map(function(x){return x.trim();}).filter(Boolean);};
+ // 2026-12-20 두 문장(110자)마다 무조건 줄을 나누던 것 → 한 이야기는 한 문단으로. 길면 비슷한 길이로 나누되, 앞 문장을 받는 말(그래서·그런데·그러니 …) 앞에서는 나누지 않고 한 문장만 홀로 떨어뜨리지 않는다
+ var CHUNK_MAX=190,JOINER=/^(그래서|그런데|그러니|그러다|그래도|그래야|그러면|그럴|그렇게|그렇다|그 |그게|그때|그것|그건|그만큼|그럼|다만|대신|하지만|반대로|이럴|이런|이렇게|이건|이게|이 |이때|특히|또 |게다가|예를)/;
+ function chunkSentences(ss){var cut=ss.findIndex(function(x,i){return i<ss.length-1&&!/[.!?。…)"'”’」]$/.test(x);});if(cut>=0)return chunkSentences(ss.slice(0,cut+1)).concat(chunkSentences(ss.slice(cut+1)));   // 마침표 없는 줄(근거 목록)은 다음 줄과 붙이지 않는다
+  var tot=ss.reduce(function(a,x){return a+x.length+1;},0);if(ss.length<=2||tot<=CHUNK_MAX)return ss.length?[ss.join(' ')]:[];
+  var k=Math.min(Math.ceil(tot/CHUNK_MAX),Math.floor(ss.length/2)),out=[],from=0,acc=0,aim=tot/k;
+  for(var i=0;i<ss.length;i++){acc+=ss[i].length+1;var left=ss.length-1-i;if(out.length<k-1&&i-from>=1&&left>=2&&acc>=aim*0.7&&(!JOINER.test(ss[i+1])||acc>=CHUNK_MAX*1.3)){out.push(ss.slice(from,i+1).join(' '));from=i+1;acc=0;}}
+  out.push(ss.slice(from).join(' '));return out;}
  var key=function(t){return t.replace(/[\s\p{P}\p{S}]/gu,'');};
   var MAYBE_NOTE=/^(이건 |이것은 )?(가능성이지|가능성일 뿐) 정해진 (일|것)은 아니에요\.?$/;
  function organize(chapter){
@@ -175,7 +182,7 @@
   v=v.replace(new RegExp('(일지|월지) ([子丑寅卯辰巳午未申酉戌亥])\\(('+TG_RE+')\\)','g'),function(m,seat,b,g){return SEAT_K[seat]+'의 '+hzK(b)+'('+VAL_PLAIN[g]+')';});
   return v;}
  function plainBasis(t){var v=plainSay(t);PLAIN_WHY.forEach(function(p){v=v.replace(p[0],p[1]);});v=v.replace(/(함께 확인한 것|내 사주에서 확인한 것): (.+?)(?=\.(?:\s|$)|$)/g,function(m,h,b){return h+': '+valueLine(b);});return v.replace(/\s{2,}/g,' ').trim();}
- function readingParagraphs(text,shorten){var blocks=[];String(text||'').split(/\n+/).filter(function(t){return t.trim();}).forEach(function(block){block=plainSay(block);if(!block)return;if(shorten)block=concise(block.trim());var group=[],size=0;sentences(block).forEach(function(sentence){var example=/^예를\s*들[어면]/.test(sentence);if(group.length&&(example||group.length>=2||size+sentence.length>110)){blocks.push(group.join(' '));group=[];size=0;}group.push(sentence);size+=sentence.length+1;});if(group.length)blocks.push(group.join(' '));});return blocks;}
+ function readingParagraphs(text,shorten){var blocks=[];String(text||'').split(/\n+/).filter(function(t){return t.trim();}).forEach(function(block){block=plainSay(block);if(!block)return;if(shorten)block=concise(block.trim());chunkSentences(sentences(block)).forEach(function(g){blocks.push(g);});});return blocks;}
  function withPart(part,html){return part&&R.ReadingPlus?html+R.ReadingPlus.feedback(part):html;}
  function readingParagraphHtml(text,role,shorten){return readingParagraphs(text,shorten).map(function(t){var part=R.ReadingPlus&&R.ReadingPlus.partFor?R.ReadingPlus.partFor(t):'';return '<p class="lead'+(/^예를\s*들[어면]/.test(t)?' reading-example':'')+'" data-reading-role="'+esc(role)+'">'+esc(t)+'</p>';}).join('');}
  function midFeedback(text){var found='';readingParagraphs(text,false).some(function(t){var part=R.ReadingPlus&&R.ReadingPlus.partFor?R.ReadingPlus.partFor(t):'';if(part){found=part;return true;}return false;});return found&&R.ReadingPlus?R.ReadingPlus.feedback(found,null,true):'';}

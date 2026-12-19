@@ -150,10 +150,10 @@
   function transition(prev, p) {
     if (!prev) return '';
     var d = p.fit - prev.fit;
-    if (prev.fit >= 0 && p.fit < -12) return '잘 풀리던 일이 한 번 주춤하는 때예요.';
-    if (prev.fit < -12 && p.fit >= 0) return '막혀 있던 일이 풀리기 시작하는 때예요.';
-    if (d >= 20) return '앞 10년보다 확실히 숨통이 트여요.';
-    if (d <= -20) return '앞 10년보다 확실히 무거워져요.';
+    if (prev.fit >= 0 && p.fit < -12) return '앞 10년에 잘 풀리던 일이 한 번 주춤해요.';
+    if (prev.fit < -12 && p.fit >= 0) return '앞 10년에 막혀 있던 일이 풀리기 시작해요.';
+    if (d >= 20 && p.tone !== 'hard') return '앞 10년보다 확실히 숨통이 트여요.';
+    if (d <= -20 && p.tone !== 'good') return '앞 10년보다 확실히 무거워져요.';
     return '';
   }
   function periodText(D0, st, lens, p, prev) {
@@ -204,7 +204,7 @@
     var out = low5 ? '앞으로 5년은 ' + LENS_WORD[lens] + ' 쪽으로 쉽게 풀리는 해가 많지 않아요. ' + {life:'그래도 ',wealth:'그래도 돈은 ',career:'그래도 일은 ',love:'그래도 인연은 '}[lens] + best.y + '년에 그나마 덜 막혀요.' : '앞으로 5년 중 ' + area + ' 가장 잘 풀리는 해는 ' + best.y + '년이에요.';
     // 2026-12-07 사용자 '세세하게 전수 검토': 12월에 '가장 실리는 해는 2026년'처럼 끝나 가는 해만 말하지 않게, 올해는 '올해(… 입춘까지)'로 남은 기간을 밝힌다(세운은 입춘에 바뀜)
     if (best.y === Y) out = out.replace(best.y + '년이에요', '올해(' + Y + '년 운, ' + (Y + 1) + '년 2월 초 입춘까지)예요').replace(best.y + '년이', '올해(' + Y + '년 운, ' + (Y + 1) + '년 2월 초 입춘까지)가');
-    if (worst && worst.y !== best.y) out += ' ' + worst.y + '년은 ' + (sh ? LENS_WORD[lens] + ' 쪽으로 가장 안 풀리는 해라' : '일이 잘 안 풀리는 해라') + (worst.clash ? ' 갑작스러운 변화까지 겹치기 쉬우니' : '') + ' 큰 결정은 피하세요.';
+    if (worst && worst.y !== best.y) out += ' ' + worst.y + '년은 ' + (sh && lens !== 'life' ? LENS_WORD[lens] + ' 쪽으로 가장 안 풀리는 해라' : '일이 잘 안 풀리는 해라') + (worst.clash ? ' 갑작스러운 변화까지 겹치기 쉬우니' : '') + ' 큰 결정은 피하세요.';
     return out;
   }
   // 장 하나에 넣는 '운이 바꾸는 것' 단계: 지금 대운 + 다음 대운(+지난 대운 한 줄) + 앞으로 5년 세운
@@ -228,11 +228,11 @@
     var CONT = ['앞 10년과 분위기가 비슷해요.', '앞 10년에 하던 대로 이어 가면 되는 때예요.', '앞 10년과 크게 달라지지 않아요. 그때 다진 것을 이어 가기 좋아요.', '앞 10년과 비슷하게 흘러가요.'];
     return o !== f ? o : CONT[rotIdx(salt) % CONT.length]; }
   // 2026-12-19 '…시기예요' 다음 칸에 '…시기가 10년 더 이어져요'로 같은 문장이 되풀이돼 읽기 지루했다 → '결혼 이야기로 보면 앞 10년과 비슷해요.'(장마다 다른 eye). 조언 문장까지 다시 쓰면 같은 말이 되풀이돼 한 줄로만
-  function contSame(t, salt, eye) { if (!eye || !/보면$/.test(eye)) return contFirst(t, salt); return eye + ' 앞 10년과 비슷해요.'; }
+  function contSame(t, salt, eye, rest) { if (!eye || !/보면$/.test(eye)) return contFirst(t, salt); return eye + ' 앞 10년의 흐름이 그대로 이어져요.' + (rest ? ' ' + rest : ''); }
   function rotIdx(s) { var h = 0; s = String(s || ''); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
   function pastAll(t) { return sentences(t).map(pastOne).join(' '); }
   function pastOne(f) {
-    return f.replace(/시기예요\.$/, '시기였어요.').replace(/때예요\.$/, '때였어요.').replace(/쉬워요\.$/, '쉬웠어요.').replace(/있어요\.$/, '있었어요.').replace(/늘어나요\.$/, '늘어났어요.').replace(/늘어요\.$/, '늘었어요.').replace(/와요\.$/, '왔어요.').replace(/모아요\.$/, '모았어요.').replace(/여요\.$/, '였어요.').replace(/져요\.$/, '졌어요.').replace(/커져요\.$/, '커졌어요.').replace(/돼요\.$/, '됐어요.').replace(/이에요\.$/, '이었어요.').replace(/([가-힣])예요\.$/, '$1였어요.');
+    return f.replace(/(주춤|시작)해요\.$/, '$1했어요.').replace(/시기예요\.$/, '시기였어요.').replace(/때예요\.$/, '때였어요.').replace(/쉬워요\.$/, '쉬웠어요.').replace(/있어요\.$/, '있었어요.').replace(/늘어나요\.$/, '늘어났어요.').replace(/늘어요\.$/, '늘었어요.').replace(/와요\.$/, '왔어요.').replace(/모아요\.$/, '모았어요.').replace(/여요\.$/, '였어요.').replace(/져요\.$/, '졌어요.').replace(/커져요\.$/, '커졌어요.').replace(/돼요\.$/, '됐어요.').replace(/이에요\.$/, '이었어요.').replace(/([가-힣])예요\.$/, '$1였어요.');
   }
   function luckSpec(M, ch, now, chapterId) {
     var D0 = D(); if (!D0) return null;
@@ -245,7 +245,7 @@
     if (!spec || !spec.g) {
       // 장 고유 문장(CH_LUCK)이 없는 장: luckStage0 와 같은 주제별 대운 문장(periodText)을 앞 두 문장만 쓴다. 문형 돌림 순번은 따로 둬 본문 문장이 바뀌지 않게 한다
       var lens = CHAPTERS[chapterId], D0 = D(); if (!lens || chapterId === 'timeline_self_20' || ci < 0 || !D0 || !D0.OUT || !D0.OUT[lens]) return null;
-      var tmp = { variant: {} }, TR = /^(?:잘 굴러가던 흐름이 한 번 꺾이는|막혀 있던 흐름이 뒤집히는|앞 10년보다 확실히 숨통이|앞 10년보다 무게가)/, two = function (p, prev) { return sentences(periodText(D0, tmp, lens, p, prev)).filter(function (x) { return !TR.test(x); }).slice(0, 2).join(' '); };
+      var tmp = { variant: {} }, TR = /^앞 10년(?:에 잘 풀리던|에 막혀 있던|보다 확실히)/, two = function (p, prev) { return sentences(periodText(D0, tmp, lens, p, prev)).filter(function (x) { return !TR.test(x); }).slice(0, 2).join(' '); };
       var c0 = ps[ci], p0 = ps[ci - 1], q1 = ps[ci + 1], q2 = ps[ci + 2], cx = crossing(c0, q1, now);
       if (p0 && p0.age0 >= 16) items.push(cardItem(p0, '지나온 10년', pastAll(two(p0, ps[ci - 2]))));   // 어린 시절 구간은 주제별 문장이 없어(공통 YOUTH) 여러 장에 같은 문장이 되므로 뺀다
       items.push(cardItem(c0, cx ? '지금 · 곧 끝나요' : '지금', two(c0, p0)));
@@ -267,7 +267,8 @@
     var ADULT_CH = { timeline_self_34: 1, timeline_self_29: 1, timeline_love_07: 1, timeline_love_08: 1, timeline_love_09: 1, timeline_love_11: 1 };
     // 같은 성격의 10년이 세 번째로 나오면 장 문장을 또 쓰지 않는다(2026-12-04: '독립심이 강점으로 빛나지만…'이 지나온·지금·다음 칸에 연달아 나왔다)
     var shown = {}, MORE = ['이 10년도 비슷하게 흘러가요. 늘 하던 것 가운데 바꿀 것 하나만 골라 보세요.', '또 비슷한 10년이에요. 익숙해서 편하지만, 그만큼 대충 넘기기 쉬워요.', '비슷한 10년이 세 번째예요. 이제 안 맞는 습관 하나는 버려도 돼요.', '앞에서 하던 대로 쭉 이어지는 10년이에요. 잘되던 건 계속하고, 버릇처럼 하던 건 한 번 돌아보세요.', '이 10년도 익숙한 모습 그대로예요. 하던 걸 조금 더 크게 해 봐도 좋아요.', '앞에서 겪은 일이 이 10년에도 비슷하게 와요. 그때 아쉬웠던 것 하나를 이번에 고쳐 보세요.', '크게 달라지지 않는 10년이에요. 그동안 쌓은 걸 정리해 두기 좋아요.', '분위기가 바뀌지 않고 이어지는 10년이에요. 새로 벌이지 말고 하던 걸 더 잘하면 돼요.'], rot = (function () { var m = String(chapterId || '').match(/(\d+)$/); return m ? +m[1] : rotIdx(chapterId); })();
-    var say = function (p, before, first) { var k = shown[p.group] || 0; shown[p.group] = k + 1; if (k >= 2) return MORE[(k - 2 + rot) % MORE.length]; if (k === 1 && before && before.group === p.group) return contSame(g[p.group], chapterId, spec.eye); return first ? first(g[p.group]) : g[p.group]; };
+    var say = function (p, before, first) { var k = shown[p.group] || 0; shown[p.group] = k + 1; if (k >= 2) return MORE[(k - 2 + rot) % MORE.length]; if (k === 1 && before && before.group === p.group) return contSame(g[p.group], chapterId, spec.eye, before.tense === 'past' ? sentences(g[p.group]).slice(1).join(' ') : '');   // 지나온 칸은 첫 문장만 보여 주므로, 아직 안 나온 조언 문장을 이어 붙인다
+      return first ? first(g[p.group]) : g[p.group]; };
     if (prev && prev.age1 >= 20 && !spec.young && !(ADULT_CH[chapterId] && prev.age0 < 25)) items.push(cardItem(prev, '지나온 10년', say(prev, null, pastFirst)));
     items.push(cardItem(cur, cross ? '지금 · 곧 끝나요' : '지금', say(cur, items.length ? prev : null)));
     if (n1 && n1.age0 < 85 && adultOnly(n1)) items.push(cardItem(n1, cross ? '곧 들어와요' : '다음 10년', say(n1, cur)));
@@ -486,7 +487,7 @@
       return { stage: r.stage, text: keep || (r.stage === 'core' ? r.text : '') };
     }).filter(function (r) { return r.text; });
     if (out.some(function (r) { return r.stage !== 'luck' && ADULT_RE.test(r.text); }) && out[0] && out[0].stage === 'core') {
-      if (t) out[0] = { stage: 'core', text: '‘' + t + '’ 이야기는 아직 겪기 전일 수 있으니, 어른이 되었을 때의 모습을 미리 보는 셈으로 읽어 주세요. ' + out[0].text };
+      if (t) out[0] = { stage: 'core', text: '‘' + t + '’ 이야기는 아직 먼 일일 수 있으니, 어른이 된 내 모습을 미리 본다고 생각하고 읽어 주세요. ' + out[0].text };
     }
     return out;
   }
@@ -572,15 +573,15 @@
     var cardItems = [];   // 시기표 카드: 같은 periodText 문장을 시기별 칸으로도 내보낸다(본문 문단과 같은 문장)
     var line = function (p, prev) { var t = periodText(D0, st, 'life', p, prev); cardItems.push(cardItem(p, p.tense === 'past' ? '지나온 시기' : p.tense === 'current' ? '지금' : '앞으로', t)); return ageTxt(p) + ' · ' + p.gz + ' 대운 (' + p.year0 + '년~) — ' + t; };
     var rows = [];
-    rows.push({ stage: 'core', label: '내 인생의 모양: ' + A.name, text: hookS.slice(1).join(' ') + (cur ? ' 지금은 ' + ageTxt(cur) + ' 구간을 지나고 있어요.' : '') });
+    rows.push({ stage: 'core', label: '내 인생의 모양: ' + A.name, text: hookS.slice(1).join(' ') + (cur ? ' 그 가운데 지금은 ' + ageTxt(cur) + ' 시기를 지나고 있어요.' : '') });
     if (past.length) rows.push({ stage: 'life', label: '지나온 시기 — 맞춰 보기', text: past.map(function (p) { return line(p, ps[p.i - 1 - ps[0].i]); }).join('\n\n') });
     var hardest = ps.filter(function (p) { return p.age1 > 18 && p.age0 < 80; }).sort(function (a, b) { return a.fit - b.fit; })[0] || ps[0];
     var best = ps.filter(function (p) { return p.tense !== 'past' && p.age0 < 80 && !(p.tense === 'current' && crossing(p, ps[p.i - ps[0].i + 1], now)); }).sort(function (a, b) { return Math.min(40, b.fit) - Math.min(40, a.fit) || a.age0 - b.age0; })[0] || null;
     // 2026-12-06 같은 장 그래프 '앞으로 힘이 실리는 10년 순위' 1위(ReadingText.topDecades 'life')를 그대로 쓴다(52~62세 ↔ 1위 72~82세 엇갈림 해소)
     try { var RTl = R.ReadingText, sdl = RTl && RTl.topDecades ? sdOf(ch, now) : null, td = sdl ? RTl.topDecades(sdl, 'life', 1) : null, t0 = td && td.top[0]; if (t0) { var pb = ps.filter(function (p) { return Math.abs(p.year0 - t0.startYear) <= 1; })[0]; if (pb) best = pb; } } catch (e) { }
-    rows.push({ stage: 'conflict', label: '인생에서 가장 버거운 구간', text: josa(ageTxt(hardest) + '(' + hardest.gz + ' 대운)', '이/가') + ' 인생에서 가장 힘이 드는 때예요. ' + (hardest.tense === 'past' ? '이미 지나온 시기예요. 그때 생긴 버릇, 예를 들면 사람을 지나치게 경계하거나 미리 포기하는 버릇이 지금도 남아 있는지 돌아보세요.' : '그 전에 비상금과 건강, 믿을 사람 한두 명을 챙겨 두면 훨씬 덜 힘들어요.') });
+    rows.push({ stage: 'conflict', label: '인생에서 가장 버거운 구간', text: josa(ageTxt(hardest), '이/가') + ' 인생에서 가장 힘이 드는 때예요. ' + (hardest.tense === 'past' ? '다행히 이미 지나온 시기예요. 다만 그때 생긴 버릇은 아직 남아 있을 수 있으니, 사람을 지나치게 경계하거나 미리 포기하고 있지는 않은지 돌아보세요.' : '그래도 비상금과 건강, 믿을 사람 한두 명만 미리 챙겨 두면 훨씬 덜 힘들게 지나가요.') });
     if (cur || fut.length) rows.push({ stage: 'luck', label: '지금과 앞으로 — 준비하기', text: [cur ? '지금 · ' + line(cur, ps[cur.i - 1 - ps[0].i]) : ''].concat(fut.slice(0, 3).map(function (p) { return line(p, ps[p.i - 1 - ps[0].i]); })).filter(Boolean).join('\n\n') });
-    rows.push({ stage: 'advice', label: '흐름을 내 편으로 쓰는 법', text: A.tip + ' 앞으로 남은 시기 중에는 ' + (best ? josa(ageTxt(best) + '(' + best.gz + ' 대운)', '이/가') + ' 가장 잘 풀리는 때예요. 큰일은 그때에 맞추세요.' : '가장 잘 풀리던 때는 지나왔어요. 이제는 그때 만든 것을 지키고 다듬는 게 제일 중요해요.') });
+    rows.push({ stage: 'advice', label: '흐름을 내 편으로 쓰는 법', text: A.tip + ' 앞으로 남은 시기 중에는 ' + (best ? josa(ageTxt(best), '이/가') + (best.tone === 'hard' ? ' 그나마 덜 막히는 때이니, 큰일은 그때로 잡되 무리하지는 마세요.' : ' 가장 잘 풀리는 때이니, 큰일은 그때에 맞추세요.') : '지나온 때만큼 잘 풀리는 때가 드물어요. 그러니 이제는 그때 만든 것을 지키고 다듬는 게 제일 중요해요.') });
     rows.forEach(function (r) { r.text = dedupe(st, r.text); });
     var evd = evidenceRows(P, null, D0, ['대운은 ' + (ch.daeun.forward ? '순행' : '역행') + '이며, 첫 대운은 실제로 만 ' + (ps[0].age0).toFixed(1) + '세에 시작해요(대운수 ' + ch.daeun.num + '). 나이 구간은 대운이 바뀌는 실제 시각으로 계산했어요.', '인생의 모양은 10년 운마다의 흐름 점수를 이어서 나눴어요. 나이별 점수: ' + ps.filter(function (p) { return p.age0 < 80; }).map(function (p) { return Math.floor(p.age0) + '세 ' + Math.round(p.fit); }).join(' · ') + '.', TIME_NOTE]);
     return { card: cardItems.length >= 2 ? { items: cardItems, cross: '' } : null, chapterId: 'timeline_self_20', lens: 'life', rule: 'arc:' + arc, arc: arc, hook: hookS[0], rows: rows.filter(function (r) { return r.text; }), evidence: evd, trace: [], version: VERSION };
