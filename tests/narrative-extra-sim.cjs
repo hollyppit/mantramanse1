@@ -25,6 +25,8 @@ for (let i = 0; i < 120; i++) {
   ['timeline_self_37', 'timeline_love_06', 'timeline_career_15'].forEach(cid => {
     const r = LN.compose(M, ch, Date.UTC(2026, 10, 15, 3), cid, { state: LN.newState() }); if (!r || !D.EXTRA[r.rule]) return;
     const X = D.EXTRA[r.rule], life = (r.rows.find(x => x.stage === 'life') || {}).text || '', adv = (r.rows.find(x => x.stage === 'advice') || {}).text || '';
+    // 2026-12-22 장면 말투로 다시 쓴 규칙(EXTRA_FOLDED)은 생활·조언 덧붙임을 본문에 녹였으니 붙지 않아야 하고, 갈등 문장만 붙는다
+    if ((D.EXTRA_FOLDED || {})[r.rule]) { const cf = (r.rows.find(x => x.stage === 'conflict') || {}).text || ''; if (!life.includes(X.life) && !adv.includes(X.advice) && cf.includes(X.conflict)) hit++; else fails.push(`${cid} ${r.rule} 녹인 보강 문장이 또 붙음`); return; }
     if (life.includes(X.life) && adv.includes(X.advice)) hit++; else if (!/age:young/.test(JSON.stringify(Object.keys(LN.profile(M, ch, Date.UTC(2026, 10, 15, 3)).tags)))) fails.push(`${cid} ${r.rule} 보강 문장이 본문에 없음`);
   });
 }

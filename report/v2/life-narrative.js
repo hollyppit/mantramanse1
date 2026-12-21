@@ -551,7 +551,7 @@
       if (!pick && jwf) { var fid = WAY_RULE05[jwf.pick[0]] || WAY_RULE05[jwf.pick[1]]; cands.forEach(function (r) { if (!pick && r.id === fid) { pick = r; jwForced = true; trace.push({ id: r.id, result: 'selected(직업 판정 일하는 방식)' }); } }); }
       if (pick) {
         st.rules.add(pick.id);
-        var X = (D0.EXTRA || {})[pick.id] || {}, plus = function (t, x) { return x ? t + ' ' + x : t; };   // 얇은 장 보강(life-narrative-data-extra.js): 단계마다 덧붙이는 생활 장면 문장
+        var X = (D0.EXTRA || {})[pick.id] || {}; if ((D0.EXTRA_FOLDED || {})[pick.id]) X = { conflict: X.conflict }; var plus = function (t, x) { return x ? t + ' ' + x : t; };   // 얇은 장 보강(life-narrative-data-extra.js): 단계마다 덧붙이는 생활 장면 문장
         var rows = [{ stage: 'core', text: dedupe(st, (hedge ? hedge + ' ' : '') + pick.core) }, { stage: 'life', text: dedupe(st, plus(pick.life, X.life)) }, { stage: 'conflict', text: dedupe(st, plus(pick.conflict, X.conflict)) }, { stage: 'luck', text: luckStage(M, ch, now, lens, st, chapterId) }, { stage: 'advice', text: dedupe(st, plus(pick.advice, X.advice)) }].filter(function (r) { return r.text; });
         if (P.has('age:young') && pick.all.indexOf('age:young') < 0) rows = youngView(rows, chapterId, D0);
         var evd = jwForced ? [plainEv('일하는 방식 판정: 타고난 틀과 꼭 필요한 기운으로 보면 ‘' + jwf.name(jwf.pick[0]) + '’' + (jwf.pick[1] ? '·‘' + jwf.name(jwf.pick[1]) + '’' : '') + ' 쪽이 중심이에요. ‘나에게 맞는 직업 TOP’과 같은 판정이에요.'), TIME_NOTE] : evidenceRows(P, pick, D0, [pick.conf === 'moderate' ? '근거 강도: 보통 — 구조 하나가 아니라 기운의 비율로 읽은 해석이라, 맞지 않는 부분은 걸러 읽어 주세요.' : '근거 강도: 높음 — 원국의 구조(격국·강약·십성 배치)에서 직접 나온 해석이에요.', TIME_NOTE]);

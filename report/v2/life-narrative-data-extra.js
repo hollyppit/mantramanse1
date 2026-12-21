@@ -54,4 +54,6 @@
     'w08-careful': { life: '새 상품 설명서를 받아도 얼마 벌 수 있는지보다 얼마 잃을 수 있는지부터 찾아 읽어요.', conflict: '게다가 조심하느라 결정이 늦다 보니, 좋은 조건도 고민만 하다 놓치는 일이 반복돼요.', advice: '그래도 망설여지면 딱 석 달만 아주 작은 금액으로 겪어 보세요. 해 보고 나면 막연한 겁이 많이 줄어요.' },
     'w08-sik': { life: '그 분야 소식은 신나서 찾아보면서, 얼마 벌고 잃었는지 정리하는 일은 한없이 미뤄요.', conflict: '아직 좋아하는 종목은 반대로 손실이 나도 못 놓고 버티고요.', advice: '살 때 이유를 한 줄로 적어 두면, 그 이유가 사라졌을 때 미련 없이 정리하기 쉬워요.' },
   };
+  // 2026-12-22 장면 말투로 다시 쓴 규칙: 덧붙이던 생활·조언 문장을 본문 안에 녹였으므로 compose 가 life·advice 덧붙임을 건너뛴다(갈등 문장은 그대로 붙음)
+  D.EXTRA_FOLDED = {'c04-senior': 1, 'c04-senior-weak': 1, 'c07-senior': 1, 'c07-senior-weak': 1, 'c11-senior': 1, 'c11-senior-weak': 1, 'c15-gwan': 1, 'c15-in': 1, 'c15-senior': 1, 'c15-senior-weak': 1, 'c15-sik': 1, 'l03-bi': 1, 'l03-gwan': 1, 'l03-in': 1, 'l06-bi': 1, 'l06-in': 1, 'l06-jae': 1, 'l06-sik': 1, 'l06-wonjin': 1, 'l15-bi': 1, 'l15-in': 1, 'l15-jae': 1, 'w04-bi': 1, 'w05-bi': 1, 'w05-in': 1, 'w08-bi': 1, 'w08-careful': 1, 'w08-sik': 1, 'w15-gwan': 1, 'w15-sik': 1};
 })(typeof window !== 'undefined' ? window : globalThis);
