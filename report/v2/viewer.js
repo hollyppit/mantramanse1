@@ -82,7 +82,7 @@
     var sd; try { sd = R.SajuData.build(ch, { now: Date.now() }); } catch (e) { elog('caught', 'sd.build'); clearInterval(tick); view('input'); $('#msg').textContent = '계산 결과를 정리하지 못했습니다.'; return; }
     S.sd = sd; S.birth = birthOf(ch); if (R.AgeFit) R.AgeFit.set(sd); if (R.EngineBlocks) R.EngineBlocks.set(window.Manse, ch); if (R.LuckLayerBlocks) R.LuckLayerBlocks.set(window.Manse, ch); if (R.DeepAsk) R.DeepAsk.init(); var t0 = Date.now();
     // 유료 잠금(paywall.js): 잠금 정보는 늦게 와도 된다. 오기 전에는 아무것도 잠그지 않고, 도착하면 세계 화면의 자물쇠만 다시 그린다
-    if (R.Paywall && !PREVIEW) R.Paywall.init(sd, { chapters: function () { return (S.rep && S.rep.chapters) || []; }, onChange: function () { relockDocs(); if (S.view === 'home' && S.rep && S.xp) showHome(S.xpWorld || undefined); },
+    if (R.Paywall && !PREVIEW) R.Paywall.init(sd, { chapters: function () { return (S.rep && S.rep.chapters) || []; }, onChange: function () { relockDocs(); if (R.TopicSlides) R.TopicSlides.refresh(); if (S.view === 'home' && S.rep && S.xp) showHome(S.xpWorld || undefined); },
       // 결제창·로그인으로 떠나기 직전 저장할 이어 읽기 값(handoff 가 돌아온 페이지에서 한 번 쓴다)
       resume: function (chapterId) { var c = S.rep && S.rep.chapters[S.idx]; return { inp: S.ch.input, name: S.name, interest: S.interest || '', realityContext: S.realityContext || {}, guide: S.guide, resumeChapter: chapterId || (c && c.id) || null }; },
       // 구매가 끝나면 사려던 장으로 바로 들어간다. 본문이 아직 준비되지 않았으면 세계에 들어갈 때 guideResume 이 대신 이어 준다
@@ -408,7 +408,7 @@
     });
     n.addEventListener('click', function (e) {
       var b = e.target.closest('[data-ws]'); if (!b) return; var k = b.dataset.ws, vw = $('#app').dataset.view, wid = S.wmap && (vw === 'reader' ? S.wmap.idx[pinned() != null ? pinned() : S.idx] : S.xpWorld);
-      if (k === 'mv') { openMv(wid); } else if (k === 'resume') { resumeReader(); } else if (k === 'map') { if (S.mv) S.mv.pause(); showHome(); } else if (k === 'tool') { if (S.mv) S.mv.pause(); showHome(wid); }
+      if (k === 'slides') { openSlides(wid, vw === 'reader' ? (pinned() != null ? pinned() : S.idx) : null); } else if (k === 'mv') { openMv(wid); } else if (k === 'resume') { resumeReader(); } else if (k === 'map') { if (S.mv) S.mv.pause(); showHome(); } else if (k === 'tool') { if (S.mv) S.mv.pause(); showHome(wid); }
       else if (k === 'go') { var i = +b.dataset.i; var lc = S.rep && S.rep.chapters[i]; if (R.Paywall && !PREVIEW && lc && R.Paywall.lockOf(lc)) { R.Paywall.show(lc, { worldName: paywallWorldName(i), who: S.name }); return; } if (vw === 'reader') { pinTo(i); renderStrip(); gotoChapter(i, false, !!(S.mv && S.mv.state() === 'PLAYING')); T('strip_go', { index: i }); } else enterFromHome(i); }
     });
   }
@@ -425,7 +425,7 @@
     var n = document.getElementById('wstrip'); if (!n || !S.wmap || !S.rep) return; var vw = $('#app').dataset.view, cur = pinned() != null ? pinned() : S.idx, wid = vw === 'reader' ? S.wmap.idx[cur] : (vw === 'home' ? S.xpWorld : null);
     if (!wid) { n.hidden = true; document.documentElement.style.removeProperty('--bar-h'); return; }
     var w = (S.wmap.list || []).filter(function (x) { return x.id === wid; })[0] || {}, idxs = S.wmap.by[wid] || [], h = '';
-    h += '<button type="button" class="ws-m" data-ws="map">주제 목록</button><button type="button" class="ws-t' + (vw === 'home' ? ' on' : '') + '" data-ws="tool">' + esc(w.icon || '') + ' ' + esc(TOOL_LABEL[wid] || '살펴보기') + '</button>';
+    h += '<button type="button" class="ws-m" data-ws="slides">넘겨 보기</button><button type="button" class="ws-m" data-ws="map">주제 목록</button><button type="button" class="ws-t' + (vw === 'home' ? ' on' : '') + '" data-ws="tool">' + esc(w.icon || '') + ' ' + esc(TOOL_LABEL[wid] || '살펴보기') + '</button>';
     if (mvState(wid)) h += '<button type="button" class="ws-m" data-ws="mv">내 사주 뮤직비디오</button>';   // 옛 '내 사주 웹소설 감상하기'(창작 단편) 자리
     if (vw === 'home' && S.cur && S.readerWorld === wid) h += '<button type="button" class="ws-m" data-ws="resume">읽던 곳으로 돌아가기</button>';
     idxs.forEach(function (i) { var c = S.rep.chapters[i]; h += '<button type="button" class="ws-c' + (vw === 'reader' && i === cur ? ' on' : '') + (S.ended[c.id] ? ' dn' : '') + '" data-ws="go" data-i="' + i + '">' + esc(c.title) + '</button>'; });
@@ -511,7 +511,7 @@
     S.xpWorld = cur ? cur.world.id : null;
     var widget = cur && cur.world.id === 'w4' ? worldTimelineHtml() : cur && cur.world.id === 'w1' ? worldLibraryHtml()+'<details class="xp-time-details"><summary>대운·세운·월운 타임라인</summary>'+worldTimelineHtml()+'</details>' : cur && cur.world.id === 'w7' ? worldCastleHtml() : cur && cur.world.id === 'w3' ? worldGardenHtml() : cur && cur.world.id === 'w6' ? worldSanctuaryHtml() : cur && cur.world.id === 'w5' ? worldSamsaraHtml() : '';
     if(R.ReadingText && cur && ['w1','w3','w4','w7'].indexOf(cur.world.id)>=0 && widget)widget='<details class="text-world-basis"><summary>계산값과 명리 근거 살펴보기</summary>'+widget+'</details>';
-    if (cur) widget = mvCard(cur.world.id) + widget;   // 창작 단편 카드는 뺐다(2026-11-18) — 그 자리에 내 사주 뮤직비디오
+    if (cur) widget = (R.TopicSlides ? '<button type="button" class="ts-open" data-slides>옆으로 넘겨 전체 주제 훑어보기 ›</button>' : '') + mvCard(cur.world.id) + widget;   // 창작 단편 카드는 뺐다(2026-11-18) — 그 자리에 내 사주 뮤직비디오
     var m = { mode: cur ? 'world' : 'map', widget: widget, name: S.name, progress: R.Explore.progress(rep.chapters, S.ended), resume: R.Explore.resumeIndex(rep.chapters, { ended: S.ended, last: S.cur ? S.idx : st.last }), auto: st.auto, rate: playbackRate(),
       worlds: worlds, current: cur, ended: S.ended, last: S.cur ? S.idx : st.last };
     $('#v-home').innerHTML = R.ReadingText?R.ReadingText.stripVisuals(R.Explore.html(m,esc)):R.Explore.html(m, esc); view('home'); S.view = 'home'; renderStrip(); T('explore_home_viewed', { done: m.progress.done, world: S.xpWorld || '' });
@@ -617,7 +617,17 @@
     var y = window.scrollY; showHome('w1'); window.scrollTo(0, y); T('timeline_select', { level: b.dataset.tld != null ? 'daeun' : b.dataset.tly != null ? 'year' : 'month' });
   });
   function paywallWorldName(ci) { var wid = S.wmap && S.wmap.idx[ci], w = (S.xpWorlds || []).filter(function (x) { return x.id === wid; })[0]; return w ? w.name : ''; }
+  // 전체 주제 넘겨 보기(topic-slides.js, 2026-12-23): 주제 순서대로 모든 장을 옆으로 넘겨 본다
+  function openSlides(wid, start) {
+    if (!R.TopicSlides || !S.rep || !S.wmap) return;
+    if (S.mv) S.mv.pause();
+    R.TopicSlides.open({ chapters: S.rep.chapters, worlds: (S.wmap.list || []).filter(function (w) { return w.name; }), by: S.wmap.by, name: S.name, world: wid || null, start: start,
+      onRead: function (i) { enterFromHome(i); },
+      onBuy: function (i) { R.Paywall.show(S.rep.chapters[i], { worldName: paywallWorldName(i), who: S.name }); } });
+    T('topic_slides_opened', { world: wid || '' });
+  }
   function enterFromHome(idx, navigation) {
+    if (R.TopicSlides) R.TopicSlides.close();
     var lockC = S.rep && S.rep.chapters[idx]; if (R.Paywall && !PREVIEW && lockC && R.Paywall.lockOf(lockC)) { R.Paywall.show(lockC, { worldName: paywallWorldName(idx), who: S.name }); return; }
     var targetWorld=S.wmap&&S.wmap.idx[idx];if(R.SealReader&&targetWorld&&!(navigation&&navigation.history===false)){var targetUrl=new URL(location.href);if(targetUrl.searchParams.get('world')!==targetWorld){targetUrl.searchParams.set('world',targetWorld);targetUrl.hash='';history.pushState({sealWorld:targetWorld},'',targetUrl.href);}}
 
@@ -628,6 +638,7 @@
   }
   $('#v-home').addEventListener('click', function (e) {
     var b = e.target.closest('[data-xgo]'); if (b) { enterFromHome(+b.dataset.xgo); return; }
+    if (e.target.closest('[data-slides]')) { openSlides(S.xpWorld); return; }
     if (e.target.closest('[data-xmap]')) { showHome(); return; }
     var w = e.target.closest('[data-xw]'); if (w) {
       var g = R.Explore.worldsModel(S.rep.chapters, S.xpWorlds || R.Explore.mergeWorlds(null), S.ended, S.idx).filter(function (x) { return x.world.id === w.dataset.xw; })[0];

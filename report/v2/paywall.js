@@ -160,9 +160,9 @@
     timeline_wealth_p2: '가게 자리는 반은 운이에요. {님}의 사업장에 맞는 방향과 땅은 어디일까요?',
     timeline_love_flow: '마음에도 밀물과 썰물이 있어요. {님}의 인연은 언제 밀려오고 언제 빠져나갈까요?'
   };
-  function hookOf(c) {
+  function hookOf(c, name) {
     var H = root.MantraChapterHooks, id = c && (c.editorialContractId || c.id), h = (H && id && H[id]) || (id && PW_HOOK[id]); if (!h) return '';
-    var nm = c.readingVisualData && c.readingVisualData.name;
+    var nm = name || (c.readingVisualData && c.readingVisualData.name);
     try { return H && H.fill ? H.fill(h, nm) : String(h).split('{님}').join('당신'); } catch (e) { return String(h).split('{님}').join('당신'); }
   }
   function teaser(c, lk, worldName) {
@@ -610,7 +610,7 @@
     init: function (sd, opts) { P.sd = sd; opts = opts || {}; if (opts.chapters) P.chapters = opts.chapters; if (opts.onChange) P.onChange = opts.onChange; if (opts.resume) P.resume = opts.resume; if (opts.onPurchased) P.onPurchased = opts.onPurchased; return (P.early || Promise.resolve()).then(refresh).then(handleNaver).then(handleReturn); },
     refresh: refresh, headers: headers, chapters: function () { return P.chapters() || []; }, lockOf: lockOf, lockedIndex: lockedIndex, show: show, close: close, info: function () { return P.info; },
     // 신년운세 화면(report/newyear/)처럼 세계 장이 없는 화면이 같은 로그인·결제 흐름을 쓰도록 꺼내 둔다(기존 무빙툰 동작은 그대로)
-    login: login, logout: logout, buy: buy, toast: toast,
+    login: login, logout: logout, buy: buy, toast: toast, hookOf: hookOf,
     _state: P,
   };
   // 결제창에서 돌아온 페이지: 사주 입력·계산을 기다리지 않고 바로 서버 승인을 시작한다(토스는 승인이 늦으면 결제를 자동 취소한다).
