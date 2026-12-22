@@ -138,7 +138,7 @@
       var lcP = LVF.flags.luckCycle && !root.MantraLuckCycle && !document.querySelector('script[src^="/luck-cycle.js"]') ? H.load('/luck-cycle.js?v=20261220-calm').catch(function () { }) : Promise.resolve();
       var mine = ['/compat-natal.js', '/luck-natal-map.js'].reduce(function (pr, u) { return pr.then(function () { if (document.querySelector('script[src^="' + u + '"]')) return; return H.load(u + '?v=20261213-calhid').catch(function () { }); }); }, lcP);
       if (!LVF.flags.luckEnv && !LVF.flags.luckOverlay) return mine.then(function () { return null; });
-      var V = '?v=20261216-mob3', need = [].concat(LVF.flags.luckOverlay ? ['/luck-overlay.js'] : [], ['/ten-god-roles.js'], LVF.flags.luckEnv ? ['/luck-env.js'] : [], ['/amhap.js', '/element-strategy.js', '/luck-layers-view.js']);   /* 암합·오행 전략(2026-11-20, 만세력과 같은 공용 모듈) */
+      var V = '?v=20261223-flow', need = [].concat(LVF.flags.luckOverlay ? ['/luck-overlay.js'] : [], ['/ten-god-roles.js'], LVF.flags.luckEnv ? ['/luck-env.js'] : [], ['/amhap.js', '/element-strategy.js', '/luck-layers-view.js']);   /* 암합·오행 전략(2026-11-20, 만세력과 같은 공용 모듈) */
       return need.reduce(function (pr, u) { return pr.then(function () { if (document.querySelector('script[src^="' + u + '"]')) return; return H.load(u + V).catch(function () { }); }); }, mine).then(function () {
         if (root.MantraLuckView && !document.getElementById('lv-css')) { var st = document.createElement('style'); st.id = 'lv-css'; st.textContent = root.MantraLuckView.CSS; document.head.appendChild(st); }
         return root.MantraLuckView || null;
@@ -155,14 +155,14 @@
       var du = M.daeunAt(ch, x.startMs), i = du ? ch.daeun.list.indexOf(du) : -1, k = i >= 0 ? LC.spanIndexOf(sp, i) : -1, s = k >= 0 ? sp[k] : null, d = s ? s.decades.filter(function (q) { return q.i === i; })[0] : null, pr = LC.seunPair ? LC.seunPair(M, ch, Y) : null;
       var a = s && s.season ? '10년 운은 인생의 <b>' + esc(s.season) + '</b>(' + s.startYear + '~' + s.endYear + '년)' + (d ? ' 가운데 ' + esc(d.posWord) : '') : '';
       var b = pr && pr.season ? Y + '년은 <b>' + esc(pr.season) + ' 3년</b>(' + pr.start + '~' + pr.end + '년) 안이에요.' : '';
-      return a && b ? a + ', ' + b : a ? a + '이에요.' : b;
+      return a && b ? a + '이고, ' + b : a ? a + '이에요.' : b;
     } catch (e) { return ''; }
   }
   function lvBlock(ch, x, kind, title, todo, id) {
     var LV = root.MantraLuckView; if (!LV || !LVF || !x) return '';
     var q = '', fig = '';
     var big = kind === 'wolun' ? calSeason(ch, x) : '';
-    try { q = LV.quick(root.Manse, ch, x, kind, { flags: LVF.flags, esc: esc, secret: true, weights: LVF.ow || undefined, todo: todo || '', plain: NOG, extra: big ? [['큰 계절', big]] : [] }); } catch (e) { q = ''; }
+    try { q = LV.quick(root.Manse, ch, x, kind, { flags: LVF.flags, esc: esc, secret: true, weights: LVF.ow || undefined, todo: todo || '', plain: NOG, prose: NOG, core: kind === 'wolun' ? '이 달은' : '이 날은', extra: big ? [['큰 계절', big, '', big]] : [] }); } catch (e) { q = ''; }
     try { fig = LV.overlayFigure(root.Manse, ch, x, kind, { flags: LVF.flags, esc: esc, secret: true, weights: LVF.ow || undefined }); } catch (e) { fig = ''; }
     var ext = ''; try { ext = LV.extras ? LV.extras(root.Manse, ch, x, kind, { esc: esc }) : ''; } catch (e) { ext = ''; }   /* 이 달·이 날의 암합·일 전략 */
     if (!q && !fig && !ext) return '';

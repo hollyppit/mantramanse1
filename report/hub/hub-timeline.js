@@ -84,12 +84,12 @@
       var F = root.MANTRA_FLAGS || {}, f = r[1] || {}, lc = F.luckCycle === true || f.luckCycle === true, ef = F.elementFlow === true || f.elementFlow === true;
       // 운 분석 층(2026-11-18, 만세력 운세 흐름과 같은 계산): 외부 환경·전환·상하위(luckEnv) · 오행 겹쳐 보기(luckOverlay) · 십성 작용(tenGodRoles)
       // 시대 흐름(삼원구운·원회운세·오운육기)은 2026-11-20부터 타임라인에서 빼고 만세력 운세 흐름의 시대 흐름 카드에만 둔다(개인 인생 흐름에 집중)
-      var on = function (k) { return F[k] === true || f[k] === true; }, lv = { luckEnv: on('luckEnv'), luckOverlay: on('luckOverlay'), tenGodRoles: on('tenGodRoles') }, LV_V = '?v=20261216-mob3';
+      var on = function (k) { return F[k] === true || f[k] === true; }, lv = { luckEnv: on('luckEnv'), luckOverlay: on('luckOverlay'), tenGodRoles: on('tenGodRoles') }, LV_V = '?v=20261223-flow';
       var need = [].concat(lv.luckOverlay ? ['/luck-overlay.js'] : [], lv.tenGodRoles || lv.luckEnv ? ['/ten-god-roles.js'] : [], lv.luckEnv ? ['/luck-env.js'] : [], ['/amhap.js', '/element-strategy.js', '/luck-layers-view.js']);   // 암합·오행 전략(2026-11-20, 만세력과 같은 공용 모듈)
       var seq = function (list) { return list.reduce(function (pr, u) { return pr.then(function () { return H.load(u + LV_V).catch(function () { }); }); }, Promise.resolve()); };
       // 원국 한눈에 보기(2026-11-20, 만세력 원국 탭과 같은 natal-overview.js): 격국 판정(gyeok-structure.js)을 함께 읽는다. 스위치 없이 늘 보인다
       var ovNeed = [].concat(root.MantraGyeokStructure ? [] : ['/gyeok-structure.js'], root.MantraAmhap ? [] : ['/amhap.js'], root.MantraElementStrategy ? [] : ['/element-strategy.js'], root.MantraNatalOverview ? [] : ['/natal-overview.js']);
-      return Promise.all([lc && !root.MantraLuckCycle ? H.load('/luck-cycle.js?v=20261220-calm').catch(function () { }) : Promise.resolve(), root.MantraLuckView ? Promise.resolve() : seq(need), seq(ovNeed)]).then(function () { return { lc: lc && !!root.MantraLuckCycle, ef: ef, lv: root.MantraLuckView ? lv : null, ow: f.overlayWeights || null, simple: on('tlSimple') }; });
+      return Promise.all([lc && !root.MantraLuckCycle ? H.load('/luck-cycle.js?v=20261223-flow').catch(function () { }) : Promise.resolve(), root.MantraLuckView ? Promise.resolve() : seq(need), seq(ovNeed)]).then(function () { return { lc: lc && !!root.MantraLuckCycle, ef: ef, lv: root.MantraLuckView ? lv : null, ow: f.overlayWeights || null, simple: on('tlSimple') }; });
     }).catch(function () { return { lc: false, ef: false }; });
     return graphP;
   }
@@ -339,21 +339,38 @@
     }
     /* ── 맨 위: 한눈에 보는 나(2026-11-23) — 명리를 몰라도 읽히는 다섯 줄. 나는 · 지금 10년 · 올해 · 이번 달 · 오늘.
           문장은 이미 화면에 쓰는 문안(일주 카드·십신 문안 TenGodLuck.copy·오늘의 일진)에서 첫 줄만 가져온다. ── */
+    /* 2026-12-23 사용자 요청: 10년 → 올해 → 이번 달이 한 이야기처럼 이어 읽히게. 십신 문안(TenGodLuck.copy) 첫 줄의 뜻을 '~는 흐름/해/달'로 이어 쓸 수 있게 옮긴 말 [10년, 1년, 1달] */
+    var FLOW_W = {
+      비견: ['‘내 방식대로’가 기본이 되는', '내가 정해서 움직이고 싶어지는', '내 페이스를 지키는 게 제일 중요한'],
+      겁재: ['경쟁 속에서 내 몫을 지켜 내야 하는', '지고 싶지 않은 마음이 커지는', '돈과 사람이 함께 새기 쉬운'],
+      식신: ['잘하는 것을 꾸준히 만들어 내는 힘이 붙는', '하던 일을 결과물로 꺼내 놓기 좋은', '손이 가는 일부터 하면 술술 풀리는'],
+      상관: ['하고 싶은 말을 참지 않게 되는', '말과 표현이 평소보다 앞서 나가는', '답답한 것을 그냥 넘기기 어려운'],
+      편재: ['돈과 활동의 판이 커지는', '돈이 크게 들어오고 크게 나가기 쉬운', '돈 이야기가 여기저기서 들려오는'],
+      정재: ['차곡차곡 쌓는 돈이 힘이 되는', '돈을 관리하는 감각이 좋아지는', '꼼꼼할수록 이득인'],
+      편관: ['버티는 힘을 시험받는', '해야 할 일이 갑자기 몰려오기 쉬운', '긴장할 일이 하나쯤 생기기 쉬운'],
+      정관: ['맡은 자리와 내 이름이 단단해지는', '규칙대로 할수록 인정받는', '정해진 절차를 지키면 일이 매끄러운'],
+      편인: ['남들과 다른 길에 눈이 가는', '혼자 생각하는 시간이 길어지기 쉬운', '혼자 파고들기 좋은'],
+      정인: ['배우고 도움받는 힘이 들어오는', '도움과 배움이 들어오는', '배우고 정리하기 좋은']
+    };
     function glanceHtml() {
       var TGM = root.MantraTenGodLuck, first = function (t) { var m = String(t || '').match(/^[^.!?]+[.!?]/); return (m ? m[0] : String(t || '')).trim(); };
-      var hook = function (it, lvl) { var tg = it && it.tg, c = TGM && tg && tg.label ? TGM.copy(tg.label, lvl) : null; return c ? { h: c.hook, d: c.do } : null; };
-      var row = function (k, u, when, g, h, d, href) { return '<li class="tq-gl-r u-' + u + '"><i class="tq-unit-k">' + k + '</i><div><p class="tq-gl-w">' + when + (g ? ' ' + (NOG ? '<span class="tq-gl-in">' + g + '</span>' : gTag(g)) : '') + '</p>' + (h ? '<p class="tq-gl-h">' + esc(h) + '</p>' : '') + (d ? '<p class="tq-gl-d">해 볼 것 · ' + esc(d) + '</p>' : '') + '</div>' + (href ? '<a class="tq-gl-go" href="' + href + '"' + (/^#tq-/.test(href) ? ' data-z="' + href.slice(4) + '"' : '') + ' aria-label="자세히">›</a>' : '') + '</li>'; };
+      var hook = function (it, lvl) { var tg = it && it.tg, c = TGM && tg && tg.label ? TGM.copy(tg.label, lvl) : null; return c ? { h: c.hook, d: c.do, w: (FLOW_W[tg.label] || [])[lvl === 'daeun' ? 0 : lvl === 'seun' ? 1 : 2] } : null; };
       var me = first(jc && jc.trait || ig && ig.line || S5.strength || '').replace(/합니다.$/, '해요.').replace(/됩니다.$/, '돼요.').replace(/있습니다.$/, '있어요.').replace(/없습니다.$/, '없어요.').replace(/([가-힣])입니다.$/, function (m, c) { return c + ((c.charCodeAt(0) - 0xAC00) % 28 ? '이에요.' : '예요.'); });   // 다른 줄과 같은 해요체
       var c0 = real.filter(function (x) { return x.isCurrent; })[0] || cur, yi = yearItem(nowY), mi = months(nowY).filter(function (x) { return x.isNow; })[0];
       var hd = hook(c0, 'daeun'), hy = hook(yi, 'seun'), hm = hook(mi, 'wolun'), td = null;
       if (!PREVIEW && H.Saju && H.Saju.todayData) { try { td = H.Saju.todayData(ch); } catch (e) { td = null; } }
+      // 10년 → 올해 → 이번 달을 한 문단으로. 옮긴 말(FLOW_W)이 없는 칸은 원래 첫 줄을 그대로 쓴다
+      var K = function (t) { return '<em class="tq-gl-k">' + esc(t) + '</em>'; }, P = [];
+      if (c0 && hd) P.push(hd.w ? c0.startYear + '년부터 ' + c0.endYear + '년까지, 지금의 10년은 ' + K(hd.w) + ' 큰 흐름이에요.' : esc(hd.h));
+      if (yi && hy) P.push(hy.w ? (P.length ? '그중에서도 ' : '') + '올해 ' + nowY + '년은 특히 ' + K(hy.w) + (mi && hm && hm.w ? ' 해이고,' : ' 해예요.') : esc(hy.h));
+      if (mi && hm) P.push(hm.w ? (hy && hy.w ? '그 안에서 ' : '') + '이번 ' + mi.month + '월은 ' + K(hm.w) + ' 달이에요.' : esc(hm.h));
+      if (hy && hy.d) P.push('그래서 이것부터 해 보면 좋아요. ' + esc(hy.d));
+      var terms = SIMPLE ? [['10년', c0], ['올해', yi], ['이번 달', mi]].filter(function (x) { return x[1] && TGN(x[1]); }).map(function (x) { return x[0] + ' ' + TGN(x[1]); }).join(' · ') : '';
       return '<ol class="tq-glance">' +
         (me ? '<li class="tq-gl-r tq-gl-me"><i class="tq-unit-k">나</i><div><p class="tq-gl-w">' + esc(ju) + '일주로 태어난 나</p><p class="tq-gl-h">' + esc(me) + '</p></div><a class="tq-gl-go" href="#tq-birth" data-z="birth" aria-label="태어난 순간 보기">›</a></li>' : '') +
-        (c0 ? row('10년', 'daeun', '지금 10년 · 만 ' + c0.startAge + '~' + c0.endAge + '세 (' + c0.startYear + '~' + c0.endYear + ')', (NOG ? inLuck(c0, 1) + (SIMPLE ? luckTech(c0) : '') : gradeOf(c0)), hd && hd.h, '', '#tq-flow') : '') +
-        (yi ? row('1년', 'seun', '올해 · ' + nowY + '년', (NOG ? inLuck(yi, 1) + (SIMPLE ? luckTech(yi) : '') : gradeOf(yi)), hy && hy.h, hy && hy.d, '#tq-now') : '') +
-        (mi ? row('1달', 'wolun', '이번 달 · ' + mi.month + '월', (NOG ? inLuck(mi, 1) + (SIMPLE ? luckTech(mi) : '') : gradeOf(mi)), hm && hm.h, '', '#tq-now') : '') +
+        (P.length ? '<li class="tq-gl-r tq-gl-flow"><div><p class="tq-gl-w">지금의 흐름' + (c0 ? ' · 만 ' + c0.startAge + '~' + c0.endAge + '세의 10년' : '') + '</p><p class="tq-gl-p">' + P.join(' ') + '</p>' + (terms ? '<p class="tq-gl-t">' + tech(terms) + '</p>' : '') + '</div><a class="tq-gl-go" href="#tq-now" data-z="now" aria-label="지금 나의 운 자세히 보기">›</a></li>' : '') +
         (td && !SIMPLE ? '<li class="tq-gl-r u-day"><i class="tq-unit-k">오늘</i><div><p class="tq-gl-w">오늘 · ' + (NOG ? esc(td.gz + '일' + (td.tg ? ' · ' + td.tg : '')) : esc(td.gradeDay || (td.cond ? td.cond + '의 날' : ''))) + '</p><p class="tq-gl-h">' + esc(td.line || '') + '</p></div><a class="tq-gl-go" href="#/today" aria-label="일진 캘린더">›</a></li>' : '') +
-        '</ol>' + (NOG ? '<p class="tq-sub">' + (SIMPLE ? '10년 · 1년 · 1달마다 어떤 힘이 들어오는지 보여 줘요. 작은 회색 글씨는 명리 용어예요. ›를 누르면 자세히 열려요.' : '10년(대운) · 1년(세운) · 1달(월운)마다 어떤 기운이 들어오는지 보여 줘요. ›를 누르면 자세히 열려요.') + '</p>' : SIMPLE ? '<p class="tq-sub">좋음 · 무난 · 조심 =내 사주와 얼마나 잘 맞는 시기인지예요. ›를 누르면 자세히 열려요.</p>' : '<p class="tq-sub">좋음 · 무난 · 조심은 내 사주에 얼마나 잘 맞는 시기인지예요. 아래로 내려가면 10년(대운) ▸ 1년(세운) ▸ 1달(월운) 순서로 자세히 볼 수 있어요.</p>');
+        '</ol>' + (NOG ? '<p class="tq-sub">' + (SIMPLE ? '작은 회색 글씨는 명리 용어예요. ›를 누르면 자세히 열려요.' : '10년(대운) · 1년(세운) · 1달(월운)마다 어떤 기운이 들어오는지 보여 줘요. ›를 누르면 자세히 열려요.') + '</p>' : SIMPLE ? '<p class="tq-sub">좋음 · 무난 · 조심 =내 사주와 얼마나 잘 맞는 시기인지예요. ›를 누르면 자세히 열려요.</p>' : '<p class="tq-sub">좋음 · 무난 · 조심은 내 사주에 얼마나 잘 맞는 시기인지예요. 아래로 내려가면 10년(대운) ▸ 1년(세운) ▸ 1달(월운) 순서로 자세히 볼 수 있어요.</p>');
     }
     // 처음 한 번만 보이는 '이 화면 읽는 법'(닫으면 이 기기에서 다시 안 보임)
     var GUIDE_KEY = 'mt_tl_guide_v1', guideSeen = true; try { guideSeen = localStorage.getItem(GUIDE_KEY) === '1'; } catch (e) { guideSeen = true; }
@@ -492,10 +509,10 @@
     function qkHtml(it, lvl, cp) {
       if (!LV || !LV.quick || !it || !it._ref || !it._ref.p) return '';
       var extra = [], pr = lvl === 'seun' ? pairOf(it.year) : null, sp = lvl === 'daeun' ? spanOf(it._ref.p) : null;
-      if (sp && sp.d && sp.s.season) extra.push(['30년 계절', '인생의 <b>' + esc(sp.s.season) + '</b> · 그 안에서 ' + esc(sp.d.posWord) + '이에요. <small class="tq-q-sm">' + sp.s.startYear + '~' + sp.s.endYear + '년 대운 지지 ' + esc(sp.s.items.map(function (x) { return M.BR[x.b]; }).join('·')) + '</small>', '']);
-      if (pr) extra.push(['3년 흐름', esc(pr.hook) + ' <small class="tq-q-sm">' + pr.start + '~' + pr.end + '년 지지 ' + esc(M.EL_K[pr.el]) + '</small>', pr.tone === 'good' ? 'good' : pr.tone === 'bad' ? 'bad' : '']);
+      if (sp && sp.d && sp.s.season) extra.push(['30년 계절', '인생의 <b>' + esc(sp.s.season) + '</b> · 그 안에서 ' + esc(sp.d.posWord) + '이에요. <small class="tq-q-sm">' + sp.s.startYear + '~' + sp.s.endYear + '년 대운 지지 ' + esc(sp.s.items.map(function (x) { return M.BR[x.b]; }).join('·')) + '</small>', '', '30년 단위로 크게 보면 인생의 <b>' + esc(sp.s.season) + '</b>이고, 그중에서도 ' + esc(sp.d.posWord) + '이에요.']);
+      if (pr) extra.push(['3년 흐름', esc(pr.hook) + ' <small class="tq-q-sm">' + pr.start + '~' + pr.end + '년 지지 ' + esc(M.EL_K[pr.el]) + '</small>', pr.tone === 'good' ? 'good' : pr.tone === 'bad' ? 'bad' : '', pr.start + '년부터 ' + pr.end + '년까지는 ' + esc(String(pr.hook).split('— ').pop()) + '이에요.']);
       var after = cp && cp.trap ? [['조심할 것', esc(cp.trap)]] : [];
-      try { return LV.quick(M, ch, it._ref.p, lvl, { flags: GF.lv, esc: esc, secret: true, weights: GF.ow || undefined, extra: extra, todo: cp && cp.do, after: after, plain: NOG }); } catch (e) { return ''; }
+      try { return LV.quick(M, ch, it._ref.p, lvl, { flags: GF.lv, esc: esc, secret: true, weights: GF.ow || undefined, extra: extra, todo: cp && cp.do, after: after, plain: NOG, prose: NOG }); } catch (e) { return ''; }
     }
     // 오행 겹쳐 보기 그림(만세력과 같은 그림): 시기 카드 안에 접지 않고 바로 보인다
     function ovFig(it, lvl) { if (!LV || !GF.lv.luckOverlay || !it || !it._ref || !it._ref.p) return ''; try { return LV.overlayFigure(M, ch, it._ref.p, lvl, { flags: GF.lv, esc: esc, secret: true, weights: GF.ow || undefined }); } catch (e) { return ''; } }
@@ -818,7 +835,7 @@
 
     function avatarHtml() { return '<a class="tq-ava" id="tqAva" href="#/awaken?replay=1&to=timeline" data-track="fortune_content_click" data-p="ilju_avatar" aria-label="' + esc(ju + '일주 각성 영상 다시 보기') + '"><span class="tq-ava-ring"><img alt="" decoding="async"></span><b>' + esc(M.gzName(day)) + ' · ' + esc(ju) + '일주</b><small>눌러서 일주 영상 보기</small></a>'; }
     /* ── 화면 조립 ── */
-    var secs = [{ id: 'glance', title: '한눈에 보는 나', sub: '명리를 몰라도 읽히는 다섯 줄 · 나와 지금 시기' }, { id: 'free', title: '오늘 · 무료 콘텐츠', sub: '오늘의 일진과 바로 볼 수 있는 무료 풀이' }].concat(TC.sections.filter(function (s) { return s.enabled !== false && s.id !== 'free' && s.id !== 'mine'; })).concat([{ id: 'mine', title: '내 정보', sub: '마이페이지 · 출생정보 관리' }]);
+    var secs = [{ id: 'glance', title: '한눈에 보는 나', sub: '명리를 몰라도 읽혀요 · 나와 지금 시기' }, { id: 'free', title: '오늘 · 무료 콘텐츠', sub: '오늘의 일진과 바로 볼 수 있는 무료 풀이' }].concat(TC.sections.filter(function (s) { return s.enabled !== false && s.id !== 'free' && s.id !== 'mine'; })).concat([{ id: 'mine', title: '내 정보', sub: '마이페이지 · 출생정보 관리' }]);
     var TNm = function (id, h) { return root.ReportV2 && root.ReportV2.TermNotes && (id === 'birth' || id === 'flow' || id === 'now') ? root.ReportV2.TermNotes.mark(h) : h; };
     var build = function (id) { var h = TNm(id, builders[id]()); return id === 'glance' && !PREVIEW && !SIMPLE && secs.some(function (x) { return x.id === 'themes'; }) ? h + themePromoHtml() : h; };
     // 2026-11-24 홈 구성: 사람들이 먼저 궁금한 '지금'을 위로, 전문 표(태어난 순간)는 아래로. 켜고 끄기는 관리자 설정을 따른다
