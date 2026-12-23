@@ -34,4 +34,11 @@ assert.ok(!render()[1].includes('<img>'), '제목은 글자로만');
 const hooks = list.map(r => S.hookFor(r.chapter, '민수'));
 assert.equal(new Set(hooks).size, hooks.length, '궁금증 문장이 겹치지 않음');
 assert.ok(hooks.every(h => h && !h.includes('{님}')));
+// 장마다 다른 미리보기: 표의 장은 문장이 서로 다르고, 가린 자리 ○ 뿐, 남는 틀 글자 없음
+{ const src = require('fs').readFileSync(require('path').join(__dirname, '../report/v2/topic-slides.js'), 'utf8');
+  const body = src.slice(src.indexOf('var PEEKS = {'), src.indexOf('function peek('));
+  const ids = [...body.matchAll(/^\s+"?([\w-]+)"?: "(.*)",?\r?$/gm)];
+  assert.equal(ids.length, 69); assert.equal(new Set(ids.map(m => m[2])).size, 69, '장마다 다른 문장');
+  assert.equal(new Set(ids.map(m => m[2].split('|')[0])).size, 69, '첫 줄(또렷하게 보임)도 장마다 다름');
+  for (const m of ids) { const ls = m[2].split('|'); assert.equal(ls.length, 4, m[1]); assert.ok(!/%|\{(?!이\})/.test(m[2]), m[1]); assert.ok(ls.join('').match(/\[[2-6]\]/g).length >= 3, m[1]); } }
 console.log('topic-slides-sim ok');
