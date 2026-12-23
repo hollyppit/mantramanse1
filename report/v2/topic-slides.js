@@ -8,7 +8,7 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   // 크게 보이는 후킹은 그 사람 사주로 쓴 문장만(chapter-hooks-personal.js). 사주 값이 없을 때만 제목으로 묻는다.
   function hookFor(c, name, sd) {
-    var h = root.MantraSajuHook && root.MantraSajuHook(c.editorialContractId || c.id, Object.assign({}, sd, c.readingVisualData), name, c.title);
+    var h = root.MantraSajuHook && root.MantraSajuHook(c.editorialContractId || c.id, Object.assign({}, sd, c.readingVisualData), name, c.title, c.id);
     return h || { main: '「' + String(c.title || '') + '」, ' + (name ? name + '님' : '당신') + '의 답은 뭘까요?', sub: '' };
   }
 

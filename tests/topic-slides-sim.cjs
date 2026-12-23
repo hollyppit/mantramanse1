@@ -44,6 +44,12 @@ assert.ok(!render()[1].includes('<img>'), '제목은 글자로만');
     assert.equal(new Set(all.map(h => h.main)).size, ids.length, stem + ' 장마다 다른 후킹');
     for (const h of all) assert.ok(h.main.includes('민수님') && !/[{}%]|undefined|「제목」/.test(h.main + h.sub), h.main);
   }
+  // 갈라져 나온 장은 원본 장과 다른 자기 질문을 쓴다(같은 문장이 여러 칸 이어지지 않게)
+  const own = ['c-char-more', 'c00', 'c01', 'deep_stages', 'deep_ilju', 'deep_daewoon', 'c17', 'deep_seun', 'c18', 'deep_wolun', 'life_action', 'c19', 'deep_remedy', 'deep_places', 'c20', 'life_money_timing', 'deep_wealth', 'timeline_wealth_p2', 'c06', 'life_career_timing', 'c07', 'timeline_career_p2', 'c09', 'life_love_timing', 'life_marriage_who', 'life_marriage_timing', 'deep_spouse', 'deep_marriage', 'c11', 'life_relation_timing', 'timeline_love_p2'];
+  for (const stem of '갑을병정무기경신임계') {
+    const base = new Set(ids.map(id => lead(id, sd(stem), '민수', '제목').main)), mine = own.map(id => lead('timeline_self_24', sd(stem), '민수', '제목', id).main);
+    assert.equal(new Set(mine).size, own.length); for (const t of mine) assert.ok(!base.has(t) && t.includes('민수님') && !/[{}%「]|undefined/.test(t), t); }
+  assert.equal(lead('timeline_self_35', sd('갑'), '민수', '제목', 'deep_health').main, lead('timeline_self_35', sd('갑'), '민수', '제목').main, '갈라진 장이 아니면 원본 문장');
   assert.notEqual(lead('timeline_self_03', sd('갑'), '민수').main, lead('timeline_self_03', sd('기'), '민수').main, '사주에 따라 다름');
   // 일부 장의 화면 값에는 dominantEl 등이 없다 → 비율에서 고른다(기본 '제목' 문장으로 떨어지면 안 됨)
   for (const id of extra) { const h = lead(id, { dayMaster: { stem: '기' }, fiveElements: { 목: 31.8, 화: 2.8, 토: 21.2, 금: 15.4, 수: 28.8 }, groups: { 비겁: 21.2, 식상: 15.4, 재성: 28.8, 관성: 31.8, 인성: 2.8 } }, '민수', '제목'); assert.ok(!h.main.includes('「'), id + ' ' + h.main); }

@@ -161,16 +161,16 @@
     timeline_love_flow: '마음에도 밀물과 썰물이 있어요. {님}의 인연은 언제 밀려오고 언제 빠져나갈까요?'
   };
   function hookOf(c, name) {
-    var sd = c && c.readingVisualData, sj = sd && root.MantraSajuHook && root.MantraSajuHook(c.editorialContractId || c.id, sd, name, c.title);
+    var sd = c && (P.sd || c.readingVisualData) && Object.assign({}, P.sd, c.readingVisualData), sj = sd && root.MantraSajuHook && root.MantraSajuHook(c.editorialContractId || c.id, sd, name || sd.name, c.title, c.id);   // 아직 안 연 장은 readingVisualData 가 없다 → 리포트 사주 값(P.sd)
     if (sj) return sj.main;   // 사주에 맞춘 문장이 먼저(2026-12-23)
     var H = root.MantraChapterHooks, id = c && (c.editorialContractId || c.id), h = (H && id && H[id]) || (id && PW_HOOK[id]); if (!h) return '';
     var nm = name || (c.readingVisualData && c.readingVisualData.name);
     try { return H && H.fill ? H.fill(h, nm) : String(h).split('{님}').join('당신'); } catch (e) { return String(h).split('{님}').join('당신'); }
   }
-  function teaser(c, lk, worldName) {
+  function teaser(c, lk, worldName, who) {
     var all = P.chapters() || [], rest = all.filter(function (x) { if (x === c) return false; var l = lockOf(x); return l && l.world === lk.world; });
     var names = [c].concat(rest).map(function (x) { return String(x.title || '').trim(); }).filter(Boolean);
-    var hook = hookOf(c), more = names.slice(1, 4), left = names.length - 1 - more.length;
+    var hook = hookOf(c, who), more = names.slice(1, 4), left = names.length - 1 - more.length;
     return '<p class="pw-k">' + esc(worldName) + ' · 다음 이야기</p><h3>' + esc(c.title || '이어지는 이야기') + '</h3>' +
       (hook ? '<p class="pw-hook">' + esc(hook) + '</p>' : '') +
       (more.length ? '<div class="pw-next"><b>이어서 읽게 되는 장</b><ul>' + more.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' + (left > 0 ? '<small>외 ' + left + '장 · 첫 장은 무료로 읽을 수 있어요</small>' : '<small>첫 장은 무료로 읽을 수 있어요</small>') + '</div>' : '<p class="pw-sub">첫 장은 무료로 읽을 수 있어요. 이어지는 장은 구매 후 열려요.</p>');
@@ -222,7 +222,7 @@
       '<p class="pw-buyer">' + (LN[d.member.provider] ? '<b>' + LN[d.member.provider] + ' 계정</b>' : '<b>지금 로그인한 계정</b>') + (d.member.email ? '(' + esc(d.member.email) + ')' : '') + '으로 구매됩니다.</p><div id="pw-hint"></div>' +
       '<p class="pw-fine"><a href="/report/my/" target="_blank" rel="noopener">내 구매 내역</a> · <button type="button" class="pw-link" data-pw-logout>로그아웃</button></p>';
     var el = document.createElement('div'); el.id = 'pw-sheet'; el.className = 'pw-sheet'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', '구매 안내');
-    el.innerHTML = '<div class="pw-card"><button type="button" class="pw-x" data-pw-close aria-label="닫기">×</button>' + teaser(c, lk, worldName) + body + '</div>';
+    el.innerHTML = '<div class="pw-card"><button type="button" class="pw-x" data-pw-close aria-label="닫기">×</button>' + teaser(c, lk, worldName, opts.who) + body + '</div>';
     el.addEventListener('click', function (e) {
       if (e.target === el || e.target.closest('[data-pw-close]')) { close(); if (opts.onClose) opts.onClose(); return; }
       var lg = e.target.closest('[data-pw-login]'); if (lg) { login(lg.dataset.pwLogin); return; }

@@ -72,16 +72,50 @@ var ASK={
  timeline_career_p1:'{weak} 기운이 적은 {N}의 취업·이직 소원은 어느 쪽이 도와줄까요?',
  timeline_love_flow:'{dom} 기운이 센 {N}의 인연은 어디에서 열리고 어디에서 끊길까요?',
  timeline_love_p1:'{weak} 기운이 적은 {N}에게 인연이 열리는 자리는 어느 쪽일까요?',
- timeline_love_compat:'{img} 같은 {N}과 그 사람은 서로 채워 주는 사이일까요, 부딪히는 사이일까요?'
+ timeline_love_compat:'{img} 같은 {N}과 그 사람은 서로 채워 주는 사이일까요, 부딪히는 사이일까요?',
+ // 원본 장에서 갈라져 나온 장(화면 id). 원본 문장을 같이 쓰면 넘겨 보기에서 같은 말이 여러 칸 이어져 장마다 따로 묻는다(2026-12-24)
+ 'c-char-more':'{img} 같은 {N}, 겉으로 보이는 모습과 혼자 있을 때 모습은 얼마나 다를까요?',
+ c00:'{dom} 기운이 센 {N}의 인생을 한 줄로 줄이면 어떤 말이 될까요?',
+ c01:'{img} 같은 사람이라는 {N}, 태어난 날에는 어떤 성격이 더 새겨져 있을까요?',
+ deep_stages:'{grp}이 센 {N}은 언제 오르고 언제 쉬어 갈까요? 어울리는 별명도 있어요.',
+ deep_ilju:'{img} 같은 {N}에게 끌리는 사람과 잘 맞는 사람은 같은 사람일까요?',
+ deep_daewoon:'{weak} 기운이 적은 {N}, 그 기운이 들어오는 10년은 언제일까요?',
+ c17:'올해 운은 {dom} 기운이 센 {N}에게 밀어 주는 바람일까요, 맞서는 바람일까요?',
+ deep_seun:'{grp}이 센 {N}, 그 힘을 제대로 쓰게 되는 해는 언제일까요?',
+ c18:'{weak} 기운이 적은 {N}이 달력에 먼저 표시해 둘 달은 언제일까요?',
+ deep_wolun:'{dom} 기운이 센 {N}에게 숨통이 트이는 달과 버거운 달은 언제일까요?',
+ life_action:'{grp}이 센 {N}이 지금 내려놓을 것 하나는 뭘까요?',
+ c19:'{weak} 기운이 적은 {N}이 돈 안 들이고 오늘부터 채울 수 있는 것은 뭘까요?',
+ deep_remedy:'{dom} 기운이 센 {N}에게 왜 하필 그 개운법일까요?',
+ deep_places:'{weak} 기운이 적은 {N}, 다녀오면 기운이 나는 곳은 어디일까요?',
+ c20:'{img} 같은 {N}과 잘 지내는 법을 한 장으로 적으면 뭐라고 쓸까요?',
+ life_money_timing:'{dom} 기운이 센 {N}의 지갑은 언제 크게 움직일까요?',
+ deep_wealth:'{grp}이 센 {N}의 돈그릇은 무엇으로 채워질까요?',
+ timeline_wealth_p2:'{dom} 기운이 센 {N}의 가게는 어떤 자리에서 손님이 모일까요?',
+ c06:'{grp}이 센 {N}, 지금 하는 일은 그 힘을 쓰는 일일까요?',
+ life_career_timing:'{weak} 기운이 적은 {N}의 일자리가 크게 움직이는 때는 언제일까요?',
+ c07:'{img} 같은 {N}에게는 어떤 성공 방식이 맞을까요?',
+ timeline_career_p2:'{dom} 기운이 센 {N}의 일이 술술 풀리는 직장터는 어느 쪽일까요?',
+ c09:'{dom} 기운이 센 {N}은 좋아하는 사람 앞에서 어떻게 달라질까요?',
+ life_love_timing:'{weak} 기운이 적은 {N}에게 인연이 크게 움직이는 때는 언제일까요?',
+ life_marriage_who:'{grp}이 센 {N} 곁에 설렘이 지나간 뒤에도 남을 사람은 누구일까요?',
+ life_marriage_timing:'{dom} 기운이 센 {N}에게 결혼 이야기가 커지는 때는 언제일까요?',
+ deep_spouse:'{weak} 기운이 적은 {N}의 옆자리에는 어떤 분위기의 사람이 올까요?',
+ deep_marriage:'{grp}이 센 {N}은 결혼하면 무엇 때문에 다투고 어떻게 화해할까요?',
+ c11:'{grp}이 센 {N}을 유독 지치게 하는 사람은 어떤 사람일까요?',
+ life_relation_timing:'{dom} 기운이 센 {N}의 곁에서 사람이 바뀌는 때는 언제일까요?',
+ timeline_love_p2:'{weak} 기운이 적은 {N}이 가족과 편히 살 동네는 어디일까요?'
 };
 // 화면용 값(readingVisualData)에는 dominantEl 등이 빠진 장이 있다 → 오행·십성 비율에서 가장 큰(1)·작은(-1) 것을 고른다
 function pick(o,dir){var best=null;Object.keys(o||{}).forEach(function(k){if(Number.isFinite(o[k])&&(best===null||(o[k]-o[best])*dir>0))best=k;});return best;}
-function lead(id,sd,name,title){
+// id: 원본 장(editorialContractId), cid: 화면에 나온 장 id. 갈라진 장이면 cid 질문이 먼저다.
+function lead(id,sd,name,title,cid){
  var stem=sd&&sd.dayMaster&&sd.dayMaster.stem,s=STEM[stem];if(!s)return null;
  var nm=String(name||sd.name||'').trim().slice(0,40),N=nm?nm+'님':'당신';
  var h=make(id,Object.assign({},sd,{name:nm}));
- if(h&&h.chapter)return {main:N+', '+h.line+'.',sub:h.tail};
- var dom=EL[sd.dominantEl||pick(sd.fiveElements,1)],weak=EL[sd.weakestEl||pick(sd.fiveElements,-1)],grp=GROUP[sd.dominantGroup||pick(sd.groups,1)],q=ASK[id];
+ var own=cid&&cid!==id&&ASK[cid];
+ if(!own&&h&&h.chapter)return {main:N+', '+h.line+'.',sub:h.tail};
+ var dom=EL[sd.dominantEl||pick(sd.fiveElements,1)],weak=EL[sd.weakestEl||pick(sd.fiveElements,-1)],grp=GROUP[sd.dominantGroup||pick(sd.groups,1)],q=own||ASK[id];
  if(q&&!(q.indexOf('{dom}')>=0&&!dom)&&!(q.indexOf('{weak}')>=0&&!weak)&&!(q.indexOf('{grp}')>=0&&!grp))
   return {main:q.split('{N}').join(N).split('{dom}').join(dom).split('{weak}').join(weak).split('{grp}').join(grp).split('{img}').join(s[0]),sub:''};
  return {main:s[0]+' 같은 '+N+'에게 「'+String(title||'이 질문')+'」의 답은 어떻게 나올까요?',sub:''};
