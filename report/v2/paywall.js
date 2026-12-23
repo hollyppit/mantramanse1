@@ -161,6 +161,8 @@
     timeline_love_flow: '마음에도 밀물과 썰물이 있어요. {님}의 인연은 언제 밀려오고 언제 빠져나갈까요?'
   };
   function hookOf(c, name) {
+    var sd = c && c.readingVisualData, sj = sd && root.MantraSajuHook && root.MantraSajuHook(c.editorialContractId || c.id, sd, name, c.title);
+    if (sj) return sj.main;   // 사주에 맞춘 문장이 먼저(2026-12-23)
     var H = root.MantraChapterHooks, id = c && (c.editorialContractId || c.id), h = (H && id && H[id]) || (id && PW_HOOK[id]); if (!h) return '';
     var nm = name || (c.readingVisualData && c.readingVisualData.name);
     try { return H && H.fill ? H.fill(h, nm) : String(h).split('{님}').join('당신'); } catch (e) { return String(h).split('{님}').join('당신'); }

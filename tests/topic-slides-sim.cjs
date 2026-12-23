@@ -31,9 +31,24 @@ const veils = render().map(h => (h.match(/<div class="ts-veil"[^>]*>(.*?)<\/div>
 assert.equal(veils[2], veils[3]); assert.equal(veils[3], veils[4]); assert.notEqual(veils[0], veils[2], '주제마다 다른 문장');
 for (const v of veils) { assert.ok(v && v.includes('민수님') && !/\[|\{/.test(v), v); for (const m of v.match(/<b>(.*?)<\/b>/g)) assert.match(m, /^<b>○+<\/b>$/); }
 assert.ok(!render()[1].includes('<img>'), '제목은 글자로만');
-const hooks = list.map(r => S.hookFor(r.chapter, '민수'));
-assert.equal(new Set(hooks).size, hooks.length, '궁금증 문장이 겹치지 않음');
-assert.ok(hooks.every(h => h && !h.includes('{님}')));
+// 크게 보이는 후킹은 사주 문장만: 일간마다 다르고, 장마다 다르고, 공통 생활 비유(chapter-hooks.js)는 안 쓴다
+{ const v2 = path.join(__dirname, '..', 'report/v2');
+  require(path.join(v2, 'chapter-hooks.js')); require(path.join(v2, 'chapter-hooks-personal-data-1.js')); require(path.join(v2, 'chapter-hooks-personal-data-2.js'));
+  const { lead } = require(path.join(v2, 'chapter-hooks-personal.js'));
+  const sd = stem => ({ dayMaster: { stem }, strength: { band: '신약' }, dominantEl: '토', weakestEl: '수', dominantGroup: '관성' });
+  const D = globalThis.MantraPersonalHookData;
+  const extra = 'flow gyeok talent h2 h4 h5 p1 p2'.split(' ').map(x => 'timeline_self_' + x).concat(['wealth_flow', 'wealth_p1', 'career_flow', 'career_talent', 'career_recharge', 'career_p1', 'love_flow', 'love_p1', 'love_compat'].map(x => 'timeline_' + x));
+  const ids = Object.keys(D).concat(extra);
+  for (const stem of '갑을병정무기경신임계') {
+    const all = ids.map(id => lead(id, sd(stem), '민수', '제목'));
+    assert.equal(new Set(all.map(h => h.main)).size, ids.length, stem + ' 장마다 다른 후킹');
+    for (const h of all) assert.ok(h.main.includes('민수님') && !/[{}%]|undefined|「제목」/.test(h.main + h.sub), h.main);
+  }
+  assert.notEqual(lead('timeline_self_03', sd('갑'), '민수').main, lead('timeline_self_03', sd('기'), '민수').main, '사주에 따라 다름');
+  assert.equal(lead('timeline_self_03', {}, '민수'), null, '일간을 모르면 만들지 않음');
+  globalThis.MantraSajuHook = lead;
+  const html = S.slideHtml({ world: worlds[0], index: 4, chapter: mk('c-char', 'self', { editorialContractId: 'timeline_self_03' }) }, 0, [{ world: worlds[0] }], '민수', sd('기'));
+  assert.ok(html.includes(lead('timeline_self_03', sd('기'), '민수').main) && !html.includes('휴대폰'), '칸에 사주 후킹만'); }
 // 장마다 다른 미리보기: 표의 장은 문장이 서로 다르고, 가린 자리 ○ 뿐, 남는 틀 글자 없음
 { const src = require('fs').readFileSync(require('path').join(__dirname, '../report/v2/topic-slides.js'), 'utf8');
   const body = src.slice(src.indexOf('var PEEKS = {'), src.indexOf('function peek('));

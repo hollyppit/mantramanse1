@@ -51,5 +51,39 @@ function make(id,sd){
  return {main:frames[hash(id)%3],line:phrase,tail:(BAND[fam][band]||''),family:fam};
 }
 root.MantraPersonalHook=make;
-if(typeof module!=='undefined'&&module.exports)module.exports={make:make,family:family};
+/* 화면에 크게 보이는 후킹 = 그 사람 사주로 쓴 문장만(2026-12-23 사용자 "휴대폰 설정 같아서 이런 문구 별로, 사주에 맞춘 후킹만 강조").
+   장별 문안이 있으면 '일간 × 장' 문장 + 강약 꼬리말, 없으면 오행·강한 힘으로 만든 질문. 넘겨 보기·본문 머리·구매 창이 같이 쓴다. 일간을 모르면 null. */
+var EL={목:'나무',화:'불',토:'흙',금:'쇠',수:'물'};
+var GROUP={비겁:'내 주관',식상:'표현하고 만드는 힘',재성:'현실 감각',관성:'책임감',인성:'생각하고 배우는 힘'};
+var ASK={
+ timeline_self_flow:'{N}의 사주에는 {dom} 기운이 가장 많고 {weak} 기운이 가장 적어요. 흐름은 어디에서 막힐까요?',
+ timeline_self_gyeok:'{N}의 사주는 {grp}이 맨 앞에 서 있어요. 그 힘은 뼈대가 될까요, 짐이 될까요?',
+ timeline_self_talent:'{N}은 {grp}이 센 편이에요. 손이 먼저 가는 일도 거기에서 나올까요?',
+ timeline_self_h2:'{weak} 기운이 적은 {N}, 지치기 시작하는 지점도 거기일까요?',
+ timeline_self_h4:'{N}의 사주에 적은 {weak} 기운, 올해 몸은 언제 채워 달라고 할까요?',
+ timeline_self_h5:'{dom} 기운이 센 {N}, 마음이 급해지는 장면은 어디일까요?',
+ timeline_self_p1:'{weak} 기운이 적은 {N}의 소원에 힘을 보태는 자리는 어느 쪽일까요?',
+ timeline_self_p2:'{dom} 기운이 센 {N}이 편하게 숨 쉬는 동네는 어떤 곳일까요?',
+ timeline_wealth_flow:'{dom} 기운이 센 {N}의 돈은 어디에서 들어와 어디에서 막힐까요?',
+ timeline_wealth_p1:'{weak} 기운이 적은 {N}의 재물 소원은 어디에서 빌어야 할까요?',
+ timeline_career_flow:'{dom} 기운이 센 {N}의 일은 어떤 길로 흘러야 성과가 날까요?',
+ timeline_career_talent:'{grp}이 센 {N}의 특기는 일터에서 어떤 무기가 될까요?',
+ timeline_career_recharge:'{grp}을 많이 쓰는 {N}은 무엇으로 다시 날을 세울까요?',
+ timeline_career_p1:'{weak} 기운이 적은 {N}의 취업·이직 소원은 어느 쪽이 도와줄까요?',
+ timeline_love_flow:'{dom} 기운이 센 {N}의 인연은 어디에서 열리고 어디에서 끊길까요?',
+ timeline_love_p1:'{weak} 기운이 적은 {N}에게 인연이 열리는 자리는 어느 쪽일까요?',
+ timeline_love_compat:'{img} 같은 {N}과 그 사람은 서로 채워 주는 사이일까요, 부딪히는 사이일까요?'
+};
+function lead(id,sd,name,title){
+ var stem=sd&&sd.dayMaster&&sd.dayMaster.stem,s=STEM[stem];if(!s)return null;
+ var nm=String(name||sd.name||'').trim().slice(0,40),N=nm?nm+'님':'당신';
+ var h=make(id,Object.assign({},sd,{name:nm}));
+ if(h&&h.chapter)return {main:N+', '+h.line+'.',sub:h.tail};
+ var dom=EL[sd.dominantEl],weak=EL[sd.weakestEl],grp=GROUP[sd.dominantGroup],q=ASK[id];
+ if(q&&!(q.indexOf('{dom}')>=0&&!dom)&&!(q.indexOf('{weak}')>=0&&!weak)&&!(q.indexOf('{grp}')>=0&&!grp))
+  return {main:q.split('{N}').join(N).split('{dom}').join(dom).split('{weak}').join(weak).split('{grp}').join(grp).split('{img}').join(s[0]),sub:''};
+ return {main:s[0]+' 같은 '+N+'에게 「'+String(title||'이 질문')+'」의 답은 어떻게 나올까요?',sub:''};
+}
+root.MantraSajuHook=lead;
+if(typeof module!=='undefined'&&module.exports)module.exports={make:make,family:family,lead:lead};
 })(typeof window!=='undefined'?window:globalThis);

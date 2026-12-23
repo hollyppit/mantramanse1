@@ -623,7 +623,7 @@
   function paywallWorldName(ci) { var wid = S.wmap && S.wmap.idx[ci], w = (S.xpWorlds || []).filter(function (x) { return x.id === wid; })[0]; return w ? w.name : ''; }
   // 주제 첫 화면 = 전체 주제 넘겨 보기(topic-slides.js, 2026-12-23): 주제 순서대로 모든 장을 옆으로 넘겨 본다
   function mountSlides(wid, keep) {
-    return R.TopicSlides.mount({ host: $('#ts-home'), chapters: S.rep.chapters, worlds: (S.wmap.list || []).filter(function (w) { return w.name; }), by: S.wmap.by, name: S.name, world: wid, keep: keep,
+    return R.TopicSlides.mount({ host: $('#ts-home'), chapters: S.rep.chapters, sd: S.sd, worlds: (S.wmap.list || []).filter(function (w) { return w.name; }), by: S.wmap.by, name: S.name, world: wid, keep: keep,
       start: S.cur && S.readerWorld === wid ? S.idx : null,
       onRead: function (i) { enterFromHome(i); },
       onBuy: function (i) { R.Paywall.show(S.rep.chapters[i], { worldName: paywallWorldName(i), who: S.name }); } });

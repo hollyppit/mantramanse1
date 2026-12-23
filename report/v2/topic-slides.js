@@ -6,41 +6,10 @@
   var R = root.ReportV2 = root.ReportV2 || {};
   var el = null, O = null, cur = 0, raf = 0;
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  // 화면에서 만드는 장은 원래 장의 id 를 함께 써서 궁금증 문장이 똑같이 반복된다 → 칸마다 다른 문장(장 id 기준). {님} 은 이름
-  var HOOKS = {
-    'c-char-more': '남들이 아는 모습 말고, 혼자 있을 때의 {님}은 어떤 사람일까요?',
-    c00: '한 줄로 말하면 {님}은 어떤 사람일까요?',
-    c01: '태어난 날에 새겨진 {님}의 성격, 어디까지 맞을까요?',
-    deep_stages: '{님}에게 어울리는 별명은 뭘까요? 기운이 오르내리는 박자도 함께 봐요.',
-    deep_ilju: '끌리는 사람과 잘 맞는 사람, {님}에게도 따로일까요?',
-    deep_daewoon: '{님}의 10년들 가운데 힘이 실리는 칸은 어디일까요?',
-    c17: '올해, {님}이 밀어붙일 일과 미뤄야 할 일은 뭘까요?',
-    deep_seun: '앞으로 몇 해 가운데 {님}에게 유난히 바쁜 해는 언제일까요?',
-    c18: '앞으로 열두 달, {님}이 달력에 먼저 표시해야 할 달은 언제일까요?',
-    deep_wolun: '같은 해에도 잘 풀리는 달이 따로 있어요. {님}의 달은 언제일까요?',
-    life_action: '{님}이 지금 버려야 할 것 하나, 뭘까요?',
-    c19: '돈 안 들이고 오늘부터 바꿀 수 있는 것, {님}에게는 뭘까요?',
-    deep_remedy: '왜 하필 그 방법일까요? {님}에게 그 처방이 나온 이유가 있어요.',
-    deep_places: '이상하게 기운이 나는 곳이 있죠. {님}에게 맞는 곳은 어디일까요?',
-    c20: '가전에도 설명서가 있는데, {님} 사용설명서에는 뭐라고 적혀 있을까요?',
-    life_money_timing: '{님}의 지갑이 크게 움직이는 때는 언제일까요?',
-    deep_wealth: '{님}의 돈그릇은 얼마나 크고, 어떻게 채워질까요?',
-    c06: '{님}에게 맞는 일, 지금 하는 그 일이 맞을까요?',
-    life_career_timing: '자리가 바뀌거나 일이 크게 움직이는 때, {님}은 언제일까요?',
-    c07: '남의 성공법을 따라 하다 지친 적 있나요? {님}의 방식은 따로 있어요.',
-    c09: '좋아하는 사람 앞에서 {님}은 어떻게 달라질까요?',
-    life_love_timing: '{님}에게 인연이 크게 움직이는 때는 언제일까요?',
-    life_marriage_who: '설렘이 지나간 뒤에도 {님} 곁에 남을 사람은 어떤 사람일까요?',
-    life_marriage_timing: '결혼 이야기가 갑자기 커지는 때가 있어요. {님}은 언제일까요?',
-    deep_spouse: '{님} 옆자리에 올 사람, 어떤 분위기일까요?',
-    deep_marriage: '결혼 뒤의 {님}은 어떤 집에서 무엇 때문에 다투고 화해할까요?',
-    c11: '유독 {님}을 지치게 하는 사람은 어떤 유형일까요?',
-    life_relation_timing: '사람이 떠나고 새로 들어오는 때, {님}은 언제일까요?',
-    timeline_love_compat: '{님}과 그 사람, 겉으로 맞는 걸까요 속까지 맞는 걸까요?'
-  };
-  function hookFor(c, name) {
-    if (HOOKS[c.id]) return HOOKS[c.id].split('{님}').join(name ? name + '님' : '당신');
-    return (R.Paywall && R.Paywall.hookOf && R.Paywall.hookOf(c, name)) || '「' + String(c.title || '') + '」, ' + (name ? name + '님' : '당신') + '의 답은 뭘까요?';
+  // 크게 보이는 후킹은 그 사람 사주로 쓴 문장만(chapter-hooks-personal.js). 사주 값이 없을 때만 제목으로 묻는다.
+  function hookFor(c, name, sd) {
+    var h = root.MantraSajuHook && root.MantraSajuHook(c.editorialContractId || c.id, c.readingVisualData && c.readingVisualData.dayMaster ? c.readingVisualData : sd, name, c.title);
+    return h || { main: '「' + String(c.title || '') + '」, ' + (name ? name + '님' : '당신') + '의 답은 뭘까요?', sub: '' };
   }
 
   // open: 열려 있음 · free: 안 산 주제의 무료 첫 장 · locked: 구매 후 · unknown: 구매 정보를 아직 모름(흐리게 두고, 누르면 읽기 쪽 잠금 규칙이 판단)
@@ -149,14 +118,14 @@
     }).join('') + '</div>';
   }
 
-  function slideHtml(r, k, list, name) {
+  function slideHtml(r, k, list, name, sd) {
     var c = r.chapter, st = stateOf(c), same = list.filter(function (x) { return x.world.id === r.world.id; });
-    var hook = hookFor(c, name);
+    var hook = hookFor(c, name, sd);
     var btn = st === 'locked' ? '<button type="button" class="ts-go ts-buy" data-ts-buy="' + k + '">구매하고 이 답 보기</button>'
       : '<button type="button" class="ts-go" data-ts-read="' + k + '">' + (st === 'free' ? '첫 장 무료로 읽기' : '읽기') + '</button>';
     return '<article class="ts-slide" data-ts="' + k + '" data-state="' + st + '" aria-roledescription="슬라이드" aria-label="' + esc(c.title) + '">' +
       '<div class="ts-card"><p class="ts-k">' + esc(r.world.name || '') + ' ' + (same.indexOf(r) + 1) + ' / ' + same.length + '</p>' +
-      '<h3>' + esc(c.title) + '</h3><p class="ts-hook">' + esc(hook) + '</p>' +
+      '<h3>' + esc(c.title) + '</h3><p class="ts-hook">' + esc(hook.main) + '</p>' + (hook.sub ? '<p class="ts-sub">' + esc(hook.sub) + '</p>' : '') +
       (st === 'open' ? '<div class="ts-space"></div>' : '<div class="ts-body">' + peek(r.world.id, name, r.chapter.id) + '<p class="ts-lock">' + (st === 'locked' ? '🔒 풀이는 구매하면 선명하게 열려요' : st === 'free' ? '이 장은 무료로 열어 볼 수 있어요' : '눌러서 풀이를 확인해 보세요') + '</p></div>') +
       btn + '</div></article>';
   }
@@ -172,14 +141,14 @@
       '.ts-slide{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;min-height:0;display:flex}' +
       '.ts-card{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;padding:20px 18px;border-radius:18px;border:1px solid rgba(205,178,122,.34);background:#111522}' +
       '.ts-k{margin:0 0 8px;font-size:.8rem;color:#cdb27a}.ts-card h3{margin:0 0 12px;font-size:1.34rem;line-height:1.45}' +
-      '.ts-hook{margin:0 0 16px;font-size:1.02rem;line-height:1.7;color:#ff7a62}' +
+      '.ts-hook{margin:0 0 8px;font-size:1.2rem;font-weight:700;line-height:1.55;color:#ff7a62;word-break:keep-all}.ts-sub{margin:0 0 12px;font-size:.9rem;line-height:1.6;color:#b1aca0;word-break:keep-all}' +
       '.ts-body{flex:1 1 0;min-height:56px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;overflow:hidden;margin:0 0 14px}.ts-space{flex:1}' +
       '.ts-veil{min-height:0;overflow:hidden;user-select:none;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent);font-size:.98rem;line-height:1.75}.ts-veil p{margin:0 0 8px}.ts-veil .ts-soft{filter:blur(1.7px);opacity:.85}.ts-veil b{display:inline-block;padding:0 4px;border-radius:5px;background:rgba(205,178,122,.28);letter-spacing:1px;filter:blur(2.5px)}' +
       '.ts-lock{flex:none;align-self:center;margin:0;max-width:100%;padding:7px 14px;border-radius:999px;border:1px solid rgba(205,178,122,.4);color:#ebd9aa;font-size:.84rem;text-align:center}' +
       '.ts-go{flex:none;width:100%;min-height:50px;border-radius:12px;border:1px solid #cdb27a;background:none;color:#ebd9aa;font:inherit;font-size:1rem;font-weight:700;cursor:pointer}.ts-go.ts-buy{border-color:#c8442f;background:#c8442f;color:#fff}' +
       '.ts-nav{display:flex;align-items:center;justify-content:center;gap:16px;padding:10px 14px 12px}.ts-nav button{min-height:44px;min-width:92px;border-radius:999px;border:1px solid rgba(205,178,122,.3);background:none;color:#e9e4d8;font:inherit;cursor:pointer}.ts-nav button:disabled{opacity:.35;cursor:default}.ts-nav span{min-width:6em;text-align:center;font-size:.86rem;color:#b1aca0}' +
       '@media (min-width:700px){.ts-slide{flex-basis:460px}.ts-track{padding-top:10px;padding-bottom:10px}.ts-tabs{justify-content:center}.ts-card{max-height:620px;align-self:center;height:100%}}' +
-      '@media (max-height:660px){.ts-head h2{font-size:.92rem}.ts-card{padding:12px 16px}.ts-k{margin-bottom:4px}.ts-card h3{margin-bottom:6px;font-size:1.14rem}.ts-hook{margin-bottom:8px;font-size:.92rem;line-height:1.55}.ts-body{margin-bottom:8px;min-height:40px}.ts-veil{font-size:.88rem;line-height:1.6}.ts-veil p{margin-bottom:4px}.ts-go{min-height:44px}.ts-lock{padding:5px 12px}.ts-nav{padding:6px 14px 8px}}';
+      '@media (max-height:660px){.ts-head h2{font-size:.92rem}.ts-card{padding:12px 16px}.ts-k{margin-bottom:4px}.ts-card h3{margin-bottom:6px;font-size:1.14rem}.ts-hook{margin-bottom:6px;font-size:1.02rem;line-height:1.5}.ts-sub{margin-bottom:6px;font-size:.8rem;line-height:1.5}.ts-body{margin-bottom:8px;min-height:40px}.ts-veil{font-size:.88rem;line-height:1.6}.ts-veil p{margin-bottom:4px}.ts-go{min-height:44px}.ts-lock{padding:5px 12px}.ts-nav{padding:6px 14px 8px}}';
     (doc.head || doc.documentElement).appendChild(s);
   }
 
@@ -233,7 +202,7 @@
     if (read) { var r = O.list[+read.getAttribute('data-ts-read')]; if (r) O.onRead(r.index); }
   }
 
-  function track() { return rows(O).map(function (r, k, list) { return slideHtml(r, k, list, O.name); }).join(''); }
+  function track() { return rows(O).map(function (r, k, list) { return slideHtml(r, k, list, O.name, O.sd); }).join(''); }
 
   // o: { host, chapters, worlds:[{id,name}], by:{worldId:[index]}, name: 이름, world: 들어온 주제, start: 읽던 장 index,
   //      keep: 보던 칸 id(다시 그릴 때), onRead(index), onBuy(index) }
