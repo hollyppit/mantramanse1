@@ -1,6 +1,6 @@
 /* 전체 주제 넘겨 보기(2026-12-23 사용자 "상세풀이에서 슬라이드식으로 전체 주제를 쉽게 훑게, 결제 전 본문은 블러, 궁금증이 생기게")
    주제에 들어오면 이 화면이 첫 화면이다(2026-12-23 사용자 "버튼을 눌러야 훑는 게 아니라 진입 화면부터"). 장 한 개 = 한 칸. 제목 + 궁금증 한 줄(구매 창과 같은 문장, paywall.js hookOf) + 읽기·구매 버튼.
-   본문 잠금 규칙(2026-12-07): 이 화면은 장 본문을 받지도 싣지도 않는다. 흐린 줄은 글자가 없는 빈 막대라 개발자 도구로 걷어도 내용이 없다. */
+   본문 잠금 규칙(2026-12-07): 이 화면은 장 본문을 받지도 싣지도 않는다. 흐린 글은 누구에게나 같은 고정 문장이고 핵심 자리는 ○ 라서 개발자 도구로 걷어도 내용이 없다. */
 (function (root) {
   'use strict';
   var R = root.ReportV2 = root.ReportV2 || {};
@@ -61,10 +61,19 @@
     return out;
   }
 
-  var WIDTHS = [96, 88, 93, 71, 0, 90, 97, 84, 58];   // 0 = 문단 사이
-  function veil(seed) {
-    return '<div class="ts-veil" aria-hidden="true">' + WIDTHS.map(function (w, i) {
-      return w ? '<i style="width:' + Math.max(40, w - (seed * 7 + i * 5) % 17) + '%"></i>' : '<br>';
+  // 흐린 미리보기: 실제 본문이 아니라 '답이 어떤 모양으로 나오는지'만 보여 주는 고정 문장(2026-12-23 사용자 "블러가 너무 강해, 호기심이 생기게").
+  //   첫 줄은 또렷하게, 다음 줄은 살짝 흐리게, 핵심 단어 자리(○)만 진하게 가린다. 본문을 싣지 않으므로 흐림을 걷어도 ○ 만 나온다. [n] = 가린 글자 수
+  var PEEK = {
+    w1: ['답부터 말하면, {이}는 [5] 쪽에 가까워요.', '그래서 [3] 앞에서는 유독 [4] 하기 쉽고,', '반대로 [5]일 때 타고난 힘이 제대로 나요.', '오늘부터 해 볼 것은 [6] 하나예요.'],
+    w2: ['답부터 말하면, {이}의 돈은 [4] 쪽에서 움직여요.', '새기 쉬운 자리는 [5]이고,', '[4]일 때 돈을 붙잡는 힘이 커져요.', '오늘 바로 할 일은 [6] 하나예요.'],
+    w7: ['답부터 말하면, {이}의 일은 [4]에서 빛나요.', '자꾸 지치는 까닭은 [5] 때문이고,', '[3] 같은 자리를 만나면 속도가 붙어요.', '먼저 챙길 것은 [6] 하나예요.'],
+    w3: ['답부터 말하면, {이}는 마음을 [4] 여는 편이에요.', '자꾸 어긋나는 지점은 [5]이고,', '[4] 같은 사람 앞에서 편안해져요.', '다음 만남에서는 [6] 해 보세요.']
+  };
+  function peek(world, name) {
+    var lines = PEEK[world] || PEEK.w1, who = name ? name + '님' : '당신';
+    return '<div class="ts-veil" aria-hidden="true">' + lines.map(function (t, i) {
+      var h = esc(t.split('{이}').join(who)).replace(/\[(\d)\]/g, function (m, n) { return '<b>' + new Array(+n + 1).join('○') + '</b>'; });
+      return '<p' + (i ? ' class="ts-soft"' : '') + '>' + h + '</p>';
     }).join('') + '</div>';
   }
 
@@ -76,7 +85,7 @@
     return '<article class="ts-slide" data-ts="' + k + '" data-state="' + st + '" aria-roledescription="슬라이드" aria-label="' + esc(c.title) + '">' +
       '<div class="ts-card"><p class="ts-k">' + esc(r.world.name || '') + ' ' + (same.indexOf(r) + 1) + ' / ' + same.length + '</p>' +
       '<h3>' + esc(c.title) + '</h3><p class="ts-hook">' + esc(hook) + '</p>' +
-      (st === 'open' ? '<div class="ts-space"></div>' : '<div class="ts-body">' + veil(k) + '<p class="ts-lock">' + (st === 'locked' ? '🔒 풀이는 구매하면 선명하게 열려요' : st === 'free' ? '이 장은 무료로 열어 볼 수 있어요' : '눌러서 풀이를 확인해 보세요') + '</p></div>') +
+      (st === 'open' ? '<div class="ts-space"></div>' : '<div class="ts-body">' + peek(r.world.id, name) + '<p class="ts-lock">' + (st === 'locked' ? '🔒 풀이는 구매하면 선명하게 열려요' : st === 'free' ? '이 장은 무료로 열어 볼 수 있어요' : '눌러서 풀이를 확인해 보세요') + '</p></div>') +
       btn + '</div></article>';
   }
 
@@ -92,13 +101,13 @@
       '.ts-card{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;padding:20px 18px;border-radius:18px;border:1px solid rgba(205,178,122,.34);background:#111522}' +
       '.ts-k{margin:0 0 8px;font-size:.8rem;color:#cdb27a}.ts-card h3{margin:0 0 12px;font-size:1.34rem;line-height:1.45}' +
       '.ts-hook{margin:0 0 16px;font-size:1.02rem;line-height:1.7;color:#ff7a62}' +
-      '.ts-body{position:relative;flex:1 1 0;min-height:56px;overflow:hidden;margin:0 0 14px}.ts-space{flex:1}' +
-      '.ts-veil{filter:blur(5px);user-select:none}.ts-veil i{display:block;height:11px;margin:0 0 13px;border-radius:6px;background:rgba(177,172,160,.5)}.ts-veil br{display:block;content:"";margin-bottom:12px}' +
-      '.ts-lock{position:absolute;left:0;right:0;top:8px;margin:0 auto;width:max-content;max-width:94%;padding:9px 14px;border-radius:999px;border:1px solid rgba(205,178,122,.4);background:rgba(11,13,22,.88);color:#ebd9aa;font-size:.84rem;text-align:center}' +
+      '.ts-body{flex:1 1 0;min-height:56px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;overflow:hidden;margin:0 0 14px}.ts-space{flex:1}' +
+      '.ts-veil{min-height:0;overflow:hidden;user-select:none;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent);font-size:.98rem;line-height:1.75}.ts-veil p{margin:0 0 8px}.ts-veil .ts-soft{filter:blur(1.7px);opacity:.85}.ts-veil b{display:inline-block;padding:0 4px;border-radius:5px;background:rgba(205,178,122,.28);letter-spacing:1px;filter:blur(2.5px)}' +
+      '.ts-lock{flex:none;align-self:center;margin:0;max-width:100%;padding:7px 14px;border-radius:999px;border:1px solid rgba(205,178,122,.4);color:#ebd9aa;font-size:.84rem;text-align:center}' +
       '.ts-go{flex:none;width:100%;min-height:50px;border-radius:12px;border:1px solid #cdb27a;background:none;color:#ebd9aa;font:inherit;font-size:1rem;font-weight:700;cursor:pointer}.ts-go.ts-buy{border-color:#c8442f;background:#c8442f;color:#fff}' +
       '.ts-nav{display:flex;align-items:center;justify-content:center;gap:16px;padding:10px 14px 12px}.ts-nav button{min-height:44px;min-width:92px;border-radius:999px;border:1px solid rgba(205,178,122,.3);background:none;color:#e9e4d8;font:inherit;cursor:pointer}.ts-nav button:disabled{opacity:.35;cursor:default}.ts-nav span{min-width:6em;text-align:center;font-size:.86rem;color:#b1aca0}' +
       '@media (min-width:700px){.ts-slide{flex-basis:460px}.ts-track{padding-top:10px;padding-bottom:10px}.ts-tabs{justify-content:center}.ts-card{max-height:620px;align-self:center;height:100%}}' +
-      '@media (max-height:660px){.ts-head h2{font-size:.92rem}.ts-card{padding:12px 16px}.ts-k{margin-bottom:4px}.ts-card h3{margin-bottom:6px;font-size:1.14rem}.ts-hook{margin-bottom:8px;font-size:.92rem;line-height:1.55}.ts-body{margin-bottom:8px;min-height:40px}.ts-go{min-height:44px}.ts-lock{top:3px;padding:6px 12px}.ts-nav{padding:6px 14px 8px}}';
+      '@media (max-height:660px){.ts-head h2{font-size:.92rem}.ts-card{padding:12px 16px}.ts-k{margin-bottom:4px}.ts-card h3{margin-bottom:6px;font-size:1.14rem}.ts-hook{margin-bottom:8px;font-size:.92rem;line-height:1.55}.ts-body{margin-bottom:8px;min-height:40px}.ts-veil{font-size:.88rem;line-height:1.6}.ts-veil p{margin-bottom:4px}.ts-go{min-height:44px}.ts-lock{padding:5px 12px}.ts-nav{padding:6px 14px 8px}}';
     (doc.head || doc.documentElement).appendChild(s);
   }
 

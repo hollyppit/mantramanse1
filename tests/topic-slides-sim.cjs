@@ -1,5 +1,5 @@
 // 전체 주제 넘겨 보기(report/v2/topic-slides.js, 2026-12-23) 검사
-//  1) 사지 않은 화면에는 장 본문이 한 글자도 없다(흐린 줄은 글자 없는 막대)  2) 상태: 잠김·무료 첫 장·산 주제·정보 없음
+//  1) 사지 않은 화면에는 장 본문이 한 글자도 없다(흐린 글은 고정 문장 + 가린 자리 ○)  2) 상태: 잠김·무료 첫 장·산 주제·정보 없음
 //  3) 합쳐진 장은 빠지고 주제 순서대로  4) 궁금증 문장이 칸마다 다르다
 const assert = require('assert/strict'), path = require('path');
 global.window = globalThis;
@@ -25,7 +25,11 @@ assert.ok(!check(0, 'open').includes('ts-veil'), '무료 주제는 흐림 없음
 info.worlds.w2.owned = true; lockedIds = [];
 const own = check(4, 'open'); assert.ok(!own.includes('ts-veil') && own.includes('data-ts-read="4"'), '산 사람은 바로 읽기');
 for (const h of render()) assert.ok(!h.includes(SECRET), '본문이 들어가면 안 됨');
-info = null; for (const h of render()) { const v = h.match(/<div class="ts-veil"[^>]*>(.*?)<\/div>/); if (v) assert.equal(v[1].replace(/<[^>]+>/g, ''), '', '흐린 줄에 글자 없음'); }
+info = null;
+// 흐린 글은 장 내용과 상관없는 고정 문장: 같은 주제·같은 이름이면 똑같고, 가린 자리는 ○ 뿐
+const veils = render().map(h => (h.match(/<div class="ts-veil"[^>]*>(.*?)<\/div>/) || [])[1]);
+assert.equal(veils[2], veils[3]); assert.equal(veils[3], veils[4]); assert.notEqual(veils[0], veils[2], '주제마다 다른 문장');
+for (const v of veils) { assert.ok(v && v.includes('민수님') && !/\[|\{/.test(v), v); for (const m of v.match(/<b>(.*?)<\/b>/g)) assert.match(m, /^<b>○+<\/b>$/); }
 assert.ok(!render()[1].includes('<img>'), '제목은 글자로만');
 const hooks = list.map(r => S.hookFor(r.chapter, '민수'));
 assert.equal(new Set(hooks).size, hooks.length, '궁금증 문장이 겹치지 않음');
