@@ -74,12 +74,14 @@ var ASK={
  timeline_love_p1:'{weak} 기운이 적은 {N}에게 인연이 열리는 자리는 어느 쪽일까요?',
  timeline_love_compat:'{img} 같은 {N}과 그 사람은 서로 채워 주는 사이일까요, 부딪히는 사이일까요?'
 };
+// 화면용 값(readingVisualData)에는 dominantEl 등이 빠진 장이 있다 → 오행·십성 비율에서 가장 큰(1)·작은(-1) 것을 고른다
+function pick(o,dir){var best=null;Object.keys(o||{}).forEach(function(k){if(Number.isFinite(o[k])&&(best===null||(o[k]-o[best])*dir>0))best=k;});return best;}
 function lead(id,sd,name,title){
  var stem=sd&&sd.dayMaster&&sd.dayMaster.stem,s=STEM[stem];if(!s)return null;
  var nm=String(name||sd.name||'').trim().slice(0,40),N=nm?nm+'님':'당신';
  var h=make(id,Object.assign({},sd,{name:nm}));
  if(h&&h.chapter)return {main:N+', '+h.line+'.',sub:h.tail};
- var dom=EL[sd.dominantEl],weak=EL[sd.weakestEl],grp=GROUP[sd.dominantGroup],q=ASK[id];
+ var dom=EL[sd.dominantEl||pick(sd.fiveElements,1)],weak=EL[sd.weakestEl||pick(sd.fiveElements,-1)],grp=GROUP[sd.dominantGroup||pick(sd.groups,1)],q=ASK[id];
  if(q&&!(q.indexOf('{dom}')>=0&&!dom)&&!(q.indexOf('{weak}')>=0&&!weak)&&!(q.indexOf('{grp}')>=0&&!grp))
   return {main:q.split('{N}').join(N).split('{dom}').join(dom).split('{weak}').join(weak).split('{grp}').join(grp).split('{img}').join(s[0]),sub:''};
  return {main:s[0]+' 같은 '+N+'에게 「'+String(title||'이 질문')+'」의 답은 어떻게 나올까요?',sub:''};

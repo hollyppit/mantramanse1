@@ -45,6 +45,8 @@ assert.ok(!render()[1].includes('<img>'), '제목은 글자로만');
     for (const h of all) assert.ok(h.main.includes('민수님') && !/[{}%]|undefined|「제목」/.test(h.main + h.sub), h.main);
   }
   assert.notEqual(lead('timeline_self_03', sd('갑'), '민수').main, lead('timeline_self_03', sd('기'), '민수').main, '사주에 따라 다름');
+  // 일부 장의 화면 값에는 dominantEl 등이 없다 → 비율에서 고른다(기본 '제목' 문장으로 떨어지면 안 됨)
+  for (const id of extra) { const h = lead(id, { dayMaster: { stem: '기' }, fiveElements: { 목: 31.8, 화: 2.8, 토: 21.2, 금: 15.4, 수: 28.8 }, groups: { 비겁: 21.2, 식상: 15.4, 재성: 28.8, 관성: 31.8, 인성: 2.8 } }, '민수', '제목'); assert.ok(!h.main.includes('「'), id + ' ' + h.main); }
   assert.equal(lead('timeline_self_03', {}, '민수'), null, '일간을 모르면 만들지 않음');
   globalThis.MantraSajuHook = lead;
   const html = S.slideHtml({ world: worlds[0], index: 4, chapter: mk('c-char', 'self', { editorialContractId: 'timeline_self_03' }) }, 0, [{ world: worlds[0] }], '민수', sd('기'));
