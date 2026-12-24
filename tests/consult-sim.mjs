@@ -127,7 +127,7 @@ const { withSecurity } = await imp('functions/_middleware.js');
 const policy = p => withSecurity(new Request('https://x.test' + p), new Response('')).headers.get('permissions-policy');
 ok(policy('/report/consult/').includes('microphone=(self)') && policy('/report/admin/').includes('microphone=(self)') && policy('/report/').includes('microphone=()'), '마이크는 상담·관리자 화면만');
 bk.started_at = null;
-// 하루 전·5분 전 알림
+// 5분 전 알림
 const remind = await imp('functions/api/commerce/consult-remind.js');
 Object.assign(env, { CRON_SECRET: 'x'.repeat(32), SOLAPI_TPL_CONSULT_REMIND: 'tpl2' });
 const reminded = []; const base = global.fetch;
@@ -135,12 +135,12 @@ global.fetch = (u, init) => String(u).includes('api.solapi.com') ? (reminded.pus
 ok((await call(remind, {}, {})).status === 401, '알림은 비밀값 필요');
 const cronH = { 'x-cron-key': 'x'.repeat(32) };
 bk.slot_at = new Date(Date.now() + 5 * 3600000).toISOString(); bk.created_at = new Date(Date.now() - 2 * 3600000).toISOString();
-ok((await call(remind, {}, cronH)).j.sent === 1 && reminded[0].kakaoOptions.templateId === 'tpl2' && reminded[0].kakaoOptions.disableSms === false, '하루 전 알림·문자 대체');
-ok((await call(remind, {}, cronH)).j.sent === 0, '한 번만');
+ok((await call(remind, {}, cronH)).j.sent === 0, '하루 전 알림은 없음');
 bk.slot_at = new Date(Date.now() + 9 * 60000).toISOString();
 ok((await call(remind, {}, cronH)).j.sent === 0, '5분보다 이르면 안 보냄');
 bk.slot_at = new Date(Date.now() + 5 * 60000).toISOString();
 ok((await call(remind, {}, cronH)).j.sent === 1 && (await call(remind, {}, cronH)).j.sent === 0, '5분 전 알림 한 번');
+ok(reminded[0].kakaoOptions.templateId === 'tpl2' && reminded[0].kakaoOptions.disableSms === false, '알림톡·문자 대체');
 bk.slot_at = new Date(Date.now() + 5 * 60000).toISOString(); bk.mode = 'chat'; bk.reminded_soon_at = null;
 await call(remind, {}, cronH); ok(reminded.at(-1).kakaoOptions.variables['#{방식}'] === 'chat', '채팅 상담도 알림톡');
 bk.mode = 'phone';

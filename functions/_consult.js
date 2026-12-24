@@ -239,7 +239,7 @@ export async function sendCallNotice(env, b, now = Date.now()) {
   await sbRest(env, `consult_bookings?id=eq.${b.id}`, { method: 'PATCH', headers: { prefer: 'return=minimal' }, body: JSON.stringify({ notified_call_at: new Date(now).toISOString() }) });
   return { sent: true };
 }
-// 하루 전·5분 전 알림(템플릿 SOLAPI_TPL_CONSULT_REMIND, 변수 #{이름}·#{시각}). 카카오톡으로 못 보내면 문자로
+// 5분 전 알림(템플릿 SOLAPI_TPL_CONSULT_REMIND, 변수 #{이름}·#{시각}). 카카오톡으로 못 보내면 문자로
 export async function sendReminder(env, b) {
   const to = normPhone(b.phone);
   if (!to || !solapiBaseReady(env) || !env.SOLAPI_TPL_CONSULT_REMIND) return { sent: false };
