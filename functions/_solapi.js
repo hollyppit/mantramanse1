@@ -20,10 +20,10 @@ async function authHeader(env) {
 }
 
 // variables: 템플릿의 #{변수} → 값. templateId 를 안 주면 만세력 PDF 템플릿. 반환 { ok, code, message }
-export async function sendAlimtalk(env, to, variables, templateId = env.SOLAPI_TEMPLATE_ID) {
+export async function sendAlimtalk(env, to, variables, templateId = env.SOLAPI_TEMPLATE_ID, opts = {}) {
   const message = {
     to, from: String(env.SOLAPI_SENDER).replace(/[^0-9]/g, ''),
-    kakaoOptions: { pfId: env.SOLAPI_PFID, templateId, variables, disableSms: String(env.SOLAPI_SMS_FALLBACK || '') !== '1' },
+    kakaoOptions: { pfId: env.SOLAPI_PFID, templateId, variables, disableSms: !opts.sms && String(env.SOLAPI_SMS_FALLBACK || '') !== '1' },
   };
   try {
     const r = await fetch('https://api.solapi.com/messages/v4/send', {

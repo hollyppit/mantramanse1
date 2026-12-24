@@ -8,6 +8,7 @@ import { json } from '../../_lib.js';
 import { memberCheck, sbRest, supabaseReady, worldAccess, viewedByOrder, cancelOrder, refundCheck, portoneCall, portoneReady, PORTONE_PREFIX, accessUntil, accessSince, isPassOrder, passRefund, passList, revokeOrder, unrevokeOrder } from '../../_commerce.js';
 import { safeHttps } from '../../_mail.js';
 import { kvOf } from '../../_store.js';
+import { consultRefundCheck, CONSULT_WORLD } from '../../_consult.js';
 import { memberCoupons } from '../../_review-coupon.js';
 import { passUsages, passUsageForRefund, passOwnUsed } from '../../_love-compat.js';
 
@@ -43,7 +44,8 @@ export async function onRequestPost({ request, env }) {
       const order = ((await sbRest(env, `commerce_orders?select=*&order_id=eq.${encodeURIComponent(orderId)}&user_id=eq.${encodeURIComponent(member.id)}`)) || [])[0];
       if (!order) return json({ error: 'not-found' }, 404);
       if (isPassOrder(order)) return await refundPass(env, member, order, body);
-      const chk = refundCheck(order, (await viewedByOrder(env, [orderId]))[orderId] || null);
+      // 전문가 상담은 7일·열람 기준 대신 상담 24시간 전까지
+      const chk = (order.worlds || []).includes(CONSULT_WORLD) ? await consultRefundCheck(env, order) : refundCheck(order, (await viewedByOrder(env, [orderId]))[orderId] || null);
       if (!chk.ok) return json({ error: 'not-refundable', reason: chk.reason }, 409);
       const c = await cancelOrder(env, order, '고객 바로 환불(7일 이내·미열람)');
       if (!c.ok) return json({ error: c.error === 'not-configured' ? 'not-configured' : 'refund-failed' }, 502);

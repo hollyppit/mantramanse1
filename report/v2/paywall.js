@@ -397,8 +397,8 @@
     var label = btn ? btn.textContent : '';
     if (btn) { btn.disabled = true; btn.textContent = '결제 준비 중…'; }
     var d = P.info; track('purchase_start', { product: productId });
-    var pay = null, prod = [].concat((d && d.products) || [], (d && d.annual) || [], (d && d.passes) || [], (d && d.compat) || []).filter(function (p) { return p.id === productId; })[0] || null;
-    return (d && d.keys && d.keys.provider === 'portone' ? askPay(payChannels(), prod).then(function (x) { pay = x; }) : Promise.resolve()).then(function () { return fetch('/api/commerce/order', { method: 'POST', headers: Object.assign({ 'content-type': 'application/json' }, headers()), body: JSON.stringify({ productId: productId, coupon: (pay && pay.coupon) || undefined, sd: safeSd(P.sd), label: who || null, birth: (function () { try { var v = P.resume && P.resume(); return v && v.inp || null; } catch (e) { return null; } })() }) }); })
+    var pay = null, prod = [].concat((d && d.products) || [], (d && d.annual) || [], (d && d.passes) || [], (d && d.compat) || [], (d && d.consult) || []).filter(function (p) { return p.id === productId; })[0] || null;
+    return (d && d.keys && d.keys.provider === 'portone' ? askPay(payChannels(), prod).then(function (x) { pay = x; }) : Promise.resolve()).then(function () { return fetch('/api/commerce/order', { method: 'POST', headers: Object.assign({ 'content-type': 'application/json' }, headers()), body: JSON.stringify({ productId: productId, coupon: (pay && pay.coupon) || undefined, sd: safeSd(P.sd), label: who || null, birth: (function () { try { var v = P.resume && P.resume(); return v && v.inp || null; } catch (e) { return null; } })(), consult: P.extra ? P.extra() : undefined }) }); })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) { var er = new Error(j.error === 'coupon' && j.message || j.error || 'order'); if (j.error === 'coupon') er.coupon = true; throw er; } return j; }); })
       .then(function (o) {
         try { root.sessionStorage.setItem('mt_ga_ord', JSON.stringify({ id: o.orderId, v: +o.amount || 0, p: productId, n: o.orderName || '' })); } catch (e) { }   // 결제창 다녀온 뒤 GA4 구매 금액용
@@ -429,7 +429,7 @@
         // 로그인이 풀렸다(서버 401): 토큰을 지우고 잠금 정보를 다시 받아 같은 창을 로그인 버튼으로 다시 그린다(2026-12-07)
         if (e && e.coupon) { alert(e.message); return; }   // 쿠폰 문제(그사이 수량 소진 등): 이유만 알리고 다시 고르게
         if (e && e.message === 'login-required') { P.token = ''; toast('로그인이 풀렸습니다. 다시 로그인해 주세요.'); refresh().then(function () { if (P.current) show(P.current, P.lastOpts); }); return; }
-        var m = { 'already-owned': '이미 구매한 상품입니다.', 'not-configured': '결제를 준비하고 있습니다.', 'auth-unavailable': '로그인 확인이 잠시 늦어지고 있어요. 잠시 후 다시 시도해 주세요.' }[e && e.message];
+        var m = { 'slot-taken': '방금 다른 분이 예약한 시간이에요. 다른 시간을 골라 주세요.', 'consult-closed': '지금은 상담 예약을 받지 않아요.', 'agree-required': '상담 기록·녹음 안내에 동의해 주세요.', 'phone-required': '전화번호를 확인해 주세요.', 'extend-closed': '지금은 연장할 수 없어요.', 'next-booked': '바로 뒤에 다른 예약이 있어 연장할 수 없어요.', 'already-owned': '이미 구매한 상품입니다.', 'not-configured': '결제를 준비하고 있습니다.', 'auth-unavailable': '로그인 확인이 잠시 늦어지고 있어요. 잠시 후 다시 시도해 주세요.' }[e && e.message];
         if (e && (e.code === 'USER_CANCEL' || e.message === 'user-cancel')) return;
         // 포트원 SDK 가 결제창을 열기 전에 거절하면(잘못된 값 등) 그 이유를 그대로 보여 준다: 문의받을 때 원인을 바로 알 수 있게
         var why = e && (e.portone || (e.code && e.message)) ? '결제가 완료되지 않았습니다: ' + e.message : '';
@@ -493,7 +493,7 @@
     pendingPay(unsettled && !opts.keepUrl ? oid : null);
     x.unsettled = unsettled; x.oid = oid;
     var ref = oid ? ' (주문번호 ' + oid + ')' : '';
-    if (ok) { track('purchase_done', (function () { var g = { order: oid }; try { var s = JSON.parse(root.sessionStorage.getItem('mt_ga_ord') || 'null'); if (s && s.id === oid) { g.value = s.v; g.product = s.p; g.item = s.n; } } catch (e) { } return g; })()); toast('구매가 완료되었습니다. 이어서 읽어 보세요.'); }
+    if (ok) { track('purchase_done', (function () { var g = { order: oid }; try { var s = JSON.parse(root.sessionStorage.getItem('mt_ga_ord') || 'null'); if (s && s.id === oid) { g.value = s.v; g.product = s.p; g.item = s.n; } } catch (e) { } return g; })()); toast(P.doneMsg || '구매가 완료되었습니다. 이어서 읽어 보세요.'); }
     else if (needLogin) loginSheet('결제는 접수됐어요. 구매한 계정으로 로그인하면 바로 열려요');
     else toast(j.error === 'grant-failed' ? '결제는 되었지만 열람 권한 기록이 늦어지고 있습니다. 새로고침하면 다시 확인하고, 계속 안 되면 문의해 주세요' + ref + '.'
       : unsettled ? '결제를 확인하고 있습니다. 잠시 후 새로고침하면 다시 확인합니다.' + ref
@@ -609,7 +609,7 @@
   R.Paywall = {
     TOPIC_WORLD: TOPIC_WORLD,
     // viewer 가 사주 데이터와 장 목록 읽는 함수를 넘긴다
-    init: function (sd, opts) { P.sd = sd; opts = opts || {}; if (opts.chapters) P.chapters = opts.chapters; if (opts.onChange) P.onChange = opts.onChange; if (opts.resume) P.resume = opts.resume; if (opts.onPurchased) P.onPurchased = opts.onPurchased; return (P.early || Promise.resolve()).then(refresh).then(handleNaver).then(handleReturn); },
+    init: function (sd, opts) { P.sd = sd; opts = opts || {}; if (opts.chapters) P.chapters = opts.chapters; if (opts.onChange) P.onChange = opts.onChange; if (opts.resume) P.resume = opts.resume; if (opts.onPurchased) P.onPurchased = opts.onPurchased; if (opts.extra) P.extra = opts.extra; if (opts.doneMsg) P.doneMsg = opts.doneMsg; return (P.early || Promise.resolve()).then(refresh).then(handleNaver).then(handleReturn); },
     refresh: refresh, headers: headers, chapters: function () { return P.chapters() || []; }, lockOf: lockOf, lockedIndex: lockedIndex, show: show, close: close, info: function () { return P.info; },
     // 신년운세 화면(report/newyear/)처럼 세계 장이 없는 화면이 같은 로그인·결제 흐름을 쓰도록 꺼내 둔다(기존 무빙툰 동작은 그대로)
     login: login, logout: logout, buy: buy, toast: toast, hookOf: hookOf,

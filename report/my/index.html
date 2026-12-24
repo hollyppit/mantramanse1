@@ -64,7 +64,7 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var won = function (n) { return (+n || 0).toLocaleString('ko-KR') + '원'; };
   var when = function (t) { if (!t) return ''; try { return new Date(t).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) { return t; } };
-  var DEF = { w1: '종합풀이', w2: '재물운 심화', w7: '커리어운 심화', w3: '인연운 심화', cpm: '궁합' }, NAMES = DEF;
+  var DEF = { w1: '종합풀이', w2: '재물운 심화', w7: '커리어운 심화', w3: '인연운 심화', cpm: '궁합', cs: '전문가 상담' }, NAMES = DEF;
   var ST = { paid: '결제 완료', canceled: '환불(취소) 완료', partial_canceled: '부분 환불', pending: '결제 확인 중' };
   var sb = null, NAVER = false, GSERVER = false, TOKEN = '', FLASH = '';
   var LN = { kakao: '카카오', google: '구글', naver: '네이버' };

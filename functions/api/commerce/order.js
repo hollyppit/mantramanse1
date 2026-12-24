@@ -5,6 +5,7 @@
 import { json } from '../../_lib.js';
 import { mailPurchase, mailAdmin } from '../../_mail.js';
 import { noticePaid } from '../../_notice.js';
+import { holdSlot, holdExtension, EXT_ID, dropHold, CONSULT_KEY } from '../../_consult.js';
 import { cleanCode, loadCoupon, priceWith, loadCouponSettings, reserveCoupon, releaseCoupon, badCount, noteBad, BAD_LIMIT, COUPON_MSG } from '../../_coupons.js';
 import { sajuKey, memberCheck, loadProducts, productWorlds, ownedWorlds, sbRest, payReady, payProvider, newOrderId, expirePending, cleanBirth, isPassProduct, PASS_KEY, grantOrder } from '../../_commerce.js';
 
@@ -19,9 +20,10 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const product = (await loadProducts(env)).find(p => p.id === (body && body.productId));
   if (!product || !product.active || !(product.price > 0)) return json({ error: 'unknown-product' }, 400);
   const pass = isPassProduct(product);   // 궁합 이용권: 사주와 무관·여러 번 구매 가능
-  const key = pass ? PASS_KEY : await sajuKey(body && body.sd); if (!key) return json({ error: 'invalid-saju' }, 400);
+  const consult = product.kind === 'consult';   // 전문가 상담: 사주와 무관·여러 번 예약 가능
+  const key = consult ? CONSULT_KEY : pass ? PASS_KEY : await sajuKey(body && body.sd); if (!key) return json({ error: 'invalid-saju' }, 400);
   const worlds = await productWorlds(env, product); if (!worlds.length) return json({ error: 'nothing-to-unlock' }, 400);
-  if (!pass) {
+  if (!pass && !consult) {
     let owned = []; try { owned = await ownedWorlds(env, member.id, key); } catch { return json({ error: 'commerce-unavailable' }, 503); }
     if (worlds.every(w => owned.includes(w))) return json({ error: 'already-owned' }, 409);
   }
@@ -37,13 +39,18 @@ export async function onRequestPost({ request, env, waitUntil }) {
     if (res !== 'ok') return couponErr(res);
     price = r; couponOn = true;
   }
-  const row = { order_id: orderId, user_id: member.id, saju_key: key, saju_label: pass ? null : label, product_id: product.id, product_name: product.name, worlds, amount: price.amount, birth: pass ? null : cleanBirth(body.birth) };
+  // 전문가 상담: 주문을 만들기 전에 고른 시간을 잡는다(동의·시간 확인). 실패하면 쿠폰 예약을 푼다
+  if (consult) {
+    let h; try { h = product.id === EXT_ID ? await holdExtension(env, { userId: member.id, orderId, input: body.consult }) : await holdSlot(env, { userId: member.id, orderId, input: body.consult, birth: cleanBirth(body.consult && body.consult.birth) }); } catch { h = { ok: false, error: 'commerce-unavailable' }; }
+    if (!h.ok) { if (couponOn) await releaseCoupon(env, orderId).catch(() => { }); return json({ error: h.error }, h.error === 'commerce-unavailable' ? 503 : h.error === 'agree-required' ? 400 : 409); }
+  }
+  const row = { order_id: orderId, user_id: member.id, saju_key: key, saju_label: pass || consult ? null : label, product_id: product.id, product_name: product.name, worlds, amount: price.amount, birth: pass || consult ? null : cleanBirth(body.birth) };
   if (couponOn) Object.assign(row, { list_amount: price.list, discount: price.discount, coupon_code: code });
   const free = couponOn && price.amount === 0;
   if (free) Object.assign(row, { status: 'paid', method: '쿠폰', payment_key: 'coupon:' + orderId, paid_at: new Date().toISOString(), is_test: false });   // 결제사 거래 없음(0원은 결제창을 열 수 없다)
   try {
     await sbRest(env, 'commerce_orders', { method: 'POST', headers: { prefer: 'return=minimal' }, body: JSON.stringify(row) });
-  } catch { if (couponOn) await releaseCoupon(env, orderId).catch(() => { }); return json({ error: 'commerce-unavailable' }, 503); }
+  } catch { if (consult) await dropHold(env, orderId).catch(() => { }); if (couponOn) await releaseCoupon(env, orderId).catch(() => { }); return json({ error: 'commerce-unavailable' }, 503); }
   if (free) {
     try { await grantOrder(env, row, 'coupon'); } catch { return json({ error: 'grant-failed', orderId }, 500); }   // 주문은 결제 완료로 남았다: 관리자 '권한 다시 주기'로 복구
     try { await mailPurchase(env, row); await noticePaid(env, row); await mailAdmin(env, 'paid', row); } catch { }

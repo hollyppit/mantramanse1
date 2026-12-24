@@ -36,6 +36,9 @@ export const DEFAULT_PRODUCTS = [
   //   이 사주(내 사주 열쇠)에 붙고 12개월. 처음 살 때 uses 회(관리자가 정함)가 들어 있고, 더 보려면 위 10회 이용권(cp10)을 산다.
   //   가격 0 이면 판매 안 함(관리자 '상품과 가격'에서 가격을 넣으면 타임라인 주제 목록에 궁합 카드가 나온다). 전체 열기 묶음에는 들어가지 않는다.
   { id: 'cpm', name: '궁합', kind: 'compat', worlds: ['cpm'], price: 0, uses: 25, active: true, order: 5 },
+  // 전문가 상담(2026-12-24): 원장과 30분 예약 전화 상담(채팅은 질문·기록용). 가격 0 이면 판매 안 함. 예약 시간·받는지 여부는 관리자 '전문가 상담'에서 정한다.
+  { id: 'cs30', name: '전문가 상담 30분', kind: 'consult', worlds: ['cs'], price: 0, active: true, order: 30 },
+  { id: 'cs30x', name: '상담 30분 연장', kind: 'consult', worlds: ['cs'], price: 0, active: true, order: 31 },
 ];
 export const COMPAT_WORLD = 'cpm';
 export const COMPAT_USES_MAX = 100;
@@ -192,7 +195,7 @@ export async function loadProducts(env) {
 }
 // 구매 시점에 이 상품이 여는 세계: 세계 상품은 자기 세계, 묶음은 지금 켜져 있고 유료인 세계 전부
 export async function productWorlds(env, product) {
-  if (product.kind === 'world' || product.kind === 'annual' || product.kind === 'pass' || product.kind === 'compat') return product.worlds.slice();
+  if (product.kind === 'world' || product.kind === 'annual' || product.kind === 'pass' || product.kind === 'compat' || product.kind === 'consult') return product.worlds.slice();
   const access = await worldAccess(env);
   return Object.keys(access).filter(id => access[id].enabled && access[id].paid).sort();
 }

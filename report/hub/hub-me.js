@@ -13,7 +13,7 @@
   (function () { try { var d = root.document; if (d.querySelector('link[data-me-ledger]')) return; var cs = d.currentScript, base = cs && cs.src ? cs.src.split('?')[0].replace(/[^/]*$/, '') : '/report/hub/'; var l = d.createElement('link'); l.rel = 'stylesheet'; l.href = base + 'me-ledger.css?v=20261211-ledger'; l.setAttribute('data-me-ledger', ''); d.head.appendChild(l); } catch (e) { } })();
   var SB_SDK = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
   var LN = { kakao: '카카오', google: '구글', naver: '네이버' };
-  var WORLD = { w1: '종합풀이', w2: '재물운 심화', w7: '커리어운 심화', w3: '인연운 심화', cpm: '궁합' };
+  var WORLD = { w1: '종합풀이', w2: '재물운 심화', w7: '커리어운 심화', w3: '인연운 심화', cpm: '궁합', cs: '전문가 상담' };
   var ST = { paid: '결제 완료', canceled: '환불 완료', partial_canceled: '부분 환불', pending: '결제 확인 중' };
   var CAT = { payment: '결제', refund: '환불', content: '풀이·콘텐츠', account: '계정·로그인', etc: '기타' };
   var IST = { received: '접수됨', answered: '답변 완료', closed: '종료' };
@@ -295,6 +295,7 @@
         (pend ? '<p class="me-note">‘결제 확인 중’ 주문은 결제가 끝나지 않은 것입니다. 실제로 결제했다면 잠시 후 결제 완료로 바뀌고, 그렇지 않으면 자동으로 정리됩니다.</p>' : '')
       : '<p class="me-muted">결제 기록이 없습니다.</p>') +
       '<div class="me-acts"><a class="btn ghost sm" href="/report/my/" data-track="mypage_click" data-p="orders">전체 구매 내역 · 영수증 · 환불 →</a></div></section>';
+    h += '<section class="me-card" id="meConsult" data-han="談" hidden><h2>전문가 상담</h2><p class="me-muted">시간을 골라 전화나 채팅으로 30분 상담해요.</p><div class="me-acts"><a class="btn sm" href="/report/consult/">상담 예약·상담방</a></div></section>';
     h += '<section class="me-card" id="meNotify" data-han="信" aria-live="polite" hidden></section>';   // 카카오톡 거래 알림(2026-11-27) — 서버 설정이 켜져야 보인다
     h += '<section class="me-card" id="meConsent" data-han="告" aria-live="polite"><h2>혜택·소식 받기 설정</h2><p class="me-muted">불러오는 중입니다…</p></section><div id="meProfile"></div>';
     h += inquiryHtml(email, orders);
@@ -644,6 +645,7 @@
   H.MeConsent = {
     mount: function (token, ctx) {
       var sec = $('#meConsent'); if (!sec) return;
+      var csec = $('#meConsult'); if (csec) post('/api/consult', token, { action: 'info' }).then(function (d) { if (d && d._ok && d.open) csec.hidden = false; });   // 상담을 받는 동안에만(2026-12-24)
       var nsec = $('#meNotify');
       if (nsec) post('/api/account/notify', token, { action: 'get' }).then(function (d) { if ((ctx && !H.alive(ctx)) || !d._ok) return; paintNotify(nsec, token, d); });
       post('/api/account/consent', token, { action: 'get' }).then(function (d) {

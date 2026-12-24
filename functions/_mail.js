@@ -8,7 +8,7 @@ const BIZ = {
   address: '전북특별자치도 전주시 덕진구 만성중앙로 53-44, 3층 A-2호(만성동)', phone: '070-4519-6416', email: 'critical5114@naver.com',
 };
 const SITE = 'https://mantrafortune.com';
-const WORLD = { w1: '종합풀이', w2: '재물운 심화', w7: '커리어운 심화', w3: '인연운 심화', cpm: '궁합' };
+const WORLD = { w1: '종합풀이', w2: '재물운 심화', w7: '커리어운 심화', w3: '인연운 심화', cpm: '궁합', cs: '전문가 상담' };
 export const mailReady = env => !!(env && env.RESEND_API_KEY);
 // 결제사가 준 영수증(카드 매출전표) 주소: https 만 쓴다
 export const safeHttps = u => { try { const x = new URL(String(u || '')); return x.protocol === 'https:' ? x.href : null; } catch { return null; } };
@@ -42,12 +42,47 @@ export function purchaseMail(order) {
   const worlds = (order.worlds || []).map(w => WORLD[w] || w).join(' · ');
   const rows = [['상품', esc(order.product_name)], ['결제 금액', '<b>' + won(order.amount) + '</b>'], ['결제 일시', esc(kst(order.paid_at))], ['결제 수단', esc(order.method || '-')],
     ['사주', esc(order.saju_label || '-')], ['열리는 주제', esc(worlds)], ['이용 기간', '결제 즉시 · 결제일로부터 12개월 동안 다시 보기'], ['주문번호', esc(order.order_id)]];
-  const receipt = safeHttps(order.receipt_url);
+  const receipt = safeHttps(order.receipt_url), consult = (order.worlds || []).includes('cs');
   if (receipt) rows.push(['영수증', `<a href="${esc(receipt)}" style="color:#9b3b2a">카드 매출전표 보기</a> <span style="color:#8a8577">(내 구매 내역에서도 볼 수 있습니다)</span>`]);
   const note = `<p style="margin:16px 0 0;font-size:13px;line-height:1.7;color:#57524a"><b>환불 안내</b><br>구매 후 7일 이내이고 산 주제의 유료 장을 열지 않았다면, <a href="${SITE}/report/my/" style="color:#9b3b2a">내 구매 내역</a>의 <b>바로 환불</b>로 즉시 전액 환불됩니다. 유료 장을 열어 디지털 콘텐츠 제공이 시작된 뒤에는 환불이 제한되며(전자상거래법 제17조 제2항 제5호), 콘텐츠가 열리지 않는 등 회사 잘못이 있으면 기간·열람과 관계없이 전액 환불합니다. 자세한 기준: <a href="${SITE}/report/legal/refund.html" style="color:#9b3b2a">환불정책</a> · <a href="${SITE}/report/legal/terms.html" style="color:#9b3b2a">이용약관</a></p>`;
   const text = `[${BIZ.service}] 구매가 완료되었습니다\n상품: ${order.product_name}\n결제 금액: ${won(order.amount)}\n결제 일시: ${kst(order.paid_at)}\n사주: ${order.saju_label || '-'}\n열리는 주제: ${worlds}\n주문번호: ${order.order_id}\n${receipt ? '영수증: ' + receipt + '\n' : ''}\n구매 후 7일 이내·유료 장 미열람이면 내 구매 내역(${SITE}/report/my/)에서 바로 환불할 수 있습니다. 환불정책: ${SITE}/report/legal/refund.html\n\n${BIZ.name} · 사업자등록번호 ${BIZ.bizNo} · ${BIZ.phone} · ${BIZ.email}`;
+  if (consult) return consultPurchaseMail(order, receipt);
   return { subject: `[${BIZ.service}] 구매가 완료되었습니다 · ${order.product_name}`, html: layout('구매가 완료되었습니다', rows, note), text };
 }
+// 전문가 상담 예약 확인(2026-12-24): 유료 장 안내 대신 상담방과 취소 기준
+function consultPurchaseMail(order, receipt) {
+  if (order.product_id === 'cs30x') {
+    const rows = [['상품', order.product_name], ['결제 금액', won(order.amount)], ['주문번호', order.order_id]];
+    const note = `<p style="margin:16px 0 0;font-size:13px;line-height:1.7;color:#57524a">상담 시간이 늘어났어요. <a href="${SITE}/report/consult/" style="color:#9b3b2a">상담방 열기</a>${receipt ? ` · <a href="${receipt}">영수증</a>` : ''}</p>`;
+    return { subject: `[${BIZ.service}] 상담 시간이 연장되었습니다`, html: layout('상담 시간이 연장되었습니다', rows, note), text: `[${BIZ.service}] 상담 시간이 연장되었습니다\n결제 금액: ${won(order.amount)}\n주문번호: ${order.order_id}\n상담방: ${SITE}/report/consult/` };
+  }
+  const rows = [['상품', esc(order.product_name)], ['결제 금액', '<b>' + won(order.amount) + '</b>'], ['결제 일시', esc(kst(order.paid_at))], ['주문번호', esc(order.order_id)]];
+  if (receipt) rows.push(['영수증', `<a href="${esc(receipt)}" style="color:#9b3b2a">카드 매출전표 보기</a>`]);
+  const note = `<p style="margin:16px 0 0;font-size:13px;line-height:1.7;color:#57524a">예약 시간과 상담방은 <a href="${SITE}/report/consult/" style="color:#9b3b2a">전문가 상담</a>에서 확인하세요. 상담 24시간 전까지는 직접 취소하고 전액 환불받을 수 있어요.</p>`;
+  return { subject: `[${BIZ.service}] 상담 예약이 확정되었습니다`, html: layout('상담 예약이 확정되었습니다', rows, note), text: `[${BIZ.service}] 상담 예약이 확정되었습니다\n상품: ${order.product_name}\n결제 금액: ${won(order.amount)}\n주문번호: ${order.order_id}\n상담방: ${SITE}/report/consult/\n상담 24시간 전까지는 직접 취소·환불할 수 있습니다.\n\n${BIZ.name} · ${BIZ.phone} · ${BIZ.email}` };
+}
+// 상담 새 메시지 알림: 원장에게(ADMIN_ALERT_EMAIL), 손님에게(회원 메일). 메일 본문에 상담 내용은 손님 쪽에는 싣지 않는다
+export async function mailConsultAdmin(env, c) {
+  if (!alertReady(env)) return false;
+  const rows = [['예약 시각', esc(kst(c.slot))], ['이름', esc(c.name || '-')], ['새 메시지', esc(String(c.body || '').slice(0, 300))]];
+  const mail = { subject: `[${BIZ.service}] 상담 새 메시지`, html: layout('상담 새 메시지', rows, `<p style="font-size:13px"><a href="${SITE}/report/admin/">관리자 화면에서 답하기</a></p>`), text: `상담 새 메시지\n예약 ${kst(c.slot)}\n${String(c.body || '').slice(0, 300)}\n${SITE}/report/admin/` };
+  let ok = false; for (const to of adminAlertTo(env)) ok = (await send(env, to, mail, 'consult-admin')) || ok;
+  return ok;
+}
+export async function mailConsultRemind(env, userId, c) {
+  if (!mailReady(env)) return false;
+  const to = await recipientOf(env, userId); if (!to) return false;
+  const note = `<p style="font-size:13px;line-height:1.7">예약한 상담 시간이 다가왔어요. <a href="${SITE}/report/consult/" style="color:#9b3b2a">상담방 열기</a></p>`;
+  return send(env, to, { subject: `[${BIZ.service}] 상담 예약 안내`, html: layout('상담 예약 안내', [['예약 시각', esc(kst(c.slot))]], note), text: `예약한 상담 시간이 다가왔어요. ${kst(c.slot)} ${SITE}/report/consult/` }, 'consult-remind');
+}
+export async function mailConsultUser(env, userId, c) {
+  if (!mailReady(env)) return false;
+  const to = await recipientOf(env, userId); if (!to) return false;
+  const rows = [['예약 시각', esc(kst(c.slot))]];
+  const note = `<p style="font-size:13px;line-height:1.7">상담 답장이 도착했어요. <a href="${SITE}/report/consult/" style="color:#9b3b2a">상담방 열기</a></p>`;
+  return send(env, to, { subject: `[${BIZ.service}] 상담 답장이 도착했어요`, html: layout('상담 답장이 도착했어요', rows, note), text: `상담 답장이 도착했어요. ${SITE}/report/consult/` }, 'consult-user');
+}
+
 export function refundMail(order, canceledAt) {
   // 부분 환불(궁합 이용권 남은 횟수, 2026-12-07): order.refund_amount·refund_note 를 보여 준다. 없으면 결제 금액 전액
   const amt = Number.isInteger(order.refund_amount) && order.refund_amount > 0 ? order.refund_amount : order.amount, part = amt < order.amount;

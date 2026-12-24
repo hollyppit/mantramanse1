@@ -17,6 +17,8 @@ export const proxiesToProd = (host, method, pathname) => method === 'GET' && PRE
 // 9단계 보안 머리말: 인연의 광장·처음 화면·관리자·회원 API 응답에만 붙인다(심층 분석 /report/ 화면은 그대로 — 기존 서비스 영향 없음).
 //   다른 사이트가 틀(iframe)로 감싸 클릭을 가로채지 못하게(같은 사이트 틀은 허용 — 관리자 화면이 자기 미리보기를 틀로 띄운다), 파일 형식을 추측하지 않게, 다른 사이트로 주소 전체를 넘기지 않게, 카메라·마이크·위치 사용 막기
 export const SECURE_PATH = /^\/(community(\/|$)|gate(\/|$)|report\/admin\/|api\/(community|account)\/)/;
+// 마이크는 앱 안 상담 통화를 하는 화면에서만 연다
+export const micAllowed = path => path === '/report/consult' || path.startsWith('/report/consult/') || path === '/report/admin' || path.startsWith('/report/admin/');
 export const SECURITY_HEADERS = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'x-frame-options': 'SAMEORIGIN', 'content-security-policy': "frame-ancestors 'self'", 'permissions-policy': 'camera=(), microphone=(), geolocation=()' };
 // 2026-11-26 보안 2차: 위 머리말을 모든 응답(/report/ 결제 화면 포함)에 붙이고, https 에는 HSTS(항상 https 로만 접속, 180일 — 하위 도메인은 건드리지 않음)도 붙인다.
 //   SECURE_PATH 는 예전 범위 기록·테스트용으로 남긴다. 응답이 이미 같은 머리말을 정했으면(아바타 sandbox CSP 등) 덮어쓰지 않는다.
@@ -25,7 +27,7 @@ export function withSecurity(request, res) {
   let u; try { u = new URL(request.url); } catch { return res; }
   if (!res || res.status === 101 || res.webSocket) return res;
   let out; try { out = new Response(res.body, res); } catch { return res; }
-  for (const [k, v] of Object.entries(SECURITY_HEADERS)) if (!out.headers.has(k)) out.headers.set(k, v);
+  for (const [k, v] of Object.entries(SECURITY_HEADERS)) if (!out.headers.has(k)) out.headers.set(k, k === 'permissions-policy' && micAllowed(u.pathname) ? v.replace('microphone=()', 'microphone=(self)') : v);
   if (u.protocol === 'https:' && !out.headers.has('strict-transport-security')) out.headers.set('strict-transport-security', HSTS);
   return out;
 }
