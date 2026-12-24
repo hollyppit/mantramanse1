@@ -1,4 +1,4 @@
-// POST /api/commerce/consult-remind — 상담 하루 전·10분 전 알림(2026-12-24).
+// POST /api/commerce/consult-remind — 상담 하루 전·5분 전 알림(2026-12-24).
 // 부르는 쪽: Supabase pg_cron(5분마다, 마이그레이션 20261224_consult) — 머리말 x-cron-key = Secret CRON_SECRET. 관리자 Bearer 도 된다(수동 실행).
 // 전화·채팅 모두 알림톡(SOLAPI_TPL_CONSULT_REMIND, 전달 실패 시 문자). 알림톡을 보낼 수 없으면 메일.
 import { json, isAdmin } from '../../_lib.js';
@@ -24,8 +24,8 @@ export async function onRequestPost({ request, env }) {
   for (const b of rows) {
     if (stateOf(b, orders[b.order_id], now) !== 'paid') continue;
     const left = Date.parse(b.slot_at) - now;
-    // 10분 전(5분마다 도므로 15분 안이면 보낸다). 하루 전은 1시간보다 더 남았고 예약한 지 1시간이 지난 것만
-    const col = left <= 15 * MIN ? 'reminded_soon_at' : left > HOUR && now - Date.parse(b.created_at) > HOUR ? 'reminded_day_at' : '';
+    // 5분 전(5분마다 돌고 예약 시각은 정각·30분이라 6분 안이면 보낸다). 하루 전은 1시간보다 더 남았고 예약한 지 1시간이 지난 것만
+    const col = left <= 6 * MIN ? 'reminded_soon_at' : left > HOUR && now - Date.parse(b.created_at) > HOUR ? 'reminded_day_at' : '';
     if (!col || b[col]) continue;
     const got = await sbRest(env, `consult_bookings?id=eq.${b.id}&${col}=is.null`, { method: 'PATCH', headers: { prefer: 'return=representation' }, body: JSON.stringify({ [col]: new Date(now).toISOString() }) });
     if (!got || !got.length) continue;   // 다른 실행이 먼저 찍었다
