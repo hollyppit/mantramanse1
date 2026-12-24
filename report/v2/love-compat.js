@@ -277,6 +277,49 @@
     P.forEach(function (p, i) { if (p && p.name) mem[i].name = p.name; });   // 이름은 서버 결과와 같게
     try { return root.MantraNatalCompare.groupHTML(root.Manse, mem, { dark: true }); } catch (e) { return ''; }
   }
+  // 두 사람의 운 흐름 겹쳐 보기(2026-12-24): 만세력 궁합 탭과 같은 점수·그림(/compat-flow.js·/compat-flow-view.js). 산 결과(res.verdict)에만, 쉬운 말로
+  var FLOW_SRC = ['/luck-grade.js?v=20261224a', '/compat-flow.js?v=20261224a', '/compat-flow-view.js?v=20261224a'], flowP = null;
+  var flowReady = function () { return !!(root.MantraLuckGrade && root.MantraPairFlow && root.MantraPairFlowView); };
+  function flowScript() {
+    if (flowReady() || !root.document) return Promise.resolve();
+    var js = function (src) { return new Promise(function (ok, no) { var s = root.document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; root.document.head.appendChild(s); }); };
+    return flowP || (flowP = FLOW_SRC.reduce(function (p, src) { return p.then(function () { return js(src); }); }, Promise.resolve()).then(function () { paint(); }, function () { flowP = null; }));
+  }
+  var FL = { span: 'near', sel: null, key: '' };
+  function flowCard() {
+    if (!S.res || !S.res.verdict || !S.resInp || !S.me || !root.document) return '';
+    if (!flowReady()) { flowScript(); return ''; }
+    var M = root.Manse, PF = root.MantraPairFlow, V = root.MantraPairFlowView, Rr = S.res.views[S.rel] || S.res.views.lover, A = ncChart(S.me), B = ncChart(S.resInp);
+    if (!M || !A || !B) return '';
+    try {
+      var key = JSON.stringify([S.me, S.resInp]); if (FL.key !== key) { FL.key = key; FL.sel = null; V.reset(); }
+      var curY = M.yearPillarAt(new Date()).sajuYear, g = V.range(FL.span, [A, B], curY);
+      var D = PF.build(M, A, B, { from: g.from, to: g.to, names: Rr.names, LG: root.MantraLuckGrade, curY: curY });
+      if (!D.rows.some(function (r) { return r.a && r.b; })) return '';
+      if (FL.sel == null || FL.sel < D.from || FL.sel > D.to) FL.sel = curY;
+      var r = D.rows.filter(function (q) { return q.year === FL.sel; })[0], a = D.names.a, b = D.names.b, SA = V.SERIES[0], SB = V.SERIES[1];
+      var series = function (ser, name, k) { return Object.assign({ name: name, vals: D.rows.map(function (q) { return q[k]; }), dm: D.daeunMarks[k] }, ser); };
+      var G = { from: D.from, to: D.to, attr: 'lc-fy', plain: true, focus: -1, label: a + '와 ' + b + '의 연도별 운 흐름 곡선',
+        rows: D.rows.map(function (q) { return { year: q.year, kind: q.kind, move: q.move, tip: q.year + '년 · ' + a + ' ' + (q.a ? q.a.gn : '—') + ' · ' + b + ' ' + (q.b ? q.b.gn : '—') }; }),
+        series: [series(SA, a, 'a'), series(SB, b, 'b')],
+        crosses: D.crosses.map(function (c) { var i = Math.floor(c.x - D.from), r0 = D.rows[i], r1 = D.rows[i + 1]; return r0 && r1 && r0.a && r1.a ? { x: c.x, v: r0.a.v + (r1.a.v - r0.a.v) * (c.x - r0.year) } : null; }).filter(Boolean) };
+      var who = function (name, p, ser) {
+        return '<div class="lc-fwho" style="border-color:' + ser.col + '"><div><b>' + esc(name) + '</b>' + (p ? ' <span class="lc-muted">' + p.age + '세</span> <em class="g-' + p.g + '">' + p.gn + '</em>' : '') + '</div><div class="lc-muted">' +
+          (p ? (p.daeun ? '10년 운: ' + p.daeun.startYear + '년부터의 흐름' : '첫 10년 운이 시작되기 전') : '아직 태어나기 전이에요') + '</div></div>';
+      };
+      var ICO = { both: '◼︎', split: '◼︎', care: '◼︎', diverge: '⇅', cross: '✕' };
+      return '<div class="lc-card lc-flow" data-lc-flow><h3>두 사람의 운 흐름 겹쳐 보기</h3><p class="lc-sub">해마다 누구의 흐름이 여유 있는지 나란히 봐요 · 연도를 누르면 아래 내용이 바뀌어요</p>' +
+        '<div class="lc-flegend"><span><i style="border-top:3px solid ' + SA.col + '"></i>' + esc(a) + '</span><span><i style="border-top:3px dashed ' + SB.col + '"></i>' + esc(b) + '</span></div>' +
+        V.seg(FL.span, 'data-lc-fspan') + '<div class="pf-chart">' + V.svg(M, G, curY, FL.sel) + '</div>' +
+        '<p class="lc-muted lc-fkeys"><span><i style="background:var(--sg-good)"></i>함께 좋음</span><span><i style="background:var(--samjae)"></i>한 사람 좋음·한 사람 조심</span><span><i style="background:var(--sg-care)"></i>함께 조심</span><span>⇅ 방향이 엇갈리는 해</span><span>✕ 곡선이 엇갈리는 자리</span><span>▲ 10년 운이 바뀌는 해</span></p>' +
+        (r ? '<div class="lc-fyear"><b>' + r.year + '년' + (r.year === curY ? ' · 올해' : '') + '</b><div class="lc-2">' + who(a, r.a, SA) + who(b, r.b, SB) + '</div><p>' + esc(PF.yearLine(r, D.names, true)) + '</p></div>' : '') +
+        '<ul class="lc-flines">' + D.lines.map(function (l) { return '<li><b class="k-' + l.k + '">' + ICO[l.k] + '</b> ' + esc(l.t) + '</li>'; }).join('') + '</ul>' +
+        '<p class="lc-note">각자의 사주로 본 해마다의 흐름을 겹친 그림이에요. 궁합 점수와는 따로이고, 관계가 잘되고 못되는 것을 정하지 않아요.</p></div>';
+    } catch (e) { return ''; }
+  }
+  function flowRefresh() {
+    var html = flowCard(); Array.prototype.forEach.call(root.document.querySelectorAll('[data-lc-flow]'), function (el) { el.outerHTML = html; });
+  }
   function viewScript() {
     if ((R.LoveGroupView && root.GroupCompat) || !root.document) return Promise.resolve();
     var js = function (src) { return new Promise(function (ok, no) { var s = root.document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; root.document.head.appendChild(s); }); };
@@ -476,7 +519,7 @@
       '<h4>일간으로 본 서로의 자리 · 강약</h4><ul>' + tgLine(a, b, Rr.stems.aSeesB) + tgLine(b, a, Rr.stems.bSeesA) + (Rr.stems.hap ? '<li><b>일간끼리 천간합</b> — 마음이 쉽게 끌리는 인연이에요.</li>' : '') + (Rr.stems.chung ? '<li><b>일간끼리 천간충</b> — 생각이 정면으로 맞서 말다툼이 잦아요.</li>' : '') + '<li>강약: ' + esc(a) + ' ' + esc(Rr.strength.a) + ' · ' + esc(b) + ' ' + esc(Rr.strength.b) + '</li>' + (Rr.balanceNotes || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
       (ip.length ? '<h4>원국 상호작용</h4>' + ul(ip.map(function (x) { return x.text; })) : '') + (res.hourKnown && !res.hourKnown.b ? '<p class="lc-note">상대의 태어난 시각을 몰라 시주 없이 비교했어요.</p>' : '') + '</details>';
     var cvx = root.MantraCompatVerdict, verdictCard = res.verdict && cvx ? (cvx.injectCss(), '<div class="lc-card lc-cv"><h3>관계 흐름, 솔직하게</h3>' + cvx.plainHtml(res.verdict, { rel: S.rel, esc: esc }) + '</div>') : '';
-    return hero + glance + verdictCard + dirs + relSec + amhapCard(res) + dayCard(res) + aptPairCard(Rr) + evidence + '<p class="lc-note">궁합 점수는 두 사람의 사주를 견주어 본 참고 점수예요. 잘될 확률이 아니니, 같은 점수라도 서로 맞춰 가는 만큼 관계는 달라져요.</p>';
+    return hero + glance + verdictCard + flowCard() + dirs + relSec + amhapCard(res) + dayCard(res) + aptPairCard(Rr) + evidence + '<p class="lc-note">궁합 점수는 두 사람의 사주를 견주어 본 참고 점수예요. 잘될 확률이 아니니, 같은 점수라도 서로 맞춰 가는 만큼 관계는 달라져요.</p>';
   }
 
   // 두 사람이 함께 하면 좋은 활동(2026-11-25, aptitude-chapters.js pairHtml — 스위치 aptChapters). 서버 호출 없이 두 명식을 화면에서 계산한다
@@ -533,9 +576,11 @@
     }, true);
   }
   function onClick(e) {
-    var t = e.target && e.target.closest && e.target.closest('[data-lc],[data-lc-set],[data-lc-rel],[data-lc-pick],[data-lc-del],[data-lc-gset],[data-lc-grel]'); if (!t || !t.closest('[data-lc-root]')) return;
+    var t = e.target && e.target.closest && e.target.closest('[data-lc],[data-lc-fy],[data-lc-fspan],[data-lc-set],[data-lc-rel],[data-lc-pick],[data-lc-del],[data-lc-gset],[data-lc-grel]'); if (!t || !t.closest('[data-lc-root]')) return;
     e.preventDefault(); e.stopPropagation();
     var f = t.closest('[data-lc-root]').querySelector('[data-lc-form]'); if (f) readForm(f);
+    if (t.hasAttribute('data-lc-fy')) { FL.sel = +t.getAttribute('data-lc-fy'); flowRefresh(); return; }
+    if (t.hasAttribute('data-lc-fspan')) { if (flowReady()) { FL.span = root.MantraPairFlowView.spanKey(t.getAttribute('data-lc-fspan')); root.MantraPairFlowView.reset(); flowRefresh(); } return; }
     if (t.hasAttribute('data-lc-set')) { var kv = t.getAttribute('data-lc-set').split(':'); S.inp[kv[0]] = kv[1]; if (kv[0] === 'calendar' && kv[1] !== 'lunar') S.inp.leap = false; paint(); return; }
     if (t.hasAttribute('data-lc-rel')) { S.rel = t.getAttribute('data-lc-rel'); if (S.inp) S.inp.rel = S.rel; paint(); return; }
     if (t.hasAttribute('data-lc-pick')) { var p = S.list[+t.getAttribute('data-lc-pick')]; if (p) { S.inp = Object.assign(defaults(), p); S.err = ''; } paint(); return; }
@@ -579,6 +624,14 @@
       '.lc-box{padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.04);font-size:.92rem}.lc-box.good{background:rgba(94,158,120,.14)}.lc-box.bad{background:rgba(217,105,79,.13)}.lc-k{margin-top:8px;font-size:.8rem;color:var(--ink3,#8A8678)}' +
       '.lc-fold summary{cursor:pointer;margin-top:8px;color:var(--ink2,#BDB8AB)}.lc-rel{margin:10px 0;padding:12px;border-radius:12px;background:rgba(255,255,255,.04);font-size:.9rem}.lc-rel.tone-good{border-left:3px solid var(--wood,#5E9E78)}.lc-rel.tone-bad{border-left:3px solid var(--red,#D9694F)}.lc-rel-top{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.lc-badge{font-size:.75rem;border:1px solid rgba(255,255,255,.2);border-radius:99px;padding:1px 8px}.lc-str{margin-left:auto;color:var(--gold,#D5B97F);font-size:.75rem}.lc-tip{color:var(--ink2,#BDB8AB)}' +
       '.lc-am{padding:10px 0;border-top:1px solid var(--line2,rgba(236,231,219,.1));font-size:.9rem}.lc-am-h{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}' +
+      // 운 흐름 겹쳐 보기 카드(그림은 compat-flow-view.js)
+      '.lc-flow{--accent:#4C7DD9;--surface:var(--bg2,#0D1120);--ink-2:var(--ink2,#BDB8AB);--ink-3:var(--ink3,#8A8678);--sg-good:#2DB36B;--sg-care:#E8622C;--samjae:#8B7CF0;--seal:#CC4A3C}html.lt .lc-flow{--surface:#fff}' +
+      '.lc-flow .pf-chart{box-sizing:border-box;padding:12px 8px 8px;border:1px solid var(--line,rgba(205,178,122,.2));border-radius:14px;background:var(--surface)}html.lt .lc-flow .pf-chart{border-color:#c9d3d7}.lc-flow .pf-swipe{font-size:.8rem;color:var(--ink-3)}' +
+      '.lc-flegend{display:flex;flex-wrap:wrap;gap:4px 16px;margin:10px 0 6px;font-weight:700;font-size:.9rem}.lc-flegend i{display:inline-block;width:24px;vertical-align:middle;margin-right:6px}' +
+      '.lc-flow .pf-seg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.lc-flow .pf-seg button{font:inherit;font-size:.86rem;min-height:40px;padding:6px 14px;border:1px solid var(--line2,rgba(236,231,219,.18));border-radius:3px;background:none;color:var(--ink-2);cursor:pointer}.lc-flow .pf-seg button[aria-pressed=true]{border-color:var(--seal);color:var(--ink);font-weight:800;box-shadow:inset 0 -2px 0 var(--seal)}' +
+      '.lc-fkeys{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:.8rem}.lc-fkeys i{display:inline-block;width:10px;height:10px;border-radius:2px;opacity:.45;margin-right:4px}' +
+      '.lc-fwho{border-left:4px solid;padding:4px 10px}.lc-fwho em{font-style:normal;font-weight:800;margin-left:4px}.lc-fwho em.g-good{color:var(--sg-good)}.lc-fwho em.g-care{color:var(--sg-care)}' +
+      '.lc-flow .lc-flines{list-style:none;padding:0}.lc-flines b.k-both{color:var(--sg-good)}.lc-flines b.k-care{color:var(--sg-care)}.lc-flines b.k-split,.lc-flines b.k-diverge{color:var(--samjae)}' +
       '.lc-part{margin:8px 0}.lc-part>div{display:flex;justify-content:space-between}.lc-part i{display:block;height:6px;border-radius:3px;background:var(--gold,#D5B97F);margin:4px 0}';
     d.head.appendChild(s);
   }

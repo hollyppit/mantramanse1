@@ -52,6 +52,13 @@ for (let k = 0; k < N; k++) {
 // 경계: 태어나기 전 기간만 → 비교 없음
 { const late = mk(2030, 3, 3, 12, 'F'), D = PF.build(M, charts[0], late, { from: 2021, to: 2029, names: { a: '나', b: '아이' }, LG });
   ok(D.rows.every(r => r.b === null && r.kind === null), '태어나기 전 기간'); ok(!BAN.test(JSON.stringify(D.lines)), '빈 기간 문구'); }
+// 긴 기간(평생): 요약 줄은 올해 이후를 먼저 말하고, 30년 이하 결과에는 그 말이 없다
+{ let said = 0; for (let k = 0; k < 40; k++) { const A = charts[k], B = charts[k + 40], from = Math.max(A.solar.y, B.solar.y), to = Math.max(curY + 10, Math.min(A.solar.y, B.solar.y) + 90);
+    const D = PF.build(M, A, B, { from, to, curY, LG }), S = PF.build(M, A, B, { from: curY - 5, to: curY + 25, curY, LG });
+    ok(D.rows.length === D.to - D.from + 1 && D.rows.every(r => r.a && r.b), `평생 연도 #${k}`);
+    D.lines.forEach(l => { const m = l.t.match(/올해 이후로는 (\d{4})(?:~(\d{4}))?년/); if (m) { said++; ok(+(m[2] || m[1]) >= curY, `올해 이후 구간 #${k}: ${l.t}`); } });
+    ok(!BAN.test(JSON.stringify(D.lines)), `평생 금지 표현 #${k}`); ok(!JSON.stringify(S.lines).includes('올해 이후'), `30년 문구 그대로 #${k}`); }
+  ok(said > 0, '평생 올해 이후 문구'); }
 // 여러 명(3~6명): 엔진 값 그대로 · 분류·맨 위 사람 · 순서를 바꿔도 해마다 인원 수 같음 · 금지 표현
 const gs = { many: 0, split: 0, care: 0, yrs: 0, tops: 0 };
 for (let k = 0; k < 120; k++) {
