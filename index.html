@@ -1314,7 +1314,7 @@ table.dt td.gz, table.dt td.num { white-space: nowrap; }
 <script src="weapon-view.js?v=20261216-fs12"></script>
 <script src="report/v2/saju-data.js?v=20261128-pk"></script><script src="report/v2/reading-peak.js?v=20261220-calm"></script><!-- 2026-11-28 전성기 순위: 유료 전성기 장과 같은 계산 -->
 <script src="psych-data.js?v=20261220-flow"></script>
-<script src="psych.js?v=20261125-p6"></script><script src="marriage-verdict.js?v=20261220-flow"></script><script src="compat-verdict.js?v=20261220-card"></script><script src="shadow-verdict.js?v=20261216-sv3"></script><script src="life-verdict.js?v=20261216-lv4"></script><!-- 2026-12-16 결혼·독신·자녀 판정(상담자용 솔직, 상세풀이와 같은 판정) -->
+<script src="psych.js?v=20261125-p6"></script><script src="marriage-verdict.js?v=20261220-flow"></script><script src="compat-verdict.js?v=20261224-year"></script><script src="shadow-verdict.js?v=20261216-sv3"></script><script src="life-verdict.js?v=20261216-lv4"></script><!-- 2026-12-16 결혼·독신·자녀 판정(상담자용 솔직, 상세풀이와 같은 판정) -->
 <script src="report/v2/herbal-foods-data.js?v=20261214-hj"></script><script src="report/v2/herbal-body.js?v=20261220-flow"></script><script src="herbal-view.js?v=20261214"></script><!-- 2026-12-14 오행·강약 탭 체질과 식재료(동의보감·본초강목, 상세풀이와 같은 계산) -->
 <script src="psych-body.js?v=20261214-c"></script><script src="psych-life.js?v=20261216-pl3"></script><script src="psych-view.js?v=20261216-pl1"></script>
 <script src="future-sim.js?v=20261211-fs1"></script><script src="future-sim-view.js?v=20261211-fs3"></script><!-- 2026-12-11 미래 시뮬레이션(천명감찰관): 엔진 읽기 전용 어댑터 + 대화 화면, 서버 /api/future-sim -->
@@ -1327,7 +1327,7 @@ table.dt td.gz, table.dt td.num { white-space: nowrap; }
 <script src="luck-element-theme.js?v=20261220-card"></script>
 <script src="compat-group.js?v=20261220-fix"></script>
 <script src="compat-flow.js?v=20261224a"></script>
-<script src="compat-flow-view.js?v=20261224a"></script>
+<script src="compat-flow-view.js?v=20261224b"></script>
 <script src="compat-natal.js?v=20261220-fix"></script>
 <script src="luck-natal-map.js?v=20261216-lbl"></script>
 <script src="luck-alerts.js"></script>
@@ -12953,14 +12953,16 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
       rows: D.rows.map(q => ({ year: q.year, kind: q.kind, move: q.move, tip: `${q.year}년 · ${A} ${q.a ? signed(q.a.v) + ' ' + q.a.gn : '—'} · ${B} ${q.b ? signed(q.b.v) + ' ' + q.b.gn : '—'}` })),
       series: [Object.assign({ name: A, vals: D.rows.map(q => q.a), dm: D.daeunMarks.a }, PF_SER[0]), Object.assign({ name: B, vals: D.rows.map(q => q.b), dm: D.daeunMarks.b }, PF_SER[1])],
       crosses: D.crosses.map(c => { const i = Math.floor(c.x - D.from), r0 = D.rows[i], r1 = D.rows[i + 1]; return r0 && r1 && r0.a && r1.a ? { x: c.x, v: r0.a.v + (r1.a.v - r0.a.v) * (c.x - r0.year) } : null; }).filter(Boolean) };
+    const keys = `<div class="pf-keys small muted"><span><i style="background:var(--sg-good)"></i>함께 좋음</span><span><i style="background:var(--samjae)"></i>한쪽 좋음·한쪽 조심</span><span><i style="background:var(--sg-care)"></i>함께 조심</span><span><b style="color:var(--samjae)">⇅</b> 방향이 엇갈리는 해</span><span><b>✕</b> 곡선이 엇갈리는 자리</span><span><b style="color:${PF_A}">▲</b><b style="color:${PF_B}">▲</b> 대운이 바뀌는 해</span></div>`, narrow = MantraPairFlowView.isNarrow();
     return `<section class="card pf-card" id="pfCard">
       <div class="card-h"><h2>두 사람의 운 흐름 겹쳐 보기</h2><span class="note">각자의 세운 흐름 점수 · 연도 기준</span></div>
       <div class="pf-top"><div class="pf-legend"><span><i class="pf-ln" style="--pc:${PF_A}"></i>${esc(A)}</span><span><i class="pf-ln dash" style="--pc:${PF_B}"></i>${esc(B)}</span></div>${pfSpanSeg()}</div>
       <div class="pf-chart">${pfSvgN(G, curY, PF.sel)}</div>
-      <div class="pf-keys small muted"><span><i style="background:var(--sg-good)"></i>함께 좋음</span><span><i style="background:var(--samjae)"></i>한쪽 좋음·한쪽 조심</span><span><i style="background:var(--sg-care)"></i>함께 조심</span><span><b style="color:var(--samjae)">⇅</b> 방향이 엇갈리는 해</span><span><b>✕</b> 곡선이 엇갈리는 자리</span><span><b style="color:${PF_A}">▲</b><b style="color:${PF_B}">▲</b> 대운이 바뀌는 해</span></div>
+      ${narrow ? '' : keys}
       ${r ? `<div class="pf-year"><div class="pf-year-h"><b>${r.year}년</b>${r.year === curY ? ' <span class="now">올해</span>' : ''}<span class="muted small xs-hide"> 연도를 누르면 바뀌어요</span></div>
         <div class="pf-two">${pfWho(A, r.a, PF_A, 'dot')}${pfWho(B, r.b, PF_B, 'sq')}</div>
         <p class="small">${esc(MantraPairFlow.yearLine(r, D.names))}</p></div>` : ''}
+      ${narrow ? keys : ''}
       ${pfLines(D.lines)}
       <p class="note">각자의 사주 기준으로 계산한 세운 흐름 점수(운세 흐름 탭과 같은 값)를 같은 연도 위에 겹친 그림이에요. 두 사람의 궁합 점수와는 따로 계산되며, 관계가 잘되고 못되는 것을 정하지 않아요.</p>
     </section>`;
@@ -12980,15 +12982,17 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     const r = D.rows.find(q => q.year === PF.gsel);
     const order = r ? r.vals.map((p, i) => i).sort((a, b) => (r.vals[b] ? r.vals[b].v : -999) - (r.vals[a] ? r.vals[a].v : -999)) : [];
     const lines = D.lines.map(l => l.k === 'cross' ? Object.assign({ star: true }, l) : l);
+    const keys = `<div class="pf-keys small muted"><span><i style="background:var(--sg-good)"></i>절반 넘게 좋음·조심 없음</span><span><i style="background:var(--samjae)"></i>좋음·조심이 섞임</span><span><i style="background:var(--sg-care)"></i>절반 넘게 조심·좋음 없음</span><span><b>★</b> 흐름이 가장 높은 사람이 바뀌는 해(그 사람 색)</span><span><b>▲</b> 각자 대운이 바뀌는 해</span></div>`, narrow = MantraPairFlowView.isNarrow();
     return `<section class="card pf-card" id="pfgCard">
       <div class="card-h"><h2>여러 사람의 운 흐름 겹쳐 보기</h2><span class="note">각자의 세운 흐름 점수 · 연도 기준</span></div>
       <div class="pf-top"><div class="pf-legend" role="group" aria-label="사람 고르기">${mem.map((m, i) => `<button type="button" class="pf-lg${PF.focus === i ? ' on' : ''}" data-pffocus="${i}" aria-pressed="${PF.focus === i}"><i class="pf-ln${PF_SER[i].dash ? ' dash' : ''}" style="--pc:${PF_SER[i].col}"></i>${esc(D.names[i])}</button>`).join('')}</div>${pfSpanSeg()}</div>
       <p class="small muted pf-hint">이름을 누르면 그 사람 곡선만 진하게 보여요. 한 번 더 누르면 모두 보기.</p>
       <div class="pf-chart">${pfSvgN(G, curY, PF.gsel)}</div>
-      <div class="pf-keys small muted"><span><i style="background:var(--sg-good)"></i>절반 넘게 좋음·조심 없음</span><span><i style="background:var(--samjae)"></i>좋음·조심이 섞임</span><span><i style="background:var(--sg-care)"></i>절반 넘게 조심·좋음 없음</span><span><b>★</b> 흐름이 가장 높은 사람이 바뀌는 해(그 사람 색)</span><span><b>▲</b> 각자 대운이 바뀌는 해</span></div>
+      ${narrow ? '' : keys}
       ${r ? `<div class="pf-year"><div class="pf-year-h"><b>${r.year}년</b>${r.year === curY ? ' <span class="now">올해</span>' : ''}<span class="muted small"><span class="xs-hide"> 연도를 누르면 바뀌어요 ·</span> 흐름 점수 높은 순</span></div>
         <div class="pf-many">${order.map(i => pfWho(D.names[i], r.vals[i], PF_SER[i].col, PF_SER[i].shape)).join('')}</div>
         <p class="small">${esc(MantraPairFlow.groupYearLine(r, D.names))}</p></div>` : ''}
+      ${narrow ? keys : ''}
       ${pfLines(lines)}
       <p class="note">각자의 사주 기준으로 계산한 세운 흐름 점수(운세 흐름 탭과 같은 값)를 같은 연도 위에 겹친 그림이에요. 궁합 점수와는 따로 계산되며, 누가 무리에 좋고 나쁜지를 정하지 않아요.${GR.mem.length > PF_SER.length ? ` 곡선은 앞의 ${PF_SER.length}명까지 그려요.` : ''}</p>
     </section>`;

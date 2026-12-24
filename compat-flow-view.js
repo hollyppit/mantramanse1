@@ -18,16 +18,17 @@
     return { curY, from: curY - 5, to: curY + (span === 'y60' ? 55 : span === 'long' ? 25 : 10) };
   }
   const seg = (span, attr) => `<div class="seg pf-seg" role="group" aria-label="기간">${SPANS.map(([k, n]) => `<button type="button" ${attr}="${k}" aria-pressed="${span === k}">${n}</button>`).join('')}</div>`;
+  const isNarrow = () => (root.innerWidth || 1000) < 560;
   let pos = {};   // 좌우로 밀어 본 위치
   const reset = () => { pos = {}; };
 
   // 공용 그림: G = { from, to, attr, rows:[{year,kind,move,topCol,tip}], series:[{name,col,dash,shape,vals:[point|null],dm:[{year}]}], crosses:[{x,v}], focus, label }
   function svg(M, G, curY, sel) {
-    const narrow = (window.innerWidth || 1000) < 560, n = G.rows.length, ns = G.series.length;
+    const narrow = isNarrow(), fs = narrow ? 11 : 10, n = G.rows.length, ns = G.series.length;
     const DM = G.series.some(q => q.dm && q.dm.length) ? 14 + ns * 10 : 0;
-    // 30년 남짓까지는 화면 폭에 맞춰 줄이고, 더 길면 한 해 폭을 고정해 좌우로 밀어 본다(점·표시·눈금이 뭉치지 않게)
-    const wide = n > 31, L = 30, R = 10, T = 22, B = 24 + DM, H = (narrow ? 222 : 242) + DM;
-    const W = wide ? L + R + n * (narrow ? 18 : 20) : narrow ? 360 : 680;
+    // PC 는 30년 남짓까지, 휴대폰은 18해까지 화면 폭에 맞춰 줄이고, 더 길면 한 해 폭을 고정해 좌우로 밀어 본다(점·표시·눈금이 뭉치지 않게)
+    const wide = n > (narrow ? 18 : 31), L = 30, R = 10, T = 22, B = 24 + DM, H = (narrow ? 236 : 242) + DM;
+    const W = wide ? L + R + n * 20 : narrow ? 326 : 680;
     const step = (W - L - R) / Math.max(1, n), x = Y => L + step * (Y - G.from + 0.5);
     const RG = 60, y = v => T + (RG - Math.max(-RG, Math.min(RG, v))) / (2 * RG) * (H - T - B);   // 운세 흐름 그래프와 같은 ±60 세로축
     const C = (M.LUCK_CFG && M.LUCK_CFG.condition) || { tailwind: 18, caution: -12 };
@@ -37,17 +38,17 @@
     G.rows.forEach(r => { if (!r.kind || r.kind === 'mixed') return; const c = r.kind === 'both' || r.kind === 'many' ? 'var(--sg-good)' : r.kind === 'care' ? 'var(--sg-care)' : 'var(--samjae)'; s += `<rect x="${(x(r.year) - step / 2).toFixed(1)}" y="${T}" width="${step.toFixed(1)}" height="${H - T - B}" style="fill:${c};opacity:${r.kind === 'split' ? .07 : .11}"/>`; });
     // 등급 기준선(좋음 +18 · 조심 −12)과 0
     s += `<line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" style="stroke:var(--ink-3);stroke-width:1"/>`;
-    s += `<line x1="${L}" x2="${W - R}" y1="${y(C.tailwind)}" y2="${y(C.tailwind)}" style="stroke:var(--sg-good)" stroke-dasharray="4 4"/><text x="${W - R}" y="${y(C.tailwind) - 4}" text-anchor="end" style="fill:var(--sg-good);font-size:10px;font-weight:700;${halo}">${G.plain ? '좋음' : '좋음 +' + C.tailwind}</text>`;
-    s += `<line x1="${L}" x2="${W - R}" y1="${y(C.caution)}" y2="${y(C.caution)}" style="stroke:var(--sg-care)" stroke-dasharray="4 4"/><text x="${W - R}" y="${y(C.caution) + 12}" text-anchor="end" style="fill:var(--sg-care);font-size:10px;font-weight:700;${halo}">${G.plain ? '조심' : '조심 ' + C.caution}</text>`;
+    s += `<line x1="${L}" x2="${W - R}" y1="${y(C.tailwind)}" y2="${y(C.tailwind)}" style="stroke:var(--sg-good)" stroke-dasharray="4 4"/><text class="${G.plain ? 'pf-yl' : ''}" x="${G.plain ? L - 4 : W - R}" y="${y(C.tailwind) + (G.plain ? 4 : -4)}" text-anchor="end" style="fill:var(--sg-good);font-size:${fs}px;font-weight:700;${halo}">${G.plain ? '좋음' : '좋음 +' + C.tailwind}</text>`;
+    s += `<line x1="${L}" x2="${W - R}" y1="${y(C.caution)}" y2="${y(C.caution)}" style="stroke:var(--sg-care)" stroke-dasharray="4 4"/><text class="${G.plain ? 'pf-yl' : ''}" x="${G.plain ? L - 4 : W - R}" y="${y(C.caution) + (G.plain ? 4 : 12)}" text-anchor="end" style="fill:var(--sg-care);font-size:${fs}px;font-weight:700;${halo}">${G.plain ? '조심' : '조심 ' + C.caution}</text>`;
     for (const g of [60, 30, -30, -60]) s += `<line x1="${L}" x2="${W - R}" y1="${y(g)}" y2="${y(g)}" style="stroke:var(--line)"/>`;
-    if (!G.plain) for (const g of [60, 30, 0, -30, -60]) s += `<text x="${L - 5}" y="${y(g) + 3.5}" text-anchor="end" style="fill:var(--ink-3);font-size:10px">${g > 0 ? '+' + g : g}</text>`;
+    if (!G.plain) for (const g of [60, 30, 0, -30, -60]) s += `<text class="pf-yl" x="${L - 5}" y="${y(g) + 3.5}" text-anchor="end" style="fill:var(--ink-3);font-size:${fs}px">${g > 0 ? '+' + g : g}</text>`;
     // 연도 눈금
     const every = n > 24 ? 5 : narrow ? 2 : 1;
-    G.rows.forEach(r => { if (r.year !== curY && (wide ? r.year % 5 || Math.abs(r.year - curY) < 2 : (r.year - G.from) % every)) return; s += `<text x="${x(r.year)}" y="${H - B + 14}" text-anchor="middle" style="fill:${r.year === curY ? 'var(--seal)' : 'var(--ink-3)'};font-size:10px;font-weight:${r.year === curY ? 800 : 400}">${!wide && (narrow || every > 1) ? "'" + String(r.year).slice(2) : r.year}</text>`; });
+    G.rows.forEach(r => { if (r.year !== curY && (wide ? r.year % (narrow ? 2 : 5) || Math.abs(r.year - curY) < 2 : (r.year - G.from) % every)) return; s += `<text x="${x(r.year)}" y="${H - B + 14}" text-anchor="middle" style="fill:${r.year === curY ? 'var(--seal)' : 'var(--ink-3)'};font-size:${fs}px;font-weight:${r.year === curY ? 800 : 400}">${!wide && (narrow || every > 1) ? "'" + String(r.year).slice(2) : r.year}</text>`; });
     // 대운이 바뀌는 해(사람마다 한 줄, 각자 색 삼각형)
-    if (DM) { G.series.forEach((q, k) => (q.dm || []).forEach(d => { const cx = x(d.year), cy = H - B + 24 + k * 10; s += `<path d="M${cx - 4} ${cy + 4}L${cx + 4} ${cy + 4}L${cx} ${cy - 3}Z" style="fill:${q.col};opacity:${G.focus >= 0 && G.focus !== k ? .3 : 1}"/>`; })); s += `<text x="${L - 5}" y="${H - B + 28}" text-anchor="end" style="fill:var(--ink-3);font-size:9px">${G.plain ? '10년' : '대운'}</text>`; }
+    if (DM) { G.series.forEach((q, k) => (q.dm || []).forEach(d => { const cx = x(d.year), cy = H - B + 24 + k * 10; s += `<path d="M${cx - 4} ${cy + 4}L${cx + 4} ${cy + 4}L${cx} ${cy - 3}Z" style="fill:${q.col};opacity:${G.focus >= 0 && G.focus !== k ? .3 : 1}"/>`; })); s += `<text class="pf-yl" x="${L - 5}" y="${H - B + 28}" text-anchor="end" style="fill:var(--ink-3);font-size:${fs - 1}px">${G.plain ? '10년' : '대운'}</text>`; }
     // 올해 선·고른 해
-    if (curY >= G.from && curY <= G.to) s += `<line x1="${x(curY)}" x2="${x(curY)}" y1="${T}" y2="${H - B}" style="stroke:var(--seal);stroke-width:1.3" stroke-dasharray="4 3"/><text x="${x(curY) + 4}" y="${T - 7}" style="fill:var(--seal);font-size:10px;font-weight:700">올해</text>`;
+    if (curY >= G.from && curY <= G.to) s += `<line x1="${x(curY)}" x2="${x(curY)}" y1="${T}" y2="${H - B}" style="stroke:var(--seal);stroke-width:1.3" stroke-dasharray="4 3"/><text x="${x(curY) + 4}" y="${T - 7}" style="fill:var(--seal);font-size:${fs}px;font-weight:700">올해</text>`;
     if (sel != null) s += `<rect x="${(x(sel) - step / 2).toFixed(1)}" y="${T}" width="${step.toFixed(1)}" height="${H - T - B}" style="fill:none;stroke:var(--ink-2);stroke-width:1.2" rx="3"/>`;
     // 곡선(빈 해는 끊는다) — 부드러운 곡선(Catmull-Rom). 고른 사람이 있으면 그 사람만 진하게, 맨 위에
     const curve = (q, k) => {
@@ -76,9 +77,9 @@
     if (!wide) return s;
     // 세로 눈금은 왼쪽에 붙박아 둔다
     let ax = `<svg class="pf-axis" xmlns="${NS}" viewBox="0 0 ${L} ${H}" width="${L}" height="${H}" aria-hidden="true"><rect x="0" y="0" width="${L}" height="${H}" style="fill:var(--surface)"/>`;
-    if (G.plain) ax += `<text x="${L - 4}" y="${y(C.tailwind) + 3}" text-anchor="end" style="fill:var(--sg-good);font-size:10px;font-weight:700">좋음</text><text x="${L - 4}" y="${y(C.caution) + 3}" text-anchor="end" style="fill:var(--sg-care);font-size:10px;font-weight:700">조심</text>`;
-    else for (const g of [60, 30, 0, -30, -60]) ax += `<text x="${L - 5}" y="${y(g) + 3.5}" text-anchor="end" style="fill:var(--ink-3);font-size:10px">${g > 0 ? '+' + g : g}</text>`;
-    if (DM) ax += `<text x="${L - 5}" y="${H - B + 28}" text-anchor="end" style="fill:var(--ink-3);font-size:9px">${G.plain ? '10년' : '대운'}</text>`;
+    if (G.plain) ax += `<text x="${L - 4}" y="${y(C.tailwind) + 3}" text-anchor="end" style="fill:var(--sg-good);font-size:${fs}px;font-weight:700">좋음</text><text x="${L - 4}" y="${y(C.caution) + 3}" text-anchor="end" style="fill:var(--sg-care);font-size:${fs}px;font-weight:700">조심</text>`;
+    else for (const g of [60, 30, 0, -30, -60]) ax += `<text x="${L - 5}" y="${y(g) + 3.5}" text-anchor="end" style="fill:var(--ink-3);font-size:${fs}px">${g > 0 ? '+' + g : g}</text>`;
+    if (DM) ax += `<text x="${L - 5}" y="${H - B + 28}" text-anchor="end" style="fill:var(--ink-3);font-size:${fs - 1}px">${G.plain ? '10년' : '대운'}</text>`;
     requestAnimationFrame(place);
     const center = x(sel != null ? sel : curY);
     return `<div class="pf-wrap"><div class="pf-scroll" data-pfscroll="${G.attr}" data-center="${center.toFixed(0)}">${s}</div>${ax}</svg></div><p class="small muted pf-swipe xs-hide">← 좌우로 밀어 더 먼 해까지 볼 수 있어요 →</p>`;
@@ -92,8 +93,11 @@
   const css = '.pf-chart{width:100%}.pf-svg{display:block;width:100%;height:auto;overflow:visible}'
     + '.pf-wrap{position:relative}.pf-scroll{overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}.pf-svg.pf-wide{max-width:none;overflow:hidden}.pf-axis{position:absolute;left:0;top:0;pointer-events:none}.pf-swipe{margin:0;text-align:center}'
     // 내보내기(.xs)는 밀 수 없으니 전체 기간을 폭에 맞춰 담는다
+    + '@media (max-width:560px){.pf-seg.pf-seg{display:grid;grid-template-columns:repeat(4,1fr);width:100%}.pf-seg.pf-seg button{min-height:40px;padding:6px 2px;white-space:nowrap}}'
+    // 밀어 보는 그림의 세로 글씨는 붙박이 눈금이 대신한다(가장자리에 글씨 조각이 비치지 않게)
+    + '.pf-wide .pf-yl{visibility:hidden}.xs .pf-wide .pf-yl{visibility:visible}'
     + '.xs .pf-scroll{overflow:visible}.xs .pf-svg.pf-wide{width:100%!important;height:auto!important}.xs .pf-axis{display:none!important}';
   { const st = document.createElement('style'); st.id = 'pf-view-style'; st.textContent = css; document.head.appendChild(st); }
 
-  root.MantraPairFlowView = { SPANS, SERIES, spanKey, range, seg, svg, reset };
+  root.MantraPairFlowView = { SPANS, SERIES, spanKey, range, seg, svg, reset, isNarrow };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -648,7 +648,7 @@
   });
   $('#v-home').addEventListener('change', function (e) { if (e.target.id === 'xAuto' && S.xp) { S.xp.auto = e.target.checked; xpSave(); } });
   var loveCompatP=null;
-  function loveCompatScript(){if(R.LoveCompat)return Promise.resolve();return loveCompatP||(loveCompatP=new Promise(function(ok){var s=document.createElement('script');var add=function(){s.src='love-compat.js?v=20261224-flow';s.onload=ok;s.onerror=ok;setTimeout(ok,4000);document.head.appendChild(s);};if(window.MantraCompatVerdict)add();else{var c=document.createElement('script');c.src='/compat-verdict.js?v=20261220-card';c.onload=add;c.onerror=add;document.head.appendChild(c);}/* 2026-12-16 궁합 결과 '관계 흐름·시기별 카드'(compat-verdict.js)를 먼저 */}));}
+  function loveCompatScript(){if(R.LoveCompat)return Promise.resolve();return loveCompatP||(loveCompatP=new Promise(function(ok){var s=document.createElement('script');var add=function(){s.src='love-compat.js?v=20261224-flow2';s.onload=ok;s.onerror=ok;setTimeout(ok,4000);document.head.appendChild(s);};if(window.MantraCompatVerdict)add();else{var c=document.createElement('script');c.src='/compat-verdict.js?v=20261224-year';c.onload=add;c.onerror=add;document.head.appendChild(c);}/* 2026-12-16 궁합 결과 '관계 흐름·시기별 카드'(compat-verdict.js)를 먼저 */}));}
   async function beginReader() {
     if(!PREVIEW && R.Editorial && !S.editorialLoaded){
       S.editorialLoaded=true;

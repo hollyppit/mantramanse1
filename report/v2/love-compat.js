@@ -278,7 +278,7 @@
     try { return root.MantraNatalCompare.groupHTML(root.Manse, mem, { dark: true }); } catch (e) { return ''; }
   }
   // 두 사람의 운 흐름 겹쳐 보기(2026-12-24): 만세력 궁합 탭과 같은 점수·그림(/compat-flow.js·/compat-flow-view.js). 산 결과(res.verdict)에만, 쉬운 말로
-  var FLOW_SRC = ['/luck-grade.js?v=20261224a', '/compat-flow.js?v=20261224a', '/compat-flow-view.js?v=20261224a'], flowP = null;
+  var FLOW_SRC = ['/luck-grade.js?v=20261224a', '/compat-flow.js?v=20261224a', '/compat-flow-view.js?v=20261224b'], flowP = null;
   var flowReady = function () { return !!(root.MantraLuckGrade && root.MantraPairFlow && root.MantraPairFlowView); };
   function flowScript() {
     if (flowReady() || !root.document) return Promise.resolve();
@@ -308,11 +308,13 @@
           (p ? (p.daeun ? '10년 운: ' + p.daeun.startYear + '년부터의 흐름' : '첫 10년 운이 시작되기 전') : '아직 태어나기 전이에요') + '</div></div>';
       };
       var ICO = { both: '◼︎', split: '◼︎', care: '◼︎', diverge: '⇅', cross: '✕' };
+      var keys = '<p class="lc-muted lc-fkeys"><span><i style="background:var(--sg-good)"></i>함께 좋음</span><span><i style="background:var(--samjae)"></i>한 사람 좋음·한 사람 조심</span><span><i style="background:var(--sg-care)"></i>함께 조심</span><span>⇅ 방향이 엇갈리는 해</span><span>✕ 곡선이 엇갈리는 자리</span><span>▲ 10년 운이 바뀌는 해</span></p>', narrow = V.isNarrow();   // 휴대폰은 누른 해 카드를 그림 바로 아래에
       return '<div class="lc-card lc-flow" data-lc-flow><h3>두 사람의 운 흐름 겹쳐 보기</h3><p class="lc-sub">해마다 누구의 흐름이 여유 있는지 나란히 봐요 · 연도를 누르면 아래 내용이 바뀌어요</p>' +
         '<div class="lc-flegend"><span><i style="border-top:3px solid ' + SA.col + '"></i>' + esc(a) + '</span><span><i style="border-top:3px dashed ' + SB.col + '"></i>' + esc(b) + '</span></div>' +
         V.seg(FL.span, 'data-lc-fspan') + '<div class="pf-chart">' + V.svg(M, G, curY, FL.sel) + '</div>' +
-        '<p class="lc-muted lc-fkeys"><span><i style="background:var(--sg-good)"></i>함께 좋음</span><span><i style="background:var(--samjae)"></i>한 사람 좋음·한 사람 조심</span><span><i style="background:var(--sg-care)"></i>함께 조심</span><span>⇅ 방향이 엇갈리는 해</span><span>✕ 곡선이 엇갈리는 자리</span><span>▲ 10년 운이 바뀌는 해</span></p>' +
+        (narrow ? '' : keys) +
         (r ? '<div class="lc-fyear"><b>' + r.year + '년' + (r.year === curY ? ' · 올해' : '') + '</b><div class="lc-2">' + who(a, r.a, SA) + who(b, r.b, SB) + '</div><p>' + esc(PF.yearLine(r, D.names, true)) + '</p></div>' : '') +
+        (narrow ? keys : '') +
         '<ul class="lc-flines">' + D.lines.map(function (l) { return '<li><b class="k-' + l.k + '">' + ICO[l.k] + '</b> ' + esc(l.t) + '</li>'; }).join('') + '</ul>' +
         '<p class="lc-note">각자의 사주로 본 해마다의 흐름을 겹친 그림이에요. 궁합 점수와는 따로이고, 관계가 잘되고 못되는 것을 정하지 않아요.</p></div>';
     } catch (e) { return ''; }
