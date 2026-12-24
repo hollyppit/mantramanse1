@@ -46,4 +46,27 @@ for (let i = 0; i < 300; i++) {
 assert(n >= 290, '사람 수');
 for (const k of ['marry', 'alone', 'child']) for (const lv of ['high', 'mid', 'low']) assert((cnt[k + '.' + lv] || 0) >= n * 0.08, k + '.' + lv + ' 너무 적음 ' + (cnt[k + '.' + lv] || 0));
 for (const lv of ['apart', 'own', 'together']) assert((cnt['form.' + lv] || 0) >= n * 0.1, 'form.' + lv);
+// 2026-12-25 두 사람 나란히 비교(만세력 궁합 탭): 한 사람 카드의 항목·시기가 빠짐없이 같은 문장으로, 겹치는 해 표시가 자료와 맞음
+{
+  const of = i => { const inp = { year: 1960 + (i * 7) % 45, month: 1 + (i * 5) % 12, day: 1 + (i * 11) % 28, hour: i % 9 === 0 ? null : (i * 3) % 24, minute: 0, calendar: 'solar', gender: i % 3 ? 'M' : 'F', city: '서울' };
+    const ch = M.compute(inp); return V.build(M, ch, global.ReportV2.SajuData.build(ch, { now: Date.UTC(2026, 11, 16) })); };
+  const txt = h => h.replace(/<[^>]+>/g, '');
+  for (let i = 0; i < 120; i++) {
+    const a = of(i), b = of(i * 13 + 5), h = V.pairHtml(a, b, { names: ['갑순', '<을돌>'] });
+    assert(!/undefined|NaN|\[object/.test(h), '비교 빈 값 ' + i);
+    assert(!h.includes('<을돌>') && h.includes('&lt;을돌&gt;'), '이름 이스케이프');
+    [a, b].forEach(v => {
+      const one = V.consultHtml(v), t = txt(h);
+      (one.match(/<span class="mv-k">[^<]*<\/span><span>[^<]*/g) || []).forEach(r => { const val = r.split('<span>')[1]; assert(t.includes(val), '한 사람 카드 문장이 비교에 없음 ' + i + ' ' + val); });
+      v.marry.why.concat(v.child.why).forEach(x => assert(h.includes(x.blunt.replace(/&/g, '&amp;')), '근거 빠짐 ' + i));
+    });
+    const ys = V.pairYears(a, b);
+    ys.forEach(q => { assert(h.includes('data-y="' + q.y + '"'), '해 빠짐 ' + i);
+      const row = h.split('data-y="' + q.y + '"')[1].split('data-y="')[0], both = (k) => q.s[0][k] && q.s[1][k];
+      assert.strictEqual(/둘 다 흔들림/.test(row.split('</div>')[0]), both('shake'), '둘 다 흔들림 표시 ' + i + ' ' + q.y);
+      assert.strictEqual(/둘 다 적기/.test(row.split('</div>')[0]), both('wed'), '둘 다 적기 표시 ' + i + ' ' + q.y); });
+    { const rows = V.pairRows(a, b); assert(rows.filter(r => r.id === 'inlaw').length <= 1 && !rows.some(r => r.k === '결혼 적기' || r.k === '대운 흐름'), '줄 짝짓기 ' + i); }
+  }
+  assert.strictEqual(V.pairHtml(null, of(1)), '');
+}
 console.log('marriage-verdict-sim OK —', n, '명', JSON.stringify(cnt));

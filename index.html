@@ -1314,7 +1314,7 @@ table.dt td.gz, table.dt td.num { white-space: nowrap; }
 <script src="weapon-view.js?v=20261216-fs12"></script>
 <script src="report/v2/saju-data.js?v=20261128-pk"></script><script src="report/v2/reading-peak.js?v=20261220-calm"></script><!-- 2026-11-28 전성기 순위: 유료 전성기 장과 같은 계산 -->
 <script src="psych-data.js?v=20261220-flow"></script>
-<script src="psych.js?v=20261125-p6"></script><script src="marriage-verdict.js?v=20261220-flow"></script><script src="compat-verdict.js?v=20261224-year"></script><script src="shadow-verdict.js?v=20261216-sv3"></script><script src="life-verdict.js?v=20261216-lv4"></script><!-- 2026-12-16 결혼·독신·자녀 판정(상담자용 솔직, 상세풀이와 같은 판정) -->
+<script src="psych.js?v=20261125-p6"></script><script src="marriage-verdict.js?v=20261225-pair"></script><script src="compat-verdict.js?v=20261224-year"></script><script src="shadow-verdict.js?v=20261216-sv3"></script><script src="life-verdict.js?v=20261216-lv4"></script><!-- 2026-12-16 결혼·독신·자녀 판정(상담자용 솔직, 상세풀이와 같은 판정) -->
 <script src="report/v2/herbal-foods-data.js?v=20261214-hj"></script><script src="report/v2/herbal-body.js?v=20261220-flow"></script><script src="herbal-view.js?v=20261214"></script><!-- 2026-12-14 오행·강약 탭 체질과 식재료(동의보감·본초강목, 상세풀이와 같은 계산) -->
 <script src="psych-body.js?v=20261214-c"></script><script src="psych-life.js?v=20261216-pl3"></script><script src="psych-view.js?v=20261216-pl1"></script>
 <script src="future-sim.js?v=20261211-fs1"></script><script src="future-sim-view.js?v=20261211-fs3"></script><!-- 2026-12-11 미래 시뮬레이션(천명감찰관): 엔진 읽기 전용 어댑터 + 대화 화면, 서버 /api/future-sim -->
@@ -12911,7 +12911,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     if (!PR.inp) PR.inp = prDefault();
     if (grOn() && PR.mode === 'group' && !GR.adding) return GR.res ? grResult() : `${grModeSeg()}${grPicker()}`;
     if (PR.editing || !PR.res) return `${grModeSeg()}<div class="cp-title"><h2>${GR.adding ? '무리에 추가할 사람' : '나와 상대의 궁합'}</h2><p class="note">${GR.adding ? '입력한 사람은 최근 본 사람에 저장되고, 여러 명 궁합에 바로 추가됩니다.' : '두 사람의 사주를 직접 비교해 점수와 등급, 이유를 알려 드립니다.'}</p></div>${prForm()}`;
-    return grModeSeg() + ncPair() + prResult() + cvCard() + pfCard();
+    return grModeSeg() + ncPair() + prResult() + cvCard() + mvPairCard() + pfCard();
   }
   // ───────────── 명식 나란히 보기(2026-11-28, compat-natal.js) — 궁합 결과 맨 위, 스위치 natalCompare ─────────────
   //  합·충 판정은 엔진 relationsAmong 그대로(궁합 점수와 별개 표시). 2인은 네 기둥 좌우 + 글자끼리 선, 여러 명은 한 줄 압축 표
@@ -12941,6 +12941,14 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
   function cvCard() {
     const X = window.MantraCompatVerdict; if (!X || !PR.res || !PR.ch || !S.ch) return '';
     try { X.injectCss(); const v = X.build(M, S.ch, PR.ch, { names: { a: prMyName(), b: prName() }, rel: PR.rel || 'lover', score: PR.res.score, now: NOW }); return v ? X.consultHtml(v, { esc, rel: PR.rel }) : ''; } catch (e) { return ''; }
+  }
+  // 결혼·독신·자녀 판정 두 사람 비교(2026-12-25) — 원국 옆 한 사람 카드와 같은 판정(marriage-verdict.js)을 나란히
+  function mvPairCard() {
+    const X = window.MantraMarriage, RV = window.ReportV2; if (!X || !X.pairHtml || !RV || !RV.SajuData || !PR.res || !PR.ch || !S.ch) return '';
+    try {
+      const of = c => X.build(M, c, RV.SajuData.build(c, { now: NOW })), a = of(S.ch), b = of(PR.ch), nm = PR.res.names || {};
+      return a && b ? X.pairHtml(a, b, { esc, names: [nm.a || prMyName(), nm.b || prName()], colors: [PF_A || 'var(--accent)', PF_B || '#D6336C'] }) : '';
+    } catch (e) { return ''; }
   }
   function pfCard() {
     if (!pfOn() || !S.ch || !PR.ch) return '';
