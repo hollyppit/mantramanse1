@@ -151,11 +151,37 @@
   var TGP = { 비견: '나와 같은 힘·동료', 겁재: '경쟁·나눠 갖는 힘', 식신: '재능·꾸준한 표현', 상관: '말·재주·틀을 깨는 힘', 편재: '큰돈·활동 무대', 정재: '꾸준한 돈·살림', 편관: '압박·도전·책임', 정관: '직장·규칙·평판', 편인: '직감·특별한 공부', 정인: '배움·문서·도움' };
   var RP = { 용신: '이 사주에 가장 필요한 기운', 희신: '필요한 기운을 돕는 기운', 한신: '크게 돕지도 막지도 않는 기운', 기신: '넘치면 부담이 되는 기운', 구신: '부담을 거드는 기운' };
   var STEM_K = ['갑', '을', '병', '정', '무', '기', '경', '신', '임', '계'];
+  // 일진 캘린더의 일진·월운 카드(2026-12-24 사용자 지적: 조각을 이어 붙인 티) — 결론(천간 십신) → 속마음(지지 십신) → 해 볼 것. 머리의 '○○ 기운이 들어오는 날'(천간)과 같은 말로 시작한다
+  var STORY = {   // [겉으로 느껴지는 일, 속에 깔린 마음, 해 볼 것]
+    비견: ['남의 말보다 내 판단대로 움직이고 싶어지기 쉬워요', '내 방식을 지키고 싶은 마음', '같이 하는 일은 각자 맡을 몫을 먼저 맞춰 두면 부딪칠 일이 줄어요.'],
+    겁재: ['괜히 지기 싫어지고, 돈을 쓰거나 나눠 낼 일이 생기기 쉬워요', '남에게 지기 싫은 마음', '큰돈을 쓰거나 빌려주는 일은 한 번 미뤄 두고 다시 따져 보세요.'],
+    식신: ['손에 익은 일이 잘 풀리고, 맛있는 것이나 쉬는 시간도 챙기고 싶어져요', '편안하게 내 손으로 뭔가 만들고 싶은 마음', '미뤄 둔 작업 하나를 골라 끝까지 해 보세요.'],
+    상관: ['하고 싶은 말이 많아지고, 답답한 방식은 바꾸고 싶어져요', '참지 말고 한마디 하고 싶은 마음', '하고 싶은 말은 한 번 적어 본 뒤에 전하면 훨씬 잘 통해요.'],
+    편재: ['돈이나 사람 이야기가 평소보다 크게 오가기 쉬워요', '판을 넓혀 크게 해 보고 싶은 마음', '기회가 보이면 작게 먼저 해 보고 괜찮으면 키우세요.'],
+    정재: ['돈 계산이나 일정처럼 꼼꼼히 챙길 일이 눈에 들어와요', '돈과 일정을 빈틈없이 챙기려는 마음', '정산, 영수증, 예약처럼 미뤄 둔 확인 거리를 처리해 보세요.'],
+    편관: ['해야 할 일이 한꺼번에 몰려 마음이 바빠지기 쉬워요', '빨리 해내야 한다는 압박감', '가장 급한 일 하나부터 끝내고 나머지는 나눠서 하세요.'],
+    정관: ['약속, 규칙, 서류처럼 제대로 해야 하는 일이 앞에 놓여요', '흠 잡히지 않게 제대로 하려는 마음', '약속 시간과 서류를 한 번 더 확인하면 그만큼 믿음을 얻어요.'],
+    편인: ['생각이 많아지고 혼자 파고들 시간이 필요해져요', '혼자 조용히 생각을 정리하고 싶은 마음', '답이 안 나오는 일은 혼자 정리할 시간을 따로 잡아 보세요.'],
+    정인: ['배울 거리나 도움받을 일이 생기기 쉬워요', '누군가에게 배우고 기대고 싶은 마음', '막히는 게 있으면 잘 아는 사람에게 먼저 물어보세요.']
+  };
+  function dayStory(M, ch, x, kind, opt) {
+    var E = opt.esc || esc0, front = STORY[x.stemTG] ? x.stemTG : x.branchTG, a = STORY[front], u = STORY[x.branchTG];
+    if (!a) return '';
+    var when = kind === 'wolun' ? '이달' : '이날', say = [when + '은 ' + a[0] + '.'];
+    say.push(x.branchTG === front || !u ? '겉과 속이 같은 방향이라 이런 느낌이 평소보다 또렷해요.' : '속으로는 ' + u[1] + '도 함께 있어요.');
+    var LE = root.MantraLuckEnv, F = opt.flags || {};
+    if (LE && F.luckEnv) {
+      try { var nb = LE.neighbors(M, ch, x, kind), t = nb.prev && LE.transition(M, ch, nb.prev, x, kind, { prevLayers: layersOf(M, ch, nb.prev, kind), curLayers: layersOf(M, ch, x, kind) });
+        if (t && t.level !== 'low') say.push((kind === 'wolun' ? '지난달' : '전날') + '과는 분위기가 꽤 달라서 처음엔 낯설 수 있어요.'); } catch (e) { }
+    }
+    return '<div class="lv-q lv-prose"><p>' + E(say.join(' ')) + '</p><p>' + E(a[2]) + '</p></div>';
+  }
   // opt: { flags, esc, weights, todo: '해 볼 것' 문장, extra: [[이름, html], …] }
   // 줄마다 좋은 신호(초록)·주의 신호(빨강)를 구분한다: rows = [이름, html, tone('good'|'bad'|'')]
   function quick(M, ch, x, kind, opt) {
     opt = opt || {}; var E = opt.esc || esc0, F = opt.flags || {}, LE = root.MantraLuckEnv, OV = root.MantraLuckOverlay, rows = [];
     if (!x || x.s == null) return '';
+    if (opt.core) return dayStory(M, ch, x, kind, opt);
     // 2026-12-16 지지 기준: 핵심 = 지지 오행·지지 십성이 중심, 천간은 '함께 들어오는 기운'. 좋고 나쁨(역할)도 지지 오행으로 본다
     var el = M.BR_EL[x.b], sel = stemEl(x.s), role = String((ch.unified && ch.unified.roles && ch.unified.roles[el]) || '').replace(/^조건부 /, ''), tg = x.branchTG || x.stemTG || '', stg = x.stemTG || '';
     var rt = role === '용신' || role === '희신' ? 'good' : role === '기신' || role === '구신' ? 'bad' : '';
@@ -179,7 +205,7 @@
     if (opt.todo) rows.push(['해 볼 것', E(opt.todo), 'good', '이럴 때는 ' + E(opt.todo)]);
     (opt.after || []).forEach(function (r) { if (r && r[1]) rows.push([r[0], r[1], r[2] || (r[0] === '조심할 것' ? 'bad' : ''), (r[0] === '조심할 것' ? '다만 ' : '') + r[1]]); });
     // opt.prose(2026-12-23 사용자 요청, 타임라인): 이름표로 나눈 표 대신 한 문단. 핵심 줄은 바로 위 제목·십신 줄과 같은 말이라 뺀다
-    if (opt.prose) { var say = rows.map(function (r) { return r[3] || ''; }).filter(Boolean); /* 일진 캘린더(opt.core): '~ 기운이 중심이고, 어제와 비교하면 ~' 한 문장으로 잇고 '구조가'는 쉬운 말로 */ if (opt.core && TGP[tg]) { say = say.map(function (t) { return t.replace('구조가 크게 바뀌지는', '흐름이 크게 달라지지는'); }); var head = E(opt.core) + ' ' + E(TGP[tg]) + ' 쪽 기운이 중심'; if (/^(어제|지난달)/.test(say[0] || '')) say[0] = head + '이고, ' + say[0]; else say.unshift(head + '이에요.'); } say = say.map(function (t) { return t.replace(/\((용신|희신|한신|기신|구신)\)/g, ''); }); return say.length ? '<div class="lv-q lv-prose"><p>' + say.join(' ') + '</p></div>' : ''; }
+    if (opt.prose) { var say = rows.map(function (r) { return r[3] || ''; }).filter(Boolean); say = say.map(function (t) { return t.replace(/\((용신|희신|한신|기신|구신)\)/g, ''); }); return say.length ? '<div class="lv-q lv-prose"><p>' + say.join(' ') + '</p></div>' : ''; }
     // opt.plain(2026-11-30, 무료 타임라인·일진 캘린더): 좋은·조심 색 구분과 범례 없이 줄만(좋고 나쁨 표시는 유료 상세풀이에서만)
     if (opt.plain) return '<div class="lv-q"><p class="lv-qk">한눈에 보기</p>' + rows.map(function (r) { return '<p class="lv-qr"><span class="lv-qt">' + r[0] + '</span><span>' + String(r[1]).replace(/<span class="lv-chip [a-z]*">/g, '<span class="lv-chip">') + '</span></p>'; }).join('') + '</div>';
     return '<div class="lv-q"><p class="lv-qk">한눈에 보기 <span class="lv-qleg"><i class="good"></i>좋은 신호 <i class="bad"></i>조심할 신호</span></p>' + rows.map(function (r) { return '<p class="lv-qr' + (r[2] ? ' ' + r[2] : '') + '"><span class="lv-qt">' + r[0] + '</span><span>' + r[1] + '</span></p>'; }).join('') + '</div>';

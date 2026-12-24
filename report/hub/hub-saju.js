@@ -134,9 +134,9 @@
       var f = (r && (r.data || r.d || r)) || {}, on = function (k) { return F[k] === true || f[k] === true; };
       LVF = { flags: { luckEnv: on('luckEnv'), luckOverlay: on('luckOverlay'), tenGodRoles: on('tenGodRoles') }, ow: f.overlayWeights || null };
       /* 작용 지도(2026-12-12): 일진 캘린더 월운 카드 아래 — 스위치와 상관없이 불러온다 */
-      var mine = ['/compat-natal.js', '/luck-natal-map.js'].reduce(function (pr, u) { return pr.then(function () { if (document.querySelector('script[src^="' + u + '"]')) return; return H.load(u + '?v=20261223-cal').catch(function () { }); }); }, Promise.resolve());
+      var mine = ['/compat-natal.js', '/luck-natal-map.js'].reduce(function (pr, u) { return pr.then(function () { if (document.querySelector('script[src^="' + u + '"]')) return; return H.load(u + '?v=20261224-today').catch(function () { }); }); }, Promise.resolve());
       if (!LVF.flags.luckEnv && !LVF.flags.luckOverlay) return mine.then(function () { return null; });
-      var V = '?v=20261223-cal', need = [].concat(LVF.flags.luckOverlay ? ['/luck-overlay.js'] : [], ['/ten-god-roles.js'], LVF.flags.luckEnv ? ['/luck-env.js'] : [], ['/amhap.js', '/element-strategy.js', '/luck-layers-view.js']);   /* 암합·오행 전략(2026-11-20, 만세력과 같은 공용 모듈) */
+      var V = '?v=20261224-today', need = [].concat(LVF.flags.luckOverlay ? ['/luck-overlay.js'] : [], ['/ten-god-roles.js'], LVF.flags.luckEnv ? ['/luck-env.js'] : [], ['/amhap.js', '/element-strategy.js', '/luck-layers-view.js']);   /* 암합·오행 전략(2026-11-20, 만세력과 같은 공용 모듈) */
       return need.reduce(function (pr, u) { return pr.then(function () { if (document.querySelector('script[src^="' + u + '"]')) return; return H.load(u + V).catch(function () { }); }); }, mine).then(function () {
         if (root.MantraLuckView && !document.getElementById('lv-css')) { var st = document.createElement('style'); st.id = 'lv-css'; st.textContent = root.MantraLuckView.CSS; document.head.appendChild(st); }
         return root.MantraLuckView || null;
@@ -177,7 +177,7 @@
       var gen = ++generation, td = FC.todayData(M,ch,Date.UTC(y,m-1,d,3),DAYMODE);
       H.freeContent().then(function (ov) {
         if (!H.alive(ctx) || gen !== generation) return;
-        var result = FC.buildDaily(td,{seed:P.sig(),name:P.name(),overrides:ov}); result.line = td.line; C.paint(result);
+        var result = FC.buildDaily(td,{seed:P.sig(),name:P.name(),overrides:ov}); result.line = td.line; if (result.date !== today.y + '-' + ('0' + today.mo).slice(-2) + '-' + ('0' + today.d).slice(-2)) result.line = String(result.line || '').replace(/^오늘은/, '이날은'); C.paint(result);
       });
     };
     C.html = function () {
@@ -196,7 +196,7 @@
           if(election) detail=x.reasons.filter(function (r) { return tone==='good'?r.pts>0:r.pts<0; }).slice(0,2).map(function (r) { return r.text; }).join(' · ');
           else detail=tone==='good'?(x.stemTG||'')+' · '+assess(x).grade.n:(x.ev.flow.overlays.defense.active?'부담 점검 · ':'')+(x.ev.flow.overlays.volatility.active?'변화 · ':'')+(x.stemTG?x.stemTG+' · ':'')+assess(x).grade.n;
           return '<button type="button" class="mc-pick" data-date="'+k+'"><b>'+a[1]+'/'+a[2]+(NOG?'':' · '+(election?'택일 '+x.score:'흐름 '+score(x)))+'</b><span>'+esc(detail)+'</span></button>';
-        }).join('') : '<p class="mc-empty">'+(tone==='good'?'이 조건에 해당하는 날짜가 없습니다.':'이 조건에서 뚜렷하게 조심할 날짜는 없습니다.')+'</p>')+'</section>';
+        }).join('') : '<p class="mc-empty">'+(tone==='good'?'이 조건에 맞는 날짜가 없어요.':'이 조건에서 뚜렷하게 조심할 날짜는 없어요.')+'</p>')+'</section>';
       }
       var h = '<section class="fortune-panel"><p class="kick">FORTUNE CALENDAR</p><h1 class="h1">'+(NOG ? '월운 · 일진 캘린더' : '월운 그래프 · 일진 캘린더')+'</h1><p class="sub">'+(NOG ? '달마다·날마다 어떤 운이 들어오는지 보고, 내 일정에 맞는 날을 골라보세요.' : '달의 흐름을 보고, 내 일정에 맞는 날을 골라보세요.')+'</p><div class="mc-nav"><button type="button" data-year="-1" aria-label="이전 연도">‹</button><h2>'+y+'년 '+(NOG ? '달마다 들어오는 운' : '월운 그래프')+'</h2><button type="button" data-year="1" aria-label="다음 연도">›</button></div><div class="mc-chart'+(NOG ? ' mc-cells' : '')+'">';
       months.forEach(function (x) { var dt = new Date(x.startMs+9*3600e3), yy=dt.getUTCFullYear(), mm=dt.getUTCMonth()+1, state=assess(x), sc=state.score; var me = dayEl(x);
@@ -275,7 +275,7 @@
           '<section class="dsec"><h3>분야별로 자세히 보기</h3><p class="dsub">궁금한 분야를 눌러 펼쳐 보세요.</p>' + detail + '</section>' +
           '<section class="actcard" id="d-action"><h3>이날의 행동 처방</h3><h5>하면 좋은 것</h5><div class="chips tg">' + tags(d.todayActions) + '</div><h5>미루면 좋은 것</h5><div class="chips tg avoid">' + tags(d.avoidActions) + '</div><div class="one"><small>이날의 한 문장</small><p>“' + esc(d.closingMessage) + '”</p></div></section>' +
           (cal.mlv || '') + '<section class="dsec">' + why + '</section>' +
-          '<p class="dis">' + (NOG ? '고른 날 들어오는 기운과 그에 맞는 생활 안내예요. ' : '점수는 선택한 날의 일진이 내 사주에 필요한 기운인지를 따진 값입니다. ') + '사건을 확정하지 않는 참고용 흐름이며, 컨디션은 의학적 진단이 아닌 생활 리듬의 참고입니다.</p>' ), { keepScroll: cal.draws++ > 0 });
+          '<p class="dis">' + (NOG ? '고른 날 들어오는 기운과 그에 맞는 생활 안내예요. ' : '점수는 선택한 날의 일진이 내 사주에 필요한 기운인지를 따진 값입니다. ') + '사건을 확정하지 않는 참고용 흐름이에요. 컨디션은 의학적 진단이 아니라 생활 리듬을 살피는 참고로만 보세요.</p>' ), { keepScroll: cal.draws++ > 0 });
         cal.bind(el);
         if (root.MantraSignalColors) { try { root.MantraSignalColors.paint(el); } catch (e) { } }   // 좋은 신호·주의할 신호 글자 색
         if (cal.pickScroll) { cal.pickScroll = false; var mb = NOG ? $('#mc-cal', el) : $('#mc-lv-month', el); if (mb && mb.scrollIntoView) setTimeout(function () { mb.scrollIntoView({ block: 'start', behavior: H.reduce ? 'auto' : 'smooth' }); }, 60); }

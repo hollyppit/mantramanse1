@@ -8,7 +8,7 @@
  */
 (function (root) {
   'use strict';
-  var VERSION = 'luck-natal-map-4-2026-12-13';
+  var VERSION = 'luck-natal-map-5-2026-12-24';
   var POS = ['hour', 'day', 'month', 'year'], POS_L = { hour: '시', day: '일', month: '월', year: '년' };
   var LUCK = ['daeun', 'seun', 'wolun'], LUCK_L = { daeun: '대운', seun: '세운', wolun: '월운' };
   var GOOD = { '천간합': 1, '육합': 1, '삼합': 1, '반합': 1, '방합': 1 }, BAD = { '충': 1, '형': 1, '원진': 1, '천간충': 1 };
@@ -291,6 +291,56 @@
     var tail = (r.type === '육합' || r.type === '천간합') ? ' 다만 묶인 글자는 제 역할을 덜 해요.' : '';
     return jo2(who, '이', '가') + ' ' + jo2(place, '을', '를') + ' ' + verb + '. ' + (ev || '') + tail;
   }
+  // ── 그림 아래 글(2026-12-24 사용자 지적: 작용을 '여기에·또·그리고'로 늘어놓아 뜻이 안 통함) ──
+  //  작용을 운별이 아니라 생활 영역별로 모아: 이달 결론 한 줄 → 생활에서 어떻게 느껴지는지 → 어떻게 하면 좋은지. 판정은 그대로, 말만 바꾼다
+  var AREA_OF = { 'month.branch': 'base', 'day.branch': 'near', 'day.stem': 'me', 'month.stem': 'job', 'year.stem': 'up', 'year.branch': 'up', 'hour.stem': 'child', 'hour.branch': 'child' };
+  var AREA = {   // 이름 · change(충) · rub(형·원진·파·해·귀문) · tie(합)
+    base: { n: '일터와 집안', change: '자리나 부서가 바뀌거나, 이사·집안일처럼 생활 바탕을 손대야 하는 이야기가 나올 수 있어요.', rub: '서류나 규정 문제, 일터·집안의 말다툼으로 시달릴 수 있어요.', tie: '일터에서 새 사람이나 계약, 함께할 일이 생길 수 있어요.' },
+    near: { n: '가까운 사람과 내 몸', change: '연인·배우자 사이나 사는 곳, 몸 상태에 변화가 오기 쉬워요.', rub: '가까운 사람의 말이 괜히 거슬리거나 몸이 쉽게 지칠 수 있어요.', tie: '새 인연이 생기거나 누군가와 부쩍 가까워지기 쉬워요.' },
+    me: { n: '내 마음과 결정', change: '마음이 자주 바뀌고, 정해 둔 것을 뒤집고 싶어질 수 있어요.', rub: '신경이 예민해지고 생각이 꼬이기 쉬워요.', tie: '마음 맞는 사람과 손잡거나, 한 가지 일에 마음이 매이기 쉬워요.' },
+    job: { n: '맡은 일', change: '하던 일의 방향이나 계획이 바뀔 수 있어요.', rub: '일하는 방식을 두고 의견이 부딪치기 쉬워요.', tie: '뜻이 맞는 제안이 들어올 수 있어요.' },
+    up: { n: '윗사람이나 바깥 관계', change: '윗사람이나 바깥에서 보는 평가에 달라지는 일이 생길 수 있어요.', rub: '윗사람이나 바깥에서 오는 말에 신경 쓸 일이 생길 수 있어요.', tie: '윗사람이나 바깥에서 도움의 손길이 올 수 있어요.' },
+    child: { n: '자녀나 앞날 계획', change: '자녀·아랫사람 일이나 앞날 계획을 다시 짜게 될 수 있어요.', rub: '자녀·아랫사람 일로 마음 쓸 일이 생길 수 있어요.', tie: '자녀·아랫사람 일이나 앞날 계획에 힘이 붙어요.' }
+  };
+  var KIND_HEAD = { change: ' 쪽이 흔들리며 바뀌기 쉬운 달이에요.', rub: ' 쪽에서 신경 쓸 일이 생기기 쉬운 달이에요.', tie: ' 쪽에서 새로 이어지는 일이 생기기 쉬운 달이에요.', both: ' 쪽이 바뀌면서 새로 이어지는 일도 생기기 쉬운 달이에요.' };
+  var KIND_DO = { change: '크게 정할 일은 바로 답하지 말고, 조건을 한 번 더 확인한 뒤에 움직이세요.', rub: '계약이나 서류는 날짜와 금액을 다시 읽고, 서운한 말은 하루 묵혔다가 꺼내세요.', tie: '좋은 제안은 받아도 좋아요. 다만 내가 맡을 범위는 처음에 정해 두세요.', both: '새 제안은 반갑게 듣되, 자리를 옮기는 결정은 조건을 확인한 뒤에 하세요.' };
+  var OUT_DO = { 비겁: '친구·동료와 얽힌 일', 식상: '속으로만 생각하던 하고 싶은 일', 재성: '묵혀 둔 돈 문제나 계획', 관성: '미뤄 둔 직장·책임 문제', 인성: '준비해 둔 공부나 서류' };
+  var kindOf = function (r) { return r.type === '충' || r.type === '천간충' ? 'change' : r.tone === 'good' ? 'tie' : 'rub'; };
+  function story(main, hid, when, yr) {
+    var at = {}, list = [];
+    main.forEach(function (r) {
+      if (r.luckOnly || r.w < 2) return;
+      r.n.forEach(function (p) {
+        var id = AREA_OF[p + '.' + r.kind]; if (!id) return;
+        var a = at[id]; if (!a) { a = at[id] = { id: id, k: {}, now: false, year: false, w: 0 }; list.push(a); }
+        a.k[kindOf(r)] = 1; a.w = Math.max(a.w, WEIGHT[p + '.' + r.kind] || 1);
+        if (r.l.indexOf('wolun') >= 0) a.now = true; if (r.l.indexOf('seun') >= 0) a.year = true;
+      });
+    });
+    var rank = function (a) { return (a.now ? 100 : 0) + a.w * 10 + (a.k.change ? 2 : a.k.rub ? 1 : 0); };
+    list.sort(function (a, b) { return rank(b) - rank(a); });
+    var clash = main.some(function (r) { return r.luckOnly && r.l.indexOf('wolun') >= 0 && r.tone === 'bad'; });
+    var clashTxt = yr + ' 흐름과 ' + when + ' 흐름이 서로 부딪쳐서, 세워 둔 계획이 바뀌기 쉬워요.';
+    var top = list[0];
+    if (!top) return [when + '은 타고난 사주의 중요한 곳을 크게 건드리는 일이 없어요.' + (clash ? ' 다만 ' + clashTxt : ''), clash ? KIND_DO.change : '새로 벌이기보다 하던 일을 이어 가기에 무난해요.'];
+    var main1 = function (a) { return a.k.change && a.k.tie ? 'both' : a.k.change ? 'change' : a.k.rub ? 'rub' : 'tie'; };
+    var lines = function (a) { var out = []; if (a.k.change) out.push(AREA[a.id].change); if (a.k.rub) out.push(AREA[a.id].rub); if (a.k.tie) out.push((out.length ? '한편으로는 ' : '') + AREA[a.id].tie); return out.join(' '); };
+    var k = main1(top), p1 = [];
+    if (top.now) p1.push(when + '은 ' + AREA[top.id].n + KIND_HEAD[k]);
+    else p1.push(when + '에 새로 생기는 큰 변수는 없지만, ' + (top.year ? yr : '10년 운') + ' 흐름 때문에 ' + AREA[top.id].n + ' 쪽은 계속 살펴야 해요.');
+    p1.push(lines(top));
+    if (top.now && top.year) p1.push('이달만의 일이 아니라 ' + yr + ' 흐름과도 맞물려 있어서 가볍게 넘기지 않는 편이 좋아요.');
+    var p15 = [];
+    if (list[1]) p15.push(AREA[list[1].id].n + ' 쪽도 함께 봐 두세요. ' + lines(list[1]));
+    if (clash && !top.year && !list.slice(0, 2).some(function (a) { return a.k.change; })) p15.push(clashTxt);
+    var p2 = [KIND_DO[k]], core = hid.filter(function (r) { return r.core; });
+    var hold = core.filter(function (r) { return r.type === '통근' && r.key === 'day.stem'; })[0];
+    var tu = core.filter(function (r) { return r.type === '투출' && OUT_DO[r.g]; })[0];
+    if (hold && k !== 'tie') p2.push('다행히 버티는 힘은 받쳐 주는 때라, 흔들려도 쉽게 무너지지는 않아요.');
+    else if (tu) p2.push(OUT_DO[tu.g] + '도 실제로 꺼내게 될 수 있어요.');
+    else if (core.some(function (r) { return r.type === '암합' || r.type === '명암합'; })) p2.push('드러내지 않고 조용히 오가는 제안이 있을 수도 있어요.');
+    return [p1.join(' '), p15.join(' '), p2.join(' ')].filter(Boolean);
+  }
   // 간단 카드(운명의 타임라인 일진 캘린더 월운 카드 아래, 2026-12-12): 그림 + 쉬운 한 줄. 좋음·조심 판단은 넣지 않는다(무료 화면 규칙)
   //  opt: { title, colL{daeun,seun,wolun}, nm{같은 키 → 문장 속 이름}, id, max }
   function simple(M, ch, luck, opt) {
@@ -303,25 +353,12 @@
     var top = main.filter(function (r) { return r.w >= 2; }).slice(0, opt.max || 4), rest = main.length - top.length;
     var HS = []; try { HS = hiddenRels(M, ch, lk).filter(function (r) { return r.core && hidPlain(r, opt.nm); }); } catch (e) { HS = []; }
     var HP = { '투출': 0, '통근': 1, '명암합': 2, '암합': 3 }; HS.sort(function (a, b) { return HP[a.type] - HP[b.type]; });
-    var hTop = HS.slice(0, 2), hRest = HS.length - hTop.length;
-    // 2026-12-23 사용자 요청: 작용을 칸마다 나열하지 않고 한 편의 글로 잇는다(겉 작용 한 문단 · 속 작용 한 문단). 같은 자리를 또 말하면 '같은 자리'로 줄인다
-    var LINK = ['', '여기에 ', '또 ', '그리고 '], places = null;
-    /* 같은 자리에 같은 작용을 하는 운(10년·올해·이번 달)은 주어만 모아 한 번만 말한다 */
-    var join = function (list, key) { var at = {}, out = []; list.forEach(function (r) { var k = key(r); if (k && at[k]) { r.l.forEach(function (x) { if (at[k].l.indexOf(x) < 0) at[k].l.push(x); }); return; } var c = Object.assign({}, r, { l: r.l.slice() }); if (k) at[k] = c; out.push(c); }); out.forEach(function (r) { if (!r.luckOnly) r.l.sort(function (a, b) { return LUCK.indexOf(a) - LUCK.indexOf(b); }); }); return out; };
-    var main1 = join(top, function (r) { return r.luckOnly ? '' : r.type + '|' + r.tone + '|' + r.n.map(function (k) { return k + '.' + r.kind; }).sort().join(); }).map(function (r, i) {
-      var t = explain(r, opt.nm), pl = r.luckOnly ? '' : r.n.map(function (k) { return k + '.' + r.kind; }).sort().join();
-      if (pl && pl === places) { var ph = r.n.map(function (k) { return PL_SHORT[k + '.' + r.kind]; }), full = ph.length > 1 ? ph.slice(0, -1).map(function (p) { return jo2(p, '과', '와'); }).join(' ') + ' ' + ph[ph.length - 1] : ph[0]; t = t.replace(jo2(full, '을', '를'), '같은 자리를'); }
-      if (pl) places = pl;
-      return (i < LINK.length ? LINK[i] : '그리고 ') + t.trim();
-    }).join(' ');
-    var main2 = join(hTop, function (r) { return r.type + '|' + r.n.join() + '|' + (r.g || '') + '|' + r.key.split('.')[1]; }).map(function (r, i) { return (i ? '그리고 ' : '타고난 사주와 운의 글자 속까지 들여다보면, ') + hidPlain(r, opt.nm).t; }).join(' ');
-    var AND = function (t) { return t.replace(/운·(?=(10년|올해|\d+월|\d+년) 운)/g, '운과 '); };   // '10년 운·올해 운' → '10년 운과 올해 운'
-    main1 = AND(main1); main2 = AND(main2);
+    var when = String(opt.nm && opt.nm.wolun || '이달 운').replace(/ 운$/, ''), say = story(main, HS, when, String(opt.nm && opt.nm.seun || '올해 운').replace(/ 운$/, ''));
     var pic = svg(M, ch, lk, R, {}, cols, { plain: true, tg: true, heads: { n: '타고난 사주', l: '들어오는 운' }, colL: opt.colL, hid: HS });
     return '<section class="fortune-panel nc-card ln-card ln-simple nc-dark"' + (opt.id ? ' id="' + esc(opt.id) + '"' : '') + '><h2 class="lv-cal-h">' + esc(opt.title || '타고난 사주와 운이 만나는 자리') + '</h2>'
       + '<div class="nc-scroll">' + pic + '</div>'
       + '<div class="nc-keys small muted"><span><i class="nc-k nc-goodb"></i>손잡음</span><span><i class="nc-k nc-badb"></i>부딪침</span><span><i class="nc-k nc-badb nc-kd"></i>마찰</span>' + (cols.length > 1 ? '<span><i class="nc-k ln-klo"></i>운끼리</span>' : '') + (HS.length ? '<span><i class="nc-k ln-khid"></i>속에서 일어나는 작용</span>' : '') + '</div>'
-      + '<div class="ln-story">' + (main1 ? '<p class="ln-st">' + esc(main1) + '</p>' : '<p class="small muted">이달에는 중요한 자리에 닿는 작용이 없어요.</p>') + (main2 ? '<p class="ln-st">' + esc(main2) + '</p>' : '') + '</div>'
+      + '<div class="ln-story">' + say.map(function (t) { return '<p class="ln-st">' + esc(t) + '</p>'; }).join('') + '</div>'
       + '</section>';
   }
   var J_L = { help: '도움', ease: '좋은 쪽', care: '조심', soft: '조심(약함)' };
