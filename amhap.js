@@ -1,7 +1,7 @@
 /* 암합(暗合) 분석 — 지지 속 지장간끼리(또는 천간과 지장간이) 천간합을 이루는 '드러나지 않는 결합 구조'. 2026-11-20
    · 보조 분석 전용: 길흉 판정이 아니고, 합화(오행이 바뀜)도 판정하지 않는다(isTransformation 은 늘 false).
      엔진(engine.js)의 지장간 데이터·합충형파해·오행 세력·강약·용신·궁합 점수를 바꾸지 않는다(tests/amhap-sim.cjs 회귀 검사).
-   · 지장간: 엔진 일반 지장간(JIJANGGAN, 프로젝트 채택 기준 — 午=己·丁, 亥=甲·壬)만 쓴다. 월률분야(WOLRYUL) 사령 천간을 일반 지장간에 더하지 않는다.
+   · 지장간: 엔진 지장간(JIJANGGAN, 월률분야 기준 — 午=丙·己·丁, 亥=戊·甲·壬)을 쓴다.
      월률분야는 선택적으로 '태어난 때 월지에서 그 지장간이 사령 중이었는지'를 표시하는 데만 쓴다(성립 여부는 바꾸지 않음).
    · 기본 조합(학파마다 범위가 다르므로 '대표 조합'으로 표시): 子戌(戊癸) · 丑寅(戊癸) · 寅未(甲己) · 卯申(乙庚) · 午亥(丁壬)
    · 유형: A 지지 간 지장간 암합('branch-hidden-stem') · B 명암합(천간↔지장간, 'stem-hidden-stem') · C 자합(같은 지지 안, 'self-hidden-stem', 기본 꺼짐)
@@ -237,7 +237,7 @@
   }
   function analyze(M, ch, opt) { var n = natal(M, ch), l = opt && opt.luck ? luck(M, ch, opt.luck.map(function (x) { return { level: x.level || x.id, s: x.s, b: x.b, label: x.label }; })) : []; return { version: VERSION, items: n.concat(l), cfg: CFG }; }
 
-  var NOTE = '암합은 학파마다 인정 범위가 다른 보조 해석입니다. 기본값은 대표 지지 암합 5조합(子戌·丑寅·寅未·卯申·午亥)과 같은 기둥의 간지 암합이며, 이 앱의 일반 지장간 기준(午=己·丁, 亥=甲·壬)으로만 판정하고 월률분야 사령 천간은 지장간에 더하지 않습니다. 합화·길흉·점수에는 반영하지 않습니다.';
+  var NOTE = '암합은 학파마다 인정 범위가 다른 보조 해석입니다. 기본값은 대표 지지 암합 5조합(子戌·丑寅·寅未·卯申·午亥)과 같은 기둥의 간지 암합이며, 이 앱의 지장간 기준(월률분야: 午=丙·己·丁, 亥=戊·甲·壬)으로 판정합니다. 합화·길흉·점수에는 반영하지 않습니다.';
   var api = { version: VERSION, CFG: CFG, LEVEL_K: LEVEL_K, POS_K: POS_K, NOTE: NOTE, combos: combos, natal: natal, luck: luck, compat: compat, interpret: interpret, timelineNote: timelineNote, analyze: analyze };
   G.MantraAmhap = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

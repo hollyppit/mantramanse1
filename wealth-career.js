@@ -85,7 +85,7 @@
     ['year', 'month', 'hour'].forEach(function (k) { var p = ch.pillars[k]; if (!p) return; var t = M.tenGod(d, p.s); per[t].vis += STW[k]; per[t].visAt.push(k); });
     ['year', 'month', 'day', 'hour'].forEach(function (k) {
       var p = ch.pillars[k]; if (!p) return; var h = M.HIDDEN[p.b];
-      h.forEach(function (x, i) { var role = i === h.length - 1 ? 'main' : (i === 0 && h.length === 3 ? 'res' : 'mid'), t = M.tenGod(d, x[0]); per[t].hid += PAL[k] * HW[role]; per[t].hidAt.push(k + ':' + role); });
+      h.forEach(function (x, i) { var role = i === h.length - 1 ? 'main' : (i === 0 ? 'res' : 'mid'), t = M.tenGod(d, x[0]); per[t].hid += PAL[k] * HW[role]; per[t].hidAt.push(k + ':' + role); });
     });
     var monthMain = M.tenGod(d, M.mainHidden(ch.pillars.month.b)), lvl = {}, info = [];
     // 2026-11-20: 재료 단계·투출·통근은 엔진 격국 판정(gyeokCore)의 값을 그대로 쓴다(같은 식을 따로 두지 않음). 엔진이 내보내지 않는 옛 버전이면 아래 같은 셈법으로

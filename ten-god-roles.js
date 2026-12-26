@@ -51,7 +51,7 @@
     H.forEach(h => { v[M.stemEl(h[0])] += h[1] / days; });
     return v;
   }
-  const depthOf = (H, i) => i === H.length - 1 ? 'main' : (i === 0 && H.length === 3 ? 'res' : 'mid');
+  const depthOf = (H, i) => i === H.length - 1 ? 'main' : (i === 0 ? 'res' : 'mid');
 
   // ───────── 상태(state): 원국, 또는 원국 + 운 층들. 같은 판정 함수를 원국·운에 똑같이 쓴다 ─────────
   //   items: [{ id, s, b, luck }] — id 는 year·month·day·hour 또는 daeun·seun·wolun·ilun

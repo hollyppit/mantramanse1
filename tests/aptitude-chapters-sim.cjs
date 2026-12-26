@@ -61,7 +61,8 @@ for (let i = 0; i < N; i++) {
   { const ty = top.types, tyTop = ty.list.find(x => x.id === ty.top), sc = all.timeline_self_talent.readingCore, wc = all.timeline_career_talent.readingCore;
     assert.equal(all.timeline_self_talent.readingVisualData.type, ty.top, '종합풀이 장 결 = 탭 1위 결');
     assert.equal(all.timeline_career_talent.readingVisualData.types[0], ty.top, '커리어 장 결 = 탭 1위 결');
-    assert.ok(sc.reality.includes(tyTop.name) && sc.why.includes(tyTop.name), '종합풀이 장에 결 이름');
+    const quiet = ty.mix && ty.list.filter(x => x.ok).every(x => x.level === 'lo');   // 결이 모두 조용하면 방향 이름 대신 '곁들이는 쪽' 안내(TYPE_LOW)
+    assert.ok((quiet || sc.reality.includes(tyTop.name)) && sc.why.includes(tyTop.name), '종합풀이 장에 결 이름');
     const wt = D.WORK_TYPE[ty.top]; assert.ok(wc.reality.includes(age < 20 ? wt.kid : wt.work) && wc.strength.includes(age < 20 ? wt.kidRole : wt.role), '커리어 장에 결의 일·진로 문장');
     if (age < 20) assert.ok(!wc.reality.includes(wt.work), '20세 미만은 결도 진로 말');
     (r.final.typeActs || []).forEach(a => assert.ok(sc.reinforce.includes(a.acts[0]), '결 활동이 종합풀이 장에'));

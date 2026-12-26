@@ -4,7 +4,7 @@
 function withCurrentJijanggan(oldSrc, curSrc) {
   if (/const WOLRYUL = /.test(oldSrc)) return oldSrc;
   const oldBlock = /  \/\/ 지장간 \[천간, 일수\][\s\S]*?const hiddenLabels = [^\n]*\n/;
-  const curBlock = /  \/\/ ── 지장간: 세 가지를 따로 관리한다[\s\S]*?const hiddenLabels = [^\n]*\n/;
+  const curBlock = /  \/\/ ── 지장간: [\s\S]*?const hiddenLabels = [^\n]*\n/;
   const cur = curSrc.match(curBlock);
   if (!oldBlock.test(oldSrc) || !cur) throw new Error('지장간 데이터 블록을 찾지 못함');
   let out = oldSrc.replace(oldBlock, () => cur[0]);

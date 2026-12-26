@@ -106,7 +106,7 @@
     var d = ch.pillars.day.s, per = {}, monthMain = M.tenGod(d, M.mainHidden(ch.pillars.month.b));
     TGS.forEach(function (t) { per[t] = { vis: 0, hid: 0, at: [] }; });
     ['year', 'month', 'hour'].forEach(function (k) { var p = ch.pillars[k]; if (!p) return; var t = M.tenGod(d, p.s); per[t].vis += SW[k]; per[t].at.push(k); });
-    ['year', 'month', 'day', 'hour'].forEach(function (k) { var p = ch.pillars[k]; if (!p) return; var h = M.HIDDEN[p.b]; h.forEach(function (x, i) { var role = i === h.length - 1 ? 'main' : (i === 0 && h.length === 3 ? 'res' : 'mid'); per[M.tenGod(d, x[0])].hid += PW[k] * HW[role]; }); });
+    ['year', 'month', 'day', 'hour'].forEach(function (k) { var p = ch.pillars[k]; if (!p) return; var h = M.HIDDEN[p.b]; h.forEach(function (x, i) { var role = i === h.length - 1 ? 'main' : (i === 0 ? 'res' : 'mid'); per[M.tenGod(d, x[0])].hid += PW[k] * HW[role]; }); });
     var lvl = {}; TGS.forEach(function (t) { var p = per[t], touched = p.vis > 0, rooted = p.hid >= 0.5, v = touched && rooted ? 3 : (!touched && monthMain === t) ? 3 : (touched || p.hid >= 0.9) ? 2 : p.hid > 0 ? 1 : 0; if (v > 1 && ch.weights.tgPct[t] < 3) v = 1; lvl[t] = v; p.touched = touched; });
     return { per: per, lvl: lvl };
   }
@@ -144,7 +144,7 @@
   function txtKey(tg, d) { return tg === '비견' ? '건록' : tg === '겁재' ? (d % 2 === 0 ? '양인' : '월겁') : tg; }
   function jeongGyeok(M, ch, C) {
     var d = C.d, mb = ch.pillars.month.b, H = M.HIDDEN[mb];
-    var order = H.map(function (x, i) { return { stem: x[0], role: i === H.length - 1 ? '정기' : (i === 0 && H.length === 3 ? '여기' : '중기') }; }).reverse();
+    var order = H.map(function (x, i) { return { stem: x[0], role: i === H.length - 1 ? '정기' : (i === 0 ? '여기' : '중기') }; }).reverse();
     var sar = ch.saryeong || null;
     order.forEach(function (o) {
       o.tg = M.tenGod(d, o.stem); o.name = nameOf(o.tg, d); o.group = GOF[o.tg];

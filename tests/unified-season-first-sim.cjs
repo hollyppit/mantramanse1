@@ -27,7 +27,7 @@ let giCh = 0, giBad = 0;
 for (let i = 0; i < 3000; i++) { const inp = { year: 1940 + (i * 7) % 75, month: 1 + (i * 5) % 12, day: 1 + (i * 11) % 28, hour: (i * 3 + (i >> 4)) % 24, minute: 0, gender: i % 2 ? 'M' : 'F', calendar: 'solar' }; const a = run(inp, true, false), b = run(inp, true, true);
   if (a.yong !== b.yong) giBad++; if (JSON.stringify(a.roles) !== JSON.stringify(b.roles)) { giCh++; if (b.primary !== 'johu' || b.theories.johu.urgency !== 3) giBad++; const ex = Object.keys(b.roles).find(k => b.roles[k] === '기신'); const gen = Object.keys(b.roles).find(k => b.roles[k] === '희신'); if ((+gen + 1) % 5 === +ex) giBad++; } }
 // 2026-12-10 달 조후: 午월 己일 신강(원국 기후는 고름) → 조후 수 '필요'로 수가 용신 / 용신 부재 바꾸기: 甲일 태약 수 0% → 목 용신·수 희신 / 관살 과다 설명
-const m1 = run({ year: 1983, month: 6, day: 20, hour: 8, minute: 30, gender: 'M', calendar: 'solar' }, true, true, { month: true, swap: true }); assert.equal(m1.yong, 4, '午월 己토 → 수');
+const m1 = run({ year: 1983, month: 6, day: 20, hour: 8, minute: 30, gender: 'M', calendar: 'solar' }, true, true, { month: true, swap: true }); assert.equal(m1.yong, 0, '午월 己토 → 억부가 더 급해 목(지장간 월률분야로 亥 속 戊가 토를 늘림, 2026-12-26)'); assert.equal(m1.roles[4], '희신', '조후 수는 희신');
 const s1 = run({ year: 1931, month: 2, day: 8, hour: 11, minute: 30, gender: 'M', calendar: 'solar' }, true, true, { month: true, swap: true }); assert.equal(s1.yong, 0, '없는 수 대신 목'); assert.equal(s1.roles[4], '희신'); assert.ok(s1.steps.some(x => /원국에 거의 없어/.test(x)));
 const k1 = run({ year: 1998, month: 3, day: 23, hour: 13, minute: 30, gender: 'F', calendar: 'solar' }, true, true, { month: true, swap: true }); assert.ok((k1.conditions[0] || []).some(x => /일간을 누르는 기운/.test(x)), '관살 과다 설명');
 M.UNIFIED_CFG.monthJohu = true; M.UNIFIED_CFG.absentSwap = true;

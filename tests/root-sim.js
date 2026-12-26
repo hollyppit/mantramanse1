@@ -17,7 +17,7 @@ ok(M.rootLevelLabel(0) === '무근' && M.rootLevelLabel(1) === '매우 약한 �
 
 // 차트 수집: 일간 × (무근/약근/강근) × 강약
 let seed = 8080; const rnd = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
-const MAXN = +process.argv[2] || 60000, pool = Array.from({ length: 10 }, () => ({ none: [], weak: [], strong: [], all: [] }));
+const MAXN = +process.argv[2] || 20000, pool = Array.from({ length: 10 }, () => ({ none: [], weak: [], strong: [], all: [] }));
 const need = 12; let made = 0;
 const enough = () => pool.every(p => p.none.length >= need && p.weak.length >= need && p.strong.length >= need);
 while (made < MAXN && !enough()) {

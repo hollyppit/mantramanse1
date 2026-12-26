@@ -33,12 +33,11 @@ var MANSE_DATA={"y0":1899,"pastTerms":"-7u4rd4,-7u4ayo,-7u3uhk,-7u3dw7,-7u2x6b,-
   const gzName = p => STEM[p.s] + BR[p.b];
   const gzNameK = p => STEM_K[p.s] + BR_K[p.b];
 
-  // ── 지장간: 세 가지를 따로 관리한다(2026-11-20) ──
-  // ① WOLRYUL  월률분야(月律分野) 일수표 [천간, 일수] — 절입 후 사령(司令) 순서를 정하는 원문 그대로. 子·卯·酉의 여기(壬·甲·庚)도 이 표에만 있다.
-  // ② JIJANGGAN 지장간 구성 — 지지 속에 실제로 들어 있는 천간(여기·중기·정기 순). 子·卯·酉는 정기 하나뿐(癸·乙·辛).
-  //    午는 己·丁, 亥는 甲·壬 — 월률분야에만 있는 여기(午 丙·亥 戊)는 빼는 자평진전 계열 기준으로 통일(2026-11-20 사용자 결정).
-  // ③ HIDDEN   지장간 비율 [천간, 30일 환산 일수] — ②의 글자에 ①의 일수를 그대로 주고, 빠진 여기의 일수는 정기에 더해 합이 늘 30(=100%)이 되게 한다(2026-11-20 사용자 결정: 중기 비율 보존). 엔진·화면이 모두 이 값을 쓴다.
-  //    예전에는 ①을 그대로 HIDDEN으로 써서 酉가 辛67%·庚33%로 나왔다(子 癸67%·壬33%, 卯 乙67%·甲33%도 같은 원인).
+  // ── 지장간: 월률분야(月律分野)를 그대로 쓴다(2026-12-26 사용자 결정 — 널리 쓰이는 만세력과 같게, 화면과 계산 모두) ──
+  // ① WOLRYUL   월률분야 일수표 [천간, 일수] — 여기·중기·정기 순, 지지마다 합 30일. 사령(司令)도 이 표로 센다.
+  // ② JIJANGGAN 지장간 구성 — ①의 천간 전부(子 壬癸 · 卯 甲乙 · 酉 庚辛 · 午 丙己丁 · 亥 戊甲壬).
+  // ③ HIDDEN    지장간 비율 [천간, 30일 환산 일수] — ①과 같은 값. 엔진·화면이 모두 이 값을 쓴다.
+  //    2026-11-20 ~ 12-26 사이에는 子·卯·酉를 정기 하나로, 午·亥를 여기 없이 썼다.
   const WOLRYUL = [
     [[8, 10], [9, 20]], [[9, 9], [7, 3], [5, 18]], [[4, 7], [2, 7], [0, 16]], [[0, 10], [1, 20]],
     [[1, 9], [9, 3], [4, 18]], [[4, 7], [6, 7], [2, 16]], [[2, 10], [5, 9], [3, 11]], [[3, 9], [1, 3], [5, 18]],
@@ -46,15 +45,9 @@ var MANSE_DATA={"y0":1899,"pastTerms":"-7u4rd4,-7u4ayo,-7u3uhk,-7u3dw7,-7u2x6b,-
   ];
   const wolryulLabels = b => WOLRYUL[b].length === 2 ? ['여기', '정기'] : ['여기', '중기', '정기'];
   //               子    丑         寅         卯   辰         巳         午         未         申         酉   戌         亥
-  const JIJANGGAN = [[9], [9, 7, 5], [4, 2, 0], [1], [1, 9, 4], [4, 6, 2], [5, 3], [3, 1, 5], [4, 8, 6], [7], [7, 3, 4], [0, 8]];
-  const HIDDEN = JIJANGGAN.map((stems, b) => {
-    const src = WOLRYUL[b].filter(([s]) => stems.includes(s));
-    if (src.length !== stems.length || src.some(([s], i) => s !== stems[i])) throw new Error('지장간 구성표와 월률분야 표의 순서가 다름: ' + b);
-    const tot = src.reduce((a, x) => a + x[1], 0);
-    return src.map(([s, d], i) => [s, i === src.length - 1 ? d + 30 - tot : d]);   // 빠진 여기의 일수는 정기(본기)에 더한다 — 중기 일수는 월률분야 그대로
-  });
-  // 이름표는 월률분야 표에서의 자리를 그대로 따른다(하나만 남으면 정기, 午에서 여기를 빼면 己=중기·丁=정기)
-  const HIDDEN_LABELS = JIJANGGAN.map((stems, b) => stems.map(s => wolryulLabels(b)[WOLRYUL[b].findIndex(x => x[0] === s)]));
+  const JIJANGGAN = WOLRYUL.map(rows => rows.map(([s]) => s));
+  const HIDDEN = WOLRYUL.map(rows => rows.map(([s, d]) => [s, d]));
+  const HIDDEN_LABELS = JIJANGGAN.map((stems, b) => wolryulLabels(b));
   const mainHidden = b => HIDDEN[b][HIDDEN[b].length - 1][0];
   const hiddenLabels = b => HIDDEN_LABELS[b].slice();
 
@@ -693,7 +686,7 @@ var MANSE_DATA={"y0":1899,"pastTerms":"-7u4rd4,-7u4ayo,-7u3uhk,-7u3dw7,-7u2x6b,-
   function saryeong(ch) {
     const jie = ch.pillars.month.jie, b = ch.pillars.month.b;
     const day = Math.max(0, Math.floor((ch.utc - jie.t) / 86400000));   // 절입일 = 0일째
-    // 사령은 월률분야 일수표(WOLRYUL)로 센다 — 지장간 구성(JIJANGGAN)에 없는 子·卯·酉월 초 10일의 壬·甲·庚 사령도 원문대로 둔다
+    // 사령은 월률분야 일수표(WOLRYUL)로 센다 — 子·卯·酉월 초 10일은 壬·甲·庚(여기) 사령이다
     let acc = 0, idx = WOLRYUL[b].length - 1;
     for (let i = 0; i < WOLRYUL[b].length; i++) { acc += WOLRYUL[b][i][1]; if (day < acc) { idx = i; break; } }
     const s = WOLRYUL[b][idx][0];
@@ -1768,11 +1761,11 @@ var MANSE_DATA={"y0":1899,"pastTerms":"-7u4rd4,-7u4ayo,-7u3uhk,-7u3dw7,-7u2x6b,-
     const per = {}; TG.forEach(t => per[t] = { vis: 0, hid: 0, touched: false });
     const monthMain = tenGod(d, mainHidden(mb));
     ['year', 'month', 'hour'].forEach(k => { const p = ch.pillars[k]; if (p) per[tenGod(d, p.s)].vis += SW[k]; });
-    POS.forEach(k => { const p = ch.pillars[k]; if (!p) return; const h = HIDDEN[p.b]; h.forEach((x, i) => { const role = i === h.length - 1 ? 'main' : (i === 0 && h.length === 3 ? 'res' : 'mid'); per[tenGod(d, x[0])].hid += PW[k] * HW[role]; }); });
+    POS.forEach(k => { const p = ch.pillars[k]; if (!p) return; const h = HIDDEN[p.b]; h.forEach((x, i) => { const role = i === h.length - 1 ? 'main' : (i === 0 ? 'res' : 'mid'); per[tenGod(d, x[0])].hid += PW[k] * HW[role]; }); });
     const lvl = {}; TG.forEach(t => { const p = per[t], touched = p.vis > 0, rooted = p.hid >= 0.5; let v = touched && rooted ? 3 : (!touched && monthMain === t) ? 3 : (touched || p.hid >= 0.9) ? 2 : p.hid > 0 ? 1 : 0; if (v > 1 && ch.weights.tgPct[t] < 3) v = 1; lvl[t] = v; p.touched = touched; });
     const L = t => lvl[t], gl = g => Math.max(...TG.filter(t => GOF_TG[t] === g).map(L));
     const stemAt = {}; ['year', 'month', 'hour'].forEach(k => { const p = ch.pillars[k]; if (p) stemAt[k] = p.s; });
-    const order = H.map((x, i) => ({ stem: x[0], role: i === H.length - 1 ? '정기' : (i === 0 && H.length === 3 ? '여기' : '중기') })).reverse();
+    const order = H.map((x, i) => ({ stem: x[0], role: i === H.length - 1 ? '정기' : (i === 0 ? '여기' : '중기') })).reverse();
     const shown = s => Object.keys(stemAt).filter(k => stemAt[k] === s);
     let pick = order.find(o => shown(o.stem).length) || order[0];
     const tg = tenGod(d, pick.stem), g = GOF_TG[tg];

@@ -20,7 +20,7 @@
     var d = ch.pillars.day.s, per = {}, names = Object.keys(GOF), monthMain = M.tenGod(d, M.mainHidden(ch.pillars.month.b));
     names.forEach(function (t) { per[t] = { vis: 0, hid: 0, at: [] }; });
     ['year', 'month', 'hour'].forEach(function (k) { var p = ch.pillars[k]; if (!p) return; var t = M.tenGod(d, p.s); per[t].vis += SW[k]; per[t].at.push(POSK[k] + '간'); });
-    ['year', 'month', 'day', 'hour'].forEach(function (k) { var p = ch.pillars[k]; if (!p) return; var h = M.HIDDEN[p.b]; h.forEach(function (x, i) { var role = i === h.length - 1 ? 'main' : (i === 0 && h.length === 3 ? 'res' : 'mid'); per[M.tenGod(d, x[0])].hid += PW[k] * HW[role]; }); });
+    ['year', 'month', 'day', 'hour'].forEach(function (k) { var p = ch.pillars[k]; if (!p) return; var h = M.HIDDEN[p.b]; h.forEach(function (x, i) { var role = i === h.length - 1 ? 'main' : (i === 0 ? 'res' : 'mid'); per[M.tenGod(d, x[0])].hid += PW[k] * HW[role]; }); });
     var lvl = {}; names.forEach(function (t) { var p = per[t], touched = p.vis > 0, rooted = p.hid >= 0.5, v = touched && rooted ? 3 : (!touched && monthMain === t) ? 3 : (touched || p.hid >= 0.9) ? 2 : p.hid > 0 ? 1 : 0; if (v > 1 && ch.weights.tgPct[t] < 3) v = 1; lvl[t] = v; p.touched = touched; });
     return { per: per, lvl: lvl };
   }
@@ -33,7 +33,7 @@
     var stemAt = {}; ['year', 'month', 'hour'].forEach(function (k) { var p = ch.pillars[k]; if (p) stemAt[k] = p.s; });
     var res = { version: VERSION, hasHour: hasHour, basis: [], factors: [], caveat: [] };
     // ── 격 정하기 ──
-    var order = H.map(function (x, i) { return { stem: x[0], idx: i, role: i === H.length - 1 ? '정기' : (i === 0 && H.length === 3 ? '여기' : '중기') }; }).reverse();   // 정기 → 중기 → 여기
+    var order = H.map(function (x, i) { return { stem: x[0], idx: i, role: i === H.length - 1 ? '정기' : (i === 0 ? '여기' : '중기') }; }).reverse();   // 정기 → 중기 → 여기
     var shown = function (s) { var at = Object.keys(stemAt).filter(function (k) { return stemAt[k] === s; }); return at.map(function (k) { return POSK[k] + '간'; }); };
     var pick = null; order.forEach(function (o) { if (!pick && shown(o.stem).length) pick = Object.assign({ at: shown(o.stem), exposed: true }, o); });
     if (!pick) pick = Object.assign({ at: [], exposed: false }, order[0]);

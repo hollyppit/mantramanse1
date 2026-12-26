@@ -1299,7 +1299,7 @@ table.dt td.gz, table.dt td.num { white-space: nowrap; }
 <script src="byeongyak.js?v=20261210-pct"></script>
 <script src="jonggyeok.js?v=20261210-pct"></script>
 <script src="gyeokguk.js"></script>
-<script src="gyeok-structure.js?v=20261206-nat"></script>
+<script src="gyeok-structure.js?v=20261226-jj"></script>
 <script src="natal-overview.js?v=20261213-ny2"></script>
 <script src="mulsang.js"></script>
 <script src="mulsang-text.js?v=20261210-mst"></script>
@@ -1319,7 +1319,7 @@ table.dt td.gz, table.dt td.num { white-space: nowrap; }
 <script src="psych-body.js?v=20261214-c"></script><script src="psych-life.js?v=20261216-pl3"></script><script src="psych-view.js?v=20261216-pl1"></script>
 <script src="future-sim.js?v=20261211-fs1"></script><script src="future-sim-view.js?v=20261211-fs3"></script><!-- 2026-12-11 미래 시뮬레이션(천명감찰관): 엔진 읽기 전용 어댑터 + 대화 화면, 서버 /api/future-sim -->
 <script src="amhap.js"></script>
-<script src="ten-god-roles.js?v=20261210-pct"></script>
+<script src="ten-god-roles.js?v=20261226-jj"></script>
 <script src="luck-env.js"></script>
 <script src="ten-god-luck.js?v=20261216-br"></script>
 <script src="luck-grade.js?v=20261125-strict"></script>
@@ -7558,7 +7558,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
   }
   function luckHidden(b) {
     const ch = S.ch, P = ch && ch.pillars || {}, nat = ['year', 'month', 'day', 'hour'].map(k => P[k] && P[k].s).filter(s => s != null);
-    const H = M.HIDDEN[b], lab = M.hiddenLabels(b);   // 子·卯·酉는 정기 하나 — 이름표는 엔진 것을 쓴다
+    const H = M.HIDDEN[b], lab = M.hiddenLabels(b);   // 子·卯·酉는 여기·정기 둘 — 이름표는 엔진 것을 쓴다
     const tips = [], eqs = [], haps = [];
     const cells = H.map(([hs, d], k) => {
       const main = k === H.length - 1, eq = nat.includes(hs), hp = nat.includes((hs + 5) % 10);

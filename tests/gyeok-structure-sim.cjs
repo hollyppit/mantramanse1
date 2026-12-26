@@ -27,10 +27,10 @@ const CASES = [
   // 2026-11-20 午 지장간에서 여기 丙을 뺀 뒤 옛 사례(丙子 甲午 癸卯 乙卯: 午 여기 丙 투출)는 성립하지 않아, 午의 중기 己만 투출한 명식으로 교체 — 왕지 정기 기준과 갈리는 규칙은 같다
   ['왕지(午)에서 중기만 투출 → 복수 후보(정기 기준과 충돌)', [1964, 6, 15, 6, 45, 'F'], '甲辰 庚午 乙未 己卯', a => a.jeong.establish === 'multi' && a.jeong.name === '편재격' && a.jeong.candidates.some(c => c.role === '정기' && c.name === '식신격')],
   ['정기 미투출 + 중기·여기 동시 투출 → 복수 후보', [1979, 8, 12, 21, 0, 'F'], '己未 壬申 辛亥 戊戌', a => a.jeong.establish === 'multi' && a.jeong.reasons.some(r => /중기·여기가 함께/.test(r)) && a.jeong.candidates.length >= 1],
-  ['월지가 삼합 국(申子辰 수국)을 이루고 그 오행 투출 → 복수 후보(국)', [1992, 4, 23, 1, 30], '壬申 甲辰 己巳 甲子', a => a.jeong.name === '월겁격' && a.jeong.establish === 'multi' && a.jeong.candidates.some(c => c.role === '국(局)' && c.name === '정재격') && a.jeong.use === '정관'],   // 2026-11-20: 子 속 壬이 빠져 정재 壬의 뿌리가 申 중기뿐 → 상신이 정재→정관
+  ['월지가 삼합 국(申子辰 수국)을 이루고 그 오행 투출 → 복수 후보(국)', [1992, 4, 23, 1, 30], '壬申 甲辰 己巳 甲子', a => a.jeong.name === '월겁격' && a.jeong.establish === 'multi' && a.jeong.candidates.some(c => c.role === '국(局)' && c.name === '정재격') && a.jeong.use === '정재'],   // 2026-11-20: 子 속 壬이 빠져 정재 壬의 뿌리가 申 중기뿐 → 상신이 정재→정관
   ['시간 모름 + 투출 없음 → 판정 유보', [1958, 12, 12, '', 30], '戊戌 甲子 癸亥 --', a => !a.hasHour && a.jeong.establish === 'hold' && a.rep.type === 'hold' && a.caveats.length > 0],
   // 2026-12-03 월지 충·형 기준을 엔진 gyeokMonthHit 와 맞춤: 붙은 일지·연지 충만 월령을 깸, 시지 충(요충)·두 글자 형은 구응으로 버팀
-  ['투출 없음 + 월지가 일지와 충 → 판정 유보', [1961, 12, 2, 9, 0, 'M'], '辛丑 己亥 己巳 戊辰', a => a.jeong.establish === 'hold' && a.jeong.reasons.some(r => /월지가 亥巳충/.test(r))],
+  ['亥 속 戊(여기)가 시간에 투출 → 월겁격(지장간 월률분야, 2026-12-26)', [1961, 12, 2, 9, 0, 'M'], '辛丑 己亥 己巳 戊辰', a => a.jeong.name === '월겁격' && a.jeong.method === '투출'],
   ['투출 없음 + 시지와 떨어진 충(요충) → 약하게 성립, 구응으로 유지', [1952, 9, 15, 7, 0, 'F'], '壬辰 己酉 甲子 丁卯', a => a.jeong.establish === 'weak' && a.jeong.stability.status === 'rescued' && a.jeong.stability.pa.some(p => p.on && /酉卯충/.test(p.text) && p.rescue && p.rescue.on && /요충/.test(p.rescue.text))],
   ['두 글자 형 → 파격 요인으로 보이되 구응으로 유지', [1980, 5, 19, 18, 15], '庚申 辛巳 壬辰 己酉', a => a.jeong.stability.status === 'rescued' && a.jeong.stability.pa.some(p => p.on && /형/.test(p.text) && p.rescue && p.rescue.on && /두 글자 형/.test(p.rescue.text))],
   ['양인격인데 격용(재·관·식상) 천간에 없음 → 판정 유보', [1992, 4, 8, 2, 0, 'F'], '壬申 甲辰 甲寅 乙丑', a => a.jeong.name === '양인격' && a.jeong.use === null && a.jeong.establish === 'hold'],

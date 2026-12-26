@@ -32,8 +32,8 @@ assert.ok(A.natal(M, fake(['甲戌', '丙子', '庚辰', null])).some(x => x.typ
 assert.ok(!A.natal(M, fake(['甲巳', '丙酉', '庚辰', null])).some(x => x.type === 'branch-hidden-stem'), '기본값은 대표 5조합만');
 A.CFG.extended = true; assert.ok(A.natal(M, fake(['甲巳', '丙酉', '庚辰', null])).some(x => x.type === 'branch-hidden-stem' && x.school === 'extended' && x.combination === '丙辛合'), 'extended 설정'); A.CFG.extended = false;
 
-// 3) 일반 지장간과 월률분야 분리: 월률분야에만 있는 천간(子 壬·卯 甲·酉 庚·午 丙·亥 戊)으로는 간지 암합을 만들지 않음
-for (const gz of ['丁子', '己卯', '乙酉', '辛午', '癸亥']) assert.ok(!A.natal(M, fake(['甲寅', '甲寅', gz, null])).some(x => x.type === 'stem-hidden-stem' && x.samePillar), gz + ' 월률분야 천간 미사용');
+// 3) 2026-12-26: 지장간 = 월률분야. 子 壬·卯 甲·酉 庚·午 丙·亥 戊도 간지 암합에 쓰인다
+for (const gz of ['丁子', '己卯', '乙酉', '辛午', '癸亥']) assert.ok(A.natal(M, fake(['甲寅', '甲寅', gz, null])).some(x => x.type === 'stem-hidden-stem' && x.samePillar), gz + ' 여기 천간 암합');
 // 반대로 일반 지장간에 있는 천간은 잡힘: 丁亥(壬) 戊子(癸) 辛巳(丙) 壬午(丁)
 for (const gz of ['丁亥', '戊子', '辛巳', '壬午']) assert.ok(A.natal(M, fake(['甲寅', '甲寅', gz, null])).some(x => x.type === 'stem-hidden-stem' && x.samePillar), gz + ' 간지 암합');
 const dataSnap = MM => JSON.stringify({ H: MM.HIDDEN, J: MM.JIJANGGAN, W: MM.WOLRYUL, L: [...Array(12).keys()].map(b => MM.hiddenLabels(b)) });
