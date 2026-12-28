@@ -1230,6 +1230,8 @@ button.icc { cursor: zoom-in; }
 .ic-box { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; line-height: 1.7; } .ic-box b { display: block; margin-bottom: 2px; }
 .ic-more { margin: 12px 0; } .ic-more > summary { cursor: pointer; font-weight: 700; color: var(--accent); padding: 6px 0; }
 .ic-zoom { display: grid; justify-items: center; gap: 10px; }
+.ic-about p { margin: 6px 0; } .ic-about .ic-tri { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; color: var(--ink-2); } .ic-tri span { font-size: 1.3rem; line-height: 1; color: #92702f; margin-left: 8px; } .ic-tri span:first-child { margin-left: 0; }
+.ic-about .ic-say { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); line-height: 1.7; }
 @media (max-width: 560px) { .ic-two > .icc { justify-self: center; } }
 .ic-card { margin: 12px 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); animation: icIn .45s ease both; }
 .ic-card h3 { margin: 0 0 8px; } .ic-card h4 { margin: 12px 0 4px; font-size: .86rem; color: var(--ink-2); }
@@ -1363,7 +1365,7 @@ button.icc { cursor: zoom-in; }
 <script src="glossary-sections.js"></script>
 <script src="glossary-sections-2.js"></script>
 <script src="glossary-sections-3.js"></script>
-<script src="report/iching/hexagrams.js"></script><script src="report/iching/engine.js"></script><script src="report/iching/easy.js?v=20261229"></script>
+<script src="report/iching/hexagrams.js"></script><script src="report/iching/engine.js"></script><script src="report/iching/easy.js?v=20261229b"></script>
 <script src="shared-core.js"></script>
 <script src="/report/hub/tarot-symbols.js"></script>
 <script src="/report/hub/free-core.js"></script>
@@ -11577,6 +11579,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
         <div class="frow"><button class="btn" data-act="ic-shuffle">다시 섞기</button></div></div></section>` + hist;
   }
   const icName = x => { const h = x && IchingHexagrams.byNum(x.num); return h ? IchingEasy.fullName(h) : (x && (x.name || x.ko)) || ''; };
+  const IC_TRI = { geon: '☰', tae: '☱', li: '☲', jin: '☳', son: '☴', gam: '☵', gan: '☶', gon: '☷' };
   function icResult(r) {
     const x = r.hexagram_explanation, t = r.transformation_analysis, j = r.saju_cross_analysis, sc = r.scenarios, a = r.action_plan, s = r.situation_analysis, c = r.conclusion, hx = r.hexagram, tr = r.transformed_hexagram;
     const movedVals = hx.values.map(v => (v === 9 ? 8 : v === 6 ? 7 : v)); // 변효만 반전한 변괘의 효(변하는 효는 반대 모양의 평범한 효로)
@@ -11596,6 +11599,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     let out = `${r.question ? `<p class="muted small">질문 · ${esc(r.question)}</p>` : ''}
       <div class="ic-res-top">${icFace(num, 190, true)}<div><span class="muted small">${esc(IC_CAT[cat])} · 뽑은 괘</span><div class="ic-name" role="heading" aria-level="3">${esc(IchingEasy.fullName(h))}<small>${esc(h.hanja)}</small></div>
         <p class="muted small">위는 ${esc(tri(h.upper))}, 아래는 ${esc(tri(h.lower))} · 64괘 중 ${num}번째</p><p class="ic-hook">${esc(E.hook)}</p><p class="ic-story">${esc(E.story)}</p></div></div>
+      <article class="ic-card ic-about" aria-label="괘 설명"><h3>${esc(IchingEasy.fullName(h))}는 어떤 괘인가요</h3><p><b>${esc(h.hanja)}</b> · ${esc(E.gloss)}</p><p class="ic-tri"><span aria-hidden="true">${IC_TRI[h.upper]}</span> 위 ${esc(tri(h.upper))}<span aria-hidden="true">${IC_TRI[h.lower]}</span> 아래 ${esc(tri(h.lower))}</p><p class="ic-story">${esc(E.about)}</p>${x.guaci_original && x.guaci_modern ? `<p class="ic-say"><b>옛 글에서는</b><br><span class="ic-orig">${esc(x.guaci_original.text)}</span><br>${esc(x.guaci_modern.text)}</p>` : ''}</article>
       <div class="ic-boxes">${areas.map(([k, n]) => `<div class="ic-box"><b>${n}</b>${esc(E[k])}</div>`).join('')}</div>
       <div class="ic-boxes"><div class="ic-box"><b>해 볼 것</b>${esc(E.doit)}</div><div class="ic-box"><b>피할 것</b>${esc(E.avoid)}</div></div>`;
     if (moved.length) out += `<article class="ic-card" aria-label="달라지는 자리"><h3>어디서 달라질까</h3>${moved.map(p => `<p><b>${esc(IchingEasy.LINE[p].title)}</b><br>${esc(IchingEasy.LINE[p].text)}</p>`).join('')}</article>`;

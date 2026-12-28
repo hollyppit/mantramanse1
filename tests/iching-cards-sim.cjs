@@ -7,6 +7,7 @@ const H = require('../report/iching/hexagrams.js'), E = require('../report/ichin
     const e = E.get(h.num); assert.ok(e, h.num + '괘 풀이 없음');
     for (const k of keys) assert.ok(typeof e[k] === 'string' && e[k].length > 5, h.num + ' ' + k);
     const all = keys.map(k => e[k]).join(' '); assert.ok(!/%|십성|신강|신약|용신|변효|효사|괘사/.test(all), h.num + '괘 문구에 % 또는 전문 용어');
+    assert.ok(e.gloss.length > 1 && e.about.length > 30 && !/%|효사|괘사|변효/.test(e.about), h.num + '괘 설명');
     names.add(E.fullName(h));
     for (let pos = 1; pos <= 6; pos++) { // 뽑기: 고른 자리 하나만 변한다
       const r = Engine.resolve(h.lines.map((y, i) => (i === pos - 1 ? (y ? 9 : 6) : (y ? 7 : 8))));
