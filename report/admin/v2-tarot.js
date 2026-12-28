@@ -1,9 +1,16 @@
-/* 관리자 "패널 이미지" 탭 아래의 "타로 카드 이미지" — 78장을 AI 로 만든다. 화풍·감성·세계관·분위기·카드 틀·카드 이름 글자 + 레퍼런스(참고) 이미지 + 카드별 세부 수정.
-   서버: /api/tarot-art (확정된 이미지는 R2 + free:content 의 tarot.images 에 저장되어 타로 화면에 바로 쓰인다). v2-panel.js 가 draw() 끝에서 V2Tarot.open(컨테이너) 를 부른다. */
+/* 관리자 "패널 이미지" 탭 아래의 카드 그림 구역 두 개 — "타로 카드 이미지"(78장)와 "주역 괘 카드 이미지"(64장). 화풍·감성·세계관·분위기·카드 틀 + 레퍼런스(참고) 이미지 + 카드별 세부 수정.
+   서버: /api/tarot-art · /api/iching-art (확정된 이미지는 R2 에 저장되어 타로·주역 화면에 바로 쓰인다). v2-panel.js 가 draw() 끝에서 V2Tarot.open(컨테이너)·V2IchingArt.open(컨테이너) 를 부른다. */
 (function () {
   'use strict';
+  var KINDS = {
+    V2Tarot: { api: '/api/tarot-art', name: '타로', total: 78, title: '타로 카드 이미지', file: 'tarot', protect: true, groups: { M: '메이저 아르카나 (22)', W: '완드 (14)', C: '컵 (14)', S: '소드 (14)', P: '펜타클 (14)' },
+      intro: '타로 78장의 카드 이미지를 AI 로 만듭니다. 확정한 이미지는 무료 콘텐츠의 타로 화면에 바로 쓰입니다.' },
+    V2IchingArt: { api: '/api/iching-art', name: '주역 괘', total: 64, title: '주역 괘 카드 이미지', file: 'iching', protect: false, groups: { H: '64괘' },
+      intro: '주역 64괘의 카드 그림을 AI 로 만듭니다. 확정한 그림은 만세력 주역 탭의 카드에 바로 쓰입니다. 괘 막대와 이름은 화면에서 따로 얹으므로 그림에는 넣지 않습니다. 그림이 없는 괘는 괘 모양과 이름이 있는 기본 카드로 보입니다.' },
+  };
+  function make(K) {
   var C = window.V2Content, esc = C.esc, toast = C.toast, BOX = null, G = { d: null, busy: false, stop: false, provider: '' };
-  var SUIT = { M: '메이저 아르카나 (22)', W: '완드 (14)', C: '컵 (14)', S: '소드 (14)', P: '펜타클 (14)' };
+  var SUIT = K.groups;
   var $ = function (s) { return BOX.querySelector(s); };
   var css = document.createElement('style');
   css.textContent = '.ta-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:6px;margin:6px 0 14px}.ta-c{aspect-ratio:2/3;border:1px dashed var(--line);border-radius:6px;background:#000 center/cover;display:flex;align-items:flex-end;justify-content:center;font-size:.64rem;color:var(--ink3);cursor:pointer;overflow:hidden;position:relative}' +
@@ -11,12 +18,12 @@
     '.ta-rf .rf{width:54px;height:80px;border-radius:6px;border:1px solid var(--line);background:#000 center/cover;position:relative}.ta-rf .rf button{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;padding:0;line-height:1;font-size:.7rem}.ta-log{font-size:.8rem;color:var(--ink2);max-height:150px;overflow:auto;margin-top:8px;line-height:1.6}';
   document.head.appendChild(css);
   var LOG = []; function log(t) { LOG.unshift(t); LOG = LOG.slice(0, 40); var b = BOX && $('.ta-log'); if (b) b.innerHTML = LOG.map(esc).join('<br>'); }
-  var post = function (b) { return C.api('/api/tarot-art', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }); };
+  var post = function (b) { return C.api(K.api, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }); };
   // 레퍼런스 이미지 업로드(/api/clipfile, 관리자 전용 R2) → '/api/clipfile?k=키'
   function upload(file) {
     if (!/^image[/](webp|png|jpeg|jpg)$/.test(file.type) && !/[.](webp|png|jpe?g)$/i.test(file.name)) return Promise.reject(new Error('이미지 파일(webp·png·jpg)만 올릴 수 있습니다'));
     var ext = ((file.name.match(/[.](webp|png|jpe?g)$/i) || [])[1] || file.type.split('/')[1] || 'png').toLowerCase().replace('jpeg', 'jpg');
-    return C.api('/api/clipfile?name=' + encodeURIComponent('tarot-ref.' + ext), { method: 'POST', headers: { 'content-type': file.type || 'image/png' }, body: file }).then(function (d) { if (!d.key) throw new Error('업로드 응답에 key 가 없습니다'); return '/api/clipfile?k=' + encodeURIComponent(d.key); });
+    return C.api('/api/clipfile?name=' + encodeURIComponent(K.file + '-ref.' + ext), { method: 'POST', headers: { 'content-type': file.type || 'image/png' }, body: file }).then(function (d) { if (!d.key) throw new Error('업로드 응답에 key 가 없습니다'); return '/api/clipfile?k=' + encodeURIComponent(d.key); });
   }
   function refStrip(urls, attr) { return urls.map(function (u, i) { return '<span class="rf" style="background-image:url(\'' + esc(u) + '\')"><button type="button" ' + attr + '="' + i + '" title="빼기">✕</button></span>'; }).join(''); }
 
@@ -45,25 +52,25 @@
   }
   function sampleArt() { var c = G.d.cards.filter(function (x) { return x.url; })[0]; return c ? c.url : ''; }
 
-  function open(box) { BOX = box; BOX.innerHTML = '<div class="card" style="margin-top:12px"><p class="muted">타로 카드 목록을 불러오는 중…</p></div>'; return C.api('/api/tarot-art').then(function (d) { G.d = d; draw(); }).catch(function (e) { BOX.innerHTML = '<div class="card" style="margin-top:12px"><p class="err">' + esc(e.message) + '</p></div>'; }); }
-  function reload() { return C.api('/api/tarot-art').then(function (d) { G.d = d; }); }
+  function open(box) { BOX = box; BOX.innerHTML = '<div class="card" style="margin-top:12px"><p class="muted">' + K.name + ' 카드 목록을 불러오는 중…</p></div>'; return C.api(K.api).then(function (d) { G.d = d; draw(); }).catch(function (e) { BOX.innerHTML = '<div class="card" style="margin-top:12px"><p class="err">' + esc(e.message) + '</p></div>'; }); }
+  function reload() { return C.api(K.api).then(function (d) { G.d = d; }); }
 
   function draw() {
-    if (BOX) { var previous = BOX.previousElementSibling; if (!previous || !previous.classList.contains('original-protection-note')) { var note = document.createElement('p'); note.className = 'muted original-protection-note'; note.setAttribute('role', 'status'); note.textContent = '원본 보존 보호 적용 · 2026-10-16 백업 원본은 서버에서 삭제가 차단됩니다. 교체 시 새 파일을 별도로 연결합니다. 현재 카드·슬롯 연결은 아래 목록에서 확인할 수 있습니다. 백업 이후 추가된 파일은 별도 보존 검수가 필요합니다.'; BOX.parentNode.insertBefore(note, BOX); } }
+    if (BOX && K.protect) { var previous = BOX.previousElementSibling; if (!previous || !previous.classList.contains('original-protection-note')) { var note = document.createElement('p'); note.className = 'muted original-protection-note'; note.setAttribute('role', 'status'); note.textContent = '원본 보존 보호 적용 · 2026-10-16 백업 원본은 서버에서 삭제가 차단됩니다. 교체 시 새 파일을 별도로 연결합니다. 현재 카드·슬롯 연결은 아래 목록에서 확인할 수 있습니다. 백업 이후 추가된 파일은 별도 보존 검수가 필요합니다.'; BOX.parentNode.insertBefore(note, BOX); } }
     var d = G.d, v = d.direction, O = d.options, have = d.cards.filter(function (c) { return c.url; }).length, pv = d.providers;
     var dir = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px">' + Object.keys(O).map(function (k) { return '<label class="muted">' + esc(O[k].label) + '<select data-td="' + k + '">' + Object.keys(O[k].items).map(function (i) { return '<option value="' + i + '"' + (v[k] === i ? ' selected' : '') + '>' + esc(O[k].items[i]) + '</option>'; }).join('') + '</select></label>'; }).join('') + '</div>' +
       '<label class="muted" style="display:block;margin-top:10px">추가 방향 <small>(예: 금박 장식, 보라색 계열, 80년대 필름 느낌)</small><input data-td="extra" value="' + esc(v.extra || '') + '" maxlength="300" style="width:100%"></label>' +
       '<div style="margin-top:10px"><span class="muted">레퍼런스 이미지 (최대 3장 · 모든 카드를 만들 때 함께 참고)</span><div class="ta-rf" id="taRefs">' + refStrip(v.refs || [], 'data-rmref') + ((v.refs || []).length < 3 ? '<label class="navbtn" style="cursor:pointer;padding:6px 12px;font-size:.8rem">+ 레퍼런스 올리기<input type="file" id="taRefUp" accept="image/png,image/jpeg,image/webp" multiple hidden></label>' : '') +
       '<label class="muted">참고 방식 <select data-td="refUse">' + Object.keys(d.refUse).map(function (k) { return '<option value="' + k + '"' + (v.refUse === k ? ' selected' : '') + '>' + esc(d.refUse[k]) + '</option>'; }).join('') + '</select></label></div></div>' +
       '<div class="row" style="margin-top:10px;gap:8px;align-items:center"><button class="btn" id="taDirSave">디렉션·레퍼런스 저장</button><span class="muted" id="taDirMsg"></span></div>';
-    var grid = ['M', 'W', 'C', 'S', 'P'].map(function (s) { return '<div class="cap2" style="margin-top:12px">' + SUIT[s] + '</div><div class="ta-grid">' + d.cards.filter(function (c) { return c.suit === s; }).map(function (c) { return '<div class="ta-c' + (c.url ? ' has' : '') + '" data-id="' + c.id + '" title="' + esc(c.nameKo + ' · ' + c.nameEn) + ' — 눌러서 세부 수정"' + (c.url ? ' style="background-image:url(\'' + esc(c.url) + '\')"' : '') + '><b>' + esc(c.nameKo) + '</b></div>'; }).join('') + '</div>'; }).join('');
-    var fr = d.frame, frameBox = '<div class="card" style="margin-top:12px"><b style="color:var(--gold)">공통 카드 프레임</b> <span class="muted">' + (fr ? '· 적용 중 — 카드 그림은 프레임 창 안에 들어가고 카드 이름은 프레임 아래 띠에 글자로 얹힙니다' : '· 아직 적용 안 함 — 지금은 카드마다 각자 그려진 틀 그대로 보입니다') + '</span>' +
-      '<p class="muted" style="margin:6px 0 10px">프레임을 하나 정해 두면 78장이 같은 틀을 씁니다. 카드 그림은 프레임 없이 그림만 새로 만들어야 하므로(적용하면 카드 틀 디렉션이 "그림만 생성"으로 바뀝니다), 이미 만든 카드는 "모두 다시 만들기"로 다시 만들어 주세요. 그림이 없는 카드는 예전처럼 자리표시로 보입니다.</p>' +
+    var grid = Object.keys(SUIT).map(function (s) { return '<div class="cap2" style="margin-top:12px">' + SUIT[s] + '</div><div class="ta-grid">' + d.cards.filter(function (c) { return c.suit === s; }).map(function (c) { return '<div class="ta-c' + (c.url ? ' has' : '') + '" data-id="' + c.id + '" title="' + esc(c.nameKo + ' · ' + c.nameEn) + ' — 눌러서 세부 수정"' + (c.url ? ' style="background-image:url(\'' + esc(c.url) + '\')"' : '') + '><b>' + esc(c.nameKo) + '</b></div>'; }).join('') + '</div>'; }).join('');
+    var fr = d.frame, frameBox = '<div class="card" style="margin-top:12px"><b style="color:var(--gold)">' + K.name + ' 공통 카드 프레임</b> <span class="muted">' + (fr ? '· 적용 중 — 카드 그림은 프레임 창 안에 들어가고 카드 이름은 프레임 아래 띠에 글자로 얹힙니다' : '· 아직 적용 안 함 — 지금은 카드마다 각자 그려진 틀 그대로 보입니다') + '</span>' +
+      '<p class="muted" style="margin:6px 0 10px">프레임을 하나 정해 두면 ' + K.total + '장이 같은 틀을 씁니다. 카드 그림은 프레임 없이 그림만 새로 만들어야 하므로(적용하면 카드 틀 디렉션이 "그림만 생성"으로 바뀝니다), 이미 만든 카드는 "모두 다시 만들기"로 다시 만들어 주세요. 그림이 없는 카드는 예전처럼 자리표시로 보입니다.</p>' +
       '<div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start"><div><div class="muted" style="margin-bottom:4px">' + (fr ? '현재 프레임' : '미리보기(기본 프레임)') + '</div>' + compose(fr ? fr.url : d.defaultFrame.url, fr ? fr.win : d.defaultFrame.win, sampleArt(), 150) + '</div><div id="tfCand"></div>' +
-      '<div style="flex:1 1 280px;display:grid;gap:8px;align-content:start"><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" id="tfDef">기본 프레임 적용</button><button id="tfNone"' + (fr ? '' : ' disabled') + '>프레임 해제</button></div>' +
+      '<div style="flex:1 1 280px;display:grid;gap:8px;align-content:start"><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" id="tfDef">기본 프레임 적용</button><button id="tfNone"' + (fr ? '' : ' disabled') + '>프레임 해제</button>' + '</div>' +
       '<label class="muted">AI 프레임 요청 <small>(예: 은빛 별자리 문양, 붉은 비단 느낌, 두꺼운 금박 테두리) · 위 화풍·감성·세계관·분위기와 레퍼런스도 반영</small><input id="tfExtra" maxlength="300" style="width:100%"></label>' +
       '<div class="row" style="gap:8px;align-items:center"><button class="btn" id="tfGen">AI로 프레임 만들기</button><span class="muted" id="tfMsg"></span></div></div></div></div>';
-    BOX.innerHTML = frameBox + '<div class="card" style="margin-top:12px"><b style="color:var(--gold)">타로 카드 이미지 · ' + have + ' / ' + d.cards.length + '장</b><p class="muted" style="margin:6px 0 10px">타로 78장의 카드 이미지를 AI 로 만듭니다. 확정한 이미지는 무료 콘텐츠의 타로 화면에 바로 쓰입니다. 화풍·감성·세계관은 아래에서 정하고, 레퍼런스 이미지를 올리면 그 화풍을 참고해 그립니다. 카드를 누르면 세부 수정(프롬프트·추가 요청·카드별 레퍼런스·현재 이미지 바탕 수정)을 할 수 있습니다.</p>' + dir +
+    BOX.innerHTML = frameBox + '<div class="card" style="margin-top:12px"><b style="color:var(--gold)">' + K.title + ' · ' + have + ' / ' + d.cards.length + '장</b><p class="muted" style="margin:6px 0 10px">' + K.intro + ' 화풍·감성·세계관은 아래에서 정하고, 레퍼런스 이미지를 올리면 그 화풍을 참고해 그립니다. 카드를 누르면 세부 수정(프롬프트·추가 요청·카드별 레퍼런스·현재 이미지 바탕 수정)을 할 수 있습니다.</p>' + dir +
       '<div class="row" style="gap:8px;align-items:center;flex-wrap:wrap;margin-top:16px"><label class="muted">모델 <select id="taProv"><option value="">GPT 우선 · 실패 시 Gemini 로 자동 전환</option><option value="openai"' + (pv.openai ? '' : ' disabled') + (G.provider === 'openai' ? ' selected' : '') + '>OpenAI ' + esc(d.models.openai) + '</option><option value="gemini"' + (pv.gemini ? '' : ' disabled') + (G.provider === 'gemini' ? ' selected' : '') + '>Gemini ' + esc(d.models.gemini) + '</option></select></label>' +
       '<button class="btn" id="taMissing"' + (G.busy ? ' disabled' : '') + '>빈 칸 모두 만들기</button><button class="btn" id="taAll"' + (G.busy ? ' disabled' : '') + '>모두 다시 만들기</button><button id="taStop"' + (G.busy ? '' : ' disabled') + '>중지</button></div>' +
       (!d.r2 ? '<p class="err">R2(CLIPS_R2)가 연결되지 않아 저장할 수 없습니다.</p>' : '') + grid + '<div class="ta-log"></div></div>';
@@ -73,13 +80,13 @@
     var v = G.d.direction;
     function readDir() { var o = Object.assign({}, v); [].forEach.call(BOX.querySelectorAll('[data-td]'), function (e) { o[e.dataset.td] = e.value; }); o.refs = v.refs || []; return o; }
     function setFrame(f, msg, btn) { if (btn) btn.disabled = true; return post({ setFrame: f }).then(function () { toast(msg); return reload(); }).then(draw).catch(function (e) { toast(e.message, true); if (btn) btn.disabled = false; }); }
-    $('#tfDef').onclick = function () { if (confirm('기본 프레임을 모든 타로 카드에 적용합니다.\n카드 틀 디렉션도 "그림만 생성"으로 바뀌며, 이미 만든 카드 그림은 그대로 프레임 창 안에 들어갑니다. 계속할까요?')) setFrame(G.d.defaultFrame, '기본 프레임을 적용했습니다', this); };
+    $('#tfDef').onclick = function () { if (confirm('기본 프레임을 모든 ' + K.name + ' 카드에 적용합니다.\n카드 틀 디렉션도 "그림만 생성"으로 바뀌며, 이미 만든 카드 그림은 그대로 프레임 창 안에 들어갑니다. 계속할까요?')) setFrame(G.d.defaultFrame, '기본 프레임을 적용했습니다', this); };
     $('#tfNone').onclick = function () { if (confirm('프레임을 해제합니다. 카드 그림이 원래 모습으로 보입니다. 계속할까요?')) setFrame(null, '프레임을 해제했습니다', this); };
     $('#tfGen').onclick = function () {
       var b = this, m = $('#tfMsg'); b.disabled = true; m.textContent = '프레임 만드는 중… (보통 20~60초)';
       post({ genFrame: true, extra: $('#tfExtra').value, provider: G.provider }).then(function (r) { m.textContent = '그림 창 찾는 중…'; return loadImg(r.url).then(function (img) { post({ discard: r.preview }).catch(function () { }); return keyOut(img); }); })
         .then(function (k) { G.cand = k; var box = $('#tfCand'); box.innerHTML = '<div class="muted" style="margin-bottom:4px">새 프레임 후보</div>' + compose(k.canvas.toDataURL('image/png'), k.win, sampleArt(), 150) + '<div class="row" style="gap:6px;margin-top:6px"><button class="btn gold" id="tfOk">이 프레임 적용</button></div>';
-          $('#tfOk').onclick = function () { var ok = this; ok.disabled = true; m.textContent = '저장하는 중…'; k.canvas.toBlob(function (bl) { upload(new File([bl], 'tarot-frame.png', { type: 'image/png' })).then(function (u) { return setFrame({ url: u, win: k.win }, '새 프레임을 적용했습니다'); }).catch(function (e) { toast(e.message, true); ok.disabled = false; m.textContent = e.message; }); }, 'image/png'); };
+          $('#tfOk').onclick = function () { var ok = this; ok.disabled = true; m.textContent = '저장하는 중…'; k.canvas.toBlob(function (bl) { upload(new File([bl], K.file + '-frame.png', { type: 'image/png' })).then(function (u) { return setFrame({ url: u, win: k.win }, '새 프레임을 적용했습니다'); }).catch(function (e) { toast(e.message, true); ok.disabled = false; m.textContent = e.message; }); }, 'image/png'); };
           m.textContent = '마음에 들면 "이 프레임 적용", 아니면 다시 만들어 보세요'; })
         .catch(function (e) { m.textContent = '실패: ' + e.message; toast(e.message, true); }).then(function () { b.disabled = false; });
     };
@@ -87,11 +94,11 @@
     var up = $('#taRefUp'); if (up) up.onchange = function () { var fs = [].slice.call(up.files).slice(0, 3 - (v.refs || []).length), n = $('#taDirMsg'); if (!fs.length) return; n.textContent = '올리는 중…';
       Promise.all(fs.map(upload)).then(function (us) { v.refs = (v.refs || []).concat(us).slice(0, 3); G.d.direction = readDir(); draw(); $('#taDirMsg').textContent = '올렸습니다 — "저장"을 눌러야 적용됩니다'; }).catch(function (e) { n.textContent = e.message; toast(e.message, true); }); };
     [].forEach.call(BOX.querySelectorAll('[data-rmref]'), function (b) { b.onclick = function () { var o = readDir(); o.refs = (v.refs || []).filter(function (_, i) { return i !== +b.dataset.rmref; }); G.d.direction = o; draw(); $('#taDirMsg').textContent = '뺐습니다 — "저장"을 눌러야 적용됩니다'; }; });
-    $('#taDirSave').onclick = function () { var btn = this; btn.disabled = true; C.api('/api/tarot-art', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ direction: readDir() }) })
-      .then(function (r) { G.d.direction = r.direction; toast('타로 디렉션을 저장했습니다'); return reload(); }).then(draw).catch(function (e) { toast(e.message, true); btn.disabled = false; }); };
+    $('#taDirSave').onclick = function () { var btn = this; btn.disabled = true; C.api(K.api, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ direction: readDir() }) })
+      .then(function (r) { G.d.direction = r.direction; toast(K.name + ' 디렉션을 저장했습니다'); return reload(); }).then(draw).catch(function (e) { toast(e.message, true); btn.disabled = false; }); };
     $('#taMissing').onclick = function () { runList(G.d.cards.filter(function (c) { return !c.url; }), false); };
     $('#taAll').onclick = function () {
-      var custom = G.d.cards.filter(function (c) { return c.custom; }).length; if (!confirm('78장 전체를 현재 디렉션으로 다시 만듭니다.\n이미지 비용이 장당 발생하고 1시간 이상 걸릴 수 있으며, 성공한 카드의 기존 이미지는 삭제됩니다. 계속할까요?')) return;
+      var custom = G.d.cards.filter(function (c) { return c.custom; }).length; if (!confirm(K.total + '장 전체를 현재 디렉션으로 다시 만듭니다.\n이미지 비용이 장당 발생하고 1시간 이상 걸릴 수 있으며, 성공한 카드의 기존 이미지는 삭제됩니다. 계속할까요?')) return;
       var reset = custom ? confirm('카드별로 직접 고쳐 저장한 프롬프트가 ' + custom + '개 있습니다.\n[확인] 버리고 현재 디렉션으로 만듭니다.\n[취소] 고친 프롬프트를 그대로 사용합니다.') : false; runList(G.d.cards.slice(), reset, true); };
     $('#taStop').onclick = function () { G.stop = true; log('중지 요청 — 진행 중인 한 장이 끝나면 멈춥니다'); };
     [].forEach.call(BOX.querySelectorAll('.ta-c'), function (c) { c.onclick = function () { if (!G.busy) editor(c.dataset.id); }; });
@@ -147,5 +154,7 @@
     };
     q('#teClose').onclick = function () { d.close(); }; d.addEventListener('close', finish); show(cur, cur ? '현재 이미지' : '');
   }
-  window.V2Tarot = { open: open };
+  return { open: open };
+  }
+  Object.keys(KINDS).forEach(function (k) { window[k] = make(KINDS[k]); });
 })();
