@@ -11,7 +11,6 @@
   function html(M, ch, opt) {
     opt = opt || {};
     var TH = G.MantraTwinHour, E = opt.esc, T = opt.term || function (k) { return E(k); }, jj = opt.method === 'jj', n = opt.order || 1;
-    if (jj && n > 3) n = 1;
     var btn = function (attr, val, on, label) { return '<button type="button" class="btn' + (on ? ' primary' : ' ghost') + '" ' + attr + '="' + val + '" aria-pressed="' + on + '">' + label + '</button>'; };
     var btns = '<div class="tw-orders" role="group" aria-label="간명법">' + btn('data-tw-method', 'hour', !jj, '시주간명법') + btn('data-tw-method', 'jj', jj, '시지지장간 간명법') + '</div>'
       + '<div class="tw-orders" role="group" aria-label="출생 순서">' + TH.ORDERS.slice(0, jj ? 3 : 5).map(function (o) {

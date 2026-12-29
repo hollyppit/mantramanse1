@@ -5583,7 +5583,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     return body;
   }
 
-  const EXAMPLE = { name: '', gender: 'F', calendar: 'solar', leap: false, year: 1990, month: 3, day: 15, hour: 14, minute: 30, hourUnknown: false, city: '서울', lon: 126.98, timeMode: 'lmt', jasi: 'jeong', sinsalBase: 'year', model: 'season', school: 'auto', combinationMode:'auto', climatePalaceMode:'auto' };
+  const EXAMPLE = { name: '', gender: 'F', calendar: 'solar', leap: false, year: 1990, month: 3, day: 15, hour: 14, minute: 30, hourUnknown: false, city: '서울', lon: 126.98, timeMode: 'lmt', jasi: 'jeong', sinsalBase: 'year', model: 'season', school: 'auto', combinationMode:'auto', climatePalaceMode:'auto', twin: 0 };
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { saved = null; }
   if (saved && !saved.schoolPicked) saved.school = 'auto';   // 용신 기준을 직접 고른 적 없으면 자동(조후가 우선인 사주는 조후). 2026-11-07
@@ -5611,7 +5611,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     const i = S.inp, ch = S.ch;
     const nm = i.name ? esc(i.name) + ' · ' : '';
     const d = `${i.calendar === 'lunar' ? '음력' + (i.leap ? '(윤)' : '') : '양력' + (+i.year <= 1582 ? (i.oldSolar === 'greg' ? '(한국식)' : '(율리우스력)') : '')} ${i.year}.${pad(i.month)}.${pad(i.day)} ${i.hourUnknown ? '시간 모름' : pad(i.hour) + ':' + pad(i.minute)}`;
-    return `${S.isExample ? '<b style="color:var(--seal)">예시</b> · ' : ''}${nm}${i.gender === 'M' ? '남' : '여'} · ${d} · ${esc(placeText(i))}${ch ? ' · ' + ['year', 'month', 'day', 'hour'].map(k => ch.pillars[k] ? M.gzName(ch.pillars[k]) : '').join(' ') : ''}`;
+    return `${S.isExample ? '<b style="color:var(--seal)">예시</b> · ' : ''}${nm}${i.gender === 'M' ? '남' : '여'}${twName(i) ? ' · 쌍둥이 ' + twName(i) : ''} · ${d} · ${esc(placeText(i))}${ch ? ' · ' + ['year', 'month', 'day', 'hour'].map(k => ch.pillars[k] ? M.gzName(ch.pillars[k]) : '').join(' ') : ''}`;
   }
   // 모바일 하단 내비: 자주 쓰는 4개 탭 + 더보기(나머지 탭), 오른쪽 아래에 맨 위로 버튼
   const BN_MAIN = [['wonguk', '원국'], ['ohaeng', '오행'], ['yong', '용신'], ['luck', '운세 흐름']];
@@ -5645,10 +5645,13 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
   // 미래 시뮬레이션(2026-12-11, future-sim.js·future-sim-view.js): 천명감찰관 AI 대화. 엔진 값은 어댑터로 읽기만 하고, 서버(/api/future-sim)가 꺼져 있으면 화면이 안내만 한다
   const fsOn = () => !!(window.MantraFutureSim && window.MantraFutureSimView);
   // 쌍둥이 시주간명법(2026-12-29, twin-hour.js·twin-hour-view.js): 표시 전용 새 탭. 스위치 MANTRA_FLAGS.twinHour(2026-12-29 기본 켬) — 꺼도 관리자 로그인 때는 보인다
-  const twOn = () => !!(window.MantraTwinHour && window.MantraTwinHourView && ((window.MANTRA_FLAGS && window.MANTRA_FLAGS.twinHour === true) || adminPw));
-  let twOrder = 1, twMethod = 'hour';
-  function renderTwin() { try { const V = window.MantraTwinHourView; V.injectCss(); let jobs = []; try { const r = window.MantraJobWeapon && window.MantraJobWeapon.judge(M, S.ch, { n: 3 }); jobs = ((r && r.jobs) || []).map(x => x.name); } catch (e) { } return V.html(M, S.ch, { order: twOrder, method: twMethod, esc, term: (k, l) => term(k, l), now: NOW, jobs }); } catch (e) { return `<section class="card"><p class="err">쌍둥이 시주간명법을 그리지 못했어요</p></section>`; } }
-  document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-tw-order],[data-tw-method]'); if (!b) return; if (b.dataset.twMethod) { twMethod = b.dataset.twMethod; if (twOrder > 3 && twMethod === 'jj') twOrder = 1; } else twOrder = +b.dataset.twOrder || 1; render(); });
+  // 입력칸 '쌍둥이 (선택)'에서 몇째인지 고른 사람에게만 탭이 나온다. twName: 상단·저장 목록 표시
+  const twFlag = () => !!(window.MantraTwinHour && window.MantraTwinHourView && ((window.MANTRA_FLAGS && window.MANTRA_FLAGS.twinHour === true) || adminPw));
+  const twOn = () => twFlag() && +S.inp.twin > 0;
+  const twName = x => ['', '첫째', '둘째', '셋째', '넷째', '다섯째'][+(x && x.twin) || 0] || '';
+  let twOrder = 1, twMethod = 'hour', twSeen = '';
+  function renderTwin() { const key = JSON.stringify(S.ch.pillars) + S.ch.gender + S.inp.twin; if (key !== twSeen) { twSeen = key; twOrder = +S.inp.twin || 1; } try { const V = window.MantraTwinHourView; V.injectCss(); let jobs = []; try { const r = window.MantraJobWeapon && window.MantraJobWeapon.judge(M, S.ch, { n: 3 }); jobs = ((r && r.jobs) || []).map(x => x.name); } catch (e) { } return V.html(M, S.ch, { order: twOrder, method: twMethod, esc, term: (k, l) => term(k, l), now: NOW, jobs }); } catch (e) { return `<section class="card"><p class="err">쌍둥이 시주간명법을 그리지 못했어요</p></section>`; } }
+  document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-tw-order],[data-tw-method]'); if (!b) return; if (b.dataset.twMethod) twMethod = b.dataset.twMethod; else twOrder = +b.dataset.twOrder || 1; render(); });
   const tabList = () => [['wonguk', '원국'], ['ohaeng', '오행·강약'], ['yong', '용신'], ['luck', '운세 흐름'], ...(fsOn() ? [['sim', window.MantraFutureSimView.ICON + '미래 시뮬레이션']] : []), ...(twOn() ? [['twin', '쌍둥이 시주간명법']] : []), ...(aptOn() ? [['apt', '특기·적성']] : []), ...(psyOn() ? [['psy', '심리 솔루션']] : []), ...(spOn() ? [['space', '공간·명당']] : []), ['pair', '궁합'], ['tk', '택일'], ...(S.ch && S.ch.ziwei ? [['zw', '자미두수']] : []), ['face', '관상'], ...(spOn() ? [] : [['fs', '풍수']]), ['tarot', '타로'], ['iching', '주역'], ['gl', '용어']];
   function renderTop() {
     const tabs = tabList();
@@ -5688,6 +5691,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
         <div class="field"><span>성별</span>${seg('gender', [['M', '남'], ['F', '여']], i.gender)}</div>
         <div class="field"><span>달력</span>${seg('calendar', [['solar', '양력'], ['lunar', '음력']], i.calendar)}</div>
         ${leapBox('f-leap', i)}
+        ${twFlag() ? `<label class="field"><span>쌍둥이 (선택)</span><select id="f-tw" title="성별이 같은 일란성 쌍둥이만 해당해요">${[[0, '아님'], [1, '첫째'], [2, '둘째'], [3, '셋째'], [4, '넷째'], [5, '다섯째']].map(([v, l]) => `<option value="${v}" ${+i.twin === v ? 'selected' : ''}>${l}</option>`).join('')}</select><span class="small muted">성별이 같은 일란성만</span></label>` : ''}
       </div>
       <div class="frow">
         <label class="field"><span>년</span><input id="f-y" type="number" inputmode="numeric" value="${esc(i.year)}"></label>
@@ -5752,6 +5756,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     const i = S.inp;
     if (!g('f-y')) return;
     i.name = g('f-name').value.trim();
+    if (g('f-tw')) i.twin = +g('f-tw').value || 0;
     i.year = g('f-y').value; i.month = g('f-m').value; i.day = g('f-d').value;
     i.hourUnknown = g('f-hu').checked;
     if (!i.hourUnknown) { i.hour = g('f-h').value; i.minute = g('f-mi').value; }
@@ -13178,7 +13183,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     else if (S.tab === 'pair') body = renderPair();
     else if (S.tab === 'tk') body = renderTk();
     else if (S.tab === 'zw') body = S.ch.ziwei ? renderZiwei() : renderWonguk();
-    else if (S.tab === 'twin') body = twOn() ? renderTwin() : renderWonguk();
+    else if (S.tab === 'twin') body = twOn() ? renderTwin() : ((S.tab = 'wonguk'), renderWonguk());
     else if (S.tab === 'apt') body = aptOn() ? wpBlock('apt') + renderAptitude() : renderWonguk();
     else if (S.tab === 'psy') body = psyOn() ? renderPsych() : renderWonguk();
     else if (S.tab === 'sim') { try { body = fsOn() ? window.MantraFutureSimView.html(M, S.ch) : renderWonguk(); } catch (e) { body = `<section class="card"><p class="err">미래 시뮬레이션을 열지 못했어요</p></section>`; } }
@@ -13352,7 +13357,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
   function profChips() {
     if (!PROFS.length) return `<p class="note">입력한 정보는 이 기기에만 저장돼요.</p>`;
     const cur = profId(S.inp);
-    return `<div class="prof"><span class="muted small">저장된 사람 (${PROFS.length}명) · 이 기기에만 저장돼요</span><div class="prof-chips">${PROFS.map((p, i) => `<span class="prof-chip${profId(p) === cur ? ' on' : ''}"><button type="button" data-prof="load:${i}" title="${esc(p.year)}.${esc(p.month)}.${esc(p.day)} ${p.gender === 'M' ? '남' : '여'}"><b>${esc(profLabel(p))}</b><small>${p.gender === 'M' ? '남' : '여'} · ${esc(p.year)}</small></button><button type="button" class="prof-x" data-prof="del:${i}" aria-label="${esc(profLabel(p))} 삭제">×</button></span>`).join('')}</div></div>`;
+    return `<div class="prof"><span class="muted small">저장된 사람 (${PROFS.length}명) · 이 기기에만 저장돼요</span><div class="prof-chips">${PROFS.map((p, i) => `<span class="prof-chip${profId(p) === cur ? ' on' : ''}"><button type="button" data-prof="load:${i}" title="${esc(p.year)}.${esc(p.month)}.${esc(p.day)} ${p.gender === 'M' ? '남' : '여'}"><b>${esc(profLabel(p))}</b><small>${p.gender === 'M' ? '남' : '여'} · ${esc(p.year)}${twName(p) ? ' · ' + twName(p) : ''}</small></button><button type="button" class="prof-x" data-prof="del:${i}" aria-label="${esc(profLabel(p))} 삭제">×</button></span>`).join('')}</div></div>`;
   }
   function profClearAll() {
     PROFS = []; profStore(PROFS);
