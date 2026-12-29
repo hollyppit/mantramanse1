@@ -27,22 +27,23 @@
     var t = TH.twin(M, ch, n), me = NAME[n];
     if (!t.ok) return { self: { paragraphs: [ch.pillars.hour ? '태어난 시간의 글자 구성상 ' + me + '에게 따로 붙일 글자가 정해지지 않아요. 근거 없이 지어내지 않고, 타고난 사주 그대로의 풀이를 보여 드려요.' : '태어난 시간을 알아야 태어난 순서에 따른 차이를 볼 수 있어요. 시간을 확인해 출생정보를 고쳐 주세요.'] } };
     var x = T[t.tg];
-    // 형제·자매: 나와 같은 결은 따로 묶고(같은 말을 늘어놓지 않게), 서로 같은 결끼리도 한 번만 말한다
-    var mine = [], diff = {};
-    (n === 1 ? [2] : [1, 2, 3, 4].slice(0, n - 1)).forEach(function (k) {
-      var o = TH.twin(M, ch, k); if (!o.ok) return;
-      if (o.tg === t.tg) mine.push(NAME[k]); else (diff[o.tg] = diff[o.tg] || []).push(NAME[k]);
-    });
-    var said = Object.keys(diff).map(function (tg) { return diff[tg].join('·') + '는 ‘' + T[tg][0] + '’'; }), others = [];
-    if (said.length) others.push('같은 방법으로 보면 ' + said.join(', ') + ' 쪽이에요. 누가 낫다는 뜻이 아니라, 같은 일을 만났을 때 먼저 꺼내는 방식이 다를 수 있다는 뜻이에요.');
-    if (mine.length) others.push(mine.join('·') + '는 이 방법으로는 나와 같은 쪽으로 읽혀서, 성향의 차이는 짚기 어려워요.');
-    var lead = '위 풀이에 더해, 같은 사주를 나눈 쌍둥이 중 ' + me + '에게는 ‘' + x[0] + '’ 쪽이 함께 보일 수 있어요.';
+    var others = (n === 1 ? [2] : [1, 2, 3, 4].slice(0, n - 1)).map(function (k) {
+      var o = TH.twin(M, ch, k); return o.ok ? { name: NAME[k], tg: o.tg } : null;
+    }).filter(Boolean);
+    // 순서가 달라도 같은 십성이 나오는 사주가 있다(첫째·둘째 기준 약 13%). 그때는 '다르다'고 쓰지 않는다
+    var same = others.filter(function (o) { return o.tg === t.tg; }).map(function (o) { return o.name; });
+    var diff = others.filter(function (o) { return o.tg !== t.tg; }).map(function (o) { return o.name + '는 ‘' + T[o.tg][0] + '’'; });
+    var alike = same.length > 0 && !diff.length;
+    var lead = '위 풀이에 더해, ' + (alike ? '' : '같은 사주를 나눈 쌍둥이라도 ') + me + '에게는 ‘' + x[0] + '’ 쪽이 함께 보일 수 있어요.';
+    var title = alike ? '쌍둥이라서 닮은 점' : '쌍둥이라서 다른 점', compare = [];
+    if (same.length) compare.push('같은 방법으로 보면 ' + same.join('·') + '도 ' + me + '와 같은 힘이 먼저 보여요.' + (alike ? ' 이 방법으로는 서로의 차이가 드러나지 않아요. 비슷하게 움직이기 쉬운 사이로 보고, 실제로 다른 점은 자라 온 환경과 맡아 온 역할에서 찾아보는 편이 좋아요.' : ''));
+    if (diff.length) compare.push((same.length ? '' : '같은 방법으로 보면 ') + diff.join(', ') + ' 쪽이에요. 누가 낫다는 뜻이 아니라, 같은 일을 만났을 때 먼저 꺼내는 방식이 다를 수 있다는 뜻이에요.');
     return {
-      self: { paragraphs: [lead + ' ' + x[1], x[5] + ' 다만 ' + x[6]].concat(others),
+      self: { title: title, paragraphs: [lead + ' ' + x[1], x[5] + ' 다만 ' + x[6]].concat(compare.length ? [compare.join(' ')] : []),
         basis: '태어난 순서마다 ‘나’를 대신하는 글자를 하나씩 정해 보는 방법(시주간명법)입니다. ' + me + '는 ' + t.glyph.label + '의 ' + t.glyph.char + ', 십성으로는 ' + t.tg + '입니다. 성별이 같은 일란성 쌍둥이를 대상으로 하고, 확인된 사례가 몇 건에 그쳐 참고로만 보세요. 본문과 점수는 타고난 사주 그대로입니다.' },
-      career: { paragraphs: ['위 풀이에 더해, 쌍둥이 중 ' + me + '에게는 이런 면이 함께 보일 수 있어요. ' + x[2]] },
-      wealth: { paragraphs: ['위 풀이에 더해, 쌍둥이 중 ' + me + '에게는 이런 면이 함께 보일 수 있어요. ' + x[3]] },
-      love: { paragraphs: ['위 풀이에 더해, 쌍둥이 중 ' + me + '에게는 이런 면이 함께 보일 수 있어요. ' + x[4]] }
+      career: { title: title, paragraphs: [lead + ' ' + x[2]] },
+      wealth: { title: title, paragraphs: [lead + ' ' + x[3]] },
+      love: { title: title, paragraphs: [lead + ' ' + x[4]] }
     };
   }
 
