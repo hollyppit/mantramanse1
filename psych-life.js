@@ -89,7 +89,7 @@
       });
     };
     if (mv) {
-      add(mv.marry.years, 'love', 'good', '결혼 적기', function () { return []; });
+      add(mv.marry.years, 'love', 'good', '결혼 적기', function (y) { return y.care ? ['골라 만나기'] : []; });
       add(mv.marry.good, 'love', 'good', '인연·관계 길');
       add(mv.marry.bad, 'love', 'bad', '관계 위기');
       if (!opt.plain) {   // 2026-12-16 사용자 요청: 고객 화면(plain)엔 이혼·재혼 시기(해)를 넣지 않는다 — 만세력 상담자용만

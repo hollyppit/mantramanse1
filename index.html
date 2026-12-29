@@ -1341,9 +1341,9 @@ button.icc { cursor: zoom-in; }
 <script src="weapon-view.js?v=20261216-fs12"></script>
 <script src="report/v2/saju-data.js?v=20261128-pk"></script><script src="report/v2/reading-peak.js?v=20261220-calm"></script><!-- 2026-11-28 전성기 순위: 유료 전성기 장과 같은 계산 -->
 <script src="psych-data.js?v=20261220-flow"></script>
-<script src="psych.js?v=20261125-p6"></script><script src="marriage-verdict.js?v=20261225-pair"></script><script src="compat-verdict.js?v=20261224-year"></script><script src="shadow-verdict.js?v=20261216-sv3"></script><script src="life-verdict.js?v=20261216-lv4"></script><!-- 2026-12-16 결혼·독신·자녀 판정(상담자용 솔직, 상세풀이와 같은 판정) -->
+<script src="psych.js?v=20261125-p6"></script><script src="marriage-verdict.js?v=20261230-cond"></script><script src="compat-verdict.js?v=20261224-year"></script><script src="shadow-verdict.js?v=20261216-sv3"></script><script src="life-verdict.js?v=20261216-lv4"></script><!-- 2026-12-16 결혼·독신·자녀 판정(상담자용 솔직, 상세풀이와 같은 판정) -->
 <script src="report/v2/herbal-foods-data.js?v=20261214-hj"></script><script src="report/v2/herbal-body.js?v=20261220-flow"></script><script src="herbal-view.js?v=20261214"></script><!-- 2026-12-14 오행·강약 탭 체질과 식재료(동의보감·본초강목, 상세풀이와 같은 계산) -->
-<script src="psych-body.js?v=20261214-c"></script><script src="psych-life.js?v=20261216-pl3"></script><script src="psych-view.js?v=20261216-pl1"></script>
+<script src="psych-body.js?v=20261214-c"></script><script src="psych-life.js?v=20261230-care"></script><script src="psych-view.js?v=20261216-pl1"></script>
 <script src="future-sim.js?v=20261211-fs1"></script><script src="future-sim-view.js?v=20261211-fs3"></script><!-- 2026-12-11 미래 시뮬레이션(천명감찰관): 엔진 읽기 전용 어댑터 + 대화 화면, 서버 /api/future-sim -->
 <script src="amhap.js"></script>
 <script src="twin-hour.js"></script><script src="twin-hour-view.js"></script>
@@ -7949,7 +7949,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
   function pkYears(k) {
     const curY = M.yearPillarAt(NOW).sajuYear, out = {};
     if (k === 'marriage' || k === 'child') { const v = mvOf(); if (!v) return out;
-      if (k === 'marriage') { v.marry.years.forEach(y => { out[y.y] = { t: '결혼 유력', bad: false }; }); v.marry.bad.forEach(y => { if (!out[y.y]) out[y.y] = { t: '관계 위험', bad: true }; }); }
+      if (k === 'marriage') { v.marry.years.forEach(y => { out[y.y] = { t: y.care ? '결혼 유력 · 신중히' : '결혼 유력', bad: false }; }); v.marry.bad.forEach(y => { if (!out[y.y]) out[y.y] = { t: '관계 위험', bad: true }; }); }
       else { v.child.years.forEach(y => { out[y.y] = { t: y.sex === 'son' ? '득남 유력' : y.sex === 'dau' ? '득녀 유력' : '득남·득녀 유력', bad: false }; }); v.child.bad.forEach(y => { if (!out[y.y]) out[y.y] = { t: '자식운 위험', bad: true }; }); }
       return out; }
     let xs = []; try { xs = M.seunRange(S.ch, curY, curY + 20).map(x => ({ key: x.year, v: domOf(x, 'seun')[k].score })); } catch (e) { }

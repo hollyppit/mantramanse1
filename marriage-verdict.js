@@ -189,14 +189,16 @@
     }
 
     /* ── 운에서 들어오는 배우자 기운(대운) ── */
+    var spRole = (sd.usefulElements || {}).roles || {}, dayEl = sd.dayMaster ? sd.dayMaster.elIdx : -1;
     var dw = (sd.daewoon || []).filter(function (d) { return d.endYear > nowY && d.startAge <= 60; }).map(function (d) {
       var s = spList.indexOf(d.stemTG) >= 0, b = spList.indexOf(d.branchTG) >= 0;
       var hap = (d.relations || []).some(function (r) { return (r.members || []).indexOf('day') >= 0 && (r.members || []).indexOf('luck') >= 0 && /합/.test(r.type); });
-      return { y0: Math.max(d.startYear, nowY), y1: d.endYear - 1, a0: d.startAge, gz: d.ganzhi, star: s || b, hap: hap, on: s || b || hap };
+      var el = EL[male ? (dayEl + 2) % 5 : (dayEl + 3) % 5];   // 배우자성 오행
+      return { y0: Math.max(d.startYear, nowY), y1: d.endYear - 1, a0: d.startAge, gz: d.ganzhi, star: s || b, hap: hap, on: s || b || hap, care: (s || b) && spRole[el] === '기신' };
     });
     var win = dw.filter(function (d) { return d.on; });
     if (dw.length && !win.length) add(M_, { k: 'luck', term: '남은 대운(60세까지)에 배우자성·일지합 없음', plain: '앞으로도 결혼이 저절로 이루어질 만한 시기는 뚜렷하지 않아요. 기다리기만 하면 그대로 지나가요.', blunt: '남은 대운에 배우자성이 오지 않는다. 혼자 사는 쪽으로 기운다.', m: -12, a: 14 });
-    else if (win.length) add(M_, { k: 'luck', term: '배우자 기운이 드는 대운: ' + win.map(function (d) { return d.gz + '(' + d.y0 + '~' + d.y1 + (d.star ? ' 배우자성' : '') + (d.hap ? ' 일지합' : '') + ')'; }).join(', '), plain: '앞으로 ' + win[0].y0 + '년부터 ' + win[0].y1 + '년 사이에 결혼할 만한 사람을 만나기 쉬워요. 결혼을 생각한다면 이때가 기회예요.', blunt: '배우자 운 대운 ' + win[0].gz + '(' + win[0].y0 + '~' + win[0].y1 + '). 이 구간을 놓치면 다음 기회가 멀다.', m: 8, a: -6 });
+    else if (win.length) add(M_, { k: 'luck', term: '배우자 기운이 드는 대운: ' + win.map(function (d) { return d.gz + '(' + d.y0 + '~' + d.y1 + (d.star ? ' 배우자성' : '') + (d.care ? '(기신·주의)' : '') + (d.hap ? ' 일지합' : '') + ')'; }).join(', '), plain: '앞으로 ' + win[0].y0 + '년부터 ' + win[0].y1 + '년 사이에 결혼할 만한 사람을 만나기 쉬워요. 결혼을 생각한다면 이때가 기회예요.' + (win[0].care ? ' 다만 이 시기의 인연은 부담도 같이 데려오기 쉬우니 골라 만나세요.' : ''), blunt: '배우자 운 대운 ' + win[0].gz + '(' + win[0].y0 + '~' + win[0].y1 + '). 이 구간을 놓치면 다음 기회가 멀다.', m: 8, a: -6 });
 
     /* ── 결혼 판정 ── */
     var mScore = 64, aScore = 28, reScore = 0;
@@ -232,12 +234,37 @@
     /* ── 결혼하기 좋은 해: 세운에 배우자성·일지 육합, 배우자 대운 안이면 더 ── */
     var dB = ch.cells && ch.cells.day ? ch.cells.day.branch : -1, hB = ch.cells && ch.cells.hour ? ch.cells.hour.branch : -1, by = (sd.birth && sd.birth.solarY) || nowY;
     var inWin = function (y, arr) { return arr.some(function (d) { return y >= d.y0 && y <= d.y1; }); };
+    /* 2026-12-30 조건부 가감 — 여명 상관: 관성 과다(30%↑), 또는 신강인데 반듯한 정관이 없으면 결혼에 보태고, 그 밖에 정관이 있으면 상관견관으로 깎는다.
+       남명: 관성운은 배우자 신호와 함께일 때(신약 제외) 가산, 비겁 감점은 식상 통관이면 덜고, 재다신약의 재성운은 덜 쳐준다.
+       남녀 공통: 용신 오행 해는 배우자 신호가 있을 때만 가산. 충·탈재·견관이 있는 해에는 가산하지 않는다. */
+    var hasJg = (tg['정관'] || 0) >= 8 || tgCount(sd, ['정관']).stems > 0;
+    var sangOk = !male && ((g['관성'] || 0) >= 30 || (/강/.test(band) && !hasJg));
+    var siksinOk = !male && (tg['편관'] || 0) >= 20;   // 센 편관을 식신이 다스리는 사주(식신제살)
+    var cutTG = male ? ['겁재', '비견'] : (!sangOk && hasJg ? ['상관'] : []);
+    var cutW = male && (g['식상'] || 0) >= 15 ? 2 : 3;
+    var jaeda = male && band === '신약' && (g['재성'] || 0) >= 30;
+    var yongEl = (sd.usefulElements || {}).yong || '';
+    var BR_EL = ['수', '토', '목', '목', '토', '화', '화', '토', '금', '금', '토', '수'];
+    var careOf = function (x) {   // 그 해에 들어오는 배우자성의 오행이 기신
+      return (spList.indexOf(x.stemTG) >= 0 && spRole[EL[Math.floor(x.s / 2)]] === '기신') || (spList.indexOf(x.branchTG) >= 0 && spRole[BR_EL[x.b]] === '기신');
+    };
+    var wedScore = function (x) {
+      var st = spList.indexOf(x.stemTG) >= 0, br = spList.indexOf(x.branchTG) >= 0;
+      var hap = dB >= 0 && (x.b + dB) % 12 === 1, chung = dB >= 0 && Math.abs(x.b - dB) === 6, cut = cutTG.indexOf(x.stemTG) >= 0;
+      var sig = st || br || hap, s = (st ? 2 : 0) + (br ? 1 : 0) + (hap ? 2 : 0) - (chung ? 3 : 0) - (cut ? cutW : 0) - (jaeda && (st || br) ? 1 : 0);
+      if (!chung && !cut) {
+        if (sangOk && x.stemTG === '상관') s += 1;
+        if (siksinOk && x.stemTG === '식신') s += 1;
+        if (male && sig && !/약/.test(band) && (kid.list.indexOf(x.stemTG) >= 0 || kid.list.indexOf(x.branchTG) >= 0)) s += 1;
+        if (sig && yongEl && (EL[Math.floor(x.s / 2)] === yongEl || BR_EL[x.b] === yongEl)) s += 1;
+      }
+      return s;
+    };
     var seun = []; try { seun = M.seunRange(ch, nowY, Math.min(by + 55, nowY + 20)) || []; } catch (er) { }
     var marryYears = [];
     if (age <= 55) seun.forEach(function (x) {
-      var s = 0; if (spList.indexOf(x.stemTG) >= 0) s += 2; if (spList.indexOf(x.branchTG) >= 0) s += 1;
-      if (dB >= 0 && (x.b + dB) % 12 === 1) s += 2; if (dB >= 0 && Math.abs(x.b - dB) === 6) s -= 3; if ((male ? ['겁재', '비견'] : ['상관']).indexOf(x.stemTG) >= 0) s -= 3; if (inWin(x.year, win)) s += 1;
-      marryYears.push({ y: x.year, s: s, age: x.year - by });
+      var s = wedScore(x) + (inWin(x.year, win) ? 1 : 0);
+      marryYears.push({ y: x.year, s: s, age: x.year - by, care: careOf(x) });
     });
     (function () { // 배우자 대운이 지금 열려 있으면 그 안에서 가장 나은 해를 하나는 꼭 넣는다('이때가 기회'와 해 목록이 어긋나지 않게)
       var all = marryYears, pick = all.filter(function (x) { return x.s >= 3; });
@@ -318,7 +345,6 @@
     var form = { lv: fp >= 4 ? 'apart' : fp >= 2 ? 'own' : 'together', why: fw };
 
     /* ── 관계 흐름: 대운(10년)·세운(해마다) 좋은 때와 위기 ── */
-    var cutTG = male ? ['겁재', '비견'] : ['상관'];
     var dwFlow = (sd.daewoon || []).filter(function (d) { return d.endYear > nowY; }).slice(0, 4).map(function (d) {
       var rs = (d.relations || []).filter(function (r) { return (r.members || []).indexOf('day') >= 0 && (r.members || []).indexOf('luck') >= 0; });
       var bad = [], good = [];
@@ -337,31 +363,32 @@
         if (b.length && b.length >= g2.length) yBad.push({ y: x.year, age: x.year - by, why: b }); else if (g2.length) yGood.push({ y: x.year, age: x.year - by, why: g2 });
       }); })();
     yGood = yGood.slice(0, 4); yBad = yBad.slice(0, 4);
+    marryYears = marryYears.filter(function (m) { return !yBad.some(function (b) { return b.y === m.y; }); });   // 적기와 위기 해는 겹치지 않게
 
     /* ── 2026-12-16 이혼 조심 해·재혼 시기(만세력 상담자용 시기 모음) ──
        이혼 조심: 이혼·재혼 경향이 중간 이상일 때만. 세운이 배우자궁(일지)을 충(+2)·배우자성을 치는 기운(남 비겁·여 상관) 천간(+2)/지지(+1),
        그 해가 배우자궁 충·극 대운 안이면 +1 → 3점 이상, 22세 이후, 앞으로 20년 안 상위 3개.
        재혼 시기: 첫 이혼 조심 해 다음 해부터, 배우자성 세운(천간 +2·지지 +1)·일지 육합(+2)·배우자 대운 안(+1), 충·극(-3) → 3점 이상 3개(결혼 적기와 같은 셈). */
+    var divCut = male ? ['겁재', '비견'] : ['상관'];   // 이혼 조심 해는 조건 없이 예전 기준
     var dwHit = function (y) { return (sd.daewoon || []).some(function (d) { if (!(y >= d.startYear && y < d.endYear)) return false;
       var rs = (d.relations || []).filter(function (r) { return r.type === '충' && (r.members || []).indexOf('day') >= 0 && (r.members || []).indexOf('luck') >= 0; });
-      return rs.length > 0 || cutTG.indexOf(d.stemTG) >= 0 || cutTG.indexOf(d.branchTG) >= 0; }); };
+      return rs.length > 0 || divCut.indexOf(d.stemTG) >= 0 || divCut.indexOf(d.branchTG) >= 0; }); };
     var divYears = [], reYears = [];
     if (reLv !== 'low') {
       seun.filter(function (x) { return x.year <= nowY + 20 && x.year - by >= 22; }).forEach(function (x) {
         var s = 0, w = [];
         if (dB >= 0 && Math.abs(x.b - dB) === 6) { s += 2; w.push('배우자궁 충'); }
-        if (cutTG.indexOf(x.stemTG) >= 0) { s += 2; w.push(x.stemTG); } else if (cutTG.indexOf(x.branchTG) >= 0) { s += 1; w.push(x.branchTG + '(지지)'); }
+        if (divCut.indexOf(x.stemTG) >= 0) { s += 2; w.push(x.stemTG); } else if (divCut.indexOf(x.branchTG) >= 0) { s += 1; w.push(x.branchTG + '(지지)'); }
         if (s && dwHit(x.year)) { s += 1; w.push('대운도 흔들림'); }
         if (s >= 3) divYears.push({ y: x.year, age: x.year - by, s: s, why: w });
       });
       divYears = divYears.sort(function (a, b) { return b.s - a.s || a.y - b.y; }).slice(0, 3).sort(function (a, b) { return a.y - b.y; });
       if (divYears.length) seun.filter(function (x) { return x.year > divYears[0].y && x.year - by <= 70; }).forEach(function (x) {
-        var s = 0, w = [];
-        if (spList.indexOf(x.stemTG) >= 0) { s += 2; w.push(x.stemTG); } if (spList.indexOf(x.branchTG) >= 0) { s += 1; if (w[0] === x.branchTG) w[0] += ' 천간·지지'; else w.push(x.branchTG + '(지지)'); }
-        if (dB >= 0 && (x.b + dB) % 12 === 1) { s += 2; w.push('일지 육합'); }
-        if (dB >= 0 && Math.abs(x.b - dB) === 6) s -= 3; if (cutTG.indexOf(x.stemTG) >= 0) s -= 3;
+        var s = wedScore(x), w = [];
+        if (spList.indexOf(x.stemTG) >= 0) w.push(x.stemTG); if (spList.indexOf(x.branchTG) >= 0) { if (w[0] === x.branchTG) w[0] += ' 천간·지지'; else w.push(x.branchTG + '(지지)'); }
+        if (dB >= 0 && (x.b + dB) % 12 === 1) w.push('일지 육합');
         if (s > 0 && inWin(x.year, win)) { s += 1; w.push('배우자 대운'); }   // 결혼 적기와 같은 셈
-        if (s >= 3 && !divYears.some(function (d) { return d.y === x.year; })) reYears.push({ y: x.year, age: x.year - by, s: s, why: w });
+        if (s >= 3 && !divYears.some(function (d) { return d.y === x.year; })) reYears.push({ y: x.year, age: x.year - by, s: s, why: w, care: careOf(x) });
       });
       reYears = reYears.slice(0, 3);
     }
@@ -377,6 +404,7 @@
 
   /* ── 문장: 상세풀이(쉬운 말·오해 없게) ── */
   var PLAIN = {
+    careYr: "'신중히'가 붙은 해는 인연은 오지만 돈·간섭·다툼 같은 부담이 따라오기 쉬워요. 서두르지 말고 사람을 골라 보세요.",
     marry: { high: '결혼 인연이 뚜렷한 사주예요.', mid: '결혼은 하는 사주예요. 다만 때와 사람을 고르는 데 시간이 걸려요.', low: '솔직히 말하면, 결혼이 늦거나 쉽게 성사되지 않는 편이에요. 그렇다고 결혼을 아예 못 한다는 뜻은 아니에요.' },
     alone: { high: '혼자 살 가능성이 높은 편이에요. 그렇다고 결혼을 아예 못 한다는 뜻은 아니에요. 기다린다고 오는 인연은 아니라서, 기회가 보이면 내가 먼저 움직여야 이어져요.', mid: '혼자 지내는 시기가 길어질 수 있어요. 마음먹고 움직이면 충분히 짝을 만나는 사주예요.', low: '혼자 살 가능성은 낮은 편이에요. 살면서 곁에 사람이 있는 때가 더 많아요.' },
     remarry: { high: '첫 결혼이 끝까지 가지 않을 수도 있어요. 서두른 결혼일수록 흔들리기 쉬우니, 충분히 겪어 보고 정하세요.', mid: '부부 사이가 한 번 크게 흔들리는 때가 올 수 있어요. 그때 대화를 끊지 않는 게 제일 중요해요.', low: '' },
@@ -445,7 +473,7 @@
       var why = v.marry.why.filter(function (x) { return x.k !== 'ok'; }).slice(0, 4);
       h += '<div class="mv-box"><h4>솔직하게, 결혼은 할까</h4>' + P(PLAIN.marry[v.marry.lv]) + P(PLAIN.alone[v.alone.lv]) + P(PLAIN.remarry[v.remarry.lv]) +
         '<p class="mv-sub">결혼은 몇 번</p>' + P(PLAIN.times[v.marry.times]) + '<p class="mv-sub">결혼하면 어떻게 살까</p>' + P(PLAIN.form[v.marry.form.lv]) + flowPlain(v) +
-        (v.marry.years.length ? '<p class="mv-sub">결혼하기 좋은 해</p><div class="mv-yrs">' + v.marry.years.map(function (y) { return yrChip(y); }).join('') + '</div><p class="mv-note">결혼할 만한 사람을 만나거나, 만나던 사람과 더 가까워지기 쉬운 해예요. 이 해에 꼭 결혼하게 된다는 뜻은 아니고, 결심하기 쉬운 해라는 뜻이에요.</p>' : '') +
+        (v.marry.years.length ? '<p class="mv-sub">결혼하기 좋은 해</p><div class="mv-yrs">' + v.marry.years.map(function (y) { return yrChip(y, y.care ? '신중히' : ''); }).join('') + '</div>' + (v.marry.years.some(function (y) { return y.care; }) ? '<p class="mv-note" style="opacity:1">' + e(PLAIN.careYr) + '</p>' : '') + '<p class="mv-note">결혼할 만한 사람을 만나거나, 만나던 사람과 더 가까워지기 쉬운 해예요. 이 해에 꼭 결혼하게 된다는 뜻은 아니고, 결심하기 쉬운 해라는 뜻이에요.</p>' : '') +
         (why.length ? ul(why) : '') +
         (v.alone.lv !== 'low' || v.marry.lv === 'low' ? '<p class="mv-sub">결혼을 안 하게 된다면</p>' + P(PLAIN.single[g]) + P(PLAIN.singleDom[v.dominant]) : '<p class="mv-sub">결혼운이 있는데 결혼을 안 한다면</p>' + P(PLAIN.single[g])) +
         '<p class="mv-note">' + e(OLD_NOTE) + '</p>' + basis('<p class="dp-note">' + e(v.marry.why.map(function (x) { return x.term; }).join(' · ') + ' · 결혼 횟수 ' + BLUNT.times[v.marry.times] + ' · 생활 모양 ' + (v.marry.form.why.join('·') || '특이 신호 없음')) + '</p>') + '</div>';
@@ -469,8 +497,9 @@
   function timeData(v) {
     var by = {}, add = function (k, a, f) { (a || []).forEach(function (y) { var o = by[y.y] || (by[y.y] = { y: y.y, age: y.age, t: [] }); o.t.push({ k: k, w: f ? f(y) : '' }); }); };
     var why = function (y) { return (y.why || []).join('·'); };
-    add('marry', v.marry.years); add('good', v.marry.good, why); add('bad', v.marry.bad, why);
-    add('div', v.remarry.divYears, why); add('re', v.remarry.years, why);
+    var care = function (y) { return y.care ? '배우자성 기신·주의' : ''; };
+    add('marry', v.marry.years, care); add('good', v.marry.good, why); add('bad', v.marry.bad, why);
+    add('div', v.remarry.divYears, why); add('re', v.remarry.years, function (y) { return [why(y), care(y)].filter(Boolean).join('·'); });
     add('aff', v.affair && v.affair.years, why);
     if (v.age <= 45) add('kid', v.child.years, function (y) { return SEX_K[y.sex] || ''; }); add('kidBad', v.child.bad, why);
     // 같은 해 겹침 정리: 이혼 조심이 있으면 관계 위기는 빼고, 결혼 적기·재혼 시기가 있으면 관계 좋음은 뺀다
