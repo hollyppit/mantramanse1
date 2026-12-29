@@ -1285,7 +1285,7 @@ button.icc { cursor: zoom-in; }
 </head>
 <body>
 <div id="app"></div>
-<script src="feature-flags.js"></script>
+<script src="feature-flags.js?v=20261229-tw"></script>
 <script src="compat-pair.js?v=20261220-fix"></script>
 <script src="world-places.js"></script>
 <script src="engine.js"></script>
@@ -5644,7 +5644,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
   function renderPsych() { try { return window.MantraPsychView.html(M, S.ch, { esc, term: (k, l) => term(k, l) }); } catch (e) { return `<section class="card"><p class="err">심리 솔루션을 그리지 못했어요</p></section>`; } }
   // 미래 시뮬레이션(2026-12-11, future-sim.js·future-sim-view.js): 천명감찰관 AI 대화. 엔진 값은 어댑터로 읽기만 하고, 서버(/api/future-sim)가 꺼져 있으면 화면이 안내만 한다
   const fsOn = () => !!(window.MantraFutureSim && window.MantraFutureSimView);
-  // 쌍둥이 시주간명법(2026-12-29, twin-hour.js·twin-hour-view.js): 표시 전용 새 탭. 스위치 MANTRA_FLAGS.twinHour(기본 꺼짐) — 관리자 로그인 때는 보인다
+  // 쌍둥이 시주간명법(2026-12-29, twin-hour.js·twin-hour-view.js): 표시 전용 새 탭. 스위치 MANTRA_FLAGS.twinHour(2026-12-29 기본 켬) — 꺼도 관리자 로그인 때는 보인다
   const twOn = () => !!(window.MantraTwinHour && window.MantraTwinHourView && ((window.MANTRA_FLAGS && window.MANTRA_FLAGS.twinHour === true) || adminPw));
   let twOrder = 1, twMethod = 'hour';
   function renderTwin() { try { const V = window.MantraTwinHourView; V.injectCss(); let jobs = []; try { const r = window.MantraJobWeapon && window.MantraJobWeapon.judge(M, S.ch, { n: 3 }); jobs = ((r && r.jobs) || []).map(x => x.name); } catch (e) { } return V.html(M, S.ch, { order: twOrder, method: twMethod, esc, term: (k, l) => term(k, l), now: NOW, jobs }); } catch (e) { return `<section class="card"><p class="err">쌍둥이 시주간명법을 그리지 못했어요</p></section>`; } }
