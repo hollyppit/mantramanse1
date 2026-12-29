@@ -90,4 +90,10 @@ for (let b = 0; b < 12; b++) {
   assert.equal(TH.jijang(M, ch, 4).ok, false);
   for (let n = 1; n <= 5; n++) { const out = V.html(M, ch, { order: n, method: 'jj', esc }); assert.ok(out.includes('두 간명법의 적용 글자') && !/undefined|NaN|\[object/.test(out)); }
 }
+// 7) 쌍둥이 간 궁합 — 丁亥시(일간 乙) 첫째 丁, 둘째 亥(壬): 丁壬 합, 수극화
+const pr = TH.pair(M, CASES[0][0], 1, 2);
+assert.deepEqual([pr.otherToMe, pr.meToOther, pr.bond], ['정관', '정재', '천간합']);
+assert.match(pr.elRel, /상대 수.*극함/);
+assert.equal(TH.pair(M, CASES[0][0], 1, 1).ok, false);
+for (const [me, other] of [[1, 2], [2, 5], [5, 1]]) { const out = V.pairHtml(M, CASES[0][0], { me, other, esc }); assert.ok(out.includes('쌍둥이 간 궁합') && !/undefined|NaN|\[object/.test(out)); }
 console.log('twin-hour-sim PASS: 논문 사례 6건·12시지 배치·대운 운간/운지·원국 불변');

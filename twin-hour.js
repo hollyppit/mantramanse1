@@ -115,7 +115,22 @@
       todos: ['희신·기신: 저자가 격국·억부·조후를 종합해 판단합니다. 정해진 판정 순서가 없어 넣지 않았습니다.', '넷째 이후: 이 방법으로는 다루지 않습니다.'] };
   }
 
-  var api = { jijang: jijang, version: VERSION, ORDERS: ORDERS, SCOPE: SCOPE, PERSON: PERSON, WORK: WORK, general: general, twin: twin, daeun: daeun };
+  // 쌍둥이끼리의 궁합(2026-12-29 사용자 요청): 각자의 적용 글자를 '나'로 놓고 서로를 읽는다. 논문에 판정 규칙이 없어 점수는 매기지 않는다.
+  var EL_NAME = ['목', '화', '토', '금', '수'];
+  function pair(M, ch, me, other) {
+    var a = twin(M, ch, me), b = twin(M, ch, other);
+    if (me === other) return { ok: false, reason: '서로 다른 순서를 골라 주세요.' };
+    if (!a.ok) return { ok: false, reason: a.reason };
+    if (!b.ok) return { ok: false, reason: b.reason };
+    var x = a.glyph.stem, y = b.glyph.stem, ex = a.glyph.el, ey = b.glyph.el, d = Math.abs(x - y);
+    var sub = function (e) { return EL_NAME[e] + (e === 0 || e === 3 ? '이' : '가'); }, obj = function (e) { return EL_NAME[e] + (e === 0 || e === 3 ? '을' : '를'); };
+    var elRel = ex === ey ? '비화(같은 ' + EL_NAME[ex] + ')' : (ex + 1) % 5 === ey ? '내 ' + sub(ex) + ' 상대 ' + obj(ey) + ' 생함' : (ey + 1) % 5 === ex ? '상대 ' + sub(ey) + ' 내 ' + obj(ex) + ' 생함' : (ex + 2) % 5 === ey ? '내 ' + sub(ex) + ' 상대 ' + obj(ey) + ' 극함' : '상대 ' + sub(ey) + ' 내 ' + obj(ex) + ' 극함';
+    // 천간합: 甲己·乙庚·丙辛·丁壬·戊癸 / 천간충: 甲庚·乙辛·丙壬·丁癸
+    var bond = d === 5 ? '천간합' : d === 6 && Math.min(x, y) < 4 ? '천간충' : null;
+    return { ok: true, me: a, other: b, otherToMe: M.tenGod(x, y), meToOther: M.tenGod(y, x), elRel: elRel, bond: bond };
+  }
+
+  var api = { pair: pair, jijang: jijang, version: VERSION, ORDERS: ORDERS, SCOPE: SCOPE, PERSON: PERSON, WORK: WORK, general: general, twin: twin, daeun: daeun };
   G.MantraTwinHour = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

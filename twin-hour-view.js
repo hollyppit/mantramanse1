@@ -68,7 +68,24 @@
     return head + both + cmp + du + todo + scope;
   }
 
-  var api = { html: html, injectCss: injectCss };
+  // 궁합 탭 위에 붙는 '쌍둥이 간 궁합'. opt: { me, other, esc, term, kw(십성 설명) }
+  function pairHtml(M, ch, opt) {
+    var TH = G.MantraTwinHour, E = opt.esc, T = opt.term || function (k) { return E(k); }, me = opt.me, other = opt.other || (me === 1 ? 2 : 1), kw = opt.kw || {};
+    var head = '<section class="card"><div class="card-h"><h2>쌍둥이 간 궁합</h2><span class="note">나(' + E(TH.ORDERS[me - 1].name) + ')와 쌍둥이 형제·자매 · 시주간명법의 적용 글자로 서로를 읽습니다</span></div>'
+      + '<div class="tw-orders" role="group" aria-label="상대 순서">' + TH.ORDERS.filter(function (o) { return o.n !== me; }).map(function (o) {
+        return '<button type="button" class="btn' + (o.n === other ? ' primary' : ' ghost') + '" data-tw-mate="' + o.n + '" aria-pressed="' + (o.n === other) + '">' + o.name + '</button>';
+      }).join('') + '</div>';
+    var r = TH.pair(M, ch, me, other);
+    if (!r.ok) return head + '<p class="err">' + E(r.reason) + '</p></section>';
+    var box = function (t, label) { return '<div class="tw-glyph"><b class="ch">' + E(t.glyph.char) + '</b><div><div><b>' + E(label) + ' · ' + E(t.order.name) + '</b></div><div class="small">' + E(t.glyph.label) + ' · ' + EL[t.glyph.el] + '</div></div></div>'; };
+    var line = function (label, tg) { return '<li>' + label + ' <b>' + T(tg) + '</b>' + (kw[tg] ? ' — ' + E(kw[tg]) : '') + '</li>'; };
+    return head + '<div class="tw-orders">' + box(r.me, '나') + box(r.other, '상대') + '</div><ul class="tw-why">'
+      + line('상대의 글자는 나에게', r.otherToMe) + line('내 글자는 상대에게', r.meToOther)
+      + '<li>오행: ' + E(r.elRel) + '</li><li>천간 합·충: ' + (r.bond || '없음') + (r.me.glyph.part === 'branch' || r.other.glyph.part === 'branch' ? ' (시지는 본기 천간으로 봅니다)' : '') + '</li></ul>'
+      + '<p class="note">원국과 대운은 두 사람이 같아서, 차이는 적용 글자에서만 나옵니다. 쌍둥이끼리의 궁합 판정 규칙은 확인한 논문에 없어 점수를 매기지 않으며 참고용입니다. 성별이 같은 일란성 쌍둥이에게만 해당합니다.</p></section>';
+  }
+
+  var api = { pairHtml: pairHtml, html: html, injectCss: injectCss };
   G.MantraTwinHourView = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
