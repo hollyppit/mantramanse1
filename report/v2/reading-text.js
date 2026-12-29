@@ -458,7 +458,7 @@
   if(R.FactOnce&&R.FactOnce.trimIntro&&!out.creative&&!out.education)h=R.FactOnce.trimIntro(c.readingVisualData,h,c.editorialContractId||c.id);
   var body=chapterFacts(c)+basisGroup('evidence');
   // 쌍둥이 참고 문단(twin-notes.js): 고른 사람의 주제별 첫 장 끝에만. 잠긴 장은 위에서 이미 돌아간다
-  if(c.twinNote)h+=section(c,ci,'twin','<h3 class="reading-hook">쌍둥이라서 다른 점</h3>'+c.twinNote.paragraphs.map(function(t){return '<p>'+esc(t)+'</p>';}).join('')+(c.twinNote.basis?'<details class="reading-basis-group reading-why-fold"><summary>어떻게 본 건가요?</summary><p>'+esc(c.twinNote.basis)+'</p></details>':''),'text-reading-twin');
+  if(c.twinNote)h+=section(c,ci,'twin','<h3 class="reading-hook">'+esc(c.twinNote.title||'쌍둥이라서 다른 점')+'</h3>'+c.twinNote.paragraphs.map(function(t){return '<p>'+esc(t)+'</p>';}).join('')+(c.twinNote.basis?'<details class="reading-basis-group reading-why-fold"><summary>어떻게 본 건가요?</summary><p>'+esc(c.twinNote.basis)+'</p></details>':''),'text-reading-twin');
   var claims=(c.interpretationAnalysis||{}).claims||[],sources=[],conditions=[];
   claims.forEach(function(cl){(cl.elements||[]).forEach(function(e){var value=e.have!==undefined?e.have:e.value;if(value==null||typeof value==='object')return;var line=(e.label||e.key)+': '+value;if(conditions.indexOf(line)<0)conditions.push(line);});(cl.evidence||[]).forEach(function(e){var name=(e.title||e.docId)+(e.pageStart?' · '+e.pageStart+'쪽':'');if(sources.indexOf(name)<0)sources.push(name);});});
   (c.readingEducationSources||[]).forEach(function(s){body+='<p>'+(/^https:\/\//.test(s.url||'')?'<a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer">'+esc(s.title)+'</a>':esc(s.title))+'<br>'+esc(s.scope||'')+'</p>';});
