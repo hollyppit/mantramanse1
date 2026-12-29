@@ -347,7 +347,7 @@
     return '<details class="f"><summary>원국 계산 보정 · 기본 자동 적용</summary>'+['combinationMode','climatePalaceMode'].map(function(k,i){return '<label class="f"><span>'+['합에 따른 오행 변화 적용','조후와 궁성에 따른 보정'][i]+'</span><select data-adjustment="'+k+'"><option value="auto"'+(d[k]==='off'?'':' selected')+'>자동 적용</option><option value="off"'+(d[k]==='off'?' selected':'')+'>미적용</option></select></label>';}).join('')+'<p class="note">합의 조건과 태어난 계절·글자의 자리를 살펴 오행 비중을 보정해요. 원국 글자는 그대로이며 무빙툰에도 같은 기준을 적용해요.</p></details>';
   }
   function bindAdjustments(el,d,save) { el.querySelectorAll('[data-adjustment]').forEach(function(s){s.onchange=function(){d[this.getAttribute('data-adjustment')]=this.value;save();};}); }
-  function twinField(d) { return '<label class="f"><span>쌍둥이 (선택 · 성별이 같은 일란성)</span><select data-adjustment="twin">' + [[0,'아님'],[1,'첫째'],[2,'둘째'],[3,'셋째'],[4,'넷째'],[5,'다섯째']].map(function (o) { return '<option value="' + o[0] + '"' + ((+d.twin || 0) === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>'; }
+  function twinField(d) { return '<label class="f"><span>몇째인가요? · 성별이 같은 일란성 쌍둥이만</span><select data-adjustment="twin">' + [[0,'아님'],[1,'첫째'],[2,'둘째'],[3,'셋째'],[4,'넷째'],[5,'다섯째']].map(function (o) { return '<option value="' + o[0] + '"' + ((+d.twin || 0) === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>'; }
   function toProfile(d, place) {
     var unknown = !!d.hourUnknown || d.hour === '' || d.hour == null;
     return { twin: +d.twin || 0, name: String(d.name || '').trim().slice(0, 20), gender: d.gender, calendar: d.calendar === 'lunar' ? 'lunar' : 'solar', leap: d.calendar === 'lunar' && !!d.leap, year: +d.year, month: +d.month, day: +d.day,
