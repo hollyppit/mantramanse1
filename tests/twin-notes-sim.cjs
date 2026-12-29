@@ -13,4 +13,7 @@ for (let n = 1; n <= 5; n++) for (const hour of [1, 14, 23, null]) {
   for (const ch of out.chapters) if (ch.twinNote) { const text = ch.twinNote.paragraphs.join(' '); assert.ok(!/undefined|NaN|\[object|%/.test(text), text); }
 }
 assert.ok(!rep.chapters.some(x => x.twinNote));
+// 형제·자매와 같은 결은 같은 말을 늘어놓지 않는다(둘째·다섯째는 늘 같다)
+const five = TN.add(rep, M, M.compute({ ...inp, twin: 5 })).chapters[0].twinNote.paragraphs.join(' ');
+assert.match(five, /둘째는 이 방법으로는 나와 같은 쪽/);
 console.log('twin-notes-sim PASS');

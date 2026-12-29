@@ -118,7 +118,7 @@ async function start(request, env, b) {
   const clean = (s, m) => String(s || '').replace(/[\u0000-\u001f<>#{}]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, m);
   const body = JSON.stringify({
     to: mail ? { mail } : { tel }, name: clean(b.name, 20), label: clean(b.label, 60) || '만세력', file: clean(b.file, 40) || '만세력',
-    state: { inp, selYear: st.selYear ?? null, selYM: Array.isArray(st.selYM) ? st.selYM.slice(0, 2) : null, sel: st.sel ?? null, ohP4: !!st.ohP4 },
+    state: { inp, selYear: st.selYear ?? null, selYM: Array.isArray(st.selYM) ? st.selYM.slice(0, 2) : null, sel: st.sel ?? null, ohP4: !!st.ohP4, tw: st.tw && typeof st.tw === 'object' ? { method: st.tw.method === 'jj' ? 'jj' : 'hour', order: [1, 2, 3, 4, 5].includes(st.tw.order) ? st.tw.order : 0, mate: [1, 2, 3, 4, 5].includes(st.tw.mate) ? st.tw.mate : 0 } : null },
     pick, off: Array.isArray(b.off) ? b.off.filter(x => typeof x === 'string').slice(0, 2000) : [],
   });
   if (body.length > JOB_MAX) return json({ error: '요청이 너무 큽니다' }, 413);

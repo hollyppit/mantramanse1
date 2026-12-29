@@ -5650,7 +5650,8 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
   const twOn = () => twFlag() && +S.inp.twin > 0;
   const twName = x => ['', '첫째', '둘째', '셋째', '넷째', '다섯째'][+(x && x.twin) || 0] || '';
   let twOrder = 1, twMethod = 'hour', twSeen = '', twMate = 0;
-  function renderTwin() { const key = JSON.stringify(S.ch.pillars) + S.ch.gender + S.inp.twin; if (key !== twSeen) { twSeen = key; twOrder = +S.inp.twin || 1; } try { const V = window.MantraTwinHourView; V.injectCss(); let jobs = []; try { const r = window.MantraJobWeapon && window.MantraJobWeapon.judge(M, S.ch, { n: 3 }); jobs = ((r && r.jobs) || []).map(x => x.name); } catch (e) { } return V.html(M, S.ch, { order: twOrder, method: twMethod, esc, term: (k, l) => term(k, l), now: NOW, jobs }); } catch (e) { return `<section class="card"><p class="err">쌍둥이 시주간명법을 그리지 못했어요</p></section>`; } }
+  const twKey = () => JSON.stringify(S.ch.pillars) + S.ch.gender + S.inp.twin;
+  function renderTwin() { const key = twKey(); if (key !== twSeen) { twSeen = key; twOrder = +S.inp.twin || 1; } try { const V = window.MantraTwinHourView; V.injectCss(); let jobs = []; try { const r = window.MantraJobWeapon && window.MantraJobWeapon.judge(M, S.ch, { n: 3 }); jobs = ((r && r.jobs) || []).map(x => x.name); } catch (e) { } return V.html(M, S.ch, { order: twOrder, method: twMethod, esc, term: (k, l) => term(k, l), now: NOW, jobs }); } catch (e) { return `<section class="card"><p class="err">쌍둥이 시주간명법을 그리지 못했어요</p></section>`; } }
   document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-tw-order],[data-tw-method],[data-tw-mate]'); if (!b) return; if (b.dataset.twMate) { twMate = +b.dataset.twMate; render(); return; } if (b.dataset.twMethod) twMethod = b.dataset.twMethod; else twOrder = +b.dataset.twOrder || 1; render(); });
   const tabList = () => [['wonguk', '원국'], ['ohaeng', '오행·강약'], ['yong', '용신'], ['luck', '운세 흐름'], ...(fsOn() ? [['sim', window.MantraFutureSimView.ICON + '미래 시뮬레이션']] : []), ...(twOn() ? [['twin', '쌍둥이 시주간명법']] : []), ...(aptOn() ? [['apt', '특기·적성']] : []), ...(psyOn() ? [['psy', '심리 솔루션']] : []), ...(spOn() ? [['space', '공간·명당']] : []), ['pair', '궁합'], ['tk', '택일'], ...(S.ch && S.ch.ziwei ? [['zw', '자미두수']] : []), ['face', '관상'], ...(spOn() ? [] : [['fs', '풍수']]), ['tarot', '타로'], ['iching', '주역'], ['gl', '용어']];
   function renderTop() {
@@ -12272,7 +12273,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     try {
       const r = await api('/api/pdf-job?op=start', { method: 'POST', body: JSON.stringify({
         to: o.mailTo ? { mail: o.mailTo } : { tel: o.telTo }, name: S.inp && S.inp.name || '', label: o.label, file: o.file,
-        state: { inp: S.inp, selYear: S.selYear, selYM: S.selYM, sel: S.sel, ohP4: ohP4() }, pick: o.pick, off: o.off }) });
+        state: { inp: S.inp, selYear: S.selYear, selYM: S.selYM, sel: S.sel, ohP4: ohP4(), tw: { method: twMethod, order: twOrder, mate: twMate } }, pick: o.pick, off: o.off }) });
       const via = o.mailTo ? '메일' : '카카오톡', viaTo = o.mailTo ? '메일로' : '카카오톡으로', code = r.code;
       xpProg('서버에서 만드는 중이에요 · 이 화면을 닫아도 돼요', false);
       alert(`서버에 맡겼어요. 다 되면 ${viaTo} PDF 링크를 보내 드려요(보통 1~3분).\n이 화면은 닫아도 돼요.`);
@@ -12299,6 +12300,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     try { localStorage.setItem('mantra-oh-p4', st.ohP4 ? '1' : '0'); } catch (e) { }
     run(); render();
     if (S.err) return { ok: false, err: 'input: ' + S.err };
+    if (st.tw && S.ch) { twSeen = twKey(); twMethod = st.tw.method === 'jj' ? 'jj' : 'hour'; twOrder = st.tw.order || +S.inp.twin || 1; twMate = st.tw.mate || 0; render(); }
     try { if (S.ch) tjEnsure(M.yearPillarAt(NOW).sajuYear); } catch (e) { }
     for (let t = 0; TJM.st === 'busy' && t < 80; t++) await new Promise(ok => setTimeout(ok, 150));   // 토정비결 보조선(서버에서 받음)을 기다린다 — 화면 고르기와 같게
     const groups = await xpCollectAll();
@@ -12985,7 +12987,14 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     + '.gr-months{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:4px 0 8px}.gr-m{position:relative;border:1px solid var(--line);border-top:5px solid var(--mc);border-radius:10px;padding:6px 4px 8px;display:grid;justify-items:center;gap:2px;background:var(--surface);min-width:0}.gr-m.is-good{border-color:var(--sg-good);border-top-color:var(--mc);background:color-mix(in srgb,var(--sg-good) 8%,var(--surface))}.gr-m.is-care{border-color:var(--sg-care);border-top-color:var(--mc);background:color-mix(in srgb,var(--sg-care) 7%,var(--surface))}.gr-m-l{font-size:.78rem;color:var(--muted)}.gr-m b{font-size:.95rem}.gr-dots{display:flex;flex-wrap:wrap;gap:3px;justify-content:center}.gr-dots i,.gr-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--line);vertical-align:middle}.gd-good{background:var(--sg-good)!important}.gd-ok{background:var(--sg-ok)!important}.gd-care{background:var(--sg-care)!important}.gr-m-t{font-style:normal;font-size:.68rem;font-weight:700}.gr-m-t.good{color:var(--sg-good)}.gr-m-t.care{color:var(--sg-care)}'
     + '@media (max-width:520px){.gr-months{grid-template-columns:repeat(4,1fr)}.gr-bal-r{grid-template-columns:54px 1fr 46px}.gr-pcs{grid-template-columns:1fr}}'; document.head.appendChild(st); }
   // 나와 조화로운 기운(나와 잘 맞는 오행·상대 일주·궁합 판단 기준, renderCompat)은 2026-11-26 오행·강약 탭에서 궁합 탭 아래로 옮겼다 — 계산은 그대로
-  function renderPair() { const main = renderPairMain(); if (!S.ch) return main; let cp = ''; try { cp = renderCompat(S.ch); } catch (e) { cp = ''; } return twinPairCard() + main + cp; }
+  function renderPair() { const main = renderPairMain(); if (!S.ch) return main; let cp = ''; try { cp = renderCompat(S.ch); } catch (e) { cp = ''; } return twinPairCard() + twinSameNote() + main + cp; }
+  // 원국·성별이 나와 똑같은 상대(쌍둥이 형제·자매)를 일반 궁합에 넣으면 점수가 뜻이 없다 — 쌍둥이를 고른 사람에게만 알린다
+  function twinSameNote() {
+    if (!S.ch || !twOn() || PR.editing && PR.mode !== 'group') return '';
+    const sig = c => c && c.gender + ['year', 'month', 'day', 'hour'].map(k => c.pillars[k] ? c.pillars[k].s + '.' + c.pillars[k].b : '-').join(), me = sig(S.ch);
+    const same = PR.mode === 'group' ? !!(GR.res && !GR.adding && GR.mem && GR.mem.some(m => !m.me && sig(m.ch) === me)) : !!(PR.res && sig(PR.ch) === me);
+    return same ? '<section class="card"><p><b>원국이 나와 똑같은 상대가 있어요.</b> 쌍둥이 형제·자매라면 일반 궁합 점수는 같은 글자끼리 맞춰 본 값이라 참고하기 어려워요. 위 <b>쌍둥이 간 궁합</b>을 보세요.</p></section>' : '';
+  }
   // 쌍둥이를 고른 사람의 궁합 탭 맨 위(2026-12-29, twin-hour-view.js pairHtml)
   function twinPairCard() { if (!S.ch || !twOn()) return ''; try { const V = window.MantraTwinHourView; V.injectCss(); return V.pairHtml(M, S.ch, { me: +S.inp.twin, other: twMate === +S.inp.twin ? 0 : twMate, esc, term: (k, l) => term(k, l), kw: TG_KW }); } catch (e) { return ''; } }
   function renderPairMain() {
@@ -13351,11 +13360,11 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
   const PROF_KEY = STORE + '-profiles', PROF_MAX = 12;
   const profLoad = () => { try { const l = JSON.parse(localStorage.getItem(PROF_KEY) || '[]'); return Array.isArray(l) ? l.filter(x => x && x.year) : []; } catch (e) { return []; } };
   const profStore = l => { try { localStorage.setItem(PROF_KEY, JSON.stringify(l.slice(0, PROF_MAX))); } catch (e) { } };
-  const profId = x => [x.name || '', x.calendar, x.leap ? 1 : 0, x.year, x.month, x.day, x.hourUnknown ? 'u' : x.hour + ':' + x.minute, x.gender].join('|');
+  const profId = x => [x.name || '', x.calendar, x.leap ? 1 : 0, x.year, x.month, x.day, x.hourUnknown ? 'u' : x.hour + ':' + x.minute, x.gender].concat(+x.twin > 0 ? ['t' + x.twin] : []).join('|');
   const profLabel = x => x.name || `${x.year}.${x.month}.${x.day}`;
   let PROFS = profLoad();
   if (!PROFS.length && saved && saved.year) { PROFS = [Object.assign({}, EXAMPLE, saved)]; profStore(PROFS); }   // 예전에 저장해 둔 사람도 목록에 올린다
-  function profUpsert() { const rec = Object.assign({}, S.inp), id = profId(rec); PROFS = [rec, ...PROFS.filter(p => profId(p) !== id)].slice(0, PROF_MAX); profStore(PROFS); }
+  function profUpsert() { const rec = Object.assign({}, S.inp), id = profId(rec), plain = profId(Object.assign({}, rec, { twin: 0 })); PROFS = [rec, ...PROFS.filter(p => profId(p) !== id && profId(p) !== plain)].slice(0, PROF_MAX); profStore(PROFS); }
   function profChips() {
     if (!PROFS.length) return `<p class="note">입력한 정보는 이 기기에만 저장돼요.</p>`;
     const cur = profId(S.inp);
