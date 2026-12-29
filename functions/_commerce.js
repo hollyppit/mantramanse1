@@ -254,6 +254,7 @@ export function cleanBirth(b) {
   if (typeof b.lon === 'number' && isFinite(b.lon) && Math.abs(b.lon) <= 180) out.lon = b.lon;
   if (typeof b.tz === 'string' && b.tz !== 'Asia/Seoul' && /^[A-Za-z_]+(\/[A-Za-z0-9_+\-]+){1,2}$/.test(b.tz)) out.tz = b.tz;   // 해외 출생지 시간대(IANA)
   if (b.hour === null) out.hour = null;   // 태어난 시각 모름
+  const twin = int(b.twin, 1, 5); if (twin !== undefined) out.twin = twin;   // 쌍둥이 순서(참고 장 표시용, 구매 식별값에는 안 들어감)
   return out;
 }
 

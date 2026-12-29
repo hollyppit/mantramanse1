@@ -46,15 +46,16 @@
     save: function (saved) {
       var old = {}; try { old = JSON.parse(localStorage.getItem(STORE) || 'null') || {}; } catch (e) { old = mem || {}; } if (typeof old !== 'object' || Array.isArray(old)) old = {};
       var next = Object.assign({}, old, saved);
+      if (saved && saved.year && !('twin' in saved)) delete next.twin;   // 다른 사람의 쌍둥이 표시가 남지 않게
       // 출생정보를 새로 저장할 때는 출생지 시간대·나라를 그 입력 값으로 덮어쓴다(해외 → 국내로 고쳐 저장해도 예전 tz 가 남지 않게)
       if (saved && saved.year) { if (saved.tz) next.tz = saved.tz; else delete next.tz; next.country = saved.country || (saved.tz ? 'OT' : 'KR'); }
       try { localStorage.setItem(STORE, JSON.stringify(next)); mem = null; return true; } catch (e) { mem = JSON.parse(JSON.stringify(next)); return false; }
     },
     forget: function () { mem = null; memAwk = ''; },
     // 저장 형태 → 엔진 입력(만세력 앱 run() 과 같은 변환)
-    toInput: function (s) { s = s || P.get(); if (!s) return null; return { year: +s.year, month: +s.month, day: +s.day, hour: s.hourUnknown || s.hour == null || s.hour === '' ? null : +s.hour, minute: +s.minute || 0, calendar: s.calendar || 'solar', leap: !!s.leap, gender: s.gender, lon: +s.lon || 126.98, tz: typeof s.tz === 'string' && s.tz ? s.tz : undefined, timeMode: s.timeMode || 'lmt', jasi: s.jasi || 'jeong', sinsalBase: s.sinsalBase || 'year', model: s.model || 'season', school: s.schoolPicked && s.school ? s.school : 'auto', combinationMode:s.combinationMode||'auto', climatePalaceMode:s.climatePalaceMode||'auto', oldSolar: s.oldSolar === 'greg' ? 'greg' : undefined }; },
+    toInput: function (s) { s = s || P.get(); if (!s) return null; return { twin: +s.twin > 0 ? +s.twin : undefined, year: +s.year, month: +s.month, day: +s.day, hour: s.hourUnknown || s.hour == null || s.hour === '' ? null : +s.hour, minute: +s.minute || 0, calendar: s.calendar || 'solar', leap: !!s.leap, gender: s.gender, lon: +s.lon || 126.98, tz: typeof s.tz === 'string' && s.tz ? s.tz : undefined, timeMode: s.timeMode || 'lmt', jasi: s.jasi || 'jeong', sinsalBase: s.sinsalBase || 'year', model: s.model || 'season', school: s.schoolPicked && s.school ? s.school : 'auto', combinationMode:s.combinationMode||'auto', climatePalaceMode:s.climatePalaceMode||'auto', oldSolar: s.oldSolar === 'greg' ? 'greg' : undefined }; },
     name: function () { var s = P.get(); return s && s.name ? String(s.name).slice(0, 20) : ''; },
-    sig: function () { var s = P.get(); return s ? [s.name || '', s.year, s.month, s.day, s.hour, s.minute, !!s.hourUnknown, s.gender, s.calendar, !!s.leap, s.lon, s.timeMode, s.jasi, s.sinsalBase, s.model, s.school, s.combinationMode||'auto', s.climatePalaceMode||'auto'].join('|') + (s.tz ? '|' + s.tz : '') : ''; },
+    sig: function () { var s = P.get(); return s ? [s.name || '', s.year, s.month, s.day, s.hour, s.minute, !!s.hourUnknown, s.gender, s.calendar, !!s.leap, s.lon, s.timeMode, s.jasi, s.sinsalBase, s.model, s.school, s.combinationMode||'auto', s.climatePalaceMode||'auto'].join('|') + (s.tz ? '|' + s.tz : '') + (+s.twin > 0 ? '|tw' + s.twin : '') : ''; },
     awakened: function () { var sg = P.sig(); if (memAwk && memAwk === sg) return true; try { return localStorage.getItem('mt_hub_awk') === sg; } catch (e) { return false; } },
     markAwakened: function () { memAwk = P.sig(); try { localStorage.setItem('mt_hub_awk', memAwk); } catch (e) { } },
   };

@@ -41,6 +41,7 @@
     if (!F.gender.value) { msg.textContent = '성별을 선택해 주세요.'; return; }
     var t = F.time.value, hasT = !F.unknown.checked && /^\d\d:\d\d$/.test(t);
     var inp = { year: +F.year.value, month: +F.month.value, day: +F.day.value, hour: hasT ? +t.slice(0, 2) : null, minute: hasT ? +t.slice(3) : 0, calendar: F.calendar.value, leap: F.calendar.value === 'lunar' && F.leap.checked, gender: F.gender.value, lon: +F.city.value, timeMode: 'lmt', jasi: 'jeong', sinsalBase: 'year', model: 'season', school: 'auto', combinationMode:F.combinationMode.value, climatePalaceMode:F.climatePalaceMode.value };
+    if (F.twin && +F.twin.value > 0) inp.twin = +F.twin.value;
     var ch; try { ch = window.Manse.compute(inp); } catch (err) { msg.textContent = (err && err.message) || '입력을 확인해 주세요.'; return; }
     S.name = String(F.name.value || '').trim().slice(0, 20); S.ch = ch; start(ch, inp.gender);
   });
@@ -684,6 +685,8 @@
     if(!PREVIEW){try{await loveCompatScript();if(R.LoveCompat)S.rep=R.LoveCompat.add(S.rep,S.sd,S.name,window.Manse,S.ch);}catch(e){elog('caught','love.compat');}}
     // 장 합치기(chapter-merge.js, 스위치 chapterMerge): 겹치는 장을 대표 장 하나로 묶어 보여 준다(본문은 장마다 그대로 불러옴)
     if(!PREVIEW&&R.ChapterMerge){try{if(await R.ChapterMerge.readyWithin(2500))S.rep=R.ChapterMerge.apply(S.rep);}catch(e){elog('caught','chapter.merge');}}
+    // 쌍둥이 참고 문단(twin-notes.js): 입력에서 몇째인지 고른 사람만, 장은 늘리지 않는다
+    if(!PREVIEW&&R.TwinNotes){try{S.rep=R.TwinNotes.add(S.rep,window.Manse,S.ch);}catch(e){elog('caught','twin.notes');}}
     if (!PREVIEW) S.rep.readingPrefetch = true;
     // 서사 엔진(life-narrative.js) 스위치·게시 규칙이 본문보다 늦게 도착하면, 이미 그려진 시범 장만 다시 그린다
     if(!PREVIEW&&R.LifeNarrative&&window.addEventListener)window.addEventListener('mantra:life-narrative',function(){(S.rep&&S.rep.chapters||[]).forEach(function(c,ci){var id=c.editorialContractId||c.id,article=document.getElementById('ch-'+c.id);if(!R.LifeNarrative.CHAPTERS[id]||!article||!c.readingCore||!c.readingFeature||!R.ReadingText)return;try{var f=R.SealReader&&R.SealReader.capture(article);if(R.SealReader)R.SealReader.unmount(article);if(R.ReadingMedia)R.ReadingMedia.unmount(article);R.ReadingText.update(article,c,ci);mountSeal(article,c,ci);if(R.SealReader)R.SealReader.restoreFocus(article,f);if(R.ReadingMedia)R.ReadingMedia.mount(article,{reduce:reduce,saveData:saveData});linkBasisReferences(article);}catch(e){elog('caught','life-narrative.rerender');}});});
