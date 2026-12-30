@@ -162,6 +162,35 @@ var TALENT={
  편인:['남다른 관점과 전문 지식을 쓰는 일','깊이 파고들어 나만의 해석을 만드는 힘','연구·IT·데이터','심리·상담','디자인·특수 기술'],
  정인:['배우고 가르치며 자격으로 인정받는 일','배운 것을 정리해 믿을 만한 답을 내는 힘','교육·학술','자격 전문직(의료·법·회계)','문서·출판·인증']
 };
+// 태어난 달(월지 정기)의 성향은 평소의 '기본값'. 가장 많은 두 성향과 달라도 따로 알려 준다(2026-12-30)
+var MONTH_SELF={
+ 비견:'직함이나 서열에 크게 눌리지 않고, 내가 납득한 대로 솔직하게 움직이려는 쪽이에요. 속마음을 속여 가며 맞추는 일은 오래 못 해요.',
+ 겁재:'겨룰 상대나 넘어야 할 기록이 있으면 눈빛이 달라져요. 앞서고 싶은 마음이 큰 힘이 되지만, 지기 싫어서 판을 키우고 있지는 않은지 한 번씩 살펴 주세요.',
+ 식신:'급하게 몰아붙이기보다 흐름을 타며 내 속도로 가는 게 편해요. 여유가 있을 때 솜씨가 가장 잘 나와요. 느긋해지기 쉬우니 끝낼 날만은 정해 두세요.',
+ 상관:'앞뒤가 안 맞는 일은 그냥 못 넘기고 바꾸자고 말하는 쪽이에요. 감정의 폭이 커서 신날 때와 실망할 때의 차이도 큰 편이에요. 지적할 때 다른 방법 하나를 같이 내놓으면 말에 힘이 실려요.',
+ 편재:'안 해 본 것을 시험해 보고 기회를 넓게 찾아다닐 때 살아나요. 대신 돈이 잘 풀릴 때 시험도 같이 와요. 쉽게 들어온 돈을 전부 내 실력으로 여기거나, "이번은 달라" 하며 판을 키우느라 서류 확인을 건너뛰지 않게 조심하세요.',
+ 정재:'미리 준비해 두고 앞이 내다보이는 길을 편하게 느껴요. 차분히 쌓는 데 강하지만, 확실해질 때까지 기다리다 때를 넘기지 않게 작게 먼저 해 보세요.',
+ 정관:'규칙과 맡은 역할이 분명한 틀 안에서 믿음을 쌓으며 성과를 내는 쪽이에요. 기준이 자꾸 바뀌면 남들보다 더 지쳐요.',
+ 편관:'어려운 일을 만나면 피하기보다 "이걸 넘으면 내가 는다"고 여기는 쪽이에요. 지기 싫은 마음과 버티는 힘이 큰 만큼, 쉬는 날도 일정에 넣어 두세요.',
+ 편인:'관심의 폭은 넓지 않아도, 한번 꽂히면 아주 깊게 파요. 남과 다른 내 방식과 내 세계가 중요한 사람이에요. 혼자 쌓은 것을 밖에 내놓는 날을 정해 두면 좋아요.',
+ 정인:'배우고 인정받을 때 힘이 나요. 자격이나 기록, 평판처럼 오래 남는 것을 쌓아 가는 쪽이에요. 준비가 다 끝나야 움직이려는 버릇만 조심하면 돼요.'
+};
+// 가장 많은 오행이 특히 많을 때: 손에 익은 방식과 오래 못 견디는 환경
+var EL_WORK={
+ 목:['나무','새로 키우고 가르치는 일','왜 하는지 이해되지 않은 채 시키는 대로만 해야 하는 자리'],
+ 화:['불','마음과 감각을 밖으로 보여 주는 일','하고 싶은 말과 떠오른 생각을 꺼내지 못하는 자리'],
+ 토:['흙','전체를 보며 사람과 일을 맞춰 가는 일','기준과 앞날이 자꾸 바뀌어 짐작이 안 되는 자리'],
+ 금:['쇠','따지고 분석해서 기준을 세우는 일','이유 없이 같은 일을 두 번 하게 만드는 자리'],
+ 수:['물','눈에 안 보이는 것까지 깊이 생각하는 일','겉도는 말만 오가고 깊이 파고들 수 없는 자리']
+};
+function elWorkLine(sd){var k=sd&&sd.dominantEl,x=EL_WORK[k];if(!x||!(sd.fiveElements&&+sd.fiveElements[k]>=30))return '';
+ return '<p class="em-line">'+esc('사주에 '+x[0]+' 기운이 특히 많아요. 그래서 '+x[1]+'은 크게 애쓰지 않아도 손에 익는 편이에요. 일을 고를 때는 "뭘 할까"보다 "뭘 오래 못 견디는지"를 먼저 걸러 보세요. 당신에게는 '+x[2]+'가 그런 곳일 수 있어요.')+'</p>';}
+// 돈의 순서: 체력·실력 → 결과물 → 돈의 길 → 규칙. 신약이면 첫 칸, 아니면 눈에 띄게 옅은 칸만 짚는다
+function moneyStepLine(sd){var g=sd&&sd.groups||{},band=sd&&sd.strength&&sd.strength.band,at='';
+ if(band==='신약')at='당신은 첫 번째, 버틸 체력과 곁의 도움부터 채우는 게 먼저예요.';
+ else{var low=[['식상','두 번째, 팔 수 있는 결과물을 만드는 칸'],['재성','세 번째, 돈이 드나드는 길을 트는 칸'],['관성','네 번째, 규칙을 세우는 칸']].filter(function(a){return g[a[0]]!=null&&+g[a[0]]<10;}).sort(function(a,b){return g[a[0]]-g[b[0]];})[0];
+  if(low)at='당신이 건너뛰기 쉬운 곳은 '+low[1]+'이에요. 여기를 먼저 챙기세요.';}
+ return '<p class="em-line">'+esc('타고나길 망하는 사주가 있는 게 아니에요. 준비할 때 크게 벌여서 탈이 나는 경우가 많아요. 돈을 키우는 순서는 버틸 체력과 실력, 팔 수 있는 결과물, 돈이 드나드는 길, 내가 없어도 돌아가는 규칙이에요.'+(at?' '+at:''))+'</p>';}
 var TG_KEYS=['비견','겁재','식신','상관','편재','정재','편관','정관','편인','정인'];
 // 2026-12-07 고객 화면의 세부 성향 이름은 쉬운 말로(plain-terms.js 와 같은 이름). 십성 이름은 근거 접기에만
 var TG_PLAIN={비견:'자립심',겁재:'승부욕',식신:'꾸준함',상관:'표현력',편재:'통 큰 돈 감각',정재:'꼼꼼한 돈 감각',편관:'압박을 견디는 끈기',정관:'책임감',편인:'남다른 직감',정인:'배우는 능력'};
@@ -175,11 +204,13 @@ function esBlock(H,lens){var ES=root.MantraElementStrategy;if(!ES||!H||!H.M||!H.
   out+='<p class="lead">'+esc(c.combo)+'</p>';
   if(x)out+='<div class="dp-talent em-good"><h4>'+esc('넓혀 갈 방향 · '+x.elName+' '+x.type)+'</h4><p>'+esc(ES.ELS[x.el].jobUse+'으로 넓혀 가면, 핵심 강점이 닿는 일이 많아져요.')+'</p></div>';
   try{var du=H.M.daeunAt(H.ch,Date.now()),lk=du&&ES.luck(H.M,H.ch,du,'daeun','career');if(lk&&lk.actions[0])out+='<p class="em-line is-good"><b>지금 10년 운에서 할 일</b>'+esc(String(lk.actions[0]).replace(/^긴 흐름에서는\s*/,''))+'</p>';}catch(e){}
+  out+=elWorkLine(H.sd);
   var cz=n.caution[1]||null;if(cz)out+='<p class="em-line is-warn"><b>'+esc('조심할 일하는 방식 · '+cz.elName)+'</b>'+esc(cz.text)+'</p>';
  }else{
   out+='<p class="lead">'+esc(nm+'에게 힘이 되는 건 '+c.elName+' 기운, '+c.type+'이에요. 돈 버는 일로 바꾸면 이런 것들이에요.')+'</p>'+chips(c.modes);
   if(x)out+='<div class="dp-talent em-good"><h4>'+esc('넓혀 갈 방향 · '+x.elName+' '+x.type)+'</h4><p>'+esc(x.text)+'</p>'+chips(x.modes)+'</div>';
   var cw=n.caution[0];if(cw)out+='<p class="em-line is-warn"><b>'+esc('조심할 돈 버는 방식 · '+cw.elName)+'</b>'+esc(cw.text)+'</p>';
+  out+=moneyStepLine(H.sd);
  }
  return out+'<p class="dp-mi">'+esc('방향을 잡는 참고예요. 꼭 이 일을 해야 한다는 뜻은 아니에요.')+'</p></section>';}
 // 2026-12-06 열 가지 세부 성향 값(일간 뺀 분모)이 다섯 묶음 값(예: 책임을 지는 힘 42%)과 다른 숫자로 보여 헷갈리지 않게, 세부라는 것과 그 묶음 값을 함께 밝힌다
@@ -192,6 +223,7 @@ function talentBlock(H){var sd=H&&H.sd,tg=sd&&sd.tenGods;if(!tg)return null;
  var top=rows.slice(0,2),mon=sd.pillars&&sd.pillars.month&&sd.pillars.month.branchTG,band=sd.strength&&sd.strength.band,nm=R.Deep&&R.Deep.who?R.Deep.who(H):'내';
  var out='<section class="dp-embed dp dp-talents"><div class="cap">'+esc('타고난 강점 · 어떤 분야에서 드러날까')+'</div><p class="lead">'+esc(nm+'에게 제일 두드러지는 건 ')+'<b>'+esc(top.map(function(r){return TG_PLAIN[r.k]||r.k;}).join(' · '))+'</b>'+esc('이에요. 많이 가진 성향은 애쓰지 않아도 손에 익어요. 남들이 힘들게 배우는 걸 당신은 그냥 하고 있다면, 거기가 강점이에요.')+'</p>';
  top.forEach(function(r,n){var t=TALENT[r.k];out+='<div class="dp-talent"><h4>'+(n+1)+'. '+esc(t[0])+' <small>'+esc('세부 성향 '+(TG_PLAIN[r.k]||r.k))+'</small></h4><p>'+esc(t[1]+'을 타고났어요.'+(n?'':' 이런 분야에서는 남들이 몇 년 걸릴 일을 훨씬 빨리 익혀요.'))+'</p><div class="dp-tags">'+t.slice(2).map(function(x){return '<span class="dp-chip">'+esc(x)+'</span>';}).join('')+'</div></div>';});
+ if(mon&&MONTH_SELF[mon])out+='<p class="dp-pl">'+esc('태어난 달에 자리한 성향은 평소의 기본값처럼 자주 나와요. '+nm+'은 '+MONTH_SELF[mon])+'</p>';
  if(mon&&TALENT[mon])out+='<p class="dp-pl">＋ '+esc(top.some(function(r){return r.k===mon;})?'이 강점은 일터에서 특히 잘 보여요.':'일터에서는 '+TALENT[mon][1]+'도 함께 쓰게 돼요. '+TALENT[mon].slice(2,4).join(', ')+' 같은 쪽이에요.')+'</p>';
  if(band)out+='<p class="dp-mi">'+esc(band==='신강'?'이 강점은 혼자 밀고 나가도 잘 버텨요. 그 대신 "내 방식이 맞다"가 입버릇이 되면, 같이 일하던 사람이 하나둘 빠져나가요.':band==='신약'?'이 강점은 도와주는 회사나 스승, 동료가 있을 때 제대로 터져요. 혼자 증명하려고 버티면 재능보다 체력이 먼저 바닥나요.':'이 강점은 혼자서도, 조직 안에서도 쓸 수 있어요. 어디서든 되는 만큼 이것저것 걸치다 흐려지기 쉬우니, 지금 환경에서 제일 자주 쓰이는 쪽 하나만 골라 키우세요.')+'</p>';
  return out+'</section>';}
