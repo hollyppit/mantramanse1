@@ -108,6 +108,9 @@
     var goodFlow = function (r) { return flowRank[r.y] != null ? topFlow(r.y) && r.fit > -12 : r.fit >= 10; };
     // 이 주제 흐름은 상위인데 그해 전체 흐름이 무거우면 '좋음'과 '무거움'을 따로 말하지 않고 한 칸(mixed)으로 합친다
     var clsOf = function (r) { return goodFlow(r) ? 'go' : topFlow(r.y) && r.fit <= -12 ? 'mixed' : r.fit <= -12 ? 'slow' : 'prep'; };
+    // 2026-12-30 '결혼 이야기' 해 = 결혼 판정의 '결혼하기 좋은 해'(상세풀이 배우자 장·만세력과 같은 해). 판정을 못 쓰면 예전 계산
+    var wy = null, MV = root.MantraMarriage;
+    if (topic === 'love' && MV && MV.weddingYears && R.SajuData) { try { wy = MV.weddingYears(M, ch, R.SajuData.build(ch, { now: now }), now); } catch (e) { wy = null; } }
     var events = EV[topic].filter(function (e) { return !(kid && e.kidSkip) && !(senior && e.seniorSkip); }).map(function (e) {
       var hits = rs.map(function (r) { var w = e.sig(r); return w ? { y: r.y, gz: r.gz, why: w, fit: r.fit, cls: clsOf(r) } : null; }).filter(Boolean);
       // 재물 '큰돈·기회'는 계기가 없어도 재물 순위 1·2위(조심 아님)인 해를 함께 올린다(순위 1위 해가 사건표에서 빠지지 않게)
@@ -116,10 +119,11 @@
       var ord = { go: 0, mixed: 1, prep: 2, slow: 3 }, fr = function (y) { return flowRank[y] != null ? flowRank[y] : 99; };
       var pick = e.rank ? hits.map(function (h) { var row = rs.filter(function (r) { return r.y === h.y; })[0]; return { h: h, s: e.rank(row) + (e.rankBonus ? (fr(h.y) < 3 ? e.rankBonus : 0) : 0) }; }).sort(function (a, b) { return b.s - a.s; }).slice(0, e.n).map(function (x) { return x.h; }).sort(function (a, b) { return a.y - b.y; })
         : hits.slice().sort(function (a, b) { return (ord[a.cls] - ord[b.cls]) || (fr(a.y) - fr(b.y)) || (a.y - b.y); }).slice(0, 4).sort(function (a, b) { return a.y - b.y; });
+      if (e.id === 'wed' && wy) pick = wy.map(function (w) { var row = rs.filter(function (r) { return r.y === w.y; })[0]; return row ? { y: row.y, gz: row.gz, why: (e.sig(row) || '결혼 인연이 들어오는 해') + (w.care ? ' · 골라 만나야 하는 해' : ''), fit: row.fit, cls: clsOf(row), verdict: true } : null; }).filter(Boolean);
       var name = kid && e.kidName ? e.kidName : senior && e.seniorName ? e.seniorName : e.name;
       return { id: e.id, name: name, years: pick, go: kid && e.kidGo ? e.kidGo : senior && e.seniorGo ? e.seniorGo : e.go, prep: kid && e.kidPrep ? e.kidPrep : senior && e.seniorPrep ? e.seniorPrep : e.prep };
     });
-    var goY = {}; events.forEach(function (e) { e.years.forEach(function (x) { if (x.cls === 'go' || x.cls === 'mixed') goY[x.y] = 1; }); });
+    var goY = {}; events.forEach(function (e) { e.years.forEach(function (x) { if (x.cls === 'go' || x.cls === 'mixed' || x.verdict) goY[x.y] = 1; }); });
     // 조심할 해: 이 주제 순위 상위(1~4위)인 해는 빼고(다른 장의 '움직일 해'와 같은 해를 '조심할 해'로 부르지 않게), 순위가 있으면 그래프 등급이 '좋음'인 해도 뺀다
     var c = CARE[topic], careYears = rs.filter(function (r) { return c.pick(r) && !goY[r.y] && !(flowRank[r.y] != null && flowRank[r.y] < 4) && gk(r.y) !== 'good'; }).sort(function (a, b) { return a.fit - b.fit; }).slice(0, 2).sort(function (a, b) { return a.y - b.y; }).map(function (r) { return { y: r.y, gz: r.gz, why: c.why }; });
     /* 2026-12-07 커리어 ④: 일은 08·12장 '가장 무거운 해'와 같은 계산 — 일 흐름 순위 5위 밖 '조심' 해를 순위 낮은 순으로, '가장'은 맨 아래 한 해에만 */

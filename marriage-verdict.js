@@ -647,5 +647,14 @@
       '<details class="mv-more"><summary>무난한 항목·판정 근거 보기</summary>' + draw(cm) + why('marry') + why('child') + '</details>' +
       (noHour.length ? '<p class="note">' + noHour.join('·') + ' 시주 미상 — 자녀궁 판단 제외</p>' : '') + '<p class="note">' + NOTE + '</p></section>';
   }
-  root.MantraMarriage = { build: build, plainHtml: plainHtml, consultHtml: consultHtml, pairHtml: pairHtml, pairRows: pairRows, pairYears: pairYears, injectCss: injectCss, PLAIN: PLAIN, BLUNT: BLUNT };
+  /* 2026-12-30 타임라인 장(결혼 이야기·결혼운)도 '결혼하기 좋은 해'와 같은 해를 말하게 — 앞으로 10년 안의 적기 [{y, care}].
+     null = 이 판정으로 말하지 않음(55세 초과는 적기를 뽑지 않아 장마다의 예전 계산을 그대로 쓴다). */
+  function weddingYears(M, ch, sd, now) {
+    try {
+      var v = build(M, ch, sd); if (!v || v.age > 55) return null;
+      var Y = new Date(now).getUTCFullYear();
+      return v.marry.years.filter(function (m) { return m.y >= Y && m.y <= Y + 9; }).map(function (m) { return { y: m.y, care: !!m.care }; });
+    } catch (e) { return null; }
+  }
+  root.MantraMarriage = { weddingYears: weddingYears, build: build, plainHtml: plainHtml, consultHtml: consultHtml, pairHtml: pairHtml, pairRows: pairRows, pairYears: pairYears, injectCss: injectCss, PLAIN: PLAIN, BLUNT: BLUNT };
 })(typeof window !== 'undefined' ? window : globalThis);

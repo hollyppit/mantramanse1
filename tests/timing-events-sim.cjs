@@ -7,7 +7,7 @@
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert/strict');
 const root = path.join(__dirname, '..'), N = +process.argv[2] || 200;
 vm.runInThisContext(fs.readFileSync(path.join(root, 'engine.js'), 'utf8'), { filename: 'engine.js' }); globalThis.window = globalThis; globalThis.MANTRA_FLAGS = { lifeNarrative: true };
-['gyeok-structure', 'wealth-career-data', 'wealth-career-data-2', 'wealth-career-data-3', 'wealth-career-jobs', 'wealth-career', 'element-strategy', 'aptitude-data', 'aptitude'].forEach(f => vm.runInThisContext(fs.readFileSync(path.join(root, f + '.js'), 'utf8'), { filename: f }));
+['marriage-verdict', 'gyeok-structure', 'wealth-career-data', 'wealth-career-data-2', 'wealth-career-data-3', 'wealth-career-jobs', 'wealth-career', 'element-strategy', 'aptitude-data', 'aptitude'].forEach(f => vm.runInThisContext(fs.readFileSync(path.join(root, f + '.js'), 'utf8'), { filename: f }));
 const dir = path.join(root, 'report/v2'), load = f => vm.runInThisContext(fs.readFileSync(path.join(dir, f + '.js'), 'utf8'), { filename: f });
 ['fact-once', 'ilju-data', 'saju-data', 'deep', 'deep-life', 'deep-time', 'deep-wealth', 'deep-love', 'reading-feature-data-1', 'reading-feature-data-2', 'reading-feature', 'reading-text', 'age-fit', 'life-narrative-data', 'life-narrative-data-self', 'life-narrative-data-self2', 'life-narrative-data-wealth', 'life-narrative-data-wealth2', 'life-narrative-data-love', 'life-narrative-data-love2', 'life-narrative-data-career', 'life-narrative-data-career2', 'life-narrative-data-self3', 'life-narrative-data-wealth3', 'life-narrative-data-extra', 'life-narrative', 'aptitude-chapters-data', 'aptitude-chapters', 'timing-events'].forEach(load);
 const M = Manse, R = ReportV2, TE = R.TimingEvents, FEAT = R.ReadingFeature, L = R.LifeNarrative, J = x => JSON.stringify(x);
@@ -31,7 +31,7 @@ for (let i = 0; i < N; i++) {
     o.events.forEach(e => {
       e.years.forEach(x => {
         assert.ok(x.y >= 2026 && x.y <= 2035 && x.why, '해 범위·이유');
-        const r = byY[x.y], def = TE.EV[topic].find(d => d.id === e.id); if (x.byRank) assert.ok(topic === 'wealth' && e.id === 'big' && fr[x.y] < 2, '순위로 더한 해 = 재물 순위 1·2위'); else assert.equal(def.sig(r), x.why, '계기 = 엔진 값');
+        const r = byY[x.y], def = TE.EV[topic].find(d => d.id === e.id); if (x.byRank) assert.ok(topic === 'wealth' && e.id === 'big' && fr[x.y] < 2, '순위로 더한 해 = 재물 순위 1·2위'); else if (!x.verdict) assert.equal(def.sig(r), x.why, '계기 = 엔진 값');
         if (x.cls === 'go') assert.ok(fr[x.y] < 4 && r.fit > -12, '움직이기 좋은 해 = 그래프 상위 4·흐름 무겁지 않음');
         else if (x.cls === 'slow') assert.ok(r.fit <= -12); else if (x.cls === 'mixed') assert.ok(fr[x.y] < 4 && r.fit <= -12, '흐름 상위·전체 무거움 = 한 칸'); else assert.ok(!(fr[x.y] < 4 && r.fit > -12 && globalThis.ReportV2.ReadingText.gradeOf(topic, rk[fr[x.y]].v).k !== 'care'));
       });
@@ -47,6 +47,9 @@ for (let i = 0; i < N; i++) {
       const n = L.compose(M, ch, now, 'timeline_love_08'), t = n ? n.rows.map(r => r.text).join(' ') : '', ny = yearsIn(t, '결혼 이야기가 움직이기 쉬운 해는 ');
       if (ny) assert.equal(J(o.events.find(e => e.id === 'wed').years.map(x => x.y).sort()), J(ny), '결혼 해 = 결혼운 장 서사');
     }
+    // 결혼 이야기 = 결혼 판정의 적기와 같은 해
+    if (topic === 'love') { const wy = globalThis.MantraMarriage.weddingYears(M, ch, R.SajuData.build(ch, { now }), now);
+      if (wy) assert.equal(J(o.events.find(e => e.id === 'wed').years.map(x => x.y)), J(wy.map(x => x.y)), '결혼 해 = 결혼 판정 적기'); }
     const h = TE.html(o), txt = h.replace(/<style>[\s\S]*?<\/style>/, '').replace(/<[^>]+>/g, ' ');
     assert.ok(!BAN.test(txt), '금지 표현: ' + (txt.match(BAN) || [''])[0]);
     assert.ok(!/를을|을를|은는 |는은 |이이 /.test(txt), '조사');

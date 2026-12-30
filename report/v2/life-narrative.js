@@ -374,10 +374,17 @@
           return { y: x.year, gz: M.gzNameK(x), why: sp && hap ? '결혼 인연이 들어오고 마음도 빨리 가까워짐' : sp ? '결혼 인연이 들어옴' : hap ? '마음이 빨리 가까워짐' : '', s: (sp ? 2 : 0) + (hap ? 1.5 : 0) + (rp >= 0 && rp < 3 ? 1.2 : 0) + x.ev.fitScore / 100, fit: x.ev.fitScore, clash: clash };
         });
         var good = mrows.filter(function (x) { return x.why; }).sort(function (a, b) { return b.s - a.s; }).slice(0, 4).sort(function (a, b) { return a.y - b.y; });
+        // 2026-12-30 결혼 판정('결혼하기 좋은 해')이 있으면 그 해를 그대로 말한다 — 장마다 다른 해를 부르지 않게
+        var MV = root.MantraMarriage, wy = null, careM = [];
+        if (MV && MV.weddingYears && R && R.SajuData) { try { st.sdCache = st.sdCache || R.SajuData.build(ch, { now: now }); wy = MV.weddingYears(M, ch, st.sdCache, now); } catch (e) { wy = null; } }
+        if (wy) {
+          good = wy.map(function (w) { var row = mrows.filter(function (r) { return r.y === w.y; })[0]; if (row && w.care) careM.push(w.y + '년'); return row ? { y: row.y, gz: row.gz, why: row.why || '결혼 인연이 들어옴', fit: row.fit } : null; }).filter(Boolean);
+        }
         out.push(good.length ? yearList('앞으로 10년 중 결혼 이야기가 나오기 쉬운 해는 ', good) : '앞으로 10년 안에는 결혼하기 딱 좋은 해가 따로 보이지 않아요. 때를 기다리지 말고, 두 사람이 준비됐을 때 정하세요.');
         var heavyM = good.filter(function (x) { return x.fit <= -12; }).map(function (x) { return x.y + '년'; });
         if (heavyM.length) out.push(heavyM.join('·') + '은 인연은 들어와도 다른 일이 버거운 해예요. 결혼 이야기가 오가도 결정은 서두르지 마세요.');
-        var cl = mrows.filter(function (x) { return x.clash; }).map(function (x) { return x.y + '년'; }).slice(0, 2);
+        if (careM.length) out.push(careM.join('·') + '은 인연과 함께 부담도 따라오기 쉬우니, 서두르지 말고 사람을 골라 만나세요.');
+        var cl = mrows.filter(function (x) { return x.clash && !(wy && good.some(function (g) { return g.y === x.y; })); }).map(function (x) { return x.y + '년'; }).slice(0, 2);
         if (cl.length) out.push(cl.join('·') + '은 배우자 자리를 흔드는 해라, 결혼이나 이별 같은 큰 결정은 한 계절 더 확인하고 내리세요.');
       } catch (e) { }
     }
