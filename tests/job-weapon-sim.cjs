@@ -59,6 +59,11 @@ dev.forEach(inp => { const ch = M.compute(inp), r = JW.periods(M, ch, { now: Dat
   if (new Set(r.list.map(p => p.main.id + p.second.id)).size > 1) pv.vary++;
   T('P1 시기별', () => r.list.forEach(p => { assert.ok(p.form && p.side && p.stance && p.main.id !== p.second.id && !p.jobs, JSON.stringify(p)); assert.ok(p.endAge >= 20, 'age'); }));
 });
+const wv = { job: 0, side: 0, biz: 0 };
+dev.forEach(inp => { const ch = M.compute(inp), r = JW.periods(M, ch, { now: Date.UTC(2026, 11, 31) }); if (!r) return; r.list.forEach(p => { wv[p.work.key]++;
+  T('P3 직장·사업', () => { assert.ok(p.work.name && p.work.why); if (p.work.key === 'biz') { assert.ok(p.condition === '순풍' || p.condition === '보통'); assert.ok(p.main.id !== 'duty'); } if (p.condition === '부담') assert.equal(p.work.key, 'job'); }); }); });
+console.log(JSON.stringify(wv));
+T('P4 한쪽으로 쏠리지 않음', () => { const n = wv.job + wv.side + wv.biz; assert.ok(wv.biz / n > 0.08 && wv.biz / n < 0.4 && wv.job / n < 0.75, JSON.stringify(wv)); });
 T('P2 대부분 판정됨', () => assert.ok(pv.n >= 290, JSON.stringify(pv)));
 console.log(JSON.stringify(pv));
 console.log(fails ? `✗ ${fails}건 실패` : '✓ 직업 = 무기 × 쓰는 방식 검증 통과');

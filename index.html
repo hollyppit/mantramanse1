@@ -1337,7 +1337,7 @@ button.icc { cursor: zoom-in; }
 <script src="aptitude-view.js?v=20261210-pct"></script>
 <script src="weapon-data.js?v=20261210-pct"></script>
 <script src="weapon.js?v=20261129-jt"></script>
-<script src="job-weapon.js?v=20261231-form"></script>
+<script src="job-weapon.js?v=20261231-work"></script>
 <script src="weapon-view.js?v=20261216-fs12"></script>
 <script src="report/v2/saju-data.js?v=20261128-pk"></script><script src="report/v2/reading-peak.js?v=20261220-calm"></script><!-- 2026-11-28 전성기 순위: 유료 전성기 장과 같은 계산 -->
 <script src="psych-data.js?v=20261220-flow"></script>
@@ -6908,8 +6908,8 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     let prev = '';
     return `<h3 style="margin:14px 0 4px">시기별 맞는 일의 형태 (대운)</h3>` + p.list.map(x => {
       const same = prev === x.main.id; prev = x.main.id;
-      return `<div class="wc-kv"><b>${x.startAge}~${x.endAge}세 (${x.startYear}~${x.endYear})${x.current ? ' · 현재 대운' : ''} <span class="chip">${esc(x.condition || '보통')}</span></b><p><b>${esc(x.form.name)}</b> ${way(x.main)}</p><p>${esc(same ? '중심 형태는 앞 대운과 같아요.' : x.form.how + ' 수입: ' + x.form.money + '.')}</p><p>${esc(x.side.add)} 더 오래 가요 ${way(x.second)}. ${esc(x.stance)}.</p><p class="small muted">이 대운에 들어오는 십성: ${esc(x.brought.map(w => w.tg + '(' + w.role + ')').join(', '))}${x.burden.length ? ' · 끌려도 대가가 큰 형태: ' + esc(x.burden.map(w => F[w.id].name).join(', ')) : ''}</p></div>`;
-    }).join('') + `<p class="small muted">형태 = 타고난 판·상신 + 용신 역할 + 그 대운의 천간·지지 십성(지지를 더 무겁게). 기신·구신 대운 십성은 끌려도 앞세우지 않아요.</p>`;
+      return `<div class="wc-kv"><b>${x.startAge}~${x.endAge}세 (${x.startYear}~${x.endYear})${x.current ? ' · 현재 대운' : ''} <span class="chip">${esc(x.condition || '보통')}</span></b><p><b>직장·사업: ${esc(x.work.name)}</b> — ${esc(x.work.why)}</p><p><b>${esc(x.form.name)}</b> ${way(x.main)}</p><p>${esc(same ? '중심 형태는 앞 대운과 같아요.' : x.form.how + ' 수입: ' + x.form.money + '.')}</p><p>${esc(x.side.add)} 더 오래 가요 ${way(x.second)}. ${esc(x.stance)}.</p><p class="small muted">이 대운에 들어오는 십성: ${esc(x.brought.map(w => w.tg + '(' + w.role + ')').join(', '))}${x.burden.length ? ' · 끌려도 대가가 큰 형태: ' + esc(x.burden.map(w => F[w.id].name).join(', ')) : ''}</p></div>`;
+    }).join('') + `<p class="small muted">형태 = 타고난 판·상신 + 용신 역할 + 그 대운의 천간·지지 십성(지지를 더 무겁게). 기신·구신 대운 십성은 끌려도 앞세우지 않아요. 직장·사업 = 운 상태(주의·부담 아님) · 득 되는 식상·재성이 들어옴 · 감당할 힘(신약이면 인성·비겁 지원) 셋을 모두 갖춰야 사업 가능, 관성이 중심이면 병행까지.</p>`;
   }
   function wcS3(r) {
     let jw = null; try { jw = window.MantraJobWeapon ? window.MantraJobWeapon.judge(M, S.ch, { n: 10 }) : null; } catch (e) { jw = null; }

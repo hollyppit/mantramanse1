@@ -10,7 +10,7 @@
      특기가 기신·구신이면 weaponNote(일의 중심보다 색깔로), 부담 방식 직업은 costNote. 2판은 mode 'gyeok2' 로 그대로 남긴다. */
 (function (G) {
   'use strict';
-  var VERSION = 'job-weapon-20261231-gyeok3-forms';   // 3판(2026-12-06): 판(격) → 오래 가는 방식(용신) → 특기(색깔). 2판은 mode 'gyeok2'
+  var VERSION = 'job-weapon-20261231-gyeok3-work';   // 3판(2026-12-06): 판(격) → 오래 가는 방식(용신) → 특기(색깔). 2판은 mode 'gyeok2'
   //   // 2판 보완: 상신에 강약 반영, 판·상신 둘 다 기신·구신이면 두 번째는 용신 쪽   // 2판: 월령 격국이 일의 판, 상신이 두 번째 방식(아래 judgeGyeok). 1판은 judgeLegacy
   var EL_K = ['목', '화', '토', '금', '수'], EL_H = ['木', '火', '土', '金', '水'], GN = ['비겁', '식상', '재성', '관성', '인성'];
   // 방식 다섯 갈래(g = 일간 기준 십성 묶음 번호, weapon.js 와 같음)
@@ -274,6 +274,23 @@
     teach: { name: '알려 주고 자문하는 형태', how: '배우고 겪은 것을 정리해 전해요. 교육·상담·기획·자문처럼 지식과 자격이 값이 되는 자리가 맞아요.', money: '강의료·상담료·자문료·저작 수입', add: '아는 것을 정리해 알려 주는 일을 더하면' },
     self: { name: '내 이름으로 하는 형태', how: '간판을 내 이름에 두고 움직여요. 1인 사업·프리랜서·동업처럼 내가 정하고 내가 책임지는 자리가 맞아요. 편을 같이할 동료가 있으면 훨씬 덜 지쳐요.', money: '직접 따낸 일의 수입(들쭉날쭉할 수 있어요)', add: '내 이름과 사람 관계를 앞에 내세우면' },
   };
+  // 시기별 직장·사업(2026-12-31): 사업은 셋이 모두 맞아야 '해도 되는 때' — ① 운이 보통 이상(주의·부담 아님)
+  //  ② 그 10년에 득 되는 식상·재성이 들어옴(벌 거리) ③ 감당할 힘(신약이 아니거나 득 되는 인성·비겁이 들어옴).
+  //  중심 형태가 '자리를 맡는' 관성이면 사업 전환은 권하지 않고 병행 시험까지만.
+  var WORKV = { job: '직장에 있는 편이 나은 때', side: '직장을 지키며 작게 시험해 볼 때', biz: '내 사업을 해 볼 만한 때' };
+  function workVerdict(ch, cond, brought, main) {
+    var good = function (g) { return brought.some(function (w) { return w.g === g && w.r >= 0; }); };
+    var calm = cond === '순풍' || cond === '보통', earn = good(1) || good(2), help = ch.strength && ch.strength.help;
+    var bear = !(help < WEAK) || good(4) || good(0);
+    var key = cond === '부담' ? 'job' : calm && earn && bear ? (main.id === 'duty' ? 'side' : 'biz') : earn && bear ? 'side' : calm && (main.id === 'self' || main.id === 'sell' || main.id === 'make') ? 'side' : 'job';
+    var why = key === 'biz' ? '벌 거리가 되는 흐름이 들어오고, 감당할 힘도 받쳐 줘요. 그래도 처음부터 크게 빚내지 말고 손해 한도를 정해 두세요.'
+      : cond === '부담' ? '흐름이 무거운 때라 고정 수입을 지키는 게 먼저예요. 사업 준비는 해도 벌이는 건 미루세요.'
+      : !earn ? (key === 'side' ? '하고 싶은 마음은 커지지만 돈이 되는 흐름은 아직 약해요. 퇴사하지 말고 작은 규모로 반응부터 보세요.' : '새로 돈을 벌 거리보다 맡은 자리를 키우는 흐름이에요.')
+      : !bear ? '돈이 될 기회는 보이지만 혼자 감당하기에는 힘이 부쳐요. 기반을 두고 움직이세요.'
+      : main.id === 'duty' && calm ? '기회는 있지만 중심은 자리를 맡는 흐름이라, 직장을 두고 곁에서 시험하는 편이 안전해요.'
+      : '기회는 있지만 조심해야 하는 때예요. 고정 수입을 두고 작게 시험하세요.';
+    return { key: key, name: WORKV[key], why: why };
+  }
   function periods(M, ch, opt) {
     opt = opt || {};
     var list = ch.daeun && ch.daeun.list, base = judge(M, ch, { n: 4 }); if (!list || !base || !base.ok || !base.pick || base.pick.length < 2) return null;
@@ -289,9 +306,9 @@
       // 곁들일 방식은 그 10년에 새로 들어온 득 되는 십성(지지 우선)을 먼저 — 시기마다 달라지는 몫
       var main = ranked[0].w, fresh = [bg, sg].map(function (g) { return base.ways.filter(function (w) { return w.g === g; })[0]; }).filter(function (w) { return w.r >= 0 && w.g !== main.g; })[0], second = fresh || ranked[1].w;
       var burden = ranked.filter(function (q) { return q.luck > 0 && q.w.r < 0; }).map(function (q) { return q.w; });
-      var cond = x.ev && x.ev.condition;
+      var cond = x.ev && x.ev.condition, got = base.ways.filter(function (w) { return w.g === sg || w.g === bg; });
       return { startAge: x.startAge, endAge: x.startAge + 9, startYear: x.startYear, endYear: x.startYear + 9, current: list.indexOf(x) === cur,
-        condition: cond, stance: STANCE[cond] || STANCE['보통'], main: main, second: second, brought: base.ways.filter(function (w) { return w.g === sg || w.g === bg; }), burden: burden,
+        condition: cond, stance: STANCE[cond] || STANCE['보통'], main: main, second: second, brought: got, work: workVerdict(ch, cond, got, main), burden: burden,
         form: FORM[main.id], side: FORM[second.id] };
     });
     return out.length ? { ok: true, list: out } : null;
