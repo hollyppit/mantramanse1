@@ -74,6 +74,7 @@
         '<label class="cs-f">궁금한 것<textarea id="csQ" rows="3" maxlength="1000" placeholder="예: 내년에 이직해도 괜찮을까요?">' + esc(S.draft.question) + '</textarea></label>' +
         '<p class="cs-small">' + (s ? '이 기기에 저장한 생년월일·시각이 상담자에게 함께 전달돼요.' : '저장한 사주가 없어요. 생년월일과 태어난 시각을 위 칸에 적어 주세요.') + '</p>' +
         '<label class="cs-check"><input type="checkbox" id="csAgree"' + (S.agree ? ' checked' : '') + '><span>상담 채팅은 1년 이내로 보관해요(탈퇴하면 삭제). ' + (chat ? '' : '상담 통화는 녹음해 글자로 바꿔 이 채팅에 함께 남겨요. ') + '여기에 동의합니다.</span></label>' +
+        '<p class="cs-small">상담이 30분보다 일찍 끝나도 남은 시간은 환불되거나 다음으로 넘어가지 않아요. <a href="/report/legal/refund.html">환불정책</a></p>' +
         '<button type="button" class="cs-primary cs-wide" data-buy>' + won(f.price) + ' 결제하고 예약하기</button><p class="cs-err" id="csErr" role="alert"></p>';
     }
     book.innerHTML = html + '</div>';
