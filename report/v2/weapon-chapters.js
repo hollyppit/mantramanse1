@@ -78,7 +78,7 @@
     Object.keys(RF.SPEC).forEach(function (id) { var sp = RF.SPEC[id]; if (sp && sp.parts) sp.parts = sp.parts.filter(function (p) { return !(p.custom && /^wp:/.test(p.custom)); }); });
     Object.keys(cfg.rows).forEach(function (id) {
       var r = cfg.rows[id]; if (!r.on) return;
-      var sp = RF.SPEC[id] || (RF.SPEC[id] = { title: r.view === 'axes' ? '바람과 기량 · ' + TOPIC_K[r.topic] : '나의 특기 · ' + TOPIC_K[r.topic], parts: [] });
+      var sp = RF.SPEC[id] || (RF.SPEC[id] = { title: r.view === 'axes' ? '힘이 되는 기운 · ' + TOPIC_K[r.topic] : r.view === 'graph' ? '힘이 되는 기운의 흐름 · ' + TOPIC_K[r.topic] : '타고난 특기 · ' + TOPIC_K[r.topic], parts: [] });
       sp.parts = sp.parts.concat([{ custom: 'wp:' + id }]);
     });
     return true;
