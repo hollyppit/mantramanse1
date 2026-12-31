@@ -1302,7 +1302,7 @@ button.icc { cursor: zoom-in; }
 <script src="wealth-career-jobs.js?v=20261220-card"></script>
 <script src="wealth-career-roles.js?v=20261206"></script>
 <script src="wealth-career.js"></script>
-<script src="element-strategy.js?v=20261231-chain"></script>
+<script src="element-strategy.js?v=20261231-one"></script>
 <script src="region-gu-data.js"></script>
 <script src="region-data.js"></script>
 <script src="region-reading-data.js"></script>
@@ -6915,7 +6915,7 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
   function wcChain() {
     let r = null; try { r = window.MantraElementStrategy.chain(M, S.ch); } catch (e) { r = null; }
     if (!r) return '';
-    return `<h3 style="margin:14px 0 4px">용신·희신으로 본 직업 설계</h3>` + r.list.map(p => `<div class="wc-kv"><b>${esc(p.role + ' ' + p.elName + ' · ' + p.tg)} — ${esc(p.skill)}</b><p><b>활동 구조</b> ${p.names.length ? esc(p.names.join(', ')) + ' — ' : ''}${esc(p.act || '구조 판정을 불러오지 못했어요')}${p.names.length || !r.structKnown ? '' : esc(' (짝: ' + p.partner + ' · ' + p.partnerEl + ')')}</p><p><b>활성 시기</b> ${esc(p.when)}</p><p><b>수익 구조</b> ${esc(p.money)}. <span class="small muted">새는 자리: ${esc(p.leak)}</span></p></div>`).join('') +
+    return `<h3 style="margin:14px 0 4px">용신·희신으로 본 직업 설계</h3>` + r.list.map(p => `<div class="wc-kv"><b>${esc(p.role + ' ' + p.elName + ' · ' + p.tg)} — ${esc(p.skill)}</b><p><b>살릴 분야(오행)</b> ${esc(p.fields.join('·') + ' — ' + p.field)}</p><p><b>활동 구조</b> ${p.names.length ? esc(p.names.join(', ')) + ' — ' : ''}${esc(p.act || '구조 판정을 불러오지 못했어요')}${p.names.length || !r.structKnown ? '' : esc(' (짝: ' + p.partner + ' · ' + p.partnerEl + ')')}</p><p><b>활성 시기</b> ${esc(p.when)}</p><p><b>수익 구조</b> ${esc(p.money)}. <span class="small muted">새는 자리: ${esc(p.leak)}</span></p></div>`).join('') +
       `<p class="small muted">활동 구조는 원국 구조 판정(성립·부분)만 씁니다. 활성 시기는 해당 오행이 대운·세운의 천간이나 지지로 들어오는 때예요(세운은 부담인 해 제외).</p>`;
   }
   function wcS3(r) {

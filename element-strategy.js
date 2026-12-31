@@ -6,7 +6,7 @@
    · 사용: MantraElementStrategy.natal(M, ch) · .job(M, ch, job) · .luck(M, ch, x, kind, key) */
 (function (G) {
   'use strict';
-  var VERSION = 'element-strategy-20261231-chain';
+  var VERSION = 'element-strategy-20261231-one';
   var EL_K = ['목', '화', '토', '금', '수'], EL_H = ['木', '火', '土', '金', '水'];
   var ELS = [
     { name: '성장·기획·육성형', keys: ['성장', '기획', '교육', '창의성', '확장', '개발', '육성'],
@@ -120,7 +120,7 @@
         : sts ? G_SKILL[g] + '은 있는데 다른 힘과 이어지는 짜임은 아직 약해요. ' + G_SKILL[pg] + '을 일부러 붙이면 일이 굴러가요' : '';
       var money = top ? top.money : J(G_MONEY[g], '이', '가') + ' 기본 수입길이에요';
       return { role: i ? '희신' : '용신', el: c.el, elName: c.elName, group: g, tg: TGN[g], skill: G_SKILL[g], names: mine.map(function (s) { return s.name + (s.state === 'part' ? '(부분)' : ''); }),
-        partner: TGN[pg], partnerEl: elN(pel), act: act, money: money, leak: G_LEAK[g], daeun: dy, years: yrs };
+        partner: TGN[pg], partnerEl: elN(pel), field: ELS[c.el].name.replace(/형$/, ''), fields: ELS[c.el].modes.slice(0, 3), act: act, money: money, leak: G_LEAK[g], daeun: dy, years: yrs };
     });
     var when = function (p) {
       var a = p.daeun.map(function (d) { return d.current ? '지금 10년(' + d.startAge + '~' + d.endAge + '세)' : d.startAge + '~' + d.endAge + '세'; });
@@ -163,7 +163,7 @@
     var A = {
       job: function (e) { return '이력서·포트폴리오에서 ' + J(ELS[e].focus, '을', '를') + ' 앞세우고, ' + J(ELS[e].env, '을', '를') + ' 중심으로 지원처를 살펴보세요.'; },
       move: function (e) { return '지금 경력 가운데 ' + J(ELS[e].focus, '을', '를') + ' 더 높은 가치로 쓸 수 있는 직무인지 따져 보세요. 옮기기 전에 ' + ELS[e].prep + '.'; },
-      career: function (e) { return '긴 흐름에서는 ' + J(ELS[e].focus, '을', '를') + ' 키우는 쪽이 남아요. ' + ELS[e].modes.slice(0, 2).join('·') + ' 가운데 하나를 작게 시작해 보세요.'; },
+      career: function (e) { return '긴 흐름에서는 ' + ELS[e].modes.slice(0, 2).join('·') + ' 같은 분야를 넓혀 두는 게 남아요. 하나를 작게 시작해 보세요.'; },
       business: function (e) { return J(ELS[e].biz, '을', '를') + ' 먼저 검토해 보고, 확장 전에 현금 흐름을 따로 점검해 두세요.'; },
       noble: function (e) { return ELS[e].noble + ' 같은 관계를 눈여겨보세요. 도움을 받을 때는 내가 줄 수 있는 것도 함께 정리해 두면 관계가 오래가요.'; },
       social: function (e) { return '말과 글로 오가는 내용은 기록으로 남기고, 협의한 조건은 서로 확인해 두세요.' + (e === 1 ? ' 특히 온라인 발언과 대외 노출에서 표현이 앞서가지 않게 해요.' : ''); },
