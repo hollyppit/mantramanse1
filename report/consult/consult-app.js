@@ -73,7 +73,7 @@
         '<p class="cs-small">' + (chat ? '예약 시간에 이 번호로 알림톡을 보내 드려요. 버튼을 누르면 채팅방이 바로 열려요.' : (S.info.inApp ? '예약 시간에 이 번호로 알림톡을 보내 드려요. 버튼을 눌러 들어오면 전화가 와요.' : '예약 시간에 이 번호로 전화를 드려요. 그 전에 알림톡도 보내 드려요.')) + '</p>' +
         '<label class="cs-f">궁금한 것<textarea id="csQ" rows="3" maxlength="1000" placeholder="예: 내년에 이직해도 괜찮을까요?">' + esc(S.draft.question) + '</textarea></label>' +
         '<p class="cs-small">' + (s ? '이 기기에 저장한 생년월일·시각이 상담자에게 함께 전달돼요.' : '저장한 사주가 없어요. 생년월일과 태어난 시각을 위 칸에 적어 주세요.') + '</p>' +
-        '<label class="cs-check"><input type="checkbox" id="csAgree"' + (S.agree ? ' checked' : '') + '><span>상담 채팅은 3년 동안 보관해요(탈퇴하면 삭제). ' + (chat ? '' : '상담 통화는 녹음해 글자로 바꿔 이 채팅에 함께 남겨요. ') + '여기에 동의합니다.</span></label>' +
+        '<label class="cs-check"><input type="checkbox" id="csAgree"' + (S.agree ? ' checked' : '') + '><span>상담 채팅은 1년 이내로 보관해요(탈퇴하면 삭제). ' + (chat ? '' : '상담 통화는 녹음해 글자로 바꿔 이 채팅에 함께 남겨요. ') + '여기에 동의합니다.</span></label>' +
         '<button type="button" class="cs-primary cs-wide" data-buy>' + won(f.price) + ' 결제하고 예약하기</button><p class="cs-err" id="csErr" role="alert"></p>';
     }
     book.innerHTML = html + '</div>';
