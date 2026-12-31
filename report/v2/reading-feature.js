@@ -197,6 +197,11 @@ var TG_PLAIN={비견:'자립심',겁재:'승부욕',식신:'꾸준함',상관:'�
 function ig(w){var c=String(w).charCodeAt(String(w).length-1)-0xAC00;return w+(c>=0&&c%28?'이':'가');}
 // 오행별 실전 전략 블록(2026-11-20): 엔진 통합 용신 역할을 수익·일 전략으로 옮긴 것(element-strategy.js). 순위·점수와 무관한 해석.
 // 재물 장 = 핵심 방향의 수익화 예·확장·주의, 커리어 장 = 강점을 쓰는 방식·확장·지금 대운의 일 전략. 서사 문단(plainNote)과 같은 문장을 쓰지 않는다.
+// 용신·희신에서 이어지는 흐름(2026-12-31): 힘 → 일하는 짜임 → 살아나는 때 → 돈 되는 길. 명리 용어 없이
+function elChain(ES,H,lens){var r=null;try{r=ES.chain&&ES.chain(H.M,H.ch);}catch(e){}if(!r)return '';
+ return r.list.map(function(p,i){var t=(i?'두 번째로 나를 돕는 힘':'가장 나를 돕는 힘')+' · '+p.skill;
+  var line=function(k,v){return v?'<p class="em-line"><b>'+esc(k)+'</b>'+esc(v)+'</p>':'';};
+  return '<div class="dp-talent"><h4>'+esc(t)+'</h4>'+(lens==='career'?line('일하는 짜임',p.act+'.'):'')+line('돈이 되는 길',p.money+'.')+(lens==='wealth'?line('새는 자리',p.leak+'.'):'')+line('살아나는 때',p.when)+'</div>';}).join('');}
 function esBlock(H,lens){var ES=root.MantraElementStrategy;if(!ES||!H||!H.M||!H.ch)return null;var n;try{n=ES.natal(H.M,H.ch);}catch(e){return null;}if(!n||!n.core)return null;
  var nm=R.Deep&&R.Deep.who?R.Deep.who(H):'내',c=n.core,x=n.expand[0],chips=function(a){return '<div class="dp-tags">'+a.map(function(t){return '<span class="dp-chip">'+esc(t)+'</span>';}).join('')+'</div>';};
  var out='<section class="dp-embed dp dp-es"><div class="cap">'+esc(lens==='career'?'일이 잘 풀리는 방식':'나에게 맞는 돈 버는 방향')+'</div>';
@@ -204,12 +209,14 @@ function esBlock(H,lens){var ES=root.MantraElementStrategy;if(!ES||!H||!H.M||!H.
   out+='<p class="lead">'+esc(c.combo)+'</p>';
   if(x)out+='<div class="dp-talent em-good"><h4>'+esc('넓혀 갈 방향 · '+x.elName+' '+x.type)+'</h4><p>'+esc(ES.ELS[x.el].jobUse+'으로 넓혀 가면, 핵심 강점이 닿는 일이 많아져요.')+'</p></div>';
   try{var du=H.M.daeunAt(H.ch,Date.now()),lk=du&&ES.luck(H.M,H.ch,du,'daeun','career');if(lk&&lk.actions[0])out+='<p class="em-line is-good"><b>지금 10년 운에서 할 일</b>'+esc(String(lk.actions[0]).replace(/^긴 흐름에서는\s*/,''))+'</p>';}catch(e){}
+  out+=elChain(ES,H,'career');
   out+=elWorkLine(H.sd);
   var cz=n.caution[1]||null;if(cz)out+='<p class="em-line is-warn"><b>'+esc('조심할 일하는 방식 · '+cz.elName)+'</b>'+esc(cz.text)+'</p>';
  }else{
   out+='<p class="lead">'+esc(nm+'에게 힘이 되는 건 '+c.elName+' 기운, '+c.type+'이에요. 돈 버는 일로 바꾸면 이런 것들이에요.')+'</p>'+chips(c.modes);
   if(x)out+='<div class="dp-talent em-good"><h4>'+esc('넓혀 갈 방향 · '+x.elName+' '+x.type)+'</h4><p>'+esc(x.text)+'</p>'+chips(x.modes)+'</div>';
   var cw=n.caution[0];if(cw)out+='<p class="em-line is-warn"><b>'+esc('조심할 돈 버는 방식 · '+cw.elName)+'</b>'+esc(cw.text)+'</p>';
+  out+=elChain(ES,H,'wealth');
   out+=moneyStepLine(H.sd);
  }
  return out+'<p class="dp-mi">'+esc('방향을 잡는 참고예요. 꼭 이 일을 해야 한다는 뜻은 아니에요.')+'</p></section>';}

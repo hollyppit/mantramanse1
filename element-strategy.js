@@ -6,7 +6,7 @@
    · 사용: MantraElementStrategy.natal(M, ch) · .job(M, ch, job) · .luck(M, ch, x, kind, key) */
 (function (G) {
   'use strict';
-  var VERSION = 'element-strategy-20261120-1';
+  var VERSION = 'element-strategy-20261231-chain';
   var EL_K = ['목', '화', '토', '금', '수'], EL_H = ['木', '火', '土', '金', '水'];
   var ELS = [
     { name: '성장·기획·육성형', keys: ['성장', '기획', '교육', '창의성', '확장', '개발', '육성'],
@@ -84,6 +84,52 @@
       note: '오행별 전략은 오행의 전통 상징을 현대 경제활동에 옮긴 분류예요. 특정 직업을 정하는 기준이 아니라, 강점을 어떤 방식으로 수익화할지 고르는 참고예요.' };
   }
 
+  // ── 용신·희신 → 십성 → 활동 구조 → 살아나는 때 → 수익 구조(2026-12-31) ──
+  //  구조는 wealth-career.js 판정(성립·부분)을 읽기만 한다. 그 모듈이 없으면 structKnown=false 로 '없다'고 말하지 않는다. 쉬운 말만(용어는 tg·names 에).
+  var BR_EL = [4, 2, 0, 0, 2, 1, 1, 2, 3, 3, 2, 4];
+  var TGN = ['비겁', '식상', '재성', '관성', '인성'];
+  var STRUCT = {
+    sikshin_jae: { g: [1, 2], act: '꾸준히 만들거나 해 준 것이 그대로 돈이 되는 짜임', money: '작업비·상품 판매처럼 만든 만큼 들어오고, 단골이 쌓일수록 안정돼요' },
+    sanggwan_jae: { g: [1, 2], act: '아이디어와 말솜씨가 거래로 이어지는 짜임', money: '기획료·성과급·콘텐츠 수익처럼 새 시도가 맞을 때 크게 들어와요' },
+    jae_gwan: { g: [2, 3], act: '돈과 성과를 다뤄 자리와 책임이 커지는 짜임', money: '성과를 인정받아 직책 보수·관리 수당이 오르는 길이에요' },
+    gwanin: { g: [3, 4], act: '조직의 자리를 자격과 배움이 받쳐 주는 짜임', money: '월급·직급·자격 수당처럼 오래 다닐수록 오르는 수입이에요' },
+    salin: { g: [3, 4], act: '어려운 책임을 지식으로 풀어내는 짜임', money: '전문직 보수·자문료처럼 어려운 일일수록 값이 붙어요' },
+    sikshin_sal: { g: [1, 3], act: '기술과 해법으로 골치 아픈 문제를 잡는 짜임', money: '해결 건당 보수·기술 용역처럼 문제가 있는 곳에서 벌어요' },
+    sanggwan_pain: { g: [1, 4], act: '튀는 표현을 배움으로 다듬어 내보내는 짜임', money: '강의·저작·기획처럼 이름이 알려질수록 단가가 올라요' },
+  };
+  var PART = [1, 2, 3, 4, 0];   // 짜임이 없을 때 짝이 되는 다음 갈래(비겁→식상→재성→관성→인성→비겁)
+  var G_SKILL = ['사람과 힘을 모으고 내 몫을 지키는 힘', '만들고 표현하는 힘', '돈과 일을 굴리는 힘', '책임지고 맡아 내는 힘', '배우고 정리하는 힘'];
+  var G_MONEY = ['함께 따낸 일의 몫', '만든 결과물·작업비', '거래·판매에서 남는 이익', '직책·계약에 붙는 보수', '자격·지식에 붙는 강의·자문료'];
+  var G_LEAK = ['나눌 몫을 미리 정하지 않으면 사람에게 새요', '만드는 데만 몰두하면 값을 못 받아요', '벌이는 판이 커지면 남는 돈이 줄어요', '책임만 지고 보수를 못 올리기 쉬워요', '배우는 데 돈이 나가고 내놓는 일이 늦어져요'];
+  function chain(M, ch, opt) {
+    opt = opt || {};
+    var n = natal(M, ch); if (!n || !n.core) return null;
+    var dEl = M.stemEl(ch.pillars.day.s), now = opt.now || Date.now(), year = new Date(now).getFullYear(), sts = null;
+    try { var W = G.MantraWealthCareer; sts = W ? W.build(M, ch, {}).structures : null; } catch (e) { sts = null; }
+    var seun = []; try { seun = M.seunRange(ch, year, year + 9) || []; } catch (e) { seun = []; }
+    var has = function (x, el) { return M.stemEl(x.s) === el || BR_EL[x.b] === el; };
+    var list = [n.core].concat(n.expand.slice(0, 1)).map(function (c, i) {
+      var g = mod5(c.el - dEl);
+      var mine = (sts || []).filter(function (s) { return STRUCT[s.id] && STRUCT[s.id].g.indexOf(g) >= 0 && (s.state === 'full' || s.state === 'part'); })
+        .sort(function (a, b) { return (a.state === 'full' ? 0 : 1) - (b.state === 'full' ? 0 : 1); }).slice(0, 2);
+      var dy = (ch.daeun && ch.daeun.list || []).filter(function (x, k, l) { var end = l[k + 1] ? l[k + 1].startMs : Infinity; return end > now && x.startAge < 75 && has(x, c.el); })
+        .slice(0, 2).map(function (x) { return { startAge: x.startAge, endAge: x.startAge + 9, current: x.startMs <= now }; });
+      var yrs = seun.map(function (x, k) { return { x: x, y: x.year || year + k }; }).filter(function (o) { return has(o.x, c.el) && !(o.x.ev && o.x.ev.condition === '부담'); }).slice(0, 3).map(function (o) { return o.y; });
+      var pg = PART[g], pel = (dEl + pg) % 5, top = mine[0] ? STRUCT[mine[0].id] : null;
+      var act = top ? top.act + (mine[0].state === 'part' ? '이 절반쯤 갖춰져 있어요' : '이 타고나 있어요')
+        : sts ? G_SKILL[g] + '은 있는데 다른 힘과 이어지는 짜임은 아직 약해요. ' + G_SKILL[pg] + '을 일부러 붙이면 일이 굴러가요' : '';
+      var money = top ? top.money : J(G_MONEY[g], '이', '가') + ' 기본 수입길이에요';
+      return { role: i ? '희신' : '용신', el: c.el, elName: c.elName, group: g, tg: TGN[g], skill: G_SKILL[g], names: mine.map(function (s) { return s.name + (s.state === 'part' ? '(부분)' : ''); }),
+        partner: TGN[pg], partnerEl: elN(pel), act: act, money: money, leak: G_LEAK[g], daeun: dy, years: yrs };
+    });
+    var when = function (p) {
+      var a = p.daeun.map(function (d) { return d.current ? '지금 10년(' + d.startAge + '~' + d.endAge + '세)' : d.startAge + '~' + d.endAge + '세'; });
+      return (a.length ? a.join(', ') : '10년 흐름에서는 뚜렷하게 들어오는 때가 적어 해마다 오는 기회를 잡아야 해요') + (p.years.length ? ' · 가까운 해로는 ' + p.years.join('·') + '년' : '');
+    };
+    list.forEach(function (p) { p.when = when(p); });
+    return { structKnown: !!sts, list: list };
+  }
+
   // 직업 한 항목(wealth-career.js s3.jobs 의 j): 순위·추천 근거는 그대로, 용신·희신 활용과 주의만 덧붙인다
   function job(M, ch, j) {
     if (!M || !ch || !ch.unified || !j) return null;
@@ -146,7 +192,7 @@
       : '오래 할 일을 고른다면 ' + ELS[e].jobUse + '이 잘 맞아요.';   // 주의 문장은 상세풀이 블록(reading-feature esBlock)이 맡는다 — 장 사이 같은 문장 반복 방지
     return { key: lens + '|' + e, text: t };
   }
-  var api = { version: VERSION, ELS: ELS, EL_K: EL_K, LUCK_KEYS: LUCK_KEYS, natal: natal, job: job, luck: luck, plainNote: plainNote };
+  var api = { version: VERSION, ELS: ELS, EL_K: EL_K, LUCK_KEYS: LUCK_KEYS, natal: natal, chain: chain, job: job, luck: luck, plainNote: plainNote };
   G.MantraElementStrategy = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
