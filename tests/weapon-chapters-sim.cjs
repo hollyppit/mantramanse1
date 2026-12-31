@@ -32,7 +32,7 @@ WC.on = true;
 const stat = { status: {}, topicShown: { self: 0, wealth: 0, career: 0, love: 0, remedy: 0 }, dupSentences: 0, dupExamples: [], buildShown: {}, avgChars: { self: 0, wealth: 0, career: 0, love: 0, remedy: 0 }, nohour: { selfNote: 0, others: 0 } };
 const rows = WC.DEFAULT_ROWS, TOPIC_ID = {}; Object.keys(rows).forEach(id => { if (!rows[id].view) TOPIC_ID[rows[id].topic] = id; });
 const GRAPH_IDS = Object.keys(rows).filter(id => rows[id].view === 'graph'), AXES_IDS = Object.keys(rows).filter(id => rows[id].view === 'axes');
-const HEAD = { self: '나의 핵심 주특기', wealth: '경제활동의 주특기', career: '직업적 주특기', love: '관계에서의 주특기', remedy: '주특기로 운을 쓰는 법' };
+const HEAD = { self: '타고난 특기', wealth: '힘이 되는 기운과 버는 법', career: '힘이 되는 기운과 일', love: '관계에서의 특기', remedy: '특기를 쓰는 법' };
 const results = [];
 function runOne(inp, i, tag) {
   const ch = M.compute(inp), H = { M, ch, now, name: '' }, A = W.analyze(M, ch);
@@ -41,8 +41,8 @@ function runOne(inp, i, tag) {
   const sure = A.weapons.length && A.status !== 'undetermined' && A.status !== 'complex';
   // 6 없음·미확정
   // 발현 그래프: 특기가 확정이면 그래프·요약, 아니면 생략. 그래프는 점수 숫자 없이 단계 눈금만
-  GRAPH_IDS.forEach(id => { const h = gout[id]; if (!sure) assert.equal(h, null, id + ' 그래프 생략'); else { assert.ok(h && /<svg/.test(h) && /주특기 발현 그래프/.test(h), id + ' 그래프'); const s = txt(h); assert.ok(!/undefined|NaN|\[object|null/.test(s), id + ' 빈 값'); assert.ok(!WC.BANNED.test(s), id + ' 금지 표현'); assert.ok(!/\d+점/.test(s), id + ' 점수 숫자'); stat.graphShown = (stat.graphShown || 0) + 1; } });
-  if (!sure) { assert.ok(out.self && /주특기/.test(txt(out.self)), '종합 안내'); ['wealth', 'career', 'love', 'remedy'].forEach(t => assert.equal(out[t], null, t + ' 생략')); }
+  GRAPH_IDS.forEach(id => { const h = gout[id]; if (!sure) assert.equal(h, null, id + ' 그래프 생략'); else { assert.ok(h && /<svg/.test(h) && /힘이 되는 기운의 흐름/.test(h), id + ' 그래프'); const s = txt(h); assert.ok(!/undefined|NaN|\[object|null/.test(s), id + ' 빈 값'); assert.ok(!WC.BANNED.test(s), id + ' 금지 표현'); assert.ok(!/\d+점/.test(s), id + ' 점수 숫자'); stat.graphShown = (stat.graphShown || 0) + 1; } });
+  if (!sure) { assert.ok(out.self && /특기/.test(txt(out.self)), '종합 안내'); ['wealth', 'career', 'love', 'remedy'].forEach(t => assert.equal(out[t], null, t + ' 생략')); }
   else {
     const w = A.weapons[0];
     WC.TOPICS.forEach(t => {
@@ -89,28 +89,21 @@ T('11 바람·기량·결과', () => {
   dev.slice(0, 60).forEach(inp => {
     const ch = M.compute(inp), sd = R.SajuData.build(ch, { now }), A = W.analyze(M, ch), sure = A.weapons.length && A.status !== 'undetermined' && A.status !== 'complex';
     AXES_IDS.forEach(id => {
-      const o = FEAT.build(wf({ id, editorialContractId: id }, { M, ch, sd, now, name: '', assets: {}, videos: {} })), s = txt(o ? (o.lead || '') + (o.rest || '') : ''), has = /바람과 기량으로 다시 본/.test(s);
+      const o = FEAT.build(wf({ id, editorialContractId: id }, { M, ch, sd, now, name: '', assets: {}, videos: {} })), s = txt(o ? (o.lead || '') + (o.rest || '') : ''), has = /힘이 되는 기운으로 다시 본/.test(s);
       if (!sure) { assert.ok(!has, id + ' 특기 미확정인데 블록'); return; }
       if (!has) return; stat.axes.shown[id] = (stat.axes.shown[id] || 0) + 1;
       assert.ok(!/undefined|NaN|\[object|null/.test(s), id + ' 빈 값'); assert.ok(!/반드시|무조건|보장|성공 확률/.test(s), id + ' 금지어');
-      const seg = s.slice(s.indexOf('바람과 기량으로 다시 본')), names = (seg.match(/→ (전성기|발휘기|돌파기|순항기|정비기)/g) || []).map(x => x.slice(2)); assert.ok(names.length >= 1, id + ' 갈래 이름'); names.forEach(n => { assert.ok(NAMES.includes(n)); stat.axes.kinds[n] = (stat.axes.kinds[n] || 0) + 1; });
+      const seg = s.slice(s.indexOf('힘이 되는 기운으로 다시 본')), names = (seg.match(/→ (기회|받쳐 줌|애써야|다지기)/g) || []).map(x => x.slice(2)); assert.ok(names.length >= 1, id + ' 갈래 이름'); names.forEach(n => { assert.ok(['기회', '받쳐 줌', '애써야', '다지기'].includes(n)); stat.axes.kinds[n] = (stat.axes.kinds[n] || 0) + 1; });
       if (id === 'timeline_self_peak') { const pk = R.PeakReading.build(sd, '', { M, ch, now }); assert.equal(names.length, pk.readingVisualData.peakPicks.length, '전성기 고른 대운 수 = 갈래 수'); (seg.match(/인생 흐름 (\d+)점 (좋음|무난|조심)/g) || []).forEach(x => { const m = x.match(/(\d+)점 (\S+)/); assert.equal(R.ReadingText.tierOf(+m[1]).n, m[2], '바람 = 전성기 점수 등급'); }); }
       else { const kind = rows[id].topic === 'self' ? 'career' : rows[id].topic, top = FEAT.rank(M, ch, now, kind, rows[id].scope === 'month' ? 'month' : 'year').slice(0, 3); top.forEach(x => assert.ok(seg.includes(x.v + '점'), id + ' 순위 점수 그대로 ' + x.v)); }
     });
   });
   AXES_IDS.forEach(id => assert.ok(stat.axes.shown[id] > 0, id + ' 한 번도 안 붙음'));
-  // 전성기 순위 기량 반영(2026-11-28): 갈래 순서(전성기 → 발휘기 → 순항기 → 나머지)가 지켜지고, 1위 = 그래프 아래 순위 1위, 스위치 끔이면 예전(바람 점수만)과 같음
-  const QO = { '전성기': 0, '발휘기': 1, '순항기': 2, '돌파기': 3, '정비기': 4 }; stat.peakRank = { blade: 0, topChanged: 0 };
+  // 2026-12-31(사용자: 특기는 보조): 전성기 순위는 특기로 고르지 않고 흐름 점수로만 — 특기 스위치와 상관없이 같은 결과
   dev.slice(0, 80).forEach(inp => {
-    const ch = M.compute(inp), sd = R.SajuData.build(ch, { now }), b = R.PeakReading.build(sd, '', { M, ch, now }), vd = b.readingVisualData; if (vd.peakRule !== 'blade' || !vd.peakPicks.length) return; stat.peakRank.blade++;
-    const sel = (b.readingCore.why.split(/\n/).find(l => l.startsWith('선정: ')) || '').slice(4).split(/ · (?=[갑을병정특기경신임계][자축인묘진사오미신유술해] )/);
-    const ks = sel.map(s => (s.match(/(전성기|발휘기|순항기|돌파기|정비기)$/) || [])[1]).filter(Boolean).map(k => QO[k]);
-    for (let i = 1; i < ks.length; i++) assert.ok(ks[i] >= ks[i - 1], '갈래 순서 ' + sel.join(' / '));
-    assert.equal(vd.peakOrder[0], vd.peakSelected, '1위 = 가장 강한 때'); assert.deepEqual(vd.peakOrder.slice().sort(), vd.peakPicks.slice().sort(), '순위 목록 = 고른 시기');
-    const o = R.PeakReading.build(sd, ''); if (o.readingVisualData.peakSelected !== vd.peakSelected) stat.peakRank.topChanged++;
-    WC.on = false; const off = R.PeakReading.build(sd, '', { M, ch, now }); WC.on = true; assert.equal(off.readingVisualData.peakRule, 'wind', '스위치 끔이면 바람만'); assert.deepEqual(off.readingVisualData.peakPicks, o.readingVisualData.peakPicks, '스위치 끔 = 예전 순위');
+    const ch = M.compute(inp), sd = R.SajuData.build(ch, { now }), on = R.PeakReading.build(sd, '', { M, ch, now }).readingVisualData, plain = R.PeakReading.build(sd, '').readingVisualData;
+    assert.equal(on.peakRule, 'wind', '특기로 고르지 않음'); assert.deepEqual(on.peakPicks, plain.peakPicks, '특기 유무와 같은 순위'); assert.equal(on.peakSelected, plain.peakSelected);
   });
-  assert.ok(stat.peakRank.blade > 40, '기량 반영 표본');
   // 만세력 전성기 표시(2026-11-28): reading-text.js 없이 lifeScore + MantraWeapon.daeunBlades 로 고른 결과 = 유료 전성기 장
   dev.slice(0, 80).forEach(inp => {
     const ch = M.compute(inp), sd = R.SajuData.build(ch, { now }); sd.daewoon.forEach(p => assert.equal(R.PeakReading.lifeScore(p), R.ReadingText.timingScore(p, 'life'), '인생 흐름 점수 같음'));

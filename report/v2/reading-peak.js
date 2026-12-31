@@ -36,6 +36,7 @@ function ageOf(p){var a=Math.floor(p.startAge);return a+'~'+(a+10)+'세';}
 var ORD=['첫째','둘째','셋째'];
 var EDGE={opportunity:'새로 해볼 일을 실제로 꺼내는 데',expansion:'이미 해본 일을 더 넓게 쓰는 데',harvest:'끝낸 일을 평가와 보상으로 연결하는 데',accumulation:'다음에도 써먹을 실력을 남기는 데',transition:'방법과 방향을 바꿔 새 판을 짜는 데',defense:'흔들리지 않게 기반을 지키는 데'};
 var EDGE_DO={opportunity:'먼저 던진 작은 제안이 다음 만남으로 이어지게, 답을 받으면 후속 약속까지 잡으세요. 제안만 하고 끝내는 게 제일 아까워요.',expansion:'잘되는 방법은 다른 일에도 그대로 옮겨 쓰세요. 순서와 걸린 시간을 남겨 두면 두 번째부터는 품이 반으로 줄어요.',harvest:'결과는 기록으로 남아야 값이 돼요. 칭찬받은 내용과 실제 보상을 따로 확인하세요.',accumulation:'한 번 익힌 방법을 다음 작업에 바로 또 써 보세요. 손에 붙어야 실력이에요.',transition:'바꾸고 싶은 것 딱 하나만 정하고, 바꾼 뒤 뭐가 나아졌는지 확인하세요.',defense:'고정비와 이미 맡은 일부터 정리하세요. 새 기회가 와도 받을 여유가 없으면 그림의 떡이에요.'};
+// 2026-12-31(사용자): 특기는 보조 — 전성기 순위는 다시 흐름 점수로만 고른다(아래 기량 경로는 꺼 둠).
 // 2026-11-28 기량 반영: ctx{M,ch,now}가 있고 주특기 블록 스위치가 켜져 주특기가 확정이면, 바람(인생 흐름 점수)·기량(1순위 주특기 대운 발현도)로 고른다.
 //  갈래 순서 전성기(기량 오름+바람 좋음) > 발휘기(기량 오름+바람 무난) > 순항기(기량 쉼+바람 좋음) > 정비기, 같은 갈래는 바람 점수 → 기량 세기 → 이른 구간. 점수는 더하지 않는다.
 var QN=['전성기','발휘기','순항기','돌파기','정비기'];
@@ -45,7 +46,7 @@ function build(sd,name,ctx){
  sd=sd||{};
  var periods=(sd.daewoon||[]).filter(function(p){return Number.isFinite(p.startYear)&&Number.isFinite(p.endYear)&&Number.isFinite(p.startAge)&&typeof p.season==='string';}),now=sd.nowYear||new Date().getFullYear(),nm=String(name||'').trim().replace(/님$/,'')||'사용자';
  var rows=periods.filter(function(p){return p.startAge<90;}),ci=curIndex(rows,sd);
- var BL=null;try{BL=ctx&&ctx.blades?ctx.blades:ctx&&R.WeaponChapters&&R.WeaponChapters.daeunBlades?R.WeaponChapters.daeunBlades(ctx.M,ctx.ch,ctx.now||Date.now()):null;}catch(e){BL=null;}   // ctx.blades: 만세력이 같은 방식(1순위 주특기 대운 발현도)으로 만든 표
+ var BL=null;if(false)try{BL=ctx&&ctx.blades?ctx.blades:ctx&&R.WeaponChapters&&R.WeaponChapters.daeunBlades?R.WeaponChapters.daeunBlades(ctx.M,ctx.ch,ctx.now||Date.now()):null;}catch(e){BL=null;}   // ctx.blades: 만세력이 같은 방식(1순위 주특기 대운 발현도)으로 만든 표
  var scored=rows.map(function(p,i){return {p:p,i:i,n:scoreOf(p),cur:i===ci,past:ci>=0?i<ci:p.endYear<now,b:BL&&BL[p.startYear]||null};});
  var blade=!!BL&&scored.some(function(x){return x.b;});
  var shift=sd.daewoonShift,ending=shift&&shift.phase==='ending';

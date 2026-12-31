@@ -250,14 +250,9 @@
   //  · 그래프 칸을 눌러도 아래 칸과 같은 풀이가 열린다(data-wpc)
   // 2026-12-31 용신 흐름 × 주특기 기량(사용자): 용신 흐름이 주선, 특기는 보조선. 두 값은 합산하지 않고 조합 이름만 붙인다.
   //  용신 흐름 = 그 시기 천간(0.4)·지지 정기(0.6)가 용신(+2)·희신(+1)·한신(0)·구신(-1)·기신(-2) 중 무엇인지. 합충은 보지 않는 글자 기준.
-  var YW = { '용신': 2, '희신': 1, '한신': 0, '구신': -1, '기신': -2 }, YN = { hi: '좋음', mid: '보통', lo: '약함' };
-  function yongFlow(ch, r) {
-    var roles = ch && ch.unified && ch.unified.roles, L = r && r.best && r.best.letters; if (!roles || !L || !L.stem || !L.branch) return null;
-    if (![0, 1, 2, 3, 4].some(function (e) { return roles[e] === '용신'; })) return null;
-    var v = (YW[roles[L.stem.el]] || 0) * 0.4 + (YW[roles[L.branch.mainEl]] || 0) * 0.6;
-    return { v: v, k: v >= 0.6 ? 'hi' : v <= -0.6 ? 'lo' : 'mid', st: roles[L.stem.el], br: roles[L.branch.mainEl] };
-  }
-  function yq(a, yf) { var shp = /strong|on|shaky/.test(a.level), hi = yf.k === 'hi'; return hi && shp ? ['기회', '용신 흐름과 주특기가 함께 서는 때', 'peak'] : hi ? ['받쳐 줌', '흐름은 도와주고 주특기는 쉬는 때 — 배우고 준비하기 좋아요', 'cruise'] : shp ? ['애써야', '주특기는 서는데 흐름이 덜 받쳐 애써야 하는 때', 'push'] : ['다지기', '둘 다 크지 않아 기본을 다지는 때', 'tune']; }
+  var YN = { hi: '좋음', mid: '보통', lo: '약함' };
+  function yongFlow(ch, r) { var w = W(); return w.yongFlow ? w.yongFlow(ch, r) : null; }
+  function yq(a, yf) { return W().yongName(a, yf); }
   function qOf(r) { var a = r && r.best; if (!a) return null; if (r.yf) return yq(a, r.yf); if (!r.favor) return null; return r.q2 ? r.q2.q : quad(a, r.favor.k); }
   function chart(rows, labels, nowIdx, marks, row, bestHtml) {
     var n = rows.length; if (!n) return '';
@@ -476,7 +471,7 @@
     [tl.daeun, tl.seun, tl.wolun].forEach(function (rs) { (rs || []).forEach(function (r) { if (r) r.yf = yongFlow(ch, r); }); });
     var dualAll = tl.daeun.some(function (r) { return r && r.yf; });
     var legend = legendChips(false, dualAll), TWO = dualAll ? '용신 흐름(굵은 선)과 주특기 기량(점선)은 따로 판정하고 합산하지 않아요. 용신 흐름은 그 시기 천간·지지가 용신·희신인지로 봐요.' : d.twoAxes, TTL = dualAll ? '용신 흐름과 주특기 타이밍' : '주특기 발현 타이밍';   // 2026-12-16 긴 문장 범례 → 칩
-    var pkLine = pk.length ? '<p class="wp-note wp-pkl"><b>전성기 순위</b> ' + pk.map(function (x, n) { var dx = du[x.i]; return '<span class="wp-pkn">' + (n + 1) + '</span> ' + E(dx.startAge + '세 ' + M.gzName(dx) + '(' + dx.startYear + '~) ' + (same ? '바람 ' + x.n + '점 ' + x.tier + ' · 기량 ' + x.levelK + ' → ' : '') + x.name); }).join(' · ') + '</p>' : '';
+    var pkLine = pk.length && !dualAll ? '<p class="wp-note wp-pkl"><b>전성기 순위</b> ' + pk.map(function (x, n) { var dx = du[x.i]; return '<span class="wp-pkn">' + (n + 1) + '</span> ' + E(dx.startAge + '세 ' + M.gzName(dx) + '(' + dx.startYear + '~) ' + (same ? '바람 ' + x.n + '점 ' + x.tier + ' · 기량 ' + x.levelK + ' → ' : '') + x.name); }).join(' · ') + '</p>' : '';
     // 2026-12-16 전성기 순위는 그래프 위 '한눈에' 칩으로(1위 초록), 점수·기량은 칩 안 작은 글씨. 그래프 없는 원국 탭은 예전 한 줄 그대로
     var pkChips = pk.map(function (x, n) { var dx = du[x.i]; return '<span class="wp-gl' + (n === 0 ? ' best' : '') + '">' + (n === 0 ? '<b>전성기</b> ' : '') + '<span class="wp-pkn">' + (n + 1) + '</span> ' + E(dx.startAge + '세 ' + M.gzName(dx) + '(' + dx.startYear + '~)') + ' · <b>' + E(x.name) + '</b>' + (same ? ' <span class="wp-note">바람 ' + E(x.n + '점 ' + x.tier) + ' · 기량 ' + E(x.levelK) + '</span>' : '') + '</span>'; }).join('');
     var block = function (row, rows, labs, subs, nowIdx, secT) {

@@ -599,7 +599,17 @@
     var out = {}; (ch.daeun && ch.daeun.list || []).forEach(function (x) { var r = luck(M, ch, x, 'daeun'), a = r && r.acts && r.acts[0]; if (a && Number.isFinite(x.startYear)) out[x.startYear] = { level: a.level, levelK: a.levelK, sharp: /strong|on|shaky/.test(a.level), power: { strong: 3, on: 2, shaky: 1 }[a.level] || 0 }; });
     return Object.keys(out).length ? out : null;
   }
-  var api = { VERSION: VERSION, daeunBlades: daeunBlades, CFG: CFG, ACT: ACT, KIND_K: KIND_K, crossCheck: crossCheck, periodCore: periodCore, TYPE_K: TYPE_K, PLUS_K: PLUS_K, analyze: analyze, luck: luck, timeline: timeline, favor: favor, readPair: readPair, judge: judge, sig: sig, _elementFacts: elementFacts };
+  // 2026-12-31 힘이 되는 기운(용신) 흐름 × 타고난 특기 — 만세력 그래프와 상세풀이가 같이 쓴다. 두 값은 합산하지 않고 조합 이름만 붙인다.
+  //  흐름 = 그 시기 천간(0.4)·지지 정기(0.6)가 용신(+2)·희신(+1)·한신(0)·구신(-1)·기신(-2) 중 무엇인지(합충은 보지 않는 글자 기준)
+  var YW = { '용신': 2, '희신': 1, '한신': 0, '구신': -1, '기신': -2 };
+  function yongFlow(ch, r) {
+    var roles = ch && ch.unified && ch.unified.roles, L = r && r.best && r.best.letters; if (!roles || !L || !L.stem || !L.branch) return null;
+    if (![0, 1, 2, 3, 4].some(function (e) { return roles[e] === '용신'; })) return null;
+    var v = (YW[roles[L.stem.el]] || 0) * 0.4 + (YW[roles[L.branch.mainEl]] || 0) * 0.6;
+    return { v: v, k: v >= 0.6 ? 'hi' : v <= -0.6 ? 'lo' : 'mid', st: roles[L.stem.el], br: roles[L.branch.mainEl] };
+  }
+  function yongName(a, yf) { var shp = /strong|on|shaky/.test(a.level), hi = yf.k === 'hi'; return hi && shp ? ['기회', '힘이 되는 기운과 특기가 함께 서는 때', 'peak'] : hi ? ['받쳐 줌', '흐름은 도와주고 특기는 쉬는 때 — 배우고 준비하기 좋아요', 'cruise'] : shp ? ['애써야', '특기는 서는데 흐름이 덜 받쳐 애써야 하는 때', 'push'] : ['다지기', '둘 다 크지 않아 기본을 다지는 때', 'tune']; }
+  var api = { yongFlow: yongFlow, yongName: yongName, VERSION: VERSION, daeunBlades: daeunBlades, CFG: CFG, ACT: ACT, KIND_K: KIND_K, crossCheck: crossCheck, periodCore: periodCore, TYPE_K: TYPE_K, PLUS_K: PLUS_K, analyze: analyze, luck: luck, timeline: timeline, favor: favor, readPair: readPair, judge: judge, sig: sig, _elementFacts: elementFacts };
   G.MantraWeapon = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
