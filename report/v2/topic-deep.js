@@ -191,7 +191,7 @@
       lines = rkLine('직장? 사업?', p.work.name + '. ' + p.work.why) + lines;
       lines += rkLine('이때 할 일', ACT[p.condition] || ACT['보통']);
       prev = { id: p.main.id, name: p.form.name };
-      return rkCard(0, head, '', '<p class="td-mut">' + esc(p.stance) + '</p>' + lines + burden);
+      return '<section class="dp-embed dp rk-card dp-job"><div class="rk-head"><h4>' + esc(head) + '</h4></div><p class="td-mut">' + esc(p.stance) + '</p>' + lines + burden + '</section>';
     }).join('');
     return box(PV[view][0], PV[view][1], body + '<p class="td-foot">나이는 사주의 10년 흐름이 바뀌는 때를 기준으로 했어요. 그 일을 꼭 해야 한다는 뜻이 아니라, 옮기거나 새로 시작할 때의 참고예요.</p>');
   }
