@@ -10,7 +10,7 @@
      특기가 기신·구신이면 weaponNote(일의 중심보다 색깔로), 부담 방식 직업은 costNote. 2판은 mode 'gyeok2' 로 그대로 남긴다. */
 (function (G) {
   'use strict';
-  var VERSION = 'job-weapon-20261206-gyeok3';   // 3판(2026-12-06): 판(격) → 오래 가는 방식(용신) → 특기(색깔). 2판은 mode 'gyeok2'
+  var VERSION = 'job-weapon-20261231-gyeok3-periods';   // 3판(2026-12-06): 판(격) → 오래 가는 방식(용신) → 특기(색깔). 2판은 mode 'gyeok2'
   //   // 2판 보완: 상신에 강약 반영, 판·상신 둘 다 기신·구신이면 두 번째는 용신 쪽   // 2판: 월령 격국이 일의 판, 상신이 두 번째 방식(아래 judgeGyeok). 1판은 judgeLegacy
   var EL_K = ['목', '화', '토', '금', '수'], EL_H = ['木', '火', '土', '金', '水'], GN = ['비겁', '식상', '재성', '관성', '인성'];
   // 방식 다섯 갈래(g = 일간 기준 십성 묶음 번호, weapon.js 와 같음)
@@ -60,7 +60,7 @@
   // 3판(2026-12-06): 직업은 판 → 지속(용신) → 색깔(특기) 순으로 거른다. 특기 재료가 없어도 후보에 들고(재료 우선 거르기 없음),
   //  지속 = 그 직업에 쓰이는 방식들의 용신 역할 평균(−2~2 → 0~1). 두 방식 중 용신 역할이 나은 쪽이 직업 3칸 중 2칸을 차지한다.
   //  개인 맞춤: pers = 엔진 활동 분야 점수(careerProfile.byKey, 업무 성향·억부·조후 포함)를 직업 cats 비중으로 평균, env = 직업 업무 환경 ↔ 내 업무 성향 축.
-  var W3 = { frame: 0.22, sang: 0.22, sus: 0.20, pers: 0.18, env: 0.08, mat: 0.10, costCut: 0.35 };   // costCut: 기신·구신 방식은 판·상신이어도 맞는 정도를 35%만 센다(다스려 쓰는 판)
+  var W3 = { frame: 0.22, sang: 0.22, sus: 0.25, pers: 0.23, env: 0.08, costCut: 0.35 };   // 2026-12-31 특기 재료 가산 삭제(사용자 결정)   // costCut: 기신·구신 방식은 판·상신이어도 맞는 정도를 35%만 센다(다스려 쓰는 판)
   // 직업 업무 환경(env) → 업무 성향 축 [축, 극, 쉬운 말]
   var ENV_AX = {
     org: { org: ['independence', '조직', '조직 안에서 일하는 쪽'], ind: ['independence', '독립', '내 재량으로 일하는 쪽'] },
@@ -175,7 +175,7 @@
   function attachRoles(K, jobs) { (jobs || []).forEach(function (x) { var j = x.job || x.j, rl = K.roleFor(j); x.role = rl ? rl.best : null; x.avoidRole = rl ? rl.avoid : null; if (x.sus == null) x.sus = Math.round(K.susOf(j._ways || {}) * 100) / 100; if (x.pers == null) x.pers = Math.round(K.catFit(j) * 100); if (!x.envHit) x.envHit = K.envFit(j.env).hit; }); }
   function judgeGyeok(M, ch, opt, v2) {
     var W = G.MantraWeapon, D = G.MantraWealthCareerData; if (!W || !D || !D.JOBS) return null;
-    var F = frameOf(M, ch); if (!F || F.path === 'fallback') { var lg = judgeLegacy(M, ch, opt); if (lg && lg.ok && F) { lg.gyeok = F; lg.mode = 'gyeok'; lg.lead = (F.hold ? '(태어난 시간을 몰라 잠정) ' : '') + F.text + '.'; lg.leadPlain = plainLead(F, lg.pick); if (!v2) attachRoles(kitOf(M, ch, lg.ways, lg.pick), lg.jobs); } return lg; }
+    var F = frameOf(M, ch); if (!F || F.path === 'fallback') { var lg = judgeLegacy(M, ch, v2 ? opt : Object.assign({}, opt, { noMat: true })); if (lg && lg.ok && F) { lg.gyeok = F; lg.mode = 'gyeok'; lg.lead = (F.hold ? '(태어난 시간을 몰라 잠정) ' : '') + F.text + '.'; lg.leadPlain = plainLead(F, lg.pick); if (!v2) attachRoles(kitOf(M, ch, lg.ways, lg.pick), lg.jobs); } return lg; }
     var A; try { A = W.analyze(M, ch); } catch (e) { return null; } if (!A || !A.ok) return null;
     var list = A.weapons.length ? A.weapons : (A.complex || []); if (!list.length) return { ok: false, reason: 'none', A: A };
     var w1 = list[0], w2 = list[1] || null, R = rankWaysGyeok(M, ch, F), ways = R.ways, pick = R.pick;
@@ -189,7 +189,7 @@
         else {
           sus = susOf(wy); var pf = catFit(j), ef = envFit(j.env);
           way = a > b || (a === b && pick[0].r >= pick[1].r) ? pick[0] : pick[1];
-          s = W3.frame * (pick[0].r < 0 ? W3.costCut : 1) * a + W3.sang * (pick[1].r < 0 ? W3.costCut : 1) * b + W3.sus * sus + W3.pers * pf + W3.env * ef.v + W3.mat * Math.min(1, mat + mat2);
+          s = W3.frame * (pick[0].r < 0 ? W3.costCut : 1) * a + W3.sang * (pick[1].r < 0 ? W3.costCut : 1) * b + W3.sus * sus + W3.pers * pf + W3.env * ef.v;
         }
         return { j: j, s: Math.round(s * 1000) / 1000, mat: mat, way: way, a: a, b: b, sus: Math.round(sus * 100) / 100, pers: pf != null ? Math.round(pf * 100) : null, envHit: ef ? ef.hit : [] };
       }).filter(function (x) { return (x.a >= 0.25 || x.b >= 0.25) && (!needMat || x.mat > 0); }).sort(function (a, b) { return b.s - a.s || a.j.id.localeCompare(b.j.id); });
@@ -224,16 +224,16 @@
     var scored = jobs.map(function (j) {
       var mat = (j.els && j.els[EL_K[w1.el]]) || 0, mat2 = w2 && j.els ? (j.els[EL_K[w2.el]] || 0) * 0.5 : 0, wy = j._ways || {};
       var a = wy[pick[0].id] || 0, b = pick[1] ? (wy[pick[1].id] || 0) * 0.7 : 0, way = a >= b ? pick[0] : pick[1];
-      var s = (mat + mat2) * (a + b);
+      var s = opt.noMat ? a + b : (mat + mat2) * (a + b);
       return { j: j, s: Math.round(s * 1000) / 1000, mat: mat, way: way, wayV: Math.max(a, b / 0.7 || 0) };
-    }).filter(function (x) { return x.s > 0 && x.mat > 0 && x.wayV >= 0.25; }).sort(function (a, b) { return b.s - a.s || a.j.id.localeCompare(b.j.id); });
+    }).filter(function (x) { return x.s > 0 && (opt.noMat || x.mat > 0) && x.wayV >= 0.25; }).sort(function (a, b) { return b.s - a.s || a.j.id.localeCompare(b.j.id); });
     // 같은 방식만 줄 세우지 않게: 상위 두 방식에서 번갈아(각 방식 최소 2개, 있으면)
     var n = opt.n || 6, byWay = {}, out = [];
     scored.forEach(function (x) { (byWay[x.way.id] = byWay[x.way.id] || []).push(x); });
     var q = pick.map(function (p) { return (byWay[p.id] || []).slice(); });
     while (out.length < n && (q[0].length || (q[1] && q[1].length))) { [0, 1].forEach(function (i) { if (out.length < n && q[i] && q[i].length) out.push(q[i].shift()); }); }
     var matK = EL_K[w1.el] + '(' + EL_H[w1.el] + ')';
-    out = out.map(function (x, i) { return { rank: i + 1, id: x.j.id, name: x.j.name, job: x.j, way: x.way, mat: x.mat, score: x.s, why: matK + ' 특기를 ' + x.way.verb + ' 방식으로 쓰는 일' }; });
+    out = out.map(function (x, i) { return { rank: i + 1, id: x.j.id, name: x.j.name, job: x.j, way: x.way, mat: x.mat, score: x.s, why: (x.mat > 0 ? matK + ' 특기를 ' : '') + x.way.verb + ' 방식으로 쓰는 일' }; });
     var costly = ways.filter(function (x) { return x.costly; });
     return { ok: true, version: VERSION, mode: 'legacy', weapon: { el: w1.el, elK: EL_K[w1.el], elH: EL_H[w1.el], group: w1.group, groupName: GN[w1.group], title: G.MantraWeaponData && G.MantraWeaponData.el ? G.MantraWeaponData.el[w1.el].title : '' }, weapon2: w2 ? { el: w2.el, elK: EL_K[w2.el], groupName: GN[w2.group] } : null, status: A.status, ways: ways, pick: pick, costly: costly, jobs: out };
   }
@@ -262,7 +262,41 @@
     if (F.bad && ws.every(function (w) { return w === F.bad.id; })) return { adj: -12, way: F.bad.id, wayName: F.bad.name, lock: 'bad', ways: ws };
     return { adj: 0, ways: ws };
   }
-  var api = { VERSION: VERSION, MODE: MODE, WAYS: WAYS, waysOfJob: waysOfJob, tagJobs: tagJobs, rankWays: rankWays, frameOf: frameOf, judge: judge, judgeLegacy: judgeLegacy, careerFrame: careerFrame, nameFit: nameFit, waysOfName: waysOfName };
+  // ── 시기별 맞는 일(2026-12-31) ── 직업은 평생 하나가 아니므로 10년 운마다 앞세울 일하는 방식과 직업을 고른다.
+  //  방식 점수 = 타고난 방식(판 2 · 상신 1.5) + 용신 역할×0.5 + 그 10년에 들어온 십성(천간 1.2 · 지지 1.8, 기신·구신이면 30%만).
+  //  직업 점수 = 그 시기 첫 방식 0.4 + 둘째 0.35 + 오래 가는 정도 0.15 + 개인 활동 분야 0.1 + 그 시기에 들어온 득 되는 오행을 쓰는 일 0.35. 특기 오행 가산은 없다.
+  var BR_EL = [4, 2, 0, 0, 2, 1, 1, 2, 3, 3, 2, 4];
+  var STANCE = { 순풍: '벌이고 넓히기 좋은 때', 보통: '하던 일을 다지는 때', 주의: '크게 벌이기 전에 점검할 때', 부담: '지키면서 준비할 때' };
+  function periods(M, ch, opt) {
+    opt = opt || {};
+    var list = ch.daeun && ch.daeun.list, base = judge(M, ch, { n: 4 }); if (!list || !base || !base.ok || !base.pick || base.pick.length < 2) return null;
+    var now = opt.now || Date.now(), cur = -1; list.forEach(function (x, i) { if (x.startMs <= now) cur = i; });
+    var from = Math.max(cur, 0), least = Math.max(20, opt.fromAge || 0); while (from < list.length - 1 && list[from].startAge + 9 < least) from++;
+    var D = G.MantraWealthCareerData, jobs = tagJobs(D.JOBS.filter(function (j) { return j.on !== false; })), K = kitOf(M, ch, base.ways, base.pick);
+    var dEl = Math.floor(ch.pillars.day.s / 2) % 5, p0 = base.pick[0], p1 = base.pick[1];
+    var out = list.slice(from, from + (opt.count || 4)).filter(function (x) { return x.startAge < 75; }).map(function (x) {
+      var sg = (Math.floor(x.s / 2) % 5 - dEl + 5) % 5, bg = (BR_EL[x.b] - dEl + 5) % 5;
+      var ranked = base.ways.map(function (w) {
+        var luck = (sg === w.g ? 1.2 : 0) + (bg === w.g ? 1.8 : 0);
+        return { w: w, luck: luck, s: (w.g === p0.g ? 2 : w.g === p1.g ? 1.5 : 0) + 0.5 * w.r + luck * (w.r >= 0 ? 1 + 0.25 * w.r : 0.3) };
+      }).sort(function (a, b) { return b.s - a.s || b.w.r - a.w.r || a.w.g - b.w.g; });
+      // 곁들일 방식은 그 10년에 새로 들어온 득 되는 십성(지지 우선)을 먼저 — 시기마다 달라지는 몫
+      var main = ranked[0].w, fresh = [bg, sg].map(function (g) { return base.ways.filter(function (w) { return w.g === g; })[0]; }).filter(function (w) { return w.r >= 0 && w.g !== main.g; })[0], second = fresh || ranked[1].w;
+      // 그 10년에 들어온 득 되는 오행(용신·희신·한신)을 재료로 쓰는 직업에 더한다 — 지지 0.6 · 천간 0.4
+      var roles = (ch.unified && ch.unified.roles) || {}, inEl = [[BR_EL[x.b], 0.6], [Math.floor(x.s / 2) % 5, 0.4]].filter(function (e) { return (UF[String(roles[e[0]] || '').replace(/^조건부 /, '')] || 0) >= 0; });
+      var top = jobs.map(function (j) {
+        var wy = j._ways || {}, flow = inEl.reduce(function (t, e) { return t + e[1] * ((j.els && j.els[EL_K[e[0]]]) || 0); }, 0);
+        return { j: j, a: wy[main.id] || 0, s: 0.4 * (wy[main.id] || 0) + 0.35 * (wy[second.id] || 0) + 0.15 * K.susOf(wy) + 0.1 * K.catFit(j) + 0.35 * flow };
+      }).filter(function (q) { return q.a >= 0.25; }).sort(function (a, b) { return b.s - a.s || a.j.id.localeCompare(b.j.id); }).slice(0, opt.n || 3);
+      var burden = ranked.filter(function (q) { return q.luck > 0 && q.w.r < 0; }).map(function (q) { return q.w; });
+      var cond = x.ev && x.ev.condition;
+      return { startAge: x.startAge, endAge: x.startAge + 9, startYear: x.startYear, endYear: x.startYear + 9, current: list.indexOf(x) === cur,
+        condition: cond, stance: STANCE[cond] || STANCE['보통'], main: main, second: second, brought: base.ways.filter(function (w) { return w.g === sg || w.g === bg; }), burden: burden,
+        jobs: top.map(function (q) { var rl = K.roleFor(q.j); return { id: q.j.id, name: q.j.name, role: rl && rl.best ? rl.best.n : '' }; }) };
+    });
+    return out.length ? { ok: true, list: out } : null;
+  }
+  var api = { VERSION: VERSION, MODE: MODE, WAYS: WAYS, waysOfJob: waysOfJob, tagJobs: tagJobs, rankWays: rankWays, periods: periods, frameOf: frameOf, judge: judge, judgeLegacy: judgeLegacy, careerFrame: careerFrame, nameFit: nameFit, waysOfName: waysOfName };
   G.MantraJobWeapon = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

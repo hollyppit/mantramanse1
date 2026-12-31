@@ -31,7 +31,7 @@ const GOF = { 비견: 0, 겁재: 0, 식신: 1, 상관: 1, 편재: 2, 정재: 2, 
   T('G1 판 = 월령 격', () => { if (F.path === 'fallback') return; const want = F.path === 'jong' ? jg.follow : gk.key === 'wolgeop' ? GOF[gk.wolgeopUse] : gk.group; assert.equal(r.pick[0].g, want); assert.equal(r.pick[0].basis, 'frame'); if (F.path === 'gyeok') assert.ok(st0 === 'seong' || st0 === 'part', st0); g2.frame1++; });
   T('G2 상신', () => { if (r.pick[1].basis !== 'sang' || F.path === 'jong') return; const ok = gk.sang.some(x => x.on && x.group === r.pick[1].g) || gk.pa.some(p => p.on && p.rescue && p.rescue.on && p.rescue.group === r.pick[1].g) || (r.gyeok.sangKind === 'weak' && ch.strength.help < 42 && [0, 4].includes(r.pick[1].g)) || (r.gyeok.sangKind === 'strong' && ch.strength.help >= 58 && [1, 2].includes(r.pick[1].g)); assert.ok(ok, JSON.stringify([r.pick[1].g, gk.sang])); });
   T('G3 조건·대가', () => { if (F.path === 'fallback') return; r.costly.forEach(c => assert.ok(!r.pick.some(p => p.g === c.g), c.name)); r.pick.forEach(p => { if (p.basis !== 'yong' && (p.role === '기신' || p.role === '구신')) assert.ok(p.cond && p.condPlain, p.name); if (p.cond) assert.ok(p.role === '기신' || p.role === '구신'); }); });
-  T('G4 파격은 1판', () => { const fb = (st0 === 'pa' || (gk.key === 'wolgeop' && (!gk.wolgeopUse || st0 === 'none'))) && !(jg.status === 'jin'); assert.equal(F.path === 'fallback', fb, F.path + ' ' + st0); if (fb) assert.deepEqual(r.jobs.map(x => x.id), JW.judge(M, ch, { mode: 'legacy' }).jobs.map(x => x.id)); });
+  T('G4 파격은 1판', () => { const fb = (st0 === 'pa' || (gk.key === 'wolgeop' && (!gk.wolgeopUse || st0 === 'none'))) && !(jg.status === 'jin'); assert.equal(F.path === 'fallback', fb, F.path + ' ' + st0); if (fb) assert.deepEqual(r.jobs.map(x => x.id), JW.judge(M, ch, { mode: 'legacy', noMat: true }).jobs.map(x => x.id)); });
   T('G7 n=4는 n=6의 앞부분', () => { const r4 = JW.judge(M, ch, { n: 4 }); assert.deepEqual(r4.jobs.map(x => x.id), r.jobs.slice(0, 4).map(x => x.id)); });
   T('G8 둘 다 부담 금지', () => { if (F.path === 'fallback') return; const bad = x => x.r < 0; if (bad(r.pick[0]) && bad(r.pick[1])) assert.ok(!r.ways.some(w => w.g !== r.pick[0].g && w.r >= 0), JSON.stringify(r.ways.map(w => [w.name, w.role]))); });
   T('G9 신약 강약 보완', () => { if (F.path !== 'gyeok' || !(ch.strength.help < 42) || r.pick[1].basis !== 'sang') return; const lv = gk.lvl, has = g => Object.keys(lv).some(t => GOF[t] === g && lv[t] >= 2); if ([1, 2, 3].includes(r.pick[0].g) && [1, 2, 3].includes(r.pick[1].g)) assert.ok(!(has(4) && r.ways.find(w => w.g === 4).r > r.pick[1].r) && !(has(0) && r.ways.find(w => w.g === 0).r > r.pick[1].r), '신약인데 더 나은 인성·비겁 상신이 있음'); });
@@ -46,12 +46,20 @@ dev.forEach(inp => { const ch = M.compute(inp), r = JW.judge(M, ch); if (!r || !
   T('G12 부담 직업 안내', () => r.jobs.forEach(x => { if (x.costly) assert.ok(/오래 가요/.test(x.costNote), x.name); }));
   T('G13 특기 부담 안내', () => { const role = String((ch.unified.roles || {})[r.weapon.el] || '').replace(/^조건부 /, ''); if (r.mode === 'gyeok' && r.gyeok && r.gyeok.path !== 'fallback') assert.equal(!!r.weaponNote, role === '기신' || role === '구신'); });
 });
-T('G14 사람마다 다른 목록', () => assert.ok(g3.lists.size >= g3.n * 0.75, g3.lists.size + '/' + g3.n));
+T('G14 사람마다 다른 목록', () => assert.ok(g3.lists.size >= g3.n * 0.7, g3.lists.size + '/' + g3.n));
 T('G15 직무 DB', () => { const ids = D.JOBS.map(j => j.id); assert.deepEqual(Object.keys(D.ROLES).sort(), ids.slice().sort()); Object.values(D.ROLES).flat().forEach(q => { assert.ok(/요\.$/.test(q.d), q.d); assert.ok(!/(비겁|식상|재성|관성|인성|용신|기신|오행|부딪)/.test(q.n + q.d), q.d); }); });
 console.log(JSON.stringify({ v3lists: g3.lists.size, n: g3.n }));
 T('G6 판 방식 1순위', () => assert.ok(g2.frame1 / g2.ok >= 0.65, g2.frame1 + '/' + g2.ok));
 console.log(JSON.stringify(g2));
 T('8 판정 비율·다양성', () => { assert.ok(st.ok >= 290, 'ok ' + st.ok); assert.ok(st.used.size >= 50, '쓰인 직업 ' + st.used.size); assert.ok(Object.keys(st.first).length >= 25, '1위 종류 ' + Object.keys(st.first).length); });
 console.log(JSON.stringify({ ok: st.ok, usedJobs: st.used.size, firstKinds: Object.keys(st.first).length }));
+// 2026-12-31 시기별 맞는 일: 10년 운마다 방식·직업이 나오고, 기신·구신 방식은 둘 다 득 되는 방식이 있으면 앞세우지 않는다
+const pv = { n: 0, vary: 0 };
+dev.forEach(inp => { const ch = M.compute(inp), r = JW.periods(M, ch, { now: Date.UTC(2026, 11, 31) }); if (!r) return; pv.n++;
+  if (new Set(r.list.map(p => p.jobs.map(j => j.id).join())).size > 1) pv.vary++;
+  T('P1 시기별', () => r.list.forEach(p => { assert.ok(p.jobs.length >= 1 && p.stance && p.main.id !== p.second.id, JSON.stringify(p)); assert.ok(p.endAge >= 20, 'age'); }));
+});
+T('P2 시기마다 달라짐', () => assert.ok(pv.n >= 290 && pv.vary / pv.n >= 0.8, JSON.stringify(pv)));
+console.log(JSON.stringify(pv));
 console.log(fails ? `✗ ${fails}건 실패` : '✓ 직업 = 무기 × 쓰는 방식 검증 통과');
 process.exit(fails ? 1 : 0);

@@ -32,7 +32,7 @@
   // ── 스위치 ──
   var on = false, ready = false, rev = 0, waiters = [];
   function flagLocal() { try { var f = root.MANTRA_FLAGS; if (f && f.topicDeep === true) return true; var h = root.location && root.location.hostname || ''; if (/^(localhost|127\.0\.0\.1)$/.test(h) || /^[a-z0-9][a-z0-9-]*\.mantramanse\.pages\.dev$/i.test(h)) return /[?&]mantraFlags=[A-Za-z,]*\btopicDeep\b/.test(root.location.search || ''); } catch (e) { } return false; }
-  var DEPS = ['/luck-grade.js?v=20261125-strict', '/compat-pair.js?v=20261220-fix', '/fengshui-data.js?v=20261220-card', '/fengshui-engine.js', '/wealth-career-data.js?v=20261220-card', '/wealth-career-data-2.js?v=20261220-card', '/wealth-career-data-3.js?v=20261220-card', '/wealth-career-jobs.js?v=20261220-card', '/wealth-career-roles.js?v=20261206', '/wealth-career.js?v=20261207-nm', '/region-data.js', '/region-reading-data.js', '/region-reading.js', '/wish-spots.js?v=20261220-card', '/weapon-data.js?v=20261210-pct', '/weapon.js?v=20261129-jt', '/job-weapon.js?v=20261207-nm'];   // 마지막 셋: 직업 = 특기 × 쓰는 방식(2026-11-28)
+  var DEPS = ['/luck-grade.js?v=20261125-strict', '/compat-pair.js?v=20261220-fix', '/fengshui-data.js?v=20261220-card', '/fengshui-engine.js', '/wealth-career-data.js?v=20261220-card', '/wealth-career-data-2.js?v=20261220-card', '/wealth-career-data-3.js?v=20261220-card', '/wealth-career-jobs.js?v=20261220-card', '/wealth-career-roles.js?v=20261206', '/wealth-career.js?v=20261207-nm', '/region-data.js', '/region-reading-data.js', '/region-reading.js', '/wish-spots.js?v=20261220-card', '/weapon-data.js?v=20261210-pct', '/weapon.js?v=20261129-jt', '/job-weapon.js?v=20261231-per'];   // 마지막 셋: 직업 = 특기 × 쓰는 방식(2026-11-28)
   var spots = null;
   function loadScripts() {
     return DEPS.reduce(function (p, src) { return p.then(function () { return new Promise(function (ok) { var s = DOC.createElement('script'); s.src = src; s.async = false; s.onload = ok; s.onerror = ok; DOC.head.appendChild(s); }); }); }, Promise.resolve());
@@ -142,7 +142,7 @@
   function jwLead(jw) { return '타고난 특기 ' + jw.weapon.elK + '(' + jw.weapon.title + ')' + (/[목금]/.test(jw.weapon.elK) ? '을' : '를') + ' ① ' + jw.pick[0].name + (jw.pick[1] ? ' ② ' + jw.pick[1].name : '') + ' 방식으로 쓰는 직업을 골랐어요.' + (jw.leadPlain ? ' ' + jw.leadPlain : '') + jw.pick.filter(function (p) { return p.condPlain; }).map(function (p) { return ' ' + p.name + ': ' + p.condPlain + '.'; }).join(''); }
   function jwBrief(H) {
     var jw = jwOf(H, 4); if (!jw) return null;
-    var body = '<ol class="td-ol">' + jw.jobs.map(function (x) { return '<li><b>' + esc(x.name) + '</b> <span class="td-mut">' + esc(jw.weapon.elK + ' 특기 × ' + x.way.name) + '</span></li>'; }).join('') + '</ol>';
+    var body = '<ol class="td-ol">' + jw.jobs.map(function (x) { return '<li><b>' + esc(x.name) + '</b> <span class="td-mut">' + esc((x.mat > 0 ? jw.weapon.elK + ' 특기 × ' : '') + x.way.name) + '</span></li>'; }).join('') + '</ol>';
     return box('특기와 쓰는 방식으로 본 맞는 일', '같은 재능도 가르치는 사람, 만드는 사람, 파는 사람으로 갈려요. ' + who(H) + ' 사주는 ' + jw.weapon.elK + '(' + jw.weapon.title + ')라는 특기를 ' + jw.pick.map(function (p) { return p.name; }).join('·') + ' 쪽으로 쓸 때 힘이 덜 들고 일도 잘 풀려요. 자세한 직업 순위는 커리어운 ‘나는 어떤 일을 해야 잘할까?’에 있어요.', body);
   }
   function jobs(H, n) {
@@ -162,6 +162,42 @@
     });
     return box('나에게 맞는 직업 TOP ' + list.length, '나에게 맞는 돈 버는 방식과 일하는 환경에 함께 맞는 직업을 골랐어요.', body + '<p class="td-foot">사주에 잘 맞는 일이라고 해서 바로 할 수 있다는 뜻은 아니에요. 필요한 자격은 시행 기관에서 최신 정보를 확인하세요.</p>');
   }
+  // 2026-12-31 시기별 맞는 일(/job-weapon.js periods): 직업은 하나로 고정되지 않아 10년 흐름마다 앞세울 방식과 일을 보여 준다.
+  //  장마다 보는 눈이 다르다(view): now 직업 · move 이직 · side 직장/창업 · plan 10년 전략(전체) · money 재산 · late 50세 이후
+  var PV = {
+    now: ['지금과 다음 10년에 맞는 일', '위 직업 순위는 타고난 바탕이에요. 여기에 시기의 흐름을 더하면 앞세울 일이 이렇게 달라져요.'],
+    move: ['옮긴다면 어느 쪽으로', '이직이나 독립은 때만큼 방향이 중요해요. 시기마다 힘이 실리는 일이 달라요.'],
+    side: ['시기별 직장형·내 일형', '평생 직장인, 평생 사장으로 정해지는 게 아니에요. 10년마다 어느 쪽에 힘이 실리는지 달라져요.'],
+    plan: ['10년 단위로 보는 일의 전략', '평생 한 가지 일만 하지 않아요. 10년마다 들어오는 흐름에 따라 앞세우면 좋은 방식과 일이 달라져요.'],
+    money: ['시기별로 돈이 되는 일하는 방식', '돈을 키우는 방법도 시기마다 달라요. 그때 힘이 실리는 방식으로 벌 때 덜 지치고 오래 가요.'],
+    late: ['50세 이후에 맞는 일', '은퇴 뒤에도 일의 모양은 바뀌어요. 나이대별로 힘이 덜 드는 방식과 일을 골랐어요.'],
+  };
+  var OWN = { sell: 1, self: 1, make: 1 };
+  // 그 10년에 새로 들어오는 것(십성 갈래)과 때에 맞는 행동 — 방향이 같은 시기끼리도 무엇이 달라지는지 보이게
+  var BRING = ['함께하는 사람·경쟁·내 이름', '만들고 표현하는 일', '돈·거래·운영', '책임·직책·조직의 기준', '배움·자격·문서'];
+  var ACT = { 순풍: '미뤄 둔 일을 시작하거나 자리를 넓혀도 좋아요.', 보통: '새로 벌이기보다 지금 일의 질을 올리기 좋아요.', 주의: '옮기거나 투자하기 전에 조건을 글로 확인하세요.', 부담: '수입이 끊기지 않게 지키면서, 다음 일을 작게 준비하세요.' };
+  function periods(H, part) {
+    var J = root.MantraJobWeapon; if (!J || !J.periods || !H.M || !H.ch) return null;
+    var view = part && PV[part.view] ? part.view : 'plan', r = null;
+    try { r = J.periods(H.M, H.ch, { count: view === 'plan' || view === 'late' ? 4 : view === 'side' ? 3 : 2, n: 3, fromAge: view === 'late' ? 50 : null }); } catch (e) { r = null; }
+    if (!r) return null;
+    var prev = null;
+    var body = r.list.map(function (p) {
+      var head = p.startAge + '~' + p.endAge + '세 (' + p.startYear + '~' + p.endYear + ')' + (p.current ? ' · 지금' : '');
+      var jobs = p.jobs.map(function (j) { return j.name + (j.role ? '(' + j.role + ')' : ''); }).join(', ');
+      var burden = p.burden.length ? rkLine('조심할 점', '‘' + p.burden.map(function (w) { return w.name; }).join('’·‘') + '’ 쪽에 끌리기 쉬운데, 오래 하면 많이 지쳐요. 크게 벌이기보다 작게 해 보세요.') : '';
+      var lines = rkLine('앞세울 방식', p.main.name + ' · 곁들일 방식 ' + p.second.name) + rkLine('잘 맞는 일', jobs);
+      if (view === 'move' && prev) lines += rkLine('옮기기 좋은 신호', prev.id === p.main.id ? '일하는 중심은 그대로라, 업종을 바꾸기보다 같은 방식으로 자리를 키우는 쪽이 맞아요.' : '중심이 ‘' + prev.name + '’에서 ‘' + p.main.name + '’ 쪽으로 옮겨 가요. ' + p.startAge + '세 앞뒤가 방향을 바꿔 볼 만한 때예요.');
+      if (view === 'side') lines = rkLine('힘이 실리는 쪽', OWN[p.main.id] ? '내 이름을 걸고 만들거나 파는 일에 힘이 실려요. 부업이나 작은 사업으로 시험해 보기 좋아요.' : '조직이나 정해진 자격 안에서 자리를 잡는 일에 힘이 실려요. 혼자 다 벌이기보다 기반을 쌓는 편이 나아요.') + rkLine('어울리는 일', jobs);
+      var bring = p.brought.map(function (w) { return BRING[w.g]; });
+      if (bring.length) lines = rkLine('이때 새로 들어오는 것', bring.join(', ')) + lines;
+      if (prev && prev.id === p.main.id && view !== 'move') lines += '<p class="td-mut">앞 시기와 큰 방향은 같아요. 달라지는 건 들어오는 것과 속도예요.</p>';
+      lines += rkLine('이때 할 일', ACT[p.condition] || ACT['보통']);
+      prev = p.main;
+      return rkCard(0, head, '', '<p class="td-mut">' + esc(p.stance) + '</p>' + lines + burden);
+    }).join('');
+    return box(PV[view][0], PV[view][1], body + '<p class="td-foot">나이는 사주의 10년 흐름이 바뀌는 때를 기준으로 했어요. 그 일을 꼭 해야 한다는 뜻이 아니라, 옮기거나 새로 시작할 때의 참고예요.</p>');
+  }
   function env(H) {
     var wc = wcOf(H); if (!wc || !wc.s2 || !wc.s2.axes) return null;
     var body = '<div class="td-axes">' + wc.s2.axes.map(function (a) {
@@ -178,18 +214,16 @@
   }
   function industry(H) {
     var FD = root.MantraFengshuiData; if (!FD || !FD.INDUSTRY || !H.ch) return null;
-    // 2026-11-28 주특기 오행(직업 = 특기 × 쓰는 방식의 '재료')이 업종의 주 기운이면 +10, 보조 기운이면 +5
-    var jwI = jwOf(H, 6), wEl = jwI ? jwI.weapon.el : null;
-    var roles = rolesOf(H.ch), rows = FD.INDUSTRY.map(function (x, i) { var a = ROLE_RANK[roles[x.el]], b = ROLE_RANK[roles[x.sub]], wb = wEl == null ? 0 : x.el === wEl ? 10 : x.sub === wEl ? 5 : 0; var JW = root.MantraJobWeapon, jf = null; try { jf = JW && JW.nameFit ? JW.nameFit(H.M, H.ch, x.name) : null; } catch (e) { jf = null; }   // 2026-12-07 직업 판정(일하는 방식)과 같은 쪽이면 더하고, 득이 안 되는 방식만이면 뺀다
-      return { x: x, i: i, v: Math.round(20 + 15 * (a == null ? 2 : a) + 5 * (b == null ? 2 : b)) + wb + (jf ? jf.adj : 0), wb: wb, jf: jf, r1: roles[x.el], r2: roles[x.sub] }; }).sort(function (a, b) { return b.v - a.v || a.i - b.i; });
+    var roles = rolesOf(H.ch), rows = FD.INDUSTRY.map(function (x, i) { var a = ROLE_RANK[roles[x.el]], b = ROLE_RANK[roles[x.sub]]; var JW = root.MantraJobWeapon, jf = null; try { jf = JW && JW.nameFit ? JW.nameFit(H.M, H.ch, x.name) : null; } catch (e) { jf = null; }   // 2026-12-07 직업 판정(일하는 방식)과 같은 쪽이면 더하고, 득이 안 되는 방식만이면 뺀다
+      return { x: x, i: i, v: Math.round(20 + 15 * (a == null ? 2 : a) + 5 * (b == null ? 2 : b)) + (jf ? jf.adj : 0), jf: jf, r1: roles[x.el], r2: roles[x.sub] }; }).sort(function (a, b) { return b.v - a.v || a.i - b.i; });
     // 직업 판정의 중심 방식 업종은 '보완 필요' 칸에, 득이 안 되는 방식만인 업종은 '잘 맞는' 칸에 두지 않는다
     var goodRows = rows.filter(function (r) { return !(r.jf && r.jf.lock === 'bad'); }).slice(0, 4), warnRows = rows.filter(function (r) { return goodRows.indexOf(r) < 0 && !(r.jf && (r.jf.lock === 'good' || r.jf.lock === 'ok')); }).slice(-3);
     // 2026-12-06 카드: 주 기운이 나를 돕는지(초록)·지치게 하는지(빨강) 칩으로, 업종 설명은 한 줄
     var rt = function (r) { return /용신|희신|돕/.test(r || '') ? 'good' : /기신|구신|지치|부담/.test(r || '') ? 'bad' : ''; };
-    var card = function (r, warn) { return { name: r.x.name, score: r.v, scoreLab: '맞는 정도', warn: warn, tags: [{ t: '주 기운 ' + EL[r.x.el] + '(' + EL_HJ[r.x.el] + ') · ' + (r.r1 || '-'), tone: rt(r.r1) }, { t: '보조 ' + EL[r.x.sub] + '(' + EL_HJ[r.x.sub] + ') · ' + (r.r2 || '-'), tone: rt(r.r2) }, r.wb ? { t: '타고난 특기와 같은 기운 +' + r.wb, tone: 'good' } : '', r.jf && r.jf.adj ? { t: (r.jf.adj > 0 ? '일하는 방식 ‘' + r.jf.wayName + '’ 쪽 +' : '득이 안 되는 방식 ‘' + r.jf.wayName + '’ 쪽 ') + r.jf.adj, tone: r.jf.adj > 0 ? 'good' : 'bad' } : ''], say: r.x.note || '' }; };
+    var card = function (r, warn) { return { name: r.x.name, score: r.v, scoreLab: '맞는 정도', warn: warn, tags: [{ t: '주 기운 ' + EL[r.x.el] + '(' + EL_HJ[r.x.el] + ') · ' + (r.r1 || '-'), tone: rt(r.r1) }, { t: '보조 ' + EL[r.x.sub] + '(' + EL_HJ[r.x.sub] + ') · ' + (r.r2 || '-'), tone: rt(r.r2) }, r.jf && r.jf.adj ? { t: (r.jf.adj > 0 ? '일하는 방식 ‘' + r.jf.wayName + '’ 쪽 +' : '득이 안 되는 방식 ‘' + r.jf.wayName + '’ 쪽 ') + r.jf.adj, tone: r.jf.adj > 0 ? 'good' : 'bad' } : ''], say: r.x.note || '' }; };
     var body = '<h4 class="td-h">잘 맞는 업종</h4>' + rcards(goodRows.map(function (r) { return card(r, false); })) +
       '<h4 class="td-h td-h-warn">일하는 방법을 바꿔야 오래 가는 업종</h4><p class="td-note">하면 안 된다는 뜻은 아니에요. 오래 하면 지치기 쉬운 업종이라, 혼자 다 하지 말고 사람과 시간을 나눠 써야 오래 할 수 있어요.</p>' + rcards(warnRows.slice().reverse().map(function (r) { return card(r, true); })).replace(/td-rci is-top/, 'td-rci') .replace(/class="td-rcb">\d위/g, 'class="td-rcb">주의');
-    return box('내 사주와 맞는 업종 순위', '업종마다 많이 쓰는 기운이 달라요. 그 기운이 ' + who(H) + '을 도와주는지, 지치게 하는지를 보고 순위를 매겼어요.' + (rows.some(function (r) { return r.jf && r.jf.adj; }) ? ' 앞에서 추천한 직업과 일하는 방식이 같은 업종은 점수를 더하고(중심 방식 +15·곁 방식 +8), 나에게 득이 안 되는 방식만 쓰는 업종은 뺐어요(−12).' : '') + (wEl != null ? ' 여기에 타고난 특기 ' + EL[wEl] + '(' + EL_HJ[wEl] + ')' + (/[목금]/.test(EL[wEl]) ? '이' : '가') + ' 주 기운인 업종은 10점, 보조 기운인 업종은 5점을 더했어요.' : ''), body + '<p class="td-foot">업종을 오행으로 나눈 것은 전통 분류를 따른 참고용이에요. 실제로 사업이 될지는 상권과 시장을 조사해 보는 게 더 중요해요.</p>');
+    return box('내 사주와 맞는 업종 순위', '업종마다 많이 쓰는 기운이 달라요. 그 기운이 ' + who(H) + '을 도와주는지, 지치게 하는지를 보고 순위를 매겼어요.' + (rows.some(function (r) { return r.jf && r.jf.adj; }) ? ' 앞에서 추천한 직업과 일하는 방식이 같은 업종은 점수를 더하고(중심 방식 +15·곁 방식 +8), 나에게 득이 안 되는 방식만 쓰는 업종은 뺐어요(−12).' : '') + '', body + '<p class="td-foot">업종을 오행으로 나눈 것은 전통 분류를 따른 참고용이에요. 실제로 사업이 될지는 상권과 시장을 조사해 보는 게 더 중요해요.</p>');
   }
 
   /* ③ 궁합: 2026-12-07 사용자 요청 "만세력 궁합 탭과 이 사이트가 연결되면 안 돼, 서로 다른 공간" → 이 풀이 전용 목록(mantra-report-v1-partners)만 읽고 쓴다. 만세력 목록(mantra-manse-v1-partners)은 읽지도 쓰지도 않는다. */
@@ -359,7 +393,7 @@
 
   // ── 장 → 블록 ──
   var KINDS = {
-    'td:sub': function (H, p) { return subTiming(H, p.key, p.scope || 'year'); }, 'td:income': income, 'td:jobs': function (H, p) { return jobs(H, p.n); }, 'td:env': env, 'td:weak': weak, 'td:industry': industry,
+    'td:sub': function (H, p) { return subTiming(H, p.key, p.scope || 'year'); }, 'td:income': income, 'td:jobs': function (H, p) { return jobs(H, p.n); }, 'td:periods': periods, 'td:env': env, 'td:weak': weak, 'td:industry': industry,
     'td:compat': function (H, p, id) { return compat(H, p.rel, id); }, 'td:compatRank': function (H, p, id) { return compatRank(H, p.rel, id); },
     'td:jw': function (H) { return jwBrief(H); }, 'td:dirs': function (H, p) { return dirs(H, p.kind); }, 'td:regions': regions, 'td:house': house, 'td:wish': function (H, p) { return wish(H, p.wish); },
   };
@@ -368,21 +402,22 @@
     timeline_wealth_06: [null, [{ custom: 'td:sub', key: 'windfall' }]],
     timeline_wealth_08: ['투자 성향과 위험한 해', [{ custom: 'td:sub', key: 'windfall', scope: 'month' }]],
     timeline_wealth_09: ['돈 관계에서 사람 보기', [{ custom: 'td:sub', key: 'noble' }, { custom: 'td:compat', rel: 'work' }]],
-    timeline_wealth_12: ['재산을 키우는 시기 전략', [{ custom: 'td:sub', key: 'estate' }]],
+    timeline_wealth_12: ['재산을 키우는 시기 전략', [{ custom: 'td:sub', key: 'estate' }, { custom: 'td:periods', view: 'money' }]],
     timeline_wealth_13: ['재물로 엮이는 사람과의 궁합', [{ custom: 'td:compatRank', rel: 'work' }]],
     timeline_wealth_15: ['재물 명당과 사업장 방향', [{ custom: 'td:wish', wish: 'wealth' }, { custom: 'td:dirs', kind: 'biz' }]],
-    timeline_self_26: [null, [{ custom: 'td:jw' }]],   // 2026-11-28 종합 '타고난 강점과 맞는 일'에 특기 × 쓰는 방식 요약
-    timeline_career_01: [null, [{ custom: 'td:jobs', n: 10 }]],
+    timeline_self_26: [null, [{ custom: 'td:jw' }, { custom: 'td:periods', view: 'now' }]],   // 2026-11-28 종합 '타고난 강점과 맞는 일'에 특기 × 쓰는 방식 요약
+    timeline_career_01: [null, [{ custom: 'td:jobs', n: 10 }, { custom: 'td:periods', view: 'now' }]],
     timeline_career_02: ['돈이 되는 재능 순위', [{ custom: 'td:income' }]],
-    timeline_career_03: ['직장·사업 판단 근거', [{ custom: 'td:env' }, { custom: 'td:sub', key: 'job' }]],
+    timeline_career_03: ['직장·사업 판단 근거', [{ custom: 'td:env' }, { custom: 'td:sub', key: 'job' }, { custom: 'td:periods', view: 'side' }]],
     timeline_career_04: ['리더·전문가 판단 근거', [{ custom: 'td:env' }]],
     timeline_career_05: ['업종 순위', [{ custom: 'td:industry' }]],
     timeline_career_07: ['조직에서 약해지는 지점', [{ custom: 'td:weak' }]],
-    timeline_career_08: [null, [{ custom: 'td:sub', key: 'move' }]],
+    timeline_career_08: [null, [{ custom: 'td:sub', key: 'move' }, { custom: 'td:periods', view: 'move' }]],
     timeline_career_09: ['사업을 벌이기 좋은 해와 방향', [{ custom: 'td:sub', key: 'business' }, { custom: 'td:dirs', kind: 'biz' }]],
-    timeline_career_12: ['10년 커리어 그래프', [{ custom: 'td:sub', key: 'career' }, { custom: 'td:sub', key: 'study' }]],
+    timeline_career_12: ['10년 커리어 그래프', [{ custom: 'td:periods', view: 'plan' }, { custom: 'td:sub', key: 'career' }, { custom: 'td:sub', key: 'study' }]],
     timeline_career_13: ['일로 엮이는 사람과의 궁합', [{ custom: 'td:sub', key: 'noble' }, { custom: 'td:compatRank', rel: 'work' }]],
     timeline_career_15: ['커리어 명당', [{ custom: 'td:wish', wish: 'career' }, { custom: 'td:regions' }]],
+    timeline_self_33: ['50세 이후에 맞는 일', [{ custom: 'td:periods', view: 'late' }]],
     timeline_love_03: ['사람이 붙고 떨어지는 해', [{ custom: 'td:sub', key: 'social' }]],
     timeline_love_05: [null, [{ custom: 'td:compat', rel: 'lover' }]],
     timeline_love_08: [null, [{ custom: 'td:sub', key: 'marriage' }]],

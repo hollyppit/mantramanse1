@@ -1337,7 +1337,7 @@ button.icc { cursor: zoom-in; }
 <script src="aptitude-view.js?v=20261210-pct"></script>
 <script src="weapon-data.js?v=20261210-pct"></script>
 <script src="weapon.js?v=20261129-jt"></script>
-<script src="job-weapon.js?v=20261206-gk3"></script>
+<script src="job-weapon.js?v=20261231-per"></script>
 <script src="weapon-view.js?v=20261216-fs12"></script>
 <script src="report/v2/saju-data.js?v=20261128-pk"></script><script src="report/v2/reading-peak.js?v=20261220-calm"></script><!-- 2026-11-28 전성기 순위: 유료 전성기 장과 같은 계산 -->
 <script src="psych-data.js?v=20261220-flow"></script>
@@ -6900,6 +6900,14 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     return `<section class="card wc-card"><div class="card-h"><div><span class="wc-no">SECTION 02</span><h2>나에게 맞는 업무 환경</h2></div></div><p class="wc-q">“나는 어떤 환경에서 강점을 발휘하는가?”</p>${wcP(r.s2.intro)}${r.s2.axes.map(axis).join('')}${r.s2.cohere.length ? `<div class="wc-kv"><b>앞의 수익 방식과 함께 읽을 점</b>${wcLi(r.s2.cohere)}</div>` : ''}<p class="small muted">${esc((r.s2.note[0] || {}).text || '')}</p></section>`;
   }
   // 2026-11-28 SECTION 03: 직업 = 특기 × 쓰는 방식(job-weapon.js — 유료 커리어 장과 같은 판정). 판정이 없으면 예전 목록(wcS3Old)
+  // 2026-12-31 시기별 맞는 일: 10년 대운마다 앞세울 방식·직업(job-weapon.js periods)
+  function wcPeriods() {
+    let p = null; try { p = window.MantraJobWeapon.periods(M, S.ch, { count: 5, n: 4 }); } catch (e) { p = null; }
+    if (!p) return '';
+    const way = x => `<b>${esc(x.name)}</b> <span class="small muted">${esc(x.tg + ' · ' + x.role)}</span>`;
+    return `<h3 style="margin:14px 0 4px">시기별 맞는 일 (대운)</h3>` + p.list.map(x => `<div class="wc-kv"><b>${x.startAge}~${x.endAge}세 (${x.startYear}~${x.endYear})${x.current ? ' · 현재 대운' : ''} <span class="chip">${esc(x.condition || '보통')}</span></b><p>${esc(x.stance)} — 앞세울 방식 ${way(x.main)}, 곁들일 방식 ${way(x.second)}</p><p>${x.jobs.map(j => esc(j.name + (j.role ? '(' + j.role + ')' : ''))).join(', ')}</p><p class="small muted">이 대운에 들어오는 십성: ${esc(x.brought.map(w => w.tg + '(' + w.role + ')').join(', '))}${x.burden.length ? ' · 끌려도 대가가 큰 방식: ' + esc(x.burden.map(w => w.name).join(', ')) : ''}</p></div>`).join('') +
+      `<p class="small muted">방식 = 타고난 판·상신 + 용신 역할 + 그 대운의 천간·지지 십성(지지를 더 무겁게). 직업은 그 대운에 들어오는 득 되는 오행을 쓰는 일에 가산. 기신·구신 대운 십성은 끌려도 앞세우지 않아요.</p>`;
+  }
   function wcS3(r) {
     let jw = null; try { jw = window.MantraJobWeapon ? window.MantraJobWeapon.judge(M, S.ch, { n: 10 }) : null; } catch (e) { jw = null; }
     if (!jw || !jw.ok || !jw.jobs.length) return wcS3Old(r);
@@ -6908,20 +6916,20 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     const BASIS = { frame: '월령 격', sang: '상신', yong: '용신 순' };   // 2026-12-02 직업 판정 2판(월령 격국 중심)
     const wayTag = (x, n) => `<span class="wc-rk" style="display:inline-grid;margin-right:4px">${n}</span><b>${esc(x.name)}</b> <span class="small muted">${esc((BASIS[x.basis] ? BASIS[x.basis] + ' · ' : '') + x.tg + ' · ' + x.role)}</span>`;
     const conds = jw.pick.filter(x => x.cond);
-    const head = `<div class="wc-hero"><span class="wc-no">${jw.version && /gyeok3/.test(jw.version) ? '직업 = 일의 판(격) → 오래 가는 방식(용신) → 특기(색깔) × 내 업무 성향' : '직업 = 특기 × 쓰는 방식'}</span><h3>${esc(w.elH + ' ' + w.title)} <span class="small muted">${esc(w.elK + ' · ' + w.groupName)}</span></h3>` +
+    const head = `<div class="wc-hero"><span class="wc-no">${jw.version && /gyeok3/.test(jw.version) ? '직업 = 일의 판(격) → 오래 가는 방식(용신) × 내 업무 성향 · 특기는 일하는 색깔' : '직업 = 특기 × 쓰는 방식'}</span><h3>${esc(w.elH + ' ' + w.title)} <span class="small muted">${esc(w.elK + ' · ' + w.groupName)}</span></h3>` +
       `<p class="small" style="margin:6px 0 2px"><b>이 특기를 쓰기 좋은 방식</b></p><p style="margin:0">${jw.pick.map((x, i) => wayTag(x, i + 1)).join(' &nbsp; ')}</p>` +
       (jw.weaponNote ? `<p class="small" style="margin:6px 0 0"><b>특기 쓰는 법</b> ${esc(jw.weaponNote)}</p>` : '') +
       (jw.costly.length ? `<p class="small muted" style="margin:6px 0 0">특기는 통하지만 대가가 큰 방식: ${esc(jw.costly.map(x => x.name + '(' + x.tg + ' · ' + x.role + ')').join(', '))}</p>` : '') +
       (conds.length ? conds.map(x => `<p class="small" style="margin:6px 0 0"><b>${esc(x.name)}</b> 조건 — ${esc(x.cond)}</p>`).join('') : '') +
       (jw.lead ? `<p class="small" style="margin:8px 0 0"><b>판정 근거</b> ${esc(jw.lead)}</p>` : '') +
-      `<p class="small muted" style="margin:6px 0 0">${jw.mode === 'gyeok' ? '방식 순서 = 월령 격(일의 판) → 상신(받쳐 주는 십성) → 나머지는 통합 용신 역할 순. 파격(구원 없음)·월겁격에 쓸 십성이 없으면 용신 순으로 골라요. 직업 점수 = 판·상신 방식(기신·구신이면 35%만) + 그 직업 방식들의 용신 역할(오래 가는 정도) + 활동 분야 적합도(업무 성향·억부·조후) + 업무 환경 일치 + 특기 재료(색깔). 직업마다 맞는 직무 갈래를 따로 골라요' : '방식 순서 = 그 십성 오행의 통합 용신 역할(용신·희신 먼저) → 같으면 업무 방식 축(독립·조직·창작·관리 등)에 가까운 쪽'}</p></div>`;
+      `<p class="small muted" style="margin:6px 0 0">${jw.mode === 'gyeok' ? '방식 순서 = 월령 격(일의 판) → 상신(받쳐 주는 십성) → 나머지는 통합 용신 역할 순. 파격(구원 없음)·월겁격에 쓸 십성이 없으면 용신 순으로 골라요. 직업 점수 = 판·상신 방식(기신·구신이면 35%만) + 그 직업 방식들의 용신 역할(오래 가는 정도) + 활동 분야 적합도(업무 성향·억부·조후) + 업무 환경 일치(특기 재료 가산 없음). 직업마다 맞는 직무 갈래를 따로 골라요' : '방식 순서 = 그 십성 오행의 통합 용신 역할(용신·희신 먼저) → 같으면 업무 방식 축(독립·조직·창작·관리 등)에 가까운 쪽'}</p></div>`;
     const job = x => { const j = x.job, o = old[j.id] || old[j.name]; return `<details class="wc-job"><summary><span class="wc-rk">${x.rank}</span><span class="wc-jn"><b>${esc(j.name)}</b><span class="small muted">${esc((x.role ? '그중 ' + x.role.n + ' · ' : '') + x.way.name + '(' + x.way.tg + ' · ' + x.way.role + ')' + (x.mat > 0 ? ' · ' + w.elH + ' 특기' : ''))}</span></span>${x.costly ? '<span class="chip" style="background:#fdecea;color:#a3442a">오래 하면 소모 큼</span>' : ''}<span class="chip">${esc(BAR[j.barrier] || '')}</span></summary><div class="wc-jb">
       ${x.role ? `<div class="wc-kv"><b>이 사람에게 맞는 직무</b><p><b>${esc(x.role.n)}</b> — ${esc(x.role.d)}</p>${x.avoidRole ? `<p class="small muted">피하면 좋은 갈래: ${esc(x.avoidRole.n)} — ${esc(x.avoidRole.d)}</p>` : ''}</div>` : ''}<div class="wc-kv"><b>추천 이유</b><p>${esc(x.why)}이에요. ${x.mat > 0 ? `이 직업에 쓰이는 기운 중 ${esc(w.elK)} 비중 ${Math.round(x.mat * 100)}%, ` : `${esc(w.elK)} 특기는 이 일에서 곁들이는 색깔이고, `}${esc(x.way.name)} 성격이 뚜렷해요.</p>${x.sus != null && x.pers != null ? `<p class="small">오래 가는 정도(용신 역할) ${Math.round(x.sus * 100)} · 활동 분야 적합도 ${x.pers}${x.envHit && x.envHit.length ? ' · 내 업무 성향과 맞는 점: ' + esc(x.envHit.join(', ')) : ''}</p>` : ''}${x.costNote ? `<p class="small" style="color:#a3442a">${esc(x.costNote)}</p>` : ''}${o && o.link ? `<p class="small muted">${esc(o.link.text)}</p>` : ''}</div>
       <div class="wc-kv"><b>핵심 역량·업무 방식</b><p>${esc(j.how)}</p></div><div class="wc-kv"><b>수익 창출 방식</b><p>${esc(j.income)}</p></div>
       <div class="wc-kv"><b>주의할 점</b><p>${esc(j.caution)}</p></div>
       <div class="wc-kv"><b>진입 조건과 경로</b><p class="small">${esc(BAR[j.barrier] || '')}</p>${j.path ? `<p class="small">${esc(j.path)}</p>` : ''}</div>
       <p class="small muted">명리학적 판단 근거 — 쓰이는 기운: ${esc(Object.keys(j.els || {}).map(k => k + ' ' + Math.round(j.els[k] * 100) + '%').join(' · '))} · 쓰는 방식: ${esc(Object.keys(j._ways || {}).map(k => (window.MantraJobWeapon.WAYS.find(q => q.id === k) || {}).tg).filter(Boolean).join('·'))}</p></div></details>`; };
-    return `<section class="card wc-card"><div class="card-h"><div><span class="wc-no">SECTION 03</span><h2>나에게 맞는 직업과 업종</h2></div></div><p class="wc-q">“나에게 적합한 직업과 업종은 무엇인가?”</p>${head}<div class="wc-jobs">${jw.jobs.map(job).join('')}</div><p class="small muted">${esc((r.s3.reality[0] || {}).text || '')}</p></section>`;
+    return `<section class="card wc-card"><div class="card-h"><div><span class="wc-no">SECTION 03</span><h2>나에게 맞는 직업과 업종</h2></div></div><p class="wc-q">“나에게 적합한 직업과 업종은 무엇인가?”</p>${head}<div class="wc-jobs">${jw.jobs.map(job).join('')}</div>${wcPeriods()}<p class="small muted">${esc((r.s3.reality[0] || {}).text || '')}</p></section>`;
   }
   function wcS3Old(r) {
     const envNm = k => (M.CAREER_CONFIG.environments[k] || {}).name || k;
