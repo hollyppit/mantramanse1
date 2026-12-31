@@ -1337,7 +1337,7 @@ button.icc { cursor: zoom-in; }
 <script src="aptitude-view.js?v=20261210-pct"></script>
 <script src="weapon-data.js?v=20261210-pct"></script>
 <script src="weapon.js?v=20261129-jt"></script>
-<script src="job-weapon.js?v=20261231-per"></script>
+<script src="job-weapon.js?v=20261231-form"></script>
 <script src="weapon-view.js?v=20261216-fs12"></script>
 <script src="report/v2/saju-data.js?v=20261128-pk"></script><script src="report/v2/reading-peak.js?v=20261220-calm"></script><!-- 2026-11-28 전성기 순위: 유료 전성기 장과 같은 계산 -->
 <script src="psych-data.js?v=20261220-flow"></script>
@@ -6900,13 +6900,16 @@ var GLOSSARY_DEFAULT = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) 
     return `<section class="card wc-card"><div class="card-h"><div><span class="wc-no">SECTION 02</span><h2>나에게 맞는 업무 환경</h2></div></div><p class="wc-q">“나는 어떤 환경에서 강점을 발휘하는가?”</p>${wcP(r.s2.intro)}${r.s2.axes.map(axis).join('')}${r.s2.cohere.length ? `<div class="wc-kv"><b>앞의 수익 방식과 함께 읽을 점</b>${wcLi(r.s2.cohere)}</div>` : ''}<p class="small muted">${esc((r.s2.note[0] || {}).text || '')}</p></section>`;
   }
   // 2026-11-28 SECTION 03: 직업 = 특기 × 쓰는 방식(job-weapon.js — 유료 커리어 장과 같은 판정). 판정이 없으면 예전 목록(wcS3Old)
-  // 2026-12-31 시기별 맞는 일: 10년 대운마다 앞세울 방식·직업(job-weapon.js periods)
+  // 2026-12-31 시기별 맞는 일의 형태: 10년 대운마다 자리·역할·수입의 모양(job-weapon.js periods)
   function wcPeriods() {
-    let p = null; try { p = window.MantraJobWeapon.periods(M, S.ch, { count: 5, n: 4 }); } catch (e) { p = null; }
+    let p = null; try { p = window.MantraJobWeapon.periods(M, S.ch, { count: 5 }); } catch (e) { p = null; }
     if (!p) return '';
-    const way = x => `<b>${esc(x.name)}</b> <span class="small muted">${esc(x.tg + ' · ' + x.role)}</span>`;
-    return `<h3 style="margin:14px 0 4px">시기별 맞는 일 (대운)</h3>` + p.list.map(x => `<div class="wc-kv"><b>${x.startAge}~${x.endAge}세 (${x.startYear}~${x.endYear})${x.current ? ' · 현재 대운' : ''} <span class="chip">${esc(x.condition || '보통')}</span></b><p>${esc(x.stance)} — 앞세울 방식 ${way(x.main)}, 곁들일 방식 ${way(x.second)}</p><p>${x.jobs.map(j => esc(j.name + (j.role ? '(' + j.role + ')' : ''))).join(', ')}</p><p class="small muted">이 대운에 들어오는 십성: ${esc(x.brought.map(w => w.tg + '(' + w.role + ')').join(', '))}${x.burden.length ? ' · 끌려도 대가가 큰 방식: ' + esc(x.burden.map(w => w.name).join(', ')) : ''}</p></div>`).join('') +
-      `<p class="small muted">방식 = 타고난 판·상신 + 용신 역할 + 그 대운의 천간·지지 십성(지지를 더 무겁게). 직업은 그 대운에 들어오는 득 되는 오행을 쓰는 일에 가산. 기신·구신 대운 십성은 끌려도 앞세우지 않아요.</p>`;
+    const way = x => `<span class="small muted">(${esc(x.name + ' · ' + x.tg + ' · ' + x.role)})</span>`, F = window.MantraJobWeapon.FORM;
+    let prev = '';
+    return `<h3 style="margin:14px 0 4px">시기별 맞는 일의 형태 (대운)</h3>` + p.list.map(x => {
+      const same = prev === x.main.id; prev = x.main.id;
+      return `<div class="wc-kv"><b>${x.startAge}~${x.endAge}세 (${x.startYear}~${x.endYear})${x.current ? ' · 현재 대운' : ''} <span class="chip">${esc(x.condition || '보통')}</span></b><p><b>${esc(x.form.name)}</b> ${way(x.main)}</p><p>${esc(same ? '중심 형태는 앞 대운과 같아요.' : x.form.how + ' 수입: ' + x.form.money + '.')}</p><p>${esc(x.side.add)} 더 오래 가요 ${way(x.second)}. ${esc(x.stance)}.</p><p class="small muted">이 대운에 들어오는 십성: ${esc(x.brought.map(w => w.tg + '(' + w.role + ')').join(', '))}${x.burden.length ? ' · 끌려도 대가가 큰 형태: ' + esc(x.burden.map(w => F[w.id].name).join(', ')) : ''}</p></div>`;
+    }).join('') + `<p class="small muted">형태 = 타고난 판·상신 + 용신 역할 + 그 대운의 천간·지지 십성(지지를 더 무겁게). 기신·구신 대운 십성은 끌려도 앞세우지 않아요.</p>`;
   }
   function wcS3(r) {
     let jw = null; try { jw = window.MantraJobWeapon ? window.MantraJobWeapon.judge(M, S.ch, { n: 10 }) : null; } catch (e) { jw = null; }

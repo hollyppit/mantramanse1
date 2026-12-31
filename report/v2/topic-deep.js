@@ -32,7 +32,7 @@
   // ── 스위치 ──
   var on = false, ready = false, rev = 0, waiters = [];
   function flagLocal() { try { var f = root.MANTRA_FLAGS; if (f && f.topicDeep === true) return true; var h = root.location && root.location.hostname || ''; if (/^(localhost|127\.0\.0\.1)$/.test(h) || /^[a-z0-9][a-z0-9-]*\.mantramanse\.pages\.dev$/i.test(h)) return /[?&]mantraFlags=[A-Za-z,]*\btopicDeep\b/.test(root.location.search || ''); } catch (e) { } return false; }
-  var DEPS = ['/luck-grade.js?v=20261125-strict', '/compat-pair.js?v=20261220-fix', '/fengshui-data.js?v=20261220-card', '/fengshui-engine.js', '/wealth-career-data.js?v=20261220-card', '/wealth-career-data-2.js?v=20261220-card', '/wealth-career-data-3.js?v=20261220-card', '/wealth-career-jobs.js?v=20261220-card', '/wealth-career-roles.js?v=20261206', '/wealth-career.js?v=20261207-nm', '/region-data.js', '/region-reading-data.js', '/region-reading.js', '/wish-spots.js?v=20261220-card', '/weapon-data.js?v=20261210-pct', '/weapon.js?v=20261129-jt', '/job-weapon.js?v=20261231-per'];   // 마지막 셋: 직업 = 특기 × 쓰는 방식(2026-11-28)
+  var DEPS = ['/luck-grade.js?v=20261125-strict', '/compat-pair.js?v=20261220-fix', '/fengshui-data.js?v=20261220-card', '/fengshui-engine.js', '/wealth-career-data.js?v=20261220-card', '/wealth-career-data-2.js?v=20261220-card', '/wealth-career-data-3.js?v=20261220-card', '/wealth-career-jobs.js?v=20261220-card', '/wealth-career-roles.js?v=20261206', '/wealth-career.js?v=20261207-nm', '/region-data.js', '/region-reading-data.js', '/region-reading.js', '/wish-spots.js?v=20261220-card', '/weapon-data.js?v=20261210-pct', '/weapon.js?v=20261129-jt', '/job-weapon.js?v=20261231-form'];   // 마지막 셋: 직업 = 특기 × 쓰는 방식(2026-11-28)
   var spots = null;
   function loadScripts() {
     return DEPS.reduce(function (p, src) { return p.then(function () { return new Promise(function (ok) { var s = DOC.createElement('script'); s.src = src; s.async = false; s.onload = ok; s.onerror = ok; DOC.head.appendChild(s); }); }); }, Promise.resolve());
@@ -162,19 +162,18 @@
     });
     return box('나에게 맞는 직업 TOP ' + list.length, '나에게 맞는 돈 버는 방식과 일하는 환경에 함께 맞는 직업을 골랐어요.', body + '<p class="td-foot">사주에 잘 맞는 일이라고 해서 바로 할 수 있다는 뜻은 아니에요. 필요한 자격은 시행 기관에서 최신 정보를 확인하세요.</p>');
   }
-  // 2026-12-31 시기별 맞는 일(/job-weapon.js periods): 직업은 하나로 고정되지 않아 10년 흐름마다 앞세울 방식과 일을 보여 준다.
+  // 2026-12-31 시기별 맞는 일의 형태(/job-weapon.js periods): 직업 이름은 나열하지 않고 10년 흐름마다 어떤 형태로 일하면 좋은지 풀어 쓴다.
   //  장마다 보는 눈이 다르다(view): now 직업 · move 이직 · side 직장/창업 · plan 10년 전략(전체) · money 재산 · late 50세 이후
   var PV = {
-    now: ['지금과 다음 10년에 맞는 일', '위 직업 순위는 타고난 바탕이에요. 여기에 시기의 흐름을 더하면 앞세울 일이 이렇게 달라져요.'],
-    move: ['옮긴다면 어느 쪽으로', '이직이나 독립은 때만큼 방향이 중요해요. 시기마다 힘이 실리는 일이 달라요.'],
+    now: ['지금과 다음 10년에 맞는 일의 형태', '위 직업 순위는 타고난 바탕이에요. 같은 직업이라도 시기에 따라 어떤 자리, 어떤 방식으로 하느냐가 달라져요.'],
+    move: ['옮긴다면 어떤 형태로', '이직이나 독립은 때만큼 일의 형태가 중요해요. 시기마다 힘이 실리는 자리가 달라요.'],
     side: ['시기별 직장형·내 일형', '평생 직장인, 평생 사장으로 정해지는 게 아니에요. 10년마다 어느 쪽에 힘이 실리는지 달라져요.'],
-    plan: ['10년 단위로 보는 일의 전략', '평생 한 가지 일만 하지 않아요. 10년마다 들어오는 흐름에 따라 앞세우면 좋은 방식과 일이 달라져요.'],
-    money: ['시기별로 돈이 되는 일하는 방식', '돈을 키우는 방법도 시기마다 달라요. 그때 힘이 실리는 방식으로 벌 때 덜 지치고 오래 가요.'],
-    late: ['50세 이후에 맞는 일', '은퇴 뒤에도 일의 모양은 바뀌어요. 나이대별로 힘이 덜 드는 방식과 일을 골랐어요.'],
+    plan: ['10년 단위로 보는 일의 형태', '평생 한 가지 모양으로만 일하지 않아요. 10년마다 잘 맞는 자리와 역할, 수입의 모양이 달라져요.'],
+    money: ['시기별로 돈이 되는 일의 형태', '돈을 키우는 방법도 시기마다 달라요. 그때 맞는 형태로 벌 때 덜 지치고 오래 가요.'],
+    late: ['50세 이후에 맞는 일의 형태', '은퇴 뒤에도 일의 모양은 바뀌어요. 나이대별로 힘이 덜 드는 형태를 골랐어요.'],
   };
   var OWN = { sell: 1, self: 1, make: 1 };
-  // 그 10년에 새로 들어오는 것(십성 갈래)과 때에 맞는 행동 — 방향이 같은 시기끼리도 무엇이 달라지는지 보이게
-  var BRING = ['함께하는 사람·경쟁·내 이름', '만들고 표현하는 일', '돈·거래·운영', '책임·직책·조직의 기준', '배움·자격·문서'];
+  // 때에 맞는 행동
   var ACT = { 순풍: '미뤄 둔 일을 시작하거나 자리를 넓혀도 좋아요.', 보통: '새로 벌이기보다 지금 일의 질을 올리기 좋아요.', 주의: '옮기거나 투자하기 전에 조건을 글로 확인하세요.', 부담: '수입이 끊기지 않게 지키면서, 다음 일을 작게 준비하세요.' };
   function periods(H, part) {
     var J = root.MantraJobWeapon; if (!J || !J.periods || !H.M || !H.ch) return null;
@@ -183,17 +182,16 @@
     if (!r) return null;
     var prev = null;
     var body = r.list.map(function (p) {
+      p.formOf = function (id) { return J.FORM[id]; };
       var head = p.startAge + '~' + p.endAge + '세 (' + p.startYear + '~' + p.endYear + ')' + (p.current ? ' · 지금' : '');
-      var jobs = p.jobs.map(function (j) { return j.name + (j.role ? '(' + j.role + ')' : ''); }).join(', ');
-      var burden = p.burden.length ? rkLine('조심할 점', '‘' + p.burden.map(function (w) { return w.name; }).join('’·‘') + '’ 쪽에 끌리기 쉬운데, 오래 하면 많이 지쳐요. 크게 벌이기보다 작게 해 보세요.') : '';
-      var lines = rkLine('앞세울 방식', p.main.name + ' · 곁들일 방식 ' + p.second.name) + rkLine('잘 맞는 일', jobs);
-      if (view === 'move' && prev) lines += rkLine('옮기기 좋은 신호', prev.id === p.main.id ? '일하는 중심은 그대로라, 업종을 바꾸기보다 같은 방식으로 자리를 키우는 쪽이 맞아요.' : '중심이 ‘' + prev.name + '’에서 ‘' + p.main.name + '’ 쪽으로 옮겨 가요. ' + p.startAge + '세 앞뒤가 방향을 바꿔 볼 만한 때예요.');
-      if (view === 'side') lines = rkLine('힘이 실리는 쪽', OWN[p.main.id] ? '내 이름을 걸고 만들거나 파는 일에 힘이 실려요. 부업이나 작은 사업으로 시험해 보기 좋아요.' : '조직이나 정해진 자격 안에서 자리를 잡는 일에 힘이 실려요. 혼자 다 벌이기보다 기반을 쌓는 편이 나아요.') + rkLine('어울리는 일', jobs);
-      var bring = p.brought.map(function (w) { return BRING[w.g]; });
-      if (bring.length) lines = rkLine('이때 새로 들어오는 것', bring.join(', ')) + lines;
-      if (prev && prev.id === p.main.id && view !== 'move') lines += '<p class="td-mut">앞 시기와 큰 방향은 같아요. 달라지는 건 들어오는 것과 속도예요.</p>';
+      var burden = p.burden.length ? rkLine('조심할 점', '‘' + p.burden.map(function (w) { return p.formOf(w.id).name; }).join('’·‘') + '’에 끌리기 쉬운데, 오래 하면 많이 지쳐요. 크게 벌이기보다 작게 해 보세요.') : '';
+      var same = prev && prev.id === p.main.id;
+      var lines = same ? '<p class="td-mut">중심이 되는 일의 형태는 앞 시기와 같아요.</p>' : rkLine('일의 형태', p.form.name + ' — ' + p.form.how) + rkLine('수입의 모양', p.form.money);
+      lines += rkLine('곁들이면 좋은 것', p.side.add + ' 일이 더 오래 가요.');
+      if (view === 'move' && prev) lines = rkLine('옮기기 좋은 신호', same ? '일하는 형태는 그대로라, 업종을 바꾸기보다 지금 형태에서 자리를 키우는 쪽이 맞아요.' : '‘' + prev.name + '’에서 ‘' + p.form.name + '’로 바뀌어요. ' + p.startAge + '세 앞뒤가 일하는 모양을 바꿔 볼 만한 때예요.') + lines;
+      if (view === 'side') lines = rkLine('힘이 실리는 쪽', OWN[p.main.id] ? '내 이름을 걸고 만들거나 파는 일에 힘이 실려요. 부업이나 작은 사업으로 시험해 보기 좋아요.' : '조직이나 정해진 자격 안에서 자리를 잡는 일에 힘이 실려요. 혼자 다 벌이기보다 기반을 쌓는 편이 나아요.') + lines;
       lines += rkLine('이때 할 일', ACT[p.condition] || ACT['보통']);
-      prev = p.main;
+      prev = { id: p.main.id, name: p.form.name };
       return rkCard(0, head, '', '<p class="td-mut">' + esc(p.stance) + '</p>' + lines + burden);
     }).join('');
     return box(PV[view][0], PV[view][1], body + '<p class="td-foot">나이는 사주의 10년 흐름이 바뀌는 때를 기준으로 했어요. 그 일을 꼭 해야 한다는 뜻이 아니라, 옮기거나 새로 시작할 때의 참고예요.</p>');
