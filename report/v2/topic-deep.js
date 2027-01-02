@@ -32,7 +32,7 @@
   // ── 스위치 ──
   var on = false, ready = false, rev = 0, waiters = [];
   function flagLocal() { try { var f = root.MANTRA_FLAGS; if (f && f.topicDeep === true) return true; var h = root.location && root.location.hostname || ''; if (/^(localhost|127\.0\.0\.1)$/.test(h) || /^[a-z0-9][a-z0-9-]*\.mantramanse\.pages\.dev$/i.test(h)) return /[?&]mantraFlags=[A-Za-z,]*\btopicDeep\b/.test(root.location.search || ''); } catch (e) { } return false; }
-  var DEPS = ['/luck-grade.js?v=20261125-strict', '/compat-pair.js?v=20261220-fix', '/fengshui-data.js?v=20261220-card', '/fengshui-engine.js', '/wealth-career-data.js?v=20261220-card', '/wealth-career-data-2.js?v=20261220-card', '/wealth-career-data-3.js?v=20261220-card', '/wealth-career-jobs.js?v=20261220-card', '/wealth-career-roles.js?v=20261206', '/wealth-career.js?v=20261207-nm', '/region-data.js', '/region-reading-data.js', '/region-reading.js', '/wish-spots.js?v=20261220-card', '/weapon-data.js?v=20261210-pct', '/weapon.js?v=20261231-power', '/job-weapon.js?v=20261231-power'];   // 마지막 셋: 직업 = 특기 × 쓰는 방식(2026-11-28)
+  var DEPS = ['/luck-grade.js?v=20261125-strict', '/compat-pair.js?v=20261220-fix', '/fengshui-data.js?v=20261220-card', '/fengshui-engine.js', '/wealth-career-data.js?v=20261220-card', '/wealth-career-data-2.js?v=20261220-card', '/wealth-career-data-3.js?v=20261220-card', '/wealth-career-jobs.js?v=20261220-card', '/wealth-career-roles.js?v=20261206', '/wealth-career.js?v=20261207-nm', '/region-data.js', '/region-reading-data.js', '/region-reading.js', '/wish-spots.js?v=20261220-card', '/weapon-data.js?v=20261210-pct', '/weapon.js?v=20270102-keep', '/job-weapon.js?v=20261231-power'];   // 마지막 셋: 직업 = 특기 × 쓰는 방식(2026-11-28)
   var spots = null;
   function loadScripts() {
     return DEPS.reduce(function (p, src) { return p.then(function () { return new Promise(function (ok) { var s = DOC.createElement('script'); s.src = src; s.async = false; s.onload = ok; s.onerror = ok; DOC.head.appendChild(s); }); }); }, Promise.resolve());
@@ -179,17 +179,19 @@
     var view = part && PV[part.view] ? part.view : 'plan', r = null;
     try { r = J.periods(H.M, H.ch, { count: view === 'plan' || view === 'late' ? 4 : view === 'side' ? 3 : 2, n: 3, fromAge: view === 'late' ? 50 : null }); } catch (e) { r = null; }
     if (!r) return null;
+    // 2027-01-02 시기 칸은 장마다 온전히 보여 준다: 앞 장에 나온 문장을 지우는 기능(fact-once)이 칸을 통째로 비워 제목만 남던 문제 → data-keep
+    var keep = function (k, t) { return rkLine(k, t).replace('<p ', '<p data-keep '); };
     var prev = null;
     var body = r.list.map(function (p) {
       p.formOf = function (id) { return J.FORM[id]; };
       var head = p.startAge + '~' + p.endAge + '세 (' + p.startYear + '~' + p.endYear + ')' + (p.current ? ' · 지금' : '');
-      var burden = p.burden.length ? rkLine('조심할 점', '‘' + p.burden.map(function (w) { return p.formOf(w.id).name; }).join('’·‘') + '’에 끌리기 쉬운데, 오래 하면 많이 지쳐요. 크게 벌이기보다 작게 해 보세요.') : '';
+      var burden = p.burden.length ? keep('조심할 점', '‘' + p.burden.map(function (w) { return p.formOf(w.id).name; }).join('’·‘') + '’에 끌리기 쉬운데, 오래 하면 많이 지쳐요. 크게 벌이기보다 작게 해 보세요.') : '';
       var same = prev && prev.id === p.main.id;
-      var lines = same ? '<p class="td-mut">중심이 되는 일의 형태는 앞 시기와 같아요.</p>' : rkLine('일의 형태', p.form.name + ' — ' + p.form.how) + rkLine('수입의 모양', p.form.money);
-      lines += rkLine('곁들이면 좋은 것', p.side.add + ' 일이 더 오래 가요.');
-      if (view === 'move' && prev) lines = rkLine('옮기기 좋은 신호', same ? '일하는 형태는 그대로라, 업종을 바꾸기보다 지금 형태에서 자리를 키우는 쪽이 맞아요.' : '‘' + prev.name + '’에서 ‘' + p.form.name + '’로 바뀌어요. ' + p.startAge + '세 앞뒤가 일하는 모양을 바꿔 볼 만한 때예요.') + lines;
-      lines = rkLine('직장? 사업?', p.work.name + '. ' + p.work.why) + lines;
-      lines += rkLine('이때 할 일', ACT[p.condition] || ACT['보통']);
+      var lines = same ? '<p data-keep class="td-mut">중심이 되는 일의 형태는 앞 시기와 같아요.</p>' : keep('일의 형태', p.form.name + ' — ' + p.form.how) + keep('수입의 모양', p.form.money);
+      lines += keep('곁들이면 좋은 것', p.side.add + ' 일이 더 오래 가요.');
+      if (view === 'move' && prev) lines = keep('옮기기 좋은 신호', same ? '일하는 형태는 그대로라, 업종을 바꾸기보다 지금 형태에서 자리를 키우는 쪽이 맞아요.' : '‘' + prev.name + '’에서 ‘' + p.form.name + '’로 바뀌어요. ' + p.startAge + '세 앞뒤가 일하는 모양을 바꿔 볼 만한 때예요.') + lines;
+      lines = keep('직장? 사업?', p.work.name + '. ' + p.work.why) + lines;
+      lines += keep('이때 할 일', ACT[p.condition] || ACT['보통']);
       prev = { id: p.main.id, name: p.form.name };
       return '<section class="dp-embed dp rk-card dp-job"><div class="rk-head"><h4>' + esc(head) + '</h4></div><p class="td-mut">' + esc(p.stance) + '</p>' + lines + burden + '</section>';
     }).join('');

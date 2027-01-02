@@ -138,5 +138,13 @@ ok(typeof RF.build === 'function', 'reading-feature build');
     (rows || []).slice(0, 3).forEach(r => { const g = ['good', 'ok', 'care'].map(k => LT.gradeLine(kind, k)); ok(g.some(t => r.why.indexOf(t) === 0), '순위 이유가 등급 한 줄로 시작 ' + kind + ' ' + r.why); }); }
   ok(/LTm\.gradeLine\(kind,gk\)/.test(fs.readFileSync(path.join(root, 'report/v2/reading-feature.js'), 'utf8')), 'reading-feature 연결');
   ok(/<script src="\/luck-grade\.js[^"]*"><\/script><script src="\/luck-element-theme\.js/.test(fs.readFileSync(path.join(root, 'report/v2/index.html'), 'utf8')), '상세풀이에 등급 모듈'); }
+// 시기별 일의 형태(2027-01-02): 같은 책에서 앞 장이 먼저 말한 문장이라도 시기 칸은 비지 않는다(fact-once 와 함께)
+{ load('job-weapon.js'); load('report/v2/fact-once.js'); const FO = R.FactOnce; let nCards = 0;
+  for (const [y, mo, d, h, g] of [[1988, 5, 14, 9, 'M'], [1995, 11, 3, 22, 'F'], [1979, 2, 20, 12, 'F'], [2000, 8, 8, 4, 'M'], [1992, 3, 27, 15, 'M']]) { const H = mk(y, mo, d, h, g);
+    FO.reset(); ['now', 'side', 'move', 'plan', 'money', 'late'].forEach(view => { const out = TD.render({ custom: 'td:periods', view }, H, 'v_' + view); if (!out) return;
+      const left = out.replace(/(<(p|li)\b[^>]*>)((?:<span[^>]*>[^<]*<\/span>)?)([^<]+)(<\/\2>)/g, (m, open, tag, lab, txt) => /data-keep/.test(open) || FO.uniq(H.sd, txt, 'v_' + view).trim() ? m : '');
+      left.split('rk-card dp-job">').slice(1).forEach(c => { nCards++; ok(/직장\? 사업\?/.test(c) && /이때 할 일/.test(c), '시기 칸이 비었음 ' + y + ' ' + view); }); }); }
+  ok(nCards > 60, '시기 칸 수 ' + nCards);
+  ok(!/cons\.push\('주특기/.test(fs.readFileSync(path.join(root, 'weapon.js'), 'utf8')), '상세풀이로 나가는 제약 문장에 옛 말 주특기'); }
 if (fails.length) { console.log('실패 ' + fails.length + '건'); fails.forEach(f => console.log('  ' + f)); process.exit(1); }
 console.log(`모든 검증 통과 · 사주 ${N}명 × 블록 ${parts.length}개 · 꺼짐/켜짐 · 등급 구간 · 궁합 · 현공 · 직업 순위 · 결정론`);
